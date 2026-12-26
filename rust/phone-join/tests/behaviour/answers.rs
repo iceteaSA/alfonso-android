@@ -14,6 +14,37 @@ use crate::support::{
     ways,
 };
 
+#[test]
+fn an_expired_code_does_not_blame_the_clock_after_it_was_corrected() {
+    use crate::support::{MINUTE, SECOND, answer, complete, mail_sent};
+    use phone_join::{Again, CodeRead, PairingEnd, PhoneClock};
+
+    let mut phone = Phone::new();
+    let request = phone.begins(email());
+    let mut with_date = answer(200, &mail_sent());
+    with_date.clock_ahead = Some(-5 * MINUTE);
+    phone.does(Event::Answered(request.number, with_date));
+    let request = phone.enters(MAILED);
+    let join = joins(&phone.answers(&request, 200, &complete()));
+    phone.does(Event::Joined(join));
+
+    phone.passes(SECOND);
+    phone.now.real -= 5 * MINUTE;
+    let look = phone.scans();
+    phone.does(Event::CodeRead(look, CodeRead::Expired));
+    assert_eq!(
+        phone.page(),
+        Page::PairingEnded {
+            name: None,
+            why: PairingEnd::ExpiredBeforeWords {
+                clock: PhoneClock::NotKnown
+            },
+            again: Again::NewCode,
+        },
+        "the expired-code page still tells the person to fix a clock they already corrected"
+    );
+}
+
 #[derive(Deserialize)]
 struct Sample {
     name: String,
