@@ -177,6 +177,11 @@ impl Thread {
         self.alternate
     }
 
+    /// Once the alternate has supplied a page, its cursors belong to that computer.
+    pub fn keeps_alternate(&self) -> bool {
+        self.alternate && self.read
+    }
+
     fn route(&self) -> Route {
         if self.alternate {
             self.routes.alternate.unwrap_or_default()
