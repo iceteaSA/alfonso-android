@@ -78,12 +78,16 @@ impl Opened {
     }
 
     fn routes(&mut self, facts: &Facts) -> Routes {
-        if !self.rules.uses_alternate() {
-            self.alternate = facts
+        if !self.rules.keeps_alternate() {
+            let found = facts
                 .fonso(&self.open.other)
                 .and_then(|other| facts.computer(other.on?))
                 .map(|computer| computer.key.clone())
                 .filter(|key| *key != self.open.computer);
+            // A read on the alternate can still finish when there is no new alternate.
+            if found.is_some() || !self.rules.uses_alternate() {
+                self.alternate = found;
+            }
         }
         Routes {
             primary: route(facts.computer_with_key(&self.open.computer)),
