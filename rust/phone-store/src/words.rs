@@ -84,8 +84,9 @@ pub struct Draft {
     /// When they were written, in Unix milliseconds. The app keeps the words of the open field in a place of its own,
     /// too, and after a start the newer of the two counts.
     pub at: Millis,
-    /// Which words of the app itself the text has in it. It goes up whenever the app puts words into the field or takes them out,
-    /// and never when the person types. In [`Sent::save_draft`] it's the one that the person's words were written over.
+    /// Which words of the app itself the text has in it. It goes up whenever the app puts words into the field, takes them out
+    /// or gives files back, and never when the person types. In [`Sent::save_draft`] it's the one that the person's words were
+    /// written over.
     pub edition: u32,
     /// Where the cursor is, in UTF-16 units. `None` when the person isn't in the field, or the screen has never
     /// said where it is.
