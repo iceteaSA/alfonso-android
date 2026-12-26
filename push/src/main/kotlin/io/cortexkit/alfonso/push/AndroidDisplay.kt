@@ -17,7 +17,7 @@ import java.io.File
 /** All of them have this number. The tag tells them apart, and Android's own one for a whole group has another number. */
 private const val NUMBER = 1
 
-/** The tag of the one that shows when nobody knows what has come. No tag of Rust has a control character but one, which is another. */
+/** The tag of the one that shows when nobody knows what has come. The tags of Rust that have a control character have another one. */
 private const val SOMETHING = "\u0002something"
 
 /** The ticket of a notification: in its extras for whoever takes it away, and in the intent of its tap. */
