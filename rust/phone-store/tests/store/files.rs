@@ -255,7 +255,7 @@ fn words_and_files_come_back_together_in_front_of_what_is_there() {
     };
     sent.save_draft(&ada, &studio, &here).unwrap();
     sent.write_outbox(&[hand_back("")]).unwrap();
-    assert_eq!(sent.draft(&ada), Ok(Some(here)));
+    assert_eq!(sent.draft(&ada), Ok(Some(Draft { edition: 2, ..here })));
     assert_eq!(whose(&sent), of_ada(&["a", "b", "c", "d"]));
 }
 
