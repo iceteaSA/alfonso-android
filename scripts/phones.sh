@@ -16,10 +16,8 @@ red=0
 ARGUMENT=-Pandroid.testInstrumentationRunnerArguments
 
 # Only the tests of alerts seal messages, and for that they need the hooks.
-options() {
-  echo -Palfonso.processor=x86_64
-  if [ "$1" = push ]; then echo -Palfonso.hooks=true; fi
-}
+options=(-Palfonso.processor=x86_64)
+if [ "${2:-}" = push ]; then options+=(-Palfonso.hooks=true); fi
 
 # tests MODULE NAME [more for Gradle]: one run, whose results are kept under NAME.
 tests() {
@@ -27,8 +25,7 @@ tests() {
   shift 2
   echo "=== $name"
   rm -rf "$from"
-  # shellcheck disable=SC2046
-  ./gradlew $(options "$module") "$@" ":$module:connectedDebugAndroidTest" || red=1
+  ./gradlew "${options[@]}" "$@" ":$module:connectedDebugAndroidTest" || red=1
   mkdir -p "$results/$name"
   if [ -d "$from" ]; then find "$from" -name '*.xml' -exec cp {} "$results/$name/" \;; fi
   adb logcat -d -b crash > "$results/$name/crashes.txt" || true
@@ -53,9 +50,8 @@ tap_phases() {
 case "${1:-}" in
 build)
   case "$2" in
-  drafts) ./gradlew -Palfonso.processor=x86_64 :app:assembleDebug ;;
-  # shellcheck disable=SC2046
-  *) ./gradlew $(options "$2") ":$2:assembleDebugAndroidTest" ;;
+  drafts) ./gradlew "${options[@]}" :app:assembleDebug ;;
+  *) ./gradlew "${options[@]}" ":$2:assembleDebugAndroidTest" ;;
   esac
   ;;
 run)
