@@ -2,8 +2,10 @@ use std::cell::Cell;
 
 use phone_all::{OnThread, OpenThread, ThreadPhase, Threads, ThreadsPage};
 use phone_feature::world::{Dice, Said, Toy, run};
-use phone_feature::{Call, ComputerKey, Facts};
+use phone_feature::{Call, ComputerKey, Event, Facts, Order};
 use serde_json::{Value, json};
+
+use crate::by_hand::{PAGE, Phone, computer, facts, fonso};
 
 struct World<'a> {
     count: usize,
@@ -165,5 +167,53 @@ fn threads_keep_a_contiguous_window_in_the_random_world() {
         reached.get() > 200,
         "only {} threads were read",
         reached.get()
+    );
+}
+
+#[test]
+fn an_unread_peer_thread_follows_the_peer_off_an_offline_computer() {
+    let chat = computer(1, "chat", Some(1));
+    let old = computer(2, "old", None);
+    let new = computer(3, "new", Some(3));
+    let mut facts = facts(&[chat.clone(), old.clone(), new.clone()]);
+    facts.fonsos = [fonso("agent_b", "B", Some(old.id))].into();
+    let mut phone = Phone::new(Threads::default(), facts.clone());
+    let open = OpenThread {
+        fonso: "agent_a".into(),
+        other: "agent_b".into(),
+        computer: chat.key,
+        message: None,
+    };
+    let number = phone
+        .hears(Event::Opened(PAGE, open))
+        .into_iter()
+        .find_map(|order| match order {
+            Order::Ask {
+                number, session: 1, ..
+            } => Some(number),
+            _ => None,
+        })
+        .expect("the first read goes to the chat computer");
+    let orders = phone.hears(Event::Answered(number, Ok(br#"{"messages":[]}"#.to_vec())));
+    assert!(!orders.iter().any(|one| matches!(one, Order::Ask { .. })));
+    assert_eq!(phone.page().thread.phase, ThreadPhase::Failed);
+
+    facts.fonsos = [fonso("agent_b", "B", Some(new.id))].into();
+    let orders = phone.learns(facts);
+    let call = orders
+        .into_iter()
+        .find_map(|order| match order {
+            Order::Ask {
+                call, session: 3, ..
+            } => Some(call),
+            _ => None,
+        })
+        .expect(
+            "the open thread stays offline even though the peer has moved to an online computer",
+        );
+    let query: Value = serde_json::from_str(&call.params).unwrap();
+    assert_eq!(
+        query,
+        json!({"agent_a": "agent_a", "agent_b": "agent_b", "limit": 50})
     );
 }

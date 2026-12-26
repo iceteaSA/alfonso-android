@@ -175,6 +175,38 @@ fn a_message_under_a_new_id_has_the_same_files() {
 }
 
 #[test]
+fn editing_a_file_only_message_refreshes_the_open_draft() {
+    let folder = Folder::new();
+    let sent = folder.open().sent;
+    let (ada, studio) = (field("ada"), "studio".into());
+    attach(&sent, &["a"]);
+    sent.write_outbox(&[begin("m-1", Some(&ada), &["a"])])
+        .unwrap();
+    sent.save_draft(&ada, &studio, &draft("And this")).unwrap();
+    let before = sent.draft(&ada).unwrap().unwrap();
+
+    sent.write_outbox(&[OutboxChange::HandBack {
+        id: "m-1",
+        record: b"gone",
+        field: &ada,
+        computer: &studio,
+        text: "",
+        answers: None,
+        urgent: false,
+        at: 1_000,
+    }])
+    .unwrap();
+
+    let after = sent.draft(&ada).unwrap().unwrap();
+    assert_eq!(sent.draft_files(&ada), Ok(vec![photo("a")]));
+    assert_eq!(after.text, before.text);
+    assert!(
+        after.edition > before.edition,
+        "the open composer does not reload the returned attachment"
+    );
+}
+
+#[test]
 fn words_and_files_come_back_together_in_front_of_what_is_there() {
     let folder = Folder::new();
     let sent = folder.open().sent;

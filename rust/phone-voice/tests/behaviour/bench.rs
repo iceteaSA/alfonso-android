@@ -19,6 +19,7 @@ const REAL: Millis = 1_800_000_000_000;
 pub struct Bench {
     pub voice: Voice,
     pub now: Millis,
+    pub clock_change: Millis,
     /// The calls without an answer, the oldest first.
     pub calls: Vec<Call>,
     pub recordings: BTreeMap<RecordingId, Record>,
@@ -81,6 +82,7 @@ impl Bench {
         Self {
             voice: Voice::start(Found::default(), now),
             now: 0,
+            clock_change: 0,
             calls: Vec::new(),
             recordings: BTreeMap::new(),
             lists: BTreeMap::new(),
@@ -116,7 +118,7 @@ impl Bench {
     fn time(&self) -> Now {
         Now {
             steady: self.now,
-            real: REAL + self.now,
+            real: REAL + self.now + self.clock_change,
         }
     }
 

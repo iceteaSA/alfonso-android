@@ -1,6 +1,9 @@
 package io.cortexkit.alfonso.host
 
+import android.app.KeyguardManager
 import android.content.ContentProviderClient
+import android.hardware.biometrics.BiometricManager
+import android.os.Build
 import android.os.Bundle
 import android.os.Process
 import android.os.RemoteException
@@ -90,6 +93,21 @@ class KeysOnPhoneTest {
         assumeTrue(storage.canCheckPerson())
         val begun = (keys.beginCheck() as Answer.SignatureBegun).begun
         assertThrows(Exception::class.java) { keys.finishCheck(begun) }
+    }
+
+    @Test
+    @Suppress("DEPRECATION")
+    fun aPinWithoutBiometricsOnAndroid10IsNotReportedAsNoScreenLock() {
+        assumeTrue(Build.VERSION.SDK_INT == Build.VERSION_CODES.Q)
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        assumeTrue(context.getSystemService(KeyguardManager::class.java).isDeviceSecure)
+        val biometric = context.getSystemService(BiometricManager::class.java).canAuthenticate()
+        assumeTrue(biometric == BiometricManager.BIOMETRIC_ERROR_NONE_ENROLLED || biometric == BiometricManager.BIOMETRIC_ERROR_NO_HARDWARE)
+
+        assertFalse(
+            "approval setup asks the person to set a screen lock when their PIN is already set",
+            keys.makeApproval("approval-1", challenge) == Answer.NoScreenLock,
+        )
     }
 
     /** Also on a phone without a screen lock, where there's no approval key and so nobody asks for this one. */

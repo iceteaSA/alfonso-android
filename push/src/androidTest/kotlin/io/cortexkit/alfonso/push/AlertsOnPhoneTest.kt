@@ -5,6 +5,7 @@ import android.app.NotificationManager
 import android.os.Build
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.alerts.Group
 import io.cortexkit.alfonso.bridge.alerts.Show
@@ -15,12 +16,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 
 /**
  * What only a real Android can say about alerts: what it makes of a notification, of a tap and of many at once. The alerts are
@@ -30,10 +34,13 @@ import java.nio.ByteOrder
  */
 @RunWith(AndroidJUnit4::class)
 class AlertsOnPhoneTest {
+    private val tapPhase get() = InstrumentationRegistry.getArguments().getString("alfonsoTapPhase")
+
     @Before
     fun begin() {
         allow()
         seeEverything()
+        if (tapPhase == "after") return
         warmUp
         clearAll()
         prepareAlerts()
@@ -131,6 +138,36 @@ class AlertsOnPhoneTest {
         instrumentation.runOnMainSync { app.alerts.tapped(StartPage.last) }
         nothingMoreOpens()
         leavePage()
+    }
+
+    @Test
+    fun aTapSurvivesTheEndOfTheProcessBeforeItsPageOpens() {
+        val saved = File(app.cacheDir, "unfinished-alert-tap")
+        when (tapPhase) {
+            "before" -> {
+                openPage()
+                instrumentation.runOnMainSync { app.alerts.open = null }
+                app.alerts.arrived(question("unfinished", at = System.currentTimeMillis()))
+                val alert = one("unfinished").notification
+                val ticket = checkNotNull(alert.extras.getString(TICKET))
+                openPage("--es $TICKET $ticket")
+                val idle = CountDownLatch(1)
+                app.alerts.standing { _, _ -> idle.countDown() }
+                assertTrue("the alert worker finished looking up the tap", idle.await(10, TimeUnit.SECONDS))
+                assertTrue("navigation has not opened yet", StartPage.opened.isEmpty())
+                saved.writeText(ticket)
+            }
+            "after" -> {
+                val ticket = saved.readText()
+                saved.delete()
+                openPage("--es $TICKET $ticket")
+                waitUntil("the page of the tap that did not open before restart") {
+                    StartPage.opened.any { (it as? Target.Question)?.id?.text == "unfinished" }
+                }
+                leavePage()
+            }
+            else -> assumeTrue("run the before and after phases separately", false)
+        }
     }
 
     @Test
