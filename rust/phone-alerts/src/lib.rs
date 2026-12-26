@@ -351,6 +351,7 @@ impl Alerts {
             message,
             key,
             is_there: on_screen.iter().any(|tag| tag.as_ref() == message.tag()),
+            has_tag: &|name| on_screen.iter().any(|tag| tag.as_ref() == name),
             in_front,
             now,
         })
