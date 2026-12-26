@@ -2,6 +2,7 @@
 
 use crate::entering::{self, Call, CallResult, Entering, Waiting};
 use crate::events::{Action, AskId, Event, JoinFailure, JoinId, Millis, Now, Unfinished};
+use crate::limits::SECOND;
 use crate::name;
 use crate::offers::{Offers, Stage};
 use crate::page::{OfferSheet, Page, Trouble};
@@ -68,6 +69,7 @@ pub(crate) struct World {
     pub after_all: Option<Ending>,
     /// How far the account service's clock is ahead of the phone's, as soon as an answer has said it.
     pub clock_ahead: Option<Millis>,
+    clock_sampled_at: Option<Now>,
     pub name: PhoneName,
     /// The computers whose answer is missing.
     pub unfinished: Vec<Unfinished>,
@@ -144,6 +146,7 @@ impl Joining {
             has_computers: false,
             after_all: None,
             clock_ahead: None,
+            clock_sampled_at: None,
             name: PhoneName {
                 shown: found.phone_name,
                 is_empty: false,
@@ -223,6 +226,14 @@ impl Joining {
             steady: turn.now.steady.max(now.steady),
             real: now.real,
         };
+        if self.world.clock_sampled_at.is_some_and(|sampled| {
+            let wall = turn.now.real.saturating_sub(sampled.real);
+            let elapsed = turn.now.steady.saturating_sub(sampled.steady);
+            wall.abs_diff(elapsed) >= SECOND as u64
+        }) {
+            self.world.clock_ahead = None;
+            self.world.clock_sampled_at = None;
+        }
         turn.is_tick = matches!(event, Event::Tick);
         self.take(event);
         self.finish()
@@ -443,7 +454,10 @@ impl Joining {
             }
             Event::Answered(number, answer) => {
                 // The time is right even in an answer that nobody waits for any more.
-                world.clock_ahead = answer.clock_ahead.or(world.clock_ahead);
+                if let Some(ahead) = answer.clock_ahead {
+                    world.clock_ahead = Some(ahead);
+                    world.clock_sampled_at = Some(world.turn.now);
+                }
                 if let Some(open) = self.open().filter(|open| open.number == number) {
                     let reply = service::read(open.route, &answer);
                     self.answered(reply);
