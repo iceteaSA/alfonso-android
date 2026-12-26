@@ -1,7 +1,10 @@
 package io.cortexkit.alfonso.calls
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.foundation.layout.Column
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -13,6 +16,7 @@ import io.cortexkit.alfonso.bridge.call.Why
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class SmallCallTest : ScreenTest() {
@@ -47,5 +51,20 @@ class SmallCallTest : ScreenTest() {
     fun `one that is over is closed`() = screen({ Small(over(Why.SoundFailed, wasRunning = true)) }) {
         onNodeWithContentDescription("Close").performTouchInput { click() }
         assertEquals(listOf<OnCall>(OnCall.Close), did)
+    }
+
+    @Test
+    fun `a call on hold shows the microphone off even when not muted`() {
+        val page = mutableStateOf(speaks.copy(isOnHold = true, isMuted = true))
+        screen({ Small(page.value) }) {
+            val view = checkNotNull(activity).window.decorView
+            fun picture() = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+            val muted = runOnUiThread { picture() }
+            runOnUiThread { page.value = page.value.copy(isMuted = false) }
+            waitForIdle()
+            val unmuted = runOnUiThread { picture() }
+
+            assertTrue("a call that is on hold must not show an open microphone", muted.sameAs(unmuted))
+        }
     }
 }

@@ -172,6 +172,22 @@ fn a_start_closes_the_connection_of_an_old_call() {
 }
 
 #[test]
+fn a_clock_set_ahead_does_not_forget_a_fresh_call_end() {
+    let now = phone_call::Now {
+        steady: SECOND,
+        real: START + 8 * DAY,
+    };
+    let (mut calls, _) = phone_call::Calls::start(&[line("{}")], now);
+    let actions = calls.handle(Event::SessionUp(MAC), now);
+    assert!(
+        actions.iter().any(
+            |action| matches!(action, Action::Ask { request, .. } if request.operation == END)
+        ),
+        "the computer no longer receives the end of the call: {actions:?}"
+    );
+}
+
+#[test]
 fn the_answer_to_the_end_can_say_why() {
     let with_failure = body(&json!({
         "call_id": CALL.id(), "status": "ended",

@@ -395,6 +395,24 @@ fn a_library_that_never_ends_is_given_up() {
 }
 
 #[test]
+fn a_slow_save_can_still_finish_an_accepted_pairing() {
+    let mut phone = Phone::joined();
+    let number = phone.pairs(PairedAlready::No);
+    phone.is_asked(number);
+    phone.does(Event::Accepted(true));
+
+    let actions = phone.waits(30 * SECOND);
+    phone.does(Event::PairingEnded(number, PairingResult::Paired));
+    phone.does(Event::ProofRead(number, Proof::Accepted));
+    assert_eq!(
+        phone.page(),
+        paired(Proof::Accepted),
+        "the phone reports failure even though it saved the computer"
+    );
+    assert_eq!(actions, [], "the phone cannot take back the person's yes");
+}
+
+#[test]
 fn the_result_of_the_proof_can_come_later_and_change() {
     let mut phone = Phone::joined();
     let number = phone.pairs(PairedAlready::No);

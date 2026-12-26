@@ -554,6 +554,25 @@ fn a_confirmation_whose_time_is_over_doesnt_show() {
 }
 
 #[test]
+fn a_confirmation_can_ring_if_it_is_delivered_again_after_the_clock_is_corrected() {
+    let mut phone = Phone::new();
+    let waiting = confirmation(NOW, NOW + 120_000);
+    phone.now = NOW + 600_000;
+    assert_eq!(
+        nothing(phone.hear("confirmation_waiting", "c1", &waiting)),
+        Why::Expired
+    );
+    phone.now = NOW + 1_000;
+    assert!(
+        matches!(
+            phone.hear("confirmation_waiting", "c1", &waiting),
+            Action::Show(_)
+        ),
+        "a live confirmation still does not ring after the phone clock is corrected"
+    );
+}
+
+#[test]
 fn a_kind_from_the_future_shows_that_there_is_something() {
     let mut phone = Phone::new();
     let text = |at: i64| json!({"kind": "new_kind", "new_id": "n", "eventAtMs": at, "title": "What?", "askId": "a"});
@@ -661,8 +680,21 @@ fn two_computers_with_the_same_number_are_never_mixed() {
     ));
 
     // Their times are apart as well: 95 on the one is nothing old for the other, which was at 51.
-    shown(phone.get(&from_laptop("delivery", &card(OTHER_MACHINE, 95))));
+    let earlier = phone.get(&from_laptop("delivery", &card(OTHER_MACHINE, 95)));
     let action = phone.hear("delivery", "el_1", &card(MACHINE, 60));
+    assert_eq!(
+        phone.screen.len(),
+        2,
+        "the second computer's approval replaced the first notification"
+    );
+    assert!(
+        tap(&phone, earlier)
+            == Some(Target::Approval {
+                computer: computer(LAPTOP),
+                id: "el_1".into(),
+                round: 0,
+            })
+    );
     let target = Target::Approval {
         computer: computer(STUDIO),
         id: "el_1".into(),

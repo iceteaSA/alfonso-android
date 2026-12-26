@@ -1,0 +1,77 @@
+package io.cortexkit.alfonso
+
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performTextInput
+import androidx.lifecycle.Lifecycle
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import io.cortexkit.alfonso.bridge.ChatPage
+import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.OnChat
+import io.cortexkit.alfonso.bridge.PageInput
+import io.cortexkit.alfonso.bridge.chat.Finding
+import io.cortexkit.alfonso.bridge.chat.Level
+import io.cortexkit.alfonso.bridge.chat.Says
+import io.cortexkit.alfonso.navigation.Destination
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+@RunWith(AndroidJUnit4::class)
+class FastPageOnPhoneTest {
+    @get:Rule val phone = createAndroidComposeRule<MainActivity>()
+
+    @Test
+    fun typingReachesTheSearchThatOpenedBeforeTheScreenWasComposed() {
+        val app = phone.activity.application as AlfonsoApplication
+        val (fonso, chat) = openChat(app, "Juniper")
+
+        phone.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        phone.runOnUiThread { app.screens.navigator.open(Destination.SearchInChat(fonso, chat.number)) }
+        phone.waitUntil(30_000) { app.core.pages.search.value != null }
+        val search = app.core.pages.search.value!!
+        assertEquals(Finding.Nothing, search.news.state)
+        phone.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+
+        phone.onNode(hasSetTextAction()).performTextInput("Porto")
+        phone.waitUntil(10_000) {
+            app.core.pages.search.value?.let { it.number == search.number && it.news.state != Finding.Nothing } == true
+        }
+    }
+
+    @Test
+    fun theStepTitleSurvivesAReplyBeforeTheSheetWasComposed() {
+        val app = phone.activity.application as AlfonsoApplication
+        val (fonso, chat) = openChat(app, "Cedar")
+        app.core.command(Kind.OnPage(chat.number, PageInput.Chat(OnChat.Shows(Level.Everything))))
+        val rows = app.core.pages.chat
+        phone.waitUntil(30_000) { rows.value?.rows?.any { it.says is Says.Stretch || it.says is Says.Call } == true }
+        rows.value!!.rows.filter { it.says is Says.Stretch }.forEach {
+            app.core.command(Kind.OnPage(chat.number, PageInput.Chat(OnChat.Folds(it.key, true))))
+        }
+        fun call() = rows.value?.rows?.firstNotNullOfOrNull { (it.says as? Says.Call)?.call?.call }
+        phone.waitUntil(30_000) { call() != null }
+        val id = checkNotNull(call())
+
+        phone.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
+        phone.runOnUiThread { app.screens.navigator.open(Destination.Step(fonso, chat.number, id)) }
+        phone.waitUntil(30_000) { app.core.pages.step.value?.news?.step?.call == id }
+        val title = app.core.pages.step.value!!.news.step.row.title
+        phone.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
+
+        phone.onNodeWithText(title).assertExists()
+    }
+
+    private fun openChat(app: AlfonsoApplication, name: String): Pair<FonsoId, ChatPage> {
+        // Without a screen lock, or on Android 10 a fingerprint, the page that asks for one covers the app until it is put off.
+        phone.runOnUiThread { app.screens.putOff.add(Question.Approvals) }
+        phone.waitUntil(30_000) { app.core.pages.home.value?.rows?.any { it.name == name } == true }
+        val fonso = app.core.pages.home.value!!.rows.first { it.name == name }.fonso
+        phone.runOnIdle { app.screens.picksAtDesk(fonso) }
+        phone.waitUntil(30_000) { app.core.pages.chat.value?.let { app.screens.chats.isOf(it, fonso) } == true }
+        return fonso to app.core.pages.chat.value!!
+    }
+}

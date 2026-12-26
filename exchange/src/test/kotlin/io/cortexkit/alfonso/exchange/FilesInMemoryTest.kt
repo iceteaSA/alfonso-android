@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.exchange
 import java.io.ByteArrayOutputStream
 import java.io.IOException
 import java.io.InputStream
+import java.io.OutputStream
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ThreadLocalRandom
 import java.util.concurrent.atomic.AtomicReference
@@ -11,6 +12,7 @@ import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -53,6 +55,33 @@ class FilesInMemoryTest {
         main.run()
         assertEquals("it doesn't wait for the first one", listOf<Any?>("second false"), said)
         assertEquals(0, places.seen[from("key").text]?.size)
+    }
+
+    @Test
+    fun restartingDoesNotLeaveAPartialRecoveryFileLookingSaved() {
+        val address = from("backup.ckrecovery")
+        val stopped = AssertionError("process ended")
+        val provider = object : Places by places {
+            override fun at(address: Address): Begun {
+                val begun = places.at(address)
+                return object : Begun by begun {
+                    override val out = object : OutputStream() {
+                        override fun write(byte: Int) {
+                            places.seen[address.text] = byteArrayOf(byte.toByte())
+                            throw stopped
+                        }
+                    }
+                }
+            }
+        }
+        FilesInMemory(provider, Writes(), threads, main).save(address, key, said::add)
+        assertTrue(stopped === assertThrows(AssertionError::class.java) { threads.run() })
+        assertEquals(1, places.seen.getValue(address.text).size)
+        assertTrue(said.isEmpty())
+
+        FilesInMemory(places, Writes(), threads, main)
+        runs()
+        assertNull("an incomplete recovery file remains visible after restart", places.seen[address.text])
     }
 
     @Test
