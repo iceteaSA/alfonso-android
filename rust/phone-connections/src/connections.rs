@@ -1160,7 +1160,13 @@ impl Connections {
         for key in waiting {
             self.goes_out(&key);
         }
-        self.settle(number, &About::Overview);
+        if self
+            .open
+            .as_ref()
+            .is_some_and(|open| open.key.computer == *computer)
+        {
+            self.settle(number, &About::Overview);
+        }
     }
 
     fn goes_out(&mut self, key: &ConnectionKey) {
