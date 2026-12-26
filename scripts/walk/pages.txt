@@ -1,0 +1,32 @@
+^Menu$
+^Needs you$
+^Fonsos$
+^Rooms$
+^New room$
+^Catalog$
+^Computers$
+^Permissions$
+^Settings$
+^Personalization$
+^Look & Feel$
+^Notifications$
+^Storage$
+^Diagnostics$
+^Licenses$
+^Delete your CortexKit account\?$
+^Add a computer$
+^Connections$
+^Quotas$
+^Budgets$
+^Flows$
+^History$
+^Hire a Fonso$
+^Sign-ins & keys$
+^Notes$
+^Projects and workspaces$
+^What this phone may use$
+^Device name$
+^What .* is made of$
+^Alfonso debug$
+^Discard your changes\?$
+⇄
