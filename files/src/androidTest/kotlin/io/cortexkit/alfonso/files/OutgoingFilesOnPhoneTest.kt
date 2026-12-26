@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.files
 
+import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.Color
@@ -318,6 +319,22 @@ class OutgoingFilesOnPhoneTest {
     fun aCameraThatWroteNothing() {
         outgoing.mkdirs()
         assertEquals(Trouble.Gone, notKept(answer { then -> files.prepareCamera { address, _ -> then(address) } }))
+    }
+
+    @Test
+    fun theAppStaysOpenWhenItCannotCreateTheCameraOutput() {
+        val isolated = object : ContextWrapper(context) {
+            override fun getApplicationContext() = this
+            override fun getFilesDir() = scratch
+        }
+        scratch("camera").writeText("a file where the camera folder should be")
+        val local = OutgoingFiles(isolated)
+        val cameraStarted = CompletableFuture<Uri>()
+        local.prepareCamera { address, _ -> cameraStarted.complete(address) }
+
+        val next = answer<KeepResult> { then -> local.keepDrawn("missing", null, then) }
+        assertTrue("the app must still answer after camera setup fails", next is KeepResult.NotKept)
+        assertFalse("the camera must not start without a writable destination", cameraStarted.isDone)
     }
 
     @Test

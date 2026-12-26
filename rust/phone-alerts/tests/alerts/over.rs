@@ -231,6 +231,32 @@ fn a_room_that_was_read_takes_the_alerts_of_its_posts_away_up_to_there() {
     );
 }
 
+#[test]
+fn a_late_mention_does_not_ring_after_a_restart_if_its_post_was_read() {
+    let mut phone = Phone::new();
+    for through in [5, 4] {
+        let read = [RoomRead {
+            room: "rm_1".into(),
+            through,
+        }];
+        assert!(phone.alerts.of_read_rooms(&read).unwrap().is_empty());
+    }
+    phone.restart();
+    for seq in [5, 6] {
+        let post = json!({"kind": "room_mention", "roomId": "rm_1", "postSeq": seq,
+                          "eventAtMs": 5, "machineId": MACHINE, "excerpt": "Look."});
+        phone.hear("room_mention", &format!("rm_1:{seq}"), &post);
+    }
+    assert!(
+        !phone.screen.contains_key("rm_1:5"),
+        "a mention for a post read before restart rang again"
+    );
+    assert!(
+        phone.screen.contains_key("rm_1:6"),
+        "the unread mention must still ring"
+    );
+}
+
 // The notices of a computer
 
 const DAY: i64 = 24 * HOUR;

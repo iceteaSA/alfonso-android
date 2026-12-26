@@ -175,6 +175,24 @@ fn a_snapshot_makes_an_older_question_useless() {
 }
 
 #[test]
+fn an_unreadable_notice_during_a_reading_requires_another_read() {
+    let (mut phone, watch) = Phone::shows(&run("v1", "running"));
+    let odd = json!({"frame": "future"});
+    let call = ask(&phone.is_told(watch, &odd));
+    assert_eq!(phone.is_told(watch, &odd), []);
+    phone.is_answered(call, &run("v2", "running"));
+    let orders = phone.waits(3 * SECOND);
+    assert_eq!(
+        orders.len(),
+        1,
+        "The run can stay out of date after the second notice"
+    );
+    let (_, order) = orders.into_iter().next().unwrap();
+    phone.is_answered(ask(&[order]), &run("v3", "done"));
+    assert_eq!(phone.shown().whole.state, State::Done);
+}
+
+#[test]
 fn a_notice_that_cant_be_read_says_that_something_has_changed() {
     for odd in [
         json!("hello"),

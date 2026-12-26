@@ -57,6 +57,25 @@ fn a_day_is_over_also_when_the_app_was_not_running() {
 }
 
 #[test]
+fn a_clock_set_ahead_does_not_erase_a_fresh_recording() {
+    let mut bench = Bench::ready();
+    bench.begins("r1");
+    bench.speaks("r1", SECOND);
+    bench.does(Event::CutOff(id("r1")));
+    bench.has_stopped();
+    bench.clock_change = 2 * DAY;
+    bench.ends_and_starts(SECOND);
+    assert!(
+        bench.strip().is_some(),
+        "Use it disappears after setting the clock ahead"
+    );
+    assert!(
+        bench.files.contains_key(&id("r1")),
+        "the fresh recording is deleted"
+    );
+}
+
+#[test]
 fn a_file_that_nobody_knows_goes_and_so_does_a_line_that_nobody_can_read() {
     let now = Now { steady: 0, real: 0 };
     let found = Found {

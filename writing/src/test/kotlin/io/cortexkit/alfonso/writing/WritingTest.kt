@@ -16,6 +16,7 @@ import io.cortexkit.alfonso.bridge.RoomId
 import io.cortexkit.alfonso.bridge.SentWords
 import io.cortexkit.alfonso.bridge.WritingField
 import io.cortexkit.alfonso.bridge.chat.Stops
+import io.cortexkit.alfonso.bridge.commands.CommandKey
 import io.cortexkit.alfonso.bridge.files.File
 import io.cortexkit.alfonso.bridge.outbox.RequestTooLong
 import io.cortexkit.alfonso.exchange.Added
@@ -303,6 +304,16 @@ class WritingTest {
     }
 
     @Test
+    fun `ending before a draft deletion is saved does not bring the words back`() {
+        val old = draft("See you", edition = 1)
+        val its = opened(old)
+        its.text.edit { replace(0, length, "") }
+        its.typed()
+        assertEquals(0, core.count<Kind.Draft>())
+        assertEquals("deleted draft words came back after restart", "", its.goesOn(old).words)
+    }
+
+    @Test
     fun `an old note never takes the place of newer words`() {
         val its = opened(draft("See", edition = 1))
         its.cursorToEnd()
@@ -363,6 +374,18 @@ class WritingTest {
         its.types("Hello")
         its.emptied(3, 1)
         assertEquals("only once", "Hello", its.words)
+    }
+
+    @Test
+    fun `a slash command does not clear text that was typed after the pick`() {
+        val its = opened()
+        its.chatIs(3)
+        its.types("/s")
+        its.does(3, OnCommands.Pick(CommandKey("prefrontal", "status")))
+        its.text.edit { replace(0, length, "/another draft") }
+        its.typed()
+        its.emptied(3, 1)
+        assertEquals("the command cleared a different draft", "/another draft", its.words)
     }
 
     @Test

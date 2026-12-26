@@ -224,8 +224,8 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         application.alerts.open = { navigator.goesTo(it) { kind -> core.command(kind) } }
         // The page of a call lies over the chat, and the navigator knows nothing of it.
         application.alerts.isSeen = { alert ->
-            val reads = readsNewest.takeIf { isUp && !callPlace.isShown && (!atDesk || chatAttention.value == it) }
-            isInFront(alert, navigator.where.value, seenPosts, reads, atDesk, deskPicked)
+            val reads = readsNewest.takeIf { isUp && (!atDesk || chatAttention.value == it) }
+            isInFront(alert, navigator.where.value, seenPosts, reads, atDesk, deskPicked, callIsShown = callPlace.isShown)
         }
         // Until the fields have what the last process has left, null, and then the old note counts.
         core.onScreen = { if (writings.hasBegun) ScreenNote(navigator.note(core.timeOfDay()), place = "", words = writings.words()) else null }
