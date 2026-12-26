@@ -1791,6 +1791,26 @@ fn a_saving_goes_on_after_a_new_start_with_the_same_bytes() {
     assert!(!hand.kept.contains_key(&Key::lasting("savings")));
 }
 
+#[test]
+fn correcting_the_clock_does_not_discard_a_fresh_pending_vault_save() {
+    let mut hand = ByHand::new();
+    hand.fills_a_form();
+    hand.does(OnSecrets::Save(hand.form().id));
+    let first = hand.taps.pop().expect("the first deposit went out");
+    hand.hears(Event::Tapped(first.number, TapEnd::NotSent));
+    hand.learns(&[studio(None)]);
+
+    hand.phone.now.steady += 60_000;
+    hand.phone.now.real += 2 * 86_400_000;
+    hand.hears(Event::Wakes);
+    hand.learns(&[studio(Some(6))]);
+
+    let [again] = &hand.taps[..] else {
+        panic!("correcting the date made the phone stop retrying a fresh save");
+    };
+    assert_eq!(ByHand::params(again), ByHand::params(&first));
+}
+
 /// With the new pairing the vault has another key of the phone, and could never open what was sealed before.
 #[test]
 fn a_computer_that_is_paired_anew_gets_nothing_from_before() {
