@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.call
 import android.Manifest
 import android.app.NotificationManager
 import android.content.Intent
+import android.hardware.camera2.CameraCharacteristics
 import android.hardware.camera2.CameraManager
 import android.media.AudioManager
 import android.net.Uri
@@ -17,6 +18,8 @@ import androidx.core.telecom.CallControlScope
 import androidx.core.telecom.CallsManager
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -30,6 +33,8 @@ import org.junit.Assume.assumeTrue
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.webrtc.CapturerObserver
+import org.webrtc.VideoFrame
 
 /** From here on, the made-up provider counts somebody as heard. Silence after its way through a codec isn't always zero. */
 private const val HEARD = 0.05
@@ -158,6 +163,56 @@ class CallOnPhoneTest {
         core.calls.give(Order.StopCamera(core.call))
         waitUntil("the camera is free") { camerasInUse.isEmpty() }
         provider.assertSeesNothing("stopped, although the gate is open")
+    }
+
+    @Test
+    fun closingTheCallCameraCancelsAQueuedLensChange() {
+        fun hasLens(facing: Int) = cameras.cameraIdList.any {
+            cameras.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == facing
+        }
+        assumeTrue(hasLens(CameraCharacteristics.LENS_FACING_BACK) && hasLens(CameraCharacteristics.LENS_FACING_FRONT))
+        WebRtcConnection.loadLibrary(context)
+        val camera = CallCamera(context, CallNumber(0, 42), HeldGate(SystemClock::elapsedRealtime), OwnPicture())
+        val observer = object : CapturerObserver {
+            override fun onCapturerStarted(success: Boolean) = Unit
+            override fun onCapturerStopped() = Unit
+            override fun onFrameCaptured(frame: VideoFrame) = Unit
+        }
+        val first = CountDownLatch(1)
+        val waiting = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val closed = CountDownLatch(1)
+        val frontOpened = CountDownLatch(1)
+        val frontWatcher = object : CameraManager.AvailabilityCallback() {
+            override fun onCameraUnavailable(id: String) {
+                if (cameras.getCameraCharacteristics(id).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_FRONT) {
+                    frontOpened.countDown()
+                }
+            }
+        }
+        cameras.registerAvailabilityCallback(frontWatcher, Handler(Looper.getMainLooper()))
+        var closeRequested = false
+        try {
+            camera.start(Lens.Back, observer, { first.countDown() }, {})
+            assertTrue("the first lens must be running", first.await(15, TimeUnit.SECONDS))
+
+            val work = CallCamera::class.java.getDeclaredField("work").apply { isAccessible = true }.get(camera) as Handler
+            work.post { waiting.countDown(); release.await(15, TimeUnit.SECONDS) }
+            assertTrue("the camera worker must be waiting", waiting.await(5, TimeUnit.SECONDS))
+            camera.start(Lens.Front, observer, {}, {})
+            camera.close { closed.countDown() }
+            closeRequested = true
+            release.countDown()
+
+            assertTrue("the camera must close", closed.await(15, TimeUnit.SECONDS))
+            instrumentation.waitForIdleSync()
+            assertEquals("the other lens must not open once the call camera has been told to close", 1L, frontOpened.count)
+        } finally {
+            if (!closeRequested) camera.close { closed.countDown() }
+            release.countDown()
+            closed.await(15, TimeUnit.SECONDS)
+            cameras.unregisterAvailabilityCallback(frontWatcher)
+        }
     }
 
     /**

@@ -236,6 +236,21 @@ class ShareSheetTest {
     }
 
     @Test
+    fun `a restored share still says that it sends only the first picture`() {
+        val animation = from("animation") to Theirs("image/gif", size = MOST_OF_A_FILE + 1, name = "animation.gif")
+        val original = shares(animation)
+        world.settles()
+        assertTrue((state.files.single().state as SharedFile.State.There).onlyFirstPicture)
+
+        world.ends()
+        sheet = open()
+        sheet.begin(original, cameBack = true)
+        world.settles()
+
+        assertTrue("the restored share must still warn about the missing frames", (state.files.single().state as SharedFile.State.There).onlyFirstPicture)
+    }
+
+    @Test
     fun `whatever happens, a share goes whole and once, or not at all`() {
         val types = listOf("image/jpeg", "image/gif", "image/bad", "text/plain")
         repeat(2_000) { seed ->
