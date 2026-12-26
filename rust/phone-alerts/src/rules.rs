@@ -26,6 +26,7 @@ pub(crate) struct Case<'a> {
     pub key: Option<&'a OpenKey>,
     /// Whether a notification with the tag of this message is on the screen.
     pub is_there: bool,
+    pub has_tag: &'a dyn Fn(&str) -> bool,
     /// The approval that the person has on the screen.
     pub in_front: Option<&'a ApprovalKey>,
     pub now: Now,
@@ -137,6 +138,13 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
         Ok(event) => event,
         Err(why) => return refuse(why),
     };
+    let tag = case.approval_tag(
+        &thing,
+        &computers,
+        &id,
+        is_unscoped_approval(&thing, &text),
+        kind,
+    );
 
     // Google doesn't keep the order, and a message can come twice. A confirmation begins and ends by two clocks, so its
     // end can look older than its beginning. That's why its end counts whatever its time is.
@@ -167,13 +175,13 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
             });
         }
         // Its time counts, also when there's nothing to take away: the alert may still be on its way.
-        let action = if !case.is_there {
+        let action = if !(case.has_tag)(&tag) {
             Action::Nothing(Why::NothingThere)
-        } else if case.is_of_another(&thing, &computers) {
+        } else if case.is_of_another(&tag, &thing, &computers) {
             Action::Nothing(Why::OfAnother)
         } else {
-            handled.tag = Some(id.clone());
-            Action::Remove { tag: id }
+            handled.tag = Some(tag.clone());
+            Action::Remove { tag }
         };
         return Answer {
             action,
@@ -232,14 +240,14 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
             Target::of(&thing, &id, expires, computer, event)
         }),
     };
-    let ticket = case.ticket(&about);
-    handled.tag = Some(id.clone());
+    let ticket = case.ticket(&tag, &about);
+    handled.tag = Some(tag.clone());
     handled.ticket = ticket.map(|ticket| ticket.0);
     let (public_text, group) = from_inside(kind);
     let words = words_for(kind, &text);
     Answer {
         action: Action::Show(Box::new(Show {
-            tag: id,
+            tag,
             group,
             title: words.title,
             text: words.text,
@@ -302,7 +310,7 @@ impl Case<'_> {
         not_opened: Option<NotOpened>,
     ) -> Answer {
         let tag = self.message.tag();
-        let ticket = self.ticket(about);
+        let ticket = self.ticket(tag, about);
         let handled = ticket.map(|ticket| Handled {
             tag: Some(tag.into()),
             ticket: Some(ticket.0),
@@ -378,11 +386,33 @@ impl Case<'_> {
         }
     }
 
+    fn approval_tag(
+        &self,
+        thing: &Thing,
+        computers: &[ComputerKey],
+        id: &str,
+        unscoped: bool,
+        kind: Kind,
+    ) -> String {
+        if unscoped && let [computer] = computers {
+            let key = computer.as_str();
+            let other = format!("\u{3}{}:{key}:{id}", key.len());
+            if (self.has_tag)(&other)
+                || (kind != Kind::Withdrawal
+                    && self.is_there
+                    && self.is_of_another(id, thing, computers))
+            {
+                return other;
+            }
+        }
+        id.into()
+    }
+
     /// Whether the notification that is there belongs to something else with the same id: another kind of thing, or the
     /// thing of another computer. Two computers can have the same number for two approvals.
-    fn is_of_another(&self, thing: &Thing, computers: &[ComputerKey]) -> bool {
+    fn is_of_another(&self, tag: &str, thing: &Thing, computers: &[ComputerKey]) -> bool {
         // When nobody knows, the computer that names exactly this id is believed.
-        let Ok(Some(shown)) = self.store.shown(self.message.tag()) else {
+        let Ok(Some(shown)) = self.store.shown(tag) else {
             return false;
         };
         if shown.kind == NOT_OPENED {
@@ -393,14 +423,14 @@ impl Case<'_> {
     }
 
     /// Keeps the target of a tap. When that isn't possible, the notification shows without one, and a tap opens the app.
-    fn ticket(&self, about: &About<'_>) -> Option<Ticket> {
+    fn ticket(&self, tag: &str, about: &About<'_>) -> Option<Ticket> {
         // A file that couldn't be opened a moment ago would cost the same time once more, and Android gives only a few
         // seconds. The notice of the service is the only one that comes here without having tried.
         if !self.store.is_open() && !self.message.is_server_notice {
             return None;
         }
         let new = NewTicket {
-            tag: self.message.tag(),
+            tag,
             computer: about.computer,
             kind: about.kind,
             target: &about.target.to_text(),
@@ -409,6 +439,10 @@ impl Case<'_> {
         };
         self.store.new_ticket(&new).ok().map(Ticket)
     }
+}
+
+fn is_unscoped_approval(thing: &Thing, text: &Text) -> bool {
+    matches!(thing, Thing::Approval { .. }) && !text.contains_key("notificationId")
 }
 
 /// Its computer says that the phone has just rung for the same thing. Anything but a plain "yes" means that it rings.
