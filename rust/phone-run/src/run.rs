@@ -46,6 +46,7 @@ pub struct Run {
     call: Option<Call>,
     /// What a notice has named and nobody has read yet.
     owed: Option<Owed>,
+    last_hint: u64,
     /// How long the computer may take for an answer.
     patience: Patience,
     /// How often in a row a call has brought nothing.
@@ -95,7 +96,10 @@ struct Call {
 
 /// A change that a notice has told without saying what it is. It has the digest of the new answer, if that could be read.
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct Owed(Option<Digest>);
+struct Owed {
+    sequence: u64,
+    digest: Option<Digest>,
+}
 
 impl Run {
     /// The page of the consult or the campaign with this id. Nothing is known of it yet.
@@ -115,6 +119,7 @@ impl Run {
             watch_failures: 0,
             call: None,
             owed: None,
+            last_hint: 0,
             patience: Patience::default(),
             failures: 0,
             paid_until: Millis::MIN,
@@ -359,7 +364,13 @@ impl Run {
                 self.hold(*graph, digest);
             }
             Notice::Hint(Some(digest)) if self.holds(&digest) => self.needs_no_reading(),
-            Notice::Hint(digest) => self.owed = Some(Owed(digest)),
+            Notice::Hint(digest) => {
+                self.last_hint += 1;
+                self.owed = Some(Owed {
+                    sequence: self.last_hint,
+                    digest,
+                });
+            }
         }
     }
 
@@ -410,11 +421,12 @@ impl Run {
         // named, so it's read once more. That a second answer brings nothing new shows that the two only count their bytes in
         // different ways. A hint that has come while the answer was on its way is always looked into.
         let is_from_before = call.owed == self.owed;
-        let named = self.owed.as_ref().and_then(|owed| owed.0.clone());
+        let named = self.owed.as_ref().and_then(|owed| owed.digest.clone());
         let mut name = digest;
         if named.is_none() || named.as_ref() == Some(&name) {
             // Without a name, only a hint from after the question is still owed.
-            self.owed.take_if(|owed| owed.0.is_some() || is_from_before);
+            self.owed
+                .take_if(|owed| owed.digest.is_some() || is_from_before);
         } else if let Some(named) = named
             && is_from_before
             && brings_nothing
