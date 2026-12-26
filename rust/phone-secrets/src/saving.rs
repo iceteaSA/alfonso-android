@@ -284,7 +284,7 @@ impl Secrets {
                 contents,
             }),
             params: None,
-            since: now,
+            since: self.retry_now(now),
             stage: Stage::Keys,
         });
         self.call(&vault, "secret.deposit_keys", empty(), For::Keys(saving));
@@ -338,6 +338,7 @@ impl Secrets {
 
     /// What has become of [`Order::Seal`]. Each one comes back once, and a second seal for one saving is thrown away.
     pub fn sealed(&mut self, id: &SavingId, sealed: Result<Sealed, CantSeal>, now: Millis) {
+        let retry_now = self.retry_now(now);
         let Some(one) = self.saving(id).filter(|one| one.stage == Stage::Sealing) else {
             return;
         };
@@ -360,7 +361,7 @@ impl Secrets {
         let params: Arc<str> = deposit.params(&sealed).into();
         one.params = Some(Params(params.clone()));
         one.stage = Stage::Keeping;
-        one.since = now;
+        one.since = retry_now;
         let line = Line {
             format: FORMAT,
             vault: one.vault.as_str().to_owned(),
@@ -415,10 +416,11 @@ impl Secrets {
     }
 
     fn sends(&mut self, id: &SavingId, now: Millis) {
+        let retry_now = self.retry_now(now);
         let Some(one) = self.saving(id) else {
             return;
         };
-        if one.is_too_late(now) {
+        if one.is_too_late(retry_now) {
             one.stage = Stage::Waits(Why::NoAnswer);
             return self.savings_are_too_old(now);
         }
@@ -431,7 +433,8 @@ impl Secrets {
     }
 
     pub(crate) fn is_too_late(&self, id: &SavingId, now: Millis) -> bool {
-        (self.savings.iter()).any(|one| one.id == *id && one.is_too_late(now))
+        let retry_now = self.retry_now(now);
+        (self.savings.iter()).any(|one| one.id == *id && one.is_too_late(retry_now))
     }
 
     /// Something has happened after which the same bytes can go again: a new session with this computer, or for `None`, a look
@@ -571,7 +574,8 @@ impl Secrets {
 
     /// Nothing is sent for longer than a day.
     pub(crate) fn savings_are_too_old(&mut self, now: Millis) {
-        let is_too_old = |one: &Under| one.ends_at().is_some_and(|end| now >= end);
+        let retry_now = self.retry_now(now);
+        let is_too_old = |one: &Under| one.ends_at().is_some_and(|end| retry_now >= end);
         if !self.savings.iter().any(is_too_old) {
             return;
         }
@@ -626,7 +630,7 @@ impl Secrets {
     }
 
     /// Takes over a line from before the start. It may have gone out.
-    pub(crate) fn saving_was_found(&mut self, id: SavingId, bytes: &[u8]) {
+    pub(crate) fn saving_was_found(&mut self, id: SavingId, bytes: &[u8], now: Millis) {
         let line: Option<Line> = serde_json::from_slice(bytes).ok();
         let line = line.filter(|line| {
             let vault = ComputerKey::from(line.vault.clone());
@@ -651,7 +655,9 @@ impl Secrets {
             operation: line.operation,
             deposit: None,
             params: Some(Params(line.params)),
-            since: line.since,
+            since: line
+                .since
+                .saturating_add(self.retry_now(now).saturating_sub(now)),
             stage: Stage::Waits(Why::NoAnswer),
         });
     }
