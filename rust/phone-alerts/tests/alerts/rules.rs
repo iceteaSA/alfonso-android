@@ -661,8 +661,21 @@ fn two_computers_with_the_same_number_are_never_mixed() {
     ));
 
     // Their times are apart as well: 95 on the one is nothing old for the other, which was at 51.
-    shown(phone.get(&from_laptop("delivery", &card(OTHER_MACHINE, 95))));
+    let earlier = phone.get(&from_laptop("delivery", &card(OTHER_MACHINE, 95)));
     let action = phone.hear("delivery", "el_1", &card(MACHINE, 60));
+    assert_eq!(
+        phone.screen.len(),
+        2,
+        "the second computer's approval replaced the first notification"
+    );
+    assert!(
+        tap(&phone, earlier)
+            == Some(Target::Approval {
+                computer: computer(LAPTOP),
+                id: "el_1".into(),
+                round: 0,
+            })
+    );
     let target = Target::Approval {
         computer: computer(STUDIO),
         id: "el_1".into(),
