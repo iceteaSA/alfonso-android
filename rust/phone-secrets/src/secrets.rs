@@ -163,6 +163,7 @@ pub struct Secrets {
     pub(crate) deletions: Vec<Deletion>,
     pub(crate) keeps: Vec<Keep>,
     pub(crate) savings: Vec<Under>,
+    retry_clock: Option<Millis>,
     pub(crate) said: Vec<Said>,
     out: BTreeMap<CallId, Out>,
     /// Refused because the vault didn't know the phone. They go again when it does.
@@ -267,7 +268,7 @@ impl Secrets {
             self.removals = memory.removals;
         }
         for (id, bytes) in lines {
-            self.saving_was_found(id, &bytes);
+            self.saving_was_found(id, &bytes, now);
         }
         self.tick(now);
     }
@@ -839,14 +840,22 @@ impl Secrets {
         }
     }
 
-    /// The time has gone on. It's to be called at the moment of [`wake_at`](Self::wake_at), and nothing happens if it's called
-    /// more often.
+    /// Supplies the steady time for save retries. Call before each event, including restore.
+    pub fn observe_retry_clock(&mut self, steady: Millis) {
+        self.retry_clock = Some(steady);
+    }
+
+    pub(crate) fn retry_now(&self, wall: Millis) -> Millis {
+        self.retry_clock.unwrap_or(wall)
+    }
+
+    /// Checks for expired save retries. Calling this before the deadline has no effect.
     pub fn tick(&mut self, now: Millis) {
         self.savings_are_too_old(now);
     }
 
-    /// When [`tick`](Self::tick) has something to do. For the rows of the page that's in
-    /// [`Page::changes_at`](crate::Page::changes_at).
+    /// The next save retry deadline, on the clock supplied by [`observe_retry_clock`](Self::observe_retry_clock).
+    /// Without a steady clock it uses wall time. Row deadlines are in [`Page::changes_at`](crate::Page::changes_at).
     pub fn wake_at(&self) -> Option<Millis> {
         (self.savings.iter())
             .filter_map(|saving| saving.ends_at())

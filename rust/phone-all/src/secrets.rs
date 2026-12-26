@@ -1024,6 +1024,7 @@ impl Feature for Secrets {
     ) -> Orders {
         let mut orders = Vec::new();
         self.ahead = now.real.saturating_sub(now.steady);
+        self.rules.observe_retry_clock(now.steady);
         if !std::mem::replace(&mut self.has_asked, true) {
             orders.extend([Order::Find(memory()), Order::Find(lines())]);
         }
@@ -1099,8 +1100,11 @@ impl Feature for Secrets {
         // While the app is in the back, nobody sees that a row is another one.
         let is_in_front = self.facts.as_ref().is_some_and(|facts| facts.in_front);
         let changes = self.changes_at.filter(|_| is_in_front);
-        let times = self.rules.wake_at().into_iter().chain(changes);
-        let times = times.map(|at| self.steady(at));
+        let times = self
+            .rules
+            .wake_at()
+            .into_iter()
+            .chain(changes.map(|at| self.steady(at)));
         waiting.map(|its| its.until).chain(times).min()
     }
 }
