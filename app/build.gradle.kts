@@ -42,6 +42,7 @@ android {
         applicationId = "io.cortexkit.alfonso"
         versionCode = number
         versionName = "0.1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // The Google client ID of account.cortexkit.io, which is public. The account service takes only a token that was made for this
         // client, and none that was made for the app's own.
         buildConfigField("String", "GOOGLE_CLIENT", "\"803726822751-9oou8h5rd2j7js8a89nk0de7b9l0h6c7.apps.googleusercontent.com\"")
@@ -151,6 +152,11 @@ dependencies {
     // Only the list of pages in the debug app opens it until a chat does.
     debugImplementation(project(":drawing"))
     testImplementation(libs.junit)
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
+    androidTestImplementation(platform(libs.compose.bom))
+    androidTestImplementation(libs.compose.ui.test)
 }
 
 // CallsForCoreTest compares the number that Kotlin has with the core's own.
