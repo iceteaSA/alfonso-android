@@ -1,5 +1,5 @@
 diff --git a/home/src/test/kotlin/io/cortexkit/alfonso/home/DeskTest.kt b/home/src/test/kotlin/io/cortexkit/alfonso/home/DeskTest.kt
-index 79bcdc2ddba46de433ab93f03aa18d244165bbbf..6624915a224c8056a318991c8e117bc86a02e4d5 100644
+index 79bcdc2ddba46de433ab93f03aa18d244165bbbf..d20fdf68d237662c4d4b5c9fd120e1a6dcc66333 100644
 --- a/home/src/test/kotlin/io/cortexkit/alfonso/home/DeskTest.kt
 +++ b/home/src/test/kotlin/io/cortexkit/alfonso/home/DeskTest.kt
 @@ -23,11 +23,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
@@ -16,19 +16,24 @@ index 79bcdc2ddba46de433ab93f03aa18d244165bbbf..6624915a224c8056a318991c8e117bc8
  import androidx.compose.ui.unit.dp
  import io.cortexkit.alfonso.bridge.Asker
  import io.cortexkit.alfonso.bridge.FonsoId
-@@ -63,6 +65,7 @@ import io.cortexkit.alfonso.ui.rememberTalk
+@@ -63,8 +65,10 @@ import io.cortexkit.alfonso.ui.rememberTalk
  import io.cortexkit.alfonso.ui.things.shown
  import io.cortexkit.alfonso.ui.windowLayout
  import org.junit.Assert.assertEquals
 +import org.junit.Assert.assertNotEquals
  import org.junit.Assert.assertTrue
  import org.junit.Test
++import org.robolectric.shadows.ShadowInstrumentation
  
-@@ -128,6 +131,20 @@ class DeskTest : ScreenTest() {
+ class DeskTest : ScreenTest() {
+     private val harbour = all.first { it.name == "Harbour" }.copy(
+@@ -128,6 +132,22 @@ class DeskTest : ScreenTest() {
  
      @Test fun `board beside the chat`() = looks("desk-board-and-chat", Display.desks) { besideChat() }
  
 +    @Test fun `who goes through the rail with a keyboard sees at which Fonso they are`() {
++        // Android knows a finger and keys, and a button only gets the focus with keys.
++        ShadowInstrumentation.getInstrumentation().setInTouchMode(false)
 +        screen({ overview(harbour.fonso, {}) }, Display.Desk720) {
 +            for (name in listOf("Harbour", "Tally")) {
 +                val place = onNodeWithContentDescription(name).getUnclippedBoundsInRoot()

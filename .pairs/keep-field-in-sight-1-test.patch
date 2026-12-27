@@ -1,0 +1,64 @@
+diff --git a/ui/src/test/kotlin/io/cortexkit/alfonso/ui/WritingTest.kt b/ui/src/test/kotlin/io/cortexkit/alfonso/ui/WritingTest.kt
+index 6f0ac44816bf2d013f796556b5b828b32f752a19..f583afa525014b9520c4d520f97fcd2af7f01c88 100644
+--- a/ui/src/test/kotlin/io/cortexkit/alfonso/ui/WritingTest.kt
++++ b/ui/src/test/kotlin/io/cortexkit/alfonso/ui/WritingTest.kt
+@@ -2,13 +2,17 @@
+ 
+ package io.cortexkit.alfonso.ui
+ 
++import androidx.compose.foundation.layout.Box
++import androidx.compose.foundation.layout.height
+ import androidx.compose.runtime.Composable
+ import androidx.compose.runtime.getValue
+ import androidx.compose.runtime.mutableStateOf
+ import androidx.compose.runtime.setValue
++import androidx.compose.ui.Modifier
+ import androidx.compose.ui.graphics.ImageBitmap
+ import androidx.compose.ui.test.ExperimentalTestApi
+ import androidx.compose.ui.test.click
++import androidx.compose.ui.test.getUnclippedBoundsInRoot
+ import androidx.compose.ui.test.hasSetTextAction
+ import androidx.compose.ui.test.hasText
+ import androidx.compose.ui.test.onNodeWithContentDescription
+@@ -16,11 +20,14 @@ import androidx.compose.ui.test.onNodeWithText
+ import androidx.compose.ui.test.onRoot
+ import androidx.compose.ui.test.performTextInput
+ import androidx.compose.ui.test.performTouchInput
++import androidx.compose.ui.test.requestFocus
+ import androidx.compose.ui.test.swipeDown
++import androidx.compose.ui.unit.dp
+ import io.cortexkit.alfonso.ui.checks.Display
+ import io.cortexkit.alfonso.ui.checks.ScreenTest
+ import io.cortexkit.alfonso.words.R
+ import org.junit.Assert.assertEquals
++import org.junit.Assert.assertTrue
+ import org.junit.Test
+ 
+ /** Writing in a card, the talk below a question, choosing above a list, and a list in a sheet. */
+@@ -138,6 +145,26 @@ class WritingTest : ScreenTest() {
+         }
+     }
+ 
++    /** The line with the cursor alone isn't enough: nobody would see the end of the field, and how to send what they write. */
++    @Test
++    fun `the keyboard leaves the whole field in sight, with its button`() {
++        screen({
++            Page(own("Juniper asks"), {}, say(R.string.page_close), isOver = true) {
++                item("above") { Box(Modifier.height(390.dp)) }
++                item("answer") { WritingCard(own("Your answer"), FromCore(1, 1, "Tuesday"), { _, _ -> }, own("Type an answer"), own("Send answer"), {}, Press.Yes) }
++                item("below") { Box(Modifier.height(600.dp)) }
++            }
++        }) {
++            onNode(hasSetTextAction()).requestFocus()
++            waitForIdle()
++            keyboard(Display.Light, 300)
++            mainClock.advanceTimeBy(1_000)
++            waitForIdle()
++            val button = onNodeWithText("Send answer").getUnclippedBoundsInRoot()
++            assertTrue("the button ends at ${button.bottom}", button.bottom <= (Display.Light.height - 300).dp)
++        }
++    }
++
+     @Test
+     fun `what stands on a sheet with a list can be pressed`() {
+         val heard = ArrayList<String>()
