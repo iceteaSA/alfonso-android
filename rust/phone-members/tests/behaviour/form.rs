@@ -248,6 +248,21 @@ fn a_computer_that_cannot_make_a_room_says_so() {
     assert!(!phone.form().computers[1].cannot);
 }
 
+/// The sheet says that it can't, so the button below that doesn't invite a tap.
+#[test]
+fn no_room_is_asked_of_a_computer_that_cannot_make_one() {
+    let mut phone = titled("Release planning");
+    assert!(phone.form().can_create);
+    for computer in &mut phone.around.computers {
+        computer.offers.create = Some(false);
+    }
+    let _ = phone.looks_around();
+    let page = phone.form();
+    assert_eq!(page.computer, Some(STUDIO.into()));
+    assert!(!page.can_create);
+    assert_eq!(phone.does(Did::Create), []);
+}
+
 #[test]
 fn the_fonsos_stand_by_name_and_the_search_only_hides() {
     let mut phone = sheet();
