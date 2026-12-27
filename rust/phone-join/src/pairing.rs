@@ -60,6 +60,8 @@ pub(crate) enum Pairing {
         why: PairingEnd,
         /// The code of another computer with the name of a paired one, in case the person wants it, too.
         code: Option<Code>,
+        /// The library still saves this one. The page has given up, but the person's yes still counts.
+        saves: Option<PairingId>,
     },
 }
 
@@ -124,6 +126,7 @@ impl Pairing {
             name,
             why,
             code: None,
+            saves: None,
         }
     }
 
@@ -304,6 +307,7 @@ impl Pairing {
                         name: Some(name),
                         why: PairingEnd::SameName,
                         code: Some(code),
+                        saves: None,
                     },
                     PairedAlready::No | PairedAlready::SameComputer => {
                         Self::await_list(code, &world.turn)
@@ -379,6 +383,20 @@ impl Pairing {
 
     /// The library has ended.
     pub fn result(&mut self, number: PairingId, result: PairingResult, world: &mut World) {
+        if let Self::Ended { name, saves, .. } = self
+            && *saves == Some(number)
+        {
+            if matches!(result, PairingResult::Paired) {
+                world.has_computers = true;
+                // Not the way over `AwaitingSession`: a scanner may be open by now, and its code must not be refused.
+                *self = Self::Paired {
+                    pairing: number,
+                    name: name.take().unwrap_or_default(),
+                    proof: Proof::NotKnownYet,
+                };
+            }
+            return;
+        }
         let Self::Running(running) = self else {
             return;
         };
@@ -544,7 +562,12 @@ impl Pairing {
                 let is_over = running.until.is_some_and(|at| world.turn.is_overdue(at));
                 if is_over {
                     world.turn.act(Action::CancelPairing(running.pairing));
-                    *self = Self::ended(running.name.take(), PairingEnd::DidntFinish);
+                    *self = Self::Ended {
+                        name: running.name.take(),
+                        why: PairingEnd::DidntFinish,
+                        code: None,
+                        saves: matches!(running.step, Step::Saving).then_some(running.pairing),
+                    };
                 }
                 is_over
             }
