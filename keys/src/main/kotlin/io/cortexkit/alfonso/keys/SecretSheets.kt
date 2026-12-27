@@ -305,6 +305,7 @@ private fun Sealed(fields: List<SealedField>, sheet: SheetId, sealed: Words, wor
 @Composable
 fun ServiceKeySheet(
     page: SecretsPage?, does: (OnSecrets) -> Unit, onClose: () -> Unit, opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
+    readyPrograms: Set<Pair<ComputerKey, Program>> = emptySet(),
 ) {
     val sheet = (page ?: return).sheet
     val words = secretWords(page)

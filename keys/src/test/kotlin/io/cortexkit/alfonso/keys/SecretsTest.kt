@@ -398,6 +398,24 @@ class SecretsTest : ScreenTest() {
         }
     }
 
+    @Test
+    fun `a saved key no longer offers to install a program that just became ready`() {
+        val computer = service.computer.key
+        val claude = computer to NeededProgram.ClaudeCode
+        val lines = listOf(NeededProgram.ClaudeCode, NeededProgram.Pi).map {
+            ProgramLine(computer, it, ProgramSays.Missing, InstallKind.Install, OpenWith.Install, null)
+        }
+        val page = secrets(null, sheet = Sheet.Service(service.copy(isSaved = true))).copy(savedPrograms = lines)
+        var ready by mutableStateOf(emptySet<Pair<ComputerKey, NeededProgram>>())
+        screen({ ServiceKeySheet(page, {}, {}, readyPrograms = ready) }) {
+            onNodeWithText("You need Claude Code to use this sign-in.").assertExists()
+            runOnIdle { ready = setOf(claude) }
+            onNodeWithText("You need Claude Code to use this sign-in.").assertDoesNotExist()
+            onNodeWithText("You need Pi to use this sign-in.").assertExists()
+            onNodeWithText("Install…").assertExists()
+        }
+    }
+
     /** Does with a form what the core does: it has every letter, and of a sealed field only whether something stands in it. */
     private inner class Core(start: FormPage) {
         var form by mutableStateOf(start)
