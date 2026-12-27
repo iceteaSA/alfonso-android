@@ -20,6 +20,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performScrollToIndex
@@ -113,6 +114,33 @@ class DeskReflowTest : ScreenTest() {
                 sheet.assertExists()
                 onNodeWithText("Studio").assertExists()
             }
+        }
+    }
+
+    @Test
+    fun `Ctrl Enter does not send a draft behind a list sheet`() {
+        var covered by mutableStateOf(false)
+        var sends = 0
+        val draft = TextFieldState()
+        val keys = object : OnBarField {
+            override fun writes(isWriting: Boolean) {}
+            override fun returns(): Boolean { sends++; return true }
+            override fun list(key: ListKey) = false
+        }
+        screen({
+            room {
+                UnderSheets(covered) {
+                    BarField(draft, own("Message Juniper"), keys, NamesIn { emptyList() }, WritingWords::quote, own("Remove quote"))
+                }
+                if (covered) ListSheet({}, own("Bell")) {}
+            }
+        }, Display.Desk840) {
+            onNode(hasSetTextAction()).performTextInput("Keep this unsent")
+            runOnIdle { covered = true }
+            onNodeWithText("Bell").assertExists()
+            onRoot().performKeyInput { keyDown(Key.CtrlLeft); pressKey(Key.Enter); keyUp(Key.CtrlLeft) }
+            assertEquals("nothing is sent behind the Bell", 0, sends)
+            assertEquals("Keep this unsent", draft.text.toString())
         }
     }
 
