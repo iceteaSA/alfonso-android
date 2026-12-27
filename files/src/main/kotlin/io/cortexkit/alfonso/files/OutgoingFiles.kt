@@ -171,9 +171,15 @@ class OutgoingFiles(context: Context) {
      *
      * Android opens the camera app only if this app has the permission for the camera itself, because it asks for
      * it to scan codes. On a phone without any camera app, starting the intent throws ActivityNotFoundException.
+     *
+     * @param notMade the empty file couldn't be made. It's called in the place of [then].
      */
-    fun prepareCamera(then: (address: Uri, camera: Intent) -> Unit) = copying.execute {
-        val address = CameraFiles.next(application)
+    fun prepareCamera(notMade: () -> Unit, then: (address: Uri, camera: Intent) -> Unit) = copying.execute {
+        val address = try {
+            CameraFiles.next(application)
+        } catch (_: IOException) {
+            return@execute notMade()
+        }
         // Android gives the camera app the right to this one file by itself, because it stands in this place.
         then(address, Intent(MediaStore.ACTION_IMAGE_CAPTURE).putExtra(MediaStore.EXTRA_OUTPUT, address))
     }
