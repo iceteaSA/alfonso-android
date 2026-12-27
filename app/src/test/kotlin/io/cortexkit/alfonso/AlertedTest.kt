@@ -136,6 +136,13 @@ class AlertedTest {
     }
 
     @Test
+    fun `a question update can ring when the full call covers the question`() {
+        val underCall = Where(above = listOf(Destination.Question(QuestionId("q1"), null)))
+        assertTrue(isInFront(question, underCall, null, null, callIsShown = false))
+        assertFalse("the update is silenced even though the question is hidden", isInFront(question, underCall, null, null, callIsShown = true))
+    }
+
+    @Test
     fun `no alert for what a chat has just shown`() {
         val juniper = FonsoId("juniper")
         val message = Target.Message(studio, juniper, "s", "call 7", eventAtMs = 5, "broca", "opencode")

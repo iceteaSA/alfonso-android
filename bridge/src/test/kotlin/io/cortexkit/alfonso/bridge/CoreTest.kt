@@ -468,6 +468,24 @@ class CoreTest {
     // ---- Hangs ----
 
     @Test
+    fun `the foreground app restarts if opening never gets an alert list`() {
+        val screen = OnTheScreen()
+        process.end()
+        process = Process(notifications = screen)
+        core.start()
+        val answer = checkNotNull(screen.looks.poll(30, TimeUnit.SECONDS))
+        try {
+            // The app is in front since before the answer about the phone, so no signal says so.
+            eventually("the foreground app restarts instead of staying on its opening screen") {
+                phone.advance(SECOND)
+                phone.ends == 1
+            }
+        } finally {
+            answer(OnDisplay(emptyList(), AlertsAre.NotAllowed))
+        }
+    }
+
+    @Test
     fun `after a hang the next process has the page, the words and all taps`() {
         val words = FieldWords(ComputerKey("c"), Field.Fonso(FonsoId("a")), "not sent yet", 5)
         core.onScreen = { ScreenNote("fonso", "row 7", listOf(words)) }

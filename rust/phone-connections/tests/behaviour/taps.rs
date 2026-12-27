@@ -418,6 +418,49 @@ fn asking_for_access_is_switched_and_shown_as_the_computer_has_it() {
     assert_eq!(bench.asked(), [""; 0]);
 }
 
+#[test]
+fn another_computers_reply_does_not_settle_ask_for_access() {
+    let its = |on: bool| with(row("a"), json!({ "ask_for_access": on }));
+    let mut bench = Bench::new(2);
+    bench.opens(0, "a");
+    bench.hears("connections.overview", &overview("d1", &[its(true)]));
+    bench.does(Event::AskForAccess(false));
+    let call = bench.goes_out(&its(true));
+    bench.ends(
+        &call,
+        &json!({"connection_id": "a", "ask_for_access": false}),
+    );
+    let readback = bench.take("connections.overview");
+    assert_eq!(readback.computer, key(0));
+
+    bench.does(Event::Close);
+    bench.does(Event::Front(Some(Front::List)));
+    let _ = bench.take("connections.overview");
+    let other = bench.take("connections.overview");
+    assert_eq!(other.computer, key(1));
+    let clicked = bench
+        .all
+        .list()
+        .rows
+        .into_iter()
+        .find(|row| row.key.computer == key(0))
+        .unwrap();
+    bench.does(Event::Open {
+        key: clicked.key,
+        seen: Some(clicked.seen),
+    });
+    bench.does(Event::Front(Some(Front::Connection)));
+
+    bench.answers(&other, &overview("d2", &[row("b")]));
+    assert_eq!(
+        bench.state(),
+        Some(SAVING),
+        "the phone stops checking before the computer with the changed setting replies"
+    );
+    bench.answers(&readback, &overview("d2", &[its(false)]));
+    assert_eq!(bench.state(), Some(ChangeState::Saved));
+}
+
 /// A Fonso has asked for more access, and the page leads to the approval that waits. While the person taps, another one can have come in its
 /// place. Then nothing opens, because they meant the one that they saw.
 #[test]
