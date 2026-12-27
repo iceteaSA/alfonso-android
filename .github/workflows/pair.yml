@@ -154,11 +154,11 @@ jobs:
         run: |
           python3 scripts/walk/computer.py enroll
           python3 scripts/walk/computer.py group walk
-          mkdir -p ~/Work/garden && cd ~/Work/garden && git init -q -b main && echo '# Garden' > README.md && git add . && git -c user.name=me -c user.email=me@example.com commit -qm Start
+          mkdir -p "$RUNNER_TEMP/garden" && cd "$RUNNER_TEMP/garden" && git init -q -b main && echo '# Garden' > README.md && git add . && git -c user.name=me -c user.email=me@example.com commit -qm Start
           cd "$GITHUB_WORKSPACE"
           python3 scripts/walk/computer.py key || true
           python3 scripts/walk/computer.py ck packages status --computer || true
-          python3 scripts/walk/computer.py project garden ~/Work/garden || true
+          python3 scripts/walk/computer.py project garden "$RUNNER_TEMP/garden" || true
           timeout 600 python3 scripts/walk/computer.py hire garden Mina || echo '::warning::no agent'
           tail -2 "$PAIR/model/requests.jsonl" | cut -c1-300 || true
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
