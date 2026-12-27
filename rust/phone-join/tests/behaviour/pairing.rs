@@ -395,6 +395,40 @@ fn a_library_that_never_ends_is_given_up() {
 }
 
 #[test]
+fn a_computer_that_is_saved_after_the_limit_counts_all_the_same() {
+    let mut phone = Phone::joined();
+    let number = phone.pairs(PairedAlready::No);
+    phone.is_asked(number);
+    phone.does(Event::Accepted(true));
+    phone.waits(30 * SECOND);
+    assert_eq!(
+        phone.page(),
+        ended(Some(home()), PairingEnd::DidntFinish, Again::NewCode)
+    );
+    phone.does(Event::PairingEnded(number, PairingResult::Paired));
+    assert_eq!(phone.page(), paired(Proof::NotKnownYet));
+    phone.does(Event::ProofRead(number, Proof::Accepted));
+    assert_eq!(phone.page(), paired(Proof::Accepted));
+}
+
+#[test]
+fn a_late_result_changes_nothing_after_the_next_code() {
+    let mut phone = Phone::joined();
+    let number = phone.pairs(PairedAlready::No);
+    phone.is_asked(number);
+    phone.does(Event::Accepted(true));
+    phone.waits(30 * SECOND);
+    let next = phone.pairs(PairedAlready::No);
+    assert_ne!(next, number);
+    let page = phone.page();
+    assert_eq!(
+        phone.does(Event::PairingEnded(number, PairingResult::Paired)),
+        []
+    );
+    assert_eq!(phone.page(), page);
+}
+
+#[test]
 fn the_result_of_the_proof_can_come_later_and_change() {
     let mut phone = Phone::joined();
     let number = phone.pairs(PairedAlready::No);
