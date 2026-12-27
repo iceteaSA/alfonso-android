@@ -22,21 +22,25 @@ env:
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
-  red:
-    name: Our tests without the repairs
+  face:
+    name: ${{ matrix.what }}
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { what: Without the repair, ref: 06526e2fd3a20bb309575f1f14088b29e7472e80 }
+          - { what: With the repair, ref: 5ac24634cceac0e36f880cec34fc85e30e5f60bf }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          ref: ${{ matrix.ref }}
       - uses: ./.github/actions/android
-      - run: rustup toolchain install && rustup target add x86_64-linux-android
-        working-directory: rust
-      - name: Our tests alone
+      - name: The tests of the faces
         env:
           GRADLE_OPTS: -Dorg.gradle.workers.max=2
         run: |
           source scripts/android-env.sh
-          ./gradlew --continue -Palfonso.processor=x86_64 \
-            :pairing:testDebugUnitTest --tests '*JoiningTest*'
+          ./gradlew --continue -Palfonso.processor=x86_64 :ui:things:testDebugUnitTest --tests '*FacesTest*'
