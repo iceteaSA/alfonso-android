@@ -14,7 +14,8 @@ use phone_core::{Announced, Away, Carries, LinkId, Report, SessionId};
 use phone_store::LibraryStore;
 use phone_wire::operations::{Kind, OPERATIONS};
 use phone_wire::services::{
-    COLLICULUS, OCCIPITAL, PERSON_WROTE, PREFRONTAL, ServiceWords, WAKES_SLEEPING,
+    BUDGET_SCREEN, COLLICULUS, OCCIPITAL, PERSON_WROTE, PREFRONTAL, ServiceWords, WAKES_SLEEPING,
+    WORKER_CONTROL,
 };
 use phone_wire::{ATTACHMENT_APPEND, MEDIA_APPEND, UPLOAD_CHUNK};
 use tokio::sync::mpsc::UnboundedReceiver;
@@ -115,7 +116,12 @@ impl Offers {
             let words: BTreeSet<_> = module
                 .provides
                 .iter()
-                .filter(|word| matches!(word.as_str(), WAKES_SLEEPING | PERSON_WROTE))
+                .filter(|word| {
+                    matches!(
+                        word.as_str(),
+                        WAKES_SLEEPING | PERSON_WROTE | WORKER_CONTROL | BUDGET_SCREEN
+                    )
+                })
                 .cloned()
                 .collect();
             (!words.is_empty()).then(|| (module.module_id.clone(), words))
