@@ -144,9 +144,11 @@ internal fun zoneNow(): Zone {
 
 // ---- What it's made of ----
 
+internal data class MakeupVisit(val fonso: FonsoId, val visit: Int)
+
 /** @param draft what the person had changed and not saved when Android ended the app, see [forms]. */
 internal fun madeOf(page: Destination.MadeOf, draft: Bytes? = null) =
-    Needs.OfFeature("${page.name}, ${page.visit}", Open.Makeup(OpenMakeup(page.fonso, page.tab, draft)))
+    Needs.OfFeature(MakeupVisit(page.fonso, page.visit), Open.Makeup(OpenMakeup(page.fonso, page.tab, draft)))
 
 @Composable
 internal fun MadeOf(page: Destination.MadeOf, core: Core, navigator: Navigator, open: OpenPages, says: AndroidSays) =
