@@ -6,6 +6,7 @@ import android.os.HandlerThread
 import android.os.SystemClock
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicReference
 import org.webrtc.Camera2Enumerator
 import org.webrtc.CameraVideoCapturer
 import org.webrtc.CapturerObserver
@@ -31,6 +32,9 @@ internal class CallCamera(
     private val thread = HandlerThread("call-camera").apply { start() }
     private val work = Handler(thread.looper)
 
+    /** Another object with each [stop], so that a lens that still waits for its turn finds that nobody wants it any more. Null after [close]. */
+    private val opening = AtomicReference<Any?>(Any())
+
     // These belong to the thread of the camera.
     private var graphics: EglBase? = null
     private var session: Session? = null
@@ -40,12 +44,15 @@ internal class CallCamera(
 
     /** Opens the camera in place of the one that is on. [on] and [off] come on other threads, [off] perhaps more than once. */
     fun start(lens: Lens, into: CapturerObserver, on: () -> Unit, off: () -> Unit) {
+        val wanted = opening.get() ?: return
         work.post {
+            if (opening.get() !== wanted) return@post
             stopNow()
+            if (opening.get() !== wanted) return@post
             try {
                 val graphics = graphics ?: EglBase.create().also { graphics = it }
                 // Known before it opens: what it has opened by the time something fails has to be closed, too.
-                Session(into, on, off).also { session = it }.open(graphics.eglBaseContext, lens)
+                Session(into, on, off, wanted).also { session = it }.open(graphics.eglBaseContext, lens)
             } catch (_: RuntimeException) {
                 stopNow()
                 off()
@@ -54,11 +61,13 @@ internal class CallCamera(
     }
 
     fun stop() {
+        opening.updateAndGet { if (it == null) null else Any() }
         work.post(::stopNow)
     }
 
     /** Lets go of everything, and then calls [then], on the thread of the camera. */
     fun close(then: () -> Unit) {
+        opening.set(null)
         work.post {
             stopNow()
             if (isUnseen) quietly { graphics?.release() }
@@ -80,6 +89,7 @@ internal class CallCamera(
         private val into: CapturerObserver,
         private val on: () -> Unit,
         private val off: () -> Unit,
+        private val wanted: Any,
     ) : CameraVideoCapturer.CameraEventsHandler {
         private var textures: SurfaceTextureHelper? = null
         private var capturer: CameraVideoCapturer? = null
@@ -97,7 +107,7 @@ internal class CallCamera(
             this.capturer = capturer
             own.begin(OwnPicture.Source(graphics, isMirrored = cameras.isFrontFacing(name)))
             capturer.initialize(textures, context, CameraOutlet(call, gate, SystemClock::elapsedRealtime, on, own::frame, ::send))
-            capturer.startCapture(WIDTH, HEIGHT, PICTURES_A_SECOND)
+            if (opening.get() === wanted) capturer.startCapture(WIDTH, HEIGHT, PICTURES_A_SECOND)
         }
 
         /** A picture that can't be brought into its shape is left out. The next one comes in a second. */
