@@ -5,8 +5,8 @@ text “Juniper”  22,500 50x22
     22,500 50x22 Juniper
 button “For 1 hour”  16,538 328x52
     143,553.7 74x21 For 1 hour
-button “Until 08:00”  16,600 328x52
-    140.3,615.7 79.7x21 Until 08:00
+button “Until 8:00 AM”  16,600 328x52
+    130.7,615.7 99x21 Until 8:00 AM
 button “Until I turn it off”  16,662 328x52
     123.3,677.7 113.7x21 Until I turn it off
 button “Turn off Do not disturb”  16,724 328x52

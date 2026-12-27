@@ -282,6 +282,9 @@ class Clock(val zone: ZoneId, private val locale: Locale, private val pattern: (
     /** "14:05". */
     fun time(at: Long): String = write(at, "jmm")
 
+    /** "08:00" or "8:00 AM", on whatever day. */
+    fun timeOfDay(hour: Int): String = DateTimeFormatter.ofPattern(pattern("jmm"), locale).format(LocalTime.of(hour, 0))
+
     /** "23 Dec". */
     fun day(at: Long): String = write(at, "dMMM")
 

@@ -5,7 +5,7 @@ text “Juniper”  22,544.3 90x39.7
     22,544.3 90x39.7 Juniper
 button “For 1 hour”  16,600 328x52
     115.3,607.7 129.3x37 For 1 hour
-button “Until 08:00”  16,662 328x52
-    111.7,669.7 137x37 Until 08:00
+button “Until 8:00 AM”  16,662 328x52
+    94.3,669.7 171.7x37 Until 8:00 AM
 button “Until I wake it”  16,724 328x52
     95.3,731.7 169.7x37 Until I wake it
