@@ -5,6 +5,7 @@ package io.cortexkit.alfonso.pairing
 import android.Manifest
 import android.app.AppOpsManager
 import android.content.pm.PackageManager
+import android.os.Looper
 import android.os.Process
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
@@ -150,9 +151,18 @@ class JoiningTest : ScreenTest() {
         screen({ CodeCamera(SCANNING) }) {
             val shown = checkNotNull(activity)
             val checked = AtomicReference<CameraPermission?>(null)
+            // The answer is posted to the main thread, which does nothing by itself in such a test.
+            fun assertChecked(expected: CameraPermission) {
+                waitUntil(timeoutMillis = 5_000) {
+                    shadowOf(Looper.getMainLooper()).idle()
+                    checked.get() != null
+                }
+                assertEquals(expected, checked.getAndSet(null))
+                waitForIdle()
+            }
             waitForIdle()
             runOnUiThread { CameraPermission.look(shown, checked::set) }
-            waitUntil(timeoutMillis = 5_000) { checked.get() == CameraPermission.Given }
+            assertChecked(CameraPermission.Given)
             onNodeWithText(app.getString(R.string.open_settings)).assertDoesNotExist()
 
             runOnUiThread {
@@ -162,7 +172,7 @@ class JoiningTest : ScreenTest() {
                 life.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
                 CameraPermission.look(shown, checked::set)
             }
-            waitUntil(timeoutMillis = 5_000) { checked.get() == CameraPermission.RefusedForGood }
+            assertChecked(CameraPermission.RefusedForGood)
             onNodeWithText(app.getString(R.string.scan_not_allowed)).assertExists()
             onNodeWithText(app.getString(R.string.open_settings)).assertExists()
         }

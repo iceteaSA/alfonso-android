@@ -238,16 +238,23 @@ class ShareSheetTest {
     @Test
     fun `a restored share still says that it sends only the first picture`() {
         val animation = from("animation") to Theirs("image/gif", size = MOST_OF_A_FILE + 1, name = "animation.gif")
-        val original = shares(animation)
+        val photo = from("photo") to Theirs("image/jpeg", name = "photo.jpg")
+        val original = shares(animation, photo)
         world.settles()
-        assertTrue((state.files.single().state as SharedFile.State.There).onlyFirstPicture)
+        fun warnings() = state.files.map { (it.state as SharedFile.State.There).onlyFirstPicture }
+        assertEquals(listOf(true, false), warnings())
+        val reads = world.reads.toMap()
 
         world.ends()
         sheet = open()
         sheet.begin(original, cameBack = true)
         world.settles()
 
-        assertTrue("the restored share must still warn about the missing frames", (state.files.single().state as SharedFile.State.There).onlyFirstPicture)
+        assertEquals("the restored share must still warn about the missing frames", listOf(true, false), warnings())
+        assertEquals("the staged files do not need to be read again", reads, world.reads)
+        sheet.send("", TO)
+        world.settles()
+        assertEquals(Stands.Sent, state.stands)
     }
 
     @Test

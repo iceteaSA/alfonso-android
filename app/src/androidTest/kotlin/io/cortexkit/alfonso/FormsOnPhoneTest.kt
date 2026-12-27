@@ -89,7 +89,7 @@ class FormsOnPhoneTest {
             pages.follows(restored.where.value, null)
 
             val opened = commands.mapNotNull { ((it as? Kind.Feature)?.what as? OnFeature.Open)?.page as? Open.Members }.single()
-            assertEquals("New room lost the only changed choice", draft, (opened.openMembers as OpenMembers.NewRoom).draft)
+            assertEquals("New room lost the only changed choice", draft, (opened.open as OpenMembers.NewRoom).draft)
         }
     }
 }

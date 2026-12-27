@@ -23,6 +23,7 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -330,11 +331,25 @@ class OutgoingFilesOnPhoneTest {
         scratch("camera").writeText("a file where the camera folder should be")
         val local = OutgoingFiles(isolated)
         val cameraStarted = CompletableFuture<Uri>()
-        local.prepareCamera { address, _ -> cameraStarted.complete(address) }
+        val crash = CompletableFuture<Throwable>()
+        val before = Thread.getDefaultUncaughtExceptionHandler()
+        Thread.setDefaultUncaughtExceptionHandler { _, e -> crash.complete(e) }
+        try {
+            local.prepareCamera { address, _ -> cameraStarted.complete(address) }
 
-        val next = answer<KeepResult> { then -> local.keepDrawn("missing", null, then) }
-        assertTrue("the app must still answer after camera setup fails", next is KeepResult.NotKept)
-        assertFalse("the camera must not start without a writable destination", cameraStarted.isDone)
+            val next = answer<KeepResult> { then -> local.keepDrawn("missing", null, then) }
+            assertTrue("the app must still answer after camera setup fails", next is KeepResult.NotKept)
+            assertFalse("the camera must not start without a writable destination", cameraStarted.isDone)
+            // The worker gets a new thread before Android hears of the end of the old one, so an answer alone doesn't show that the app lives.
+            val why = try {
+                crash.get(5, TimeUnit.SECONDS)
+            } catch (_: TimeoutException) {
+                null
+            }
+            assertNull("the app must not end when the camera folder cannot be made", why)
+        } finally {
+            Thread.setDefaultUncaughtExceptionHandler(before)
+        }
     }
 
     @Test
