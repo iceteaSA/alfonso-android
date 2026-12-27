@@ -163,12 +163,14 @@ private class PicturesOfChats(private val core: Core, private val reads: Executo
             main.execute {
                 if (image == null) {
                     // It's asked for again the next time that somebody sees it.
-                    kept.remove(key)
+                    if (kept[key] === new) kept.remove(key)
                     isGone()
                 } else {
+                    // Out before it and in again after it, because it weighs something only now.
+                    val isKept = kept[key] === new
+                    if (isKept) kept.remove(key)
                     new.value = image
-                    // Put in again, because it weighs something only now.
-                    if (kept[key] === new) kept.put(key, new)
+                    if (isKept) kept.put(key, new)
                 }
             }
         }

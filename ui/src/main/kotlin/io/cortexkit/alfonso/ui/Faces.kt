@@ -126,9 +126,11 @@ class PicturesOf(
                     new.isMissing = true
                     isGone(file)
                 } else {
+                    // Out before it and in again after it, because it weighs something only now.
+                    val isKept = kept[file] === new
+                    if (isKept) kept.remove(file)
                     new.value = bitmap.asImageBitmap()
-                    // Put in again, because it weighs something only now.
-                    if (kept[file] === new) kept.put(file, new)
+                    if (isKept) kept.put(file, new)
                 }
             }
         }
