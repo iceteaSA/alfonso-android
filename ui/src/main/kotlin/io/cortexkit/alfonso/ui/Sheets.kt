@@ -514,6 +514,8 @@ internal fun Modifier.fades(value: () -> Int, goesOn: () -> Boolean): Modifier {
     val paper = colors.paper
     return drawWithContent {
         drawContent()
+        // Without any room a gradient has no colors and would be drawn in black.
+        if (size.isEmpty()) return@drawWithContent
         val height = 20.dp.toPx()
         val none = paper.copy(alpha = 0f)
         val top = minOf(1f, value() / height)
