@@ -475,6 +475,7 @@ private fun utf8(text: CharSequence): ByteArray {
  * @param takesAll nothing is left out, whatever is typed or pasted, because one digit too many must never become a right code. Then the page says what
  *   is wrong, [text] isn't looked at, and Android doesn't keep what was typed.
  * @param isFirst the page is there for this field: see [comesFirst].
+ * @param field what is typed, for a page that has to know when it's empty. Null when nobody else needs it.
  */
 @Composable
 fun DigitsField(
