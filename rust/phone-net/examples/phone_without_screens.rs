@@ -2,7 +2,7 @@
 //!
 //! `phone_without_screens http://127.0.0.1:4700 FOLDER SECONDS` signs in, waits for the file `code` in the folder (the text of the
 //! computer's code), writes the four words to `words`, and tells what the home page has until the time is over. A fourth word is an
-//! address to try beside those of the code, for a computer on this machine, which no code may name. `net=10.1.2.3/24` is the phone's own address in
+//! address to try beside those of the code, for a computer on this machine, which no code may name. `net=198.51.100.3/24` is the phone's own address in
 //! its network: without one the library dials no private address.
 
 use std::path::Path;
