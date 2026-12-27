@@ -109,6 +109,25 @@ def goes(phone, recipe, name):
     return {"name": name, "reached": reached, "missed": missed, "lost": lost, "marks": marks, "heard": heard(look)}
 
 
+def presses(phone, recipe, name, times):
+    """What Enter does after so many times Tab, each time from the start. Who only looks at the screen can't know it when the focus isn't there."""
+    phone.fresh()
+    for number, step in enumerate(recipe["steps"]):
+        does_again(phone, step, f"{name}-{number:02}")
+    look, before = phone.rests(), phone.shot()
+    for _ in range(times):
+        shell("input keyevent KEYCODE_TAB")
+        time.sleep(0.35)
+    now = phone.look()
+    at = [told(one) for one in now.things if one.focused]
+    shell("input keyevent KEYCODE_ENTER")
+    after = phone.rests()
+    pair(before, phone.shot(), phone.folder / "sheets" / f"{name}-tab{times}.webp")
+    gone, new = sorted(look.names - after.names), sorted(after.names - look.names)
+    print(f"RESULT {name} after {times} times Tab: focus seen at {at[-1:] or 'NOTHING'}, Enter: {look.title!r} -> {after.title!r}, gone {gone[:14]}, new {new[:14]}", flush=True)
+    return {"name": name, "tabs": times, "at": at, "gone": gone, "new": new}
+
+
 def main():
     folder, which = Path(sys.argv[1]), sys.argv[2]
     phone, report = Phone(folder), []
@@ -119,7 +138,10 @@ def main():
             name = f"{recipe['id']}-{which}-{time_}"
             print(f"===== {name}", flush=True)
             try:
-                report.append(goes(phone, recipe, name))
+                if "each" in recipe:
+                    report += [presses(phone, recipe, name, times) for times in range(1, recipe["each"] + 1)]
+                else:
+                    report.append(goes(phone, recipe, name))
             except (Gone, RuntimeError, ValueError, OSError) as e:
                 print(f"RESULT {name}: COULD NOT: {re.sub(chr(10), ' ', str(e))[:1500]}", flush=True)
                 shot = phone.shot()
