@@ -53,14 +53,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           # The app without the scripts. Those come from this branch, in the jobs of the phones.
-          ref: 97d5554276576c2152ce0f96e09644572b639be5
+          ref: 34625b4a47891f6ed743dd2d4c3074ba9ff513a3
           persist-credentials: false
       # The app of a commit never changes, so it's built one time.
       - id: kept
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: target/walk/app-debug.apk
-          key: walk-app-97d55542-${{ matrix.world }}
+          key: walk-app-34625b4a-${{ matrix.world }}
       - if: steps.kept.outputs.cache-hit != 'true'
         uses: ./.github/actions/android
       - if: steps.kept.outputs.cache-hit != 'true'
@@ -78,7 +78,7 @@ jobs:
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: target/walk/app-debug.apk
-          key: walk-app-97d55542-${{ matrix.world }}
+          key: walk-app-34625b4a-${{ matrix.world }}
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app-${{ matrix.world }}

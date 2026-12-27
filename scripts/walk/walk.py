@@ -570,6 +570,16 @@ def does_again(phone, step, name):
         return time.sleep(words)
     if what == "shell":
         return print(shell(words))
+    if what == "keys":
+        # Tab until the focus is there. An empty word only says where it is.
+        for number in range(25 if words else 1):
+            if words:
+                shell("input keyevent KEYCODE_TAB")
+                time.sleep(0.5)
+            at = [one.words[:60] for one in phone.look().things if one.focused]
+            if not words or at and words in at[-1]:
+                return print(f"  FOCUS {name}: after {number + bool(words)} times Tab at {at[-1:] or 'NOTHING'}", flush=True)
+        raise Gone(f"Tab never comes to {words!r}")
     if what == "often":
         return often(phone, name, **words)
     if what == "back":

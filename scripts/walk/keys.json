@@ -1,6 +1,6 @@
 [
- {"id": "stop-each", "phones": ["demo-plain"], "each": 10, "steps": [{"choose": "Juniper"}, {"wait": 3}, {"scroll": "left"}, {"wait": 3}, {"tap": "Measure the lower loop again"}, {"wait": 3}, {"tap": "Stop…"}, {"wait": 3}]},
- {"id": "park-each", "phones": ["plain"], "each": 10, "steps": [{"tap": "Which soup comes first"}, {"wait": 2}, {"tap": "Park for later"}, {"wait": 3}]},
- {"id": "remove-each", "phones": ["plain"], "each": 10, "steps": [{"tap": "Menu"}, {"tap": "Settings"}, {"wait": 1}, {"tap": "Remove this phone"}, {"wait": 3}]},
- {"id": "room-each", "phones": ["plain"], "each": 4, "steps": [{"tap": "Menu"}, {"tap": "Rooms"}, {"tap": "New room"}, {"wait": 2}, {"tap": "What brings everyone together?"}, {"type": "soup"}, {"back": 1}, {"wait": 2}]}
+ {"id": "filter-each", "phones": ["plain", "ten"], "each": 3, "steps": [{"tap": "Filter"}, {"wait": 2}]},
+ {"id": "new-room-each", "phones": ["plain", "ten"], "each": 3, "steps": [{"tap": "Menu"}, {"tap": "Rooms"}, {"tap": "New room"}, {"wait": 2}]},
+ {"id": "remove-each", "phones": ["plain", "ten"], "each": 4, "steps": [{"tap": "Menu"}, {"tap": "Settings"}, {"wait": 1}, {"tap": "Remove this phone"}, {"wait": 3}]},
+ {"id": "stop-each", "phones": ["demo-plain", "demo-ten"], "each": 5, "steps": [{"choose": "Juniper"}, {"wait": 3}, {"scroll": "left"}, {"wait": 3}, {"tap": "Measure the lower loop again"}, {"wait": 3}, {"tap": "Stop…"}, {"wait": 3}]}
 ]
