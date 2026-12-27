@@ -82,7 +82,9 @@ internal val forms: List<Form<*>> = listOf(
         name = "new-room",
         pages = { it.pages.members },
         keeps = { page ->
-            (page.its as? MembersAt.NewRoom)?.newRoomPage?.draft?.takeIf { it.title != null || it.fonsos.isNotEmpty() }?.let { draft ->
+            (page.its as? MembersAt.NewRoom)?.newRoomPage?.draft?.takeIf {
+                it.title != null || it.fonsos.isNotEmpty() || it.joins != Joins.InviteOnly || it.computer != null
+            }?.let { draft ->
                 Bundle().apply {
                     putString("title", draft.title?.text)
                     putString("joins", draft.joins.name)
