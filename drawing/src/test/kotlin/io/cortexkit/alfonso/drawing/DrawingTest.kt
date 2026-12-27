@@ -3,6 +3,7 @@
 package io.cortexkit.alfonso.drawing
 
 import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Insets
@@ -413,6 +414,34 @@ class DrawingTest : ScreenTest() {
             runBlocking { back.opens(file(), File(folder.root, "new")) }
             assertEquals(desk.drawing.marks, back.drawing.marks)
             assertEquals(desk.drawing.done, back.drawing.done)
+        }
+    }
+
+    @Test
+    fun `a board says so when the file of its large drawing is missing`() {
+        val isolated = object : ContextWrapper(context) {
+            override fun getCacheDir() = folder.root
+        }
+        val drawings = File(isolated.cacheDir, "drawings")
+        assertTrue("nobody has made the folder yet", drawings.createNewFile())
+        try {
+            var large = Drawing()
+            val random = Random(5)
+            while (Saved.size(large) <= 64 * 1024) large = large.add(random.mark())
+            val desk = Desk(isSheet = false, Keeper(isolated), null).apply {
+                begins(harbour(), Saved(null, large, null), null)
+            }
+            desk.undo()
+            desk.redo()
+
+            val saver = saverOf(isSheet = false, isolated)
+            val state = with(saver) { SaverScope { true }.save(desk) }!!
+            val back = saver.restore(state)!!
+            runBlocking { back.opens(file(), File(folder.root, "new")) }
+
+            assertTrue("restoring a drawing must not silently lose its marks", back.trouble != null || back.drawing.marks == desk.drawing.marks)
+        } finally {
+            drawings.delete()
         }
     }
 
