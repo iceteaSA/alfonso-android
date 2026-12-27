@@ -527,7 +527,11 @@ mod tests {
     }
 
     fn record(notes: &[Note]) -> String {
-        let folder = std::env::temp_dir().join(format!("phone-core-notes-{}", std::process::id()));
+        // Two tests use this at the same time, and one must not delete what the other reads.
+        static FOLDERS: std::sync::atomic::AtomicU32 = std::sync::atomic::AtomicU32::new(0);
+        let number = FOLDERS.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
+        let name = format!("phone-core-notes-{}-{number}", std::process::id());
+        let folder = std::env::temp_dir().join(name);
         let _ = std::fs::remove_dir_all(&folder);
         let now = Arc::new(Moment::default);
         let recorder = Recorder::new(folder.clone(), now, Arc::new(|_| 0));
