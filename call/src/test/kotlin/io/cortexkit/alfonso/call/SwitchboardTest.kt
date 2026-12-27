@@ -245,6 +245,40 @@ class SwitchboardTest {
     }
 
     @Test
+    fun aVoiceThatConnectsOnHoldDoesNotAskForSound() {
+        getReady()
+        takeWay(SoundWay.Kind.Earpiece)
+        parts.system.events.onHold()
+        give(Order.VoiceReady(ONE))
+        assertEquals(0, parts.system.activations)
+        assertEquals(0, parts.service.runs)
+        assertFalse(parts.isDarkAtEar)
+
+        parts.system.events.active()
+        assertEquals(1, parts.service.runs)
+        assertTrue(parts.isDarkAtEar)
+        give(Order.VoiceReady(ONE))
+
+        assertEquals(listOf(Report.OnHold(ONE), Report.Active(ONE)), told())
+        assertEquals(1, parts.service.runs)
+    }
+
+    @Test
+    fun systemSoundCanArriveBeforeTheRunningPage() {
+        getReady()
+        parts.system.events.active()
+        assertEquals(0, parts.service.runs)
+
+        give(Order.VoiceReady(TWO))
+        assertEquals(0, parts.service.runs)
+        give(Order.VoiceReady(ONE))
+
+        assertEquals(listOf(Report.Active(ONE)), told())
+        assertEquals(0, parts.system.activations)
+        assertEquals(1, parts.service.runs)
+    }
+
+    @Test
     fun eachWishForTheSoundIsAnswered() {
         begin()
         parts.system.events.onHold()
