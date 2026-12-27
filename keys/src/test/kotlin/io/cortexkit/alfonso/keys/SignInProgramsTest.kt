@@ -16,6 +16,7 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.features.NeedsOfSignIn
 import io.cortexkit.alfonso.bridge.features.ProgramsPage
 import io.cortexkit.alfonso.bridge.programs.Bar
+import io.cortexkit.alfonso.bridge.programs.FailedWhy
 import io.cortexkit.alfonso.bridge.programs.InstallKind
 import io.cortexkit.alfonso.bridge.programs.Line
 import io.cortexkit.alfonso.bridge.programs.Needs
@@ -24,6 +25,7 @@ import io.cortexkit.alfonso.bridge.programs.OpenWith
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Says
 import io.cortexkit.alfonso.bridge.programs.Shown
+import io.cortexkit.alfonso.bridge.programs.TheirWords
 import io.cortexkit.alfonso.ui.Sheet
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
@@ -88,6 +90,25 @@ class SignInProgramsTest : ScreenTest() {
         screen({ content(line.copy(button = null, noInstall = NoInstall.NoList)) }) {
             onNodeWithText("Needs Claude Code, which isn’t on studio.").assertIsDisplayed()
             onNodeWithText("Install…").assertDoesNotExist()
+        }
+    }
+
+    @Test fun `identical install failures name the computer on each retry`() {
+        val samples = SignIns(now)
+        val signIns = signIns(samples.list.copy(groups = listOf(samples.groups.first().copy(rows = listOf(samples.claude)))))
+        val names = listOf(home.key to ComputerName("home", null), studio.key to ComputerName("studio", null))
+        val needs = names.map { (computer, _) ->
+            val line = Line(computer, Program.ClaudeCode, Says.Failed(FailedWhy.Message(TheirWords("Install failed"))), InstallKind.Install, OpenWith.TryAgain, null)
+            NeedsOfSignIn(computer, "claude", Needs(listOf(line), true))
+        }
+        val pressed = mutableListOf<Pair<ComputerKey, Program>>()
+        screen({
+            val programs = SignInPrograms(ProgramsPage(emptyList(), needs, null, names), {}, { computer, program -> pressed += computer to program })
+            SignInsScreen(signIns, {}, {}, programs = programs)
+        }, Display.Long) {
+            onNodeWithText("Try again… · home").performTouchInput { click() }
+            onNodeWithText("Try again… · studio").performTouchInput { click() }
+            assertEquals(listOf(home.key to Program.ClaudeCode, studio.key to Program.ClaudeCode), pressed)
         }
     }
 }
