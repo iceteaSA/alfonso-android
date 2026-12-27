@@ -440,10 +440,9 @@ private fun BadgeWords(words: Words, color: Color, spoken: Words?) {
 fun Number(count: Long, tone: Tone = Tone.Amber) {
     val look = colors
     val ground = if (tone == Tone.Brick) look.brick else look.amber
-    val tall = if (LocalWindowLayout.current is WindowLayout.Desk) Modifier.heightIn(min = 16.dp) else Modifier.height(16.dp)
     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.ui.platform.LocalDensity provides barDensity()) {
         Box(
-            Modifier.widthIn(min = 16.dp).then(tall).drawBehind {
+            Modifier.widthIn(min = 16.dp).heightIn(min = 16.dp).drawBehind {
                 val ring = 1.5.dp.toPx()
                 val corner = CornerRadius(size.height / 2 + ring)
                 drawRoundRect(look.card, Offset(-ring, -ring), Size(size.width + 2 * ring, size.height + 2 * ring), corner)
