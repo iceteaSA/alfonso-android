@@ -3,14 +3,17 @@
 package io.cortexkit.alfonso.writing
 
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTextReplacement
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import io.cortexkit.alfonso.bridge.commands.ChoiceOption
 import io.cortexkit.alfonso.bridge.commands.CommandKey
 import io.cortexkit.alfonso.bridge.commands.Doing
@@ -104,6 +107,14 @@ class OverMessageBarTest : ScreenTest() {
         ended("over-end-nothing", How.NothingRan(WhyNothing.Said("approval_declined")))
         ended("over-end-other-word", How.OtherWord("parked"))
     }
+
+    @Test
+    fun `the button that closes an end stays in one line with the largest letters`() =
+        screen({ Stand(rest, over = OverPage.AnEnd(Ended(summarize, "Summarize history", How.Applied, facts.take(2), Opens(OpensKind.Artifact, "a")))) }, Display.Large) {
+            val layout = ArrayList<TextLayoutResult>()
+            onNodeWithText("Dismiss", useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layout) }
+            assertEquals(1, layout.single().lineCount)
+        }
 
     @Test
     fun `the line at the end of the chat`() = looks("command-line", most) {
