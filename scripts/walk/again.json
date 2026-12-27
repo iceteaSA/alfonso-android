@@ -1,6 +1,4 @@
 [
- {"id": "mail-access", "phones": ["demo-plain", "demo-ten"], "steps": [{"tap": "Menu"}, {"tap": "Sign-ins & keys"}, {"wait": 2}, {"tap": "Mail, Studio"}, {"wait": 2}, {"picture": "mail"}, {"tap": "Maple"}, {"wait": 40}, {"picture": "mail-maple"}]},
- {"id": "calendar-access", "phones": ["demo-plain", "demo-ten"], "steps": [{"tap": "Menu"}, {"tap": "Sign-ins & keys"}, {"wait": 2}, {"tap": "Calendar, Studio"}, {"wait": 2}, {"picture": "calendar"}, {"tap": "Maple"}, {"wait": 40}, {"picture": "calendar-maple"}]},
- {"id": "members-faces", "phones": ["demo-plain", "demo-ten"], "steps": [{"tap": "Menu"}, {"tap": "Rooms"}, {"tap": "Opening weekend"}, {"wait": 3}, {"picture": "room"}, {"tap": "Members"}, {"wait": 2}, {"picture": "members"}, {"wait": 30}, {"picture": "members-later"}]},
- {"id": "buttons", "phones": ["demo-plain", "demo-ten"], "steps": [{"choose": "Juniper"}, {"wait": 3}, {"scroll": "left"}, {"wait": 3}, {"often": {"tap": "Measure the lower loop again", "sees": "Pause", "times": 16}}]}
+ {"id": "discard-room", "phones": ["plain", "side", "ten-side"], "steps": [{"tap": "Menu"}, {"tap": "Rooms"}, {"wait": 2}, {"tap": "New room"}, {"wait": 2}, {"tap": "What brings everyone together?"}, {"wait": 2}, {"type": "Harbour"}, {"wait": 2}, {"picture": "typed"}, {"tap": "Close"}, {"wait": 3}, {"picture": "asks"}, {"wait": 20}, {"picture": "later"}, {"back": 1}, {"wait": 3}, {"picture": "after-back"}]},
+ {"id": "discard-share", "phones": ["plain", "side", "ten-side"], "steps": [{"hold": "Menu"}, {"wait": 2}, {"tap": "A link that another app shares"}, {"wait": 3}, {"tap": "Add a note"}, {"wait": 2}, {"type": "Harbour"}, {"wait": 2}, {"picture": "typed"}, {"tap": "Cancel"}, {"wait": 3}, {"picture": "asks"}]}
 ]
