@@ -1,15 +1,19 @@
 package io.cortexkit.alfonso.flows
 
+import androidx.compose.runtime.MonotonicFrameClock
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
 import kotlin.math.abs
 import kotlin.random.Random
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import io.cortexkit.alfonso.bridge.run.Rect as CardBounds
 
 /** Where the picture stands. Only numbers, and Android is there for reading the cases alone. */
 @RunWith(RobolectricTestRunner::class)
@@ -99,6 +103,40 @@ class RunCameraTest {
         val back = room.held(over.copy(middle = Offset(177f, -400f)), over)
         assertEquals(-400f, back.middle.y, 0f)
         assertEquals("not further away", -500f, room.held(over.copy(middle = Offset(177f, -600f)), over).middle.y, 0f)
+    }
+
+    @Test
+    fun `a tap finds the card that is drawn while the layout changes`() {
+        val picture = Runs["consult"].picture
+        val (anchor, first, second) = picture.cards.take(3)
+        val left = CardBounds(20f, 210f, 120f, 80f)
+        val right = left.copy(left = 240f)
+        val before = picture.copy(
+            width = 380f, height = 640f, grounds = emptyList(), lines = emptyList(),
+            cards = listOf(anchor.copy(place = CardBounds(130f, 280f, 120f, 80f)), first.copy(place = left), second.copy(place = right)),
+        )
+        val after = before.copy(cards = listOf(before.cards[0], first.copy(place = right), second.copy(place = left)))
+        val hand = RunHand(Camera(Offset(190f, 320f), 1f))
+        hand.hasRoom(Size(380f, 640f), 0f)
+        val point = Offset(80f, 250f)
+        val frames = object : MonotonicFrameClock {
+            var time = 0L
+            override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R {
+                if (time == 0L) {
+                    val card = hand.at(point)?.let { hand.run?.picture?.cards?.get(it) }
+                    assertEquals("the card that is still drawn there", first.id, card?.id)
+                }
+                time += 16_000_000
+                return onFrame(time)
+            }
+        }
+        val letters = RunLetters(RuntimeEnvironment.getApplication())
+        runBlocking(frames) {
+            hand.shows(LaidRun.of(before, letters, null, 0))
+            hand.shows(LaidRun.of(after, letters, hand.run, 0))
+        }
+        assertTrue("the cards have moved", frames.time > 0)
+        assertEquals(second.id, hand.at(point)?.let { after.cards[it].id })
     }
 
     @Test
