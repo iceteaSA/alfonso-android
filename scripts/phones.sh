@@ -81,6 +81,9 @@ one_by_one() {
     esac
   done
   echo "${#listed[@]} tests, one by one"
+  # The next run begins with an app that was never asked for anything.
+  adb uninstall "$app" > /dev/null || true
+  if [ "$module" = app ]; then adb uninstall "${app%.test}" > /dev/null || true; fi
 }
 
 # Each phase is a process of its own. Gradle would delete the app and its files in between.
@@ -165,6 +168,18 @@ for file in sorted(Path(sys.argv[1]).glob("*/*.xml")):
         print(f"{how:8}{test.get('classname').rpartition('.')[2]}.{test.get('name')} ({test.get('time')} s)")
         for one in wrong:
             print("        " + (one.text or one.get("message") or "")[:3000].replace("\n", "\n        "))
+
+for file in sorted(Path(sys.argv[1]).glob("*-one-by-one/all.txt")):
+    print(f"\n##### {file.parent.name}")
+    for line in file.read_text().splitlines():
+        how, test = line.split(maxsplit=1)
+        print(line)
+        if how in ("passed", "skipped"):
+            continue
+        said = (file.parent / f"{test}.txt").read_text(errors="replace")
+        # From the words of the failure on, without what the runner says of each test before it.
+        found = max(said.find("INSTRUMENTATION_STATUS: stack="), said.find("INSTRUMENTATION_RESULT: shortMsg="), 0)
+        print("        " + said[found:found + 3000].replace("\n", "\n        "))
 END
   ;;
 *)
