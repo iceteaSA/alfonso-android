@@ -15,6 +15,7 @@ import io.cortexkit.alfonso.home.Board
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.navigation.Pane
+import io.cortexkit.alfonso.navigation.Where
 import io.cortexkit.alfonso.ui.Moments
 import io.cortexkit.alfonso.ui.Typefaces
 import io.cortexkit.alfonso.ui.WindowLayout
@@ -152,8 +153,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                 navigator.goesOn(before.screen?.page, core.timeOfDay(), before.endedItself)
                 combine(layout.filterNotNull(), navigator.where, core.pages.home, nearsChat, chatAttention) { room, where, home, nears, attention ->
                     val fonso = home?.facts?.chosen
-                    val seesChat = !where.isAll && where.above.isEmpty() && where.sheet == null && where.pane != Pane.Details
-                    val desk = if (room is WindowLayout.Desk) DeskLayout(seesChat && fonso != null && attention == fonso) else null
+                    val desk = if (room is WindowLayout.Desk) deskLayoutFor(where, fonso, attention, false) else null
                     Triple(if (desk == null && nears && where.pane == Pane.Board) where.copy(pane = Pane.Chat) else where, fonso, desk)
                 }.distinctUntilChanged().collect { (where, fonso, desk) ->
                     val beforeLayout = navigator.where.value
@@ -237,6 +237,11 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         // Until the fields have what the last process has left, null, and then the old note counts.
         core.onScreen = { if (writings.hasBegun) ScreenNote(navigator.note(core.timeOfDay()), place = "", words = writings.words()) else null }
     }
+}
+
+internal fun deskLayoutFor(where: Where, fonso: FonsoId?, attention: FonsoId?, isCovered: Boolean): DeskLayout {
+    val seesChat = !where.isAll && where.above.isEmpty() && where.sheet == null && where.pane != Pane.Details
+    return DeskLayout(seesChat && fonso != null && attention == fonso)
 }
 
 /** Tells the field for which something is recorded how loud it is, and how it has ended. */
