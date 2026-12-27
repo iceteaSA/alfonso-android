@@ -4,6 +4,8 @@ import android.os.Looper
 import androidx.compose.ui.graphics.asAndroidBitmap
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Rule
 import org.junit.Test
@@ -41,5 +43,14 @@ class FacesTest : ScreenTest() {
         assertNull(seen("torn"))
         assertNull(seen("missing"))
         assertEquals(listOf("torn", "missing"), gone)
+    }
+
+    @Test
+    fun `a face that was seen doesn't stay when the phone leaves its account`() {
+        folder.newFile("juniper").writeBytes("FACE".toByteArray() + byteArrayOf(1, 0, 0, 0) + byteArrayOf(0, -1, 0, -1))
+        val before = faces.picture("juniper")
+        assertNotNull(seen("juniper"))
+        faces.forget()
+        assertNotSame(before, faces.picture("juniper"))
     }
 }
