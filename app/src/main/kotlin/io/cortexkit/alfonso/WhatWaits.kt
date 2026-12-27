@@ -130,6 +130,9 @@ internal class WhatWaits(
         var core: Int? = null
         var forgetTheTime = {}
 
+        /** The core was told to send. Before that an end would find nothing to end, and what is sent afterwards would go on. */
+        var hasSent = false
+
         /** The core was told that this run works, and not yet that it's over. */
         var isWorking = false
 
@@ -141,7 +144,6 @@ internal class WhatWaits(
         fun stops(): Boolean {
             if (!isOver.compareAndSet(false, true)) return false
             val again = this@WhatWaits.core.look().says != Says.Nothing
-            this@WhatWaits.core.workEnds()
             work.execute { wasStopped(this, again) }
             return again
         }
@@ -156,6 +158,9 @@ internal class WhatWaits(
         // Before the command: what the core knows of the network can be hours old.
         run.isWorking = true
         core.isWorking(true)
+        // Android can have stopped it since the first look.
+        if (run.isOver.get()) return
+        run.hasSent = true
         core.sendWhatWaits { work.execute { end(run) } }
     }
 
@@ -194,6 +199,7 @@ internal class WhatWaits(
     }
 
     private fun wasStopped(run: Run, again: Boolean) {
+        if (run.hasSent) core.workEnds()
         rests(run)
         this.run.compareAndSet(run, null)
         run.forgetTheTime()
