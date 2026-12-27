@@ -229,6 +229,22 @@ class SwitchboardTest {
     }
 
     @Test
+    fun aSystemResumeStartsTheNotificationWhenAndroidFirstRefusedTheSound() {
+        getReady()
+        give(Order.MakeOffer(ONE, Kind.OpenAi))
+        parts.connection.events.offer(Sdp("v=0"))
+        give(Order.Connect(ONE, Sdp("v=0 answer")))
+        give(Order.Activate(ONE))
+        parts.system.events.onHold()
+        told()
+
+        parts.system.events.active()
+
+        assertEquals(listOf(Report.Active(ONE)), told())
+        assertEquals("the notification still says Connecting after Android resumes the call", 1, parts.service.runs)
+    }
+
+    @Test
     fun eachWishForTheSoundIsAnswered() {
         begin()
         parts.system.events.onHold()
