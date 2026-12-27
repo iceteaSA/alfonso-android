@@ -1,1 +1,1 @@
-{"ends": [], "quick": ["demo-ten"], "keys": ["plain", "demo-plain"], "again": ["plain", "ten", "demo-plain", "demo-ten", "first-plain", "first-ten", "tablet"], "walk": [], "monkey": [], "minutes": {}, "seeds": [], "events": 0}
+{"ends": ["plain", "ten"], "quick": [], "keys": [], "again": ["plain", "ten", "tablet", "demo-side", "demo-ten-side", "side", "ten-side"], "walk": [], "monkey": [], "minutes": {}, "seeds": [], "events": 0}
