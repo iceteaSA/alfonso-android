@@ -107,6 +107,8 @@ def pairs(kind, group, words_of, limit=100):
         code = re.search(rb"ckpair:[0-9]+/[A-Za-z0-9_-]+(?=\s)", terminal.raw)
         if code and words is None:
             words = words_of(code[0].decode())
+            # Whoever signs in first has taken minutes for it.
+            end = time.monotonic() + limit
         if words and b"Type the four words" in terminal.raw:
             terminal.types(" ".join(words))
             words = ()

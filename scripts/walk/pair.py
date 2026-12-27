@@ -135,21 +135,34 @@ def signs_in(code=None):
     picture("address")
     shell("input keyevent KEYCODE_ENTER")
     if not waits("Check your email", 8):
-        taps(["Continue", "Next", "Send", "Sign in with email"], 5)
-    waits("Check your email")
+        taps("Send a code", 5)
+    if not waits("Check your email", 30):
+        raise RuntimeError(f"no page for the code, but {seen(phone.look())}")
     types("04711234")
     picture("code-of-the-mail")
-    if not waits("Paste the code", 6):
+    shell("input keyevent KEYCODE_ENTER")
+    if not waits("Set up your computer", 8):
         taps("Sign in", 5)
-    waits("Paste the code")
-    picture("no-computer")
+    if not waits(["Set up your computer", "Add a computer"], 40):
+        raise RuntimeError(f"the account wasn't joined, but {seen(phone.look())}")
+    picture("no-computer", phone.rests())
 
 
 def words_on_the_phone(code):
     global signed
     signs_in(code)
     signed = "the page that waits for a computer is there"
+    # It stands at the end of the page. The first tap only shows what to do.
+    if not waits("Paste the code", 2):
+        taps("Add a computer")
+        time.sleep(1)
+        picture("add-a-computer", phone.rests())
     taps("Paste the code")
+    if waits("Find your computer nearby", 3):
+        picture("network-question")
+        taps("Continue")
+        if waits(["Allow", "While using the app"], 5):
+            taps("Allow")
     if not waits("Type these four words", 60):
         picture("no-words")
         return ["no", "words", "were", "shown"]
@@ -208,9 +221,20 @@ def phone_name():
     return next(name for name in reversed(names) if not name.startswith("a desk"))
 
 
+def to_the_chat():
+    """The chat lies beside the home page."""
+    for _ in range(3):
+        if waits(f"Message {FONSO}", 4):
+            return
+        phone.swipe(phone.look(), "right")
+        time.sleep(1.5)
+    taps(FONSO, 10)
+    if not waits(f"Message {FONSO}", 20):
+        raise RuntimeError(f"no chat, but {seen(phone.look())}")
+
+
 def opens_chat():
-    taps(FONSO)
-    waits(f"Message {FONSO}", 40)
+    to_the_chat()
     look = picture("chat", phone.rests())
     return f"the chat has {seen(look)}"
 
@@ -231,17 +255,20 @@ def says_hello():
 
 def answers_a_question():
     sends("DAY-ASK style=plain")
-    asks = waits(["Use green", "Answer", "asks"], 60)
+    asks = waits(["Which color should", "Use green"], 60)
     look = picture("question", phone.rests())
     if not asks:
         return f"no question came: {seen(look)}"
-    taps(["Use green", "Answer"], 10)
-    picture("question-open", phone.rests())
-    if waits(["Use green"], 3):
-        taps("Use green")
+    if not waits("Use green", 2):
+        taps("Which color should", 10)
+    taps("Use green", 20)
+    picture("question-chosen", phone.rests())
+    # The first tap only arms the answer, for some seconds.
     for words in ("Tap again", "Send answer", "Tap again"):
-        if waits(words, 3):
-            taps(words)
+        found = waits(words, 2)
+        if found:
+            phone.tap(found.middle)
+            time.sleep(0.8)
     time.sleep(5)
     look = picture("question-answered", phone.rests())
     return f"the model got the answer: {model_got('Use green') > 0}; {seen(look)}"
@@ -263,12 +290,14 @@ def allows():
 
 
 def home_again():
-    for _ in range(5):
-        look = phone.look()
-        if look.isOurs and any(one.words == "Menu" for one in look.touched) and not any(one.edit for one in look.things):
-            return
-        phone.back()
-        time.sleep(1)
+    """The home page lies to the left of the chat."""
+    shell("input keyevent KEYCODE_BACK")
+    time.sleep(1)
+    if phone.look().isOurs:
+        phone.swipe(phone.look(), "left")
+    else:
+        phone.starts()
+    time.sleep(2)
 
 
 def comes_back():
@@ -278,8 +307,7 @@ def comes_back():
     phone.starts()
     waits([f"Message {FONSO}", FONSO], 60)
     picture("opened-again", phone.rests())
-    if not waits(f"Message {FONSO}", 3):
-        opens_chat()
+    to_the_chat()
     look = phone.rests()
     missing = sorted(before - set(seen(look)))
     return f"the same chat, and these words of before aren't on the page: {missing}"
