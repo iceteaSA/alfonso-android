@@ -31,7 +31,7 @@ fun SmallCall(page: CallPage, face: FaceOf, computer: ComputerName?, does: (OnCa
         else -> CallWords.mutedNote(page.isMuted)
     }
     BarOfCall(
-        face, page.fonso.text, words, second?.let { say(it) }, isHeard = !page.isMuted, isOver, onTap,
+        face, page.fonso.text, words, second?.let { say(it) }, isHeard = state is State.Running && !page.isOnHold && !page.isConnectingAgain && !page.isMuted, isOver, onTap,
         say(if (isOver) CallWords.closeLabel() else CallWords.endLabel()), { does(if (isOver) OnCall.Close else OnCall.HangUp) },
     )
 }
