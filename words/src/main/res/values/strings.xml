@@ -318,21 +318,8 @@
     <string name="bell_blocking">Blocking</string>
     <!-- Mark on a question: what is decided is difficult to take back. -->
     <string name="bell_hard_to_undo">Hard to undo</string>
-    <!-- Mark on a question: without an answer the Fonso goes on by itself after this time. “m” is minutes. -->
-    <plurals name="bell_goes_ahead_minutes">
-        <item quantity="one">Goes ahead in <xliff:g id="count" example="1">%1$d</xliff:g>m</item>
-        <item quantity="other">Goes ahead in <xliff:g id="count" example="3">%1$d</xliff:g>m</item>
-    </plurals>
-    <!-- The same with hours. -->
-    <plurals name="bell_goes_ahead_hours">
-        <item quantity="one">Goes ahead in <xliff:g id="count" example="1">%1$d</xliff:g>h</item>
-        <item quantity="other">Goes ahead in <xliff:g id="count" example="3">%1$d</xliff:g>h</item>
-    </plurals>
-    <!-- The same with days. -->
-    <plurals name="bell_goes_ahead_days">
-        <item quantity="one">Goes ahead in <xliff:g id="count" example="1">%1$d</xliff:g>d</item>
-        <item quantity="other">Goes ahead in <xliff:g id="count" example="3">%1$d</xliff:g>d</item>
-    </plurals>
+    <!-- Mark on a question: without an answer the Fonso goes on by itself after this time. -->
+    <string name="bell_goes_ahead">Goes ahead <xliff:g id="countdown" example="in 1h 59m">%1$s</xliff:g></string>
     <!-- Mark on a question whose Fonso is moving, so it can’t be answered now. -->
     <string name="bell_moving">Moving to another computer</string>
 
