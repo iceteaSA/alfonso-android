@@ -1,0 +1,22 @@
+[
+ {"id": "menu", "phones": ["plain", "ten"], "steps": [], "opens": "Menu"},
+ {"id": "filter", "phones": ["plain", "ten"], "steps": [], "opens": "Filter"},
+ {"id": "bell", "phones": ["plain", "ten"], "steps": [{"scroll": "right"}, {"wait": 2}], "opens": "Needs you"},
+ {"id": "question", "phones": ["plain", "ten"], "steps": [], "opens": "Which soup comes first"},
+ {"id": "park", "phones": ["plain", "ten"], "steps": [{"tap": "Which soup comes first"}, {"wait": 2}], "opens": "Park for later"},
+ {"id": "level", "phones": ["plain", "ten"], "steps": [{"scroll": "right"}, {"wait": 2}], "opens": "Chat detail"},
+ {"id": "creature", "phones": ["plain", "ten"], "steps": [{"scroll": "right"}, {"wait": 2}], "opens": "Bramble"},
+ {"id": "new-room", "phones": ["plain", "ten"], "steps": [{"tap": "Menu"}, {"tap": "Rooms"}, {"wait": 2}], "opens": "New room"},
+ {"id": "members", "phones": ["plain", "ten"], "steps": [{"tap": "Menu"}, {"tap": "Rooms"}, {"tap": "Kitchen table"}, {"wait": 3}], "opens": "Members"},
+ {"id": "program", "phones": ["plain", "ten"], "steps": [{"tap": "Menu"}, {"tap": "Computers"}, {"tap": "Workshop"}, {"wait": 2}], "opens": "Claude Code"},
+ {"id": "answered-by", "phones": ["plain", "ten"], "steps": [{"hold": "Menu"}, {"tap": "History"}, {"wait": 2}], "opens": "Answered by"},
+ {"id": "bell-order", "phones": ["plain", "ten"], "steps": [{"hold": "Menu"}, {"tap": "Needs you"}, {"wait": 2}], "opens": "Newest first"},
+ {"id": "disturb", "phones": ["plain", "ten"], "steps": [{"scroll": "right"}, {"wait": 2}, {"tap": "Bramble"}, {"wait": 1}, {"tap": "Couldn"}, {"wait": 2}, {"tap": "Setup"}, {"wait": 2}], "opens": "Do not disturb"},
+ {"id": "color", "phones": ["plain", "ten"], "steps": [{"hold": "Menu"}, {"tap": "An empty sheet to draw on"}, {"wait": 3}], "opens": "Color"},
+ {"id": "worker", "phones": ["demo-plain", "demo-ten"], "steps": [{"choose": "Juniper"}, {"wait": 3}, {"scroll": "left"}, {"wait": 3}], "opens": "Measure the lower loop again"},
+ {"id": "panel", "phones": ["demo-plain", "demo-ten"], "steps": [{"scroll": "right"}, {"wait": 2}], "opens": "Juniper"},
+ {"id": "demo-members", "phones": ["demo-plain", "demo-ten"], "steps": [{"tap": "Menu"}, {"tap": "Rooms"}, {"tap": "Opening weekend"}, {"wait": 3}], "opens": "Members"},
+ {"id": "quota", "phones": ["demo-plain", "demo-ten"], "steps": [{"tap": "Menu"}, {"tap": "Quotas"}, {"wait": 2}], "opens": "you@"},
+ {"id": "check-fonso", "phones": ["demo-plain", "demo-ten"], "steps": [{"tap": "Menu"}, {"tap": "Budgets"}, {"wait": 2}], "opens": "Check a Fonso"},
+ {"id": "rule", "phones": ["demo-plain", "demo-ten"], "steps": [{"hold": "Menu"}, {"tap": "Connections"}, {"wait": 2}, {"tap": "Calendar"}, {"wait": 2}], "opens": "Read the calendar"}
+]
