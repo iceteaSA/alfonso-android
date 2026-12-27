@@ -99,17 +99,24 @@ internal class Desk(val isSheet: Boolean, private val keeper: Keeper, private va
         if (isReady) return
         val before = kept
         try {
-            val (shown, saved, used) = withContext(work) {
+            val (restored, lostDrawing) = withContext(work) {
                 Making.deletesBegun(into)
                 val saved = before?.let { Saved.read(it.bytes) }
                 // The words that were being written are in the page's state in any case.
                 val large = if (before?.isInFile == true) keeper.large.read(before.file)?.let(Saved::read) else null
-                val all = if (large != null) Saved(large.paper, large.drawing, saved?.unfinished) else saved
-                Triple(from?.let(::shown), all, keeper.lastUsed(isSheet))
+                val missing = before?.isInFile == true && large == null
+                val all = when {
+                    large != null -> Saved(large.paper, large.drawing, saved?.unfinished)
+                    missing && saved != null -> Saved(saved.paper, saved.drawing, saved.unfinished?.copy(slot = null))
+                    else -> saved
+                }
+                Triple(from?.let(::shown), all, keeper.lastUsed(isSheet)) to missing
             }
+            val (shown, saved, used) = restored
             // Only now: the file of a board that comes back is among them.
             if (before == null) keeper.large.deleteAll()
             begins(shown, saved, used)
+            if (lostDrawing) trouble = Trouble(isNotShown = false)
         } catch (_: IOException) {
             trouble = Trouble(isNotShown = true)
         } catch (_: OutOfMemoryError) {
