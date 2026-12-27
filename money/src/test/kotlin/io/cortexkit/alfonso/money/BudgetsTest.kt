@@ -1,5 +1,8 @@
 package io.cortexkit.alfonso.money
 
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToIndexAction
@@ -14,6 +17,7 @@ import io.cortexkit.alfonso.bridge.budgets.CheckState
 import io.cortexkit.alfonso.bridge.budgets.Page
 import io.cortexkit.alfonso.bridge.budgets.Section
 import io.cortexkit.alfonso.bridge.budgets.ShortList
+import io.cortexkit.alfonso.bridge.budgets.What
 import io.cortexkit.alfonso.bridge.budgets.Why
 import io.cortexkit.alfonso.bridge.features.OnBudgets
 import io.cortexkit.alfonso.ui.Page
@@ -80,6 +84,15 @@ class BudgetsTest : ScreenTest() {
             onNodeWithText("14 more haven’t spent this month").performTouchInput { click() }
             onNodeWithText("Open the card").performTouchInput { click() }
             assertEquals(listOf(OnBudgets.Unfold(ShortList.Fonsos, true), OnBudgets.OpenApproval(studio, "juniper-card")), heard)
+        }
+    }
+
+    @Test fun `the folded count shows whether its list is open`() {
+        for (isOpen in listOf(false, true)) {
+            val more = sample.shown.rows.first { it.what is What.More }.copy(what = What.More(ShortList.Fonsos, 14, isOpen))
+            screen({ BudgetsScreen(sample.withRows(more), {}, {}) }) {
+                onNodeWithText("14 more haven’t spent this month").assert(SemanticsMatcher.keyIsDefined(if (isOpen) SemanticsActions.Collapse else SemanticsActions.Expand))
+            }
         }
     }
 
