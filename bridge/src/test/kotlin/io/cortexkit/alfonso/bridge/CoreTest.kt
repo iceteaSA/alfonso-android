@@ -475,9 +475,11 @@ class CoreTest {
         core.start()
         val answer = checkNotNull(screen.looks.poll(30, TimeUnit.SECONDS))
         try {
-            signal(PhoneSignal.Front)
-            live(45 * SECOND)
-            eventually("The foreground app restarts instead of staying on its opening screen") { phone.ends == 1 }
+            // The app is in front since before the answer about the phone, so no signal says so.
+            eventually("the foreground app restarts instead of staying on its opening screen") {
+                phone.advance(SECOND)
+                phone.ends == 1
+            }
         } finally {
             answer(OnDisplay(emptyList(), AlertsAre.NotAllowed))
         }

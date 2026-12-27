@@ -369,6 +369,7 @@ class WritingTest {
         its.types("/")
         its.types("s")
         assertEquals(listOf("/", "/s"), said())
+        its.does(3, OnCommands.Pick(CommandKey("prefrontal", "status")))
         its.emptied(3, 1)
         assertEquals("", its.words)
         its.types("Hello")
