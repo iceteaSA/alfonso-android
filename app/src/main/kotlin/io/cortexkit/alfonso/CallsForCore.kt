@@ -12,6 +12,7 @@ import io.cortexkit.alfonso.bridge.CallReport
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.OnCall
+import io.cortexkit.alfonso.bridge.call.State
 import io.cortexkit.alfonso.bridge.readFace
 import io.cortexkit.alfonso.call.Calls
 import io.cortexkit.alfonso.call.Order
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
 
@@ -170,6 +172,13 @@ class CallsForCore internal constructor(
         CoroutineScope(Dispatchers.Unconfined).launch { orders.collect(::give) }
     }
 
+    /** Says of each call once that its voice is ready. On hold the core gives no order for it, because another call has the sound. */
+    internal fun tellsOfVoices(ready: Flow<CallNumber?>) {
+        CoroutineScope(Dispatchers.Unconfined).launch {
+            ready.distinctUntilChanged().collect { if (it != null) calls.give(Order.VoiceReady(it.forCalls())) }
+        }
+    }
+
     private fun give(order: CallOrder) {
         when (order) {
             // The core says it also when it knows of no call, because the one before may have left one.
@@ -247,6 +256,7 @@ internal fun callsFor(application: Application, core: Core): CallsForCore {
         }
     }
     its.follow(core.callOrders)
+    its.tellsOfVoices(core.pages.calls.map { it?.facts?.call?.takeIf { call -> call.state is State.Running }?.call })
     return its
 }
 
