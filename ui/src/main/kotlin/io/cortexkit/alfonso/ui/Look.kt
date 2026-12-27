@@ -35,6 +35,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextDirection
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.TextUnit
@@ -164,6 +165,8 @@ internal class Look(context: Context) {
             fontSize = look.sizeSp(resources).sp,
             lineHeight = look.lineSp(resources)?.sp ?: TextUnit.Unspecified,
             letterSpacing = if (look.spacing == 0f) TextUnit.Unspecified else look.spacing.em,
+            // By its first letter and not by the page: the app's own words are English also on a phone in Hebrew.
+            textDirection = TextDirection.Content,
             // The pictures have half of the room above the letters and half below them, also in the first and the last line.
             lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.None),
         )
