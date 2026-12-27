@@ -52,6 +52,9 @@ class Walk:
         self.began = time.monotonic()
         self.pages, self.issues, self.outside, self.log = [], [], [], []
         self.touched, self.route = {}, []
+        # What an earlier walk on this phone has touched comes later.
+        before = Path(__file__).parent / "before" / f"{NAME}.json"
+        self.before = set(json.loads(before.read_text())) if before.exists() else set()
         self.pid, self.crashes = "", 0
         self.said = set()
         self.starts = 0
@@ -386,7 +389,7 @@ class Walk:
                     continue
                 way, key = step
                 times = self.touched.get((way, key[0], key[1]), 0)
-                cost = len(page.path) + far + min(times * 3, 30) + 25 * about["late"] + {"tap": 0, "edit": 1, "hold": 2}.get(way, 3) + min(max(0, about["nth"] - 10) * 0.4, 12) + 6 * bool(about.get("missed"))
+                cost = len(page.path) + far + min(times * 3, 30) + 8 * (f"{way} {key[0]!r}" in self.before) + 25 * about["late"] + {"tap": 0, "edit": 1, "hold": 2}.get(way, 3) + min(max(0, about["nth"] - 10) * 0.4, 12) + 6 * bool(about.get("missed"))
                 if best is None or cost < best[0]:
                     best = cost, page, step
         return best
@@ -564,6 +567,8 @@ def does_again(phone, step, name):
         return time.sleep(words)
     if what == "shell":
         return print(shell(words))
+    if what == "often":
+        return often(phone, name, **words)
     if what == "back":
         for _ in range(words):
             phone.back()
@@ -598,6 +603,26 @@ def does_again(phone, step, name):
                 break
             look = now
     raise Gone(f"{words!r} isn't there, but {sorted(look.names)[:60]}")
+
+
+def often(phone, name, tap, sees, times):
+    """Opens the same thing many times, and counts how often something is there that has to come by itself."""
+    came = []
+    for number in range(times):
+        does_again(phone, {"tap": tap}, name)
+        begin, took = time.monotonic(), None
+        while took is None and time.monotonic() - begin < 10:
+            if phone.finds(sees, phone.look(), exact=True):
+                took = round(time.monotonic() - begin, 1)
+        if took is None:
+            keeps(phone, phone.look(), f"{name}-{number}-missing")
+            print(f"MISSING {name} {number}", flush=True)
+            time.sleep(25)
+            took = "later" if phone.finds(sees, phone.look(), exact=True) else "never"
+        came.append(took)
+        phone.back()
+        phone.rests(3)
+    print(f"OFTEN {name}: {sees!r} came after {came} s", flush=True)
 
 
 def keeps(phone, look, name):
