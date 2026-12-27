@@ -7,13 +7,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import io.cortexkit.alfonso.bridge.AccountTrouble
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnRecord
@@ -87,6 +90,16 @@ class SettingsTest : ScreenTest() {
         assertEquals(true, alerts.areOn)
         assertEquals(false, alerts.copy(isAllowed = false).areOn)
         assertEquals(false, alerts.copy(canArrive = false).areOn)
+    }
+
+    @Test
+    fun `each row of the storage has a title of the same size`() = screen(stored(storage)) {
+        val sizes = listOf("Saved chats", "Waiting to send").map { title ->
+            val layout = ArrayList<TextLayoutResult>()
+            onNodeWithText(title, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layout) }
+            layout.single().layoutInput.style.fontSize
+        }
+        assertEquals(sizes[0], sizes[1])
     }
 
     private fun stored(facts: StorageFacts?, isFull: Boolean = false, hasFailed: Boolean = false): @Composable () -> Unit = { StorageScreen(facts, isFull, hasFailed, {}, {}) }
