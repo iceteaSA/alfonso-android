@@ -254,9 +254,7 @@ internal fun AtSearch(page: Destination.SearchInChat, core: Core, navigator: Nav
     val app = LocalActivity.current?.application as? AlfonsoApplication ?: return
     val now by core.pages.search.collectAsStateWithLifecycle()
     val home by core.pages.home.collectAsStateWithLifecycle()
-    // The page of a search before this one stays until the core has begun this one.
-    val before = rememberSaveable { core.pages.search.value?.number ?: -1L }
-    val its = now?.takeIf { it.number != before }
+    val its = now?.takeIf { app.screens.isSearchOf(page, it) }
     var text by rememberSaveable { mutableStateOf("") }
     var hasCome by rememberSaveable { mutableStateOf(false) }
     if (its != null) hasCome = true
@@ -264,7 +262,7 @@ internal fun AtSearch(page: Destination.SearchInChat, core: Core, navigator: Nav
     if (hasCome && now == null) LaunchedEffect(Unit) { navigator.back() }
     // Typed before the core had opened it.
     LaunchedEffect(its?.number) { if (its != null && text.isNotEmpty() && its.hits.isEmpty()) core.command(Kind.OnPage(its.number, PageInput.Search(OnSearch.Types(text)))) }
-    fun tells(what: OnSearch) = core.pages.search.value?.takeIf { it.number != before }?.let { core.command(Kind.OnPage(it.number, PageInput.Search(what))) }
+    fun tells(what: OnSearch) = core.pages.search.value?.takeIf { app.screens.isSearchOf(page, it) }?.let { core.command(Kind.OnPage(it.number, PageInput.Search(what))) }
     SearchScreen(
         remember(its) { its?.shown() }, home?.rows?.find { it.fonso == page.fonso }?.name, text,
         does = {
