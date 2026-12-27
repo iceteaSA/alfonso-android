@@ -355,8 +355,9 @@ internal fun ProblemOf(row: Row, known: InPieces, inStrip: Boolean = false) {
             val own = says.own
             val stopped = own.state as? State.Stopped
             val cardId = io.cortexkit.alfonso.bridge.programs.CardId(own.id.text)
-            val missing = stopped?.why is Why.NoProgram
-            val programs = known.programs?.takeIf { missing && own.refusedBy != null }
+            // An older refusal doesn't say whose program it was, so no card can say when it's ready.
+            val missing = stopped?.why is Why.NoProgram && own.refusedBy != null
+            val programs = known.programs?.takeIf { missing }
             val title = timed { now -> known.posts.state(own.state, toTheFonso, now)?.let { Timed(it.title, it.changesAt) } } ?: return
             val words = timed { now -> known.posts.state(own.state, toTheFonso, now)?.let { its -> its.text?.let { Timed(it, its.changesAt) } } }
             if (inStrip) TalkWait(words ?: title, place) { isOpen = true } else ProblemMark(title, place) { isOpen = true }
