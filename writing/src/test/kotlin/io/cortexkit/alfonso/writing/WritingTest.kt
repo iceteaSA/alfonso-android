@@ -16,6 +16,7 @@ import io.cortexkit.alfonso.bridge.RoomId
 import io.cortexkit.alfonso.bridge.SentWords
 import io.cortexkit.alfonso.bridge.WritingField
 import io.cortexkit.alfonso.bridge.chat.Stops
+import io.cortexkit.alfonso.bridge.commands.CommandKey
 import io.cortexkit.alfonso.bridge.files.File
 import io.cortexkit.alfonso.bridge.outbox.RequestTooLong
 import io.cortexkit.alfonso.exchange.Added
@@ -358,11 +359,24 @@ class WritingTest {
         its.types("/")
         its.types("s")
         assertEquals(listOf("/", "/s"), said())
+        its.does(3, OnCommands.Pick(CommandKey("prefrontal", "status")))
         its.emptied(3, 1)
         assertEquals("", its.words)
         its.types("Hello")
         its.emptied(3, 1)
         assertEquals("only once", "Hello", its.words)
+    }
+
+    @Test
+    fun `a slash command does not clear text that was typed after the pick`() {
+        val its = opened()
+        its.chatIs(3)
+        its.types("/s")
+        its.does(3, OnCommands.Pick(CommandKey("prefrontal", "status")))
+        its.text.edit { replace(0, length, "/another draft") }
+        its.typed()
+        its.emptied(3, 1)
+        assertEquals("the command cleared a different draft", "/another draft", its.words)
     }
 
     @Test
