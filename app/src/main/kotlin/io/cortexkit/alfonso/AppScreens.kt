@@ -220,8 +220,10 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val isHiringSheet = hiring != null && hiring == last
     val unconfirmed = facts?.computers?.singleOrNull()?.proof is Proof.NotAccepted && home?.rows?.isNotEmpty() != true
     val desk = (LocalWindowLayout.current as? WindowLayout.Desk)?.takeUnless { last?.coversDesk == true || facts?.stage == Stage.SignedOut || unconfirmed }
+    val screens = (LocalContext.current.applicationContext as AlfonsoApplication).screens
+    val makeupExit = screens.leavingMakeupAtDesk
     if (desk != null) DeskInput()
-    UnderSheets(isCovered = where.sheet != null || isHiringSheet || last is Destination.Removal || last is Destination.Step || where.program != null) {
+    UnderSheets(isCovered = where.sheet != null || isHiringSheet || last is Destination.Removal || last is Destination.Step || where.program != null || makeupExit != null) {
         BackHandler(enabled = desk != null && where.above.isEmpty() && !where.isAll) { navigator.back() }
         DeskFrame(desk, rail = { AtDeskRail(core, navigator, open, home, where) }) {
             PageStack(stack, OnStack::name, { navigator.back() }) { page ->
@@ -240,4 +242,5 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     if (where.sheet == Sheet.Bell) OpenBell(core, navigator, open, where.notices, bell)
     if (where.sheet == Sheet.Filter) OpenFilter(core, navigator, home)
     ProgramSheetOver(where.program, core, open, navigator)
+    if (makeupExit != null) DeskMakeupExit(core, screens, makeupExit)
 }
