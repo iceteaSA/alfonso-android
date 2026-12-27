@@ -192,6 +192,42 @@ fn catalog_words_reach_the_core_again_when_only_the_words_change() {
     scene.nothing();
 }
 
+/// Without its word, the controls of a worker never show, and Budgets asks for more than it needs.
+#[test]
+fn the_words_for_worker_controls_and_budgets_reach_the_core() {
+    use phone_wire::services::{
+        ASTROCYTE, BUDGET_SCREEN, WAKES_SLEEPING, WORKER_CONTROL, budget_screen, worker_control,
+    };
+    use serde_json::{Value, json};
+
+    let vectors: Value = serde_json::from_str(include_str!(
+        "../../fixtures/catalog-provides-v1/cases.json"
+    ))
+    .unwrap();
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    let send = |body: &Value| at.computer.sends_catalog(serde_json::to_vec(body).unwrap());
+    send(&vectors["cases"][2]["body"]);
+    assert_eq!(scene.next(), Report::OperationsChanged(at.link));
+
+    let mut coordination = vectors["cases"][0]["body"]["modules"][0].clone();
+    coordination["module_id"] = json!(PREFRONTAL);
+    coordination["provides"] = json!([WAKES_SLEEPING, WORKER_CONTROL]);
+    let mut spending = coordination.clone();
+    spending["module_id"] = json!(ASTROCYTE);
+    spending["provides"] = json!([BUDGET_SCREEN]);
+    send(&json!({"modules": [coordination, spending]}));
+    let Report::ServiceWords(session, words) = scene.next() else {
+        panic!("the core must get the new words")
+    };
+    assert_eq!(session, at.session);
+    assert!(
+        worker_control(&words),
+        "the controls of a worker never show"
+    );
+    assert!(budget_screen(&words), "Budgets asks for everything");
+}
+
 /// A call of the wrong kind never arrives at a real computer, and nobody would know why. So the record says it.
 #[test]
 fn the_record_says_what_a_computer_offers_differently() {
