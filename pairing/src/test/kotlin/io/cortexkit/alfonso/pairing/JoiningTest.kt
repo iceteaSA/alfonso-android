@@ -152,7 +152,7 @@ class JoiningTest : ScreenTest() {
             val checked = AtomicReference<CameraPermission?>(null)
             waitForIdle()
             runOnUiThread { CameraPermission.look(shown, checked::set) }
-            waitUntil(5_000) { checked.get() == CameraPermission.Given }
+            waitUntil(timeoutMillis = 5_000) { checked.get() == CameraPermission.Given }
             onNodeWithText(app.getString(R.string.open_settings)).assertDoesNotExist()
 
             runOnUiThread {
@@ -162,7 +162,7 @@ class JoiningTest : ScreenTest() {
                 life.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
                 CameraPermission.look(shown, checked::set)
             }
-            waitUntil(5_000) { checked.get() == CameraPermission.RefusedForGood }
+            waitUntil(timeoutMillis = 5_000) { checked.get() == CameraPermission.RefusedForGood }
             onNodeWithText(app.getString(R.string.scan_not_allowed)).assertExists()
             onNodeWithText(app.getString(R.string.open_settings)).assertExists()
         }

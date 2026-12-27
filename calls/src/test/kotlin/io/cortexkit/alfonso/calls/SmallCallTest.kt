@@ -54,17 +54,20 @@ class SmallCallTest : ScreenTest() {
     }
 
     @Test
-    fun `a call on hold shows the microphone off even when not muted`() {
-        val page = mutableStateOf(speaks.copy(isOnHold = true, isMuted = true))
+    fun `a call that sends no sound shows the microphone off even when not muted`() {
+        val page = mutableStateOf(speaks)
         screen({ Small(page.value) }) {
             val view = checkNotNull(activity).window.decorView
             fun picture() = Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
-            val muted = runOnUiThread { picture() }
-            runOnUiThread { page.value = page.value.copy(isMuted = false) }
-            waitForIdle()
-            val unmuted = runOnUiThread { picture() }
-
-            assertTrue("a call that is on hold must not show an open microphone", muted.sameAs(unmuted))
+            fun pictureOf(call: CallPage): Bitmap {
+                runOnUiThread { page.value = call }
+                waitForIdle()
+                return runOnUiThread { picture() }
+            }
+            for ((why, silent) in listOf("on hold" to speaks.copy(isOnHold = true), "connecting again" to speaks.copy(isConnectingAgain = true))) {
+                val isSame = pictureOf(silent.copy(isMuted = true)).sameAs(pictureOf(silent.copy(isMuted = false)))
+                assertTrue("a call that is $why must not show an open microphone", isSame)
+            }
         }
     }
 }

@@ -2,7 +2,8 @@ package io.cortexkit.alfonso
 
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
 import androidx.lifecycle.Lifecycle
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -16,6 +17,7 @@ import io.cortexkit.alfonso.bridge.chat.Level
 import io.cortexkit.alfonso.bridge.chat.Says
 import io.cortexkit.alfonso.navigation.Destination
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -43,7 +45,7 @@ class FastPageOnPhoneTest {
     }
 
     @Test
-    fun theStepTitleSurvivesAReplyBeforeTheSheetWasComposed() {
+    fun theSheetShowsAStepThatCameBeforeItWasComposed() {
         val app = phone.activity.application as AlfonsoApplication
         val (fonso, chat) = openChat(app, "Cedar")
         app.core.command(Kind.OnPage(chat.number, PageInput.Chat(OnChat.Shows(Level.Everything))))
@@ -59,10 +61,16 @@ class FastPageOnPhoneTest {
         phone.activityRule.scenario.moveToState(Lifecycle.State.CREATED)
         phone.runOnUiThread { app.screens.navigator.open(Destination.Step(fonso, chat.number, id)) }
         phone.waitUntil(30_000) { app.core.pages.step.value?.news?.step?.call == id }
-        val title = app.core.pages.step.value!!.news.step.row.title
         phone.activityRule.scenario.moveToState(Lifecycle.State.RESUMED)
 
-        phone.onNodeWithText(title).assertExists()
+        // The arrows are there only while the sheet shows its step.
+        val arrow = phone.onNodeWithContentDescription("Next call")
+        arrow.assertExists()
+        assertTrue("the first call of this chat has others behind it", app.core.pages.step.value!!.news.step.hasNext)
+        arrow.performClick()
+        phone.waitUntil(30_000) { app.core.pages.step.value?.news?.step?.call != id }
+        phone.waitForIdle()
+        arrow.assertExists()
     }
 
     private fun openChat(app: AlfonsoApplication, name: String): Pair<FonsoId, ChatPage> {

@@ -7,6 +7,7 @@ import io.cortexkit.alfonso.bridge.features.Taken
 import io.cortexkit.alfonso.bridge.features.Whole
 import io.cortexkit.alfonso.bridge.shells.Copied
 import org.junit.Assert.assertEquals
+import org.junit.Assume.assumeTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -31,7 +32,7 @@ class ClipboardOnPhoneTest {
         val newer = "Copied after the command output"
         val taken = Taken(71, Whole.Copied(Copied.Text(copied, 0)))
         val opening = phone.runOnIdle {
-            check(phone.activity.deskKeys == null) { "Use a phone-width window" }
+            assumeTrue("needs a window as wide as a phone", phone.activity.deskKeys == null)
             val number = checkNotNull(app.screens.open.openingOf(shells))
             app.core.pages.shells.publishFeature(app.core.pages.app.value!!.core, number, ShellsPage(null, null, null, null, taken))
             number
