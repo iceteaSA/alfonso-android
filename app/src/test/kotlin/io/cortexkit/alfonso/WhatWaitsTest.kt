@@ -18,6 +18,8 @@ class WhatWaitsTest {
         /** What each command waits for. */
         val sent = mutableListOf<() -> Unit>()
         var workEnds = 0
+        var sendInProgress = false
+        var trackingNetwork = {}
 
         /** How many runs the core takes for working. */
         var works = 0
@@ -34,15 +36,18 @@ class WhatWaitsTest {
                 override fun sendWhatWaits(then: () -> Unit) {
                     assertEquals("it knows the network by then", 1, works)
                     sent += then
+                    sendInProgress = true
                 }
 
                 override fun workEnds() {
                     this@Phone.workEnds++
+                    sendInProgress = false
                 }
 
                 override fun isWorking(works: Boolean) {
                     this@Phone.works += if (works) 1 else -1
                     assertTrue("an end without a beginning", this@Phone.works >= 0)
+                    if (works) trackingNetwork()
                 }
             },
             jobs,
@@ -240,6 +245,16 @@ class WhatWaitsTest {
         phone.look = Look(1, Says.Nothing)
         phone.androidStops()
         assertNull(phone.jobs.job)
+    }
+
+    @Test
+    fun `nothing keeps sending when Android stops the job during startup`() {
+        phone.waitFor("studio" to 0)
+        phone.trackingNetwork = { phone.jobs.stops() }
+        phone.jobBegins()
+
+        assertFalse("nothing is sent after Android has stopped the job", phone.sendInProgress)
+        assertEquals(emptyList<Boolean>(), phone.ends)
     }
 
     @Test
