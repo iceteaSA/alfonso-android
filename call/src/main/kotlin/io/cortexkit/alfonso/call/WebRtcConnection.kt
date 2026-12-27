@@ -247,6 +247,8 @@ internal class WebRtcConnection(
         // The microphone goes first: whatever takes long afterwards, nobody listens any more.
         quietly { peer?.setAudioRecording(false) }
         quietly { peer?.setAudioPlayout(false) }
+        // It only calls off a lens that waits for its turn, and takes no time. The camera itself is closed last.
+        camera?.stop()
         messages.letGo()
         quietly { peer?.dispose() }
         for (leftover in leftovers) quietly(leftover)
