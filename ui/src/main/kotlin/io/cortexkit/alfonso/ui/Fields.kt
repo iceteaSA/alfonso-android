@@ -53,10 +53,20 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
@@ -255,6 +265,17 @@ private fun Modifier.staysInSight(isWriting: Boolean, more: suspend () -> Unit =
     return bringIntoViewRequester(sight)
 }
 
+/** Tab goes on to what comes next, as in a field with one line. By itself a field with several lines would write it, and a keyboard would never get out. */
+@Composable
+internal fun Modifier.leftByTab(): Modifier {
+    val focus = LocalFocusManager.current
+    return onPreviewKeyEvent { event ->
+        val isTab = event.key == Key.Tab && !event.isShiftPressed && !event.isCtrlPressed && !event.isAltPressed
+        if (isTab && event.type == KeyEventType.KeyDown) focus.moveFocus(FocusDirection.Next)
+        isTab
+    }
+}
+
 /** What all fields with plain words have in common. */
 @Composable
 internal fun Writes(
@@ -272,7 +293,7 @@ internal fun Writes(
         modifier.staysInSight(isWriting) {
             val text = laid[0]?.invoke() ?: return@staysInSight
             line.bringIntoView(text.getCursorRect(state.selection.end.coerceIn(0, text.layoutInput.text.length)).translate(0f, -scroll.value.toFloat()))
-        }.fillMaxWidth().alpha(if (isPale) 0.42f else 1f).then(if (wrong == null) Modifier else Modifier.semantics { error(wrong.said) }),
+        }.then(if (isLong) Modifier.leftByTab() else Modifier).fillMaxWidth().alpha(if (isPale) 0.42f else 1f).then(if (wrong == null) Modifier else Modifier.semantics { error(wrong.said) }),
         enabled = press == Press.Yes,
         textStyle = LocalLook.current.style(TextLook.lineName).merge(color = look.ink, fontWeight = FontWeight.Normal).byFirstLetter(),
         keyboardOptions = options,

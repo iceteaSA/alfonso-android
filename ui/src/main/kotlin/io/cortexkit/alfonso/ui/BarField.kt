@@ -215,6 +215,7 @@ fun BarField(
                     if (event.type != KeyEventType.KeyDown) return@onPreviewKeyEvent isReturn
                     on.list(key) || isReturn && on.returns()
                 }
+                .leftByTab()
                 .semantics { contentDescription = hint.said },
             enabled = !isOff,
             inputTransformation = pills,

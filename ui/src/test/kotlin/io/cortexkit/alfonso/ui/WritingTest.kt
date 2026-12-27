@@ -7,21 +7,27 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipeDown
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.words.R
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.robolectric.shadows.ShadowInstrumentation
 
 /** Writing in a card, the talk below a question, choosing above a list, and a list in a sheet. */
 class WritingTest : ScreenTest() {
@@ -135,6 +141,26 @@ class WritingTest : ScreenTest() {
             onRoot().performTouchInput { swipeDown(startY = height * 0.3f, endY = height * 0.8f) }
             waitForIdle()
             assertEquals(1, reads)
+        }
+    }
+
+    /** Otherwise nobody with a keyboard alone gets from the field to the button below it. */
+    @Test
+    fun `tab goes from a field with several lines to what comes next, and writes nothing`() {
+        // Android knows a finger and keys, and a button only gets the focus with keys.
+        ShadowInstrumentation.getInstrumentation().setInTouchMode(false)
+        var text by mutableStateOf("")
+        screen({
+            Page(own("Juniper asks"), {}, say(R.string.page_close)) {
+                item("answer") { Field(own("Your answer"), text, { text = it }, isLong = true) }
+                item("send") { MainButton(own("Send answer"), {}) }
+            }
+        }) {
+            onNode(hasSetTextAction()).requestFocus()
+            onNode(hasSetTextAction()).performKeyInput { pressKey(Key.Tab) }
+            waitForIdle()
+            assertEquals("", text)
+            onNodeWithText("Send answer").assertIsFocused()
         }
     }
 
