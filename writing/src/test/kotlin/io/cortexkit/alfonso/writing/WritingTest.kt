@@ -304,6 +304,16 @@ class WritingTest {
     }
 
     @Test
+    fun `ending before a draft deletion is saved does not bring the words back`() {
+        val old = draft("See you", edition = 1)
+        val its = opened(old)
+        its.text.edit { replace(0, length, "") }
+        its.typed()
+        assertEquals(0, core.count<Kind.Draft>())
+        assertEquals("deleted draft words came back after restart", "", its.goesOn(old).words)
+    }
+
+    @Test
     fun `an old note never takes the place of newer words`() {
         val its = opened(draft("See", edition = 1))
         its.cursorToEnd()
