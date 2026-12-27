@@ -192,8 +192,9 @@ class PdfTroubleOnPhoneTest {
     fun aProcessThatEndsWhileNothingIsToDoIsNoFailure() {
         val view = show(sample("300-pages.pdf")) { behave(How.DiesAfterDrawing) }
         // Each process ends a moment after its first picture. The person sees the next pages all the same.
+        view.settle("the first pages")
         for (page in listOf(10, 20, 30, 40)) {
-            SystemClock.sleep(3_000)
+            waitUntil("the process has ended") { isolatedProcesses().isEmpty() }
             onMain { view.place = PdfPlace(page) }
             view.settle("page $page")
             assertEquals(PdfState.Open(300, 0), states.last())
