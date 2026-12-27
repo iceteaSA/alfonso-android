@@ -365,14 +365,21 @@ internal fun ProblemOf(row: Row, known: InPieces, inStrip: Boolean = false) {
             val program = programs?.cards?.get(cardId)?.let { programs.problem(it) }
             fun does(what: OnMessage) = { known.does(OnChatPage.Message(own.id, what)) }
             val offers = own.offers
+            val edits = if (offers.edit && (own.state !is State.Taken || known.offered.takesBackWaiting)) say(R.string.offer_edit) else null
+            // The same message would only be refused again. So what changes that stands before it and is dark.
+            val helps = when {
+                own.offersModels -> ProblemButton(say(R.string.offer_choose_model), ButtonLook.Dark) { known.goes(ToChat.Models) }
+                edits != null && stopped?.why is Why.RequestTooLong -> ProblemButton(edits, ButtonLook.Dark, does(OnMessage.Edit))
+                else -> null
+            }
             val buttons = listOfNotNull(
                 program?.button,
                 if (offers.tryNow) ProblemButton(say(R.string.try_now), ButtonLook.Dark, does(OnMessage.TryNow)) else null,
+                helps,
                 if (offers.sendAgain && (!missing || program?.sendAgain == true)) ProblemButton(
-                    say(R.string.offer_send_again), if (offers.tryNow || program?.button != null) ButtonLook.Plain else ButtonLook.Dark, does(OnMessage.SendAgain),
+                    say(R.string.offer_send_again), if (offers.tryNow || program?.button != null || helps != null) ButtonLook.Plain else ButtonLook.Dark, does(OnMessage.SendAgain),
                 ) else null,
-                if (own.offersModels) ProblemButton(say(R.string.offer_choose_model), ButtonLook.Plain) { known.goes(ToChat.Models) } else null,
-                if (offers.edit && (own.state !is State.Taken || known.offered.takesBackWaiting)) ProblemButton(say(R.string.offer_edit), ButtonLook.Plain, does(OnMessage.Edit)) else null,
+                if (edits != null && helps?.words != edits) ProblemButton(edits, ButtonLook.Plain, does(OnMessage.Edit)) else null,
                 if (offers.delete && (own.state !is State.Taken || known.offered.takesBackWaiting)) ProblemButton(say(R.string.delete), ButtonLook.DangerPlain, does(OnMessage.Delete)) else null,
             )
             ProblemCard(
