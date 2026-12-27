@@ -76,9 +76,7 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
     val context = LocalContext.current
     val application = context.applicationContext as AlfonsoApplication
     val newest by core.pages.step.collectAsStateWithLifecycle()
-    // The page of the step before this one stays until the core has made this one.
-    val before = rememberSaveable { core.pages.step.value?.named().orEmpty() }
-    val page = newest?.takeIf { it.named() != before }
+    val page = newest?.takeIf { application.screens.isStepOf(place, it) }
     var hasCome by rememberSaveable { mutableStateOf(false) }
     if (page != null) hasCome = true
     // A new core can't open the page of the one before again, so the sheet closes and the chat below is shown.
@@ -89,8 +87,8 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
     var asked by remember { mutableStateOf<OnStep?>(null) }
     val row = home?.rows?.find { it.fonso == place.fonso }
 
-    fun now(): StepPage? = core.pages.step.value?.takeIf { it.named() != before }
-    val does: (OnStep) -> Unit = remember(core, before) {
+    fun now(): StepPage? = core.pages.step.value?.takeIf { application.screens.isStepOf(place, it) }
+    val does: (OnStep) -> Unit = remember(core, place) {
         { what ->
             now()?.let {
                 if (what is OnStep.Copy || what is OnStep.Share) asked = what
@@ -98,10 +96,10 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
             }
         }
     }
-    LaunchedEffect(core, before) {
+    LaunchedEffect(core, place) {
         var last: StepPage? = null
         core.pages.step.collect { new ->
-            if (new != null && new.named() != before) {
+            if (new != null && application.screens.isStepOf(place, new)) {
                 when (val copied = new.copiedSince(last)) {
                     is Copied.Text -> said = if (application.exchange.copy(copied.text)) DocumentWords.copied(copied) else DocumentWords.notCopied(copied.text.length.toLong())
                     is Copied.TooLarge -> (asked as? OnStep.Copy)?.let { tooLarge = it.number to copied.bytes }
@@ -194,4 +192,5 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
     said?.let { Said(say(it)) { said = null } }
 }
 
-private fun StepPage.named() = "$core $number"
+/** The numbers of the pages begin anew with each core. */
+internal fun StepPage.named() = "$core $number"
