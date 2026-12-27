@@ -11,9 +11,7 @@ use crate::files::{self, SharedFile};
 use crate::sent::Sent;
 use crate::share;
 use crate::speech;
-use crate::words::{
-    Draft, Field, change_draft, draft_in, end_draft, is_written_over, units, write_draft,
-};
+use crate::words::{Draft, Field, change_draft, draft_in, end_draft, is_written_over, units};
 
 /// One change of what is kept of a message.
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -271,7 +269,7 @@ fn apply(transaction: &Transaction, change: &OutboxChange<'_>) -> Result<Vec<Str
             match draft_in(transaction, field)? {
                 // Only files come back, and the words stay as they are.
                 Some(there) if text.is_empty() => {
-                    write_draft(transaction, field, computer, &Draft { at, ..there })?;
+                    change_draft(transaction, field, computer, &Draft { at, ..there })?;
                 }
                 there => {
                     let there = there.unwrap_or_default();
