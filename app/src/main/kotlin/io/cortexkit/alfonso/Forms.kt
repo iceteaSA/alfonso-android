@@ -25,14 +25,19 @@ import io.cortexkit.alfonso.bridge.members.Page as MembersAt
  *
  * @property name of its part in what Android keeps.
  * @property pages where the core's pages of this feature come.
- * @property keeps what is on this page. Null when nothing is filled in. It's only asked for the page that is open now.
+ * @property pack what is on this page. Null when nothing is filled in. It receives the key of the opening that holds the page.
  * @property opens what [Needs.OfFeature.about] says of the page, and with what the feature is opened then. Null when the bytes make no sense.
  */
 internal class Form<P : Any>(
-    val name: String, val pages: (Core) -> StateFlow<FeaturePage<P>?>, val keeps: (P) -> Bundle?, val opens: (Bundle) -> Pair<Any, Open>?,
+    val name: String, val pages: (Core) -> StateFlow<FeaturePage<P>?>, private val pack: (P, Any?) -> Bundle?, val opens: (Bundle) -> Pair<Any, Open>?,
 ) {
+    constructor(name: String, pages: (Core) -> StateFlow<FeaturePage<P>?>, keeps: (P) -> Bundle?, opens: (Bundle) -> Pair<Any, Open>?) :
+        this(name, pages, { page, _ -> keeps(page) }, opens)
+
     /** What Android has given back. It counts until the page has come that was opened with it, because until then nobody else has it. */
     private var kept: Pair<Any, Bundle>? = null
+
+    fun keeps(page: P, about: Any? = null) = pack(page, about)
 
     fun goesOn(all: Bundle, open: OpenPages) {
         val its = all.getBundle(name) ?: return
@@ -45,7 +50,9 @@ internal class Form<P : Any>(
         val page = pages(core).value
         val before = kept?.takeIf { (about, _) -> open.isOnItsWay(about, page?.opening) }
         if (before == null) kept = null
-        val now = before?.second ?: page?.takeIf { open.isOpen(it.opening) }?.page?.let(keeps)
+        val now = before?.second ?: page?.let { made ->
+            open.aboutOf(made.opening)?.let { about -> made.page?.let { keeps(it, about) } }
+        }
         if (now != null) all.putBundle(name, now)
     }
 }
