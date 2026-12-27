@@ -46,7 +46,7 @@ internal fun PageScope.mediaCard(page: Page, words: Shown, media: MediaWords, fa
             }
         }
     }
-    media.crossedTitle?.let { title -> item("media limits heading") { Paragraph(say(title), Letters.Title) } }
+    media.crossedTitle?.let { title -> item("media limits heading") { Box(Modifier.padding(horizontal = 24.dp, vertical = 6.dp)) { Paragraph(say(title), Letters.Title) } } }
     if (media.crossed.isNotEmpty()) item("media limits") {
         RowsCard {
             for (row in media.crossed) {
