@@ -7,6 +7,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 sys.dont_write_bytecode = True
 
@@ -17,6 +18,9 @@ LOCK, SECOND_LOCK = (library.lock for library in licenses.LIBRARIES)
 
 CRATE = '\n[[package]]\nname = "{}"\nversion = "{}"\nsource = "registry+https://example.test"\nchecksum = "{}"\n'
 OWN = '\n[[package]]\nname = "{}"\nversion = "0.1.0"\n'
+REGISTRY = "registry+https://github.com/rust-lang/crates.io-index"
+MIT_TEMPLATE = "Copyright (c) <year> <copyright holders>\n\nPermission is hereby granted, free of charge"
+MIT_FILE = "Copyright (c) 2024 Example Author\n\nPermission is hereby granted, free of charge\n"
 
 
 class Licenses(unittest.TestCase):
@@ -109,6 +113,41 @@ class Licenses(unittest.TestCase):
         only = {"MPL-2.0": ["resvg"], "Some-License": ["webrtc/g711", "com.example:thing"]}
         config = licenses.about_config((["MIT"], only))
         self.assertEqual(re.findall(r"^\[.*", config, re.MULTILINE), ["[resvg]"])
+
+    def rust_texts(self, name="example", version="1.0", files=()):
+        library = licenses.LIBRARIES[0]
+        manifest = self.root / "package" / "Cargo.toml"
+        for path, content in files:
+            self.write(Path("package") / path, content)
+        crate = {"name": name, "version": version, "source": REGISTRY, "manifest_path": str(manifest), "license": "MIT"}
+        result = {"licenses": [{"id": "MIT", "text": MIT_TEMPLATE, "used_by": [{"crate": crate}]}]}
+
+        def run(*args, **options):
+            if args[:2] == ("cargo", "metadata"):
+                return json.dumps({"packages": [crate]})
+            self.assertEqual(args[:2], ("about", "generate"))
+            self.write("about.json", json.dumps(result))
+
+        with patch.object(licenses, "LIBRARIES", (library,)), patch.object(licenses, "crates_in", return_value={(name, version)}), \
+             patch.object(licenses, "cargo_about", return_value="about"), patch.object(licenses, "run", side_effect=run), \
+             patch.object(licenses, "rust_itself", return_value={}):
+            return licenses.rust_libraries(self.root, self.root, (["MIT"], {}))[0]["texts"]
+
+    def test_a_rust_template_takes_the_packaged_text_with_the_author(self):
+        both = MIT_FILE + "\nApache License\n"
+        files = [("LICENSE-OTHER", "Copyright 2019 Different Author\n\nApache License"), ("LICENSE.txt", both)]
+        self.assertEqual(self.rust_texts(files=files), [both])
+
+    def test_a_rust_template_without_an_author_is_refused(self):
+        with self.assertRaisesRegex(licenses.LicensesError, r"example 1\.0.*MIT.*copyright holder"):
+            self.rust_texts(files=[("LICENSE", MIT_TEMPLATE)])
+
+    def test_the_jni_license_is_used_without_a_packaged_file(self):
+        self.write("scripts/texts/jni-MIT.txt", MIT_FILE)
+        self.assertEqual(self.rust_texts(name="jni", version="0.22.5"), [MIT_FILE])
+
+    def test_our_rust_crates_keep_their_text(self):
+        self.assertEqual(self.rust_texts(name="aft-secret-rules"), [MIT_TEMPLATE])
 
     def test_the_parts_of_a_library_are_on_the_page(self):
         library = self.with_webrtc()
