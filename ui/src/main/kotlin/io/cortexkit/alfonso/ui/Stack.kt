@@ -18,6 +18,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -116,7 +117,7 @@ fun <T : Any> PageStack(pages: List<T>, name: (T) -> String, onBack: () -> Unit,
 }
 
 /**
- * The pages that a sheet can lie over. While [isCovered], Back is only for what lies over them.
+ * The pages that a sheet can lie over. While [isCovered], Back is only for what lies over them, and Return does not send a draft below them.
  *
  * Android asks the listener that came last. A page that comes back below an open sheet, as after a question that was opened from the bell,
  * comes later than the sheet, and so Back would turn that page over behind the sheet.
@@ -124,8 +125,10 @@ fun <T : Any> PageStack(pages: List<T>, name: (T) -> String, onBack: () -> Unit,
 @Composable
 fun UnderSheets(isCovered: Boolean, pages: @Composable () -> Unit) {
     val back = rememberNavigationEventDispatcherOwner(enabled = !isCovered)
-    CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides back, content = pages)
+    CompositionLocalProvider(LocalNavigationEventDispatcherOwner provides back, LocalUnderSheet provides (isCovered || LocalUnderSheet.current), content = pages)
 }
+
+internal val LocalUnderSheet = staticCompositionLocalOf { false }
 
 private const val TIME = 250
 
