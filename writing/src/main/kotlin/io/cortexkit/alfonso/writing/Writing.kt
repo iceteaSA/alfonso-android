@@ -520,12 +520,16 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
     private var isSlash = false
     private var emptied = 0L
 
+    /** The letters that stood in the field when a command was picked. Whatever is typed after that stays. */
+    private var picked: String? = null
+
     /** So the number of the open chat's page is now. Null for a room, and while no chat is there. */
     internal fun chatIs(number: Long?) {
         if (number == chat) return
         chat = number
         isSlash = false
         emptied = 0
+        picked = null
         tellsOfSlash()
     }
 
@@ -538,6 +542,7 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
     }
 
     internal fun does(number: Long, what: OnCommands) {
+        if (number == chat && what is OnCommands.Pick) picked = text.text.toString().takeIf { it.startsWith('/') }
         core.give(Kind.OnPage(number, PageInput.Commands(what)), null) {}
     }
 
@@ -546,7 +551,9 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
         if (number != chat || count <= emptied) return
         emptied = count
         // Only the letters with which the command was looked for.
-        if (!text.text.startsWith('/')) return
+        val letters = picked
+        picked = null
+        if (letters == null || !text.text.contentEquals(letters)) return
         text.edit { replace(0, length, "") }
         seen = text.text
         isSlash = false
