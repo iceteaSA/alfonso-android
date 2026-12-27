@@ -65,28 +65,44 @@ internal fun ScanPage(camera: CameraIs, scanning: Scanning, picture: @Composable
 fun CodeCamera(scanning: Scanning) {
     val activity = LocalActivity.current ?: return
     var right by remember { mutableStateOf<CameraPermission?>(null) }
-    val (state, setState) = remember { mutableStateOf<ScannerState>(ScannerState.Off) }
+    var scannerState by remember { mutableStateOf<ScannerState>(ScannerState.Off) }
+    var deniedByScanner by remember { mutableStateOf(false) }
     var isDrawn by remember { mutableStateOf(false) }
     val reads by rememberUpdatedState(scanning.reads)
-    val asks = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { CameraPermission.look(activity) { right = it } }
+    var isAnswered by remember { mutableStateOf(false) }
+    fun checked(permission: CameraPermission) {
+        if (permission == CameraPermission.Given) {
+            isAnswered = true
+            deniedByScanner = false
+        }
+        // Nobody has refused anything while Android's first question is open.
+        if (permission != CameraPermission.NeverAsked || isAnswered) right = permission
+    }
+    val asks = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        isAnswered = true
+        CameraPermission.look(activity, ::checked)
+    }
 
     LaunchedEffect(Unit) {
         // The camera's own view takes a cheap phone a moment to make, so the page is drawn first.
         withFrameNanos {}
         isDrawn = true
         CameraPermission.look(activity) {
-            right = it
+            checked(it)
             if (it != CameraPermission.Given && it != CameraPermission.RefusedForGood) asks.launch(Manifest.permission.CAMERA)
         }
     }
-    LooksAgain(activity) { right = it }
+    LooksAgain(activity, ::checked)
 
     val scanner = if (isDrawn) remember(activity) {
         Scanner(
             activity,
             object : Scanner.Listener {
                 override fun onText(text: String) = reads(Secret(text))
-                override fun onState(state: ScannerState) = setState(state)
+                override fun onState(state: ScannerState) {
+                    scannerState = state
+                    if (state == ScannerState.NotAllowed) deniedByScanner = true
+                }
             },
         )
     } else null
@@ -95,21 +111,21 @@ fun CodeCamera(scanning: Scanning) {
         onDispose { scanner.stop() }
     }
     val camera = when {
-        state == ScannerState.NoCamera -> CameraIs.None
-        state == ScannerState.NotFree -> CameraIs.NotFree
-        right == CameraPermission.Refused || right == CameraPermission.RefusedForGood -> CameraIs.NotAllowed
+        deniedByScanner || right != null && right != CameraPermission.Given -> CameraIs.NotAllowed
+        scannerState == ScannerState.NoCamera -> CameraIs.None
+        scannerState == ScannerState.NotFree -> CameraIs.NotFree
         else -> CameraIs.Looking
     }
     ScanPage(camera, scanning) { if (scanner != null) AndroidView({ scanner.view }) }
 }
 
-/** Somebody may have allowed it in Android's settings, and comes back. */
+/** Somebody may have allowed or forbidden it in Android's settings, and comes back. */
 @Composable
 private fun LooksAgain(activity: Activity, then: (CameraPermission) -> Unit) {
     val life = LocalLifecycleOwner.current.lifecycle
-    DisposableEffect(life) {
+    DisposableEffect(life, activity) {
         val watches = LifecycleEventObserver { _, event ->
-            if (event == Lifecycle.Event.ON_RESUME) CameraPermission.look(activity) { if (it == CameraPermission.Given) then(it) }
+            if (event == Lifecycle.Event.ON_RESUME) CameraPermission.look(activity, then)
         }
         life.addObserver(watches)
         onDispose { life.removeObserver(watches) }
