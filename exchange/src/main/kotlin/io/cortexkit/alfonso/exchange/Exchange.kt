@@ -64,16 +64,17 @@ class Exchange(
     private val commands = Commands { kind, computer, then -> core.command(kind, computer, null, then) }
     private val clock = AndroidClock()
 
-    // Two, so that a list of shortcuts needn't wait until a video is saved.
-    private val worker = oneThread("exchange-files")
+    // Three, so that neither "Share" nor a list of shortcuts needs to wait until a file is saved.
+    private val saves = oneThread("exchange-saves")
+    private val shares = oneThread("exchange-files")
     private val small = oneThread("exchange-small")
 
     /** Photos and files that the person picks. */
     val intoFields = IntoFields(commands, outgoing, application.packageName)
 
     val shortcuts = FonsoShortcuts(AndroidShortcuts(application, core.picturesFolder, entry, opens), isShareOffered, small)
-    val givingOut = GivingOut(application, shareWindow, handedOut(application), worker, main)
-    val saving = Saving(AndroidPlaces(application), Writes.ofApp, worker, main)
+    val givingOut = GivingOut(application, shareWindow, handedOut(application), shares, main)
+    val saving = Saving(AndroidPlaces(application), Writes.ofApp, saves, main)
 
     private val sheets = ShareSheets { number, hasClosed ->
         ShareSheet(number, commands, outgoing, clock, application.packageName, hasClosed)
