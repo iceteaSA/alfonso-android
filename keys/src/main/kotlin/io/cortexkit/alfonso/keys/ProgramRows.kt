@@ -13,7 +13,9 @@ import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.features.ProgramsPage
 import io.cortexkit.alfonso.bridge.programs.Line
+import io.cortexkit.alfonso.bridge.programs.OpenWith
 import io.cortexkit.alfonso.bridge.programs.Program
+import io.cortexkit.alfonso.bridge.programs.Says
 import io.cortexkit.alfonso.bridge.programs.Shown
 import io.cortexkit.alfonso.bridge.signins.Group
 import io.cortexkit.alfonso.bridge.signins.Row
@@ -22,6 +24,7 @@ import io.cortexkit.alfonso.ui.PageState
 import io.cortexkit.alfonso.ui.Paragraph
 import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.rememberIsCovered
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.ProgramWords
@@ -65,6 +68,11 @@ internal fun ProgramNeeded(line: Line, words: ProgramWords, opens: (ComputerKey,
         Paragraph(say(if (saved) words.forSavedSignIn(line) else words.line(line)), Letters.Second)
         line.noInstall?.let { Paragraph(say(words.noInstall(it, line.program)), Letters.Second, Tone.Soft) }
         words.lineReason(line)?.let { Paragraph(say(it), Letters.Second, Tone.Soft) }
-        line.button?.let { SmallButton(say(words.open(it)), { opens(line.computer, line.program) }) }
+        line.button?.let {
+            // The same program can fail on two computers with the same words, and then only the button can tell them apart.
+            val label = say(words.open(it))
+            val retry = if (!saved && it == OpenWith.TryAgain && line.says is Says.Failed) dotted(listOf(label, say(words.retryComputer()))) else label
+            SmallButton(retry, { opens(line.computer, line.program) })
+        }
     }
 }
