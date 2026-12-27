@@ -115,6 +115,28 @@ class DeviceTest : AllowingTest() {
     }
 
     @Test
+    fun `a code field that is made anew tells the core that it's empty`() {
+        val heard = ArrayList<OnDevice>()
+        var page by mutableStateOf(joins.copy(state = State.Typing(Entry.Incomplete(12))))
+        restoringScreen({ DeviceScreen(page, mila, Means.Fingerprint) { heard += it } }, Display.Light) { restore ->
+            onNode(hasSetTextAction()).performTextInput("407193852")
+            waitForIdle()
+            assertEquals(OnDevice.Card(OnCard.Typed(Version(4), Typed("407193852"))), heard.last())
+            page = page.copy(state = State.Typing(Entry.Incomplete(3)))
+            waitForIdle()
+            heard.clear()
+
+            restore()
+            waitForIdle()
+            assertEquals(
+                "the new code field is blank but still shows the old digit count",
+                OnDevice.Card(OnCard.Typed(Version(4), Typed(""))),
+                heard.lastOrNull(),
+            )
+        }
+    }
+
+    @Test
     fun `a doubt and a key that is missing have their way on`() {
         val heard = ArrayList<OnDevice>()
         screen({ DeviceScreen(joins.copy(state = State.Unsure(Doubt.TookTooLong), no = false, yes = Yes.Over), mila, Means.Face) { heard += it } }) {
