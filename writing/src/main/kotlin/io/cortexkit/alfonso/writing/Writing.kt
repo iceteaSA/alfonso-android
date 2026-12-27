@@ -146,6 +146,7 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
     /** Replaced as a whole, because [words] reads them on another thread. */
     @Volatile private var noted = Noted(0, null, emptyList())
 
+    /** @property mayHaveDraft the core has words of this field, or they are on their way to it. An empty field has to be noted then, too. */
     private class Noted(val edition: Long, val saved: CharSequence?, val sent: List<SentWords>)
 
     /**
