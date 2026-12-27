@@ -256,6 +256,19 @@ class OpenPagesTest {
         assertNull(pages.openingOf(second))
     }
 
+    /** The question about stopping belongs to the core's page, so a page that is opened anew has lost it. */
+    @Test
+    fun `turning the phone keeps the worker controls and their question`() {
+        val worker = workerOf(OpenWorker(juniper, WorkKey(WorkKind.Mason, "wi_first")))
+        goes(pane = Pane.Details)
+        hears { pages.holdsWorker(juniper, worker, true) }
+        val opening = checkNotNull(pages.openingOf(worker))
+        assertEquals(emptyList<Any>(), hears { pages.holdsWorker(juniper, worker, false, isTurning = true) })
+        assertEquals(emptyList<Any>(), hears { pages.holdsWorker(juniper, worker, true) })
+        assertEquals(opening, pages.openingOf(worker))
+        assertEquals(listOf("close $opening"), hears { pages.holdsWorker(juniper, worker, false) })
+    }
+
     @Test
     fun `the search stays under the message that was found, and ends with the way back to the chat`() {
         val search = Destination.SearchInChat(juniper, 4)
