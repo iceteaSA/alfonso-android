@@ -64,7 +64,11 @@ jobs:
         run: |
           unzip -o -q target/walk/app-debug.apk 'lib/*' -d target/apk
           strings -n 8 target/apk/lib/x86_64/*.so | grep -oE '(https?|wss?)://[a-z0-9.:-]*(cortexkit\.io|127\.0\.0\.1)[a-z0-9.:/_-]*' | sort | uniq -c
-          ! strings -n 8 target/apk/lib/x86_64/*.so | grep -q 'rdv\.cortexkit\.io'
+          # The bare name of the service is part of a text that a device signs when it renews its access. An address has a scheme.
+          strings -n 8 target/apk/lib/x86_64/*.so | grep -oE '.{0,40}rdv\.cortexkit\.io.{0,30}' | sort | uniq -c
+          if strings -n 4 target/apk/lib/x86_64/*.so | grep -E '(https?|wss?)://rdv\.cortexkit\.io'; then exit 1; fi
+          # The app only compares with this one: it's where a browser comes back to.
+          if strings -n 4 target/apk/lib/x86_64/*.so | grep -oE '(https?|wss?)://account\.cortexkit\.io[a-z0-9/_-]*' | grep -v '/v1/login/app-return$'; then exit 1; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: app
