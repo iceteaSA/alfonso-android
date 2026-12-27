@@ -427,6 +427,8 @@ pub(crate) struct HappenedLimit {
 pub(crate) struct Events {
     /// Those that can be read.
     pub rows: Vec<Happened>,
+    /// How many there are, also those that can't be read.
+    pub count: usize,
     /// Where the page ends. `None` for an empty page.
     pub last: Option<Arc<str>>,
     /// The newest event that there is, on whichever page.
@@ -452,6 +454,7 @@ pub(crate) fn events(bytes: &[u8]) -> Result<Events, Unexpected> {
         rows: (wire.rows.iter())
             .filter_map(|raw| serde_json::from_str(raw.get()).ok())
             .collect(),
+        count: wire.rows.len(),
         last: last.map(|place| place.cursor),
         through: wire.through,
     })
