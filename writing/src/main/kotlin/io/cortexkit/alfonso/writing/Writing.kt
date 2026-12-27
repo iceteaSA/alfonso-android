@@ -113,7 +113,7 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
     /** Rises whenever the person changes one of these two. A draft that was asked for before that says nothing of them. */
     private var choices = 0L
 
-    /** One saving is with the core. The next one waits for its answer, because otherwise nobody would know which of the two the core has. */
+    /** A delayed save waits for the answer to the last one, so the screen knows which words the core has. */
     private var isSaving = false
     private var savesAgain = false
     private var callOff: (() -> Unit)? = null
@@ -144,9 +144,9 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
     @Volatile private var typedAt = 0L
 
     /** Replaced as a whole, because [words] reads them on another thread. */
-    @Volatile private var noted = Noted(0, null, emptyList())
+    @Volatile private var noted = Noted(0, null, false, emptyList())
 
-    private class Noted(val edition: Long, val saved: CharSequence?, val sent: List<SentWords>)
+    private class Noted(val edition: Long, val saved: CharSequence?, val mayHaveDraft: Boolean, val sent: List<SentWords>)
 
     /**
      * What has to outlast the end of the process. On any thread, also while the main one hangs.
@@ -161,14 +161,14 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
         // It isn't in the field yet.
         val old = before
         if (old != null) return if (now.isEmpty()) old else old.copy(text = joined(old.text, Woven(now, 0)).text, at = typedAt)
-        if (now.isEmpty() && noted.sent.isEmpty()) return null
-        val isSaved = noted.saved?.contentEquals(now) == true
+        val isSaved = noted.saved?.contentEquals(now) == true && (now.isNotEmpty() || !noted.mayHaveDraft)
+        if (now.isEmpty() && noted.sent.isEmpty() && !noted.mayHaveDraft) return null
         // When the main thread hangs, the last letters are in the field already and [typed] hasn't heard of them.
         return FieldWords(computer, field, now, if (isSaved) typedAt else timeOfDay(), noted.edition, isSaved, noted.sent)
     }
 
     private fun notes(sent: List<SentWords> = noted.sent) {
-        noted = Noted(edition, if (hasCome) base else null, sent)
+        noted = Noted(edition, if (hasCome) base else null, base.isNotEmpty() || !told?.text.isNullOrEmpty(), sent)
     }
 
     // ---- The field ----
@@ -229,6 +229,11 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
         typedAt = timeOfDay()
         if (remark?.isTooLong == true) remark = null
         tellsOfSlash()
+        // A restart must not replay an earlier save without also replaying the deletion.
+        if (now.isEmpty() && isSaving) {
+            save()
+            return
+        }
         callOff?.invoke()
         callOff = later.after(AFTER_LAST_LETTER) { if (isSaving) savesAgain = true else save() }
     }
@@ -244,6 +249,7 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
         val last = told
         if (last != null && last.copy(cursor = now.cursor) == now && (now.cursor == null || now.cursor == last.cursor)) return
         told = now
+        notes()
         val saving = ++savings
         isSaving = true
         core.give(Kind.Draft(field, now.text, now.edition, now.cursor, now.answers, now.isUrgent), computer) { end ->
@@ -256,6 +262,7 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
             } else {
                 // They are still in the field, and the next letter tries it again.
                 told = null
+                notes()
                 if (end == CHANGED) read()
             }
             if (savesAgain) save()
@@ -337,7 +344,9 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
         val at = draft.at
         // They were a draft, and there's none any more: they were sent, or taken away.
         if (at == null) return old.text.takeUnless { old.isSaved || it.isEmpty() }
-        return old.text.takeIf { old.at > at && it.isNotEmpty() }
+        // An empty field with a pending send does not mean the person deleted a draft.
+        val isDeletion = old.text.isEmpty() && old.edition != null && !old.isSaved && old.sent.isEmpty()
+        return old.text.takeIf { old.at > at && (it.isNotEmpty() || isDeletion) }
     }
 
     /** Changes the words without the keyboard. Whatever it's just composing is finished by it, and stays. */
