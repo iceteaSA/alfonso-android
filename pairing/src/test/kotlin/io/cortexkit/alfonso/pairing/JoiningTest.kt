@@ -2,6 +2,11 @@
 
 package io.cortexkit.alfonso.pairing
 
+import android.Manifest
+import android.app.AppOpsManager
+import android.content.pm.PackageManager
+import android.os.Looper
+import android.os.Process
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -21,6 +26,8 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleRegistry
 import io.cortexkit.alfonso.bridge.AccountComputers
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.Reason
@@ -42,10 +49,15 @@ import io.cortexkit.alfonso.bridge.join.Stopping
 import io.cortexkit.alfonso.bridge.join.Trouble
 import io.cortexkit.alfonso.bridge.join.Unfinished
 import io.cortexkit.alfonso.bridge.join.Way
+import io.cortexkit.alfonso.scan.CameraPermission
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.words.R
+import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
 import org.junit.Test
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 
 /** Each state of the core with its picture, and what comes out of each thing that can be pressed. */
 class JoiningTest : ScreenTest() {
@@ -127,6 +139,43 @@ class JoiningTest : ScreenTest() {
         looks("06-network", Display.all) { AddComputer(ThisPhone(NetworkRight.ToAsk), null, emptyList(), {}, {}, {}, isAgain = true) { } }
         looks("07-scan", Display.all) { ScanPage(CameraIs.Looking, SCANNING) { Spacer(Modifier) } }
         for (camera in CameraIs.entries - CameraIs.Looking) looks("07-scan-${camera.name.lowercase()}") { ScanPage(camera, SCANNING) { Spacer(Modifier) } }
+    }
+
+    @Test
+    fun turningOffCameraAccessWhileAwayShowsSettingsOnReturn() {
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app).grantPermissions(Manifest.permission.CAMERA)
+        shadowOf(app.packageManager).setSystemFeature(PackageManager.FEATURE_CAMERA_ANY, true)
+        val ops = shadowOf(app.getSystemService(AppOpsManager::class.java))
+        ops.setMode(AppOpsManager.OPSTR_CAMERA, Process.myUid(), app.packageName, AppOpsManager.MODE_ALLOWED)
+        screen({ CodeCamera(SCANNING) }) {
+            val shown = checkNotNull(activity)
+            val checked = AtomicReference<CameraPermission?>(null)
+            // The answer is posted to the main thread, which does nothing by itself in such a test.
+            fun assertChecked(expected: CameraPermission) {
+                waitUntil(timeoutMillis = 5_000) {
+                    shadowOf(Looper.getMainLooper()).idle()
+                    checked.get() != null
+                }
+                assertEquals(expected, checked.getAndSet(null))
+                waitForIdle()
+            }
+            waitForIdle()
+            runOnUiThread { CameraPermission.look(shown, checked::set) }
+            assertChecked(CameraPermission.Given)
+            onNodeWithText(app.getString(R.string.open_settings)).assertDoesNotExist()
+
+            runOnUiThread {
+                val life = shown.lifecycle as LifecycleRegistry
+                life.handleLifecycleEvent(Lifecycle.Event.ON_PAUSE)
+                ops.setMode(AppOpsManager.OPSTR_CAMERA, Process.myUid(), app.packageName, AppOpsManager.MODE_IGNORED)
+                life.handleLifecycleEvent(Lifecycle.Event.ON_RESUME)
+                CameraPermission.look(shown, checked::set)
+            }
+            assertChecked(CameraPermission.RefusedForGood)
+            onNodeWithText(app.getString(R.string.scan_not_allowed)).assertExists()
+            onNodeWithText(app.getString(R.string.open_settings)).assertExists()
+        }
     }
 
     @Test
