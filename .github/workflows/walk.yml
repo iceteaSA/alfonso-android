@@ -132,7 +132,7 @@ jobs:
             target/walk/${{ matrix.on.phone }}/sheets
             target/walk/${{ matrix.on.phone }}/report.json
             target/walk/${{ matrix.on.phone }}/phone.txt
-            target/walk/${{ matrix.on.phone }}/*.png
+            target/walk/${{ matrix.on.phone }}/*.webp
             target/walk/${{ matrix.on.phone }}/*-crash.txt
           if-no-files-found: ignore
           retention-days: 14

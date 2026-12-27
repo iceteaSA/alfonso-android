@@ -638,10 +638,8 @@ def often(phone, name, tap, sees, times):
 
 def keeps(phone, look, name):
     shot = phone.shot()
-    file = phone.folder / f"{name}.png"
-    shot.save(file, optimize=True)
-    if file.stat().st_size > 390_000:
-        shot.quantize(192, dither=Image.Dither.NONE).save(file, optimize=True)
+    # Small, because many of them are fetched.
+    shot.convert("RGB").resize((shot.width // 2, shot.height // 2), Image.LANCZOS).save(phone.folder / f"{name}.webp", quality=78, method=4)
     (phone.folder / f"{name}.json").write_text(json.dumps(look.kept(), ensure_ascii=False))
 
 

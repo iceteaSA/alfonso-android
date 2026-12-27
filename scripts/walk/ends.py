@@ -15,6 +15,9 @@ from PIL import Image
 from phone import APP, Gone, Phone, plain, shell
 from walk import does_again
 
+# MMDDhhmmCCYY.ss of "starts_at" in rust/phone-demo/world/index.json.
+BEGINS = "032907302027.00"
+
 
 def seen(look):
     """What a person would miss: words, what is written in fields, and what is chosen."""
@@ -63,17 +66,19 @@ def comes_back(phone):
 
 def pair(before, after, file):
     """Small, because many of them are fetched."""
-    wide = 540
+    wide = 400
     both = [one.resize((wide, round(one.height * wide / one.width)), Image.LANCZOS) for one in (before, after)]
     sheet = Image.new("RGB", (2 * wide + 12, max(one.height for one in both)), "#7a7a9a")
     sheet.paste(both[0], (0, 0))
     sheet.paste(both[1], (wide + 12, 0))
     file.parent.mkdir(parents=True, exist_ok=True)
-    sheet.save(file, quality=74, method=4)
+    sheet.save(file, quality=66, method=4)
 
 
 def tries(phone, recipe, name):
     phone.grants = recipe.get("grants", ())
+    # The test world begins at this moment in each process. With another clock the app would think that it was set back meanwhile, and go home.
+    print(shell(f"settings put global auto_time 0; su 0 date -u {BEGINS}; date -u"), flush=True)
     phone.fresh()
     for number, step in enumerate(recipe["steps"]):
         does_again(phone, step, f"{name}-{number:02}")
