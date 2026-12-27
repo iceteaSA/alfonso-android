@@ -320,6 +320,22 @@ fn worker_question_can_name_each_loss_or_wait_for_a_missing_reading() {
 }
 
 #[test]
+fn worker_stop_does_not_use_an_old_estimate_after_the_wait() {
+    let (mut worker, _) = reading(&sample!("running-clean"));
+    ask(worker.press(Action::Cancel, 0));
+    let old = worker.view().question.unwrap();
+    assert!(old.loss.is_some());
+    assert!(!old.ready);
+
+    worker.tick(3000);
+    assert!(worker.confirm(old.mark, old.loss, 3000).is_empty());
+    let fallback = worker.view().question.unwrap();
+    assert!(fallback.ready);
+    assert_eq!(fallback.loss, None);
+    send(worker.confirm(fallback.mark, fallback.loss, 3000));
+}
+
+#[test]
 fn worker_that_ends_closes_its_question() {
     let (mut worker, _) = reading(&sample!("running-clean"));
     let question = ask(worker.press(Action::Cancel, 0));
