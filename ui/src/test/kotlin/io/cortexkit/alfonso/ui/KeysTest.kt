@@ -32,6 +32,7 @@ import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.withKeyDown
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -251,6 +252,24 @@ class KeysTest : ScreenTest() {
         }) {
             opens()
             assertNull(focused())
+        }
+    }
+
+    @Test
+    fun `a sheet that a key has opened takes the cursor from the page and gives it back`() {
+        screen({
+            Below { Page(own("Rooms"), {}, own("Back")) { item("name") { Field(own("Name"), "", {}) } } }
+            if (isOpen) Lies(What.Sheet) { isOpen = false }
+        }) {
+            onNode(hasSetTextAction()).requestFocus()
+            settles()
+            assertTrue("the cursor is in the field", isBelow)
+            isOpen = true
+            settles()
+            assertFalse("the cursor is gone", isBelow)
+            goesBack()
+            assertTrue("the cursor is back", isBelow)
+            onNode(hasSetTextAction() and isFocused()).assertExists()
         }
     }
 
