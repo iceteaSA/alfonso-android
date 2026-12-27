@@ -4467,7 +4467,7 @@
     <string name="setup_quiet_all_off">All Fonsos are quiet until Do not disturb is turned off.</string>
     <string name="setup_quiet_for">%1$s for…</string>
     <string name="setup_until_hour">For 1 hour</string>
-    <string name="setup_until_morning">Until 08:00</string>
+    <string name="setup_until_morning">Until %1$s</string>
     <string name="setup_until_wake">Until I wake it</string>
     <string name="setup_until_off">Until I turn it off</string>
     <string name="setup_quiet_wake">Wake %1$s</string>

@@ -4132,7 +4132,7 @@
   {"key": "setup_quiet_all_off", "file": "Alfonso/Home/AgentQuietWords.swift", "iphone": "All Fonsos are quiet until Do not disturb is turned off.", "same": true},
   {"key": "setup_quiet_for", "file": null, "iphone": null, "same": false, "why": "from our approved picture 121"},
   {"key": "setup_until_hour", "file": "Alfonso/Home/AgentQuietWords.swift", "iphone": "For 1 hour", "same": true},
-  {"key": "setup_until_morning", "file": "Alfonso/Home/AgentQuietWords.swift", "iphone": "Until 08:00", "same": true},
+  {"key": "setup_until_morning", "file": "Alfonso/Home/AgentQuietWords.swift", "iphone": "Until 08:00", "same": false, "why": "ours is written as the phone's clock writes it"},
   {"key": "setup_until_wake", "file": "Alfonso/Home/AgentQuietWords.swift", "iphone": "Until I wake it", "same": true},
   {"key": "setup_until_off", "file": "Alfonso/Home/AgentQuietWords.swift", "iphone": "Until I turn it off", "same": true},
   {"key": "setup_quiet_wake", "file": "Alfonso/Home/AgentQuietWords.swift", "iphone": "Wake {name}", "same": true},
