@@ -5,7 +5,10 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
@@ -92,20 +95,27 @@ private fun Device(page: Page, address: Address?, means: Means, taps: (Button) -
     val answering = state as? State.Answering
     // While the answer is on its way the field stays, because after a check that was cancelled the code is still there.
     val isTyping = state is State.Typing || answering?.isYes == true
+    val field = if (isTyping) remember(page.id) { TextFieldState() } else null
+    val entry = (state as? State.Typing)?.entry
+    val typed = { text: String -> does(OnDevice.Card(OnCard.Typed(page.version, Typed(text)))) }
+    val confirmsCode: () -> Unit = { if (field?.text?.isNotEmpty() == true) confirms() }
+    // Android makes the field anew when the phone turns, and it's empty then. The core still has the digits from before.
+    if (entry != null && field != null) LaunchedEffect(field, page.version, entry) {
+        if (entry != Entry.Incomplete(12) && field.text.isEmpty()) typed("")
+    }
     if (state is State.Typing) BackHandler { does(OnDevice.Card(OnCard.CloseField)) }
     io.cortexkit.alfonso.ui.Page(
         title = null, onBack = { does(OnDevice.Close) }, back = say(R.string.page_close), asks = yourAccount(address),
         state = rememberPage(page.id),
         foot = { Answers(page, does) },
-        last = if (page.no || page.yes == Yes.Offered) ({ DeviceButtons(page, means, taps, confirms) }) else null,
+        last = if (page.no || page.yes == Yes.Offered) ({ DeviceButtons(page, means, taps, confirmsCode) }) else null,
     ) {
         item("what") { What(page, isTyping) }
-        if (isTyping) item("code") {
-            val entry = (state as? State.Typing)?.entry
+        if (field != null) item("code") {
             val wrong = entry?.takeIf { it == Entry.TooMany || it == Entry.Wrong }?.let { DeviceWords.entry(it, page) }
             DigitsField(
-                say(DeviceWords.typing(page)), 12, "", { does(OnDevice.Card(OnCard.Typed(page.version, Typed(it)))) }, wrong?.let { say(it) },
-                if (state is State.Typing) Press.Yes else Press.UnderWay, takesAll = true, onDone = { if (entry == Entry.Right) confirms() }, isFirst = true,
+                say(DeviceWords.typing(page)), 12, "", typed, wrong?.let { say(it) },
+                if (state is State.Typing) Press.Yes else Press.UnderWay, takesAll = true, onDone = { if (entry == Entry.Right) confirmsCode() }, isFirst = true, field = field,
             )
         }
         page.code?.let { code -> item("its code") { Card { Paragraph(own(code.text), Letters.Digits, isCentered = true) } } }
