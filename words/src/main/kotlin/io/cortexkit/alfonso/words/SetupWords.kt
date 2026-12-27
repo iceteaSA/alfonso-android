@@ -585,10 +585,10 @@ object SetupWords {
     /** The title of the sheet: "Sleep for…" or "Do not disturb for…". */
     fun quietSheetTitle(kind: QuietKind): Sentence = say(R.string.setup_quiet_for, Filling.Words(quietKind(kind)))
 
-    /** One of the three choices for how long: "For 1 hour", "Until 08:00", or "Until I wake it" / "Until I turn it off". */
+    /** One of the three choices for how long: "For 1 hour", "Until 08:00" as the phone writes it, or "Until I wake it" / "Until I turn it off". */
     fun until(until: Until, kind: QuietKind, clock: Clock): Sentence = when (until) {
         Until.OneHour -> say(R.string.setup_until_hour)
-        Until.Morning -> say(R.string.setup_until_morning)
+        Until.Morning -> say(R.string.setup_until_morning, Filling.Time(clock.timeOfDay(8)))
         Until.IEndIt -> when (kind) {
             QuietKind.Sleep -> say(R.string.setup_until_wake)
             QuietKind.DoNotDisturb -> say(R.string.setup_until_off)
