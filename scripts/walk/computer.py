@@ -2,6 +2,7 @@
 
     computer.py enroll                 joins the account of the stand-in
     computer.py group NAME             a permission group with what the app asks for, without the vault
+    computer.py settings               says yes to the changed settings that wait for it
     computer.py key                    the invented model of 127.0.0.1:4010 as a gateway
     computer.py project NAME FOLDER    a project in the workspace Home
     computer.py hire PROJECT NAME      an agent in it, by a paired app without a screen
@@ -244,6 +245,11 @@ def main():
         good = bool(project_id(given[0]))
     elif what == "hire":
         good = hire(*given)
+    elif what == "settings":
+        # What waits for a person's yes gets it, one plan after the other.
+        said = ck("config", "plan")[1]
+        for digest in dict.fromkeys(re.findall(r"\b[0-9a-f]{12,64}\b", said)):
+            ck("config", "apply", digest)
     elif what == "says":
         says(*given)
     else:

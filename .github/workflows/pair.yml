@@ -134,7 +134,11 @@ jobs:
           (timeout 900 "$ck" setup --yes --first-computer < /dev/null || true) >> "$PAIR/install.txt" 2>&1
           tail -50 "$PAIR/install.txt"
           "$ck" --version
+          # The address of the account's service is a setting of Connected Devices. It has to stand there before the next command, which
+          # turns settings protection on: what the files say at that moment counts, and a later change waits for a person's yes.
+          printf '%s\n' '{"cloud":{"service_url":"ws://127.0.0.1:4700/v1/ws","relay_url":"ws://127.0.0.1:4700"},"network":{"router_port_mapping":false}}' > "$HOME/.config/cortexkit/callosum.jsonc"
           (timeout 600 python3 scripts/walk/computer.py ck setup operator-prompt || true) 2>&1 | tail -30
+          "$ck" config status || true
           policy="/usr/share/polkit-1/actions/io.cortexkit.subc.elevate.u$(id -u).policy"
           if [ ! -f "$policy" ]; then
             echo '::warning::the prompt did not set itself up, so its file comes from here'
@@ -154,12 +158,12 @@ jobs:
           fi
           "$ck" module list | tee "$PAIR/modules.txt"
           grep -q callosum "$PAIR/modules.txt"
-      # The address of the account's service is a setting of Connected Devices, and http has to be allowed by its two developer flags.
+      # http has to be allowed by the two developer flags of Connected Devices.
       - name: The computer uses the stand-in
         id: address
         run: |
           ck="$HOME/.local/share/cortexkit/cmd/ck"
-          printf '%s\n' '{"cloud":{"service_url":"ws://127.0.0.1:4700/v1/ws","relay_url":"ws://127.0.0.1:4700"},"network":{"router_port_mapping":false}}' > "$HOME/.config/cortexkit/callosum.jsonc"
+          python3 scripts/walk/computer.py settings || true
           mkdir -p "$HOME/.config/systemd/user/cortexkit-subc.service.d"
           printf '%s\n' '[Service]' 'Environment=CALLOSUM_ALLOW_INSECURE_ENROLLMENT=1' 'Environment=CALLOSUM_ALLOW_INSECURE_RELAY=1' > "$HOME/.config/systemd/user/cortexkit-subc.service.d/pair-real.conf"
           systemctl --user daemon-reload
