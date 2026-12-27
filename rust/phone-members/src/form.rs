@@ -128,7 +128,7 @@ impl Form {
             return None;
         }
         let computer = self.on(around)?;
-        if not_ready.contains_key(&computer) {
+        if not_ready.contains_key(&computer) || !lets_make(around, &computer) {
             return None;
         }
         self.draft.computer = Some(computer.clone());
@@ -228,7 +228,7 @@ impl Form {
 
     pub(crate) fn page(&self, around: &Around, not_ready: &NotReady) -> NewRoomPage {
         let computer = self.on(around);
-        let is_ready = |its: &ComputerKey| !not_ready.contains_key(its);
+        let is_ready = |its: &ComputerKey| !not_ready.contains_key(its) && lets_make(around, its);
         let named = names::named(around);
         NewRoomPage {
             title_is: self.title_is().filter(|_| self.has_tried),
@@ -260,4 +260,10 @@ impl Form {
 
 fn can_make(computer: &Computer) -> bool {
     computer.offers.create != Some(false)
+}
+
+/// One that isn't there says nothing against it.
+fn lets_make(around: &Around, computer: &ComputerKey) -> bool {
+    let its = around.computers.iter().find(|its| &its.key == computer);
+    its.is_none_or(can_make)
 }

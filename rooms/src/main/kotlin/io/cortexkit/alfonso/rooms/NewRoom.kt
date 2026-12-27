@@ -136,9 +136,12 @@ private fun Creates(page: MembersPage, its: NewRoomPage, creates: () -> Unit) {
     val ended = its.ended
     Failure(ended?.let { say(MemberWords.notMade(it, computer)) })
     val notReady = NotMade.Refused(Refusal.NotReady, null)
+    // It stands below the computers already.
+    val cannot = its.computers.any { it.key == its.computer && it.cannot }
+    val why = if (cannot) MemberWords.cannot(computer) else MemberWords.notMade(notReady, computer)
     MainButton(
         say(if (its.isCreating) R.string.room_creating else R.string.new_room_create), creates,
         // The computer has said how long it will refuse new rooms. The core waits for that time and then allows the button again.
-        if (its.isCreating) Press.UnderWay else if (its.canCreate) Press.Yes else Press.Not(say(MemberWords.notMade(notReady, computer)), isSaidElsewhere = ended == notReady),
+        if (its.isCreating) Press.UnderWay else if (its.canCreate) Press.Yes else Press.Not(say(why), isSaidElsewhere = cannot || ended == notReady),
     )
 }
