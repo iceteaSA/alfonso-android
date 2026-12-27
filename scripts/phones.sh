@@ -5,7 +5,7 @@
 #   scripts/phones.sh run PART     runs it on the one phone that is connected
 #   scripts/phones.sh say          prints what became of each test
 #
-# PART is app, exchange, push, call, host or drafts. The results come into target/phones. Every run of a part is tried, and the
+# PART is app, exchange, push, call, host, files or drafts. The results come into target/phones. Every run of a part is tried, and the
 # script fails at its end when one of them was red.
 set -euo pipefail
 cd "$(dirname "${BASH_SOURCE[0]}")/.."
@@ -87,13 +87,14 @@ one_by_one() {
 }
 
 # Each phase is a process of its own. Gradle would delete the app and its files in between.
-tap_phases() {
-  local app=io.cortexkit.alfonso.push.test phase said
-  local test=io.cortexkit.alfonso.push.AlertsOnPhoneTest#aTapSurvivesTheEndOfTheProcessBeforeItsPageOpens
+# phases NAME TEST
+phases() {
+  local app=io.cortexkit.alfonso.push.test phase said test="io.cortexkit.alfonso.push.$2"
+  adb uninstall "$app" > /dev/null || true
   adb install -r -t target/gradle/push/outputs/apk/androidTest/debug/push-debug-androidTest.apk
   for phase in before after; do
-    echo "=== push, the tap, $phase"
-    said="$results/push-tap-$phase.txt"
+    echo "=== $1, $phase"
+    said="$results/$1-$phase.txt"
     adb shell am instrument -w -r -e alfonsoTapPhase "$phase" -e class "$test" "$app/$RUNNER" | tee "$said"
     if ! grep -q '^OK (1 test)' "$said"; then red=1; fi
     adb shell am kill "$app"
@@ -129,7 +130,10 @@ run)
     tests push push
     # It needs an app that was never asked, and the tests above allow everything.
     tests push push-permission class io.cortexkit.alfonso.push.PermissionOnPhoneTest
-    if grep -q alfonsoTapPhase push/src/androidTest/kotlin/io/cortexkit/alfonso/push/AlertsOnPhoneTest.kt; then tap_phases; fi
+    if grep -q alfonsoTapPhase push/src/androidTest/kotlin/io/cortexkit/alfonso/push/AlertsOnPhoneTest.kt; then
+      phases push-tap AlertsOnPhoneTest#aTapSurvivesTheEndOfTheProcessBeforeItsPageOpens
+      phases push-untapped UntappedAlertOnPhoneTest#anAlertThatNobodyTappedStillOpensAfterTheEndOfTheProcess
+    fi
     ;;
   host)
     tests host host
@@ -143,6 +147,10 @@ run)
   call)
     alone call CallOnPhoneTest closingTheCallCameraCancelsAQueuedLensChange
     tests call call
+    ;;
+  files)
+    alone files OutgoingFilesOnPhoneTest theAppStaysOpenWhenItCannotCreateTheCameraOutput
+    tests files files
     ;;
   exchange) tests exchange exchange ;;
   drafts) scripts/drafts-on-phone.py target/gradle/app/outputs/apk/debug/app-debug.apk "$results" || red=1 ;;
