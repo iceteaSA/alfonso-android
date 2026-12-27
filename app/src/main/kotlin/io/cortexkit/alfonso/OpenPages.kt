@@ -164,8 +164,13 @@ internal class OpenPages(
         last?.let { (where, chosen) -> brings(where, asked ?: chosen) }
     }
 
-    /** The worker's page belongs to its work card, not to the details list under the card. */
-    fun holdsWorker(fonso: FonsoId, needs: Needs.OfFeature, isOpen: Boolean) {
+    /**
+     * The worker's page belongs to its work card, not to the details list under the card.
+     *
+     * @param isTurning Android only makes the screen anew. The card comes again at once and has to find its question about stopping.
+     */
+    fun holdsWorker(fonso: FonsoId, needs: Needs.OfFeature, isOpen: Boolean, isTurning: Boolean = false) {
+        if (!isOpen && isTurning) return
         val here = fonso to needs
         if (isOpen) {
             if (workerControls == here) return
