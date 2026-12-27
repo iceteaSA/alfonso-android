@@ -99,10 +99,12 @@ private fun RailFonso(row: HomeRow, isChosen: Boolean, pick: () -> Unit) {
         else -> Modifier
     }
     Box(
-        Modifier.size(52.dp).then(ground).hoverable(interaction).saidAs(name, stands).semantics { selected = isChosen }
+        Modifier.size(52.dp).hoverable(interaction).saidAs(name, stands).semantics { selected = isChosen }
             .clickable(interactionSource = interaction, indication = null, role = Role.Button, onClick = pick),
         contentAlignment = Alignment.Center,
     ) {
+        // A border is drawn over what is inside of it, so the ring is a piece of its own, below the number.
+        Box(Modifier.matchParentSize().then(ground))
         Box(Modifier.alpha(if (row.quiet == Quiet.Asleep || row.quiet == Quiet.AsleepForRestart) 0.5f else 1f)) { Face(row.face.shown(), whose = row.fonso.text) }
         Box(Modifier.align(Alignment.TopEnd).clearAndSetSemantics {}) {
             when {
