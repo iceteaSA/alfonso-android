@@ -6,6 +6,7 @@ import io.cortexkit.alfonso.bridge.ShareTo
 import io.cortexkit.alfonso.bridge.outbox.Room
 import io.cortexkit.alfonso.bridge.outbox.State
 import io.cortexkit.alfonso.bridge.outbox.To
+import io.cortexkit.alfonso.bridge.outbox.Why
 
 /** The words for sharing something from another app. */
 object ShareWords {
@@ -61,11 +62,18 @@ object ShareWords {
 
     /**
      * Where what was refused is now. The reasons are those of the chat and speak of changing it or sending it again, which nobody can do in the
-     * sheet. Null when nothing was refused: what may have arrived mustn't be sent again, and what isn't on the phone any more can't be.
+     * sheet. Null when nothing was refused: what may have arrived mustn't be sent again, and what isn't on the phone any more can't be. A room that
+     * has closed takes nothing more, so there it's only said where the words are.
      */
     fun whereItIs(sent: List<Pair<ShareTo, Became>>): Sentence? {
-        val refused = sent.filter { (_, became) -> became is Became.Refused }
-        return if (refused.isEmpty()) null else say(if (refused.all { (to, _) -> to is ShareTo.Room }) R.string.share_is_in_room else R.string.share_is_in_chat)
+        val refused = sent.mapNotNull { (to, became) -> (became as? Became.Refused)?.let { to to it.why } }
+        val open = refused.filter { (_, why) -> why != Why.RoomEnded }
+        return when {
+            refused.isEmpty() -> null
+            open.isEmpty() -> say(R.string.share_stays_in_room)
+            open.all { (to, _) -> to is ShareTo.Room } -> say(R.string.share_is_in_room)
+            else -> say(R.string.share_is_in_chat)
+        }
     }
 
     /** What a room is, and on which computer when there are several. */

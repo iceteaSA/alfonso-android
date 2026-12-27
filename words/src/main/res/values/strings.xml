@@ -3575,6 +3575,8 @@
     <string name="share_not_sent">Not sent. <xliff:g id="reason" example="The phone’s storage is full.">%1$s</xliff:g></string>
     <string name="share_is_in_chat">What wasn’t sent is in the chat. You can change it or send it again there.</string>
     <string name="share_is_in_room">What wasn’t sent is in the room. You can change it or send it again there.</string>
+    <!-- The room has closed, so nothing can be sent there any more. -->
+    <string name="share_stays_in_room">What wasn’t sent is in the room.</string>
     <string name="share_empty">There’s nothing here that Alfonso can send.</string>
     <!-- Button. -->
     <string name="share_open_app">Open Alfonso</string>

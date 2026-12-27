@@ -2069,6 +2069,7 @@
   {"key": "share_not_sent", "file": null, "iphone": null, "same": false, "why": "from our approved picture 60"},
   {"key": "share_is_in_chat", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "share_is_in_room", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
+  {"key": "share_stays_in_room", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "share_empty", "file": null, "iphone": null, "same": false, "why": "new: the iPhone has no sentence for this"},
   {"key": "share_open_app", "file": null, "iphone": null, "same": false, "why": "from our design page about sharing"},
   {"key": "share_says_place", "file": null, "iphone": null, "same": false, "why": "new: the iPhone makes every photo anew, so it has no sentence for this"},
