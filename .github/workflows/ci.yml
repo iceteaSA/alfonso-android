@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: ['**', '!ci/keys']
   pull_request:
   workflow_dispatch:
 
