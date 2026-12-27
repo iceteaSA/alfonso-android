@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application android:label="Exchange tests">
+        <provider
+            android:name="io.cortexkit.alfonso.exchange.WaitingDocument"
+            android:authorities="saves.regression.documents"
+            android:exported="false" />
+    </application>
+</manifest>
