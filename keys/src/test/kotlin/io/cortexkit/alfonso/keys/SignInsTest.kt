@@ -239,6 +239,19 @@ class SignInsTest : ScreenTest() {
     }
 
     @Test
+    fun `an access that can't be removed from here says why`() {
+        val heard = ArrayList<OnSignIns>()
+        val fixed = claude.copy(planOpens = false, costOpens = false, actions = emptyList(), canChange = false, readOnly = true)
+        val access = AccessPage(claude.access[1].copy(canRemove = false), false, null)
+        val page = signIns(all.list, SignInsAt.Access(claudeAtHome, "2"), row = all.claude, one = one(fixed), access = access)
+        screen({ AccessScreen(page, { heard += it }, {}) }) {
+            onNodeWithText("Changes to these are made on", substring = true).assertExists()
+            onNodeWithText("Remove access").performTouchInput { click() }
+            assertEquals(emptyList<OnSignIns>(), heard)
+        }
+    }
+
+    @Test
     fun `nothing can be tapped while a change is under way`() {
         val heard = ArrayList<OnSignIns>()
         val page = page(one(claude.copy(canChange = false), change = Changing(ChangeKind.SignOut, ChangeState.UnderWay(false))))
