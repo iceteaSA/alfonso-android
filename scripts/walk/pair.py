@@ -317,8 +317,9 @@ def back_to_the_chat():
 
 def yes_of(look):
     """The way to allow it. Its words come from the computer, and one that lasts the shortest goes first."""
-    offers = [one for one in look.touched if re.match(r"(Allow|Yes|Approve|Let)\b", one.words)]
-    return min(offers, key=lambda one: ("lways" in one.words, "once" not in one.words.lower(), one.top), default=None)
+    offers = [one for one in look.touched if re.match(r"(Tap again|Allow|Yes|Approve|Let)\b", one.words)]
+    # After the first tap, the same button says "Tap again to allow", for a short time only.
+    return min(offers, key=lambda one: (not one.words.startswith("Tap again"), "lways" in one.words, "once" not in one.words.lower(), one.top), default=None)
 
 
 def allows():
