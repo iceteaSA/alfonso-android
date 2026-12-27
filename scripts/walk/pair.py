@@ -302,29 +302,79 @@ def answers_a_question():
     return f"the model got the answer: {model_got('Use green') > 0}; {seen(look)}"
 
 
+def back_to_the_chat():
+    """Out of the page of a request and the list below it."""
+    for _ in range(4):
+        if phone.finds(f"Message {FONSO}"):
+            return
+        phone.back()
+        time.sleep(1.5)
+        if not phone.look().isOurs:
+            phone.starts()
+            time.sleep(2)
+    to_the_chat()
+
+
+def yes_of(look):
+    """The way to allow it. Its words come from the computer, and one that lasts the shortest goes first."""
+    offers = [one for one in look.touched if re.match(r"(Allow|Yes|Approve|Let)\b", one.words)]
+    return min(offers, key=lambda one: ("lways" in one.words, "once" not in one.words.lower(), one.top), default=None)
+
+
 def allows():
     outside = Path(os.environ["PAIR"]) / "outside"
+    rows = lambda: MODEL.read_text().splitlines()
+    files = lambda: sorted(one.name for one in outside.iterdir())
+    told = {}
     to_the_chat()
     sends("DAY-OUTSIDE file=walk.txt")
-    card = waits(["Approval needed", "Allow"], 25)
-    if not card:
-        # At the level that setup chooses, such a file may be written without a question.
-        picture("no-permission-asked", phone.rests())
-        print("written without a question:", [one.name for one in outside.iterdir()], flush=True)
-        computer.ck("safety", "set", "careful")
-        time.sleep(5)
-        sends("DAY-OUTSIDE file=again.txt")
-        card = waits(["Approval needed", "Allow"], 45)
-    look = picture("permission", phone.rests())
-    if not card:
-        return f"no card came: {seen(look)}"
-    for words in (["Open the card", "Approval needed"], ["Allow once", "Allow"], ["Tap again"]):
-        if waits(words, 4):
-            taps(words)
-            picture("permission-next", phone.rests())
-    time.sleep(4)
-    look = picture("permission-end", phone.rests())
-    return f"files outside the project: {[one.name for one in outside.iterdir()]}; {seen(look)}"
+    end, bell = time.monotonic() + 25, None
+    while time.monotonic() < end and not bell:
+        look = phone.look()
+        found = phone.finds("Needs you", look, exact=True)
+        bell = found and found.state
+        time.sleep(0.5)
+    look = picture("permission-in-the-chat", phone.rests())
+    told["the bell says"] = bell
+    # The model repeats what its tool has said, so only the words of the request itself count.
+    told["a card in the chat"] = any("wants to change" in one for one in seen(look))
+    taps("Needs you", 10)
+    time.sleep(1.5)
+    picture("needs-you", phone.rests())
+    taps("wants to change", 20)
+    time.sleep(2)
+    look = picture("permission-page", phone.rests())
+    told["the page"] = seen(look)
+    before, pressed = len(rows()), []
+    for _ in range(8):
+        look = phone.rests()
+        # A long request first wants to be read to its end.
+        button = phone.finds("Scroll down to allow", look, exact=True) or yes_of(look)
+        if not button or button.off:
+            break
+        pressed.append(button.words)
+        phone.tap(button.middle)
+        time.sleep(1.5)
+        picture("permission-pressed")
+    told["pressed"] = pressed
+    time.sleep(8)
+    told["the page at the end"] = seen(picture("permission-end", phone.rests()))
+    told["the model heard"] = [str(json.loads(one)["tail"][-1])[:500] for one in rows()[before:]]
+    told["files after the yes"] = files()
+    back_to_the_chat()
+    told["a card in the chat afterwards"] = any("wants to change" in one for one in seen(phone.look()))
+    if pressed and not files():
+        # The invented model doesn't repeat its call by itself, so the person asks for it once more.
+        before = len(rows())
+        sends("DAY-OUTSIDE file=walk.txt")
+        end = time.monotonic() + 30
+        while time.monotonic() < end and not files():
+            time.sleep(1)
+        time.sleep(3)
+        picture("asked-once-more", phone.rests())
+        told["files after asking once more"] = files()
+        told["the model heard then"] = [str(json.loads(one)["tail"][-1])[:500] for one in rows()[before:]]
+    return json.dumps(told, ensure_ascii=False)
 
 
 def home_again():
@@ -420,8 +470,7 @@ def main():
         step("6 answer a question", answers_a_question)
         step("7 allow a permission", allows)
         step("8 close and open the app", comes_back)
-        step("9 restart the computer's service while writing", restart_while_writing)
-        step("10 remove the phone on the computer", is_removed)
+        # The steps 9 (restart_while_writing) and 10 (is_removed) were seen in the run before this one.
     finally:
         (FOLDER / "logcat.txt").write_text(adb("logcat", "-d", limit=120))
 
