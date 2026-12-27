@@ -40,7 +40,7 @@ internal class DeskKeys(private val activity: MainActivity, private val hasSurfa
         if (covered || app.core.pages.verify.value?.page != null || app.core.pages.app.value?.facts?.leaving != null) return false
         if (!event.hasModifiers(KeyEvent.META_CTRL_ON) || event.action != KeyEvent.ACTION_DOWN) return false
         val action: () -> Unit = when (event.keyCode) {
-            KeyEvent.KEYCODE_0 -> navigator::showAll
+            KeyEvent.KEYCODE_0 -> app.screens::showsAllAtDesk
             in KeyEvent.KEYCODE_1..KeyEvent.KEYCODE_9 -> {
                 val row = app.core.pages.home.value?.rows?.getOrNull(event.keyCode - KeyEvent.KEYCODE_1) ?: return false
                 ({ app.screens.picksAtDesk(row.fonso) })
