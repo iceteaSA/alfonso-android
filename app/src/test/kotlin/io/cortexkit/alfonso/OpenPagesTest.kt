@@ -29,6 +29,8 @@ import io.cortexkit.alfonso.bridge.features.OpenWorker
 import io.cortexkit.alfonso.bridge.notes.Document
 import io.cortexkit.alfonso.bridge.notices.NoticeKey
 import io.cortexkit.alfonso.bridge.setup.Place
+import io.cortexkit.alfonso.bridge.words.Misled
+import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.flows.allFlows
 import io.cortexkit.alfonso.navigation.AtNotices
 import io.cortexkit.alfonso.navigation.Destination
@@ -121,6 +123,24 @@ class OpenPagesTest {
 
         pages.followsWindow(chat, juniper, null)
         assertEquals(listOf(one), sent.corePages())
+    }
+
+    @Test
+    fun `a chat below the question about a link doesn't count as read`() {
+        val pages = atDesk()
+        val chat = Where(pane = Pane.Chat)
+        val target = Target.Web("https://elsewhere.example", Misled("harbour.example", "elsewhere.example", "https://elsewhere.example"))
+        val door = LinksInTexts { error("the link must not open") }
+        fun reports() = pages.followsWindow(chat, juniper, deskLayoutFor(chat, juniper, juniper, door.asked.value != null))
+
+        reports()
+        sent.clear()
+        door.open(target)
+        reports()
+        door.cancel()
+        reports()
+
+        assertEquals(listOf(desk(atChat = false), desk(atChat = true)), sent.corePages())
     }
 
     @Test
