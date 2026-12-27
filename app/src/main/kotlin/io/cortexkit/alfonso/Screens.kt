@@ -6,6 +6,7 @@ import android.util.LruCache
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.End
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -219,9 +220,12 @@ internal class Screens(private val application: AlfonsoApplication, private val 
             launch {
                 val before = core.before.filterNotNull().first()
                 navigator.goesOn(before.screen?.page, core.timeOfDay(), before.endedItself)
-                combine(layout.filterNotNull(), navigator.where, core.pages.home, nearsChat, chatAttention) { room, where, home, nears, attention ->
+                // The question about a link lies over the whole window, and the navigator knows nothing of it.
+                val warning = snapshotFlow { application.linksInTexts.asked.value != null }
+                val attentionAtChat = combine(chatAttention, warning) { attention, covered -> attention to covered }
+                combine(layout.filterNotNull(), navigator.where, core.pages.home, nearsChat, attentionAtChat) { room, where, home, nears, (attention, covered) ->
                     val fonso = home?.facts?.chosen
-                    val desk = if (room is WindowLayout.Desk) deskLayoutFor(where, fonso, attention, false) else null
+                    val desk = if (room is WindowLayout.Desk) deskLayoutFor(where, fonso, attention, covered) else null
                     Triple(if (desk == null && nears && where.pane == Pane.Board) where.copy(pane = Pane.Chat) else where, fonso, desk)
                 }.distinctUntilChanged().collect { (where, fonso, desk) ->
                     val beforeLayout = navigator.where.value
@@ -302,18 +306,22 @@ internal class Screens(private val application: AlfonsoApplication, private val 
 
     private fun listens() {
         application.alerts.open = { navigator.goesTo(it) { kind -> core.command(kind) } }
-        // The page of a call lies over all others, and the navigator knows nothing of it.
+        // The page of a call and the question about a link lie over all others, and the navigator knows nothing of them.
         application.alerts.isSeen = { alert ->
             val reads = readsNewest.takeIf { isUp && (!atDesk || chatAttention.value == it) }
-            isInFront(alert, navigator.where.value, seenPosts, reads, atDesk, deskPicked, isCovered = callPlace.isShown)
+                isInFront(
+                    alert, navigator.where.value, seenPosts, reads, atDesk, deskPicked,
+                    isCovered = callPlace.isShown || application.linksInTexts.asked.value != null,
+                )
         }
         // Until the fields have what the last process has left, null, and then the old note counts.
         core.onScreen = { if (writings.hasBegun) ScreenNote(navigator.note(core.timeOfDay()), place = "", words = writings.words()) else null }
     }
 }
 
+/** Whether the chat beside the board counts as read. With [isCovered] something lies over it that isn't in [where]. */
 internal fun deskLayoutFor(where: Where, fonso: FonsoId?, attention: FonsoId?, isCovered: Boolean): DeskLayout {
-    val seesChat = !where.isAll && where.above.isEmpty() && where.sheet == null && where.pane != Pane.Details
+    val seesChat = !isCovered && !where.isAll && where.above.isEmpty() && where.sheet == null && where.pane != Pane.Details
     return DeskLayout(seesChat && fonso != null && attention == fonso)
 }
 
