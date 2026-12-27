@@ -161,6 +161,8 @@ fun BarField(
     val on by rememberUpdatedState(does)
     LaunchedEffect(isWriting) { on.writes(isWriting) }
     val isDesk = LocalWindowLayout.current is WindowLayout.Desk
+    val isUnderSheet = LocalUnderSheet.current
+    val overlays = LocalOverlays.current
     if (isDesk) LaunchedEffect(does, hasCursor) { on.focuses(hasCursor) }
     val scroll = rememberScrollState()
     val pills = remember(look, faces, names) { Pills(names, faces, look.isDark, look.colors) }
@@ -201,6 +203,7 @@ fun BarField(
                     // Some keyboards on the screen send their own key for a new line in this way, too.
                     if (event.nativeKeyEvent.flags and android.view.KeyEvent.FLAG_SOFT_KEYBOARD != 0) return@onPreviewKeyEvent false
                     val isReturn = event.key == Key.Enter || event.key == Key.NumPadEnter
+                    if (isReturn && (isUnderSheet || overlays.hasDismissibleSurface)) return@onPreviewKeyEvent true
                     if (isDesk && isReturn && event.isCtrlPressed && !event.isShiftPressed && !event.isAltPressed) {
                         if (event.type == KeyEventType.KeyDown && event.nativeKeyEvent.repeatCount == 0) on.returns()
                         return@onPreviewKeyEvent true
