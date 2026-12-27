@@ -46,6 +46,21 @@ class LinksInTextsTest {
     }
 
     @Test
+    fun `a new host after rotation can still ask about the same link`() {
+        val opened = ArrayList<String>()
+        val door = LinksInTexts { opened += it }
+        door.open(target)
+
+        door.hostLeft(isChangingConfigurations = true)
+
+        assertEquals(target, door.asked.value)
+        assertEquals(emptyList<String>(), opened)
+        door.hostLeft(isChangingConfigurations = false)
+        assertEquals(null, door.asked.value)
+        assertEquals(emptyList<String>(), opened)
+    }
+
+    @Test
     fun `a link whose words match where it leads opens without a question`() {
         val opened = ArrayList<String>()
         val door = LinksInTexts { opened += it }
