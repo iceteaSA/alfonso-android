@@ -312,7 +312,8 @@ fun ServiceKeySheet(
     val words = secretWords(page)
     if (sheet is Sheet.Service) return key(sheet.servicePage.id.number) {
         val computer = page.computers.firstOrNull { it.first == sheet.servicePage.computer.key }?.second
-        ServiceSheet(sheet.servicePage, words, does, onClose, page.savedPrograms, ProgramWords(computer), opensProgram)
+        val needed = page.savedPrograms.filterNot { (it.computer to it.program) in readyPrograms }
+        ServiceSheet(sheet.servicePage, words, does, onClose, needed, ProgramWords(computer), opensProgram)
     }
     Sheet(onClose, say(R.string.refused_not_paired), foot = { MainButton(say(R.string.done), onClose) })
 }
