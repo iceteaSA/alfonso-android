@@ -322,7 +322,8 @@ private fun ZonePage(page: ProfilePage, saving: Saving, words: ProfileWords, zon
         val wanted = search.trim()
         val found = if (wanted.isEmpty()) zones.all else zones.all.filter { readable(it).contains(wanted.replace('_', ' '), ignoreCase = true) }
         if (found.isEmpty()) note(say(R.string.search_nothing))
-        rowsCard(found, { it }) { zone -> Row(exact(readable(zone)), start = Start.AChoice(chosen == zone), onTap = { chosen = zone }) }
+        // The zone of this phone has its mark above, and two marks would look like two zones.
+        rowsCard(found, { it }) { zone -> Row(exact(readable(zone)), start = Start.AChoice(chosen == zone && zone != zones.here), onTap = { chosen = zone }) }
     }
     if (asks) DiscardChanges({ asks = false }) { if (asks) { asks = false; closes() } }
 }
