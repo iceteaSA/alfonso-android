@@ -519,6 +519,7 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
     /** The core has heard that the text begins with "/". */
     private var isSlash = false
     private var emptied = 0L
+    private var picked: String? = null
 
     /** So the number of the open chat's page is now. Null for a room, and while no chat is there. */
     internal fun chatIs(number: Long?) {
@@ -526,6 +527,7 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
         chat = number
         isSlash = false
         emptied = 0
+        picked = null
         tellsOfSlash()
     }
 
@@ -538,6 +540,7 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
     }
 
     internal fun does(number: Long, what: OnCommands) {
+        if (number == chat && what is OnCommands.Pick) picked = text.text.toString().takeIf { it.startsWith('/') }
         core.give(Kind.OnPage(number, PageInput.Commands(what)), null) {}
     }
 
@@ -546,7 +549,9 @@ class Writing internal constructor(val field: Field, private val core: ToCore, p
         if (number != chat || count <= emptied) return
         emptied = count
         // Only the letters with which the command was looked for.
-        if (!text.text.startsWith('/')) return
+        val wasPicked = picked
+        picked = null
+        if (wasPicked == null || !text.text.contentEquals(wasPicked)) return
         text.edit { replace(0, length, "") }
         seen = text.text
         isSlash = false
