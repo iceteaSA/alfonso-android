@@ -299,6 +299,43 @@ fn one_page_is_enough_where_the_newest_can_come_first() {
     assert_eq!(numbers(&phone), (50..=99).rev().collect::<Vec<Nanos>>());
 }
 
+#[test]
+fn a_full_newest_page_with_an_unreadable_event_scans_from_the_start() {
+    for unreadable in [
+        event(51, json!({"decision": "barter"})),
+        json!({"cursor": "c51"}),
+    ] {
+        let mut phone = newer(&limit());
+        let events = |range: std::ops::RangeInclusive<u64>| range.map(|one| event(one, json!({})));
+        let newest: Vec<Value> = events(2..=50).chain([unreadable.clone()]).collect();
+        phone.ends(
+            0,
+            EVENTS,
+            answer(&json!({"rows": newest, "through": "c51"})),
+        );
+        assert_eq!(
+            phone.asked(0, EVENTS).map(|asked| asked.params),
+            Some(json!({}))
+        );
+
+        phone.ends(0, EVENTS, page(1..=40, 51));
+        assert_eq!(
+            phone.asked(0, EVENTS).unwrap().params,
+            json!({"after": "c40"})
+        );
+        let rest: Vec<Value> = events(41..=50).chain([unreadable]).collect();
+        phone.ends(0, EVENTS, answer(&json!({"rows": rest, "through": "c51"})));
+        assert!(phone.asked(0, EVENTS).is_none());
+        assert_eq!(numbers(&phone), (1..=50).rev().collect::<Vec<Nanos>>());
+
+        phone.says_anew(0, &limit());
+        assert_eq!(
+            phone.asked(0, EVENTS).unwrap().params,
+            json!({"after": "c51"})
+        );
+    }
+}
+
 /// All of them can be so old that the Tracker has thrown them away. It still says how far it was.
 #[test]
 fn without_any_it_goes_on_from_where_the_tracker_is() {
@@ -331,6 +368,24 @@ fn after_a_refused_cursor_the_newest_come_first_again() {
         (numbers(&phone), phone.asked(0, EVENTS)),
         (vec![2, 1], None)
     );
+}
+
+/// The newest of a new ledger show at once, also when some of them can't be read and the older ones still have to come.
+#[test]
+fn a_new_ledger_shows_before_its_older_events_come() {
+    let mut phone = newer(&limit());
+    phone.ends(0, EVENTS, page(1..=9, 9));
+    phone.says_anew(0, &limit());
+    phone.ends(0, EVENTS, End::Refused("invalid_request".into()));
+    let mut newest: Vec<Value> = (102..=150).map(|one| event(one, json!({}))).collect();
+    newest.push(event(151, json!({"decision": "barter"})));
+    phone.ends(
+        0,
+        EVENTS,
+        answer(&json!({"rows": newest, "through": "c151"})),
+    );
+    assert_eq!(phone.asked(0, EVENTS).unwrap().params, json!({}));
+    assert_eq!(numbers(&phone)[0], 150);
 }
 
 /// An answer that never came leaves nothing behind: the next question is the same.
