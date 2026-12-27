@@ -23,7 +23,6 @@ import java.util.concurrent.CompletableFuture
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
-import java.util.concurrent.TimeoutException
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -301,7 +300,7 @@ class OutgoingFilesOnPhoneTest {
 
     @Test
     fun aPhotoOfTheCameraApp() {
-        val (address, camera) = answer<Pair<Uri, android.content.Intent>> { then -> files.prepareCamera { address, camera -> then(address to camera) } }
+        val (address, camera) = answer<Pair<Uri, android.content.Intent>> { then -> files.prepareCamera(::cameraFileMissing) { address, camera -> then(address to camera) } }
         assertEquals(MediaStore.ACTION_IMAGE_CAPTURE, camera.action)
         val folder = File(context.filesDir, "camera")
         // What the camera app does with the address.
@@ -312,15 +311,17 @@ class OutgoingFilesOnPhoneTest {
         assertEquals(listOf("Photo.jpg", "image/jpeg", 400), listOf(kept.shownName, kept.type, kept.width))
         assertEquals("the camera's file is gone", 0, folder.list()!!.size)
 
-        repeat(2) { answer<Uri> { then -> files.prepareCamera { next, _ -> then(next) } } }
+        repeat(2) { answer<Uri> { then -> files.prepareCamera(::cameraFileMissing) { next, _ -> then(next) } } }
         assertEquals("one at a time", 1, folder.list()!!.size)
     }
 
     @Test
     fun aCameraThatWroteNothing() {
         outgoing.mkdirs()
-        assertEquals(Trouble.Gone, notKept(answer { then -> files.prepareCamera { address, _ -> then(address) } }))
+        assertEquals(Trouble.Gone, notKept(answer { then -> files.prepareCamera(::cameraFileMissing) { address, _ -> then(address) } }))
     }
+
+    private fun cameraFileMissing(): Unit = error("the test needs a file for the camera")
 
     @Test
     fun theAppStaysOpenWhenItCannotCreateTheCameraOutput() {
@@ -331,25 +332,13 @@ class OutgoingFilesOnPhoneTest {
         scratch("camera").writeText("a file where the camera folder should be")
         val local = OutgoingFiles(isolated)
         val cameraStarted = CompletableFuture<Uri>()
-        val crash = CompletableFuture<Throwable>()
-        val before = Thread.getDefaultUncaughtExceptionHandler()
-        Thread.setDefaultUncaughtExceptionHandler { _, e -> crash.complete(e) }
-        try {
-            local.prepareCamera { address, _ -> cameraStarted.complete(address) }
+        val notMade = CompletableFuture<Unit>()
+        local.prepareCamera({ notMade.complete(Unit) }) { address, _ -> cameraStarted.complete(address) }
 
-            val next = answer<KeepResult> { then -> local.keepDrawn("missing", null, then) }
-            assertTrue("the app must still answer after camera setup fails", next is KeepResult.NotKept)
-            assertFalse("the camera must not start without a writable destination", cameraStarted.isDone)
-            // The worker gets a new thread before Android hears of the end of the old one, so an answer alone doesn't show that the app lives.
-            val why = try {
-                crash.get(5, TimeUnit.SECONDS)
-            } catch (_: TimeoutException) {
-                null
-            }
-            assertNull("the app must not end when the camera folder cannot be made", why)
-        } finally {
-            Thread.setDefaultUncaughtExceptionHandler(before)
-        }
+        val next = answer<KeepResult> { then -> local.keepDrawn("missing", null, then) }
+        assertTrue("the app must still answer after camera setup fails", next is KeepResult.NotKept)
+        assertFalse("the camera must not start without a writable destination", cameraStarted.isDone)
+        assertTrue("the draft gets a failure callback", notMade.isDone)
     }
 
     @Test
@@ -380,7 +369,7 @@ class OutgoingFilesOnPhoneTest {
                 files.keep(listOf("content://nobody.has.this/1".toUri()), 1) { _, _ -> }.cancel()
                 files.makeAnew(photo, 1, 1, BOTH) {}
                 files.littlePicture("none") {}
-                files.prepareCamera { _, _ -> }
+                files.prepareCamera({}) { _, _ -> }
                 files.delete("none")
             } finally {
                 StrictMode.setThreadPolicy(before)

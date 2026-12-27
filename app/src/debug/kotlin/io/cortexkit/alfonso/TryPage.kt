@@ -246,7 +246,7 @@ class TryPage : Activity(), Scanner.Listener {
         startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*"), FILE)
 
     private fun takePhoto() = withCamera {
-        files.prepareCamera { address, camera ->
+        files.prepareCamera({ say(getString(io.cortexkit.alfonso.words.R.string.copy_not_made)) }) { address, camera ->
             runOnUiThread {
                 this.address = address
                 startActivityForResult(camera, CAMERA)
