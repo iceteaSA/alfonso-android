@@ -3,18 +3,25 @@ package io.cortexkit.alfonso
 import android.os.Bundle
 import android.os.SystemClock
 import android.util.LruCache
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.End
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.GoTo
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Lead
+import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.ScreenNote
+import io.cortexkit.alfonso.bridge.features.Input
+import io.cortexkit.alfonso.bridge.features.OnMakeup
 import io.cortexkit.alfonso.bridge.voice.RecordingId
 import io.cortexkit.alfonso.home.Board
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.navigation.Pane
+import io.cortexkit.alfonso.navigation.Where
 import io.cortexkit.alfonso.ui.Moments
 import io.cortexkit.alfonso.ui.Typefaces
 import io.cortexkit.alfonso.ui.WindowLayout
@@ -87,10 +94,15 @@ internal class Screens(private val application: AlfonsoApplication, private val 
 
     fun laysOut(window: WindowLayout) {
         atDesk = window is WindowLayout.Desk
+        if (!atDesk) staysAtDesk()
         layout.value = window
     }
 
-    fun picksAtDesk(fonso: FonsoId) {
+    fun showsAllAtDesk() = leavesMakeupAtDesk(navigator::showAll)
+
+    fun picksAtDesk(fonso: FonsoId) = leavesMakeupAtDesk { picks(fonso) }
+
+    private fun picks(fonso: FonsoId) {
         if (fonso != (open.requestedFonso ?: core.pages.home.value?.facts?.chosen)) {
             focusedChat = null
             touchedChat = null
@@ -100,6 +112,34 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         }
         deskPicked = fonso
         navigator.showChat(fonso)
+    }
+
+    private class DeskLeave(val from: Where, val opening: Long, val goes: () -> Unit)
+    private var deskLeave by mutableStateOf<DeskLeave?>(null)
+    val leavingMakeupAtDesk get() = deskLeave?.opening
+
+    private fun leavesMakeupAtDesk(goes: () -> Unit) {
+        val where = navigator.where.value
+        val place = where.above.filterIsInstance<Destination.MadeOf>().lastOrNull()
+        val opening = place?.let { open.openingOf(madeOf(it)) }
+        val bar = core.pages.makeup.value?.takeIf { it.opening == opening && !it.isOver }?.page?.bar
+        if (bar?.canLeave == false) return
+        if (opening != null && bar != null && bar.changes > 0) deskLeave = DeskLeave(where, opening, goes) else goes()
+    }
+
+    fun staysAtDesk() {
+        deskLeave = null
+    }
+
+    fun discardsAtDesk() {
+        val leave = deskLeave ?: return
+        staysAtDesk()
+        if (navigator.where.value != leave.from) return
+        val made = core.pages.makeup.value?.takeIf { it.opening == leave.opening && !it.isOver } ?: return
+        val bar = made.page?.bar
+        if (bar?.canLeave == false) return
+        if (bar != null && bar.changes > 0) core.command(Kind.Feature(OnFeature.Input(made.number, Input.Makeup(OnMakeup.Discard))))
+        leave.goes()
     }
 
     private val chatAttention = MutableStateFlow<FonsoId?>(null)
@@ -156,7 +196,12 @@ internal class Screens(private val application: AlfonsoApplication, private val 
                     open.followsWindow(here, fonso, desk)
                 }
             }
-            launch { navigator.where.drop(1).collect { callPlace.navigationChanged(it) } }
+            launch {
+                navigator.where.drop(1).collect {
+                    if (deskLeave?.from != it) staysAtDesk()
+                    callPlace.navigationChanged(it)
+                }
+            }
             // Not from the screen, which hears of nothing while the app is in the back.
             launch { combine(core.pages.calls, core.pages.app) { calls, app -> calls?.facts?.call to (app?.facts?.leaving != null) }.collect { (call, isLeaving) -> callPlace.stands(call, isLeaving) } }
             launch { core.leads.collect { leads -> leads.forEach(::follow) } }
