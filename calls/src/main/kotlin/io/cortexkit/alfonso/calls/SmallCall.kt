@@ -30,8 +30,10 @@ fun SmallCall(page: CallPage, face: FaceOf, computer: ComputerName?, does: (OnCa
         page.isOnHold || page.isConnectingAgain -> CallWords.status(page)
         else -> CallWords.mutedNote(page.isMuted)
     }
+    // While it connects and on hold nothing goes out, also when the person hasn't muted it.
+    val isHeard = state is State.Running && !page.isOnHold && !page.isConnectingAgain && !page.isMuted
     BarOfCall(
-        face, page.fonso.text, words, second?.let { say(it) }, isHeard = !page.isMuted, isOver, onTap,
+        face, page.fonso.text, words, second?.let { say(it) }, isHeard, isOver, onTap,
         say(if (isOver) CallWords.closeLabel() else CallWords.endLabel()), { does(if (isOver) OnCall.Close else OnCall.HangUp) },
     )
 }
