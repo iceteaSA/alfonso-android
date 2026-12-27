@@ -1,13 +1,21 @@
 package io.cortexkit.alfonso
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.features.Input
+import io.cortexkit.alfonso.bridge.programs.Page as ProgramPage
+import io.cortexkit.alfonso.bridge.programs.Program
+import io.cortexkit.alfonso.bridge.secrets.Sheet as SecretSheet
 import io.cortexkit.alfonso.flows.FlowsArea
 import io.cortexkit.alfonso.flows.LastFlows
 import io.cortexkit.alfonso.flows.RunScreen
@@ -39,13 +47,31 @@ internal fun AtFlows(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val key = place.key ?: return
     val its = remember(key) { keyOf(key) }
     AtFeature(core, open, its, core.pages.secrets) { page, does ->
+        val programPage by core.pages.programs.collectAsStateWithLifecycle()
+        val where by navigator.where.collectAsStateWithLifecycle()
+        val ready = open.keptWith(its, ::InstalledForSavedKey) as? InstalledForSavedKey
+        val saving = (page?.page?.sheet as? SecretSheet.Service)?.servicePage
+        val over = open.programsOver
+        val sheet = programPage?.takeIf { over != null && it.opening == open.openingOf(over) && !it.isOver }?.page?.sheet
+        // Soon after the save the core stops asking what is installed. Only the sheet of the program hears of an installation that took longer.
+        if (ready != null && saving?.isSaved == true && sheet != null && sheet.page == ProgramPage.Ready && sheet.computer == saving.computer.key &&
+            where.above.lastOrNull() == place && where.program == ProgramPlace(sheet.computer, sheet.program)
+        ) LaunchedEffect(ready, sheet.computer, sheet.program) {
+            ready.programs = ready.programs + (sheet.computer to sheet.program)
+        }
         ServiceKeySheet(
             page?.page,
             { does(Input.Secrets(it)) },
             { navigator.turnsInto(place.copy(key = null)) },
             { computer, program -> navigator.openProgram(ProgramPlace(computer, program)) },
+            readyPrograms = ready?.programs.orEmpty(),
         )
     }
+}
+
+/** The programs whose sheet has said "ready" since the place for this key was opened. */
+private class InstalledForSavedKey {
+    var programs by mutableStateOf(emptySet<Pair<ComputerKey, Program>>())
 }
 
 /** The picture of how a consult or a campaign ran. */
