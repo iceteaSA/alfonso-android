@@ -237,7 +237,7 @@ internal class RunHand(start: Camera? = null) {
 
     // What is drawn
 
-    /** The step below this point of the room. */
+    /** The step below this point of the room, where it's drawn at this moment. */
     fun at(point: Offset): Int? {
         val there = room?.inPicture(point, camera ?: return null) ?: return null
         return run?.picture?.cards?.indexOfFirst { it.place.run { there.x in left..left + width && there.y in top..top + height } }?.takeIf { it >= 0 }
