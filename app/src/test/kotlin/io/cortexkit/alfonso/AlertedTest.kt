@@ -136,6 +136,13 @@ class AlertedTest {
     }
 
     @Test
+    fun `a question below the page of a call still gets its alerts`() {
+        val underCall = Where(above = listOf(Destination.Question(QuestionId("q1"), null)))
+        assertTrue(isInFront(question, underCall, null, null, isCovered = false))
+        assertFalse("nobody sees the question", isInFront(question, underCall, null, null, isCovered = true))
+    }
+
+    @Test
     fun `no alert for what a chat has just shown`() {
         val juniper = FonsoId("juniper")
         val message = Target.Message(studio, juniper, "s", "call 7", eventAtMs = 5, "broca", "opencode")
