@@ -67,6 +67,7 @@ class ChatProgramsTest : ScreenTest() {
             onNodeWithContentDescription("Couldn’t be sent").performTouchInput { click() }
             waitForIdle()
             assertEquals(true, sight.last())
+            onNodeWithText("Send again").assertDoesNotExist()
             onNodeWithText("Install…").performTouchInput { click() }
             waitForIdle()
             assertEquals(false, sight.last())
@@ -76,6 +77,17 @@ class ChatProgramsTest : ScreenTest() {
             assertEquals(true, sight.last())
             assertTrue(heard.isEmpty())
             onNodeWithText("Claude Code is ready").assertIsDisplayed()
+            onNodeWithText("Send again").performTouchInput { click() }
+            assertEquals(listOf(OnChatPage.Message(MessageId(id.text), OnMessage.SendAgain)), heard)
+        }
+    }
+
+    @Test fun `a refusal with no program address can still be sent again from its problem card`() {
+        val heard = mutableListOf<OnChatPage.Message>()
+        val old = stopped(Why.NoProgram(null, false), isKnown = false)
+        screen({ Chat(Shown(listOf(old)), does = { if (it is OnChatPage.Message) heard += it }) }) {
+            onNodeWithContentDescription("Couldn’t be sent").performTouchInput { click() }
+            onNodeWithText("Install…").assertDoesNotExist()
             onNodeWithText("Send again").performTouchInput { click() }
             assertEquals(listOf(OnChatPage.Message(MessageId(id.text), OnMessage.SendAgain)), heard)
         }
