@@ -214,6 +214,9 @@ def after_plain_pairing():
 
 def with_the_group():
     code, said = computer.ck("callosum", "peer", "set-profile", "--peer", os.environ.get("PHONE_NAME") or phone_name(), "--profile", "walk")
+    # A question of the app can lie over the page.
+    time.sleep(6)
+    puts_off()
     found = waits(FONSO, 60)
     if not found:
         # The offer of a session is made at its beginning.
@@ -246,6 +249,11 @@ def is_paired():
 def to_the_chat():
     """The chat lies beside the home page."""
     puts_off()
+    # A question or a card has a page of its own.
+    closes = phone.finds("Close", exact=True)
+    if closes and not phone.finds(f"Message {FONSO}"):
+        phone.tap(closes.middle)
+        time.sleep(1.5)
     for _ in range(3):
         if waits(f"Message {FONSO}", 4):
             return
@@ -295,11 +303,14 @@ def answers_a_question():
 
 
 def allows():
+    outside = Path(os.environ["PAIR"]) / "outside"
+    to_the_chat()
     sends("DAY-OUTSIDE file=walk.txt")
     card = waits(["Approval needed", "Allow"], 25)
     if not card:
         # At the level that setup chooses, such a file may be written without a question.
         picture("no-permission-asked", phone.rests())
+        print("written without a question:", [one.name for one in outside.iterdir()], flush=True)
         computer.ck("safety", "set", "careful")
         time.sleep(5)
         sends("DAY-OUTSIDE file=again.txt")
@@ -313,7 +324,7 @@ def allows():
             picture("permission-next", phone.rests())
     time.sleep(4)
     look = picture("permission-end", phone.rests())
-    return f"{seen(look)}"
+    return f"files outside the project: {[one.name for one in outside.iterdir()]}; {seen(look)}"
 
 
 def home_again():
@@ -328,6 +339,7 @@ def home_again():
 
 
 def comes_back():
+    to_the_chat()
     before = {text for text in seen(phone.look()) if len(text) > 3}
     shell(f"input keyevent KEYCODE_HOME; am force-stop {APP}")
     time.sleep(2)
@@ -341,39 +353,50 @@ def comes_back():
 
 
 def restart_while_writing():
-    types("written during the")
-    picture("half-written")
+    # The keyboard makes the first letter a capital.
+    words = "ritten during the restart"
+    to_the_chat()
+    types("written during the restart")
+    picture("written")
+    send = phone.finds("Send message")
     subprocess.run(["systemctl", "--user", "restart", "--no-block", "cortexkit-subc.service"], check=True)
-    time.sleep(2)
-    shell("input text '%srestart'")
-    picture("computer-is-restarting")
-    look = phone.look()
-    phone.tap(phone.finds("Send message", look).middle)
-    time.sleep(1)
+    began = time.monotonic()
+    time.sleep(0.7)
+    phone.tap(send.middle)
+    print(f"sent {time.monotonic() - began:.1f} s after the restart began", flush=True)
     picture("sent-during-the-restart")
-    end = time.monotonic() + 150
-    while time.monotonic() < end and not model_got("written during the restart"):
-        time.sleep(1)
-    time.sleep(8)
+    while time.monotonic() - began < 120 and not model_got(words):
+        time.sleep(0.5)
+    took = time.monotonic() - began
+    time.sleep(10)
     look = picture("after-the-restart", phone.rests())
-    on_page = sum("written during the restart" in text for text in seen(look))
-    return f"the model got it {model_got('written during the restart')} time(s), the page shows it {on_page} time(s)"
+    on_page = sum(words in text for text in seen(look))
+    return f"the model got it {model_got(words)} time(s), {took:.0f} s after the restart began; the page shows it {on_page} time(s); {seen(look)}"
 
 
 def is_removed():
-    code, said = computer.ck("callosum", "unpair", phone_name(), "--yes")
+    to_the_chat()
+    name = phone_name()
+    computer.ck("callosum", "unpair", name, "--yes")
     time.sleep(8)
     picture("removed-in-the-chat", phone.rests())
-    types("is anybody there")
-    look = phone.look()
-    button = phone.finds("Send message", look)
-    if button:
-        phone.tap(button.middle)
-    time.sleep(10)
-    picture("removed-and-sent", phone.rests())
+    sends("is anybody there")
+    time.sleep(60)
+    look = picture("removed-and-sent-a-minute-ago", phone.rests())
+    told = [seen(look)]
     home_again()
-    look = picture("removed-at-home", phone.rests())
-    return f"{seen(look)}"
+    told.append(seen(picture("removed-at-home", phone.rests())))
+    taps("Menu", 10)
+    taps("Computers", 10)
+    told.append(seen(picture("removed-in-computers", phone.rests())))
+    if waits("studio", 3):
+        taps("studio", 5)
+        told.append(seen(picture("removed-the-computer", phone.rests())))
+    shell(f"input keyevent KEYCODE_HOME; am force-stop {APP}")
+    phone.starts()
+    time.sleep(20)
+    told.append(seen(picture("removed-opened-again", phone.rests())))
+    return f"the phone said, page after page: {told}"
 
 
 def main():
