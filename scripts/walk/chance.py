@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Lets chance touch the app: 15,000 events for each of three seeds. A seed after which the app has ended is played a second time.
+"""Lets chance touch the app: as many events and seeds as scripts/walk/plan.json says. A seed after which the app has ended is played a second time.
 
     scripts/walk/chance.py FOLDER
 """
+import json
 import re
 import subprocess
 import sys
@@ -13,7 +14,8 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parent))
 from phone import APP, Phone, shell
 
-SEEDS, EVENTS, PAUSE = (11, 222, 3333), 15_000, 40
+PLAN = json.loads((Path(__file__).parent / "plan.json").read_text())
+SEEDS, EVENTS, PAUSE = PLAN["seeds"], PLAN["events"], 40
 
 
 def pictures(folder, stop):
