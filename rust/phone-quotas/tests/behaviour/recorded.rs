@@ -125,6 +125,78 @@ fn two_people_of_one_workspace_are_two_rows() {
 }
 
 #[test]
+fn area_a_an_unreadable_cause_does_not_remove_the_account() {
+    let mut answer = json_of("quota-wire-v4/usage-get-seats.json");
+    answer["result"][0]["causes"] = json!([{
+        "code": "future_cause", "group": "other", "values": {"amount": 1}
+    }]);
+    let mut phone = Phone::with(1);
+    phone.answers(phone.read(), &answer);
+    assert_eq!(phone.rows().len(), 2, "both accounts have readable limits");
+
+    let wire = answer
+        .to_string()
+        .replace("\"amount\":1", "\"amount\":1e400");
+    assert!(wire.contains("1e400"));
+    phone.event(Event::Refresh);
+    phone.event(Event::Read(
+        phone.read(),
+        phone_quotas::Came::Answer(wire.into_bytes()),
+    ));
+    assert_eq!(
+        phone.rows().len(),
+        2,
+        "an optional cause cannot remove an account"
+    );
+}
+
+#[test]
+fn area_a_a_clock_correction_does_not_make_a_cached_quota_newer() {
+    use phone_quotas::{Blocked, OpenReset, ResetState, SavedReset};
+
+    let mut phone = Phone::that_has_read(&[json_of("quota-wire-v4/usage-get-seats.json")]);
+    let key = phone.rows()[0].key.clone();
+    phone.open(&key);
+    let sent = REAL + MINUTE;
+    let until = sent + 30 * MINUTE;
+    let guard = OpenResets(vec![OpenReset {
+        computer: None,
+        reset: SavedReset {
+            provider: "codex".into(),
+            account: "workspace-synthetic-shared".into(),
+            person: Some("person-synthetic-first".into()),
+            kind: None,
+        },
+        state: ResetState::Guarded {
+            last_sent_at: sent,
+            last_sent_lasting: sent,
+            is_untold: false,
+        },
+    }]);
+    let button = |phone: &Phone| {
+        phone.quotas.account().unwrap().resets.unwrap().rows[0]
+            .button
+            .clone()
+    };
+    phone.now = 31 * MINUTE;
+    phone.event(Event::Resets(guard));
+    let blocked = Some(Button::Blocked(Blocked::Until { at: until }));
+    assert_eq!(
+        button(&phone),
+        blocked,
+        "the cached figures predate the send"
+    );
+
+    phone.computers[0].clock_ahead = Some(REAL - 35 * MINUTE);
+    phone.tells_its_computers();
+    assert_eq!(
+        button(&phone),
+        blocked,
+        "a corrected clock is not a new quota reading"
+    );
+}
+
+#[test]
 fn a_workspace_whose_people_are_not_known_is_one_row() {
     let phone = Phone::that_has_read(&[json_of("quota-wire-v4/usage-get-merged.json")]);
     let rows = phone.rows();

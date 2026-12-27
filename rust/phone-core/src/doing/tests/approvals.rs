@@ -188,6 +188,192 @@ fn a_spending_card_reads_only_its_missing_names_once() {
 }
 
 #[test]
+fn area_b_a_spending_card_uses_the_project_name_after_a_rename() {
+    use crate::kotlin::{Content, View};
+    use phone_feature::{Facts, world::computer};
+
+    let facts = Facts {
+        computers: [phone_feature::Computer {
+            key: STUDIO.into(),
+            ..computer(1, "studio", Some(1))
+        }]
+        .into(),
+        ..Facts::default()
+    };
+    let mut bench = Bench::new();
+    let mut spend = card(false);
+    spend["requesterLabel"] = json!("reserved:astrocyte");
+    spend["target"] = json!({"kind": "spend"});
+    spend["scope"] = json!({"limit": "project", "project_id": "garden"});
+    bench.lists_cards(&[spend.clone()]);
+    bench.opens_card("el-1");
+    while !bench.looks.is_empty() {
+        bench.look_ends(Some(&spend));
+    }
+    bench.does(|doing, _| assert!(doing.asks_for_spending_names(&facts)));
+    bench.look_ends(Some(&json!({
+        "workspaces": [], "projects": [{"projectId": "garden", "name": "Courtyard"}],
+    })));
+    let titles = |bench: &mut Bench| {
+        let Content::Approval { words, .. } =
+            bench.doing.take_page(View::Approval, 1).unwrap().content
+        else {
+            panic!("a spending card")
+        };
+        words
+            .spends_for
+            .iter()
+            .map(|one| approval_words::text(&one.title))
+            .collect::<Vec<_>>()
+    };
+    assert!(
+        titles(&mut bench)
+            .iter()
+            .any(|title| title.contains("Courtyard"))
+    );
+
+    bench
+        .seen
+        .approval_places
+        .projects
+        .insert("garden".into(), "Orchard".into());
+    bench.sees();
+    assert!(bench.doing.has_news(&View::Approval));
+    let after = titles(&mut bench);
+    assert!(
+        after.iter().any(|title| title.contains("Orchard")),
+        "{after:?}"
+    );
+}
+
+#[test]
+fn area_b_a_late_project_list_does_not_undo_a_newer_name() {
+    use crate::kotlin::{Content, View};
+    use phone_feature::{Facts, world::computer};
+
+    let replies: Value = serde_json::from_str(include_str!(
+        "../../../../phone-project/fixtures/projects-place-v1/list.json"
+    ))
+    .expect("recorded replies");
+    assert_eq!(replies[0]["request"]["method"], "enumerate");
+    let older = &replies[0]["reply"]["result"];
+    assert_eq!(older["projects"][0]["projectId"], "pj-atlas");
+    let mut newer = older.clone();
+    newer["generation"] = json!(14);
+    newer["projects"][0]["name"] = json!("Orchard");
+    let facts = Facts {
+        computers: [phone_feature::Computer {
+            key: STUDIO.into(),
+            ..computer(1, "studio", Some(1))
+        }]
+        .into(),
+        ..Facts::default()
+    };
+    let mut bench = Bench::new();
+    let mut spend = card(false);
+    spend["requesterLabel"] = json!("reserved:astrocyte");
+    spend["target"] = json!({"kind": "spend"});
+    spend["scope"] = json!({"limit": "project", "project_id": "pj-atlas"});
+    let mut second = spend.clone();
+    second["elicitationId"] = json!("el-2");
+    bench.lists_cards(&[spend.clone(), second.clone()]);
+    bench.opens_card("el-1");
+    while !bench.looks.is_empty() {
+        bench.look_ends(Some(&spend));
+    }
+    bench.does(|doing, _| assert!(doing.asks_for_spending_names(&facts)));
+    let late = bench.looks.pop().expect("the first enumerate is in flight");
+    assert_eq!(late.1, "enumerate");
+
+    bench.opens_card("el-2");
+    while !bench.looks.is_empty() {
+        bench.look_ends(Some(&second));
+    }
+    bench.does(|doing, _| assert!(doing.asks_for_spending_names(&facts)));
+    assert_eq!(
+        bench.looks.last().map(|look| look.1.as_str()),
+        Some("enumerate")
+    );
+    bench.look_ends(Some(&newer));
+    let titles = |bench: &mut Bench| {
+        let Content::Approval { words, .. } =
+            bench.doing.take_page(View::Approval, 1).unwrap().content
+        else {
+            panic!("a spending card")
+        };
+        words
+            .spends_for
+            .iter()
+            .map(|one| approval_words::text(&one.title))
+            .collect::<Vec<_>>()
+    };
+    assert_eq!(titles(&mut bench), ["Orchard"]);
+    bench.looks.push(late);
+    bench.look_ends(Some(older));
+    assert_eq!(titles(&mut bench), ["Orchard"]);
+}
+
+#[test]
+fn area_b_later_approvals_refresh_project_names_not_in_the_fonso_list() {
+    use crate::kotlin::{Content, View};
+    use phone_feature::{Facts, world::computer};
+
+    let replies: Value = serde_json::from_str(include_str!(
+        "../../../../phone-project/fixtures/projects-place-v1/list.json"
+    ))
+    .expect("recorded replies");
+    let before = &replies[0]["reply"]["result"];
+    let mut after = before.clone();
+    after["generation"] = json!(14);
+    after["projects"][0]["name"] = json!("Orchard");
+    let facts = Facts {
+        computers: [phone_feature::Computer {
+            key: STUDIO.into(),
+            ..computer(1, "studio", Some(1))
+        }]
+        .into(),
+        ..Facts::default()
+    };
+    let mut spend = card(false);
+    spend["requesterLabel"] = json!("reserved:astrocyte");
+    spend["target"] = json!({"kind": "spend"});
+    spend["scope"] = json!({"limit": "project", "project_id": "pj-atlas"});
+    let mut second = spend.clone();
+    second["elicitationId"] = json!("el-2");
+    let show = |bench: &mut Bench, id, record: &Value, reply: &Value| {
+        bench.lists_cards(std::slice::from_ref(record));
+        bench.opens_card(id);
+        while !bench.looks.is_empty() {
+            bench.look_ends(Some(record));
+        }
+        bench.does(|doing, _| {
+            doing.asks_for_spending_names(&facts);
+        });
+        if let Some((_, operation)) = bench.looks.last() {
+            assert_eq!(operation, "enumerate");
+            bench.look_ends(Some(reply));
+        }
+        let Content::Approval { words, .. } =
+            bench.doing.take_page(View::Approval, 1).unwrap().content
+        else {
+            panic!("a spending card")
+        };
+        words
+            .spends_for
+            .iter()
+            .map(|one| approval_words::text(&one.title))
+            .collect::<Vec<_>>()
+    };
+    let mut bench = Bench::new();
+    assert_eq!(show(&mut bench, "el-1", &spend, before), ["Atlas"]);
+    assert_eq!(
+        show(&mut Bench::new(), "el-2", &second, &after),
+        ["Orchard"]
+    );
+    assert_eq!(show(&mut bench, "el-2", &second, &after), ["Orchard"]);
+}
+
+#[test]
 fn app_proof_changes_the_open_sandbox_card() {
     use phone_approval::{AppProof, OnlyDecline};
 

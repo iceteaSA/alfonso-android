@@ -2092,6 +2092,122 @@ fn the_guard_of_a_saved_reset_outlives_its_computer_and_the_app() {
     assert!(matches!(open.state, ResetState::Guarded { .. }));
 }
 
+#[test]
+fn area_a_fresh_quotas_release_a_saved_reset_after_empty_approvals() {
+    use phone_all::{OnQuotas, OpenQuotas, Page, Quotas};
+    use phone_wire::services::INSULA;
+
+    for has_card in [true, false] {
+        let mut scene = Scene::new();
+        let page = scene.open(0);
+        let reset = SavedReset {
+            provider: "codex".into(),
+            account: "workspace-synthetic-shared".into(),
+            person: Some("person-synthetic-first".into()),
+            kind: None,
+        };
+        let computer = scene
+            .facts()
+            .computer_with_key(&key_of(0).into())
+            .unwrap()
+            .id;
+        scene.orders(
+            page,
+            vec![Does::Tap(Tap {
+                number: Number(1),
+                computer,
+                change: Change::Known(Box::new(phone_changes::Tap::UseSavedReset(
+                    phone_changes::UseSavedReset::new(reset.clone(), None),
+                ))),
+                until: None,
+            })],
+        );
+        let [(sent, _, _)] = &scene.changed()[..] else {
+            panic!("one saved reset was sent");
+        };
+        scene.says(Report::ChangeEnded(
+            *sent,
+            ChangeEnd::Unknown(phone_core::UnknownCause::DeadlinePassed),
+        ));
+        scene.command(Kind::Unpair(OnLeaving::Ask), Some(0));
+        scene.command(Kind::Unpair(OnLeaving::Yes), Some(0));
+        scene.says(Report::Membership(member_of([1])));
+
+        scene.registered = || {
+            phone_all::all()
+                .into_iter()
+                .filter(|feature| feature.name == Quotas::NAME)
+                .collect()
+        };
+        let mut truth = Truth::default();
+        truth.guards.real = scene.clock.time().real;
+        if has_card {
+            let fonso = truth.hire(1);
+            truth.file_a_lasting_one(1, &fonso, true);
+        }
+        let computers = (0..2).map(|at| Computer::new(at, &truth)).collect();
+        scene.begins(Some((truth, computers)));
+        scene.command(Kind::Show(View::Bell), None);
+        assert!(scene.driver().orders.iter().any(|order| matches!(order,
+            Order::Read { calls, .. } if calls.iter().any(|call| call.operation == "consent.list_pending")
+        )));
+        let facts = scene.facts();
+        let [guard] = &facts.saved_resets.0[..] else {
+            panic!("the uncertain reset survives restart");
+        };
+        assert_eq!(guard.reset, reset);
+        assert!(matches!(guard.state, ResetState::Guarded { .. }));
+        let computer = facts.computer_with_key(&key_of(1).into()).unwrap();
+        assert_eq!(computer.clock_ahead.is_some(), has_card);
+        let session = scene.session(1);
+        scene.says(Report::Offers(
+            SessionId(session),
+            Announced {
+                offers: Offers::new(
+                    [(INSULA, "usage.get"), (INSULA, "usage.use_saved_reset")],
+                    true,
+                ),
+                ..Announced::default()
+            },
+        ));
+
+        scene.clock.advance(31 * crate::support::MINUTE);
+        scene.settle();
+        let (feature, what) = phone_all::Open::Quotas(OpenQuotas { account: None }).addressed();
+        let page = scene.command(Kind::Feature(OnFeature::Open { feature, what }), None);
+        scene.on_top(Some(page));
+        let order = scene.asked().into_iter().find(|order| matches!(order,
+            ChatOrder::Call { session: to, call, .. } if to.0 == session && call.operation == "usage.get"
+        )).expect("the paired computer was asked for fresh figures");
+        let mut body: Value = serde_json::from_str(include_str!(
+            "../../../phone-quotas/fixtures/quota-wire-v4/usage-get-seats.json"
+        ))
+        .unwrap();
+        body["result"][0]["fetchedAt"] = json!("2027-01-15T08:01:00Z");
+        scene.says(answered(&order, Ok(body.to_string().into_bytes())));
+        let Page::Quotas(quotas) = &scene.registered_pages[Quotas::NAME] else {
+            panic!("the quotas page");
+        };
+        let account = quotas.list.cards[0].accounts[0].key.clone();
+        let input = phone_all::Input::Quotas(OnQuotas::Open(account)).parcel();
+        scene.command(Kind::Feature(OnFeature::Input(page, input)), None);
+        let Page::Quotas(quotas) = &scene.registered_pages[Quotas::NAME] else {
+            panic!("the quotas page");
+        };
+        let account = quotas.open.as_ref().unwrap().page.as_ref().unwrap();
+        assert_eq!(
+            account.read_at,
+            Some(crate::support::START + crate::support::MINUTE)
+        );
+        let button = &account.resets.as_ref().unwrap().rows[0].button;
+        assert_eq!(
+            format!("{button:?}"),
+            "Some(Hold)",
+            "waiting card: {has_card}"
+        );
+    }
+}
+
 /// The other computer hasn't been there since the start of the app, so nobody has heard of it yet. Its own guard must stand all the same,
 /// or the person could use up a second saved reset there, which they never get back.
 #[test]
