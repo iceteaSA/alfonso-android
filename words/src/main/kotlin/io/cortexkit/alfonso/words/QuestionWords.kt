@@ -307,7 +307,11 @@ object QuestionWords {
         NotYet.Moving -> moving(page)
         NotYet.Checking -> say(R.string.cant_checking)
         NotYet.Unreachable -> page.computer?.let { say(R.string.cant_reach, it.calledComputer()) } ?: say(R.string.cant_reach_unknown)
-        NotYet.Nothing -> say(if (what == What.AskBack) R.string.cant_nothing_back else R.string.cant_nothing)
+        NotYet.Nothing -> say(
+            if (what == What.AskBack) R.string.cant_nothing_back
+            else if ((page.answering as? Answering.Plain)?.options?.isEmpty() == true) R.string.cant_nothing_typed
+            else R.string.cant_nothing,
+        )
         NotYet.HasProblems -> say(R.string.cant_problems)
         NotYet.PhotosNotTaken -> say(R.string.photos_not_here)
         NotYet.TooManyPhotos -> say(R.string.photos_enough)

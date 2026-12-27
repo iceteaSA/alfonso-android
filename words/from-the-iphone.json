@@ -420,6 +420,7 @@
    {"key": "cant_moving_sender_unknown", "file": null, "iphone": null, "same": false, "why": "Android can show this before it knows the Fonso’s name"},
   {"key": "cant_checking", "file": null, "iphone": null, "same": false, "why": "from our approved picture 28"},
   {"key": "cant_nothing", "file": "Alfonso/Asks/AskListViewModel.swift", "iphone": "Choose an answer first.", "same": true},
+  {"key": "cant_nothing_typed", "file": null, "iphone": null, "same": false, "why": "new: the question has only a text field, so there is nothing to choose"},
   {"key": "cant_nothing_back", "file": "Alfonso/Asks/AskListViewModel.swift", "iphone": "Type a question first.", "same": true},
   {"key": "cant_problems", "file": "Alfonso/Asks/AskListViewModel.swift", "iphone": "Some answers need a change before the form can be sent.", "same": true},
   {"key": "notice_answer_sent", "file": "Alfonso/Asks/AskListViewModel.swift", "iphone": "Answer sent.", "same": true},

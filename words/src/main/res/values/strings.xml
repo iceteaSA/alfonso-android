@@ -707,6 +707,8 @@
     <string name="cant_checking">Checking what happened</string>
     <!-- Below a button that can’t be pressed yet. -->
     <string name="cant_nothing">Choose an answer first.</string>
+    <!-- The same where there are no ready answers to choose from, only a text field. -->
+    <string name="cant_nothing_typed">Type an answer first.</string>
     <string name="cant_nothing_back">Type a question first.</string>
     <string name="cant_problems">Some answers need a change before the form can be sent.</string>
     <!-- A short message at the edge of the screen. -->
