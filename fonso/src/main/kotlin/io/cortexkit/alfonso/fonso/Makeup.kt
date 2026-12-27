@@ -120,19 +120,20 @@ fun MakeupScreen(page: MakeupPage?, means: Means, does: (OnMakeup) -> Unit, goes
     val gives = asks
     if (bar != null && isUnsaved && gives != null) {
         val stays = { asks = null }
-        val heading = words.discard(bar)
-        Sheet(stays, say(heading.title), heading.text?.let { say(it) }) {
-            MainButton(say(R.string.makeup_keep_editing), stays)
-            MainButton(
-                say(R.string.makeup_discard_yes),
-                {
-                    stays()
-                    does(OnMakeup.Discard)
-                    if (gives == GivesUp.ToLeave) goes(ToMakeup.Back)
-                },
-                look = ButtonLook.DangerPlain,
-            )
+        DiscardMakeup(bar, words, stays) {
+            stays()
+            does(OnMakeup.Discard)
+            if (gives == GivesUp.ToLeave) goes(ToMakeup.Back)
         }
+    }
+}
+
+@Composable
+fun DiscardMakeup(bar: Bar, words: MakeupWords, stays: () -> Unit, discards: () -> Unit) {
+    val heading = words.discard(bar)
+    Sheet(stays, say(heading.title), heading.text?.let { say(it) }) {
+        MainButton(say(R.string.makeup_keep_editing), stays)
+        MainButton(say(R.string.makeup_discard_yes), discards, look = ButtonLook.DangerPlain)
     }
 }
 
