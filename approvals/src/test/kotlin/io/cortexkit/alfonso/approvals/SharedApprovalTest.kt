@@ -20,6 +20,7 @@ import io.cortexkit.alfonso.words.Means
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
@@ -51,6 +52,14 @@ class SharedApprovalTest : AllowingTest() {
         val card = recorded("$media/allowance-exhausted-phone-get-reply.json")
         assertEquals(3, card.words.media?.crossed?.size)
         looks("approval-media-exceeds", displays) { Draw(card) }
+    }
+
+    @Test fun `the words about crossed limits keep clear of the edge`() {
+        val card = recorded("$media/allowance-exhausted-phone-get-reply.json")
+        screen({ Draw(card) }, Display.Long) {
+            val words = onNodeWithText("This request exceeds", substring = true).fetchSemanticsNode().boundsInRoot
+            assertTrue("they begin at ${words.left / Display.PIXELS} dp", words.left >= 16 * Display.PIXELS)
+        }
     }
 
     @Test fun `media request that cannot be read`() {
