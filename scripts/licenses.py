@@ -43,13 +43,17 @@ TEXTS = {
     # From dl.google.com/android/repository/repository2-3.xml, "android-sdk-license". It has no name on spdx.org.
     "LicenseRef-Android-SDK": Path("scripts/texts/android-sdk.txt"),
 }
-# A library that has more than one license, but brings the text of only one along.
+# A library that has more than one license, but brings the text of only one along. Or a crate that brings none.
 MISSING_TEXTS = {
+    # From github.com/jni-rs/jni-rs at v0.22.5, file LICENSE-MIT.
+    ("jni", "MIT"): Path("scripts/texts/jni-MIT.txt"),
     # libyuv is in its native library. From chromium.googlesource.com/libyuv/libyuv, file LICENSE.
     ("androidx.camera:camera-core", "BSD-3-Clause"): Path("scripts/texts/libyuv-BSD-3-Clause.txt"),
     # Protocol Buffers under another package name. From github.com/protocolbuffers/protobuf, file LICENSE.
     ("androidx.datastore:datastore-preferences-external-protobuf", "BSD-3-Clause"): Path("scripts/texts/protobuf-BSD-3-Clause.txt"),
 }
+# CortexKit's own crates bring no license file along, so the text of theirs names nobody.
+OWN_CRATES = re.compile(r"(aft|cingulate|cortexkit|subc)-|rune-(core|highlights|mermaid)$")
 # WebRTC's package holds no license text at all, and its native file is made of the work of thirty others. What is in there has
 # been looked up in its sources, for one version. README.md beside the list says how.
 PARTS = {("io.github.webrtc-sdk", "android"): Path("scripts/texts/webrtc/parts.json")}
@@ -58,8 +62,11 @@ WORDS = {
     "Apache-2.0": "Apache License",
     "MIT": "Permission is hereby granted, free of charge",
     "BSD-3-Clause": "Redistribution and use in source and binary forms",
+    "ISC": "Permission to use, copy, modify, and/or distribute this software",
     "LicenseRef-Android-SDK": "Android Software Development Kit License Agreement",
 }
+# What stands in a license text where a name belongs.
+TEMPLATE = re.compile(r"<(year|owner|copyright holders)>")
 
 class Library(NamedTuple):
     """A crate that Gradle builds into the app, with its features there, and the workspace whose lock file pins what's in it."""
@@ -338,12 +345,17 @@ def rust_libraries(root, folder, allowed):
         crates = crates_in(root, library)
         run(about, "generate", "--locked", "--fail", "--config", folder / "about.toml", *library.features, "--format", "json",
             "--manifest-path", root / library.folder / "Cargo.toml", "--output-file", folder / "about.json")
+        metadata = json.loads(run("cargo", "metadata", "--locked", "--format-version", "1", *library.features,
+                                  "--manifest-path", root / library.folder / "Cargo.toml", cwd=root / library.workspace))
+        packages = {(crate["name"], crate["version"]): crate for crate in metadata["packages"]}
         for license in json.loads((folder / "about.json").read_text())["licenses"]:
             for user in license["used_by"]:
-                crate = user["crate"]
-                entry = found.setdefault((crate["name"], crate["version"]), {"licenses": set(), "texts": set()})
+                crate = user["crate"]["name"], user["crate"]["version"]
+                if crate not in crates:
+                    continue
+                entry = found.setdefault(crate, {"licenses": set(), "texts": set()})
                 entry["licenses"].add(license["id"])
-                entry["texts"].add(license["text"])
+                entry["texts"].add(with_names(root, packages[crate], license["id"], license["text"]))
         for crate in sorted(crates - set(found)):
             found[crate] = unpublished(root / library.workspace, *crate, allowed)
         wanted |= crates
@@ -355,6 +367,29 @@ def rust_libraries(root, folder, allowed):
             library["source"] = entry.get("source") or f"https://crates.io/crates/{name}/{version}"
         libraries.append(library)
     return [*libraries, rust_itself(root)]
+
+
+def with_names(root, crate, license, text):
+    """cargo-about gives the bare template of a license when it doesn't recognize the file of a crate. Then the file itself counts."""
+    name, version = crate["name"], crate["version"]
+    if not TEMPLATE.search(text) or OWN_CRATES.match(name):
+        return text
+    missing = MISSING_TEXTS.get((name, license))
+    for candidate in [*crate_texts(crate, license), *([(root / missing).read_text()] if missing else [])]:
+        if not TEMPLATE.search(candidate):
+            return candidate
+    raise LicensesError(f"{name} {version} is under {license}, and no text of it names the copyright holder")
+
+
+def crate_texts(crate, license):
+    """The files with this license in the folder of a crate, and in those above it in the same repository."""
+    folder = Path(crate["manifest_path"]).parent
+    checkout = next((above for above in (folder, *folder.parents) if (above / ".git").exists()), folder)
+    for place in (folder, *(above for above in folder.parents if checkout == above or checkout in above.parents)):
+        for file in sorted(place.glob("LICENSE*")):
+            text = file.read_text()
+            if license in WORDS and WORDS[license] in " ".join(text.split()):
+                yield text
 
 
 def unpublished(workspace, name, version, allowed):
@@ -369,14 +404,9 @@ def unpublished(workspace, name, version, allowed):
     license = next((license for license in map(with_spaces, allowed[0]) if license in said), None)
     if license is None:
         raise LicensesError(f"{name} {version} says {crate['license']} for its license, and nothing of that is on the list {ALLOWED}")
-    folder = Path(crate["manifest_path"]).parent
-    checkout = next((above for above in (folder, *folder.parents) if (above / ".git").exists()), folder)
-    for place in (folder, *(above for above in folder.parents if checkout == above or checkout in above.parents)):
-        for file in sorted(place.glob("LICENSE*")):
-            text = file.read_text()
-            if WORDS[license] in " ".join(text.split()):
-                entry = {"licenses": {license}, "texts": {text}}
-                return link_words_with_its_list(entry, folder, crate) if name == "link-words" else entry
+    for text in crate_texts(crate, license):
+        entry = {"licenses": {license}, "texts": {text}}
+        return link_words_with_its_list(entry, Path(crate["manifest_path"]).parent, crate) if name == "link-words" else entry
     raise LicensesError(f"{name} {version} is under {license} and brings no text of it along")
 
 
