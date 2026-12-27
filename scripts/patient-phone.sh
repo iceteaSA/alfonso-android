@@ -8,7 +8,15 @@ set -euo pipefail
 
 # "System UI isn't responding" would lie over what a test looks at.
 adb shell settings put global hide_error_dialogs 1
-adb root
+# Right after its start, a phone sometimes closes the connection at this moment.
+end=$((SECONDS + 20))
+until adb root; do
+  if [ "$SECONDS" -ge "$end" ]; then
+    echo "The phone didn't let adb become root within 20 seconds." >&2
+    exit 1
+  fi
+  sleep 2
+done
 adb wait-for-device
 
 if [ -z "$(adb shell getprop ro.hw_timeout_multiplier | tr -d '\r')" ]; then
