@@ -11,9 +11,9 @@ on:
 permissions:
   contents: read
 
+# No PYTHON… variable here: with one, the released `ck setup` refuses to install anything.
 env:
   CARGO_TERM_COLOR: never
-  PYTHONDONTWRITEBYTECODE: 1
   CARGO_INCREMENTAL: 0
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
@@ -134,7 +134,7 @@ jobs:
           (timeout 900 "$ck" setup --yes --first-computer < /dev/null || true) >> "$PAIR/install.txt" 2>&1
           tail -50 "$PAIR/install.txt"
           "$ck" --version
-          (timeout 120 python3 scripts/walk/computer.py ck setup operator-prompt || true) 2>&1 | tail -20
+          (timeout 600 python3 scripts/walk/computer.py ck setup operator-prompt || true) 2>&1 | tail -30
           policy="/usr/share/polkit-1/actions/io.cortexkit.subc.elevate.u$(id -u).policy"
           if [ ! -f "$policy" ]; then
             echo '::warning::the prompt did not set itself up, so its file comes from here'
@@ -152,7 +152,8 @@ jobs:
           </policyconfig>
           END
           fi
-          "$ck" module list || true
+          "$ck" module list | tee "$PAIR/modules.txt"
+          grep -q callosum "$PAIR/modules.txt"
       # The address of the account's service is a setting of Connected Devices, and http has to be allowed by its two developer flags.
       - name: The computer uses the stand-in
         id: address

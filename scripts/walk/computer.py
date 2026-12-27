@@ -67,6 +67,10 @@ class Terminal:
                 self.asked = len(self.raw)
                 time.sleep(0.2)
                 self.types(WORD)
+            # The page that sets up "Verify it's you" offers this first: yes.
+            if re.search(rb"Choose an answer \[\d+\]: ?$", self.raw[self.asked:]):
+                self.asked = len(self.raw)
+                self.types("1")
         return True
 
     def types(self, words):
@@ -243,7 +247,7 @@ def main():
     elif what == "says":
         says(*given)
     else:
-        good = ck(*given)[0] == 0
+        good = ck(*given, limit=580)[0] == 0
     raise SystemExit(0 if good else 1)
 
 
