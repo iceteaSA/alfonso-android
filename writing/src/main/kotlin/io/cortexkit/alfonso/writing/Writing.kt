@@ -41,6 +41,9 @@ sealed interface Remark {
 
     /** No app on this phone can do what was wanted: take a photo, or choose a file. */
     data object NoApp : Remark
+
+    /** The phone couldn't make the file into which the camera app writes its photo. */
+    data object CameraFileNotMade : Remark
 }
 
 /** The words were too many. It goes with the next letter, because the core counts them anew then. */
