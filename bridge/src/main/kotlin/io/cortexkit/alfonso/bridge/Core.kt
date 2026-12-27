@@ -716,17 +716,22 @@ class Core internal constructor(
             signalsMeanwhile.clear()
             alertsMeanwhile = null
             isOpening = true
+            // A wait in the opening can hang like the core itself.
+            watch?.opened()
+            lock.notifyAll()
         }
         val isDemo = isDemoNow.value
         val looked = LinkedBlockingQueue<OnDisplay>()
         // Beside the question about the phone, so that nobody waits for both one after the other.
         notifications.look(looked::put)
         val state = if (isDemo) stateForDemo() else openingState()
+        synchronized(lock) {
+            // A signal that came meanwhile is newer than the answer. Before the next wait, because the watcher counts only in front.
+            if (inFront != state.inFront && signalsMeanwhile.none { it == PhoneSignal.Front || it == PhoneSignal.Back }) isInFront(state.inFront)
+        }
         val display = looked.take()
         var atOpening = Opened()
         val opening = synchronized(lock) {
-            // A signal that came meanwhile is newer than the answer.
-            if (signalsMeanwhile.none { it == PhoneSignal.Front || it == PhoneSignal.Back }) isInFront(state.inFront)
             atOpening = opened.forTheNextCore()
             opened = atOpening
             Opening(
