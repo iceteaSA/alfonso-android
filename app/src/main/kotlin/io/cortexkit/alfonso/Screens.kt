@@ -13,7 +13,11 @@ import io.cortexkit.alfonso.bridge.GoTo
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Lead
 import io.cortexkit.alfonso.bridge.OnFeature
+import io.cortexkit.alfonso.bridge.OpenPage
+import io.cortexkit.alfonso.bridge.OpenStep
 import io.cortexkit.alfonso.bridge.ScreenNote
+import io.cortexkit.alfonso.bridge.SearchPage
+import io.cortexkit.alfonso.bridge.StepPage
 import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.bridge.features.OnMakeup
 import io.cortexkit.alfonso.bridge.voice.RecordingId
@@ -83,7 +87,28 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         if (now != null) boards.put(now.of, now)
         return boards[fonso]
     }
-    val open: OpenPages = OpenPages({ kind -> core.command(kind) { if (it is End.Refused) refused(kind) } }, chats::opens, ::needsAtHome, ::needs, ::needsInBell)
+    private var searchOpening by mutableStateOf<Pair<Long, Long?>?>(null)
+    private var stepOpening by mutableStateOf<Pair<OpenStep, Long?>?>(null)
+
+    val open: OpenPages = OpenPages(::sendOpening, chats::opens, ::needsAtHome, ::needs, ::needsInBell)
+
+    private fun sendOpening(kind: Kind): Long {
+        // The core can publish the new page before Compose sees the destination.
+        when (val page = (kind as? Kind.Open)?.page) {
+            is OpenPage.Search -> searchOpening = page.chat to core.pages.search.value?.number
+            is OpenPage.Step -> stepOpening = page.step to core.pages.step.value?.number
+            else -> Unit
+        }
+        return core.command(kind) { if (it is End.Refused) refused(kind) }
+    }
+
+    fun isSearchOf(place: Destination.SearchInChat, page: SearchPage): Boolean =
+        searchOpening?.let { (chat, before) -> chat == place.chat && page.number != before } == true
+
+    fun isStepOf(place: Destination.Step, page: StepPage): Boolean =
+        stepOpening?.let { (step, before) ->
+            step.chat == place.chat && step.call == place.call && page.news.step.call == place.call && page.number != before
+        } == true
 
     private fun refused(kind: Kind) = open.refused(kind)
 
