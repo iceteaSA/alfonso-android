@@ -4,7 +4,7 @@ name: Phones
 
 on:
   push:
-    branches: ['ci/phones']
+    branches: ['ci/phones', 'ci/phones-joined']
 
 permissions:
   contents: read
@@ -53,8 +53,9 @@ jobs:
           profile: pixel_5
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim ${{ matrix.part == 'call' && '-camera-back emulated -camera-front emulated' || '' }}
+          # Right after its start, a phone sometimes drops the connection once when adb becomes root.
           script: |
-            scripts/patient-phone.sh
+            scripts/patient-phone.sh || { sleep 20; adb wait-for-device; scripts/patient-phone.sh; }
             scripts/phones.sh run ${{ matrix.part }}
       - name: What each test said
         if: always()

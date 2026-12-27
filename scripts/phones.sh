@@ -13,23 +13,74 @@ source scripts/android-env.sh
 
 results=target/phones
 red=0
-ARGUMENT=-Pandroid.testInstrumentationRunnerArguments
+RUNNER=androidx.test.runner.AndroidJUnitRunner
 
 # Only the tests of alerts seal messages, and for that they need the hooks.
 options=(-Palfonso.processor=x86_64)
 if [ "${2:-}" = push ]; then options+=(-Palfonso.hooks=true); fi
 
-# tests MODULE NAME [more for Gradle]: one run, whose results are kept under NAME.
+# tests MODULE NAME [class|notClass VALUE]: one run, whose results are kept under NAME.
 tests() {
   local module="$1" name="$2" from="target/gradle/$1/outputs/androidTest-results/connected/debug"
-  shift 2
+  local only=()
+  if [ $# -gt 2 ]; then only=("-Pandroid.testInstrumentationRunnerArguments.$3=$4"); fi
   echo "=== $name"
   rm -rf "$from"
-  ./gradlew "${options[@]}" "$@" ":$module:connectedDebugAndroidTest" || red=1
   mkdir -p "$results/$name"
-  if [ -d "$from" ]; then find "$from" -name '*.xml' -exec cp {} "$results/$name/" \;; fi
-  adb logcat -d -b crash > "$results/$name/crashes.txt" || true
-  adb logcat -b crash -c || true
+  adb logcat -b all -c || true
+  ./gradlew "${options[@]}" "${only[@]}" ":$module:connectedDebugAndroidTest" || red=1
+  adb logcat -d -b all | gzip > "$results/$name/device.log.gz" || true
+  if [ -d "$from" ]; then
+    find "$from" -name '*.xml' -exec cp {} "$results/$name/" \;
+    if grep -rqs '<failure\|<error' "$results/$name" --include='*.xml'; then one_by_one "$module" "$name" "${@:3}"; fi
+  fi
+}
+
+# alone MODULE CLASS TEST: one test before all others, where the source has it.
+alone() {
+  if grep -qs "fun $3(" "$1/src/androidTest/kotlin/io/cortexkit/alfonso/$1/$2.kt"; then
+    tests "$1" "$1-$3" class "io.cortexkit.alfonso.$1.$2#$3"
+  fi
+}
+
+# The same tests, each in a process of its own and without what the others have left. A process that crashes takes all tests behind it
+# along, and a test can also be red only because of the one before it.
+one_by_one() {
+  local module="$1" to="$results/$2-one-by-one" app="io.cortexkit.alfonso.$1.test" only=() listed=() test said how
+  if [ "$module" = app ]; then
+    app=io.cortexkit.alfonso.debug.test
+    adb install -r -t target/gradle/app/outputs/apk/debug/app-debug.apk
+  fi
+  if [ $# -gt 2 ]; then only=(-e "$3" "$4"); fi
+  echo "=== $2, one by one"
+  mkdir -p "$to"
+  adb install -r -t "target/gradle/$module/outputs/apk/androidTest/debug/$module-debug-androidTest.apk"
+  mapfile -t listed < <(adb shell am instrument -w -r -e log true "${only[@]}" "$app/$RUNNER" | tr -d '\r' |
+    awk -F= '/^INSTRUMENTATION_STATUS: class=/ {c = $2} /^INSTRUMENTATION_STATUS: test=/ {t = $2} /^INSTRUMENTATION_STATUS_CODE: 1$/ {print c "#" t}')
+  for test in "${listed[@]}"; do
+    said="$to/${test##*.}.txt"
+    adb shell pm clear "$app" > /dev/null || true
+    if [ "$module" = app ]; then adb shell pm clear "${app%.test}" > /dev/null || true; fi
+    adb logcat -b all -c || true
+    timeout 600 adb shell am instrument -w -r -e class "$test" "$app/$RUNNER" < /dev/null | tr -d '\r' > "$said" || true
+    if grep -q 'Process crashed' "$said"; then
+      how=CRASHED
+    elif grep -qE '^INSTRUMENTATION_STATUS_CODE: -[12]$' "$said"; then
+      how=FAILED
+    elif grep -qE '^INSTRUMENTATION_STATUS_CODE: -[34]$' "$said"; then
+      how=skipped
+    elif grep -q '^OK (1 test)' "$said"; then
+      how=passed
+    else
+      how=UNKNOWN
+    fi
+    printf '%-8s%s\n' "$how" "${test##*.}" | tee -a "$to/all.txt"
+    case "$how" in
+    passed | skipped) ;;
+    *) adb logcat -d -b all | gzip > "${said%.txt}.log.gz" || true ;;
+    esac
+  done
+  echo "${#listed[@]} tests, one by one"
 }
 
 # Each phase is a process of its own. Gradle would delete the app and its files in between.
@@ -40,7 +91,7 @@ tap_phases() {
   for phase in before after; do
     echo "=== push, the tap, $phase"
     said="$results/push-tap-$phase.txt"
-    adb shell am instrument -w -r -e alfonsoTapPhase "$phase" -e class "$test" "$app/androidx.test.runner.AndroidJUnitRunner" | tee "$said"
+    adb shell am instrument -w -r -e alfonsoTapPhase "$phase" -e class "$test" "$app/$RUNNER" | tee "$said"
     if ! grep -q '^OK (1 test)' "$said"; then red=1; fi
     adb shell am kill "$app"
     echo "still running: $(adb shell pidof "$app" || echo no)"
@@ -56,16 +107,17 @@ build)
   ;;
 run)
   mkdir -p "$results"
+  adb logcat -G 16M || true
   case "$2" in
   app)
     desk=io.cortexkit.alfonso.DeskChangesOnPhoneTest
-    tests app app-phone "$ARGUMENT.notClass=$desk"
+    tests app app-phone notClass "$desk"
     if [ -f app/src/androidTest/kotlin/io/cortexkit/alfonso/DeskChangesOnPhoneTest.kt ]; then
       # 1200 dp × 800 dp.
       adb shell wm size 1500x1000
       adb shell wm density 200
       sleep 5
-      tests app app-desk "$ARGUMENT.class=$desk"
+      tests app app-desk class "$desk"
       adb shell wm size reset
       adb shell wm density reset
     fi
@@ -73,18 +125,23 @@ run)
   push)
     tests push push
     # It needs an app that was never asked, and the tests above allow everything.
-    tests push push-permission "$ARGUMENT.class=io.cortexkit.alfonso.push.PermissionOnPhoneTest"
+    tests push push-permission class io.cortexkit.alfonso.push.PermissionOnPhoneTest
     if grep -q alfonsoTapPhase push/src/androidTest/kotlin/io/cortexkit/alfonso/push/AlertsOnPhoneTest.kt; then tap_phases; fi
     ;;
   host)
     tests host host
     if [ "$(adb shell getprop ro.build.version.sdk | tr -d '\r')" = 29 ]; then
       adb shell locksettings set-pin 1234
-      tests host host-pin "$ARGUMENT.class=io.cortexkit.alfonso.host.KeysOnPhoneTest"
+      alone host KeysOnPhoneTest aPinWithoutBiometricsOnAndroid10IsNotReportedAsNoScreenLock
+      tests host host-pin class io.cortexkit.alfonso.host.KeysOnPhoneTest
       adb shell locksettings clear --old 1234
     fi
     ;;
-  exchange | call) tests "$2" "$2" ;;
+  call)
+    alone call CallOnPhoneTest closingTheCallCameraCancelsAQueuedLensChange
+    tests call call
+    ;;
+  exchange) tests exchange exchange ;;
   drafts) scripts/drafts-on-phone.py target/gradle/app/outputs/apk/debug/app-debug.apk "$results" || red=1 ;;
   *)
     echo "no such part: $2" >&2

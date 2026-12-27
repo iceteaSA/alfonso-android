@@ -16,7 +16,7 @@ from pathlib import Path
 APP = "io.cortexkit.alfonso.debug"
 SCREEN = f"{APP}/io.cortexkit.alfonso.icon.butter"
 TITLE = "Kite"
-HINT = "What brings everyone together?"
+FIELD = "<field>"
 INVITED, ANYBODY = "Only invited members can join.", "Any of your Fonsos can join."
 TOO_LONG = 90
 
@@ -44,8 +44,12 @@ def screen():
     things = []
     for node in root.iter("node"):
         left, top, right, bottom = map(int, re.findall(r"-?\d+", node.get("bounds")))
-        for words in {node.get("text"), node.get("content-desc")} - {"", None}:
-            things.append((words, ((left + right) // 2, (top + bottom) // 2), node.get("package")))
+        middle = ((left + right) // 2, (top + bottom) // 2)
+        names = {node.get("text"), node.get("content-desc")} - {"", None}
+        # A field that is empty has no words, and has to be found all the same.
+        if node.get("class") == "android.widget.EditText":
+            names.add(FIELD)
+        things += [(words, middle, node.get("package")) for words in names]
     return things
 
 
@@ -68,6 +72,20 @@ def tap(words):
     time.sleep(1)
     place = until(f"\"{words}\"", lambda: find(words))
     shell("input tap {} {}".format(*place))
+
+
+def goes_home():
+    """Before the home page come questions that a person can put off, and a phone without a screen lock always has one."""
+    def looks():
+        if find("Menu"):
+            return True
+        for words in ("Later", "Not now"):
+            place = find(words)
+            if place:
+                print(f"  put off with \"{words}\"", flush=True)
+                shell("input tap {} {}".format(*place))
+        return False
+    until("the home page", looks)
 
 
 def picture(folder, name):
@@ -95,12 +113,14 @@ def form():
 def fills(what):
     shell(f"am force-stop {APP}; pm clear {APP}")
     shell(f"am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n {SCREEN}")
+    goes_home()
     tap("Menu")
     tap("Rooms")
     tap("New room")
     until("the form", form)
     if what == "title":
-        tap(HINT)
+        # The first field is the title, and the one below it looks for Fonsos.
+        tap(FIELD)
         time.sleep(2)
         shell(f"input text {TITLE}")
     else:
