@@ -24,7 +24,10 @@ import io.cortexkit.alfonso.words.R
  * @property groups each with whether it's on. Android has a page for each of them, and only there they can be changed.
  * @property cantBeOpened the key is lost with which the phone opens them. Only signing in again makes a new one.
  */
-data class NotificationFacts(val canArrive: Boolean, val isAllowed: Boolean, val groups: List<Pair<Group, Boolean>>, val cantBeOpened: Boolean)
+data class NotificationFacts(val canArrive: Boolean, val isAllowed: Boolean, val groups: List<Pair<Group, Boolean>>, val cantBeOpened: Boolean) {
+    /** What the first page of the settings says of them. */
+    val areOn get() = isAllowed
+}
 
 /** Where the page leads. */
 sealed interface ToNotifications {
