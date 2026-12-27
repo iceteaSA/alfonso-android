@@ -390,6 +390,7 @@ impl Worker {
             && confirm.waits_until.is_some_and(|at| now >= at)
         {
             confirm.waits_until = None;
+            self.loss = None;
         }
         if let Some(press) = self.press {
             match press.stage {
