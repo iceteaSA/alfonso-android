@@ -60,7 +60,7 @@ internal fun rememberWays(writing: Writing, exchange: Exchange, photosLeft: Int)
     } catch (_: ActivityNotFoundException) {
         writing.remarks(Remark.NoApp)
     }
-    fun takes() = exchange.prepareCamera { next, intent ->
+    fun takes() = exchange.prepareCamera({ writing.remarks(Remark.CameraFileNotMade) }) { next, intent ->
         address = next.toString()
         opens { camera.launch(intent) }
     }
