@@ -103,11 +103,13 @@ internal val forms: List<Form<*>> = listOf(
     Form(
         name = "made-of",
         pages = { it.pages.makeup },
-        keeps = { page ->
-            page.draft?.let {
+        pack = { page, about ->
+            val visit = (about as? MakeupVisit)?.takeIf { it.fonso == page.fonso.id }?.visit
+            if (visit == null) null else page.draft?.let {
                 Bundle().apply {
                     putString("fonso", page.fonso.id.text)
                     putString("tab", page.rows?.tab?.name)
+                    putInt("visit", visit)
                     putByteArray("bytes", it.array)
                 }
             }
@@ -116,7 +118,9 @@ internal val forms: List<Form<*>> = listOf(
             val fonso = bundle.getString("fonso")
             val bytes = bundle.getByteArray("bytes")
             val tab = Tab.entries.find { it.name == bundle.getString("tab") } ?: Tab.Tools
-            if (fonso == null || bytes == null) null else madeOf(Destination.MadeOf(FonsoId(fonso), tab), Bytes(bytes)).run { about to open }
+            // What an older version has kept has no visit. That's 0, the first one.
+            if (fonso == null || bytes == null) null
+            else madeOf(Destination.MadeOf(FonsoId(fonso), tab, visit = bundle.getInt("visit")), Bytes(bytes)).run { about to open }
         },
     ),
 )
