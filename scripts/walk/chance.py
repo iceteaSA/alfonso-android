@@ -11,7 +11,7 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent))
-from phone import APP, SCREEN, shell
+from phone import APP, Phone, shell
 
 SEEDS, EVENTS, PAUSE = (11, 222, 3333), 15_000, 40
 
@@ -30,8 +30,10 @@ def pictures(folder, stop):
 def plays(folder, seed, time_):
     name = f"seed-{seed}-{time_}"
     shell(f"am force-stop {APP}; pm clear {APP}; logcat -b all -c")
-    shell(f"am start -W -n {SCREEN}")
-    time.sleep(12)
+    # Chance would need long for the questions before the home page.
+    phone = Phone(folder)
+    phone.fresh()
+    phone.eyes.kill()
     seen = folder / name
     seen.mkdir(parents=True, exist_ok=True)
     stop = threading.Event()

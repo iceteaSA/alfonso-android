@@ -156,6 +156,7 @@ class Phone:
         self.eyes = None
         self.density = int(re.findall(r"\d+", shell("wm density"))[-1])
         self.width, self.height = 0, 0
+        self.asked = lambda look, number: None
 
     def dp(self, pixels):
         return pixels * 160 / self.density
@@ -253,12 +254,22 @@ class Phone:
             shell(f"pm grant {APP} android.permission.{grant}")
         self.starts()
         end = time.monotonic() + 120
+        passed = 0
         while time.monotonic() < end:
             now = self.look()
             if now.isOurs and len(now.touched) > 4:
                 return self.rests()
+            # Before the home page come questions that a person can put off.
+            later = next((one for one in now.touched if one.words in ("Later", "Not now")), None) if now.isOurs else None
+            if later:
+                now = self.rests()
+                self.asked(now, passed)
+                passed += 1
+                self.tap(later.middle)
+                time.sleep(1.5)
             time.sleep(0.5)
-        raise Gone("the home page never came")
+        self.shot().save(self.folder / "never-came.png")
+        raise Gone(f"the home page never came, but {sorted(one.own for one in now.texts)}")
 
     def starts(self):
         return shell(f"am start -W -a android.intent.action.MAIN -c android.intent.category.LAUNCHER -f 0x10200000 -n {SCREEN}")

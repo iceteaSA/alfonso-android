@@ -52,6 +52,17 @@ class Walk:
         self.touched, self.route = {}, []
         self.pid, self.crashes = "", 0
         self.said = set()
+        self.starts = 0
+        phone.asked = self.asked
+
+    def asked(self, look, number):
+        """A question before the home page."""
+        if self.starts:
+            return
+        name = f"000-0{number}"
+        self.picture(name, look)
+        self.note(f"FIRST {look.title!r}")
+        self.judges(look, Page(-1 - number, look, []), name, True)
 
     # What is written down
 
@@ -141,6 +152,7 @@ class Walk:
 
     def starts_anew(self):
         look = self.phone.fresh()
+        self.starts += 1
         self.pid, self.crashes = self.phone.state()
         self.route = []
         page = self.which(look)
