@@ -80,11 +80,22 @@ def types(words):
 def sends(words):
     types(words)
     look = phone.look()
-    button = next((one for one in look.touched if one.words.startswith("Send")), None)
+    button = phone.finds("Send message", look)
     if not button:
         raise RuntimeError(f"no button to send among {[one.words for one in look.touched]}")
     phone.tap(button.middle)
     time.sleep(0.5)
+
+
+def puts_off():
+    """Questions of the app that a person can put off, such as the one about notifications."""
+    for _ in range(4):
+        later = next((one for one in phone.look().touched if one.words in ("Later", "Not now")), None)
+        if not later:
+            return
+        picture("question-of-the-app")
+        phone.tap(later.middle)
+        time.sleep(1.5)
 
 
 def model_got(words):
@@ -141,9 +152,8 @@ def signs_in(code=None):
     types("04711234")
     picture("code-of-the-mail")
     shell("input keyevent KEYCODE_ENTER")
-    if not waits("Set up your computer", 8):
-        taps("Sign in", 5)
-    if not waits(["Set up your computer", "Add a computer"], 40):
+    # With a computer in the account it's "Pair studio" with the button, and otherwise "Set up your computer".
+    if not waits(["Paste the code", "Set up your computer"], 40):
         raise RuntimeError(f"the account wasn't joined, but {seen(phone.look())}")
     picture("no-computer", phone.rests())
 
@@ -158,18 +168,19 @@ def words_on_the_phone(code):
         time.sleep(1)
         picture("add-a-computer", phone.rests())
     taps("Paste the code")
-    if waits("Find your computer nearby", 3):
-        picture("network-question")
-        taps("Continue")
-        if waits(["Allow", "While using the app"], 5):
-            taps("Allow")
     if not waits("Type these four words", 60):
-        picture("no-words")
-        return ["no", "words", "were", "shown"]
+        raise RuntimeError(f"no words, but {seen(phone.look())}")
     look = picture("four-words", phone.rests())
-    words = [one for text in seen(look) for one in re.findall(r"\b[a-z]{3,}\b", text) if re.fullmatch(r"(\d+\W*)?[a-z]+(\W+(\d+\W*)?[a-z]+)*", text)]
-    print("words on the page:", len(words), flush=True)
-    return words[:4]
+    # Each stands behind its number, one below the other. The row and the word in it can both be there.
+    found = {}
+    for one in look.texts:
+        word = re.fullmatch(r"(?:\d\W*)?([a-z]{3,})", one.own.strip())
+        if word and word[1] != "studio":
+            found.setdefault(word[1], one.top)
+    words = sorted(found, key=found.get)
+    if len(words) != 4:
+        raise RuntimeError(f"not four words, but {seen(look)}")
+    return words
 
 
 def pairs():
@@ -210,6 +221,7 @@ def with_the_group():
         shell(f"am force-stop {APP}")
         phone.starts()
         found = waits(FONSO, 60)
+    puts_off()
     look = picture("list-of-agents", phone.rests())
     return f"{FONSO} is on the page: {bool(found)}; {seen(look)}"
 
@@ -218,11 +230,22 @@ def phone_name():
     listed = computer.ck("callosum", "expose", "show", shows=False)[1]
     # "a desk without a screen" is the app that has hired.
     names = [line.rsplit(" ", 1)[0] for line in listed.splitlines() if re.search(r" [0-9a-f]{64}$", line)]
-    return next(name for name in reversed(names) if not name.startswith("a desk"))
+    phones = [name for name in names if not name.startswith("a desk")]
+    if not phones:
+        raise RuntimeError(f"the computer has no phone, only {names}")
+    return phones[-1]
+
+
+def is_paired():
+    try:
+        return bool(phone_name())
+    except RuntimeError:
+        return False
 
 
 def to_the_chat():
     """The chat lies beside the home page."""
+    puts_off()
     for _ in range(3):
         if waits(f"Message {FONSO}", 4):
             return
@@ -240,17 +263,14 @@ def opens_chat():
 
 
 def says_hello():
-    # The agent has greeted already, with the same word.
-    count = lambda: sum("Hello." in text for text in seen(phone.look()))
-    greeted = count()
-    sends("hello")
+    # The mark tells the invented model to answer in the chat with these words.
+    sends("hello DAY-NOTE friend")
     before = time.monotonic()
     picture("hello-sent")
-    while time.monotonic() - before < 60 and count() <= greeted:
-        time.sleep(0.5)
-    took, came = time.monotonic() - before, count() > greeted
+    came = waits("Noted friend", 60)
+    took = time.monotonic() - before
     look = picture("hello-answered", phone.rests())
-    return f"a new answer {'came' if came else 'did NOT come'} within {took:.0f} s (greetings before: {greeted}); {seen(look)}"
+    return f"the answer {'came' if came else 'did NOT come'} within {took:.0f} s, the model got it: {model_got('DAY-NOTE friend') > 0}; {seen(look)}"
 
 
 def answers_a_question():
@@ -276,7 +296,14 @@ def answers_a_question():
 
 def allows():
     sends("DAY-OUTSIDE file=walk.txt")
-    card = waits(["Approval needed", "Allow"], 60)
+    card = waits(["Approval needed", "Allow"], 25)
+    if not card:
+        # At the level that setup chooses, such a file may be written without a question.
+        picture("no-permission-asked", phone.rests())
+        computer.ck("safety", "set", "careful")
+        time.sleep(5)
+        sends("DAY-OUTSIDE file=again.txt")
+        card = waits(["Approval needed", "Allow"], 45)
     look = picture("permission", phone.rests())
     if not card:
         return f"no card came: {seen(look)}"
@@ -321,7 +348,7 @@ def restart_while_writing():
     shell("input text '%srestart'")
     picture("computer-is-restarting")
     look = phone.look()
-    phone.tap(next(one for one in look.touched if one.words.startswith("Send")).middle)
+    phone.tap(phone.finds("Send message", look).middle)
     time.sleep(1)
     picture("sent-during-the-restart")
     end = time.monotonic() + 150
@@ -339,7 +366,7 @@ def is_removed():
     picture("removed-in-the-chat", phone.rests())
     types("is anybody there")
     look = phone.look()
-    button = next((one for one in look.touched if one.words.startswith("Send")), None)
+    button = phone.finds("Send message", look)
     if button:
         phone.tap(button.middle)
     time.sleep(10)
@@ -358,6 +385,11 @@ def main():
     steps.append({"step": "1 sign in", "utc": time.strftime("%H:%M:%SZ", time.gmtime()), "pictures": [], "result": "see step 2"})
     try:
         step("2 paste the code, four words, approve", pairs)
+        if not is_paired():
+            step("2 once more, with a phone as new and a new code", pairs)
+        if not is_paired():
+            print("nothing is paired, so the other steps have nothing to show")
+            return
         step("2b what this build has after a plain pairing", after_plain_pairing)
         step("3 the list of real agents (with the permission group of the test)", with_the_group)
         step("4 open a chat", opens_chat)
