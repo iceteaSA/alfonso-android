@@ -22,7 +22,7 @@ case "$phone" in
 font) adb shell settings put system font_scale 2.0 ;;
 small) adb shell 'wm size 720x1280; wm density 360' ;;
 tablet) adb shell 'wm size 1920x1200; wm density 240' ;;
-side) adb shell 'settings put system accelerometer_rotation 0; settings put system user_rotation 1' ;;
+side | ten-side) adb shell 'settings put system accelerometer_rotation 0; settings put system user_rotation 1' ;;
 dark) adb shell cmd uimode night yes ;;
 esac
 adb shell 'settings put secure show_ime_with_hard_keyboard 1; settings put system screen_off_timeout 1800000; svc power stayon true; wm dismiss-keyguard; settings put global heads_up_notifications_enabled 0'
