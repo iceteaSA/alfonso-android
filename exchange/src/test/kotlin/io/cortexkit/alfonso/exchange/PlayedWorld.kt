@@ -113,7 +113,7 @@ internal class PlayedWorld(private val random: Random? = null) : Outgoing, Comma
                     old == null -> PhotoResult.NotMade(Trouble.Gone)
                     photo.type == "image/bad" -> PhotoResult.NotMade(Trouble.SaysPlace)
                     photo.type == "image/tiff" -> PhotoResult.NotAsPhoto(old.asItIs())
-                    photo.type == "image/gif" && photo.type in types -> PhotoResult.AsItIs(old.asItIs())
+                    photo.type == "image/gif" && photo.type in types && photo.size <= mostBytes -> PhotoResult.AsItIs(old.asItIs())
                     else -> PhotoResult.MadeAnew(
                         new(photo.copy(type = "image/jpeg", size = minOf(500, mostBytes), width = minOf(4_000, longestSide), height = 30)).asItIs(),
                         onlyFirstPicture = photo.type == "image/gif",
