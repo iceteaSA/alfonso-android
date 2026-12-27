@@ -3,18 +3,23 @@
 package io.cortexkit.alfonso.ui
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeDown
 import io.cortexkit.alfonso.ui.checks.ScreenTest
@@ -26,6 +31,27 @@ class DiscardChangesTest : ScreenTest() {
     private fun Form(choice: Boolean, chooses: () -> Unit, closes: () -> Unit) {
         Sheet(closes, own("New rule"), closeAtStart = true, isUnkept = { choice }) {
             Option(own("Only for Juniper"), choice, chooses)
+        }
+    }
+
+    /** On a phone on its side the keyboard leaves no room for the two buttons. */
+    @Test
+    fun `the question closes the keyboard of the form`() {
+        var name by mutableStateOf("")
+        var isWriting = false
+        screen({
+            Sheet({}, own("New rule"), closeAtStart = true, isUnkept = { name.isNotEmpty() }) {
+                Box(Modifier.onFocusChanged { isWriting = it.hasFocus }) { Field(own("Name"), name, { name = it }) }
+            }
+        }) {
+            mainClock.advanceTimeBy(1_000)
+            onNode(hasSetTextAction()).performTextInput("Harbour")
+            waitForIdle()
+            assertEquals("while somebody types", true, isWriting)
+            onNodeWithContentDescription("Close").performTouchInput { click() }
+            mainClock.advanceTimeBy(1_000)
+            onNodeWithText("Keep editing").assertExists()
+            assertEquals("while it asks", false, isWriting)
         }
     }
 
