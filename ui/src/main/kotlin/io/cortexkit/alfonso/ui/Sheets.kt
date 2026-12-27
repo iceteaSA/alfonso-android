@@ -76,6 +76,7 @@ import androidx.compose.ui.layout.layout
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.heading
@@ -386,6 +387,9 @@ private fun Rising(
 @Composable
 fun DiscardChanges(keepsEditing: () -> Unit, discards: () -> Unit) {
     val title = say(R.string.discard_title)
+    val focus = LocalFocusManager.current
+    // Otherwise the keyboard of the form would stand over the buttons on a phone on its side.
+    LaunchedEffect(Unit) { focus.clearFocus() }
     SheetOver(keepsEditing) { over ->
         Risen(over, title, isHeld = false, isFull = false, keepsEditing, remember { Unkept() }) { _, _ ->
             Text(title, TextLook.sheetTitle, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = 16.dp).semantics { heading() })
