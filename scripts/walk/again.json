@@ -1,0 +1,3 @@
+[
+ {"id": "buttons", "phones": ["demo-ten-side"], "steps": [{"choose": "Juniper"}, {"wait": 3}, {"scroll": "left"}, {"wait": 3}, {"often": {"tap": "Measure the lower loop again", "sees": "Pause", "times": 20}}]}
+]

@@ -34,6 +34,7 @@ internal fun WorkerButtons(
     controls: View, rowPaused: Boolean, reads: (() -> Unit)?, transcript: Sentence?, closes: () -> Unit, does: (OnWorker) -> Unit,
 ) {
     val actions = (controls.actions + listOfNotNull(controls.sending)).distinct()
+    androidx.compose.runtime.SideEffect { android.util.Log.i("alfonso-core", "n4 sheet draws state ${controls.state} actions ${controls.actions.size}") }
     val sending = controls.sending
     val underway = sending?.let { say(WorkerWords.action(it, sending = true)) }
     fun press(action: Action) = when {

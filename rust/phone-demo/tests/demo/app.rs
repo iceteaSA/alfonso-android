@@ -63,6 +63,19 @@ impl Driver for Notes {
     }
 }
 
+/// The same number gives the same run.
+pub struct Dice(pub u64);
+
+impl Dice {
+    pub fn below(&mut self, end: u64) -> u64 {
+        self.0 = self.0.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        let mut z = self.0;
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        (z ^ (z >> 31)) % end
+    }
+}
+
 struct Folder(PathBuf);
 
 impl Folder {
@@ -109,6 +122,8 @@ pub struct App {
     /// Batches of pages that have no place of their own here. One tap can give batches for several pages.
     pub other: Vec<Content>,
     pub features: BTreeMap<PageNumber, phone_core::phone_feature::Parcel>,
+    /// Every page of a feature in the order in which the app got it.
+    pub feature_pages: Vec<(Millis, PageNumber, phone_core::phone_feature::Parcel)>,
     pub chat_facts: ChatFacts,
     pub room: Vec<RoomPageRow>,
     pub room_facts: Option<RoomPageFacts>,
@@ -223,6 +238,7 @@ impl App {
             chat_number: 0,
             other: Vec::new(),
             features: BTreeMap::new(),
+            feature_pages: Vec::new(),
             chat_facts: ChatFacts::default(),
             room: Vec::new(),
             room_facts: None,
@@ -256,6 +272,68 @@ impl App {
         self.now = end;
         self.tell_time();
         self.settle();
+    }
+
+    /// As on a slow phone: every thread does one thing now and then, and time goes on although something waits.
+    pub fn stumbles(&mut self, end: Millis, weights: [u64; 5], dice: &mut Dice) {
+        let mut idle = 0;
+        while self.now < end {
+            let at = dice.below(weights.iter().sum::<u64>());
+            let mut sum = 0;
+            let who = weights
+                .iter()
+                .position(|weight| {
+                    sum += weight;
+                    at < sum
+                })
+                .unwrap_or(0);
+            let did = match who {
+                0 => self.core.turn(),
+                1 => self.core.store() | self.core.read(),
+                2 => {
+                    let order = self.orders.lock().expect("nobody panics").pop_front();
+                    let did = order.is_some();
+                    if let Some(order) = order {
+                        self.taken.push(format!(
+                            "{} {}",
+                            self.now,
+                            format!("{order:?}").chars().take(400).collect::<String>()
+                        ));
+                        self.player.take(order, self.now);
+                    }
+                    did
+                }
+                3 => {
+                    let all = self.player.run(self.now);
+                    let did = !all.is_empty();
+                    for report in all {
+                        self.arrived
+                            .borrow_mut()
+                            .push((self.now, format!("{report:?}")));
+                        let reports = self.reports.lock().expect("nobody panics with it");
+                        reports.as_ref().expect("there is a driver").send(report);
+                    }
+                    did
+                }
+                _ => match self.core.next(None) {
+                    Some(given) => {
+                        self.take(given);
+                        true
+                    }
+                    None => false,
+                },
+            };
+            idle = if did { 0 } else { idle + 1 };
+            if idle > 60 || dice.below(8) == 0 {
+                idle = 0;
+                self.now = (self.now + 1 + dice.below(40) as i64).min(end);
+                self.tell_time();
+            }
+        }
+    }
+
+    pub fn signal(&self, signal: phone_core::Signal) {
+        self.core.signal(signal);
     }
 
     fn tell_time(&self) {
@@ -387,6 +465,7 @@ impl App {
                 }
                 Content::Feature { number, page, .. } => {
                     if let Some(page) = page {
+                        self.feature_pages.push((self.now, number, page.clone()));
                         self.features.insert(number, page);
                     } else {
                         self.features.remove(&number);

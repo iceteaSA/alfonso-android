@@ -568,6 +568,10 @@ class Core internal constructor(
 
     private fun takeOfFeature(core: Int, batch: Batch, content: Content.Feature, feature: OfFeature?) {
         synchronized(lock) {
+            ((feature as? OfFeature.Page)?.page as? io.cortexkit.alfonso.bridge.features.Page.Worker)?.workerPage?.controls?.let {
+                val opening = features.withNumber(content.number)?.opening
+                record.line("n4 kotlin got ${content.number} opening $opening reserves ${it.reserves} state ${it.state} actions ${it.actions.size}")
+            }
             // Nothing is open under this number any more when the person has left the page while this batch was on its way.
             val its = features.withNumber(content.number) ?: return
             its.isOver = content.isOver

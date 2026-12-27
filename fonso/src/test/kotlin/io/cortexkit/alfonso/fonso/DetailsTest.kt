@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
@@ -302,6 +303,39 @@ class DetailsTest : ScreenTest() {
             onNodeWithText("Stop and lose it").performTouchInput { click() }
         }
         assertEquals(listOf(OnWorker.Confirm(2, losses)), heard)
+    }
+
+    /** The card opens before the computer has said what can be done, and on a slow phone the answer can come at any moment of its way up. */
+    @Test
+    fun `the worker's buttons come into their place whenever the answer comes`() {
+        val waiting = workerPage.copy(controls = workerPage.controls.copy(state = null, actions = emptyList()))
+        // The clock of this test only goes on when it's told to, so Compose has to hear of each change by itself.
+        fun hears(changes: () -> Unit) {
+            changes()
+            Snapshot.sendApplyNotifications()
+        }
+        for (frames in 0..30) {
+            var isOpen by mutableStateOf(false)
+            var worker by mutableStateOf(waiting)
+            screen({ shows(if (isOpen) with(workerCard) else details, worker = worker.takeIf { isOpen })() }, isMoving = true) {
+                mainClock.advanceTimeBy(500)
+                hears { isOpen = true }
+                repeat(frames) { mainClock.advanceTimeByFrame() }
+                if (frames >= 10) {
+                    assertEquals("the card is there without an answer after $frames frames", 1, onAllNodesWithText("Since").fetchSemanticsNodes().size)
+                    assertEquals("nothing can be pressed yet", 0, onAllNodesWithText("Pause").fetchSemanticsNodes().size)
+                }
+                hears { worker = workerPage }
+                mainClock.advanceTimeBy(2_000)
+                for (button in listOf("Pause", "Stop…")) assertEquals("$button after $frames frames", 1, onAllNodesWithText(button).fetchSemanticsNodes().size)
+                // As when the person leaves the app and comes back.
+                hears { worker = waiting }
+                mainClock.advanceTimeBy(500)
+                hears { worker = workerPage }
+                mainClock.advanceTimeBy(500)
+                assertEquals("asked once more after $frames frames", 1, onAllNodesWithText("Pause").fetchSemanticsNodes().size)
+            }
+        }
     }
 
     @Test

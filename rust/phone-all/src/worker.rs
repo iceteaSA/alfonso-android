@@ -251,6 +251,16 @@ impl Feature for Worker {
         now: Now,
     ) -> Orders {
         let mut out = Vec::new();
+        match &event {
+            Event::Opened(number, _) => out.push(Order::Note(format!("n4 opened {number}"))),
+            Event::Closed(number) => out.push(Order::Note(format!("n4 closed {number}"))),
+            Event::Answered(number, result) => out.push(Order::Note(format!(
+                "n4 answered {number:?} ok {} known {}",
+                result.is_ok(),
+                self.numbers.get(*number).is_some()
+            ))),
+            _ => (),
+        }
         // A tap or reply can carry newer facts than the last facts event. A row change wins over either.
         if !matches!(event, Event::Opened(..) | Event::Closed(_)) {
             self.sync(facts, now, &mut out);
@@ -349,6 +359,21 @@ impl Feature for Worker {
                 out.push(Order::Shows(page.number, shown));
             }
         }
+        let lines: Vec<_> = out
+            .iter()
+            .filter_map(|order| match order {
+                Order::Ask { number, .. } => Some(format!("n4 asks {number:?}")),
+                Order::Forget(number) => Some(format!("n4 forgets {number:?}")),
+                Order::Shows(number, page) => Some(format!(
+                    "n4 shows {number} reserves {} state {:?} actions {}",
+                    page.controls.reserves,
+                    page.controls.state,
+                    page.controls.actions.len()
+                )),
+                _ => None,
+            })
+            .collect();
+        out.extend(lines.into_iter().map(Order::Note));
         out
     }
 

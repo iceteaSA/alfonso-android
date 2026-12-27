@@ -190,6 +190,9 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
     val workerNeed = remember(fonso, work) { work?.let { workerOf(OpenWorker(fonso, it)) } }
     val newestWorker by core.pages.worker.collectAsStateWithLifecycle()
     val worker = newestWorker?.takeIf { workerNeed != null && it.opening == open.openingOf(workerNeed) }
+    androidx.compose.runtime.SideEffect {
+        if (workerNeed != null) android.util.Log.i("alfonso-core", "n4 details newest ${newestWorker?.opening} wants ${open.openingOf(workerNeed)} actions ${worker?.page?.controls?.actions?.size}")
+    }
     DisposableEffect(open, workerNeed) {
         workerNeed?.let { open.holdsWorker(fonso, it, true) }
         onDispose { workerNeed?.let { open.holdsWorker(fonso, it, false) } }
