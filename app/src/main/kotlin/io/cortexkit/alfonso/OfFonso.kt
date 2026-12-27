@@ -192,7 +192,8 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
         onDispose { workerNeed?.let { open.holdsWorker(fonso, it, false) } }
     }
     Seen(newest) { seen ->
-        AtFeature(core, open, shellsOf(fonso), core.pages.shells) { shells, tells ->
+        val its = shellsOf(fonso)
+        AtFeature(core, open, its, core.pages.shells) { shells, tells ->
             var isInFront by remember { mutableStateOf(false) }
             // The core takes the tab with the commands for the one in front until it hears otherwise, and reads them all the time then.
             LaunchedEffect(shells?.number, isInFront) { tells(Input.Shells(OnShells.InFront(isInFront))) }
@@ -204,7 +205,7 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
                     chats.hasShownCommand()
                 }
             }
-            Copies(shells?.page?.taken?.nth, (shells?.page?.taken?.what as? Whole.Copied)?.copied)
+            Copies(open, its, shells?.opening, shells?.page?.taken?.nth, (shells?.page?.taken?.what as? Whole.Copied)?.copied)
             DetailsScreen(
                 fonso, row?.name, details, shells?.page, frame.room, frame.head,
                 does = { core.command(Kind.OnDetails(fonso, it), seen = seen()) },
@@ -235,9 +236,21 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
 
 /** Puts a command's output into the clipboard, once for each tap on "Copy". An output that is too large isn't put there, and the page says so. */
 @Composable
-private fun Copies(nth: Long?, copied: Copied?) {
+private fun Copies(open: OpenPages, its: Needs.OfFeature, opening: Long?, nth: Long?, copied: Copied?) {
     val activity = LocalActivity.current
     var isSaid by remember { mutableStateOf(false) }
-    LaunchedEffect(nth) { if (activity != null && copied is Copied.Text) isSaid = activity.copies(copied.text) }
+    LaunchedEffect(its, opening, nth, activity) {
+        if (opening == null || open.openingOf(its) != opening) return@LaunchedEffect
+        val output = open.keptWith(its, ::CopiedOutput) as? CopiedOutput ?: return@LaunchedEffect
+        // The count starts again when another command opens.
+        if (nth == null) output.nth = null
+        if (activity == null || nth == null || copied !is Copied.Text || output.nth == nth) return@LaunchedEffect
+        isSaid = activity.copies(copied.text)
+        output.nth = nth
+    }
     if (isSaid) Said(say(R.string.copied)) { isSaid = false }
+}
+
+private class CopiedOutput {
+    var nth: Long? = null
 }
