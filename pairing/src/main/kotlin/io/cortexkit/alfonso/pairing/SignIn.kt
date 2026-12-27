@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.pairing
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -11,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.Reason
 import io.cortexkit.alfonso.bridge.SignedOut
@@ -91,7 +93,7 @@ internal fun SignInPage(
             ALL_WAYS.filter { known == null || known.ways.list.isEmpty() || it in known.ways.list },
         )
         if (known == null) Note(say(R.string.sign_in_new))
-        else Box(Modifier.fillMaxWidth(), Alignment.Center) { TextLink(say(R.string.second_account_anyway), { does(OnJoining.SecondAccount) }) }
+        else Box(Modifier.fillMaxWidth().padding(horizontal = 24.dp), Alignment.Center) { TextLink(say(R.string.second_account_anyway), { does(OnJoining.SecondAccount) }) }
         // Before somebody signs in, and not only in the settings that they reach afterwards.
         Links(listOf(say(R.string.legal_privacy) to { goes(ToJoining.Privacy) }, say(R.string.legal_terms) to { goes(ToJoining.Terms) }))
     }
