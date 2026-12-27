@@ -66,7 +66,7 @@
 //! | `Confirming` | the same yes about the codes and `Paired`, then as above: `Paired` | `Close`: `NoComputer` or `Done`; "Cancel", any other result, a no, a limit: `ConfirmingEnded` |
 //! | `ConfirmingEnded` | `Confirm`: `Confirming`; `LookAgain` with a yes of the computer: `Pairing` | `Close`: `NoComputer` or `Done` |
 //! | `Paired` | `Close`: `Done`; `Scanned`: `Pairing` | `SignedOut`: `SignIn` |
-//! | `PairingEnded` | `Scanned` or `PairItToo`: `Pairing` | `Close`: `NoComputer` or `Done` |
+//! | `PairingEnded` | `Scanned` or `PairItToo`: `Pairing`; a late `Paired` after the yes: `Paired` | `Close`: `NoComputer` or `Done` |
 //! | `Done` | `Scanned`: `Pairing` | the last computer is gone: `NoComputer`; `SignedOut`: `SignIn` |
 //!
 //! After a start each page is there again, or the one before it. A sign-in that was used up shows as
