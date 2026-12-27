@@ -128,6 +128,12 @@ class BellTest : ScreenTest() {
         Shown(Bell(rows, facts(rows), null))
     }
 
+    @Test
+    fun `a question doesn't say an hour less than there is`() {
+        val row = ask("a", "Juniper", "May the ramp get its own picture?", HOUR).copy(decidesAt = NOW + 2 * HOUR - MINUTE)
+        screen({ Shown(Bell(listOf(row), facts(listOf(row)), null)) }) { onNodeWithText("Goes ahead in 1h 59m", substring = true).assertExists() }
+    }
+
     private fun bellSentence(text: String) = io.cortexkit.alfonso.bridge.approvalwords.Sentence(listOf(io.cortexkit.alfonso.bridge.approvalwords.Part.Words(text)))
 
     @Test
