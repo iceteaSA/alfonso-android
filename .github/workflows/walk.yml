@@ -34,7 +34,7 @@ jobs:
           plan = json.load(open("scripts/walk/plan.json"))
           phones = [
               {"what": what, "phone": phone, "level": 29 if "ten" in phone.split("-") else 36, "world": "none" if phone.startswith(("demo-", "first-")) else "story", "minutes": plan["minutes"].get(phone, 45)}
-              for what in ("ends", "quick", "again", "walk", "monkey") for phone in plan[what]
+              for what in ("ends", "quick", "keys", "again", "walk", "monkey") for phone in plan[what]
           ]
           print("phones=" + json.dumps(phones))
           print("worlds=" + json.dumps(sorted({one["world"] for one in phones})))

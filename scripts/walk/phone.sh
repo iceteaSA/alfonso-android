@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Makes the one connected phone into one of the walk's phones, and then walks, or lets chance touch it.
 #
-#   scripts/walk/phone.sh walk|again|ends|quick|monkey PHONE [MINUTES]
+#   scripts/walk/phone.sh walk|again|ends|quick|keys|monkey PHONE [MINUTES]
 #
 # The app is target/walk/app-debug.apk, and what was seen comes into target/walk/PHONE.
 set -euo pipefail
@@ -55,6 +55,6 @@ walk)
   python3 scripts/walk/walk.py walk "$folder" "$minutes" "${rights[@]}"
   ;;
 again) python3 scripts/walk/walk.py again "$folder" "$phone" ;;
-ends | quick) python3 "scripts/walk/$what.py" "$folder" "$phone" ;;
+ends | quick | keys) python3 "scripts/walk/$what.py" "$folder" "$phone" ;;
 monkey) python3 scripts/walk/chance.py "$folder" ;;
 esac
