@@ -123,7 +123,7 @@ internal class RunHand(start: Camera? = null) {
     /** How far each step is still away from its place, and how much of that is left: 1 at the beginning. */
     private var aside: Map<Int, Offset> = emptyMap()
     private val left = Animatable(0f)
-    var pressed by mutableStateOf<Int?>(null)
+    var pressed by mutableStateOf<String?>(null)
 
     val offersWhatsRunning by derivedStateOf {
         val camera = camera
@@ -240,14 +240,30 @@ internal class RunHand(start: Camera? = null) {
     /** The step below this point of the room, where it's drawn at this moment. */
     fun at(point: Offset): Int? {
         val there = room?.inPicture(point, camera ?: return null) ?: return null
-        return run?.picture?.cards?.indexOfFirst { it.place.run { there.x in left..left + width && there.y in top..top + height } }?.takeIf { it >= 0 }
+        val cards = run?.picture?.cards ?: return null
+        val rest = left.value
+        return cards.indices.reversed().firstOrNull { at ->
+            val here = there - offsetOf(at, rest)
+            cards[at].place.run { here.x in left..left + width && here.y in top..top + height }
+        }
+    }
+
+    private fun offsetOf(at: Int, rest: Float) = aside[at]?.times(rest) ?: Offset.Zero
+
+    /** Where the pressed step is drawn at this moment. */
+    fun pressedPlace(): Rect? {
+        val id = pressed ?: return null
+        val cards = run?.picture?.cards ?: return null
+        val at = cards.indexOfFirst { it.id == id }
+        val place = cards.getOrNull(at)?.place ?: return null
+        return Rect(Offset(place.left, place.top) + offsetOf(at, left.value), Size(place.width, place.height))
     }
 
     fun draw(canvas: android.graphics.Canvas, ink: RunInk) {
         val run = run ?: return
         val part = part ?: return
         val rest = left.value
-        ink.draw(canvas, run, part.area, part.isFar, { at -> aside[at]?.times(rest) ?: Offset.Zero }, isMoving = rest > 0f && aside.isNotEmpty())
+        ink.draw(canvas, run, part.area, part.isFar, { at -> offsetOf(at, rest) }, isMoving = rest > 0f && aside.isNotEmpty())
     }
 
     companion object {
@@ -296,22 +312,31 @@ internal fun RunSurface(picture: Picture, hand: RunHand, tint: Int?, lower: Floa
     val leads by rememberUpdatedState(opens)
     val touch = Modifier.pointerInput(hand) {
         fun Offset.inDp() = this / density.density
+        // Chosen at the press: a tap is only said when the time for a second one is over, and until then the cards can have moved on.
+        var tap: Pair<Card, Boolean>? = null
         detectTapGestures(
-            onDoubleTap = { hand.turns(it.inDp()) },
+            onDoubleTap = { tap = null; hand.turns(it.inDp()) },
             onPress = { at ->
-                val card = hand.at(at.inDp())?.takeIf { hand.canPress && hand.run?.picture?.cards?.get(it)?.opens != null }
+                val card = hand.at(at.inDp())?.let { hand.run?.picture?.cards?.getOrNull(it) }
+                val canPress = hand.canPress
                 // Not at once: most fingers that go down on a step only want to move the picture.
                 val shows = hand.scope.launch {
                     delay(100)
-                    hand.pressed = card
+                    hand.pressed = card?.takeIf { canPress && it.opens != null }?.id
                 }
-                tryAwaitRelease()
-                shows.cancel()
-                hand.pressed = null
+                try {
+                    // A second press that was cancelled doesn't take the place of the first tap.
+                    if (tryAwaitRelease()) tap = card?.let { it to canPress }
+                } finally {
+                    shows.cancel()
+                    hand.pressed = null
+                }
             },
-            onTap = { at ->
-                val card = hand.at(at.inDp())?.let { hand.run?.picture?.cards?.get(it) } ?: return@detectTapGestures
-                if (!hand.canPress) hand.goesTo(card) else if (card.opens != null) leads(card)
+            onTap = {
+                val (card, canPress) = tap ?: return@detectTapGestures
+                tap = null
+                if (!canPress) hand.run?.picture?.cards?.find { it.id == card.id }?.let(hand::goesTo)
+                else if (card.opens != null) leads(card)
             },
         )
     }.pointerInput(hand) { followsFingers(hand, density) { finger(it) } }
@@ -340,7 +365,7 @@ private fun Pressed(hand: RunHand, density: Float) {
     val ink = colors.ink
     Spacer(
         Modifier.fillMaxSize().stands(hand, density).drawBehind {
-            val place = hand.pressed?.let { hand.run?.picture?.cards?.getOrNull(it)?.place } ?: return@drawBehind
+            val place = hand.pressedPlace() ?: return@drawBehind
             drawRoundRect(ink.copy(alpha = 0.08f), Offset(place.left, place.top) * density, Size(place.width, place.height) * density, CornerRadius(RunInk.CORNER * density))
         },
     )
