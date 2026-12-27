@@ -480,9 +480,9 @@ private fun utf8(text: CharSequence): ByteArray {
 @Composable
 fun DigitsField(
     label: Words, count: Int, text: String, onType: (String) -> Unit, wrong: Words? = null, press: Press = Press.Yes, takesAll: Boolean = false, onDone: (() -> Unit)? = null,
-    isFirst: Boolean = false,
+    isFirst: Boolean = false, field: TextFieldState? = null,
 ) {
-    val state = if (takesAll) remember { TextFieldState() } else rememberTextFieldState(text)
+    val state = field ?: if (takesAll) remember { TextFieldState() } else rememberTextFieldState(text)
     val touches = remember { MutableInteractionSource() }
     val isWriting by touches.collectIsFocusedAsState()
     Follows(state, text.takeIf { !takesAll }, isWriting, onType)
