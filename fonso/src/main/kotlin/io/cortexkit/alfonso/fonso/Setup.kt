@@ -126,7 +126,7 @@ private fun Quiet(row: QuietRow, page: SetupPage, opens: () -> Unit) = Row(
 internal fun QuietSheet(row: QuietRow, page: SetupPage, does: (OnSetup) -> Unit, onClose: () -> Unit) =
     Sheet(onClose, say(SetupWords.quietSheetTitle(row.kind)), say(fonsoName(page.name))) {
         for (until in row.choices) {
-            MainButton(say(SetupWords.until(until, row.kind)), { does(OnSetup.Quieten(row.kind, until)); onClose() }, look = ButtonLook.Plain)
+            MainButton(say(SetupWords.until(until, row.kind, clock())), { does(OnSetup.Quieten(row.kind, until)); onClose() }, look = ButtonLook.Plain)
         }
         if (row.canEnd) MainButton(say(SetupWords.endQuiet(row.kind, page.name)), { does(OnSetup.EndQuiet(row.kind)); onClose() })
     }

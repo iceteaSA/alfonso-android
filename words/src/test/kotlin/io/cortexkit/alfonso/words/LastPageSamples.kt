@@ -582,7 +582,7 @@ internal object LastPageSamples {
         sink.sentence(SetupWords.quietDetail(row, fonso, utc))
         sink.sentence(SetupWords.quietDetail(row.kind, row.state, fonso, utc))
         sink.sentence(SetupWords.quietSheetTitle(row.kind))
-        row.choices.forEach { sink.sentence(SetupWords.until(it, row.kind)) }
+        row.choices.forEach { sink.sentence(SetupWords.until(it, row.kind, utc)) }
         if (row.canEnd) sink.sentence(SetupWords.endQuiet(row.kind, fonso))
         sink.sentence(SetupWords.quietNews(row, fonso, computer))
     }
