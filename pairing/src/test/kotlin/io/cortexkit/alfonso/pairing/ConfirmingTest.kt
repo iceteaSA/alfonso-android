@@ -161,6 +161,12 @@ class ConfirmingTest : ScreenTest() {
     }
 
     @Test
+    fun `the link for a second account keeps the margin of the page with the largest letters`() = screen({ Joining(hasAccount(Way.GitHub)) }, Display.Large) {
+        val link = onNodeWithText("Open a second account anyway").performScrollTo().fetchSemanticsNode().boundsInRoot
+        assertTrue("it begins at ${link.left}", link.left >= 16 * Display.PIXELS)
+    }
+
+    @Test
     fun `only the known way is offered, a second account by a link, and all ways after going back`() {
         val heard = ArrayList<Any>()
         screen({ Joining(hasAccount(Way.GitHub), heard = heard) }) {
