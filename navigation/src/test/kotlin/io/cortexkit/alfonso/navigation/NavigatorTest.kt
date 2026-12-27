@@ -427,6 +427,18 @@ class NavigatorTest {
         assertEquals(listOf(Destination.Computers), next.where.value.above)
     }
 
+    /** The panel hears Back itself, and it can't while Back is switched off for the pages. Then Back would leave the app. */
+    @Test
+    fun `the panel in the chat leaves Back to the pages, and what lies over them doesn't`() {
+        val chat = Where(pane = Pane.Chat)
+        assertFalse(chat.isCovered)
+        assertFalse(chat.copy(sheet = Sheet.Creature).isCovered)
+        assertTrue(chat.copy(sheet = Sheet.Bell).isCovered)
+        assertTrue(chat.copy(sheet = Sheet.Filter).isCovered)
+        val program = ProgramPlace(ComputerKey("studio"), io.cortexkit.alfonso.bridge.programs.Program.OpenCode)
+        assertTrue(chat.copy(sheet = Sheet.Creature, program = program).isCovered)
+    }
+
     @Test
     fun `a program sheet closes before the sheet below it and survives a new process`() {
         val computer = ComputerKey("studio")

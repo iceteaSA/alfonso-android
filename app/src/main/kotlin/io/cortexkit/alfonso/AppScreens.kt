@@ -225,7 +225,7 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val screens = (LocalContext.current.applicationContext as AlfonsoApplication).screens
     val makeupExit = screens.leavingMakeupAtDesk
     if (desk != null) DeskInput()
-    UnderSheets(isCovered = where.sheet != null || isHiringSheet || last is Destination.Removal || last is Destination.Step || where.program != null || makeupExit != null) {
+    UnderSheets(isCovered = where.isCovered || isHiringSheet || last is Destination.Removal || last is Destination.Step || makeupExit != null) {
         BackHandler(enabled = desk != null && where.above.isEmpty() && !where.isAll) { navigator.back() }
         DeskFrame(desk, rail = { AtDeskRail(core, navigator, open, home, where) }) {
             PageStack(stack, OnStack::name, { navigator.back() }) { page ->

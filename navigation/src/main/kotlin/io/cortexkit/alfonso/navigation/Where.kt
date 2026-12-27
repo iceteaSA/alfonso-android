@@ -48,6 +48,9 @@ data class Where(
     /** The bell is open, or "back" leads to it again from a page that was opened from it. */
     val hasBell: Boolean get() = sheet == Sheet.Bell || underBell != null
 
+    /** Something lies over the pages and hears Back in their place. The creature's panel is a part of the chat, so it only hears Back when the pages do. */
+    val isCovered: Boolean get() = sheet != null && sheet != Sheet.Creature || program != null
+
     /** Where "back" leads, also for the preview while a finger drags. Null when it leads out of the app. */
     fun back(isDesk: Boolean = false): Where? = when {
         program != null -> copy(program = null)
