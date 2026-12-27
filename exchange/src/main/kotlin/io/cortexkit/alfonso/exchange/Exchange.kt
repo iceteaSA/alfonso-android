@@ -126,7 +126,8 @@ class Exchange(
      * gives the address to [IntoFields.addFromCamera] when the photo is taken. The permission for the camera comes first
      * (`scan.CameraPermission`).
      */
-    fun prepareCamera(then: (address: Uri, camera: Intent) -> Unit) = files.prepareCamera { address, camera -> main.execute { then(address, camera) } }
+    fun prepareCamera(notMade: () -> Unit, then: (address: Uri, camera: Intent) -> Unit) =
+        files.prepareCamera({ main.execute { notMade() } }) { address, camera -> main.execute { then(address, camera) } }
 
     /** A small picture of a file that is there, for its tile. Null when it isn't a picture. */
     fun littlePicture(storedAs: String, then: (File?) -> Unit) = files.littlePicture(storedAs) { little -> main.execute { then(little) } }
