@@ -6,6 +6,7 @@ import android.view.accessibility.AccessibilityNodeInfo
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -29,6 +30,11 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.focus.FocusDirection
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.GraphicsLayerScope
 import androidx.compose.ui.graphics.TransformOrigin
@@ -36,18 +42,23 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
+import androidx.compose.ui.input.InputMode
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalInputModeManager
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsNode
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.getOrNull
 
 /**
  * What lies over the page: sheets, menus, and the few words that go by themselves. They are drawn in the same window as the page, because
- * a window of their own takes a cheap phone some frames to open. So this is where the page gets out of reach for fingers and for TalkBack
- * as long as something lies over it.
+ * a window of their own takes a cheap phone some frames to open. So this is where the page gets out of reach for fingers, for TalkBack and for the
+ * keys of a keyboard as long as something lies over it.
  */
 @Stable
 internal class Overlays {
@@ -67,20 +78,74 @@ internal class Overlays {
     /** Whether this one can be seen as a whole: it stands, and nothing lies over it. */
     fun isSeen(one: Over) = one.isUp && open.lastOrNull { it.kind != Over.Kind.Said } === one
 
-    private val hidesPage get() = open.any { it.kind != Over.Kind.Said && !it.isLeaving }
+    /** What hides the page and everything else below it. Null while nothing does. */
+    private val uppermost get() = open.lastOrNull { it.kind != Over.Kind.Said && !it.isLeaving }
+
+    private val page = FocusRequester()
+
+    /** Where the focus of a keyboard is: on the [page], or in the [Over.keys] of what lies over it. */
+    private var focused: FocusRequester? = null
+    private var isClearing = false
 
     @Composable
     fun Page(content: @Composable () -> Unit) {
-        val behind = if (hidesPage) Modifier.clearAndSetSemantics {} else Modifier
-        Box(Modifier.fillMaxSize().then(behind)) { content() }
+        val top = uppermost
+        val focus = LocalFocusManager.current
+        // After a finger the cursor stays in its field, because the keyboard on the screen would go with it.
+        if (top != null && LocalInputModeManager.current.inputMode == InputMode.Keyboard) LaunchedEffect(top) {
+            if (focused == null || focused === top.keys) return@LaunchedEffect
+            isClearing = true
+            focus.clearFocus()
+            isClearing = false
+        }
+        val behind = if (top != null) Modifier.clearAndSetSemantics {} else Modifier
+        Box(Modifier.fillMaxSize().then(behind).keysOnlyOnTop(page)) { content() }
+    }
+
+    /**
+     * The focus gets into the page, or into what lies over it, only while nothing lies over that. `canFocus` wouldn't do: it ends at the next list.
+     *
+     * @param its the [page], or the [Over.keys] of what lies over it.
+     */
+    private fun Modifier.keysOnlyOnTop(its: FocusRequester) = onFocusChanged {
+        if (it.hasFocus) focused = its else if (focused === its) focused = null
+    }.focusRequester(its).focusProperties {
+        onEnter = {
+            val top = uppermost?.keys
+            val to = requestedFocusDirection
+            if (top != null && top !== its) {
+                // Tab goes on until something takes the focus, but an arrow only tries what is nearest, and that can be covered.
+                val isArrow = to != FocusDirection.Next && to != FocusDirection.Previous && to != FocusDirection.Enter
+                if (isClearing || !isArrow || focused === top || !top.requestFocus(to)) cancelFocusChange()
+            } else if (isClearing || to != FocusDirection.Enter && open.any { it.isLeaving && it.openedFrom != null }) {
+                // With keys, Android gives the focus to the first thing it finds as soon as nothing has it.
+                cancelFocusChange()
+            }
+        }
+    }.focusGroup()
+
+    /** What has the focus of the keyboard while something opens. A menu that opens a sheet goes itself, so then it's what has opened the menu. */
+    fun opener(view: View): Int? {
+        val leaving = open.lastOrNull { it.isLeaving }
+        val its = if (focused == null || focused === leaving?.keys) null else node(view) { it.config.getOrNull(SemanticsProperties.Focused) == true }
+        return its?.id ?: leaving?.openedFrom
+    }
+
+    /** Not if the focus has gone somewhere else already, such as into the field that a menu was about. */
+    private fun givesBack(one: Over, view: View, hasKeys: Boolean) {
+        val from = one.openedFrom ?: return
+        one.openedFrom = null
+        if (hasKeys && (focused == null || focused === one.keys)) {
+            node(view) { it.id == from }?.config?.getOrNull(SemanticsActions.RequestFocus)?.action?.invoke()
+        }
     }
 
     @Composable
     fun Over() {
-        val top = open.lastOrNull { it.kind != Over.Kind.Said && !it.isLeaving }
+        val top = uppermost
         for (one in open) key(one) {
             val isBelow = top != null && one !== top && one.kind != Over.Kind.Said
-            AfterThePage(Modifier.fillMaxSize().then(if (isBelow) Modifier.clearAndSetSemantics {} else Modifier)) { Shown(one) }
+            AfterThePage(Modifier.fillMaxSize().then(if (isBelow) Modifier.clearAndSetSemantics {} else Modifier).keysOnlyOnTop(one.keys)) { Shown(one) }
         }
     }
 
@@ -88,7 +153,10 @@ internal class Overlays {
     private fun Shown(one: Over) {
         val picture = rememberGraphicsLayer()
         val shown = remember { Animatable(0f) }
+        val view = LocalView.current
+        val input = LocalInputModeManager.current
         LaunchedEffect(one.isLeaving) {
+            if (one.isLeaving) givesBack(one, view, input.inputMode == InputMode.Keyboard)
             shown.animateTo(if (one.isLeaving) 0f else 1f, tween(one.kind.time))
             if (one.isLeaving) open -= one else one.isUp = true
         }
@@ -179,6 +247,12 @@ internal class Over(val kind: Kind) {
     /** How high a sheet is, in pixels, and so how far it has to go. Until it's measured, further than any screen is high. */
     var height by mutableFloatStateOf(10_000f)
 
+    /** Its place for the focus of a keyboard. */
+    val keys = FocusRequester()
+
+    /** The number of what had the focus of a keyboard when it opened. */
+    var openedFrom: Int? = null
+
     /** Where it grows from, as a part of the screen's width and height. */
     var fromX = 0f
     var fromY = 0f
@@ -220,6 +294,7 @@ internal fun LiesOver(kind: Over.Kind, onOutside: () -> Unit, prepare: (Over) ->
         // Whoever can't see comes back to the button that has opened it, and not to the top of the page.
         val reader = view.context.getSystemService(AccessibilityManager::class.java)
         val from = if (kind != Over.Kind.Said && reader.isTouchExplorationEnabled) focusOfReader(view) else null
+        if (kind != Over.Kind.Said) one.openedFrom = overlays.opener(view)
         overlays.open += one
         onDispose {
             if (one in overlays.open) one.isLeaving = true
@@ -245,11 +320,11 @@ fun WholePageOver(content: @Composable () -> Unit) {
 
 /** Android tells only for each single element whether TalkBack is at it. */
 private fun focusOfReader(view: View): Int? {
-    val root = (view as? RootForTest)?.semanticsOwner?.unmergedRootSemanticsNode ?: return null
     val provider = view.accessibilityNodeProvider ?: return null
-    fun look(node: SemanticsNode): Int? {
-        if (provider.createAccessibilityNodeInfo(node.id)?.isAccessibilityFocused == true) return node.id
-        return node.children.firstNotNullOfOrNull(::look)
-    }
-    return look(root)
+    return node(view) { provider.createAccessibilityNodeInfo(it.id)?.isAccessibilityFocused == true }?.id
+}
+
+private fun node(view: View, isIt: (SemanticsNode) -> Boolean): SemanticsNode? {
+    fun look(node: SemanticsNode): SemanticsNode? = if (isIt(node)) node else node.children.firstNotNullOfOrNull(::look)
+    return (view as? RootForTest)?.semanticsOwner?.unmergedRootSemanticsNode?.let(::look)
 }
