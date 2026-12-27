@@ -305,6 +305,24 @@ class RowsTest : ScreenTest() {
         looks("208-too-long", Why.RequestTooLong(RequestTooLong(77_000, 64_000)))
     }
 
+    /** The same message would only be refused again. */
+    @Test
+    fun `what helps stands before sending it again`() {
+        val again = nothing.copy(sendAgain = true, edit = true, delete = true)
+        for ((why, helps) in listOf(
+            Why.RequestTooLong(RequestTooLong(77_000, 64_000)) to "Edit",
+            Why.ModelGone(ModelEnd.NotSignedIn, "anthropic", "claude") to "Choose a model…",
+        )) {
+            val row = mine("o1", printer, stopped(why), again, offersModels = why is Why.ModelGone)
+            screen({ Chat(Shown(before208 + row, facts)) }) {
+                onNodeWithContentDescription("Couldn’t be sent").performTouchInput { click() }
+                waitForIdle()
+                val (first, second) = listOf(helps, "Send again").map { onNodeWithText(it).fetchSemanticsNode().boundsInRoot }
+                assertTrue("$helps stands behind it", first.top < second.top || first.top == second.top && first.left < second.left)
+            }
+        }
+    }
+
     private val allOffers = listOf(OnRefused.SendAgain, OnRefused.ChooseModel, OnRefused.Edit, OnRefused.Delete)
     private fun refused(offers: List<OnRefused> = allOffers) =
         me("p1", printer, stands = Stands.Failed, says = "Couldn’t be sent", why = "This Fonso’s model isn’t available any more.", offers = offers)
