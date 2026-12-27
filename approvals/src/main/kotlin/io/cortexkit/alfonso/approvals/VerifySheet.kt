@@ -141,7 +141,7 @@ private fun Buttons(sheet: Sheet, computer: ComputerName?, means: Means, state: 
         way.text?.let { Inset { Paragraph(say(it), Letters.Small, isCentered = true) } }
         MainButton(say(way.title), { touches(Touch.Close) }, look = ButtonLook.Plain)
     }
-    Inset { Paragraph(say(VerifyWords.scope(sheet)), Letters.Small, isCentered = true) }
+    VerifyWords.scope(sheet)?.let { Inset { Paragraph(say(it), Letters.Small, isCentered = true) } }
 }
 
 /** How it stands with a button that can't be pressed now: its own answer is under way, or something else is, and that stands below it. */

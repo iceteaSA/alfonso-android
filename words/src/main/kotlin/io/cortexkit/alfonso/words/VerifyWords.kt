@@ -81,9 +81,9 @@ object VerifyWords {
         Stage.Open, Stage.Checking, Stage.Approving, Stage.Declining -> null
     }
 
-    /** At the foot: who can answer. */
-    fun scope(sheet: Sheet): Sentence = when (sheet.scope) {
-        Scope.ThisDevice -> say(R.string.verify_only_here)
+    /** At the foot: who can answer. Null when only this phone is asked and can't show it: above stands where the person can answer instead. */
+    fun scope(sheet: Sheet): Sentence? = when (sheet.scope) {
+        Scope.ThisDevice -> if (sheet.asks == Asks.CannotBeShown) null else say(R.string.verify_only_here)
         Scope.AllDevices -> say(R.string.verify_all_devices)
     }
 
