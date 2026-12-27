@@ -116,9 +116,8 @@ class Look:
         self.touched = [one for one in self.things if one.can and not one.off]
         self.names = {plain(one.own) for one in self.texts}
         self.taps = {plain(one.words) for one in self.touched if one.words}
-        heading = next((one for one in self.things if one.heading and one.own), None)
-        first = min(self.texts, key=lambda one: (one.top, one.left), default=None)
-        self.title = plain((heading or first).own) if heading or first else ""
+        first = min((one for one in self.texts if one.own not in ("Menu", "Filter", "Back", "Close")), key=lambda one: (one.top, one.left), default=None)
+        self.title = plain(first.own) if first else ""
 
     @property
     def hangs(self):
@@ -139,6 +138,12 @@ class Look:
             key = (name, one.role)
             nth = count[key] = count.get(key, -1) + 1
             found[(name, one.role, nth)] = one
+        # The dock is one slider for TalkBack, but a finger can touch each creature on it.
+        dock = next((one for one in self.things if one.role == "SeekBar" and one.width > 5 * one.height), None)
+        for nth in range(7 if dock else 0):
+            part = dock.width / 7
+            at = [round(dock.left + nth * part), dock.top, round(dock.left + (nth + 1) * part), dock.bottom]
+            found[("place on the dock", "SeekBar", nth)] = Thing({"at": at, "in": -1, "class": "SeekBar", "tap": True, "text": "place on the dock"}, -1, [])
         return found
 
     def scroller(self, *ways):
@@ -257,7 +262,7 @@ class Phone:
         passed = 0
         while time.monotonic() < end:
             now = self.look()
-            if now.isOurs and len(now.touched) > 4:
+            if now.isOurs and any(one.words == "Menu" for one in now.texts) or now.isOurs and len(now.touched) > 6:
                 return self.rests()
             # Before the home page come questions that a person can put off.
             later = next((one for one in now.touched if one.words in ("Later", "Not now")), None) if now.isOurs else None
