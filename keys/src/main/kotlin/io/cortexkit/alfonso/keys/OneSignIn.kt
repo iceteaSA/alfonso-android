@@ -196,6 +196,7 @@ fun AccessScreen(page: SignInsPage?, does: (OnSignIns) -> Unit, goes: (ToKeys) -
                     details.signedInAs?.let { Line(say(R.string.sign_in_as), exact(it)) }
                 }
             }
+            words.readOnly(details, one.computer)?.let { note(say(it)) }
             item("actions") { Removal(access, one, details, does) }
         } else words.access(shown)?.let { item("gone") { Empty(say(it), Sign.Key) } }
         shown.change?.let { change -> if (one != null) item("change") { Change(change, details?.name.orEmpty(), one) } }
@@ -206,6 +207,12 @@ fun AccessScreen(page: SignInsPage?, does: (OnSignIns) -> Unit, goes: (ToKeys) -
 private fun Removal(access: Access, one: SignInPage, details: Details, does: (OnSignIns) -> Unit) = RowsCard {
     val remove = Action.RemoveAccess(access.grant)
     val change = access.change
-    val press = if (change != null && change.isUnderWay) Press.UnderWay else pressOf(one, access.canRemove)
+    val readOnly = signInWords().readOnly(details, one.computer)
+    val press = when {
+        change != null && change.isUnderWay -> Press.UnderWay
+        // Nothing is under way, so nothing would ever end the wheel.
+        readOnly != null -> Press.Not(say(readOnly), isSaidElsewhere = true)
+        else -> pressOf(one, access.canRemove)
+    }
     Row(say(signInWords().action(remove, details.name, one.computer)), onTap = { does(OnSignIns.Does(details.seen, remove)) }, press = press, tone = Tone.Brick)
 }
