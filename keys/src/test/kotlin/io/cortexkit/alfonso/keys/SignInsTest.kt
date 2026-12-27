@@ -5,7 +5,11 @@ package io.cortexkit.alfonso.keys
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -144,6 +148,19 @@ class SignInsTest : ScreenTest() {
         one("102-one-deleted", gone)
         one("102-one-not-known", gone.copy(shows = Shows.NotKnown, change = null, notes = listOf(Note.CantRead(home, null))))
         one("102-one-reading", gone.copy(shows = Shows.NotKnown, change = null, isReading = true))
+    }
+
+    @Test
+    fun `a wheel turns only at what is under way`() {
+        val turns = SemanticsMatcher.keyIsDefined(SemanticsProperties.ProgressBarRangeInfo)
+        val waits = claude.copy(canChange = false)
+        screen({ SignInScreen(page(one(waits, change = Changing(ChangeKind.SetPlan, ChangeState.CheckingPrices))), {}, {}) }) {
+            for (words in listOf("Sign out", "Delete Claude…")) onNodeWithText(words).assertIsNotEnabled().assert(!turns)
+        }
+        screen({ SignInScreen(page(one(waits, change = Changing(ChangeKind.SignOut, ChangeState.UnderWay(waitsForPerson = false)))), {}, {}) }) {
+            onNodeWithText("Sign out").assertIsNotEnabled().assert(turns)
+            onNodeWithText("Delete Claude…").assertIsNotEnabled().assert(!turns)
+        }
     }
 
     private fun access(access: Access?, isGone: Boolean = false, change: Changing? = null) =
