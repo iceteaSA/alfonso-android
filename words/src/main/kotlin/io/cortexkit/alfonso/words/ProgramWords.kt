@@ -98,6 +98,9 @@ class ProgramWords(private val computer: ComputerName?) {
     fun forSavedSignIn(need: ProgramLine): Sentence =
         if (need.says == Says.Missing) say(R.string.programs_saved_sign_in_needs, inside(need.program)) else line(need)
 
+    /** Behind "Try again", when what is said of the failure doesn't name the computer. */
+    fun retryComputer(): Sentence = computerName(computer)
+
     private fun progress(line: ProgramLine, bar: Bar): Sentence = when (bar) {
         is Bar.Loading -> say(
             if (line.kind is InstallKind.SetUp) R.string.programs_setting_up_so_far else R.string.programs_installing_so_far,

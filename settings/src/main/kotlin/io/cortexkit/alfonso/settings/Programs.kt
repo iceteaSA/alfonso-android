@@ -8,6 +8,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.programs.Bar
 import io.cortexkit.alfonso.bridge.programs.Button
+import io.cortexkit.alfonso.bridge.programs.FailedWhy
 import io.cortexkit.alfonso.bridge.programs.Page
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Sheet
@@ -17,6 +18,7 @@ import io.cortexkit.alfonso.ui.Meter
 import io.cortexkit.alfonso.ui.Paragraph
 import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
+import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.ProgramWords
 
@@ -32,7 +34,11 @@ fun ProgramSheet(sheet: Sheet, words: ProgramWords, presses: (Button) -> Unit, o
         // The core names the quiet one first. On a sheet it stands below the other, where a thumb rests.
         for (button in sheet.buttons.asReversed()) {
             val isQuiet = button == Button.NotNow || button == Button.Close
-            MainButton(say(words.button(button)), { presses(button) }, look = if (isQuiet) ButtonLook.Plain else ButtonLook.Dark)
+            val label = say(words.button(button))
+            // The other failures name the computer themselves.
+            val why = (sheet.page as? Page.Failed)?.why
+            val retry = if (button == Button.TryAgain && (why is FailedWhy.Message || why == FailedWhy.Other)) dotted(listOf(label, say(words.retryComputer()))) else label
+            MainButton(retry, { presses(button) }, look = if (isQuiet) ButtonLook.Plain else ButtonLook.Dark)
         }
     },
 ) {
