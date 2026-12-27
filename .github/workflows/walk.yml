@@ -70,18 +70,34 @@ jobs:
           path: target/walk/app-debug.apk
           retention-days: 7
 
-  screen:
-    name: The screen test
+  screens:
+    name: Screens, ${{ matrix.part }}
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: without the repair, undo: true, tasks: ":ui:testDebugUnitTest --tests *AboveTest" }
+          - { part: parts and Fonso, tasks: ":ui:testDebugUnitTest :ui:things:testDebugUnitTest :fonso:testDebugUnitTest :home:testDebugUnitTest :hiring:testDebugUnitTest" }
+          - { part: chat and lists, tasks: ":chat:testDebugUnitTest :writing:testDebugUnitTest :step:testDebugUnitTest :catalog:testDebugUnitTest :flows:testDebugUnitTest :rooms:testDebugUnitTest :documents:testDebugUnitTest" }
+          - { part: the others, tasks: ":pairing:testDebugUnitTest :settings:testDebugUnitTest :keys:testDebugUnitTest :permissions:testDebugUnitTest :money:testDebugUnitTest :asks:testDebugUnitTest :approvals:testDebugUnitTest :drawing:testDebugUnitTest :calls:testDebugUnitTest" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+          fetch-depth: 2
       - uses: ./.github/actions/android
-      - run: |
+      # The same test on the app as it was. This one has to be red.
+      - if: matrix.undo
+        run: git checkout 4fe7124a -- ui/src/main 2>/dev/null || { git fetch --depth 1 origin 4fe7124aaad1fb33560659d769d345151460175c && git checkout FETCH_HEAD -- ui/src/main; }
+      - env:
+          TASKS: ${{ matrix.tasks }}
+          GRADLE_OPTS: -Dorg.gradle.workers.max=3
+        run: |
+          set -f
           source scripts/android-env.sh
-          ./gradlew :fonso:testDebugUnitTest --tests '*DetailsTest'
+          ./gradlew --continue $TASKS
 
   phones:
     name: ${{ matrix.on.what }}, ${{ matrix.on.phone }}

@@ -3,15 +3,20 @@ package io.cortexkit.alfonso.ui
 import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.pager.HorizontalPager
+import androidx.compose.foundation.pager.rememberPagerState
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
@@ -59,6 +64,33 @@ class AboveTest : ScreenTest() {
         assertTrue("the sheet stays", isSheetOpen)
         onNodeWithText("Juniper · 1:24").performTouchInput { click() }
         assertEquals(listOf("end", "back"), heard)
+    }
+
+    @Composable
+    private fun Asks(words: String) = Sheet({}, own("Mute notices?"), foot = { MainButton(own(words), {}) })
+
+    /** The page of a pager is composed apart from what lies over it, and what it says can change in the very frame in which the sheet comes. */
+    @Test
+    fun `a sheet over the page of a pager shows what has changed while it came`() {
+        for (frames in 0..6) {
+            var isOpen by mutableStateOf(false)
+            var words by mutableStateOf("Wait")
+            // This clock only goes on when it's told to, so Compose has to hear of each change by itself.
+            fun changes(what: () -> Unit) {
+                what()
+                Snapshot.sendApplyNotifications()
+            }
+            screen({ HorizontalPager(rememberPagerState { 1 }) { Box(Modifier.fillMaxSize()) { if (isOpen) Asks(words) } } }, isMoving = true) {
+                mainClock.advanceTimeBy(500)
+                changes { isOpen = true }
+                repeat(frames) { mainClock.advanceTimeByFrame() }
+                for (next in listOf("Pause", "Resume")) {
+                    changes { words = next }
+                    mainClock.advanceTimeBy(1_000)
+                    assertEquals("$next, first changed after $frames frames", 1, onAllNodesWithText(next).fetchSemanticsNodes().size)
+                }
+            }
+        }
     }
 
     /** Otherwise the last picture of the sheet would still be seen for a quarter of a second on a phone that has just been locked. */
