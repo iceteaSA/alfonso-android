@@ -26,7 +26,7 @@ internal class CoreWatch(private val phone: Phone, private val restartedAt: Long
     private var countFrom = 0L
     private var stoppedAt: Long? = null
 
-    /** While there is no core, none can hang. */
+    /** While no core is open or being opened, none can hang. */
     private var isOpen = false
 
     fun opened() {
