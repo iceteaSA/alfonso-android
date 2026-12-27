@@ -299,7 +299,7 @@ internal class OpenPages(
     /** Whether the core has heard that this page lies on top. What is said about something on the page before that would be lost, because it isn't shown yet. */
     fun isTold(page: Destination) = !isLent && last?.first?.above?.lastOrNull() == page
 
-    fun isOpen(opening: Long) = open.values.any { it.opening == opening }
+    fun aboutOf(opening: Long): Any? = open.values.find { it.opening == opening }?.about
 
     /**
      * The core couldn't do this. For the page on top that means that it won't come any more: what it should show stood on another page that has changed,

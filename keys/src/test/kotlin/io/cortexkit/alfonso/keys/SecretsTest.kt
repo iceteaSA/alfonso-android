@@ -367,6 +367,17 @@ class SecretsTest : ScreenTest() {
     )
 
     @Test
+    fun aServiceKeyFileHasAFileControlInsteadOfAPasswordEditor() {
+        val file = service.sealed.single().copy(label = "Private key", isAFile = true)
+        val page = secrets(null, sheet = Sheet.Service(service.copy(sealed = listOf(file))))
+        screen({ ServiceKeySheet(page, {}, {}) }) {
+            mainClock.advanceTimeBy(1_000)
+            onNodeWithText("Private key").assertExists()
+            onAllNodes(hasSetTextAction()).assertCountEquals(0)
+        }
+    }
+
+    @Test
     fun `the key that a flow waits for`() {
         fun service(name: String, page: ServicePage?, on: List<Display> = listOf(Display.Light)) = looks(name, on) { ServiceKeySheet(secrets(null, sheet = page?.let(Sheet::Service)), {}, {}) }
         service("107-service", service, Display.all)
