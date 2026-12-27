@@ -197,9 +197,13 @@ class Walk:
                 page.pictures.append(part)
                 self.takes(page, look)
                 self.judges(look, page, part, not look.scroller("down"))
-            for _ in range(moved):
-                phone.swipe(look, "up" if way == "down" else "down")
-            phone.rests(2)
+            # Only as far as there is something: more of it would drag a sheet away.
+            other = "up" if way == "down" else "down"
+            for _ in range(moved + 3):
+                look = phone.rests(2)
+                if not look.scroller(other) or not page.fits(look):
+                    break
+                phone.swipe(look, other)
         return page
 
     def takes(self, page, look):
@@ -309,7 +313,11 @@ class Walk:
         look = self.phone.rests(2)
         if look.keyboard:
             self.phone.back()
-            self.phone.rests(2)
+            look = self.phone.rests(2)
+        if self.which(look) is not page:
+            self.note(f"{page.title!r} was gone before Back")
+            self.route = []
+            return
         self.phone.back()
         look = self.phone.rests(4)
         here = self.which(look)
@@ -454,7 +462,7 @@ class Walk:
 
 def sheets(folder):
     """Many pictures on one, in the order of the pages."""
-    files = sorted((folder / "full").glob("[0-9o]*.webp"))
+    files = sorted((folder / "full").glob("[0-9o]*.webp"), key=lambda file: file.stem)
     if not files:
         return
     wide, high = Image.open(files[0]).size

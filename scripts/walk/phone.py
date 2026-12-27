@@ -259,11 +259,16 @@ class Phone:
             shell(f"pm grant {APP} android.permission.{grant}")
         self.starts()
         end = time.monotonic() + 120
-        passed = 0
+        passed, home = 0, None
         while time.monotonic() < end:
             now = self.look()
-            if now.isOurs and any(one.words == "Menu" for one in now.texts) or now.isOurs and len(now.touched) > 6:
-                return self.rests()
+            if now.isOurs and (any(one.words == "Menu" for one in now.texts) or len(now.touched) > 6):
+                # It's there for a moment before the first question lies over it.
+                home = home or time.monotonic()
+                if time.monotonic() - home > (1.5 if passed else 10):
+                    return self.rests()
+            else:
+                home = None
             # Before the home page come questions that a person can put off.
             later = next((one for one in now.touched if one.words in ("Later", "Not now")), None) if now.isOurs else None
             if later:
