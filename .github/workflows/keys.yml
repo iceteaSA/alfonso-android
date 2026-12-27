@@ -16,20 +16,25 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { part: without the repair, undo: true, tasks: ":ui:testDebugUnitTest --tests *KeysTest" }
-          - { part: keys with the repair, tasks: ":ui:testDebugUnitTest --tests *KeysTest" }
-          - { part: parts and Fonso, tasks: ":ui:testDebugUnitTest :ui:things:testDebugUnitTest :fonso:testDebugUnitTest :home:testDebugUnitTest :hiring:testDebugUnitTest" }
-          - { part: chat and lists, tasks: ":chat:testDebugUnitTest :writing:testDebugUnitTest :step:testDebugUnitTest :catalog:testDebugUnitTest :flows:testDebugUnitTest :rooms:testDebugUnitTest :documents:testDebugUnitTest" }
-          - { part: the others, tasks: ":pairing:testDebugUnitTest :settings:testDebugUnitTest :keys:testDebugUnitTest :permissions:testDebugUnitTest :money:testDebugUnitTest :asks:testDebugUnitTest :approvals:testDebugUnitTest :drawing:testDebugUnitTest :calls:testDebugUnitTest" }
+          - { part: canFocus in place of onEnter, tasks: ":ui:testDebugUnitTest --tests *KeysTest" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
           fetch-depth: 0
       - uses: ./.github/actions/android
-      # The same tests on the app as it was. This one has to be red.
-      - if: matrix.undo
-        run: git checkout 612cfeabfb52159bb581a5d8190a2fc5d023fbe9 -- ui/src/main && git diff --cached --stat
+      # The repair with the shorter way, to see whether it would do.
+      - run: |
+          python3 - <<'END'
+          path = "ui/src/main/kotlin/io/cortexkit/alfonso/ui/Overlays.kt"
+          text = open(path).read()
+          start = text.index("        onEnter = {")
+          end = text.index("    }.focusGroup()")
+          text = text[:start] + "        if (uppermost.let { it != null && it.keys !== its }) canFocus = false\n" + text[end:]
+          text = text.replace("    }.focusGroup()", "    }", 1)
+          open(path, "w").write(text)
+          END
+          git diff
       - env:
           TASKS: ${{ matrix.tasks }}
           GRADLE_OPTS: -Dorg.gradle.workers.max=3
