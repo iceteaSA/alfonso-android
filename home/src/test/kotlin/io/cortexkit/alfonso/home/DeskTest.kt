@@ -2,6 +2,8 @@
 
 package io.cortexkit.alfonso.home
 
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
@@ -14,6 +16,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.SemanticsProperties
@@ -54,6 +57,7 @@ import io.cortexkit.alfonso.ui.WithBar
 import io.cortexkit.alfonso.ui.WindowLayout
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.ui.colors
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberTalk
 import io.cortexkit.alfonso.ui.things.shown
@@ -101,6 +105,22 @@ class DeskTest : ScreenTest() {
             onNodeWithContentDescription("Harbour").assertIsSelected()
             onNodeWithContentDescription("Tally").performClick()
             assertEquals(listOf(harbour.fonso, tally.fonso), picks)
+        }
+    }
+
+    @Test fun `the ring of the chosen Fonso leaves its number free`() {
+        var ink = 0
+        screen({ ink = colors.ink.toArgb(); overview(harbour.fonso) }, Display.Desk720) {
+            val place = onNodeWithContentDescription("Harbour").fetchSemanticsNode().boundsInRoot
+            val drawn = runOnUiThread {
+                val view = checkNotNull(activity).window.decorView
+                Bitmap.createBitmap(view.width, view.height, Bitmap.Config.ARGB_8888).also { view.draw(Canvas(it)) }
+            }
+            // The number is 16 dp high and wide, in the upper corner.
+            val x = place.right.toInt() - 8 * Display.PIXELS
+            val y = place.top.toInt() + 8 * Display.PIXELS
+            val around = -3 * Display.PIXELS..3 * Display.PIXELS
+            assertEquals("pixels of the ring on the number", 0, around.sumOf { down -> around.count { drawn.getPixel(x + it, y + down) == ink } })
         }
     }
 
