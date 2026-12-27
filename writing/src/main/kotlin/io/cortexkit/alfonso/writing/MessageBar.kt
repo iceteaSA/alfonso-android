@@ -206,6 +206,7 @@ internal fun Above.sentence(computer: ComputerName?, fonso: String?): Sentence? 
         Remark.OnlyFirstPicture -> Sentence(R.string.writing_only_first, null, emptyList())
         Remark.CameraOff -> Sentence(R.string.writing_camera_off, null, emptyList())
         Remark.NoApp -> Sentence(R.string.writing_no_app, null, emptyList())
+        Remark.CameraFileNotMade -> Sentence(R.string.copy_not_made, null, emptyList())
         is Remark.Ended -> TapWords.end(remark.end, computer, fonso)
     }
     is Above.NotAFile -> when (val why = why) {
