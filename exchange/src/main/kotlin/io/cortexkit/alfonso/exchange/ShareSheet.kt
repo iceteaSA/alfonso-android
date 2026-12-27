@@ -101,6 +101,9 @@ class ShareSheet internal constructor(
     private inner class Item(val place: Int, val address: Address, var isPhoto: Boolean) {
         /** The same one after the app was ended, so that a file that is there is recognized. Nobody else ever has it. */
         val id = FileId("${number.toULong().toString(16).padStart(16, '0')}-f$place")
+
+        /** The same for a file that has only the first picture of one that moves. Only the core keeps something of a file, so its id says it. */
+        val firstPictureId = FileId("${id.text}-first")
         var state: SharedFile.State = SharedFile.State.Coming
         var copying: Cancel? = null
 
@@ -237,8 +240,11 @@ class ShareSheet internal constructor(
             val files = share?.files.orEmpty().associateBy { it.id }
             stands = if (share?.wasSent == true) Stands.Sent else Stands.Open
             // Of one that was sent long ago, the core may not know the files any more.
-            if (stands == Stands.Sent) items = items.filter { it.id in files }
-            for (item in items) files[item.id]?.let { isThere(item, it, onlyFirstPicture = false) } ?: copy(item)
+            if (stands == Stands.Sent) items = items.filter { it.id in files || it.firstPictureId in files }
+            for (item in items) {
+                val file = files[item.id] ?: files[item.firstPictureId]
+                if (file == null) copy(item) else isThere(item, file)
+            }
             show()
         }
     }
@@ -308,7 +314,8 @@ class ShareSheet internal constructor(
         wasStaged = true
         val round = item.round
         // Without a name, the core gives it one of its own that no other file has.
-        val file = ready.file.forCore(item.id, name = if (ready.file.isNamed) ready.file.shownName else "")
+        val id = if (ready.onlyFirstPicture) item.firstPictureId else item.id
+        val file = ready.file.forCore(id, name = if (ready.file.isNamed) ready.file.shownName else "")
         core.give(Kind.Stage(number, file), null) { end ->
             item.isBeingStaged = false
             item.ready = null
@@ -317,7 +324,7 @@ class ShareSheet internal constructor(
             when {
                 round != item.round -> {}
                 end == End.Done -> {
-                    isThere(item, file.copy(name = ready.file.shownName), ready.onlyFirstPicture)
+                    isThere(item, file.copy(name = ready.file.shownName))
                     if (items.none { it.state is SharedFile.State.Coming }) allHaveCome() else stage()
                     show()
                 }
@@ -326,9 +333,9 @@ class ShareSheet internal constructor(
         }
     }
 
-    private fun isThere(item: Item, file: File, onlyFirstPicture: Boolean) {
+    private fun isThere(item: Item, file: File) {
         item.isPhoto = isPicture(file.mime)
-        item.state = SharedFile.State.There(file, onlyFirstPicture)
+        item.state = SharedFile.State.There(file, onlyFirstPicture = file.id == item.firstPictureId)
     }
 
     private fun isNot(item: Item, why: NotThere) {
@@ -347,7 +354,7 @@ class ShareSheet internal constructor(
             val files = (end as? End.Staged)?.share?.files.orEmpty().associateBy { it.id }
             for (item in items) {
                 val there = item.state as? SharedFile.State.There ?: continue
-                files[item.id]?.let { item.state = there.copy(file = it) }
+                files[there.file.id]?.let { item.state = there.copy(file = it) }
             }
             show()
         }
@@ -357,7 +364,7 @@ class ShareSheet internal constructor(
         val words = words ?: return
         wish = null
         stands = Stands.Storing
-        val given = Shared(words.title, words.all, items.map { it.id })
+        val given = Shared(words.title, words.all, items.map { (it.state as SharedFile.State.There).file.id })
         core.give(Kind.Share(ToShare(number, note, given, to)), null) { end ->
             if (stands != Stands.Storing) return@give
             stands = if (end == End.Done) Stands.Sent else Stands.Open
