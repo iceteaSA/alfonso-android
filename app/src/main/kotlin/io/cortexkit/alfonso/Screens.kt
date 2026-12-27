@@ -268,7 +268,7 @@ internal class Screens(private val application: AlfonsoApplication, private val 
 
     private fun listens() {
         application.alerts.open = { navigator.goesTo(it) { kind -> core.command(kind) } }
-        // The page of a call lies over the chat, and the navigator knows nothing of it.
+        // The page of a call lies over all others, and the navigator knows nothing of it.
         application.alerts.isSeen = { alert ->
             val reads = readsNewest.takeIf { isUp && (!atDesk || chatAttention.value == it) }
             isInFront(alert, navigator.where.value, seenPosts, reads, atDesk, deskPicked, isCovered = callPlace.isShown)
