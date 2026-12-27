@@ -32,6 +32,7 @@ import kotlin.concurrent.thread
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.launch
 import org.junit.Assert.assertEquals
@@ -109,6 +110,12 @@ class CallsForCoreTest : CallModule, CallsForCore.Page {
 
     /** Returns what has come since the last time. */
     private fun <T : Any> ConcurrentLinkedQueue<T>.news(): List<T> = generateSequence(::poll).toList()
+
+    @Test
+    fun `a voice that is ready is told once`() {
+        its.tellsOfVoices(flowOf(null, a, a, null))
+        assertEquals(listOf(Order.VoiceReady(a.there())), given.news())
+    }
 
     @Test
     fun `each order becomes the one of the same name, with everything in it`() {

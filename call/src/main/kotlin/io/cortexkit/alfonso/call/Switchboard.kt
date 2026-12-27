@@ -47,6 +47,7 @@ internal class Switchboard(
         var kind = Kind.OpenAi
         var sound = Sound.NotYet
         var waitsForSound = false
+        var voiceIsReady = false
         var runs = false
         var way: SoundWay? = null
         var isDarkAtEar = false
@@ -67,8 +68,14 @@ internal class Switchboard(
             is Order.Say -> say(order)
             is Order.Connect -> inCall(order.call) { it.connection?.connect(order.answer) }
             is Order.Activate -> inCall(order.call) {
+                it.voiceIsReady = true
                 it.waitsForSound = true
                 it.system?.activate()
+            }
+            is Order.VoiceReady -> inCall(order.call) {
+                it.voiceIsReady = true
+                startsRunning(it)
+                lookAtEar(it)
             }
             is Order.StartCamera -> inCall(order.call) { startCamera(it, order) }
             is Order.StopCamera -> inCall(order.call) { stopCamera(it) }
@@ -259,12 +266,16 @@ internal class Switchboard(
             call.connection?.sound(true)
             gate.give(call.number)
         }
-        if (isAnswer && !call.runs) {
+        startsRunning(call)
+        lookAtEar(call)
+        tell(Report.Active(call.number))
+    }
+
+    private fun startsRunning(call: Call) {
+        if (call.voiceIsReady && call.sound == Sound.Ours && !call.runs) {
             call.runs = true
             call.service?.runs()
         }
-        lookAtEar(call)
-        tell(Report.Active(call.number))
     }
 
     private fun isOnHold(call: Call) {
