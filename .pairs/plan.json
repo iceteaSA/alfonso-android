@@ -1,5 +1,2 @@
-[
-  {"name": "show-focus-on-rail", "red": ":home:testDebugUnitTest --tests *DeskTest*", "all": ":home:testDebugUnitTest"},
-  {"name": "let-tab-leave-field", "red": ":ui:testDebugUnitTest --tests *WritingTest* :writing:testDebugUnitTest --tests *MessageBarTest*", "all": ":ui:testDebugUnitTest :writing:testDebugUnitTest"},
-  {"name": "keep-field-in-sight", "red": ":ui:testDebugUnitTest --tests *WritingTest*", "all": ":ui:testDebugUnitTest :asks:testDebugUnitTest :rooms:testDebugUnitTest :sheets:testDebugUnitTest"}
-]
+[{"name":"goes-ahead","red":":asks:testDebugUnitTest --tests *BellTest","all":":words:testDebugUnitTest :asks:testDebugUnitTest"},
+ {"name":"one-zone","red":":settings:testDebugUnitTest --tests *PersonalizationTest","all":":settings:testDebugUnitTest"}]

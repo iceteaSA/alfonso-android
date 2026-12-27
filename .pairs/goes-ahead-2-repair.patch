@@ -1,0 +1,77 @@
+diff --git a/asks/src/test/kotlin/io/cortexkit/alfonso/asks/BellTest.kt b/asks/src/test/kotlin/io/cortexkit/alfonso/asks/BellTest.kt
+index 813e46f8..9544fb6e 100644
+--- a/asks/src/test/kotlin/io/cortexkit/alfonso/asks/BellTest.kt
++++ b/asks/src/test/kotlin/io/cortexkit/alfonso/asks/BellTest.kt
+@@ -122,7 +122,7 @@ class BellTest : ScreenTest() {
+             ),
+             approval("2", null, Words.Missing, -MINUTE).copy(ended = true, readable = false),
+             ask("a", "Juniper", "", 12 * MINUTE).copy(words = Words.Missing, readable = false),
+-            ask("b", "Juniper", "May the ramp get its own picture?", HOUR).copy(byWorker = true, moving = true, decidesAt = NOW + 3 * HOUR + MINUTE),
++            ask("b", "Juniper", "May the ramp get its own picture?", HOUR).copy(byWorker = true, moving = true, decidesAt = NOW + 3 * HOUR + MINUTE / 2),
+             ask("c", null, "Which paper should the sign be printed on?", 3 * HOUR).copy(kept = true),
+         )
+         Shown(Bell(rows, facts(rows), null))
+diff --git a/words/from-the-iphone.json b/words/from-the-iphone.json
+index 671196f5..9dd39b94 100644
+--- a/words/from-the-iphone.json
++++ b/words/from-the-iphone.json
+@@ -213,12 +213,7 @@
+    {"key": "bell_worker_unknown", "file": null, "iphone": null, "same": false, "why": "Android can show this before it knows the Fonso’s name"},
+   {"key": "bell_blocking", "file": null, "iphone": null, "same": false, "why": "from our approved picture 9"},
+   {"key": "bell_hard_to_undo", "file": "Alfonso/Asks/AskDetailContent.swift", "iphone": "Hard to undo", "same": true},
+-   {"key": "bell_goes_ahead_minutes", "quantity": "one", "file": null, "iphone": null, "same": false, "why": "Android has a complete plural sentence for this unit of time"},
+-   {"key": "bell_goes_ahead_minutes", "quantity": "other", "file": null, "iphone": null, "same": false, "why": "Android has a complete plural sentence for this unit of time"},
+-   {"key": "bell_goes_ahead_hours", "quantity": "one", "file": null, "iphone": null, "same": false, "why": "Android has a complete plural sentence for this unit of time"},
+-   {"key": "bell_goes_ahead_hours", "quantity": "other", "file": null, "iphone": null, "same": false, "why": "Android has a complete plural sentence for this unit of time"},
+-   {"key": "bell_goes_ahead_days", "quantity": "one", "file": null, "iphone": null, "same": false, "why": "Android has a complete plural sentence for this unit of time"},
+-   {"key": "bell_goes_ahead_days", "quantity": "other", "file": null, "iphone": null, "same": false, "why": "Android has a complete plural sentence for this unit of time"},
++  {"key": "bell_goes_ahead", "file": null, "iphone": null, "same": false, "why": "the time stands there with its minutes, as on the page of the question"},
+   {"key": "bell_moving", "file": "Alfonso/Chat/SendProblem.swift", "iphone": "{name} is moving to another computer. Send it again once the move finishes.", "same": false, "why": "short, for a card"},
+   {"key": "board_heading_needs_you", "file": "Alfonso/Home/AgentBoardRows.swift", "iphone": "NEEDS YOU", "same": true},
+   {"key": "board_heading", "file": "Alfonso/Home/AgentBoardRows.swift", "iphone": "BOARD", "same": true},
+diff --git a/words/src/main/kotlin/io/cortexkit/alfonso/words/BellWords.kt b/words/src/main/kotlin/io/cortexkit/alfonso/words/BellWords.kt
+index 951515f3..3934d4ed 100644
+--- a/words/src/main/kotlin/io/cortexkit/alfonso/words/BellWords.kt
++++ b/words/src/main/kotlin/io/cortexkit/alfonso/words/BellWords.kt
+@@ -92,12 +92,10 @@ object BellWords {
+                 ?: say(R.string.approval_expired).always()
+         }
+         return row.decidesAt?.let { at ->
+-            Spans.until(at, now, goesAhead) ?: say(R.string.ask_ahead_any_time).always()
++            Spans.ahead(at, now)?.insideSpan { say(R.string.bell_goes_ahead, it) } ?: say(R.string.ask_ahead_any_time).always()
+         }
+     }
+ 
+-    private val goesAhead = SpanForms(R.plurals.bell_goes_ahead_minutes, R.plurals.bell_goes_ahead_hours, R.plurals.bell_goes_ahead_days)
+-
+     /** "Asks from studio can't be read". Something may wait in a list that can't be read as a whole. */
+     fun unreadable(computer: UnreadableComputer): Sentence = say(
+         when {
+diff --git a/words/src/main/res/values/strings.xml b/words/src/main/res/values/strings.xml
+index b58e805c..c219f5b7 100644
+--- a/words/src/main/res/values/strings.xml
++++ b/words/src/main/res/values/strings.xml
+@@ -318,21 +318,8 @@
+     <string name="bell_blocking">Blocking</string>
+     <!-- Mark on a question: what is decided is difficult to take back. -->
+     <string name="bell_hard_to_undo">Hard to undo</string>
+-    <!-- Mark on a question: without an answer the Fonso goes on by itself after this time. “m” is minutes. -->
+-    <plurals name="bell_goes_ahead_minutes">
+-        <item quantity="one">Goes ahead in <xliff:g id="count" example="1">%1$d</xliff:g>m</item>
+-        <item quantity="other">Goes ahead in <xliff:g id="count" example="3">%1$d</xliff:g>m</item>
+-    </plurals>
+-    <!-- The same with hours. -->
+-    <plurals name="bell_goes_ahead_hours">
+-        <item quantity="one">Goes ahead in <xliff:g id="count" example="1">%1$d</xliff:g>h</item>
+-        <item quantity="other">Goes ahead in <xliff:g id="count" example="3">%1$d</xliff:g>h</item>
+-    </plurals>
+-    <!-- The same with days. -->
+-    <plurals name="bell_goes_ahead_days">
+-        <item quantity="one">Goes ahead in <xliff:g id="count" example="1">%1$d</xliff:g>d</item>
+-        <item quantity="other">Goes ahead in <xliff:g id="count" example="3">%1$d</xliff:g>d</item>
+-    </plurals>
++    <!-- Mark on a question: without an answer the Fonso goes on by itself after this time. -->
++    <string name="bell_goes_ahead">Goes ahead <xliff:g id="countdown" example="in 1h 59m">%1$s</xliff:g></string>
+     <!-- Mark on a question whose Fonso is moving, so it can’t be answered now. -->
+     <string name="bell_moving">Moving to another computer</string>
+ 
