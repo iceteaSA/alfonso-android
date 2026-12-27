@@ -557,6 +557,9 @@ def again(folder, which):
             except (Gone, RuntimeError, ValueError, OSError) as e:
                 print(f"RESULT {name}: COULD NOT: {e}", flush=True)
                 keeps(phone, phone.look(), f"{name}-stuck")
+            finally:
+                # Else a phone that is full or has no internet would spoil the next try.
+                shell(recipe.get("after", "true"))
 
 
 def does_again(phone, step, name):
