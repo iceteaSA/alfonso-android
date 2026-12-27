@@ -301,10 +301,12 @@ private fun Sealed(fields: List<SealedField>, sheet: SheetId, sealed: Words, wor
  * The key for one service, for a flow that waits for it. It's a page of its own over the flow's, without the list.
  *
  * @param page null while the core has said nothing.
+ * @param readyPrograms were installed meanwhile, although [page] can still say that they're missing.
  */
 @Composable
 fun ServiceKeySheet(
     page: SecretsPage?, does: (OnSecrets) -> Unit, onClose: () -> Unit, opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
+    readyPrograms: Set<Pair<ComputerKey, Program>> = emptySet(),
 ) {
     val sheet = (page ?: return).sheet
     val words = secretWords(page)
