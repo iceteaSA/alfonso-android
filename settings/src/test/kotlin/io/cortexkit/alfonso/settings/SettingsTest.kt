@@ -82,6 +82,13 @@ class SettingsTest : ScreenTest() {
         looks("22b-notifications-no-google") { NotificationsPage(alerts.copy(canArrive = false)) {} }
     }
 
+    @Test
+    fun `notifications are off where none can arrive`() {
+        assertEquals(true, alerts.areOn)
+        assertEquals(false, alerts.copy(isAllowed = false).areOn)
+        assertEquals(false, alerts.copy(canArrive = false).areOn)
+    }
+
     private fun stored(facts: StorageFacts?, isFull: Boolean = false, hasFailed: Boolean = false): @Composable () -> Unit = { StorageScreen(facts, isFull, hasFailed, {}, {}) }
 
     @Test
