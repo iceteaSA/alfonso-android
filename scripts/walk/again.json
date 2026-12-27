@@ -1,7 +1,4 @@
 [
- {"id": "side-message", "phones": ["side", "ten-side"], "steps": [{"scroll": "right"}, {"wait": 2}, {"tap": "Message "}, {"wait": 2}, {"type": "Is the soup ready"}, {"picture": "typed"}, {"back": 1}, {"picture": "without-keyboard"}]},
- {"id": "side-note", "phones": ["side", "ten-side"], "steps": [{"tap": "Which soup comes first"}, {"tap": "Park for later"}, {"tap": "A note for later"}, {"wait": 2}, {"type": "After lunch"}, {"picture": "typed"}]},
- {"id": "side-answer", "phones": ["side"], "steps": [{"tap": "Which soup comes first"}, {"tap": "Or answer in your own words"}, {"wait": 2}, {"type": "Tomato"}, {"picture": "typed"}]},
- {"id": "harness", "phones": ["plain", "ten"], "steps": [{"tap": "Filter"}, {"picture": "filter"}, {"back": 1}, {"scroll": "right"}, {"wait": 6}, {"tap": "Bramble"}, {"tap": "Couldn’t read what fills"}, {"tap": "Setup"}, {"wait": 3}, {"picture": "setup"}, {"tap": "Sleep"}, {"picture": "sleep"}, {"tap": "Until 08:00"}, {"wait": 5}, {"picture": "asleep"}]},
- {"id": "members", "phones": ["plain", "ten"], "steps": [{"tap": "Menu"}, {"tap": "Rooms"}, {"tap": "Kitchen table"}, {"wait": 3}, {"tap": "Members"}, {"wait": 90}, {"picture": "after-90-s"}]}
+ {"id": "hebrew", "phones": ["hebrew", "ten-hebrew"], "steps": [{"wait": 3}, {"picture": "home"}, {"tap": "Filter"}, {"tap": "OpenCode 2"}, {"wait": 2}, {"picture": "filter"}, {"back": 1}, {"tap": "Menu"}, {"tap": "Settings"}, {"tap": "Storage"}, {"wait": 2}, {"picture": "storage"}]},
+ {"id": "notifications", "phones": ["plain", "ten"], "grants": ["POST_NOTIFICATIONS"], "steps": [{"tap": "Menu"}, {"tap": "Settings"}, {"wait": 3}, {"picture": "row"}, {"tap": "Notifications"}, {"wait": 3}, {"picture": "page"}]}
 ]

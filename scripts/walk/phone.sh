@@ -14,6 +14,12 @@ if [ "$phone" = rtl ]; then
   adb root && adb wait-for-device
   adb shell 'settings put global debug.force_rtl 1; setprop debug.force_rtl 1'
 fi
+# A phone of somebody who reads from right to left, with no other language in its settings.
+case "$phone" in *hebrew)
+  adb root && adb wait-for-device
+  adb shell setprop persist.sys.locale he-IL
+  ;;
+esac
 scripts/patient-phone.sh
 # Here a person should see it when Android says that the app isn't responding.
 adb shell settings put global hide_error_dialogs 0
