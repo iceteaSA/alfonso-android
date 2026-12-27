@@ -75,17 +75,22 @@ def tap(words):
 
 
 def goes_home():
-    """Before the home page come questions that a person can put off, and a phone without a screen lock always has one."""
+    """
+    Before the home page come questions that a person can put off, and a phone without a screen lock always has one. It comes a moment
+    after the home page and covers it, so the home page alone says nothing yet.
+    """
+    asked = []
+
     def looks():
-        if find("Menu"):
-            return True
         for words in ("Later", "Not now"):
             place = find(words)
             if place:
+                asked.append(words)
                 print(f"  put off with \"{words}\"", flush=True)
                 shell("input tap {} {}".format(*place))
-        return False
-    until("the home page", looks)
+                return False
+        return bool(asked and find("Menu"))
+    until("the question before the home page, and then the home page", looks)
 
 
 def picture(folder, name):
