@@ -1,1 +1,4 @@
-[]
+[
+ {"id": "remove-phone", "phones": ["plain", "ten"], "steps": [{"wait": 5}, {"tap": "Menu"}, {"tap": "Settings"}, {"tap": "Remove this phone"}, {"picture": "asks"}, {"tap": "Remove this phone"}, {"wait": 3}, {"picture": "after"}, {"wait": 12}]},
+ {"id": "license", "phones": ["plain", "ten"], "steps": [{"tap": "Menu"}, {"tap": "Settings"}, {"tap": "Licenses"}, {"tap": "chrono"}, {"picture": "chrono"}, {"back": 1}, {"tap": "curve25519-dalek"}, {"picture": "curve"}]}
+]

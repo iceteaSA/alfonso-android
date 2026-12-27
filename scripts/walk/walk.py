@@ -54,6 +54,7 @@ class Walk:
         self.said = set()
         self.starts = 0
         self.slow = set()
+        self.large = set()
         phone.asked = self.asked
 
     def asked(self, look, number):
@@ -111,7 +112,10 @@ class Walk:
             place = f"{phone.dp(one.left):.0f},{phone.dp(one.top):.0f} {phone.dp(one.width):.0f}×{phone.dp(one.height):.0f} dp"
             if not one.words and one.important:
                 self.issue("no name", f"{one.role} at {place}", page, look, picture)
-            if min(phone.dp(one.width), phone.dp(one.height)) < 47.4 and not isCut and not isAtEdge:
+            isSmall = min(phone.dp(one.width), phone.dp(one.height)) < 47.4
+            if not isSmall:
+                self.large.add(plain(one.words))
+            if isSmall and not isCut and not isAtEdge:
                 self.issue("small", one.words or one.role, page, look, picture, place=place)
             across, along = one.middle
             isLoose = not around or isEnd
@@ -459,6 +463,8 @@ class Walk:
 
     def ends(self):
         folder = self.phone.folder
+        # What TalkBack says of a thing shrinks for as long as something scrolls below it. Whatever was large once is large.
+        self.issues = [one for one in self.issues if one["kind"] != "small" or plain(one["what"]) not in self.large]
         expected = [line.strip() for line in (Path(__file__).parent / "pages.txt").read_text().splitlines() if line.strip()]
         missing = [one for one in expected if not any(re.search(one, page.title) for page in self.pages)]
         pages = []
@@ -550,7 +556,7 @@ def does_again(phone, step, name):
         return phone.rests()
     look = phone.rests(3)
     for way in ("here", "down", "up"):
-        for _ in range(12):
+        for _ in range(70):
             one = phone.finds(words, look)
             if one:
                 (phone.hold if what == "hold" else phone.tap)(one.middle)
