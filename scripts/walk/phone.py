@@ -116,7 +116,10 @@ class Look:
         self.touched = [one for one in self.things if one.can and not one.off]
         self.names = {plain(one.own) for one in self.texts}
         self.taps = {plain(one.words) for one in self.touched if one.words}
-        first = min((one for one in self.texts if one.own not in ("Menu", "Filter", "Back", "Close")), key=lambda one: (one.top, one.left), default=None)
+        # Beside the rail of a wide window, the page begins where the rail ends.
+        rail = next((one.right + one.left for one in self.touched if one.own == "Menu"), 0) if self.top and self.top["at"][2] > self.top["at"][3] else 0
+        titles = [one for one in self.texts if one.own not in ("Menu", "Filter", "Back", "Close") and one.left >= rail]
+        first = min(titles, key=lambda one: (one.top // 8, one.left), default=None)
         self.title = plain(first.own) if first else ""
 
     @property
@@ -126,6 +129,11 @@ class Look:
     @property
     def isUnread(self):
         return bool(self.top) and not self.top["nodes"]
+
+    @property
+    def loads(self):
+        """A wheel turns."""
+        return any(one.role == "ProgressBar" and not one.scrolls for one in self.things)
 
     def elements(self):
         """Each thing that can be touched, by a key that is the same the next time."""

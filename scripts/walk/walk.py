@@ -53,6 +53,7 @@ class Walk:
         self.pid, self.crashes = "", 0
         self.said = set()
         self.starts = 0
+        self.slow = set()
         phone.asked = self.asked
 
     def asked(self, look, number):
@@ -74,7 +75,7 @@ class Walk:
     def picture(self, name, look):
         shot = self.phone.shot()
         (self.phone.folder / "full").mkdir(exist_ok=True)
-        shot.save(self.phone.folder / "full" / f"{name}.webp", lossless=True, method=2)
+        shot.save(self.phone.folder / "full" / f"{name}.png", compress_level=1)
         (self.phone.folder / "seen").mkdir(exist_ok=True)
         (self.phone.folder / "seen" / f"{name}.json").write_text(json.dumps(look.kept(), ensure_ascii=False))
 
@@ -221,10 +222,10 @@ class Walk:
 
     # Going there
 
-    def reaches(self, step):
+    def reaches(self, step, look=None):
         """Finds the thing of a step on the page, and scrolls for it."""
         way, key = step
-        look = self.phone.rests(3)
+        look = look or self.phone.rests(3)
         if way in ("left", "right"):
             return look, None
         for direction in ("here", "down", "up"):
@@ -246,8 +247,8 @@ class Walk:
                 look = now
         raise Gone(f"not there any more: {self.told(step)}")
 
-    def does(self, step):
-        look, one = self.reaches(step)
+    def does(self, step, look=None):
+        look, one = self.reaches(step, look)
         way = step[0]
         if way in ("left", "right"):
             self.phone.swipe(look, way)
@@ -266,7 +267,18 @@ class Walk:
                 now = self.phone.look()
             if now.isUnread:
                 self.issue("hangs for 15 s", self.told(step), self.route[-1] if self.route else None, now)
-        return now
+        return self.waits(now, step)
+
+    def waits(self, look, step):
+        """A page that is still loading gets thirty seconds. After that a person has gone."""
+        end = time.monotonic() + (30 if look.title not in self.slow else 2)
+        while look.isOurs and look.loads and time.monotonic() < end:
+            time.sleep(0.7)
+            look = self.phone.look()
+        if look.isOurs and look.loads and look.title not in self.slow:
+            self.slow.add(look.title)
+            self.issue("a wheel for 30 s", self.told(step), self.which(look) or self.route[-1] if self.route else None, look, on=look.title)
+        return look
 
     def comes_back(self, page):
         """Back, until this page of the route is there again."""
@@ -285,8 +297,10 @@ class Walk:
         return False
 
     def goes(self, page):
-        if self.route and self.route[-1] is page and self.which(self.phone.rests(3)) is page:
-            return
+        if self.route and self.route[-1] is page:
+            look = self.phone.rests(3)
+            if self.which(look) is page:
+                return look
         if page in self.route and self.comes_back(page):
             return
         parent = page.path and next((one for one in self.route if one.path == page.path[:-1]), None)
@@ -346,7 +360,7 @@ class Walk:
                     continue
                 way, key = step
                 times = self.touched.get((way, key[0], key[1]), 0)
-                cost = len(page.path) + far + min(times * 3, 30) + 25 * about["late"] + {"tap": 0, "edit": 1, "hold": 2}.get(way, 3) + max(0, about["nth"] - 12) * 0.1
+                cost = len(page.path) + far + min(times * 3, 30) + 25 * about["late"] + {"tap": 0, "edit": 1, "hold": 2}.get(way, 3) + min(max(0, about["nth"] - 10) * 0.4, 12) + 6 * bool(about.get("missed"))
                 if best is None or cost < best[0]:
                     best = cost, page, step
         return best
@@ -359,7 +373,9 @@ class Walk:
         about = page.elements[step]
         way, key = step
         try:
-            self.goes(page)
+            if about.get("missed"):
+                self.route = []
+            now = self.goes(page)
         except Gone as e:
             page.tries = getattr(page, "tries", 0) + 1
             self.note(f"can't come back to {page.number:03} {page.title!r}: {e}")
@@ -370,9 +386,12 @@ class Walk:
         named = (way, key[0], key[1])
         self.touched[named] = self.touched.get(named, 0) + 1
         try:
-            look = self.does(step)
+            look = self.does(step, now)
         except Gone as e:
-            about["did"] = str(e)
+            # Something that was touched before has changed the page. Once more, from the beginning.
+            if about.get("missed"):
+                about["did"] = str(e)
+            about["missed"] = True
             return True
         about["did"] = "nothing new"
         if not self.lives(step, page, look):
@@ -462,7 +481,7 @@ class Walk:
 
 def sheets(folder):
     """Many pictures on one, in the order of the pages."""
-    files = sorted((folder / "full").glob("[0-9o]*.webp"), key=lambda file: file.stem)
+    files = sorted((folder / "full").glob("[0-9o]*.png"), key=lambda file: file.stem)
     if not files:
         return
     wide, high = Image.open(files[0]).size
