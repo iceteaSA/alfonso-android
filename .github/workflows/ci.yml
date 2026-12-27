@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ['**']
+    branches: ['**', '!n6-words']
   pull_request:
   workflow_dispatch:
 

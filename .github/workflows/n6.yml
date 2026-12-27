@@ -1,0 +1,121 @@
+name: Words and buttons
+
+on:
+  push:
+    branches: ['n6-words']
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  PYTHONDONTWRITEBYTECODE: 1
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+  BASE: bbb355a7
+
+jobs:
+  core:
+    name: The core
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 45
+      - run: scripts/check.sh layout
+      - run: rustup toolchain install
+        working-directory: rust
+      - name: The new test on the app as it was. It has to be red.
+        run: |
+          git checkout "$BASE" -- rust/phone-members/src
+          if (cd rust && cargo test --locked --package phone-members no_room_is_asked > /tmp/red.txt 2>&1); then cat /tmp/red.txt; exit 1; fi
+          grep -E "panicked|assertion|test result|error" -A3 /tmp/red.txt
+          grep -q "test result: FAILED. 0 passed; 1 failed" /tmp/red.txt
+          git checkout HEAD -- rust/phone-members/src
+      - run: cargo fmt --all --check
+        working-directory: rust
+      - run: cargo test --locked --no-fail-fast --package phone-members --package phone-all --package phone-probe
+        working-directory: rust
+      - if: success() || failure()
+        run: scripts/mirror.sh --check
+      - if: success() || failure()
+        run: cargo clippy --locked --package phone-members --all-targets -- -D warnings
+        working-directory: rust
+
+  before:
+    name: The new tests on the app as it was
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 45
+      - uses: ./.github/actions/android
+      - name: Run them
+        env:
+          GRADLE_OPTS: -Dorg.gradle.workers.max=3
+        run: |
+          for module in words approvals exchange settings asks keys chat writing pairing money; do git checkout "$BASE" -- "$module/src/main"; done
+          git checkout "$BASE" -- words/from-the-iphone.json bridge/src/generated
+          source scripts/android-env.sh
+          ./gradlew --continue \
+            :approvals:testDebugUnitTest --tests '*VerifyTest' :exchange:testDebugUnitTest --tests '*ShareScreenTest' \
+            :settings:testDebugUnitTest --tests '*PersonalizationTest' --tests '*SettingsTest' :asks:testDebugUnitTest --tests '*QuestionTest' --tests '*BellTest' \
+            :keys:testDebugUnitTest --tests '*SignInsTest' :chat:testDebugUnitTest --tests '*RowsTest' :writing:testDebugUnitTest --tests '*OverMessageBarTest' \
+            :pairing:testDebugUnitTest --tests '*ConfirmingTest' :money:testDebugUnitTest --tests '*BudgetsTest' || true
+      - name: Exactly the new ones are red
+        run: |
+          python3 - <<'END'
+          import glob, sys, xml.etree.ElementTree as tree
+          wanted = {
+              "a request that can't be shown isn't said to wait for this phone alone", "nobody is told to send it again in a room that has closed",
+              "only one time zone is marked as chosen", "where there is nothing to choose, it asks to type", "a question doesn't say an hour less than there is",
+              "a wheel turns only at what is under way", "what helps stands before sending it again",
+              "the button that closes an end stays in one line with the largest letters", "the link for a second account keeps the margin of the page with the largest letters",
+              "the folded count shows whether its list is open", "each row of the storage has a title of the same size",
+          }
+          red, all_of_them = {}, 0
+          for file in glob.glob("target/gradle/**/test-results/testDebugUnitTest/*.xml", recursive=True):
+              for case in tree.parse(file).getroot().iter("testcase"):
+                  all_of_them += 1
+                  for failure in case.findall("failure"):
+                      red[case.get("name")] = (failure.get("message") or "")[:300].replace("\n", " ")
+          for name, why in sorted(red.items()):
+              print(("RED   " if name in wanted else "OTHER ") + name + "\n        " + why)
+          for name in sorted(wanted - set(red)):
+              print("GREEN OR MISSING " + name)
+          print(all_of_them, "tests,", len(red), "red")
+          sys.exit(set(red) != wanted)
+          END
+
+  screens:
+    name: Screens, ${{ matrix.part }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { part: one, modules: words approvals exchange settings }
+          - { part: two, modules: asks keys chat rooms }
+          - { part: three, modules: writing pairing money documents }
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/android
+      - name: Tests, and the pictures anew
+        env:
+          MODULES: ${{ matrix.modules }}
+          GRADLE_OPTS: -Dorg.gradle.workers.max=3
+        run: scripts/pictures.sh --pack $MODULES
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: new-pictures-${{ matrix.part }}
+          path: target/pictures.tgz
+          if-no-files-found: ignore
+          retention-days: 7
