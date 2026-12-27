@@ -428,13 +428,16 @@ def restart_while_writing():
 def is_removed():
     to_the_chat()
     name = phone_name()
+    print(computer.ck("module", "status", "callosum", shows=False)[1][:400])
     computer.ck("callosum", "unpair", name, "--yes")
-    time.sleep(8)
-    picture("removed-in-the-chat", phone.rests())
+    time.sleep(2)
+    told_at_once = seen(picture("removed-two-seconds-ago"))
+    time.sleep(6)
+    told_at_once = [told_at_once, seen(picture("removed-in-the-chat", phone.rests()))]
     sends("is anybody there")
     time.sleep(60)
     look = picture("removed-and-sent-a-minute-ago", phone.rests())
-    told = [seen(look)]
+    told = [*told_at_once, seen(look)]
     home_again()
     told.append(seen(picture("removed-at-home", phone.rests())))
     taps("Menu", 10)
@@ -471,7 +474,8 @@ def main():
         step("6 answer a question", answers_a_question)
         step("7 allow a permission", allows)
         step("8 close and open the app", comes_back)
-        # The steps 9 (restart_while_writing) and 10 (is_removed) were seen in the run before this one.
+        step("9 write while the service restarts", restart_while_writing)
+        step("10 the phone is removed on the computer while it's connected", is_removed)
     finally:
         (FOLDER / "logcat.txt").write_text(adb("logcat", "-d", limit=120))
 
