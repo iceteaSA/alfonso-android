@@ -190,9 +190,10 @@ internal fun DetailsOf(frame: InFrame, core: Core, navigator: Navigator, open: O
     val workerNeed = remember(fonso, work) { work?.let { workerOf(OpenWorker(fonso, it)) } }
     val newestWorker by core.pages.worker.collectAsStateWithLifecycle()
     val worker = newestWorker?.takeIf { workerNeed != null && it.opening == open.openingOf(workerNeed) }
+    val activity = LocalActivity.current
     DisposableEffect(open, workerNeed) {
         workerNeed?.let { open.holdsWorker(fonso, it, true) }
-        onDispose { workerNeed?.let { open.holdsWorker(fonso, it, false) } }
+        onDispose { workerNeed?.let { open.holdsWorker(fonso, it, false, isTurning = activity?.isChangingConfigurations == true) } }
     }
     Seen(newest) { seen ->
         val its = shellsOf(fonso)
