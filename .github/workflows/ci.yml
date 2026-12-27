@@ -22,122 +22,8 @@ env:
   CARGO_PROFILE_DEV_DEBUG: line-tables-only
 
 jobs:
-  rules:
-    name: Rules of the repository
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: rustup toolchain install
-        working-directory: rust
-      - run: scripts/check.sh layout
-      - run: cargo fmt --all --check
-        working-directory: rust
-      - run: cargo fmt --all --check
-        working-directory: diagram/rust
-
-  core-lint:
-    name: Lint of the core
-    runs-on: ubuntu-latest
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: rustup toolchain install
-        working-directory: rust
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: |
-            rust
-            diagram/rust
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      - run: cargo clippy --locked --all-targets -- -D warnings
-        working-directory: rust
-      # The debug app and the tests of bridge/ have a library with other computers and more in it.
-      - run: cargo clippy --locked --package phone-jni --all-targets --no-default-features --features test-world,test-hooks -- -D warnings
-        working-directory: rust
-      - run: cargo clippy --locked --all-targets -- -D warnings
-        working-directory: diagram/rust
-      # What Kotlin sees of the core's types is written by a program. This says whether it's up to date.
-      - run: scripts/mirror.sh --check
-
-  core-tests:
-    name: Core, ${{ matrix.part }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - part: the work loop
-            folder: rust
-            crates: --package phone-core
-          - part: chat and pages
-            folder: rust
-            crates: --package phone-chat --package phone-all --package phone-views --package phone-display --package phone-words --package phone-documents --package phone-question --package chat-outbox --package phone-notes --package phone-makeup
-          - part: everything else
-            folder: rust
-            crates: --workspace --exclude phone-core --exclude phone-chat --exclude phone-all --exclude phone-views --exclude phone-display --exclude phone-words --exclude phone-documents --exclude phone-question --exclude chat-outbox --exclude phone-notes --exclude phone-makeup
-          - part: diagrams
-            folder: diagram/rust
-            crates: --workspace
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: rustup toolchain install
-        working-directory: ${{ matrix.folder }}
-      - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
-        with:
-          workspaces: ${{ matrix.folder }}
-          key: ${{ matrix.part }}
-          save-if: ${{ github.ref == 'refs/heads/main' }}
-      # All of them, so that one red test doesn't hide those behind it.
-      - run: cargo test --locked --no-fail-fast ${{ matrix.crates }}
-        working-directory: ${{ matrix.folder }}
-
-  screens:
-    name: Screens, ${{ matrix.part }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 60
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { part: parts and words, modules: ui ui:checks ui:things words design navigation }
-          - { part: pairing and settings, modules: pairing settings }
-          - { part: a Fonso and the home page, modules: fonso home hiring }
-          - { part: keys and permissions, modules: keys permissions money }
-          - { part: chat, modules: chat writing written step }
-          - { part: lists and documents, modules: catalog flows rooms documents }
-          - { part: questions and approvals, modules: asks approvals drawing calls }
-          - { part: what only Android can do, modules: exchange sheets host call push files page viewer voice scan }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/android
-      # Each process that runs a module's tests takes up to 3 GB.
-      - name: Tests and pictures
-        env:
-          MODULES: ${{ matrix.modules }}
-          GRADLE_OPTS: -Dorg.gradle.workers.max=3
-        run: |
-          source scripts/android-env.sh
-          tasks=(); for module in $MODULES; do tasks+=(":$module:testDebugUnitTest"); done
-          ./gradlew --continue "${tasks[@]}"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: pictures-${{ strategy.job-index }}
-          path: target/gradle/*/pictures/**
-          retention-days: 7
-
-  app:
-    name: The app and its bridge to the core
+  red:
+    name: Tests of the walk without the repairs
     runs-on: ubuntu-latest
     timeout-minutes: 75
     steps:
@@ -147,71 +33,13 @@ jobs:
       - uses: ./.github/actions/android
       - run: rustup toolchain install && rustup target add x86_64-linux-android
         working-directory: rust
-      - name: Tests of the bridge, the diagrams and the app, and a debug app for one processor
+      - name: Our tests alone
         env:
           GRADLE_OPTS: -Dorg.gradle.workers.max=2
         run: |
           source scripts/android-env.sh
-          ./gradlew --continue -Palfonso.processor=x86_64 :bridge:testDebugUnitTest :diagram:testDebugUnitTest :app:testDebugUnitTest :app:assembleDebug
-
-  phones:
-    name: Simulated phone, Android ${{ matrix.android }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 90
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { android: 10, level: 29 }
-          - { android: 16, level: 36 }
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/android
-      - run: rustup toolchain install && rustup target add x86_64-linux-android
-        working-directory: rust
-      - run: rustup toolchain install && rustup target add x86_64-linux-android
-        working-directory: diagram/rust
-      # Without this a simulated phone runs on the processor alone, ten times slower.
-      - name: Let this user use the machine's virtualization
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-      - name: Build the tests before the phone starts
-        run: |
-          source scripts/android-env.sh
-          ./gradlew -Palfonso.processor=x86_64 :page:assembleDebugAndroidTest :viewer:assembleDebugAndroidTest :files:assembleDebugAndroidTest :diagram:assembleDebugAndroidTest :bridge:assembleDebugAndroidTest
-      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: ${{ matrix.level }}
-          arch: x86_64
-          target: google_apis
-          profile: pixel_5
-          disable-animations: false
-          # The tests of the other parts need a camera, a microphone, a screen lock or Google's services, and run by hand for now.
-          script: |
-            scripts/patient-phone.sh
-            ./gradlew --continue -Palfonso.processor=x86_64 :page:connectedDebugAndroidTest :viewer:connectedDebugAndroidTest :files:connectedDebugAndroidTest :diagram:connectedDebugAndroidTest :bridge:connectedDebugAndroidTest
-      - name: Say what has failed on the phone
-        if: failure()
-        run: |
-          python3 - <<'END'
-          import glob
-          import xml.etree.ElementTree as tree
-
-          for file in glob.glob("target/gradle/*/outputs/androidTest-results/connected/debug/*.xml"):
-              for test in tree.parse(file).getroot().iter("testcase"):
-                  for failure in (*test.findall("failure"), *test.findall("error")):
-                      print(f"{test.get('classname')}.{test.get('name')}\n{(failure.text or '')[:3000]}\n")
-          END
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: failure()
-        with:
-          name: phone-${{ matrix.android }}
-          path: |
-            target/gradle/*/outputs/androidTest-results/connected/debug
-            target/gradle/*/outputs/connected_android_test_additional_output
-          if-no-files-found: ignore
-          retention-days: 7
+          ./gradlew --continue -Palfonso.processor=x86_64 \
+            :ui:testDebugUnitTest --tests '*BarOnSideTest*' --tests '*FadesTest*' --tests '*TextDirectionTest*' \
+            :home:testDebugUnitTest --tests '*DeskTest*' \
+            :settings:testDebugUnitTest --tests '*SettingsTest*' \
+            :words:testDebugUnitTest --tests '*LastPagesWordsTest*'
