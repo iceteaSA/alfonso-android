@@ -37,6 +37,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.layer.drawLayer
 import androidx.compose.ui.graphics.rememberGraphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.SubcomposeLayout
 import androidx.compose.ui.node.RootForTest
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalView
@@ -79,7 +80,7 @@ internal class Overlays {
         val top = open.lastOrNull { it.kind != Over.Kind.Said && !it.isLeaving }
         for (one in open) key(one) {
             val isBelow = top != null && one !== top && one.kind != Over.Kind.Said
-            Box(Modifier.fillMaxSize().then(if (isBelow) Modifier.clearAndSetSemantics {} else Modifier)) { Shown(one) }
+            AfterThePage(Modifier.fillMaxSize().then(if (isBelow) Modifier.clearAndSetSemantics {} else Modifier)) { Shown(one) }
         }
     }
 
@@ -109,6 +110,18 @@ internal class Overlays {
             ) { one.locals?.let { CompositionLocalProvider(it) { one.content() } } }
         }
     }
+}
+
+/**
+ * Composes [content] only when the page has been composed and is laid out.
+ *
+ * A page in a pager or a list is a composition of its own, and it makes the content of what lies over it. If that content changed in the frame in
+ * which it's composed here for the first time, Compose would look for its reader, not find it yet, and never tell it of any later change either.
+ */
+@Composable
+private fun AfterThePage(modifier: Modifier, content: @Composable () -> Unit) = SubcomposeLayout(modifier) { room ->
+    val all = subcompose(Unit, content).map { it.measure(room) }
+    layout(room.maxWidth, room.maxHeight) { all.forEach { it.place(0, 0) } }
 }
 
 /**
