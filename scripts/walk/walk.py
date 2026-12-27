@@ -619,6 +619,14 @@ def often(phone, name, tap, sees, times):
             print(f"MISSING {name} {number}", flush=True)
             time.sleep(25)
             took = "later" if phone.finds(sees, phone.look(), exact=True) else "never"
+            print(shell("logcat -d -v time -s alfonso-core | tail -25"), flush=True)
+            # Coming back to the front makes the app ask the computer once more.
+            shell("input keyevent KEYCODE_HOME")
+            time.sleep(4)
+            phone.starts()
+            time.sleep(4)
+            keeps(phone, phone.look(), f"{name}-{number}-came-back")
+            print(f"AFTER COMING BACK {name} {number}: {bool(phone.finds(sees, phone.look(), exact=True))}", flush=True)
         came.append(took)
         phone.back()
         phone.rests(3)

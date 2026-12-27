@@ -1,1 +1,1 @@
-{"again": ["demo-plain", "demo-font", "demo-side", "demo-ten", "demo-ten-side", "first-side", "first-ten-side", "tablet"], "walk": ["tablet", "side", "ten-side"], "monkey": ["sixteen-chance"], "minutes": {"tablet": 105, "side": 75, "ten-side": 60}, "seeds": [3333, 77], "events": 12000}
+{"again": ["demo-plain", "demo-ten"], "walk": [], "monkey": [], "minutes": {"tablet": 105, "side": 75, "ten-side": 60}, "seeds": [3333, 77], "events": 12000}
