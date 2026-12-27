@@ -83,6 +83,12 @@ sealed interface Order {
     data class Activate(val call: CallNumber) : Order
 
     /**
+     * The voice is ready, but another call can still have the sound. This doesn't ask Android for it, and gets no answer.
+     * The only one that is no action of `phone_call`: the core gives no order then, so the app reads it from the page of the call.
+     */
+    data class VoiceReady(val call: CallNumber) : Order
+
+    /**
      * Answered with [Report.CameraOn] or [Report.CameraOff], also when it's stopped or replaced before it runs. It takes the
      * place of the camera that is on.
      */
