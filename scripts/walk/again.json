@@ -1,4 +1,3 @@
 [
- {"id": "hebrew", "phones": ["hebrew", "ten-hebrew"], "steps": [{"wait": 3}, {"picture": "home"}, {"tap": "Filter"}, {"tap": "OpenCode 2"}, {"wait": 2}, {"picture": "filter"}, {"back": 1}, {"tap": "Menu"}, {"tap": "Settings"}, {"tap": "Storage"}, {"wait": 2}, {"picture": "storage"}]},
- {"id": "notifications", "phones": ["plain", "ten"], "grants": ["POST_NOTIFICATIONS"], "steps": [{"tap": "Menu"}, {"tap": "Settings"}, {"wait": 3}, {"picture": "row"}, {"tap": "Notifications"}, {"wait": 3}, {"picture": "page"}]}
+ {"id": "badge", "phones": ["tablet"], "steps": [{"wait": 3}, {"picture": "home"}, {"tap": "Pebble"}, {"wait": 3}, {"picture": "pebble"}, {"tap": "Ember"}, {"wait": 3}, {"picture": "ember"}]}
 ]
