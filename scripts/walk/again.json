@@ -1,4 +1,4 @@
 [
  {"id": "share-search", "phones": ["plain", "side", "ten-side"], "steps": [{"hold": "Menu"}, {"wait": 2}, {"tap": "A link that another app shares"}, {"wait": 3}, {"picture": "open"}, {"tap": "Search"}, {"wait": 4}, {"picture": "search"}, {"wait": 25}, {"picture": "later"}, {"type": "Moss"}, {"wait": 3}, {"picture": "typed"}, {"back": 1}, {"wait": 3}, {"picture": "after-back"}]},
- {"id": "call-words", "phones": ["plain", "side", "ten-side"], "steps": [{"hold": "Menu"}, {"wait": 2}, {"tap": "A call with the camera"}, {"wait": 3}, {"picture": "call"}, {"tap": "Mute"}, {"wait": 3}, {"picture": "muted"}, {"scroll": "down"}, {"wait": 2}, {"picture": "scrolled"}]}
+ {"id": "call-words", "phones": ["plain", "side", "ten-side"], "steps": [{"hold": "Menu"}, {"wait": 2}, {"tap": "A call with the camera"}, {"wait": 3}, {"picture": "call"}, {"tap": "Mute"}, {"wait": 3}, {"picture": "muted"}, {"scroll": "up"}, {"wait": 2}, {"picture": "scrolled-up"}, {"scroll": "down"}, {"wait": 2}, {"picture": "scrolled-down"}]}
 ]
