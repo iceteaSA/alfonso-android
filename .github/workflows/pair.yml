@@ -1,0 +1,192 @@
+name: Pair
+
+# One throwaway computer with the released CortexKit and one simulated phone with this app. The account's service is the stand-in of
+# phone-net, so nobody signs in anywhere and there's no account. The model is a program with prepared answers. Everything in the
+# pictures is invented.
+
+on:
+  push:
+    branches: ['ci/pair-real']
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  PYTHONDONTWRITEBYTECODE: 1
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+
+jobs:
+  app:
+    name: The debug app for real computers, and the stand-in
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # Scripts and workflows aren't in the app, so a change of them alone builds nothing anew.
+      - id: tree
+        run: |
+          tree="$(git ls-tree HEAD | awk '$4 != "scripts" && $4 != ".github"' | sha256sum | cut -c1-16)"
+          echo "of=$tree" >> "$GITHUB_OUTPUT"
+      - id: kept
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: target/walk
+          key: pair-app-2-${{ steps.tree.outputs.of }}
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: ./.github/actions/android
+      - if: steps.kept.outputs.cache-hit != 'true'
+        name: Build them
+        run: |
+          (cd rust && rustup toolchain install && rustup target add x86_64-linux-android)
+          (cd diagram/rust && rustup toolchain install && rustup target add x86_64-linux-android)
+          mkdir -p target/walk
+          (cd rust && cargo build --locked -p phone-net --example stand_in --target-dir ../target/stand-in)
+          cp target/stand-in/debug/examples/stand_in target/walk/
+          # The makers' own app without a screen, for tests. It plays the desk that hires the first agent.
+          git init -q target/callosum
+          git -C target/callosum fetch -q --depth 1 https://github.com/cortexkit/callosum.git e4313b0c2d53d40d521f65ba8f4d5ac14e012a46
+          git -C target/callosum checkout -q FETCH_HEAD
+          (cd target/callosum && cargo build --locked -p fed-app-stdio --target-dir ../fed-app)
+          cp target/fed-app/debug/fed-app-stdio target/walk/
+          source scripts/android-env.sh
+          ./gradlew -Palfonso.processor=x86_64 -Palfonso.world=none :app:assembleDebug
+          cp target/gradle/app/outputs/apk/debug/app-debug.apk target/walk/
+      - if: steps.kept.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
+        with:
+          path: target/walk
+          key: pair-app-2-${{ steps.tree.outputs.of }}
+      - name: Which addresses the app has
+        run: |
+          unzip -o -q target/walk/app-debug.apk 'lib/*' -d target/apk
+          strings -n 8 target/apk/lib/x86_64/*.so | grep -oE '(https?|wss?)://[a-z0-9.:-]*(cortexkit\.io|127\.0\.0\.1)[a-z0-9.:/_-]*' | sort | uniq -c
+          ! strings -n 8 target/apk/lib/x86_64/*.so | grep -q 'rdv\.cortexkit\.io'
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: app
+          path: target/walk
+          retention-days: 7
+
+  # The computer alone, without waiting for the app: whether a fresh one gets an agent is seen here first.
+  phone:
+    name: The phone and the computer
+    needs: app
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      PAIR: ${{ github.workspace }}/target/walk/pair/computer
+      WORD: /tmp/word
+      APP: ${{ github.workspace }}/target/walk/fed-app-stdio
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: app
+          path: target/walk
+      - run: python3 -m pip install --break-system-packages pillow
+      # Neither the phone nor the computer can reach the makers' real services for accounts and devices, whatever goes wrong. The phone
+      # asks this machine for names. Whoever tries is written down.
+      - name: Close the way to the real services
+        run: |
+          echo '127.0.0.9 account.cortexkit.io rdv.cortexkit.io' | sudo tee -a /etc/hosts
+          sudo touch /var/log/tried.txt && sudo chmod 666 /var/log/tried.txt
+          sudo nohup python3 scripts/walk/closed.py 127.0.0.9 443 /var/log/tried.txt > /dev/null 2>&1 &
+          sleep 1
+          getent hosts account.cortexkit.io rdv.cortexkit.io
+      - name: Let this user use the machine's virtualization
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+      # The user of this throwaway machine gets a password, because CortexKit asks for it before it lets a device in.
+      - name: A session and a password for this user
+        run: |
+          umask 077
+          word="$(openssl rand -hex 8)"
+          echo "::add-mask::$word"
+          printf '%s' "$word" > "$WORD"
+          echo "$USER:$word" | sudo chpasswd
+          sudo loginctl enable-linger "$USER"
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
+          mkdir -p "$PAIR/model" "$PAIR/outside"
+          for _ in $(seq 20); do [ -S "/run/user/$(id -u)/bus" ] && break; sleep 1; done
+          dpkg -l polkitd pkexec 2>/dev/null | tail -2
+      - name: Install the released CortexKit, as its guide says
+        run: |
+          ck="$HOME/.local/share/cortexkit/cmd/ck"
+          curl -fsSL https://cortexkit.io/install -o /tmp/install.sh
+          (timeout 900 bash /tmp/install.sh < /dev/null || true) > "$PAIR/install.txt" 2>&1
+          (timeout 900 "$ck" setup --yes --first-computer < /dev/null || true) >> "$PAIR/install.txt" 2>&1
+          tail -50 "$PAIR/install.txt"
+          "$ck" --version
+          (timeout 120 python3 scripts/walk/computer.py ck setup operator-prompt || true) 2>&1 | tail -20
+          policy="/usr/share/polkit-1/actions/io.cortexkit.subc.elevate.u$(id -u).policy"
+          ls -la "$policy" || true
+          "$ck" module list || true
+      # The address of the account's service is a setting of Connected Devices, and http has to be allowed by its two developer flags.
+      - name: The computer uses the stand-in
+        run: |
+          ck="$HOME/.local/share/cortexkit/cmd/ck"
+          printf '%s\n' '{"cloud":{"service_url":"ws://127.0.0.1:4700/v1/ws","relay_url":"ws://127.0.0.1:4700"},"network":{"router_port_mapping":false}}' > "$HOME/.config/cortexkit/callosum.jsonc"
+          mkdir -p "$HOME/.config/systemd/user/cortexkit-subc.service.d"
+          printf '%s\n' '[Service]' 'Environment=CALLOSUM_ALLOW_INSECURE_ENROLLMENT=1' 'Environment=CALLOSUM_ALLOW_INSECURE_RELAY=1' > "$HOME/.config/systemd/user/cortexkit-subc.service.d/pair-real.conf"
+          systemctl --user daemon-reload
+          systemctl --user restart cortexkit-subc.service
+          chmod +x target/walk/stand_in target/walk/fed-app-stdio
+          systemd-run --user --quiet --unit=pair-stand-in --property=StandardOutput=append:"$PAIR/stand-in.txt" --property=StandardError=append:"$PAIR/stand-in.txt" "$PWD/target/walk/stand_in" 127.0.0.1:4700 "$PAIR"
+          systemd-run --user --quiet --unit=pair-model --setenv=DAY_OUTSIDE_DIR="$PAIR/outside" python3 -u "$PWD/scripts/walk/model.py" 4010 "$PAIR/model"
+          for _ in $(seq 60); do "$ck" module status callosum 2>/dev/null | grep -q 'listen_addr: 0' && break; sleep 2; done
+          "$ck" config show callosum | grep cloud
+          test "$("$ck" config show callosum | grep -c '127.0.0.1:4700')" = 2
+          "$ck" module list
+      - name: The computer joins the account of the stand-in, and gets a project and an agent
+        run: |
+          python3 scripts/walk/computer.py enroll
+          python3 scripts/walk/computer.py group walk
+          mkdir -p ~/Work/garden && cd ~/Work/garden && git init -q -b main && echo '# Garden' > README.md && git add . && git -c user.name=me -c user.email=me@example.com commit -qm Start
+          cd "$GITHUB_WORKSPACE"
+          python3 scripts/walk/computer.py key || true
+          python3 scripts/walk/computer.py ck packages status --computer || true
+          python3 scripts/walk/computer.py project garden ~/Work/garden || true
+          timeout 600 python3 scripts/walk/computer.py hire garden Mina || echo '::warning::no agent'
+          tail -2 "$PAIR/model/requests.jsonl" | cut -c1-300 || true
+      - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 36
+          arch: x86_64
+          target: google_apis
+          profile: pixel_5
+          cores: 3
+          ram-size: 4096M
+          disable-animations: false
+          emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
+          script: |
+            scripts/walk/phone.sh nothing first-plain
+            WALK_PHONE=first-plain python3 -u scripts/walk/pair.py target/walk/pair/phone
+      - name: What is left to know
+        if: always()
+        run: |
+          echo 'who has tried to reach the real services:'; cat /var/log/tried.txt
+          cp /var/log/tried.txt target/walk/pair/ || true
+          rm -f "$PAIR/token" "$PAIR/context" "$PAIR/key.txt"
+          "$HOME/.local/share/cortexkit/cmd/ck" module logs callosum > "$PAIR/callosum.txt" 2>&1 || true
+          "$HOME/.local/share/cortexkit/cmd/ck" module logs prefrontal > "$PAIR/prefrontal.txt" 2>&1 || true
+          tail -40 "$PAIR/stand-in.txt"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: always()
+        with:
+          name: pair
+          path: target/walk/pair
+          if-no-files-found: ignore
+          retention-days: 7

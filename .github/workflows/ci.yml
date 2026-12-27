@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: ['**', '!ci/walk-3']
+    branches: ['**', '!ci/walk-3', '!ci/pair-real']
   pull_request:
   workflow_dispatch:
 

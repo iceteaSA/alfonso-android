@@ -99,12 +99,6 @@ impl Device {
     }
 
     fn row(&self) -> Value {
-        let candidate = |kind: &str, address: &String| {
-            json!({
-                "kind": kind, "provenance": "self_reported", "addr": address,
-                "generation": "1", "observed_at_ms": "1", "expires_at_ms": FAR_AHEAD,
-            })
-        };
         let at_home = self.at_home.iter().map(|its| candidate("lan", its));
         let public = self.public.iter().map(|its| candidate("public", its));
         let relay = self.says_relay.then(|| {
@@ -121,6 +115,13 @@ impl Device {
             "last_seen_ms": "1", "online": self.online, "reenrolled_after_tombstone": false,
         })
     }
+}
+
+fn candidate(kind: &str, address: &String) -> Value {
+    json!({
+        "kind": kind, "provenance": "self_reported", "addr": address,
+        "generation": "1", "observed_at_ms": "1", "expires_at_ms": FAR_AHEAD,
+    })
 }
 
 /// Something that has happened at the service. Connections are counted from 0.
@@ -201,6 +202,8 @@ pub(super) struct State {
     /// It signs with this one instead of its own.
     pub other_keys: Option<Arc<DeviceKeypair>>,
     pipes: HashMap<String, PublicKey>,
+    /// The addresses that real computers have told, each by its key.
+    at_home: HashMap<String, Vec<String>>,
 }
 
 enum Out {
@@ -216,8 +219,13 @@ enum Out {
 impl FakeService {
     /// Starts it, with an empty list.
     pub fn start(runtime: &Handle) -> Self {
+        Self::start_at(runtime, "127.0.0.1:0")
+    }
+
+    /// The same at this address, for a computer and a phone that are told it before.
+    pub fn start_at(runtime: &Handle, at: &str) -> Self {
         let bind = || -> io::Result<_> {
-            let listener = std::net::TcpListener::bind("127.0.0.1:0")?;
+            let listener = std::net::TcpListener::bind(at)?;
             listener.set_nonblocking(true)?;
             let address = listener.local_addr()?.to_string();
             let _runtime = runtime.enter();
@@ -280,6 +288,8 @@ impl FakeService {
             key: phone.public().to_hex(),
             signing_key: hex::encode(signing_key),
             name: "a phone".to_owned(),
+            platform: "android".to_owned(),
+            serves: false,
         });
     }
 
@@ -454,6 +464,12 @@ impl State {
         let phones = self.members.iter().map(|its| {
             let mut row = its.row();
             row["capabilities"] = self.approvals.capabilities(&its.key).into();
+            // A real computer joins by itself. It serves, and phones look only for those that do.
+            if its.serves {
+                row["capabilities"] = json!(["fed-serve"]);
+                let at_home = self.at_home.get(&its.key).into_iter().flatten();
+                row["candidates"] = at_home.map(|its| candidate("lan", its)).collect();
+            }
             row
         });
         let rows: Vec<Value> = computers.chain(phones).collect();
@@ -611,7 +627,7 @@ impl Inside {
             for notice in state.open_notices(&phone).into_iter().chain(deletion) {
                 let _ = out.send(Out::Signed(notice));
             }
-            state.connections.push((phone, out.clone()));
+            state.connections.push((phone.clone(), out.clone()));
             // The account may have ended for this phone during the handshake. Those who said so then haven't found this connection.
             let ended = match state.no {
                 Some(No::Removed) => Some(Out::Close(4001, "revoked")),
@@ -632,7 +648,7 @@ impl Inside {
                 message = socket.next() => match message {
                     Some(Ok(Message::Text(text))) => {
                         if let Ok(message) = parse_client_message(text.as_bytes()) {
-                            self.take(message, &out);
+                            self.take(message, &phone, &out);
                         }
                     }
                     Some(Ok(Message::Close(_)) | Err(_)) | None => break,
@@ -685,8 +701,16 @@ impl Inside {
         })
     }
 
-    fn take(&self, message: ClientMessage, out: &UnboundedSender<Out>) {
+    fn take(&self, message: ClientMessage, from: &str, out: &UnboundedSender<Out>) {
         match message {
+            // Where a real computer can be reached. Everybody in the account hears it.
+            ClientMessage::CandidateUpdate(update) => {
+                let mut state = lock(&self.state);
+                let at_home = update.lan_candidates.into_iter().map(|its| its.addr);
+                state.at_home.insert(from.to_owned(), at_home.collect());
+                let news = state.list();
+                state.tell(&news);
+            }
             ClientMessage::RelayOpen(open) => {
                 let Ok(peer) = PublicKey::from_hex(&open.to) else {
                     return;

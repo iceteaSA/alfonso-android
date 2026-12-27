@@ -87,6 +87,8 @@ enum Begun {
 /// A request to join, or a phone that has joined.
 struct Enrollment {
     view: EnrollmentView,
+    /// It's a computer that serves others, as a real one says when it joins.
+    serves: bool,
     tokens: HashSet<String>,
 }
 
@@ -128,13 +130,15 @@ pub(super) struct Member {
     pub key: String,
     pub signing_key: String,
     pub name: String,
+    pub platform: String,
+    pub serves: bool,
 }
 
 impl Member {
     pub fn row(&self) -> Value {
         json!({
             "x25519_pubkey_hex": self.key, "ed25519_pubkey_hex": self.signing_key,
-            "name": self.name, "platform": "android", "candidates": [],
+            "name": self.name, "platform": self.platform, "candidates": [],
             "last_seen_ms": "1", "online": true, "reenrolled_after_tombstone": false,
         })
     }
@@ -641,6 +645,7 @@ impl Inside {
                 }
                 accounts.enrollments.push(Enrollment {
                     view,
+                    serves: request.capabilities.iter().any(|its| its == "fed-serve"),
                     tokens: HashSet::new(),
                 });
                 accounts.enrollments.len() - 1
@@ -665,6 +670,9 @@ impl Inside {
     fn lets_in(&self, state: &mut super::service::State, member: Member, id: &str) -> Said {
         let key = PublicKey::from_hex(&member.key).expect("it was checked");
         state.takes(member);
+        // A real computer pairs only with devices of the list that it has.
+        let news = state.list();
+        state.tell(&news);
         let keys = state.other_keys.clone();
         let list = self.sign_with(keys.as_deref().unwrap_or(&self.keys), state.list(), 1);
         let said = json!({
@@ -771,6 +779,8 @@ impl Enrollment {
             key: self.view.device_id.clone(),
             signing_key: self.view.ed25519_pubkey_hex.clone(),
             name: self.view.device_name.clone(),
+            platform: self.view.platform.clone(),
+            serves: self.serves,
         }
     }
 }

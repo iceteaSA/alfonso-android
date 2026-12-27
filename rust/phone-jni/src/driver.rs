@@ -172,13 +172,15 @@ mod real {
     use crate::record;
 
     /// Where the person signs in, and what the account's requests go to.
-    const ACCOUNT: &str = "https://account.cortexkit.io";
+    const ACCOUNT: &str = "http://127.0.0.1:4700";
     /// Where the phone joins the account. It also has the list of the account's computers and the relay.
-    const DEVICES: &str = "https://rdv.cortexkit.io";
+    ///
+    /// **Only on this branch both are the stand-in of `phone-net` on a throwaway computer,** which `adb reverse` brings to the phone.
+    const DEVICES: &str = "http://127.0.0.1:4700";
 
     /// `None` when [`DEVICES`] can't be read as an address.
     pub(super) fn source(clock: &Arc<dyn Clock>, recorder: &Arc<Recorder>) -> Option<Source> {
-        let service = RendezvousConfig::for_service(DEVICES, false).ok()?;
+        let service = RendezvousConfig::for_service(DEVICES, true).ok()?;
         let recorder = recorder.clone();
         let driver = phone_net::maker(move |store| {
             let (records, numbers) = (recorder.clone(), recorder.clone());
