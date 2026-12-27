@@ -46,6 +46,21 @@ class LinksInTextsTest {
     }
 
     @Test
+    fun `the question about a link is still there after the phone was turned`() {
+        val opened = ArrayList<String>()
+        val door = LinksInTexts { opened += it }
+        door.open(target)
+
+        door.leaves(isChangingConfigurations = true)
+
+        assertEquals(target, door.asked.value)
+        assertEquals(emptyList<String>(), opened)
+        door.leaves(isChangingConfigurations = false)
+        assertEquals(null, door.asked.value)
+        assertEquals(emptyList<String>(), opened)
+    }
+
+    @Test
     fun `a link whose words match where it leads opens without a question`() {
         val opened = ArrayList<String>()
         val door = LinksInTexts { opened += it }

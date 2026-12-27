@@ -35,13 +35,15 @@ internal class LinksInTexts(private val follow: (String) -> Unit) {
     fun cancel() {
         askedNow.value = null
     }
+
+    fun leaves(isChangingConfigurations: Boolean) = cancel()
 }
 
 /** The sheet of the one door, laid over whatever page asked for it. */
 @Composable
 internal fun LinksInTextsOver(app: AlfonsoApplication) {
     val door = app.linksInTexts
-    DisposableEffect(door) { onDispose { door.cancel() } }
+    DisposableEffect(door) { onDispose { door.leaves(false) } }
     val target = door.asked.value ?: return
     val misled = target.misled ?: return
     OpenLinkSheet(
