@@ -18,6 +18,9 @@ RUNNER=androidx.test.runner.AndroidJUnitRunner
 # Only the tests of alerts seal messages, and for that they need the hooks.
 options=(-Palfonso.processor=x86_64)
 if [ "${2:-}" = push ]; then options+=(-Palfonso.hooks=true); fi
+# The story begins anew with each process, and its time of day, too. The app then takes its own note for one from the future, and forgets the
+# page. In this world the time of day stands still.
+if [ "${2:-}" = drafts ]; then options+=(-Palfonso.world=still); fi
 
 # tests MODULE NAME [class|notClass VALUE]: one run, whose results are kept under NAME.
 tests() {
@@ -86,20 +89,41 @@ one_by_one() {
   if [ "$module" = app ]; then adb uninstall "${app%.test}" > /dev/null || true; fi
 }
 
-# Each phase is a process of its own. Gradle would delete the app and its files in between.
-# phases NAME TEST
+# phases NAME TEST: each phase is a process of its own. Gradle would delete the app and its files in between.
+#
+# The first phase only prepares. Its alert is lost when the demo's core names the computer's own keys a moment too early, and then it's
+# tried again with a new app. That says nothing about the second phase, which is tried once.
 phases() {
-  local app=io.cortexkit.alfonso.push.test phase said test="io.cortexkit.alfonso.push.$2"
+  local app=io.cortexkit.alfonso.push.test test="io.cortexkit.alfonso.push.$2" try is_ready=no
   adb uninstall "$app" > /dev/null || true
   adb install -r -t target/gradle/push/outputs/apk/androidTest/debug/push-debug-androidTest.apk
-  for phase in before after; do
-    echo "=== $1, $phase"
-    said="$results/$1-$phase.txt"
-    adb shell am instrument -w -r -e alfonsoTapPhase "$phase" -e class "$test" "$app/$RUNNER" | tee "$said"
-    if ! grep -q '^OK (1 test)' "$said"; then red=1; fi
-    adb shell am kill "$app"
-    echo "still running: $(adb shell pidof "$app" || echo no)"
+  for try in 1 2 3 4 5 6; do
+    adb shell pm clear "$app" > /dev/null
+    phase before "$1-before-$try"
+    if [ "$how" = passed ]; then is_ready=yes && break; fi
   done
+  if [ "$is_ready" = no ]; then
+    echo "NOT READY $1: the first phase never got as far as the end of the process"
+    red=1
+    return
+  fi
+  phase after "$1-after"
+  if [ "$how" != passed ]; then red=1; fi
+  adb uninstall "$app" > /dev/null || true
+}
+
+# phase PHASE NAME: sets how.
+phase() {
+  echo "=== $2"
+  adb logcat -b all -c || true
+  adb shell am instrument -w -r -e alfonsoTapPhase "$1" -e class "$test" "$app/$RUNNER" < /dev/null | tr -d '\r' > "$results/$2.txt" || true
+  adb logcat -d -b all | gzip > "$results/$2.log.gz" || true
+  how=FAILED
+  if grep -q '^OK (1 test)' "$results/$2.txt"; then how=passed; fi
+  echo "$how $2"
+  if [ "$how" != passed ]; then grep -m 3 'stack=\|shortMsg=\|^	at io.cortexkit' "$results/$2.txt" || true; fi
+  adb shell am kill "$app"
+  echo "still running: $(adb shell pidof "$app" || echo no)"
 }
 
 case "${1:-}" in
@@ -127,13 +151,14 @@ run)
     fi
     ;;
   push)
-    tests push push
-    # It needs an app that was never asked, and the tests above allow everything.
-    tests push push-permission class io.cortexkit.alfonso.push.PermissionOnPhoneTest
+    # First, because the test with the locked screen can leave a phone on which no page gets to the front any more.
     if grep -q alfonsoTapPhase push/src/androidTest/kotlin/io/cortexkit/alfonso/push/AlertsOnPhoneTest.kt; then
       phases push-tap AlertsOnPhoneTest#aTapSurvivesTheEndOfTheProcessBeforeItsPageOpens
       phases push-untapped UntappedAlertOnPhoneTest#anAlertThatNobodyTappedStillOpensAfterTheEndOfTheProcess
     fi
+    tests push push
+    # It needs an app that was never asked, and the tests above allow everything.
+    tests push push-permission class io.cortexkit.alfonso.push.PermissionOnPhoneTest
     ;;
   host)
     tests host host

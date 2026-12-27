@@ -4,7 +4,7 @@ name: Phones
 
 on:
   push:
-    branches: ['ci/phones', 'ci/phones-joined']
+    branches: ['ci/phones*']
 
 permissions:
   contents: read
@@ -24,7 +24,7 @@ jobs:
       fail-fast: false
       matrix:
         # A phone of its own for each, so that a crash, a PIN or a wide window of one can't reach the next.
-        part: [drafts]
+        part: ${{ fromJSON(github.ref_name == 'ci/phones' && '["push", "drafts"]' || '["app", "exchange", "push", "call", "host", "files", "drafts"]') }}
         phone:
           - { android: 10, level: 29 }
           - { android: 16, level: 36 }

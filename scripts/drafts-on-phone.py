@@ -3,7 +3,8 @@
 
     scripts/drafts-on-phone.py APK FOLDER
 
-It installs the debug app with its demo, and deletes its data before each try. It only observes, so whatever becomes of the form is no
+It installs the debug app, which has to be built with `-Palfonso.world=still`: only there the time of day is the same after a new start, and
+the app forgets a page whose note seems to come from the future. It deletes the data before each try. It only observes, so whatever becomes of the form is no
 failure. It fails when it couldn't look. The pictures and what `uiautomator` saw come into FOLDER.
 """
 import re
@@ -153,6 +154,8 @@ def tries(folder, what, way, ends):
     shell("input keyevent KEYCODE_HOME")
     time.sleep(5)
     if ends:
+        # Where the person was is in it. An app that ends before it's written has nothing to come back to.
+        until("the note is written", lambda: "note" in shell(f"run-as {APP} ls no_backup/core").split())
         def is_ended():
             shell(f"am kill {APP}")
             return not pid()
@@ -169,7 +172,8 @@ def tries(folder, what, way, ends):
     if ends == (pid() == old):
         raise CouldNotLook(f"{name}: the process was {old} and is {pid()}")
     became = "the form is gone" if now is None else "all of it is there" if now == wanted else f"{now} instead of {wanted}"
-    print(f"RESULT {name}: {became} (process {old} -> {pid()}, task {place} -> {task()})", flush=True)
+    seen = [words for words, _, package in screen() if package == APP][:6]
+    print(f"RESULT {name}: {became}. In front: {seen} (process {old} -> {pid()}, task {place} -> {task()})", flush=True)
 
 
 def main():

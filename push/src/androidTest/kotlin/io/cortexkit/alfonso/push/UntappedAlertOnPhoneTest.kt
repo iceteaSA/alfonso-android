@@ -27,7 +27,6 @@ class UntappedAlertOnPhoneTest {
                 leavePage()
                 clearAll()
                 prepareAlerts()
-                openPage()
                 app.alerts.arrived(question("untapped", at = System.currentTimeMillis()))
                 saved.writeText(checkNotNull(one("untapped").notification.extras.getString(TICKET)))
                 clearAll()
