@@ -33,6 +33,7 @@ import io.cortexkit.alfonso.bridge.features.OnArtifacts
 import io.cortexkit.alfonso.bridge.join.Proof
 import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.flows.allFlows
+import io.cortexkit.alfonso.fonso.DiscardMakeup
 import io.cortexkit.alfonso.home.AllFonsos
 import io.cortexkit.alfonso.home.Around
 import io.cortexkit.alfonso.home.Artifacts
@@ -55,6 +56,7 @@ import io.cortexkit.alfonso.navigation.Where
 import io.cortexkit.alfonso.pairing.NotConfirmedScreen
 import io.cortexkit.alfonso.ui.LocalWindowLayout
 import io.cortexkit.alfonso.ui.WindowLayout
+import io.cortexkit.alfonso.words.MakeupWords
 import kotlinx.coroutines.delay
 
 /** For so long the first frame says nothing. Then something is slow, and the person wants to know that the app is at it. */
@@ -173,12 +175,21 @@ internal fun AtHome(core: Core, navigator: Navigator, open: OpenPages, facts: Ap
 @Composable
 internal fun AtDeskRail(core: Core, navigator: Navigator, open: OpenPages, home: HomePage?, where: Where) {
     val application = LocalContext.current.applicationContext as AlfonsoApplication
+    val screens = application.screens
     val bell by core.pages.bell.collectAsStateWithLifecycle()
     val badge = bell?.facts?.let { it.approvals + it.questions + it.account + it.features + it.notices } ?: 0L
     DeskRail(
-        shownHome(home, open.requestedFonso), remember { Around(ways) }, where.isAll, badge, application.screens::picksAtDesk,
-        navigator::showAll, { navigator.open(Sheet.Bell) }, navigator::goesHomeWay,
+        shownHome(home, open.requestedFonso), remember { Around(ways) }, where.isAll, badge, screens::picksAtDesk,
+        screens::showsAllAtDesk, { navigator.open(Sheet.Bell) }, { if (it == Way.Fonsos) screens.showsAllAtDesk() else navigator.goesHomeWay(it) },
     )
+}
+
+@Composable
+internal fun DeskMakeupExit(core: Core, screens: Screens, opening: Long) {
+    val made by core.pages.makeup.collectAsStateWithLifecycle()
+    val page = made?.takeIf { it.opening == opening }?.page ?: return
+    val bar = page.bar ?: return
+    DiscardMakeup(bar, MakeupWords(page.fonso.name, page.computer?.name), screens::staysAtDesk, screens::discardsAtDesk)
 }
 
 @Composable
