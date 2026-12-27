@@ -65,6 +65,7 @@ class Covered internal constructor() {
 fun WithBar(bar: @Composable () -> Unit, over: (@Composable () -> Unit)? = null, onBeside: (() -> Unit)? = null, isOverBar: Boolean = false, page: @Composable (Covered) -> Unit) {
     val covered = remember { Covered() }
     val overlays = LocalOverlays.current
+    val under = WindowInsets.navigationBars.union(WindowInsets.ime)
     Layout(
         {
             Box(Modifier.semantics { isTraversalGroup = true }) {
@@ -89,7 +90,9 @@ fun WithBar(bar: @Composable () -> Unit, over: (@Composable () -> Unit)? = null,
     ) { (behind, below, above), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         // With large letters and a long text the field scrolls earlier, so that something of the page can still be seen.
-        val low = below.measure(loose.copy(minWidth = constraints.maxWidth, maxHeight = (constraints.maxHeight - 100.dp.roundToPx()).coerceAtLeast(0)))
+        // On a phone on its side the keyboard leaves so little that the words of the bar need most of it.
+        val seen = minOf(100.dp.roundToPx(), (constraints.maxHeight - under.getBottom(this)) / 3).coerceAtLeast(0)
+        val low = below.measure(loose.copy(minWidth = constraints.maxWidth, maxHeight = (constraints.maxHeight - seen).coerceAtLeast(0)))
         covered.pixels = low.height
         overlays.foot = low.height
         val whole = behind.measure(constraints)
