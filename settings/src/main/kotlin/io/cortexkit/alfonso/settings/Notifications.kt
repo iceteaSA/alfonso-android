@@ -26,7 +26,7 @@ import io.cortexkit.alfonso.words.R
  */
 data class NotificationFacts(val canArrive: Boolean, val isAllowed: Boolean, val groups: List<Pair<Group, Boolean>>, val cantBeOpened: Boolean) {
     /** What the first page of the settings says of them. */
-    val areOn get() = isAllowed
+    val areOn get() = canArrive && isAllowed
 }
 
 /** Where the page leads. */

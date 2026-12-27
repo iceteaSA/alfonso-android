@@ -249,7 +249,7 @@ internal const val TERMS = "https://cortexkit.io/terms"
 
 private fun firstPage(facts: AppFacts?, account: AccountFacts?, stored: Long?, settings: AppSettings) = SettingsFacts(
     AccountCard(facts?.accountAddress?.text, facts?.ownName, facts?.accountTrouble, account?.deletion), settings.look?.appearance ?: Appearance.System,
-    notifications = settings.permission?.let { it == AlertPermission.Allowed }, stored,
+    notifications = settings.notifications(cantBeOpened = facts?.alertsCantReach == true)?.areOn, stored,
     canDelete = account?.offersDeletion == true, version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
 )
 

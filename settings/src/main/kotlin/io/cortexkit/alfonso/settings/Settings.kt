@@ -35,7 +35,7 @@ import io.cortexkit.alfonso.words.size
 /**
  * What the first page of the settings shows. A row whose value nobody can say yet has none.
  *
- * @property notifications whether Android shows any of this app. Null until it's known.
+ * @property notifications whether any can arrive and Android shows them. Null until it's known.
  * @property stored how many bytes the app keeps on the phone. Null until all of it was counted.
  * @property canDelete whether the deletion of the account can be asked for. Not while one waits: then the card of the account says so.
  * @property version the app's, with the number of the build: "1.0 (12)".
