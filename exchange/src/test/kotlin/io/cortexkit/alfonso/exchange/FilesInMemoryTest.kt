@@ -76,7 +76,7 @@ class FilesInMemoryTest {
         }
         FilesInMemory(provider, Writes(), threads, main).save(address, key, said::add)
         assertTrue(stopped === assertThrows(AssertionError::class.java) { threads.run() })
-        assertEquals(1, places.seen.getValue(address.text).size)
+        assertEquals(1, places.seen.getValue(address.text)?.size)
         assertTrue(said.isEmpty())
 
         FilesInMemory(places, Writes(), threads, main)

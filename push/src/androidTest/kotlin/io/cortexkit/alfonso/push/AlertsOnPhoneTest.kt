@@ -145,10 +145,11 @@ class AlertsOnPhoneTest {
         val saved = File(app.cacheDir, "unfinished-alert-tap")
         when (tapPhase) {
             "before" -> {
-                openPage()
-                instrumentation.runOnMainSync { app.alerts.open = null }
+                // At once: the core soon names the computer's own keys, and from then on nothing opens that this one has sealed.
                 app.alerts.arrived(question("unfinished", at = System.currentTimeMillis()))
                 val alert = one("unfinished").notification
+                openPage()
+                instrumentation.runOnMainSync { app.alerts.open = null }
                 val ticket = checkNotNull(alert.extras.getString(TICKET))
                 openPage("--es $TICKET $ticket")
                 val idle = CountDownLatch(1)
