@@ -109,6 +109,73 @@ fn every_recorded_answer_shows_its_page() {
     assert_eq!(pages.len(), expected.len());
 }
 
+/// The same without what says why, as an older service answers.
+fn without_causes(of: &Value) -> Value {
+    match of {
+        Value::Object(members) => (members.iter())
+            .filter(|(name, _)| *name != "causes")
+            .map(|(name, value)| (name.clone(), without_causes(value)))
+            .collect(),
+        Value::Array(all) => all.iter().map(without_causes).collect(),
+        other => other.clone(),
+    }
+}
+
+/// Newer services say why, beside everything else. That takes nothing away from what a page shows today.
+#[test]
+fn an_answer_with_causes_shows_the_same_page() {
+    const SET: &str = "flows-causes-v1-pretag";
+    let mut seen = 0;
+    let mut same = |name: &str, with: &Value, before: &Value| {
+        assert!(with.to_string().contains("\"causes\""), "{name}");
+        assert!(!before.to_string().contains("\"causes\""), "{name}");
+        assert_eq!(shown(name, with), shown(name, before), "{name}");
+        seen += 1;
+    };
+    for file in [
+        "phone.json",
+        "phone-moved.json",
+        "catalog-keys.json",
+        "catalog-connect.json",
+    ] {
+        for (name, sample) in read(SET, file).as_object().expect("answers") {
+            same(name, sample, &without_causes(sample));
+        }
+    }
+    let details = read(SET, "phone-card.json");
+    same("details-card", &details, &without_causes(&details));
+    let before = read(SET, "phone-extra-legacy.json");
+    for (name, sample) in read(SET, "phone-extra.json").as_object().expect("answers") {
+        same(name, sample, &before[name]);
+    }
+    assert!(seen > 25, "{seen}");
+
+    // The change builds on the first frame of the older recording, and leads to the snapshot beside it.
+    let watch = read(SET, "watch.json");
+    let first = read(WATCH, "snapshot.json");
+    assert_eq!(watch["changes"]["base"], first["digest"]);
+    let after = |frames: &[&Value], end: &Value| {
+        let mut phone = Phone::new(1);
+        for frame in frames {
+            phone.is_told(0, &bytes(frame));
+        }
+        let mut to = String::new();
+        write_page(&mut to, &phone);
+        let code = end["code"].as_str().expect("a code");
+        phone.watch_ends(0, WatchEnd::Refused(code));
+        writeln!(to, "{:?}", phone.notes()).unwrap();
+        to
+    };
+    let changed = after(&[&first, &watch["changes"]], &watch["error"]);
+    let older = without_causes(&watch);
+    assert_eq!(
+        changed,
+        after(&[&first, &older["changes"]], &older["error"])
+    );
+    assert_eq!(changed, after(&[&watch["snapshot"]], &watch["error"]));
+    assert_ne!(changed, after(&[&first], &watch["error"]));
+}
+
 /// The frames of one watch with changes, and refusals to open one.
 const WATCH: &str = "flows-overview-watch-v2";
 
