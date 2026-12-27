@@ -4,6 +4,7 @@ plugins {
 
 android {
     namespace = "io.cortexkit.alfonso.exchange"
+    defaultConfig { testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner" }
     // The cases that Rust and Kotlin both have to pass.
     sourceSets.named("test") { resources.directories.add("../rust/phone-core/fixtures") }
 }
@@ -16,6 +17,9 @@ dependencies {
     implementation(project(":ui:things"))
     implementation(project(":words"))
     implementation(libs.androidx.core)
+    androidTestImplementation(libs.junit)
+    androidTestImplementation(libs.androidx.test.runner)
+    androidTestImplementation(libs.androidx.test.junit)
 }
 
 // ShareSheetTest compares the number of targets that Kotlin has with the core's own.
