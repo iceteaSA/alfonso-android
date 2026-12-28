@@ -1,0 +1,163 @@
+diff --git a/rust/phone-net/src/fakes/service.rs b/rust/phone-net/src/fakes/service.rs
+index e68116ee..596b7d21 100644
+--- a/rust/phone-net/src/fakes/service.rs
++++ b/rust/phone-net/src/fakes/service.rs
+@@ -17,7 +17,8 @@ use serde_json::{Value, json};
+ use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWriteExt as _, duplex};
+ use tokio::net::{TcpListener, TcpStream};
+ use tokio::runtime::Handle;
+-use tokio::sync::mpsc::{UnboundedSender, unbounded_channel};
++use tokio::sync::Barrier;
++use tokio::sync::mpsc::{UnboundedReceiver, UnboundedSender, unbounded_channel};
+ use tokio::task::AbortHandle;
+ use tokio_tungstenite::WebSocketStream;
+ use tokio_tungstenite::tungstenite::Message;
+@@ -204,6 +205,28 @@ pub(super) struct State {
+     pipes: HashMap<String, PublicKey>,
+     /// The addresses that real computers have told, each by its key.
+     at_home: HashMap<String, Vec<String>>,
++    /// The two ends of a way over the relay between two that are both connected here. The opener has the first one.
++    ends: HashMap<String, [Option<End>; 2]>,
++}
++
++/// One end of such a way.
++struct End {
++    out: UnboundedSender<Message>,
++    into: UnboundedReceiver<Message>,
++    both_are_here: Arc<Barrier>,
++}
++
++fn two_ends() -> [Option<End>; 2] {
++    let ((to_b, from_a), (to_a, from_b)) = (unbounded_channel(), unbounded_channel());
++    let both = Arc::new(Barrier::new(2));
++    let end = |out, into, both_are_here| {
++        Some(End {
++            out,
++            into,
++            both_are_here,
++        })
++    };
++    [end(to_b, from_b, both.clone()), end(to_a, from_a, both)]
+ }
+ 
+ enum Out {
+@@ -564,7 +587,7 @@ impl Inside {
+             let _ = self.answer(&mut stream).await;
+             return;
+         }
+-        let (mut path, mut phone) = (String::new(), None);
++        let (mut path, mut phone, mut is_second) = (String::new(), None, false);
+         let refused = {
+             let state = lock(&self.state);
+             let others = (state.speaks.as_ref()).filter(|speaks| !speaks.contains(&"rdv-v1"));
+@@ -584,6 +607,7 @@ impl Inside {
+             path = request.uri().path().to_owned();
+             let token = request.headers().get("authorization");
+             let token = token.and_then(|token| token.to_str().ok()?.strip_prefix("Bearer "));
++            is_second = token == Some(URL_SAFE_NO_PAD.encode(b"b token").as_str());
+             phone = token.and_then(phone_of);
+             let run_out = || lock(&self.state).refuses(token?);
+             if let (Some((status, body)), true) = (refused.or_else(run_out), path == "/v1/ws") {
+@@ -602,7 +626,15 @@ impl Inside {
+             return;
+         };
+         match path.strip_prefix("/v1/pipe/") {
+-            Some(pipe) => self.relay(socket, pipe).await,
++            Some(pipe) => {
++                let end = (lock(&self.state).ends.get_mut(pipe))
++                    .map(|ends| ends[usize::from(is_second)].take());
++                match end {
++                    Some(Some(end)) => self.joins(socket, end).await,
++                    Some(None) => self.log.push(ServiceSeen::TurnedAway),
++                    None => self.relay(socket, pipe).await,
++                }
++            }
+             None => self.control(socket, phone.unwrap_or_default()).await,
+         }
+     }
+@@ -717,6 +749,28 @@ impl Inside {
+                 };
+                 self.log.push(ServiceSeen::WantsRelay(peer));
+                 let mut state = lock(&self.state);
++                let to = peer.to_hex();
++                let there = (state.connections.iter().rev())
++                    .find(|(its, connection)| *its == to && !connection.is_closed());
++                let there = there.map(|(_, connection)| connection.clone());
++                if let (false, Some(there)) = (state.on_relay.contains_key(&peer), there) {
++                    let pipe = format!("01J{:023}", state.pipes.len());
++                    state.pipes.insert(pipe.clone(), peer);
++                    state.ends.insert(pipe.clone(), two_ends());
++                    let grant = |side: &str, token: &[u8], other: &str| {
++                        json!({
++                            "type": "relay_grant", "pipe_id": pipe,
++                            "relay_url": format!("ws://{}/v1/pipe/{pipe}", self.address),
++                            "pipe_token": URL_SAFE_NO_PAD.encode(token), "side": side, "peer": other,
++                            "issued_at_ms": "1", "expires_at_ms": "60001",
++                        })
++                    };
++                    let mut openers = grant("a", b"a token", &to);
++                    openers["of_seq"] = json!(open.seq);
++                    let _ = there.send(Out::Plain(grant("b", b"b token", from)));
++                    let _ = out.send(Out::Plain(openers));
++                    return;
++                }
+                 if !state.on_relay.contains_key(&peer) {
+                     let _ = out.send(Out::Plain(json!({
+                         "type": "refusal", "of_type": "relay_open", "of_seq": open.seq,
+@@ -747,6 +801,56 @@ impl Inside {
+         }
+     }
+ 
++    /// One end of a way over the relay between two that are both connected here: hands on what comes, as soon as both are there.
++    async fn joins(&self, mut socket: WebSocketStream<TcpStream>, mut end: End) {
++        if send(&mut socket, &challenge("relay_challenge"))
++            .await
++            .is_none()
++            || !matches!(next(&mut socket).await, Some(ClientMessage::RelayHello(_)))
++        {
++            return;
++        }
++        let both =
++            tokio::time::timeout(std::time::Duration::from_secs(60), end.both_are_here.wait());
++        if both.await.is_err()
++            || send(&mut socket, &json!({"type": "relay_ready"}))
++                .await
++                .is_none()
++        {
++            return;
++        }
++        println!("one end of the relay is ready");
++        loop {
++            tokio::select! {
++                message = socket.next() => match message {
++                    Some(Ok(message @ Message::Binary(_))) => {
++                        if end.out.send(message).is_err() {
++                            break;
++                        }
++                    }
++                    Some(Ok(Message::Close(_)) | Err(_)) | None => break,
++                    Some(Ok(_)) => {
++                        let _ = socket.flush().await;
++                    }
++                },
++                message = end.into.recv() => match message {
++                    Some(message) => {
++                        if socket.send(message).await.is_err() {
++                            break;
++                        }
++                    }
++                    None => break,
++                },
++            }
++        }
++        println!("one end of the relay is over");
++        let close = CloseFrame {
++            code: 4005.into(),
++            reason: "peer_closed".into(),
++        };
++        let _ = socket.close(Some(close)).await;
++    }
++
+     /// One way over the relay: hands the bytes on to the computer and back.
+     async fn relay(&self, mut socket: WebSocketStream<TcpStream>, pipe: &str) {
+         let (peer, computer) = {

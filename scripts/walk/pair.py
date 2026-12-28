@@ -501,6 +501,7 @@ def far_away():
         told["seconds since the start of the app"] = round(time.monotonic() - began)
         told["the page"] = seen(picture("far-away", phone.rests()))
         told["packets that were stopped"] = subprocess.run(["sudo", "iptables", "-L", "INPUT", "-v", "-n"], capture_output=True, text=True).stdout.splitlines()[2:3]
+        told["the computer's own words"] = [line[-260:] for line in computer.ck("module", "logs", "callosum", shows=False)[1].splitlines() if re.search(r"relay|carrier|pipe", line, re.I)][-8:]
         told["the stand-in"] = (Path(os.environ["PAIR"]) / "stand-in.txt").read_text().splitlines()[-6:]
     finally:
         shuts(number, False)
