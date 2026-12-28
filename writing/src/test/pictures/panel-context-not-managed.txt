@@ -5,8 +5,8 @@ button “Claude Opus 5.6  high”  81,559.7 177.3x48
 button “New plan, Waiting”  24,617.3 312x48
     54,631 62x21 New plan
     261,631.3 47x20 Waiting
-button “Magic Context doesn’t manage this chat, so this is the provider’s total alone.”  24,666 312x48
-    24,672 312x36 in 2 lines Magic Context doesn’t manage this chat, so this is the provider’s total alone.
+button “Context and Memory Manager doesn’t manage this chat, so this is the provider’s total alone.”  24,666 312x48
+    24,672 312x36 in 2 lines Context and Memory Manager doesn’t manage this chat, so this is the provider’s total alone.
 button “Photo”  24,714 71x58
     42.3,746 34.3x18 Photo
 button “Camera”  104,714 71x58

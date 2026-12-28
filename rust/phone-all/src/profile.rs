@@ -387,7 +387,7 @@ impl Feature for Profile {
                                 patience.learn(since, now.steady);
                             }
                             Err(Failure::TooSlow) => patience.was_too_short(),
-                            Err(Failure::Lost | Failure::NotSent) => {}
+                            Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {}
                         }
                     }
                     let came = result.as_deref().map_or(Came::Nothing, Came::Answer);

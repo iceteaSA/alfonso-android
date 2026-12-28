@@ -96,6 +96,28 @@ fn a_command_that_is_given_again_is_what_its_line_says() {
     }
 }
 
+/// It isn't kept for the hours that a restore takes, and its end says why. A service that isn't there has another end.
+#[test]
+fn a_tap_ends_while_its_computer_is_being_brought_back() {
+    for (why, end) in [
+        (NotRun::Restoring, End::Restoring),
+        (NotRun::NotReady, End::NotSent),
+        (NotRun::Updating, End::NotSent),
+    ] {
+        let mut bench = Bench::new();
+        gives(&mut bench, quiet(), false);
+        for _ in 0..200 {
+            if bench.changes.is_empty() {
+                bench.waits(SECOND);
+            } else {
+                bench.change_ends(ChangeEnd::DidNotRun(why));
+            }
+        }
+        assert_eq!(bench.replies, [(1, end)], "{why:?}");
+        assert!(bench.changes.is_empty());
+    }
+}
+
 /// For a tap these are a no of the computer, and trying longer wouldn't help.
 #[test]
 fn not_offered_and_too_large_are_a_refusal() {

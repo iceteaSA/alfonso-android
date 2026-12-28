@@ -1252,8 +1252,9 @@ impl World {
                 };
                 self.brought_nothing(&open);
                 let refused = match word {
-                    // It will be there again in a moment, and is asked then.
-                    Word::Refused(_, refusal) => (refusal != Refusal::Updating).then_some(true),
+                    // It will be there again, in a moment or in some hours, and is asked then.
+                    Word::Refused(_, Refusal::Updating | Refusal::Restoring) => None,
+                    Word::Refused(..) => Some(true),
                     _ => None,
                 };
                 self.keys_were_read(number, open.thing, refused);

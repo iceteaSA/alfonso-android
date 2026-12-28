@@ -5,14 +5,12 @@ text “SWE head persona”  22,88 316x20
     22,88 316x20 SWE head persona
 tab “Tools”, chosen  16,124 68.7x36
     33.3,134 34.3x16.3 Tools
-tab “Flows”, not chosen  84.7,124 71.3x36
-    102,134 37x16.3 Flows
-tab “Skills”, not chosen  156,124 68.7x36
-    173.3,134 34.3x16.3 Skills
-tab “Workers”, not chosen  224.7,124 86.7x36
-    242,134 52.3x16.3 Workers
-tab “Plugins”, not chosen  311.3,124 32.7x36
-    328.7,134 47.7x16.3 Plugins
+tab “Automations”, not chosen  84.7,124 115.7x36
+    102,134 81.3x16.3 Automations
+tab “Skills”, not chosen  200.3,124 68.7x36
+    217.7,134 34.3x16.3 Skills
+tab “Workers”, not chosen  269,124 75x36
+    286.3,134 52.3x16.3 Workers
 text “Showing what studio said at 1:06 PM.”  24,170 216.7x18
     24,170 216.7x18 Showing what studio said at 1:06 PM.
 heading “Mandatory, MANDATORY, 3”  22,224 101.3x18

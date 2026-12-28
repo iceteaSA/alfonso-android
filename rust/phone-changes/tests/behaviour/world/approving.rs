@@ -322,7 +322,8 @@ impl World {
                 yes.sends == 0
             }
             End::MaybeArrived { .. } => yes.was_kept || yes.core < self.core,
-            End::Done(_) | End::TakenBack => false,
+            // The shared rules for a signed yes don't tell a restore from any other service that isn't there.
+            End::Done(_) | End::Restoring | End::TakenBack => false,
         };
         let story = self.story();
         assert_eq!(before, None, "{id:?} has two replies: {story}");

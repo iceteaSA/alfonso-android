@@ -122,7 +122,6 @@ fn told_of(computer: &Computer, is_open: bool) -> (Told, Option<Session>) {
         key: computer.key.clone(),
         number: ComputerId(computer.id.0),
         is_here: session.is_some(),
-        clock_ahead: computer.clock_ahead,
         offers: is_known.then(|| Offers {
             reading: offers(READ) == Offer::Yes,
             watch: offers(WATCH) == Offer::Yes,

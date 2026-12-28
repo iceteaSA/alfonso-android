@@ -84,7 +84,7 @@ fun KeysPages(
             is SignInsAt.One -> SignInScreen(page, does, leads)
             is SignInsAt.Access -> AccessScreen(page, does, leads)
             // The core never says that it's here: it goes to what it has found, or to the list.
-            is SignInsAt.Credential -> Unit
+            is SignInsAt.Credential, is SignInsAt.Provider -> Unit
         }
         if (which == top && page != null && page.at == at) page.sheet?.let { ChoosingSheet(it, page.one, does) }
     }

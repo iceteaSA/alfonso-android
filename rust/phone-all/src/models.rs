@@ -6,6 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use phone_feature::causes::{self, Reasons, Trouble, Wanted};
 use phone_feature::{Call, Facts, Failure, Millis, Offer, Session};
 use phone_hiring::{Ask, read_model_names};
 use phone_programs::{ModelsWhy, Program, ProgramStatus};
@@ -91,6 +92,21 @@ pub(crate) fn read_empty(bytes: &[u8]) -> Option<WhyEmpty> {
     WhyEmpty::of(body.get("empty")?.get("reason")?.as_str()?)
 }
 
+/// A successful but empty list can explain itself just as a refused read can.
+pub(crate) fn empty_reasons(bytes: &[u8]) -> Option<Reasons> {
+    let body = body(bytes)?;
+    body.get("models")?.as_array()?.is_empty().then_some(())?;
+    Reasons::in_value(&body)
+}
+
+pub(crate) fn trouble(
+    facts: &Facts,
+    computer: &ComputerKey,
+    reasons: &Reasons,
+) -> Option<Box<Trouble>> {
+    causes::say(facts, computer, STRIATUM, Wanted::Reading, reasons).map(Box::new)
+}
+
 /// A runner may not find newly usable credentials as soon as the program becomes ready.
 const LOGIN_GRACE: Millis = 330_000;
 
@@ -158,7 +174,7 @@ impl Installations {
         {
             Some(ModelsWhy::Pending)
         } else {
-            why.map(Into::into)
+            why.and_then(ModelsWhy::from_reason)
         }
     }
 }
@@ -295,6 +311,23 @@ mod tests {
             let answer = sample["reply"].to_string();
             assert_eq!(read_choices(answer.as_bytes()), Some(Vec::new()));
             assert_eq!(read_empty(answer.as_bytes()), why, "{name}");
+        }
+        // The same answers from a computer that also says its causes.
+        for (name, why) in [
+            ("05-picker-withheld", WhyEmpty::KeysWithheld),
+            ("06-picker-pending", WhyEmpty::Pending),
+            ("07-picker-login", WhyEmpty::NoLoginFits),
+            ("08-picker-settings", WhyEmpty::SwitchedOff),
+        ] {
+            for age in ["old", "new"] {
+                let folder = concat!(
+                    env!("CARGO_MANIFEST_DIR"),
+                    "/../phone-panel/fixtures/route-open-causes-v1-preview"
+                );
+                let answer = std::fs::read(format!("{folder}/{name}.{age}.json")).expect(name);
+                assert_eq!(read_choices(&answer), Some(Vec::new()), "{name} {age}");
+                assert_eq!(read_empty(&answer), Some(why), "{name} {age}");
+            }
         }
         let pending = json!({"reason": "list_pending"});
         let model = json!({"provider": "openai", "model": "sol"});

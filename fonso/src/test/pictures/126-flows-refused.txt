@@ -5,25 +5,23 @@ text “SWE head persona”  22,88 316x20
     22,88 316x20 SWE head persona
 tab “Tools”, not chosen  16,124 68.7x36
     33.3,134 34.3x16.3 Tools
-tab “Flows”, chosen  84.7,124 71.3x36
-    102,134 37x16.3 Flows
-tab “Skills”, not chosen  156,124 68.7x36
-    173.3,134 34.3x16.3 Skills
-tab “Workers”, not chosen  224.7,124 86.7x36
-    242,134 52.3x16.3 Workers
-tab “Plugins”, not chosen  311.3,124 32.7x36
-    328.7,134 47.7x16.3 Plugins
+tab “Automations”, chosen  84.7,124 115.7x36
+    102,134 81.3x16.3 Automations
+tab “Skills”, not chosen  200.3,124 68.7x36
+    217.7,134 34.3x16.3 Skills
+tab “Workers”, not chosen  269,124 75x36
+    286.3,134 52.3x16.3 Workers
 heading “Ready to add, READY TO ADD, 1”  22,186 114.3x18
     22,186 103.3x18 READY TO ADD
     131.3,186 5x16 1
-box “Tide warnings, Install this flow in the Catalog first.”, on  16,212 328x63
+box “Tide warnings, Install this automation in the Catalog first.”, on  16,212 328x63
     64,224 102x21 Tide warnings
-    64,245 199.3x18 Install this flow in the Catalog first.
+    64,245 241.3x18 Install this automation in the Catalog first.
 text “Read the calendar, Comes with “Calendar””  16,275 328x63
     66,287 130.3x21 Read the calendar
     66,308 132.3x18 Comes with “Calendar”
-text “Showing the last flows read. The latest refresh failed.”  24,350 305.3x18
-    24,350 305.3x18 Showing the last flows read. The latest refresh failed.
+text “Showing the last automations read. The latest refresh failed.”  24,350 312x36
+    24,350 312x36 in 2 lines Showing the last automations read. The latest refresh failed.
 text “1 change”  22,749.3 65.7x21
     22,749.3 65.7x21 1 change
 button “Cancel”  184.3,738 81.7x44

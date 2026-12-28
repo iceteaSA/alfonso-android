@@ -126,7 +126,7 @@ pub use moves::{
 };
 pub use page::{
     Known, MoveCard, MoveQuestion, MoveSheet, MoveState, OnItsWay, Page, Plan, PlanNews, PlanSheet,
-    QuietRow, SetupTab, Start, StartState, StopNews, Trouble,
+    QuietRow, Refused, SetupTab, Start, StartState, StopNews, Trouble,
 };
 pub use plan::{
     Also, ApplyButton, Begins, Change, PlanChanges, PlanRow, TextChange, TextPart, ToolChange,

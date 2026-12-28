@@ -649,7 +649,7 @@ fn a_clock_that_was_set_back_makes_no_guard_longer() {
 }
 
 #[test]
-fn a_saved_reset_guard_uses_the_age_of_the_read_on_a_slow_and_fast_phone() {
+fn a_saved_reset_guard_uses_the_question_time_on_a_slow_and_fast_phone() {
     for difference in [-2 * HOUR, 2 * HOUR] {
         let mut phone = connected();
         phone.clock = difference;
@@ -662,13 +662,13 @@ fn a_saved_reset_guard_uses_the_age_of_the_read_on_a_slow_and_fast_phone() {
             real: REAL + 31 * MINUTE - difference,
             lasting: REAL + 31 * MINUTE,
         };
-        let from = |read| phone_changes::reading_lasting(Some(read), now, Some(REAL));
+        let from = |asked| Some(phone_changes::reading_after_question(asked));
         assert!(matches!(
-            open.may_use(PC, &weekly(), from(REAL - MINUTE), now),
+            open.may_use(PC, &weekly(), from(REAL + 29 * MINUTE), now),
             MayUse::No(_)
         ));
         assert_eq!(
-            open.may_use(PC, &weekly(), from(REAL + MINUTE), now),
+            open.may_use(PC, &weekly(), from(REAL + 31 * MINUTE), now),
             MayUse::New
         );
     }

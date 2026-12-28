@@ -124,7 +124,8 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             is Destination.Thread -> page.open.let { listOf("thread", it.fonso.text, it.other.text, it.computer.text, it.message) }
             Destination.ScanCode -> listOf("scan")
             is Destination.Settings -> listOf("settings", page.page.name)
-            is Destination.SignIns -> listOf(if (page.isSecrets) "secrets" else "sign-ins", page.seeks?.computer?.text, page.seeks?.id)
+            is Destination.SignIns -> listOf(if (page.isSecrets) "secrets" else "sign-ins", page.seeks?.computer?.text, page.seeks?.id,
+                page.provider?.provider, page.provider?.computer?.text)
             is Destination.Recovery -> (page.opens as? OpenRecovery.Card)?.let { listOf("recovery-card", it.computer.text, it.card) } ?: listOf("recovery")
             is Destination.Behind -> listOf("behind", page.fonso.text, page.place.name)
             is Destination.MadeOf -> listOf("made of", page.fonso.text, page.tab.name, page.visit.toString())
@@ -254,7 +255,9 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             "thread" -> Destination.Thread(OpenThread(FonsoId(parts[1]!!), FonsoId(parts[2]!!), ComputerKey(parts[3]!!), parts[4]))
             "scan" -> Destination.ScanCode
             "settings" -> Destination.Settings(SettingsPage.valueOf(parts[1]!!))
-            "sign-ins", "secrets" -> Destination.SignIns(parts[0] == "secrets", seeks = parts.getOrNull(1)?.let { SignInsAt.Credential(ComputerKey(it), parts[2]!!) })
+            "sign-ins", "secrets" -> Destination.SignIns(parts[0] == "secrets",
+                seeks = parts.getOrNull(1)?.let { SignInsAt.Credential(ComputerKey(it), parts[2]!!) },
+                provider = parts.getOrNull(3)?.let { SignInsAt.Provider(it, parts.getOrNull(4)?.let(::ComputerKey)) })
             "recovery" -> Destination.Recovery(OpenRecovery.File)
             "recovery-card" -> Destination.Recovery(OpenRecovery.Card(ComputerKey(parts[1]!!), parts[2]!!))
             "behind" -> Destination.Behind(FonsoId(parts[1]!!), Place.valueOf(parts[2]!!))

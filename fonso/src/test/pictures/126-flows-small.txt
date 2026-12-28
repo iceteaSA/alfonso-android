@@ -5,12 +5,12 @@ text “SWE head persona”  22,80 276x20
     22,80 276x20 SWE head persona
 tab “Tools”, not chosen  16,116 68.7x36
     33.3,126 34.3x16.3 Tools
-tab “Flows”, chosen  84.7,116 71.3x36
-    102,126 37x16.3 Flows
-tab “Skills”, not chosen  156,116 68.7x36
-    173.3,126 34.3x16.3 Skills
-tab “Workers”, not chosen  224.7,116 79.3x36
-    242,126 52.3x16.3 Workers
+tab “Automations”, chosen  84.7,116 115.7x36
+    102,126 81.3x16.3 Automations
+tab “Skills”, not chosen  200.3,116 68.7x36
+    217.7,126 34.3x16.3 Skills
+tab “Workers”, not chosen  269,116 35x36
+    286.3,126 52.3x16.3 Workers
 heading “Active for Juniper, ACTIVE FOR JUNIPER, 2”  22,178 160.3x18
     22,178 147.7x18 ACTIVE FOR JUNIPER
     175.7,178 6.7x16 2

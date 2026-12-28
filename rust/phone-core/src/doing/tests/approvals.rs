@@ -67,6 +67,10 @@ fn approval_phone_speech_changes_only_the_wording() {
     };
     let (before, neutral) = shown(&mut bench);
     assert!(before.options.iter().any(|offer| offer.needs_check));
+    assert_eq!(
+        bench.doing.with_approval_words(|app| app.language),
+        sentences::Language::English
+    );
     assert!(
         bench
             .doing
@@ -139,7 +143,7 @@ fn a_spending_card_reads_only_its_missing_names_once() {
             words
                 .spends_for
                 .iter()
-                .map(|one| approval_words::text(&one.title))
+                .map(|one| sentences::text(&one.title))
                 .collect::<Vec<_>>()
         };
         for reply in [false, true] {
@@ -185,6 +189,113 @@ fn a_spending_card_reads_only_its_missing_names_once() {
             }
         }
     }
+}
+
+#[test]
+fn a_spending_approval_shows_a_project_name_from_the_current_list() {
+    let mut bench = Bench::new();
+    open_project_card(&mut bench, "el-1");
+    assert!(reads_project_names(&mut bench));
+    bench.look_ends(Some(&project_list("Courtyard")));
+    assert_eq!(project_titles(&mut bench), ["Courtyard"]);
+
+    bench
+        .seen
+        .approval_places
+        .projects
+        .insert("pj-atlas".into(), "Orchard".into());
+    bench.sees();
+    assert!(bench.doing.has_news(&crate::kotlin::View::Approval));
+    assert_eq!(project_titles(&mut bench), ["Orchard"]);
+}
+
+#[test]
+fn a_spending_approval_keeps_the_newer_answer_about_project_names() {
+    let mut bench = Bench::new();
+    open_project_card(&mut bench, "el-1");
+    assert!(reads_project_names(&mut bench));
+    let late = bench.looks.pop().expect("the first list is on its way");
+    assert_eq!(late.1, "enumerate");
+
+    open_project_card(&mut bench, "el-2");
+    assert!(reads_project_names(&mut bench));
+    bench.look_ends(Some(&project_list("Orchard")));
+    assert_eq!(project_titles(&mut bench), ["Orchard"]);
+
+    bench.looks.push(late);
+    bench.look_ends(Some(&project_list("Atlas")));
+    assert_eq!(project_titles(&mut bench), ["Orchard"]);
+}
+
+#[test]
+fn a_spending_approval_reads_a_missing_project_name_again_on_a_new_card() {
+    let mut bench = Bench::new();
+    open_project_card(&mut bench, "el-1");
+    assert!(reads_project_names(&mut bench));
+    bench.look_ends(Some(&project_list("Atlas")));
+    assert_eq!(project_titles(&mut bench), ["Atlas"]);
+    assert!(!reads_project_names(&mut bench));
+
+    open_project_card(&mut bench, "el-2");
+    assert_eq!(project_titles(&mut bench), ["Atlas"]);
+    if reads_project_names(&mut bench) {
+        bench.look_ends(Some(&project_list("Orchard")));
+    }
+    assert_eq!(project_titles(&mut bench), ["Orchard"]);
+    assert!(!reads_project_names(&mut bench));
+}
+
+fn open_project_card(bench: &mut Bench, id: &str) {
+    let mut spend = card(false);
+    spend["elicitationId"] = json!(id);
+    spend["requesterLabel"] = json!("reserved:astrocyte");
+    spend["target"] = json!({"kind": "spend"});
+    spend["scope"] = json!({"limit": "project", "project_id": "pj-atlas"});
+    bench.lists_cards(std::slice::from_ref(&spend));
+    bench.opens_card(id);
+    while !bench.looks.is_empty() {
+        bench.look_ends(Some(&spend));
+    }
+}
+
+fn reads_project_names(bench: &mut Bench) -> bool {
+    use phone_feature::{Computer, Facts, world::computer};
+
+    let facts = Facts {
+        computers: [Computer {
+            key: STUDIO.into(),
+            ..computer(1, "studio", Some(1))
+        }]
+        .into(),
+        ..Facts::default()
+    };
+    let mut asks = false;
+    bench.does(|doing, _| asks = doing.asks_for_spending_names(&facts));
+    asks
+}
+
+fn project_list(name: &str) -> Value {
+    let mut sample: Value = serde_json::from_str(include_str!(
+        "../../../../phone-project/fixtures/projects-place-v1/list.json"
+    ))
+    .expect("a recorded project list");
+    let list = &mut sample[0]["reply"]["result"];
+    list["projects"][0]["name"] = json!(name);
+    list.take()
+}
+
+fn project_titles(bench: &mut Bench) -> Vec<String> {
+    use crate::kotlin::{Content, View};
+
+    let Content::Approval { words, .. } = bench.doing.take_page(View::Approval, 1).unwrap().content
+    else {
+        panic!("a spending approval")
+    };
+    words
+        .spends_for
+        .iter()
+        .map(|one| sentences::text(&one.title))
+        .collect()
 }
 
 #[test]

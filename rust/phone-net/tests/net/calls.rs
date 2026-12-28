@@ -27,7 +27,7 @@ fn given_up(log: &[Seen]) -> usize {
 
 #[test]
 fn what_each_refusal_of_a_reading_means() {
-    use Refusal::{NotAllowed, NotNow, TooLarge, Updating};
+    use Refusal::{NotAllowed, NotNow, Restoring, TooLarge, Updating};
     let unavailable = "fed_target_unavailable";
     let warming = json!({"host_refusal": "module_warming"});
     let lacking = json!({
@@ -48,6 +48,9 @@ fn what_each_refusal_of_a_reading_means() {
         ),
         (unavailable, warming, Updating),
         (unavailable, lacking, NotNow),
+        (unavailable, json!({"host_reason": "restoring"}), Restoring),
+        ("fed_busy", json!({"host_reason": "restoring"}), NotNow),
+        (unavailable, json!({"expected_back": false}), NotNow),
         (unavailable, json!({"host_refusal": 7}), NotNow),
         (unavailable, json!("no object"), NotNow),
         (unavailable, Value::Null, NotNow),
@@ -68,6 +71,59 @@ fn what_each_refusal_of_a_reading_means() {
         let reading = scene.read(at.session, &[call(READ, "{}")], LONG);
         let refused = Report::Refused(reading, meaning, code.to_owned());
         assert_eq!(scene.next(), refused);
+    }
+    scene.nothing();
+}
+
+/// Each recorded refusal as a phone gets it, to a reading and to a change. Only one of them says that the computer is being brought back
+/// from a backup.
+#[test]
+fn the_recorded_refusals_of_a_computer_whose_service_is_away() {
+    let expected = [
+        (
+            "warming_required_capability_unprovided",
+            Refusal::NotNow,
+            NotRun::NotReady,
+        ),
+        (
+            "warming_unknown_reason",
+            Refusal::Updating,
+            NotRun::Updating,
+        ),
+        (
+            "not_a_route_open_refusal",
+            Refusal::NotNow,
+            NotRun::NotReady,
+        ),
+        (
+            "restoring_from_a_backup",
+            Refusal::Restoring,
+            NotRun::Restoring,
+        ),
+    ];
+    let recorded = include_str!("../../fixtures/host-refusal-hint-v1.1/host-refusal-hint.jsonl");
+    let recorded: Vec<Value> = (recorded.lines())
+        .filter(|line| !line.starts_with("//"))
+        .map(|line| serde_json::from_str(line).expect("a recorded line"))
+        .collect();
+    assert_eq!(recorded.len(), expected.len());
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    for (line, (name, refusal, not_run)) in recorded.iter().zip(expected) {
+        assert_eq!(line["name"], name);
+        let body = &line["terminal"]["body"];
+        let code = "fed_target_unavailable";
+        assert_eq!(body["code"], code);
+        let reply = Reply::Refused(code, body["detail"].clone());
+        let again = reply.clone();
+        at.computer.answers("ask.list", move |_| reply.clone());
+        at.computer.answers("ask.answer", move |_| again.clone());
+        let reading = scene.read(at.session, &[call(READ, "{}")], LONG);
+        let refused = Report::Refused(reading, refusal, code.to_owned());
+        assert_eq!(scene.next(), refused, "{name}");
+        let change = scene.change(&at.key, call(CHANGE, "{}"), LONG);
+        let end = Report::ChangeEnded(change, ChangeEnd::DidNotRun(not_run));
+        assert_eq!(scene.next(), end, "{name}");
     }
     scene.nothing();
 }

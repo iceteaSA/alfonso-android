@@ -218,7 +218,7 @@ object PermissionWords {
         PlaceState.NotKnown -> say(R.string.perm_not_known)
         PlaceState.NotReached -> say(R.string.perm_not_reached, first(place.computer))
         is PlaceState.NotRevoked -> notDone(state.why, place, R.string.perm_not_revoked)
-        is PlaceState.Kept -> kept(state.kept, place)
+        is PlaceState.Kept -> kept(state.kept, place, isRefusal = false)
         is PlaceState.Signed -> signed(state, place)
     }
 
@@ -230,7 +230,7 @@ object PermissionWords {
         PlaceState.NotKnown -> say(R.string.perm_again_not_known)
         PlaceState.NotReached -> say(R.string.perm_again_not_reached, first(place.computer))
         is PlaceState.NotRevoked -> notDone(state.why, place, R.string.perm_again_not)
-        is PlaceState.Kept -> kept(state.kept, place)
+        is PlaceState.Kept -> kept(state.kept, place, isRefusal = true)
         is PlaceState.Signed -> signed(state, place)
     }
 
@@ -255,37 +255,40 @@ object PermissionWords {
         is NotRevoked.Refused -> say(refused)
     }
 
-    private fun kept(kept: Kept, place: Place): Sentence = when (kept) {
-        Kept.Here -> say(R.string.perm_removed_here, inside(place.computer))
-        is Kept.Removing -> say(R.string.perm_removing)
-        is Kept.Everywhere -> say(R.string.perm_removed_all)
-        is Kept.Failed -> say(R.string.perm_removed_failed, inside(place.computer))
-        Kept.Unreadable -> say(R.string.perm_removal_unreadable)
+    private fun kept(kept: Kept, place: Place, isRefusal: Boolean): Sentence = when (kept) {
+        Kept.Here -> say(if (isRefusal) R.string.perm_removed_here else R.string.perm_revoked_here, inside(place.computer))
+        is Kept.Removing -> say(if (isRefusal) R.string.perm_removing else R.string.perm_revoking_elsewhere)
+        is Kept.Everywhere -> say(if (isRefusal) R.string.perm_removed_all else R.string.perm_revoked_all)
+        is Kept.Failed -> say(if (isRefusal) R.string.perm_removed_failed else R.string.perm_revoked_failed, inside(place.computer))
+        Kept.Unreadable -> say(if (isRefusal) R.string.perm_removal_unreadable else R.string.perm_revoke_unreadable)
     }
 
     /** "mbp: Not confirmed", one line for each computer on which a removal is still under way. */
-    fun removal(place: Place): List<Sentence> = when (val kept = (place.state as? PlaceState.Kept)?.kept) {
-        null, Kept.Here, Kept.Unreadable -> emptyList()
-        is Kept.Removing -> kept.on.map { say(R.string.perm_state_on, first(it.computer), Filling.Words(removal(it.state))) }
-        is Kept.Everywhere -> kept.on.map { say(R.string.perm_state_on, first(it.computer), Filling.Words(removal(it.state))) }
-        is Kept.Failed -> kept.on.map { say(R.string.perm_state_on, first(it.computer), Filling.Words(allowed(it.state))) }
+    fun removal(place: Place, effect: Effect): List<Sentence> {
+        val isRefusal = effect == Effect.Refused
+        return when (val kept = (place.state as? PlaceState.Kept)?.kept) {
+            null, Kept.Here, Kept.Unreadable -> emptyList()
+            is Kept.Removing -> kept.on.map { say(R.string.perm_state_on, first(it.computer), Filling.Words(removal(it.state, isRefusal))) }
+            is Kept.Everywhere -> kept.on.map { say(R.string.perm_state_on, first(it.computer), Filling.Words(removal(it.state, isRefusal))) }
+            is Kept.Failed -> kept.on.map { say(R.string.perm_state_on, first(it.computer), Filling.Words(allowed(it.state, isRefusal))) }
+        }
     }
 
-    private fun removal(state: RemovalState): Sentence = when (state) {
-        RemovalState.Removed -> say(R.string.perm_state_removed)
+    private fun removal(state: RemovalState, isRefusal: Boolean): Sentence = when (state) {
+        RemovalState.Removed -> say(if (isRefusal) R.string.perm_state_removed else R.string.perm_revoked)
         RemovalState.Queued -> say(R.string.perm_state_queued)
-        RemovalState.Pending -> say(R.string.perm_state_pending)
+        RemovalState.Pending -> say(if (isRefusal) R.string.perm_state_pending else R.string.perm_state_revoking)
         RemovalState.NotConfirmed -> say(R.string.perm_state_not_confirmed)
         RemovalState.Other -> say(R.string.perm_state_other)
     }
 
-    private fun allowed(state: AllowedState): Sentence = when (state) {
+    private fun allowed(state: AllowedState, isRefusal: Boolean): Sentence = when (state) {
         AllowedState.Active -> say(R.string.perm_state_active)
-        AllowedState.Removed -> say(R.string.perm_state_removed)
+        AllowedState.Removed -> say(if (isRefusal) R.string.perm_state_removed else R.string.perm_revoked)
         AllowedState.Expired -> say(R.string.perm_state_expired)
         AllowedState.Replaced -> say(R.string.perm_state_replaced)
         AllowedState.Queued -> say(R.string.perm_state_queued)
-        AllowedState.Pending -> say(R.string.perm_state_changing)
+        AllowedState.Pending -> say(if (isRefusal) R.string.perm_state_changing else R.string.perm_state_revoking)
         AllowedState.NotConfirmed -> say(R.string.perm_state_not_confirmed)
         AllowedState.Refused -> say(R.string.perm_state_refused)
         AllowedState.Other -> say(R.string.perm_state_other)

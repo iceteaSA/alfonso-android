@@ -761,7 +761,7 @@ impl Moving {
     fn stop_ended(&mut self, end: &End, desk: &mut Desk) {
         let news = match end {
             End::Done { .. } => None,
-            End::Refused(Refusal::Code { code }) if &**code == "switch_not_cancellable" => {
+            End::Refused(Refusal::Code { code, .. }) if &**code == "switch_not_cancellable" => {
                 Some(StopNews::TooLate)
             }
             End::Refused(refusal) => Some(StopNews::Trouble(Trouble::Refused(refusal.clone()))),

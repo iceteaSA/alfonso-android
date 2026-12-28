@@ -143,7 +143,7 @@ private fun Stands(row: Permission, fonso: String?) {
     for (place in row.places) timed { now -> PermissionWords.seen(place, row, now, clock) }?.let { Paragraph(it, Letters.Small) }
     for ((place, words) in PermissionWords.states(row)) {
         Small(words, toneOf(place.state))
-        PermissionWords.removal(place).forEach { Small(it) }
+        PermissionWords.removal(place, row.effect).forEach { Small(it) }
     }
     for (message in row.places.mapNotNull { (it.state as? PlaceState.Pending)?.message }.distinct()) Paragraph(own(message.text), Letters.Small)
     for (place in row.places) {

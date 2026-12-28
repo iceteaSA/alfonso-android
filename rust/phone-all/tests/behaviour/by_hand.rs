@@ -2,9 +2,11 @@
 
 use std::sync::Arc;
 
+use phone_feature::causes::{Reasons, Trouble};
 pub use phone_feature::world::{computer, fonso};
 use phone_feature::{
-    Computer, ComputerKey, Event, Facts, Feature, FleetRow, FonsoId, Now, Offers, Order, PageNumber,
+    Computer, ComputerKey, Event, Facts, Feature, FleetRow, FonsoId, Now, Offers, Order,
+    PageNumber, TapEnd,
 };
 use phone_wire::{Conditional, FleetList, read_fleet_status};
 use serde_json::{Value, json};
@@ -51,6 +53,35 @@ pub fn studio(offers: Offers) -> Arc<Facts> {
         on_top: Some(7),
         ..Facts::default()
     })
+}
+
+/// What studio says when this service isn't there.
+pub fn not_there(service: &str) -> Reasons {
+    let cause = json!({
+        "module": "callosum", "code": "part_not_answering", "group": "module",
+        "values": {"target": {"id": key(1).as_str(), "name": "studio"}, "part": {"id": service}}
+    });
+    Reasons::in_value(&json!({"causes": [cause]})).expect("a cause")
+}
+
+/// A refusal with this code by a computer that says why: that the app is too old for the change.
+pub fn refused_with_a_reason(code: &str) -> TapEnd {
+    let cause = json!({
+        "module": "prefrontal", "code": "app_too_old_for_change", "group": "update", "started": "no"
+    });
+    TapEnd::Refused {
+        code: code.to_owned(),
+        detail: Some(json!({"causes": [cause]}).to_string().into_bytes()),
+        message: None,
+    }
+}
+
+/// What a person reads of that reason.
+pub const TOO_OLD: &str = "This app is too old for this change.";
+
+/// The first sentence of it, as the person reads it.
+pub fn words(trouble: &Trouble) -> String {
+    sentences::text(&trouble.says)
 }
 
 /// The row that a computer has of this Fonso, with these members beside those that every row has.

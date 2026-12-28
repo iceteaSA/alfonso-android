@@ -358,7 +358,7 @@ impl Shells {
 fn trouble(failure: Failure) -> Trouble {
     match failure {
         Failure::Refused { code, .. } => Trouble::Refused(code),
-        Failure::TooSlow | Failure::Lost | Failure::NotSent => Trouble::Lost,
+        Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent => Trouble::Lost,
     }
 }
 

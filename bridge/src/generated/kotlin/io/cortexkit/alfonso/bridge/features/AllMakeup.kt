@@ -9,9 +9,11 @@ import io.cortexkit.alfonso.bridge.PersonaInfo
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.automations.Card
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.makeup.Bar
 import io.cortexkit.alfonso.bridge.makeup.Frame
 import io.cortexkit.alfonso.bridge.makeup.PersonaChange
+import io.cortexkit.alfonso.bridge.makeup.RefusedAt
 import io.cortexkit.alfonso.bridge.makeup.SignSheet
 import io.cortexkit.alfonso.bridge.makeup.Summary
 import io.cortexkit.alfonso.bridge.makeup.Tab
@@ -140,6 +142,8 @@ data class MakeupPage(
     val running: List<Card>,
     /** The Fonsos to whom these flows belong, each once. */
     val owners: List<Whom>,
+    /** More about refused changes, where the page says only that they weren't saved and the service has said why. */
+    val refused: List<MakeupRefused>,
     /** What the screen gives to Android's saved state, each time anew. `null` deletes what is there. */
     val draft: Bytes?,
 ) {
@@ -154,6 +158,14 @@ data class Whom(
     val name: String?,
     /** Its face: in the size of a head for the one whose page it is, and of a row for the owner of a flow. */
     val face: Face,
+)
+
+/** Why a change was refused. */
+data class MakeupRefused(
+    /** Where the refusal stands. */
+    val at: RefusedAt,
+    /** Why. */
+    val trouble: Trouble,
 )
 
 /** The computer that a page is from. */

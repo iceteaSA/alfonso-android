@@ -29,7 +29,8 @@ button “Licenses”  16,606 328x50
     66,620.7 64.3x21 Licenses
 button “Privacy”  16,656 328x50
     66,670.7 53.7x21 Privacy
-button “Remove this phone”  16,718 328x50
-    66,732.7 138.3x21 Remove this phone
-button “Delete account”  16,768 328x50
-    66,782.7 107.7x21 Delete account
+button “Terms”  16,706 328x50
+    66,720.7 46.3x21 Terms
+button “Remove this phone”  16,768 328x50
+    66,782.7 138.3x21 Remove this phone
+button “Delete account”  16,818 328x2

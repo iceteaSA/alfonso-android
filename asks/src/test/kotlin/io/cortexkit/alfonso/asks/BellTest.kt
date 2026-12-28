@@ -122,13 +122,19 @@ class BellTest : ScreenTest() {
             ),
             approval("2", null, Words.Missing, -MINUTE).copy(ended = true, readable = false),
             ask("a", "Juniper", "", 12 * MINUTE).copy(words = Words.Missing, readable = false),
-            ask("b", "Juniper", "May the ramp get its own picture?", HOUR).copy(byWorker = true, moving = true, decidesAt = NOW + 3 * HOUR + MINUTE),
+            ask("b", "Juniper", "May the ramp get its own picture?", HOUR).copy(byWorker = true, moving = true, decidesAt = NOW + 3 * HOUR + MINUTE / 2),
             ask("c", null, "Which paper should the sign be printed on?", 3 * HOUR).copy(kept = true),
         )
         Shown(Bell(rows, facts(rows), null))
     }
 
-    private fun bellSentence(text: String) = io.cortexkit.alfonso.bridge.approvalwords.Sentence(listOf(io.cortexkit.alfonso.bridge.approvalwords.Part.Words(text)))
+    @Test
+    fun `a question doesn't say an hour less than there is`() {
+        val row = ask("a", "Juniper", "May the ramp get its own picture?", HOUR).copy(decidesAt = NOW + 2 * HOUR - MINUTE / 2)
+        screen({ Shown(Bell(listOf(row), facts(listOf(row)), null)) }) { onNodeWithText("Goes ahead in 1h 59m", substring = true).assertExists() }
+    }
+
+    private fun bellSentence(text: String) = io.cortexkit.alfonso.bridge.sentences.Sentence(io.cortexkit.alfonso.bridge.sentences.Language.English, listOf(io.cortexkit.alfonso.bridge.sentences.Piece.Words(text)))
 
     @Test
     fun `computers that can't be asked`() = looks("bell-computers") {

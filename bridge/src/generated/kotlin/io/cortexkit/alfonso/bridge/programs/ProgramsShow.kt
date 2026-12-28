@@ -250,6 +250,12 @@ sealed interface ModelsWhy {
 
     /** The person's own settings leave no model for it. */
     data object SwitchedOff : ModelsWhy
+
+    /**
+     * AI Model Routing isn't allowed to see some of the saved keys. That is allowed at the computer and never from the
+     * phone.
+     */
+    data object KeysWithheld : ModelsWhy
 }
 
 /** What a sign-in needs on one computer. */

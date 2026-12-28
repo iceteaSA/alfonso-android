@@ -29,9 +29,9 @@ text “It stopped while bringing its history into Claude Code.”  32,485 296x4
 text “Persona, SWE head · Built in”  16,551 328x63
     32,563 60x21 Persona
     32,584 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,614 328x63
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,614 328x63
     32,626 59x21 Made of
-    32,647 176.7x18 24 capabilities, 3 flows, 2 skills
+    32,647 218.7x18 24 capabilities, 3 automations, 2 skills
 button “Do not disturb, On until 3:00 PM”  16,689 328x63
     32,701 101.7x21 Do not disturb
     32,722 96x18 On until 3:00 PM

@@ -1,30 +1,31 @@
-heading “ALF asks, On studio”  16,40.7 282x39
-    64,40.7 66x21 ALF asks
-    83,61.7 55.7x18 On studio
-button “Close”  300,38 44x44
-heading “Let Cedar read mail?”  30,104 176x25
-    30,104 176x25 Let Cedar read mail?
-text “Cedar wants to read mail from the accounts and mailboxes that you pick.”  30,134 300x40
-    30,134 300x40 in 2 lines Cedar wants to read mail from the accounts and mailboxes that you pick.
-text “If you don’t answer: “Don't allow””  30,179 188x18
-    30,179 188x18 If you don’t answer: “Don't allow”
-text “Mail”  32,231 296x28
-    59,235 269x20 Mail
-heading “Mail it may read, MAIL IT MAY READ”  22,297 129.7x18
-    22,297 129.7x18 MAIL IT MAY READ
-button “iCloud, ada@example.com”  16,323 276x63
-    32,335 46x21 iCloud
-    32,356 110.7x18 ada@example.com
-box “iCloud”, off  292,330.7 48x48
-button “Google, ada@example.org, 120 more mailboxes, only with the whole account.”  16,386 276x99
-    32,398 51x21 Google
-    32,419 104.3x18 ada@example.org
-    32,437 235x36 in 2 lines 120 more mailboxes, only with the whole account.
-box “Google”, off  292,411.7 48x48
-text “Choose at least one mailbox first.”  24,497 192.7x18
-    24,497 192.7x18 Choose at least one mailbox first.
-text “From Browser and Computer Use”  24,529 191.7x18
-    24,529 191.7x18 From Browser and Computer Use
+heading “ALF asks, On studio, agent-alf”  16,36 282x58
+    64,36 66x21 ALF asks
+    83,57 55.7x18 On studio
+    64,75 66x19 agent-alf
+button “Close”  300,43 44x44
+heading “Let Cedar read mail?”  30,114 176x25
+    30,114 176x25 Let Cedar read mail?
+text “Cedar wants to read mail from the accounts and mailboxes that you pick.”  30,144 300x40
+    30,144 300x40 in 2 lines Cedar wants to read mail from the accounts and mailboxes that you pick.
+text “If you don’t answer: “Don't allow””  30,189 188x18
+    30,189 188x18 If you don’t answer: “Don't allow”
+text “Mail”  32,241 296x28
+    59,245 269x20 Mail
+heading “Mail it may read, MAIL IT MAY READ”  22,307 129.7x18
+    22,307 129.7x18 MAIL IT MAY READ
+button “iCloud, ada@example.com”  16,333 276x63
+    32,345 46x21 iCloud
+    32,366 110.7x18 ada@example.com
+box “iCloud”, off  292,340.7 48x48
+button “Google, ada@example.org, 120 more mailboxes, only with the whole account.”  16,396 276x99
+    32,408 51x21 Google
+    32,429 104.3x18 ada@example.org
+    32,447 235x36 in 2 lines 120 more mailboxes, only with the whole account.
+box “Google”, off  292,421.7 48x48
+text “Choose at least one mailbox first.”  24,507 192.7x18
+    24,507 192.7x18 Choose at least one mailbox first.
+text “From Browser and Computer Use”  24,539 191.7x18
+    24,539 191.7x18 From Browser and Computer Use
 button “Allow”, Choose at least one mailbox first., can't be pressed  16,666 328x52
     160,681.7 40x21 Allow
 button “Don't allow”  16,728 328x52

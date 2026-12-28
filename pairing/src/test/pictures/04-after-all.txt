@@ -1,7 +1,8 @@
-heading “This phone is in your account”  22,68 316x60
-    22,68 316x60 in 2 lines This phone is in your account
-text “Somebody approved it before you stopped waiting. If you don’t want that, remove this phone. Otherwise go on and add a computer.”  22,142 316x92
-    22,142 316x92 in 4 lines Somebody approved it before you stopped waiting. If you don’t want that, remove this phone. Otherwise go on and add a computer.
+button “Settings”  298,42 44x44
+heading “This phone is in your account”  22,100 316x60
+    22,100 316x60 in 2 lines This phone is in your account
+text “Somebody approved it before you stopped waiting. If you don’t want that, remove this phone. Otherwise go on and add a computer.”  22,174 316x92
+    22,174 316x92 in 4 lines Somebody approved it before you stopped waiting. If you don’t want that, remove this phone. Otherwise go on and add a computer.
 button “Add a computer”  16,666 328x52
     122.7,681.7 114.7x21 Add a computer
 button “Remove this phone”  16,728 328x52

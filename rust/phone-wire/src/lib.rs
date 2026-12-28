@@ -17,6 +17,7 @@
 //! | `rooms.list_for_user` | [`read_rooms`] | [`RoomRow`]: the person's rooms, and [`PendingRoom`]: those being made |
 //! | `rooms.watch_for_user` | [`read_room_notice`] | [`RoomNotice`], which changes a [`RoomList`] |
 //! | `callosum.own_proof_read` | [`read_own_proof`] | [`OwnProof`]: whether the computer accepts this phone |
+//! | `callosum.restore_read`, `callosum.restore_watch` | [`restore::read`] | a whole restore status |
 //! | `push.sender_keys` | [`read_sender_keys`] | [`NamedSenderKeys`]: the keys that the computer signs its alerts with, and what else it wants to hear about |
 //! | `push.secrets_read` | [`read_push_secrets`] | [`PushSecret`]: what a computer and this phone alone know, for sealing alerts |
 //! | `push.sender_key_ack` | [`read_sender_key_ack`] | the id of the key that it seals with for this phone |
@@ -89,6 +90,7 @@ mod persona;
 mod places;
 mod presence;
 mod push_secrets;
+pub mod restore;
 mod rooms;
 mod routing;
 mod saved_resets;

@@ -280,7 +280,7 @@ class SecretsTest : ScreenTest() {
         var page by mutableStateOf(secrets(list(all.shown)))
         screen({ SecretsScreen(page, Means.Fingerprint, { heard += it }, { heard += it }) }) {
             onNode(hasContentDescription("Revoke", substring = true)).performTouchInput { click() }
-            onNodeWithText("The flow daily-prices may use it", substring = true).performTouchInput { click() }
+            onNodeWithText("The automation daily-prices may use it", substring = true).performTouchInput { click() }
             onNodeWithText("Delete printer-api").performTouchInput { click() }
             onNodeWithContentDescription("Add a secret").performTouchInput { click() }
             assertEquals(listOf(OnSecrets.Revoke(all.juniper.key), ToKeys.Flow("daily-prices"), OnSecrets.Delete(cardKey("printer-api")), OnSecrets.Add), heard)

@@ -1,0 +1,21 @@
+heading “A Fonso asks, On home-pc, agent_0123456789abcdef”  16,36 282x58
+    64,36 96.7x21 A Fonso asks
+    83,57 70x18 On home-pc
+    64,75 161.3x19 agent_0123456789abcdef
+button “Close”  300,43 44x44
+heading “Open a page on tides.example?”  30,114 267x25
+    30,114 267x25 Open a page on tides.example?
+text “Juniper wants to read the tide table for the handout.”  30,144 300x40
+    30,144 300x40 in 2 lines Juniper wants to read the tide table for the handout.
+text “Expires in 9 min”  30,189 300x28
+    57,193 273x20 Expires in 9 min
+text “tides.example/harbour/october”  32,251 296x28
+    59,255 269x20 tides.example/harbour/october
+button “Open it once”  16,573 328x52
+    135,588.7 90.3x21 Open it once
+button “Always allow, Juniper may read pages on tides.example., On studio and home-pc”  16,635 328x83
+    130,646 93.7x21 Always allow
+    54.7,669 244.3x18 Juniper may read pages on tides.example.
+    109.7,689 134.3x18 On studio and home-pc
+button “Not now”  16,728 328x52
+    150.3,743.7 59.3x21 Not now

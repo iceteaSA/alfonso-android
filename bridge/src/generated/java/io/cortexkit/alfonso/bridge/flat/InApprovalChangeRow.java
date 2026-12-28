@@ -31,22 +31,27 @@ public final class InApprovalChangeRow extends Table {
   public boolean loosens() { int o = __offset(6); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalChangeWords words() { return words(new io.cortexkit.alfonso.bridge.flat.InApprovalChangeWords()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalChangeWords words(io.cortexkit.alfonso.bridge.flat.InApprovalChangeWords obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalChangedBy changedBy() { return changedBy(new io.cortexkit.alfonso.bridge.flat.InApprovalChangedBy()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalChangedBy changedBy(io.cortexkit.alfonso.bridge.flat.InApprovalChangedBy obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalChangeRow(FlatBufferBuilder builder,
       long change,
       boolean loosens,
-      int wordsOffset) {
-    builder.startTable(3);
+      int wordsOffset,
+      int changedByOffset) {
+    builder.startTable(4);
     InApprovalChangeRow.addChange(builder, change);
+    InApprovalChangeRow.addChangedBy(builder, changedByOffset);
     InApprovalChangeRow.addWords(builder, wordsOffset);
     InApprovalChangeRow.addLoosens(builder, loosens);
     return InApprovalChangeRow.endInApprovalChangeRow(builder);
   }
 
-  public static void startInApprovalChangeRow(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInApprovalChangeRow(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addChange(FlatBufferBuilder builder, long change) { builder.addLong(0, change, 0L); }
   public static void addLoosens(FlatBufferBuilder builder, boolean loosens) { builder.addBoolean(1, loosens, false); }
   public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(2, wordsOffset, 0); }
+  public static void addChangedBy(FlatBufferBuilder builder, int changedByOffset) { builder.addOffset(3, changedByOffset, 0); }
   public static int endInApprovalChangeRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

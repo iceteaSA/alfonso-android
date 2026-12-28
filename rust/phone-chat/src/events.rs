@@ -478,7 +478,7 @@ pub enum Service {
     Entorhinal,
     /// It serves the chats. In front of the person it's called "Chat Views".
     Occipital,
-    /// It runs the commands of the Fonsos (`aft`). In front of the person it's called "Code Tools".
+    /// It runs the commands of the Fonsos (`aft`). In front of the person it's called "Agent Foundational Toolkit".
     CodeTools,
     /// It keeps the questions of the Fonsos.
     Prefrontal,

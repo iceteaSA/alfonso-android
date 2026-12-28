@@ -12,6 +12,9 @@ invented, and what differs in each run is a placeholder such as `<shared-room-id
 | `rooms-operator-hub-v1` | readings while the hub can't be reached |
 | `room-repair-v1` | readings of rooms that don't come together with their copies, and what a repair is answered with |
 
+The refusals with `causes` come from the version of `prefrontal` after 0.1.2, before its tag. New in them are the causes, and in the two about
+the hub the last sentence of the message.
+
 Only the files that the tests read are here. The readings are also in `phone-rooms/fixtures`, whose crate reads them. The lists, the
 watches, the posts and the dismissals are there, in `chat-outbox` and in `phone-changes`. The READMEs of the contracts stand in
 `phone-changes/fixtures`.

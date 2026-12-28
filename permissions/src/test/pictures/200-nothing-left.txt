@@ -3,8 +3,8 @@ heading “These can’t be confirmed right now.”  22,479 305x25
     22,479 305x25 These can’t be confirmed right now.
 text “Email to anna@harbour-print.example”  32,534 234.7x20
     32,534 234.7x20 Email to anna@harbour-print.example
-text “This has changed meanwhile.”  32,554 170.3x18
-    32,554 170.3x18 This has changed meanwhile.
+text “This rule has changed in the meantime.”  32,554 226.7x18
+    32,554 226.7x18 This rule has changed in the meantime.
 text “Website: reading only”  32,580 132.3x20
     32,580 132.3x20 Website: reading only
 text “Service Connections’s service on home-pc doesn’t answer right now. Try again in a moment.”  32,600 296x36

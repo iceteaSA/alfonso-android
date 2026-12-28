@@ -218,6 +218,7 @@ internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: Open
     val chat = chatWith(fonso, core, navigator)
     val home by core.pages.home.collectAsStateWithLifecycle()
     val on = home?.rows?.find { it.fonso == fonso }?.on
+    val troubleActions = rememberCauseActions(navigator)
     val facts = chat.page?.batch?.facts
     val written = Written(
         Field.Fonso(fonso), on, To.AFonso(chat.around.name, chat.around.face, chat.around.computer), chat = chat.page?.number, stops = facts?.stops, thinks = facts?.thinks == true,
@@ -241,7 +242,8 @@ internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: Open
         WithBarOf(fonso, written, core, navigator, open, note = wake, onCursor = { if (isDesk) app.screens.chatFocus(fonso, it) }) { covered ->
             ChatProgramsPlace(fonso, chat.page, core, open, navigator) { programs ->
                 ChatScreen(shown, chat.around, chat.offered, chat.remark, covered, app.screens.chats.pictures, chat.does, chat.goes,
-                    onNewest = onNewest, onDetails = details, retainedPlace = reading, isLive = chat.page != null, programs = programs, start = menu)
+                    onNewest = onNewest, onDetails = details, retainedPlace = reading, isLive = chat.page != null, programs = programs,
+                    troubleActions = troubleActions, start = menu)
             }
         }
     }
@@ -282,13 +284,14 @@ internal fun AtSearch(page: Destination.SearchInChat, core: Core, navigator: Nav
 internal fun AtFound(page: Destination.FoundInChat, core: Core, navigator: Navigator, open: OpenPages) {
     val app = LocalActivity.current?.application as? AlfonsoApplication ?: return
     val chat = chatWith(page.fonso, core, navigator)
+    val troubleActions = rememberCauseActions(navigator)
     ChatProgramsPlace(page.fonso, chat.page, core, open, navigator, at = page) { programs ->
         ChatAtMessage(
             remember(chat.page) { chat.page?.shown() }, chat.around, chat.offered, app.screens.chats.pictures, chat.does, chat.goes, onBack = { navigator.back() },
             onNewest = {
                 chat.does(OnChatPage.Chat(OnChat.ToEnd))
                 navigator.show(Pane.Chat)
-            }, programs = programs,
+            }, programs = programs, troubleActions = troubleActions,
         )
     }
 }

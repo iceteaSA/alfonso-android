@@ -42,7 +42,9 @@ impl WatchEnd {
         match Refusal::from_word(code, RefusalDetail::default()) {
             Refusal::TooLarge => Self::TooLarge,
             Refusal::NotAllowed => Self::NotAllowed,
-            Refusal::Updating | Refusal::NotUnderstood | Refusal::NotNow => Self::NotNow,
+            Refusal::Updating | Refusal::Restoring | Refusal::NotUnderstood | Refusal::NotNow => {
+                Self::NotNow
+            }
         }
     }
 
@@ -58,6 +60,9 @@ pub enum Refusal {
     /// The service is being updated and isn't there for the moment. The person reads that. It's tried again just as after
     /// [`NotNow`](Self::NotNow).
     Updating,
+    /// The computer is being brought back from a backup, and its services take nothing until that's done. It takes hours, so it's tried
+    /// again with the longest pause. Only when the computer says so itself: no other refusal means it.
+    Restoring,
     /// The answer would be larger than the phone takes.
     TooLarge,
     /// The computer doesn't offer it, or not to this phone, or not in the way in which it was asked for.
@@ -75,11 +80,18 @@ pub enum Refusal {
 pub struct RefusalDetail<'a> {
     /// What stood in the way, for example `module_warming`: the service is about to start.
     pub host_refusal: Option<&'a str>,
-    /// Why a service that is about to start isn't ready. It comes only with `module_warming`.
+    /// More about it: why a service that is about to start isn't ready, or `restoring` for a computer that is being brought back from a
+    /// backup.
     pub host_reason: Option<&'a str>,
 }
 
 impl RefusalDetail<'_> {
+    /// Whether the computer is being brought back from a backup. It has one word for that. The other facts about a service that isn't
+    /// there, such as whether it's expected back, are the same for every other reason.
+    fn is_restoring(self) -> bool {
+        self.host_reason == Some("restoring")
+    }
+
     /// Whether the service will be there in a moment.
     fn is_updating(self) -> bool {
         match self.host_refusal {
@@ -95,6 +107,7 @@ impl Refusal {
     /// The meaning of the code with which a call was refused, and of the details that came with it.
     pub fn from_word(code: &str, detail: RefusalDetail<'_>) -> Self {
         match code {
+            "fed_target_unavailable" if detail.is_restoring() => Self::Restoring,
             "fed_target_unavailable" if detail.is_updating() => Self::Updating,
             "fed_body_too_large" | "reply_too_large" => Self::TooLarge,
             "fed_not_exposed"

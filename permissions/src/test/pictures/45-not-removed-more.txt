@@ -15,11 +15,11 @@ text “Run “magick identify”, In the folder harbour-walk, studio, studio ca
     32,300 211.3x54 in 3 lines studio can’t do that right now, so nothing was changed. Try again later.
 button “Revoke, Run “magick identify”, Revoke”  255.3,280.3 72.7x34
     268.3,289.3 46.7x16.3 Revoke
-text “Run “magick identify”, In the folder harbour-walk, studio: How far the removal is can’t be read.”  32,394 253x59
+text “Run “magick identify”, In the folder harbour-walk, studio: How far the revocation is can’t be read.”  32,394 267.3x59
     32,394 156.7x21 Run “magick identify”
     32,415 158.3x20 In the folder harbour-walk
-    32,435 253x18 studio: How far the removal is can’t be read.
-text “Run “magick identify”, In the folder harbour-walk, Removed on studio only.”  32,493 158.3x59
+    32,435 267.3x18 studio: How far the revocation is can’t be read.
+text “Run “magick identify”, In the folder harbour-walk, Revoked on studio.”  32,493 158.3x59
     32,493 156.7x21 Run “magick identify”
     32,514 158.3x20 In the folder harbour-walk
-    32,534 141.3x18 Removed on studio only.
+    32,534 110.3x18 Revoked on studio.

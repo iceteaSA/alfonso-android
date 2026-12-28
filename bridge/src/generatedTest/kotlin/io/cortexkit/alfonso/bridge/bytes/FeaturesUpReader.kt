@@ -34,6 +34,7 @@ import io.cortexkit.alfonso.bridge.features.OnProject as OnProjectOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnQuotas as OnQuotasOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnReach as OnReachOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnRecovery as OnRecoveryOfFeatures
+import io.cortexkit.alfonso.bridge.features.OnRestore as OnRestoreOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnRun as OnRunOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnSecrets as OnSecretsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OnSetup as OnSetupOfFeatures
@@ -59,6 +60,7 @@ import io.cortexkit.alfonso.bridge.features.OpenProject as OpenProjectOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenQuotas as OpenQuotasOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenReach as OpenReachOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenRecovery as OpenRecoveryOfFeatures
+import io.cortexkit.alfonso.bridge.features.OpenRestore as OpenRestoreOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenRun as OpenRunOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenSecrets as OpenSecretsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenSetup as OpenSetupOfFeatures
@@ -117,6 +119,8 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOnReach as FlatInFeaturesOnRea
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnReachVariant as FlatInFeaturesOnReachVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnRecovery as FlatInFeaturesOnRecovery
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnRecoveryVariant as FlatInFeaturesOnRecoveryVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOnRestore as FlatInFeaturesOnRestore
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOnRestoreVariant as FlatInFeaturesOnRestoreVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnRun as FlatInFeaturesOnRun
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnRunVariant as FlatInFeaturesOnRunVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOnSecrets as FlatInFeaturesOnSecrets
@@ -152,6 +156,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenQuotas as FlatInFeaturesOp
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenReach as FlatInFeaturesOpenReach
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRecovery as FlatInFeaturesOpenRecovery
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRecoveryVariant as FlatInFeaturesOpenRecoveryVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRestore as FlatInFeaturesOpenRestore
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRun as FlatInFeaturesOpenRun
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenSecrets as FlatInFeaturesOpenSecrets
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenSecretsVariant as FlatInFeaturesOpenSecretsVariant
@@ -243,6 +248,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
     private val inFeaturesInputQuotasOnQuotas = FlatInFeaturesOnQuotas()
     private val inFeaturesInputReachOnReach = FlatInFeaturesOnReach()
     private val inFeaturesInputRecoveryOnRecovery = FlatInFeaturesOnRecovery()
+    private val inFeaturesInputRestoreOnRestore = FlatInFeaturesOnRestore()
     private val inFeaturesInputRunOnRun = FlatInFeaturesOnRun()
     private val inFeaturesInputSecretsOnSecrets = FlatInFeaturesOnSecrets()
     private val inFeaturesInputSetupOnSetup = FlatInFeaturesOnSetup()
@@ -322,6 +328,7 @@ internal class FeaturesUpReader(private val all: UpReader) {
     private val inFeaturesOpenReachAt = FlatInFeaturesReachAt()
     private val inFeaturesOpenReachOpenReach = FlatInFeaturesOpenReach()
     private val inFeaturesOpenRecoveryOpenRecovery = FlatInFeaturesOpenRecovery()
+    private val inFeaturesOpenRestoreOpenRestore = FlatInFeaturesOpenRestore()
     private val inFeaturesOpenRunOpenRun = FlatInFeaturesOpenRun()
     private val inFeaturesOpenSecretsOpenSecrets = FlatInFeaturesOpenSecrets()
     private val inFeaturesOpenSetupOpenSetup = FlatInFeaturesOpenSetup()
@@ -351,6 +358,10 @@ internal class FeaturesUpReader(private val all: UpReader) {
             grant = from.grant(),
         )
         FlatInFeaturesSignInsAtVariant.Credential -> SignInsAtOfFeatures.Credential(computer = ComputerKey(from.computer()), id = from.id())
+        FlatInFeaturesSignInsAtVariant.Provider -> SignInsAtOfFeatures.Provider(
+            provider = from.provider(),
+            computer = from.providerComputer()?.let { ComputerKey(it) },
+        )
         else -> throw BadBytes("SignInsAtOfFeatures $variant")
     }
 
@@ -480,6 +491,9 @@ internal class FeaturesUpReader(private val all: UpReader) {
         )
         FlatInFeaturesOpenVariant.Worker -> OpenOfFeatures.Worker(
             openWorker = inFeaturesOpenWorker(from.openWorker(inFeaturesOpenWorkerOpenWorker)),
+        )
+        FlatInFeaturesOpenVariant.Restore -> OpenOfFeatures.Restore(
+            openRestore = inFeaturesOpenRestore(from.openRestore(inFeaturesOpenRestoreOpenRestore)),
         )
         else -> throw BadBytes("OpenOfFeatures $variant")
     }
@@ -623,6 +637,10 @@ internal class FeaturesUpReader(private val all: UpReader) {
         isInFront = from.isInFront(),
     )
 
+    fun inFeaturesOpenRestore(from: FlatInFeaturesOpenRestore): OpenRestoreOfFeatures = OpenRestoreOfFeatures(
+        computer = ComputerKey(from.computer()),
+    )
+
     fun inFeaturesInput(from: FlatInFeaturesInput): InputOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesInputVariant.Programs -> InputOfFeatures.Programs(
             onPrograms = inFeaturesOnPrograms(from.onPrograms(inFeaturesInputProgramsOnPrograms)),
@@ -704,6 +722,9 @@ internal class FeaturesUpReader(private val all: UpReader) {
         FlatInFeaturesInputVariant.Members -> InputOfFeatures.Members(did = all.members.inMembersDid(from.did(inFeaturesInputMembersDid)))
         FlatInFeaturesInputVariant.Worker -> InputOfFeatures.Worker(
             onWorker = inFeaturesOnWorker(from.onWorker(inFeaturesInputWorkerOnWorker)),
+        )
+        FlatInFeaturesInputVariant.Restore -> InputOfFeatures.Restore(
+            onRestore = inFeaturesOnRestore(from.onRestore(inFeaturesInputRestoreOnRestore)),
         )
         else -> throw BadBytes("InputOfFeatures $variant")
     }
@@ -1139,6 +1160,11 @@ internal class FeaturesUpReader(private val all: UpReader) {
             loss = from.loss(inFeaturesOnWorkerConfirmLoss)?.let { all.worker.inWorkerLoss(it) },
         )
         else -> throw BadBytes("OnWorkerOfFeatures $variant")
+    }
+
+    fun inFeaturesOnRestore(from: FlatInFeaturesOnRestore): OnRestoreOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesOnRestoreVariant.SetDone -> OnRestoreOfFeatures.SetDone(id = from.id(), done = from.done())
+        else -> throw BadBytes("OnRestoreOfFeatures $variant")
     }
 
     private fun pairOfComputerKeyAndInProgramsProgram(from: FlatPairOfComputerKeyAndInProgramsProgram) = Pair(ComputerKey(from.first()), all.programs.inProgramsProgram(from.second(pairOfComputerKeyAndInProgramsProgramSecond)))

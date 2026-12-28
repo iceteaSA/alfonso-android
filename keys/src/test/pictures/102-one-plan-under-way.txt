@@ -19,7 +19,7 @@ button “Claude plugin for OpenCode”  16,510 328x50
     32,524.7 202x21 Claude plugin for OpenCode
 button “Model Runner”  16,560 328x50
     32,574.7 101x21 Model Runner
-button “Sign out”, can't be pressed, under way  16,622 328x50
+button “Sign out”, can't be pressed  16,622 328x50
     32,636.7 59.7x21 Sign out
-button “Delete Claude…”, can't be pressed, under way  16,672 328x50
+button “Delete Claude…”, can't be pressed  16,672 328x50
     32,686.7 112x21 Delete Claude…

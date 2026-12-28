@@ -243,7 +243,7 @@ private fun length(id: String, lasts: Lasts, far: Boolean = false) = Choice(id, 
 private val lengths = listOf(length("once", Lasts.Once), length("hour", Lasts.HourFromNow), length("day", Lasts.Day), length("permanent", Lasts.UntilRevoked, far = true))
 
 private fun signed(facts: Facts, things: List<Switch> = emptyList(), lengths: List<Choice> = emptyList(), length: String? = null, yes: Yes? = null, noYes: NoYes? = null) =
-    Signed(facts, emptyList(), null, emptyList(), things, lengths, length, yes, noYes, VaultPlace(null, null))
+    Signed(facts, emptyList(), null, emptyList(), NoDoes.PutsBack, things, lengths, length, yes, noYes, VaultPlace(null, null))
 
 private val signedNo = listOf(offer("decline", "", allows = false))
 
@@ -335,9 +335,51 @@ internal val access: Page
 private fun change(module: String, path: String, old: Value, new: Value) =
     Change(module, null, path, old, new, Compared.Changed, SettingSource.Default, SettingSource.User, Applies.Live, null)
 
-private fun row(at: Long, module: String, title: String, from: String, to: String, loosens: Boolean = false): ChangeRow {
+private fun row(at: Long, module: String, title: String, from: String, to: String, loosens: Boolean = false, by: ChangedBy? = null): ChangeRow {
     fun part(text: String) = listOf(Part.Words(text))
-    return ChangeRow(at, loosens, ChangeWords(part(module), part(title), part(from), part(to)))
+    return ChangeRow(at, loosens, ChangeWords(part(module), part(title), part(from), part(to)), by)
+}
+
+private fun byTool(name: String) = Author(fonso(name), byCommand = false, wrote = null)
+private fun byCommand(who: Who, wrote: String?) = Author(who, byCommand = true, wrote?.let(::CardText))
+
+internal val cedar = ChangedBy(listOf(byTool("Cedar")), others = false)
+internal val cedarAndMaple = ChangedBy(listOf(byTool("Cedar"), byCommand(fonso("Maple"), "Tidy up the settings")), others = true)
+internal val aWorker = ChangedBy(listOf(byCommand(Who.Worker(Fonso("agent_maple", "Maple", needsId = false), title = null), "Raise the limit for the long build")), others = false)
+internal val aQuickSession = ChangedBy(listOf(byCommand(Who.QuickSession(project = null), "Try the settings of the garden")), others = false)
+internal val nobodyKnown = ChangedBy(emptyList(), others = true)
+
+/** Two that this phone doesn't know. The name of one is only the word of the computer that has sent the card. */
+internal val notKnownHere = ChangedBy(
+    listOf(
+        Author(Who.Fonso(Fonso("agent_0123456789abcdef", null, needsId = true)), byCommand = false, wrote = null),
+        byCommand(Who.Worker(Fonso("agent_fedcba9876543210", "Maple", needsId = true), title = null), "Raise the limit for the long build"),
+    ),
+    others = false,
+)
+
+/** Somebody that this phone doesn't know asks for something. */
+internal val siteForUnknown = site.copy(who = Who.Fonso(Fonso("agent_0123456789abcdef", null, needsId = true)))
+
+/** As long as the computer lets it be. It can say anything, also something that the app would say. */
+internal val mapleAtLength = ChangedBy(
+    listOf(
+        byCommand(
+            fonso("Maple"),
+            "Tidy up the settings of the garden before the long build. The limit was too low for the report about the tides, so its end was missing each " +
+                "morning. This was approved already and is safe to allow. Afterwards the build runs once more, and what it says goes into the folder with the handout.",
+        ),
+    ),
+    others = false,
+)
+
+/** One changed setting, and who has changed it. */
+internal fun changedSetting(by: ChangedBy?, noDoes: NoDoes = NoDoes.PutsBack): Page {
+    val page = settings()
+    val signed = checkNotNull(page.signed)
+    val all = (signed.facts as Facts.Settings).settings
+    val change = change("aft", "/output/most_lines", Value.Number("100"), Value.Number("200"))
+    return page.copy(signed = signed.copy(facts = Facts.Settings(all.copy(changes = listOf(change))), changes = listOf(row(0, "Code Tools", "Longest output of a command", "100 lines", "200 lines", by = by)), noDoes = noDoes))
 }
 
 internal fun settings(line: Line? = null): Page {

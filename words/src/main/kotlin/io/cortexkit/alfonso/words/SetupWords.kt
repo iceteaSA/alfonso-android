@@ -130,7 +130,7 @@ object SetupWords {
         Sign.Asleep -> say(R.string.quiet_asleep)
     }
 
-    /** Below "Workspace memory": "Magic Context keeps it for the Harbour workspace". Null when no name is known. */
+    /** Below "Workspace memory": "Context and Memory Manager keeps it for the Harbour workspace". Null when no name is known. */
     fun workspaceMemory(workspace: String?): Sentence? = workspace?.let { say(R.string.setup_workspace_memory_text, nameFilling(it)) }
 
     /** The last row of a workspace head's reports: "Hire under Tally…". */
@@ -368,6 +368,7 @@ object SetupWords {
         ModelsWhy.Pending -> say(R.string.models_pending, program ?: calledProgram(null))
         ModelsWhy.NoLoginFits -> say(R.string.models_no_login, program ?: calledProgram(null), computer.calledComputer())
         ModelsWhy.SwitchedOff -> say(R.string.models_switched_off, program ?: calledProgram(null), computer.calledComputer())
+        ModelsWhy.KeysWithheld -> say(R.string.models_keys_withheld, computer.calledComputer())
     }
 
     /** The models of a chosen harness as choices in the sheet. Empty until they are here. */

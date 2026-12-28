@@ -7,7 +7,10 @@ data class End(
     val code: Long?,
     /** The signal that ended it. */
     val signal: Long?,
-    /** Why, in the word of Code Tools: `exited`, `timed_out`, `killed`, `cancelled`, `lost`, or one that is new. */
+    /**
+     * Why, in the word of Agent Foundational Toolkit: `exited`, `timed_out`, `killed`, `cancelled`, `lost`, or one that
+     * is new.
+     */
     val why: String?,
     /** When, in milliseconds since 1970. */
     val at: Long?,

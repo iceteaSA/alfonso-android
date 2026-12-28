@@ -29,7 +29,7 @@ button “Licenses”  16,609 328x50
     66,623.7 64.3x21 Licenses
 button “Privacy”  16,659 328x50
     66,673.7 53.7x21 Privacy
-button “Remove this phone”  16,721 328x50
-    66,735.7 138.3x21 Remove this phone
-text “Alfonso 1.0 (12)”  0,787 360x18
-    0,787 360x18 Alfonso 1.0 (12)
+button “Terms”  16,709 328x50
+    66,723.7 46.3x21 Terms
+button “Remove this phone”  16,771 328x49
+    66,785.7 138.3x21 Remove this phone

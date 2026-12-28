@@ -53,11 +53,15 @@ fn step(phone: &Phone) -> Option<(OfferId, OfferStep)> {
 
 fn states(phone: &Phone) -> Vec<OfferState> {
     let sheet = phone.joining.offer().expect("there is a sheet");
-    sheet.computers.iter().map(|row| row.state).collect()
+    sheet
+        .computers
+        .iter()
+        .map(|row| row.state.clone())
+        .collect()
 }
 
 fn news(states: &[(&str, OfferState)]) -> Vec<(ComputerKey, OfferState)> {
-    let one = |(name, state): &(&str, OfferState)| (ComputerKey::from(*name), *state);
+    let one = |(name, state): &(&str, OfferState)| (ComputerKey::from(*name), state.clone());
     states.iter().map(one).collect()
 }
 
@@ -81,7 +85,7 @@ fn one_yes_pairs_with_exactly_what_stands_on_the_sheet() {
     assert_eq!(phone.does(yes(FIRST, &["a", "b"])), [answer]);
     assert_eq!(phone.does(yes(FIRST, &["a", "b"])), []);
     assert_eq!(step(&phone), Some((FIRST, OfferStep::Pairs)));
-    assert_eq!(states(&phone), [OfferState::Waiting; 2]);
+    assert_eq!(states(&phone), [OfferState::Waiting, OfferState::Waiting]);
     assert!(phone.joining.is_pairing());
 
     phone.does(Event::OfferGoesOn(
@@ -93,7 +97,7 @@ fn one_yes_pairs_with_exactly_what_stands_on_the_sheet() {
     assert_eq!(phone.does(Event::CloseOffer(FIRST)), []);
     assert!(phone.joining.offer().is_some());
     let not = OfferState::NotPaired(WhyNotPaired::NotReached);
-    let last = news(&[("a", not), ("b", OfferState::Paired)]);
+    let last = news(&[("a", not.clone()), ("b", OfferState::Paired)]);
     phone.does(Event::OfferEnded(FIRST, last));
     assert_eq!(step(&phone), Some((FIRST, OfferStep::Over { paired: 1 })));
     assert_eq!(states(&phone), [not, OfferState::Paired]);

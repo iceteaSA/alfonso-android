@@ -27,9 +27,9 @@ button “Licenses”  16,578 328x50
     66,592.7 64.3x21 Licenses
 button “Privacy”  16,628 328x50
     66,642.7 53.7x21 Privacy
-button “Remove this phone”  16,690 328x50
-    66,704.7 138.3x21 Remove this phone
-button “Delete account”  16,740 328x50
-    66,754.7 107.7x21 Delete account
-text “Alfonso 1.0 (12)”  0,806 360x14
-    0,806 360x18 Alfonso 1.0 (12)
+button “Terms”  16,678 328x50
+    66,692.7 46.3x21 Terms
+button “Remove this phone”  16,740 328x50
+    66,754.7 138.3x21 Remove this phone
+button “Delete account”  16,790 328x30
+    66,804.7 107.7x21 Delete account

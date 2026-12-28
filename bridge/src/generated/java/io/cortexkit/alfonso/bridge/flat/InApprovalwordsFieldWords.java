@@ -27,12 +27,12 @@ public final class InApprovalwordsFieldWords extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalwordsFieldWords __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence hint() { return hint(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence hint(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence sealed() { return sealed(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence sealed(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence note() { return note(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence note(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence hint() { return hint(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence hint(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sealed() { return sealed(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sealed(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence note() { return note(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence note(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsFieldWords(FlatBufferBuilder builder,
       int hintOffset,

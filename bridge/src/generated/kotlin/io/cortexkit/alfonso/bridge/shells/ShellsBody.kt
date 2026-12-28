@@ -100,8 +100,8 @@ sealed interface What {
     ) : What
 
     /**
-     * Code Tools has held a piece back, because it couldn't tell whether there's a secret in it. The line itself is
-     * empty.
+     * Agent Foundational Toolkit has held a piece back, because it couldn't tell whether there's a secret in it. The
+     * line itself is empty.
      */
     data object Withheld : What
 

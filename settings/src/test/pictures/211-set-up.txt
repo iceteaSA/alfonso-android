@@ -3,8 +3,8 @@ heading “Set up your OpenCode 2 for CortexKit?”  22,490 316x50
     22,490 316x50 in 2 lines Set up your OpenCode 2 for CortexKit?
 text “OpenCode 2.1.0 is on studio, and CortexKit doesn’t use it yet.”  22,556 316x40
     22,556 316x40 in 2 lines OpenCode 2.1.0 is on studio, and CortexKit doesn’t use it yet.
-text “CortexKit downloads what it adds, 12 MB, and keeps it for itself. Your OpenCode 2 stays as it is.”  22,606 316x40
-    22,606 316x40 in 2 lines CortexKit downloads what it adds, 12 MB, and keeps it for itself. Your OpenCode 2 stays as it is.
+text “CortexKit downloads what it adds, 12 MB. Only CortexKit uses it. Your OpenCode 2 stays as it is.”  22,606 316x40
+    22,606 316x40 in 2 lines CortexKit downloads what it adds, 12 MB. Only CortexKit uses it. Your OpenCode 2 stays as it is.
 button “Set up”  16,662 328x52
     157,677.7 46x21 Set up
 button “Not now”  16,724 328x52

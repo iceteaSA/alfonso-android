@@ -2,12 +2,14 @@
 
 use std::collections::BTreeMap;
 
+use phone_causes::Reasons;
 use phone_changes::{CreateRoom, Member, Tap, Words};
 use phone_merge::ComputerKey;
 
 use crate::{
     events::{Around, Computer, Did, End, Order, TapId},
     limits::{LONGEST_WAIT, Millis, TITLE},
+    machine::reasons_of,
     names,
     page::{
         Choice, ComputerChoice, Draft, Joins, Made, Named, NewRoomPage, NotMade, Refusal, TitleIs,
@@ -27,6 +29,8 @@ pub(crate) struct Form {
     has_tried: bool,
     creating: Option<TapId>,
     ended: Option<NotMade>,
+    /// What the computer has said about it.
+    reasons: Option<Reasons>,
 }
 
 impl Form {
@@ -37,6 +41,7 @@ impl Form {
             has_tried: false,
             creating: None,
             ended: None,
+            reasons: None,
         }
     }
 
@@ -128,7 +133,7 @@ impl Form {
             return None;
         }
         let computer = self.on(around)?;
-        if not_ready.contains_key(&computer) {
+        if not_ready.contains_key(&computer) || !lets_make(around, &computer) {
             return None;
         }
         self.draft.computer = Some(computer.clone());
@@ -162,6 +167,7 @@ impl Form {
         now: Millis,
     ) -> Option<Made> {
         self.creating.take_if(|creating| *creating == id)?;
+        let reasons = reasons_of(&end);
         let refused = |why| NotMade::Refused { why, whom: None };
         let ended = match end {
             End::Answer(body) => match Receipt::read(body) {
@@ -184,8 +190,18 @@ impl Form {
             End::NotStored { is_full } => refused(Refusal::NotStored { is_full }),
             End::NotKnown => NotMade::NotKnown,
         };
-        self.ended = Some(ended);
+        (self.ended, self.reasons) = (Some(ended), reasons);
         None
+    }
+
+    /// What the computer has said about the last try, if the sheet can say only that it didn't work.
+    pub(crate) fn unknown_refusal(&self) -> Option<(ComputerKey, &Reasons)> {
+        let Some(NotMade::Refused { why, whom }) = &self.ended else {
+            return None;
+        };
+        let reasons = self.reasons.as_ref();
+        let reasons = reasons.filter(|_| why.has_no_words(whom.as_ref()))?;
+        Some((self.draft.computer.clone()?, reasons))
     }
 
     fn made(&self, room: phone_merge::RoomId, is_there: bool) -> Option<Made> {
@@ -228,7 +244,7 @@ impl Form {
 
     pub(crate) fn page(&self, around: &Around, not_ready: &NotReady) -> NewRoomPage {
         let computer = self.on(around);
-        let is_ready = |its: &ComputerKey| !not_ready.contains_key(its);
+        let is_ready = |its: &ComputerKey| !not_ready.contains_key(its) && lets_make(around, its);
         let named = names::named(around);
         NewRoomPage {
             title_is: self.title_is().filter(|_| self.has_tried),
@@ -260,4 +276,10 @@ impl Form {
 
 fn can_make(computer: &Computer) -> bool {
     computer.offers.create != Some(false)
+}
+
+/// One that isn't there says nothing against it.
+fn lets_make(around: &Around, computer: &ComputerKey) -> bool {
+    let its = around.computers.iter().find(|its| &its.key == computer);
+    its.is_none_or(can_make)
 }

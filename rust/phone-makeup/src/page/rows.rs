@@ -3,6 +3,8 @@
 
 use std::sync::Arc;
 
+use phone_causes::Reasons;
+
 use crate::{
     draft::{Clash, Missing},
     events::{Millis, Place, Tab},
@@ -423,6 +425,8 @@ pub struct NotSaved {
     pub token: Option<Arc<str>>,
     /// It was to be turned on, or to get another choice. So it stays as it was before: off, or on with the old choice.
     pub turning_on: bool,
+    /// What the service says about it, for a code that the screen has no words for.
+    pub reasons: Option<Reasons>,
 }
 
 /// A list of an ability.
@@ -565,6 +569,8 @@ pub enum Said {
         code: Arc<str>,
         /// The code of a closer reason.
         reason: Option<Arc<str>>,
+        /// What the computer says about it, for a code that the screen has no words for.
+        reasons: Option<Reasons>,
     },
     /// Nothing was sent, or nothing was saved, for a reason that stands at the rows or that is only a missing answer.
     NotSaved,

@@ -32,7 +32,7 @@ class NewRoomDraftOnPhoneTest {
         for (draft in changes) {
             val edited = NewRoomPage(draft, null, draft.computer, emptyList(), emptyList(), true, false, true, null)
             val saved = Bundle()
-            form.keeps(MembersPage(MembersAt.NewRoom(edited), emptyList(), emptyList(), trouble = null))?.let { saved.putBundle(form.name, it) }
+            form.keeps(MembersPage(MembersAt.NewRoom(edited), emptyList(), emptyList(), trouble = null, refused = null, repairRefused = null))?.let { saved.putBundle(form.name, it) }
             val commands = mutableListOf<Kind>()
             val pages = OpenPages({ commands += it; commands.size.toLong() }, { error("no chat") }, ::needsAtHome, ::needs)
             val room = Navigator {}.apply { open(Destination.NewRoom) }

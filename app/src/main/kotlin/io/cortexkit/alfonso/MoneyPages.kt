@@ -20,6 +20,7 @@ import io.cortexkit.alfonso.navigation.Navigator
 internal fun AtQuotas(core: Core, navigator: Navigator, open: OpenPages) {
     AtFeature(core, open, quotasNeed, core.pages.quotas) { shown, does ->
         val hand = remember { QuotaHand() }
+        val causeActions = rememberCauseActions(navigator)
         QuotasScreen(shown?.page, does = { on ->
             // The pointer observer around the quotas list cannot see touches inside the sheet. The sheet reports when its own hold begins.
             when (on) {
@@ -30,12 +31,12 @@ internal fun AtQuotas(core: Core, navigator: Navigator, open: OpenPages) {
                 is OnQuotas.Held -> core.quotaInput(hand.sees ?: shown, on)
                 else -> does(Input.Quotas(on))
             }
-        }) {
+        }, goes = {
             when (it) {
                 ToQuotas.Back -> navigator.back()
                 ToQuotas.Budgets -> navigator.open(Destination.Budgets)
             }
-        }
+        }, actions = causeActions)
     }
 }
 

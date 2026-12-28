@@ -114,6 +114,7 @@ impl KeptEnd {
                 why: Reason {
                     code,
                     name_taken: false,
+                    reasons: None,
                 },
                 fonso: fonso.map(FonsoId::from),
             },

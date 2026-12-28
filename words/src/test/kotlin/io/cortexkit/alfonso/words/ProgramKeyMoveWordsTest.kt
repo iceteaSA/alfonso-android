@@ -63,6 +63,10 @@ class ProgramKeyMoveWordsTest {
         assertEquals("OpenCode 2 is still starting. Its models show in a few minutes.", Finished.text(SetupWords.noModels(ModelsWhy.Pending, "OpenCode 2", studio)))
         assertEquals("No sign-in or key on Studio works with OpenCode 2. Add one there, or sign in again.", Finished.text(SetupWords.noModels(ModelsWhy.NoLoginFits, "OpenCode 2", studio)))
         assertEquals("The model settings on Studio leave no model for OpenCode 2. Change them there.", Finished.text(SetupWords.noModels(ModelsWhy.SwitchedOff, "OpenCode 2", studio)))
+        assertEquals(
+            "AI Model Routing on Studio isn’t allowed to see some of the saved keys. Allow it on that computer, in the settings of AI Model Routing.",
+            Finished.text(SetupWords.noModels(ModelsWhy.KeysWithheld, "OpenCode 2", studio)),
+        )
     }
 
     @Test

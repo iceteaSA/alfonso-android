@@ -99,7 +99,7 @@ pub enum What {
         /// The last of them.
         to: u32,
     },
-    /// Code Tools has held a piece back, because it couldn't tell whether there's a secret in it. The line itself is empty.
+    /// Agent Foundational Toolkit has held a piece back, because it couldn't tell whether there's a secret in it. The line itself is empty.
     Withheld,
     /// So many bytes are missing here. The line itself is empty.
     Lost(u64),
@@ -325,7 +325,7 @@ pub fn as_lines(text: &str) -> Cow<'_, str> {
     Cow::Owned(text.replace("\r\n", "\n").replace('\r', "\n"))
 }
 
-/// Code Tools takes them out. This is for what it leaves, and for the output of other tools.
+/// Agent Foundational Toolkit takes them out. This is for what it leaves, and for the output of other tools.
 pub fn without_escapes(text: &str) -> Cow<'_, str> {
     const ESCAPE: char = '\u{1B}';
     if !text.contains(ESCAPE) {

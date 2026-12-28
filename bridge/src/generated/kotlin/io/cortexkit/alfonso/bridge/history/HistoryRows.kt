@@ -228,6 +228,9 @@ enum class Effect {
     AllowedAgain,
 
     /** A permission was ended. */
+    Revoked,
+
+    /** A "Don't allow" was taken away, or something was ended and the computer is too old to say what it was. */
     Removed,
 
     /** The history was deleted. */

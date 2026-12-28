@@ -31,6 +31,8 @@ import io.cortexkit.alfonso.bridge.flat.InMakeupPersonaChangeVariant as FlatInMa
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginNote as FlatInMakeupPluginNote
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginNoteVariant as FlatInMakeupPluginNoteVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginRow as FlatInMakeupPluginRow
+import io.cortexkit.alfonso.bridge.flat.InMakeupRefusedAt as FlatInMakeupRefusedAt
+import io.cortexkit.alfonso.bridge.flat.InMakeupRefusedAtVariant as FlatInMakeupRefusedAtVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupRemark as FlatInMakeupRemark
 import io.cortexkit.alfonso.bridge.flat.InMakeupRemarkVariant as FlatInMakeupRemarkVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupRole as FlatInMakeupRole
@@ -82,6 +84,7 @@ import io.cortexkit.alfonso.bridge.makeup.PluginNote as PluginNoteOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PluginProblem as PluginProblemOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PluginRow as PluginRowOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PreviewTab as PreviewTabOfMakeup
+import io.cortexkit.alfonso.bridge.makeup.RefusedAt as RefusedAtOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Remark as RemarkOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Role as RoleOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.RoleFrom as RoleFromOfMakeup
@@ -132,6 +135,7 @@ internal class MakeupReader(private val all: DownReader) {
     private val inMakeupPageLines = FlatInMakeupLine()
     private val inMakeupPluginNoteNotSavedNotSaved = FlatInMakeupNotSaved()
     private val inMakeupPluginRowNote = FlatInMakeupPluginNote()
+    private val inMakeupRefusedAtRowKey = FlatInMakeupKey()
     private val inMakeupRemarkNotReadTrouble = FlatInMakeupTrouble()
     private val inMakeupRolePackageIt = FlatPairOfTextAndText()
     private val inMakeupRowAbilityAbilityRow = FlatInMakeupAbilityRow()
@@ -572,6 +576,12 @@ internal class MakeupReader(private val all: DownReader) {
         sheet = all.permissions.inPermissionsSheet(from.sheet(inMakeupSignSheetSheet)),
         hasChanged = from.hasChanged(),
     )
+
+    fun inMakeupRefusedAt(from: FlatInMakeupRefusedAt): RefusedAtOfMakeup = when (val variant = from.variant()) {
+        FlatInMakeupRefusedAtVariant.Bar -> RefusedAtOfMakeup.Bar
+        FlatInMakeupRefusedAtVariant.Row -> RefusedAtOfMakeup.Row(key = inMakeupKey(from.key(inMakeupRefusedAtRowKey)))
+        else -> throw BadBytes("RefusedAtOfMakeup $variant")
+    }
 
     fun inMakeupPreviewTab(number: Int): PreviewTabOfMakeup = PreviewTabOfMakeup.entries[number]
 

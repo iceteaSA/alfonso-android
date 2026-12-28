@@ -6,7 +6,7 @@ one, and change the commit here.
 | Folder | Files here | Repository | Folder there |
 |---|---|---|---|
 | `agent-persona-v1` | 7 | `prefrontal` 0.1.1, commit `e4355ad1bd`, not under a tag yet: the lists of personas | `test-vectors/` |
-| `hire-app-v1` | 1 | `prefrontal` 0.1.1, commit `e4355ad1bd`, not under a tag yet | `test-vectors/` |
+| `hire-app-v1` | 1 | `prefrontal` after 0.1.2, before its tag: refusals say their `causes`, in the result beside the code | `test-vectors/` |
 | `hire-persona-v1` | 2 | `prefrontal`, taken before the commit with the titles was on its main branch, on 24 December 2026 | `test-vectors/` |
 | `project-computers-v1` | 7 | `entorhinal`; the commit wasn't written down with the copy | `test-vectors/` |
 

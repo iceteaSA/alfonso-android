@@ -88,7 +88,7 @@ mod wire;
 
 pub use events::{Around, Computer, Did, End, Event, Fonso, Offers, Open, Order, TapId};
 pub use limits::Millis;
-pub use machine::Members;
+pub use machine::{Members, UnknownRefusals};
 pub use page::{
     Act, Choice, ComputerChoice, Deed, Draft, How, Inviting, Joins, Look, Made, MemberRow, Named,
     NewRoomPage, NotMade, Note, Page, Refusal, RefusedChange, Repair, RepairEnd, RoomPage, TitleIs,

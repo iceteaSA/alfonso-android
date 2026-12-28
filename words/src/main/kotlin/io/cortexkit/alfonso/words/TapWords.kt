@@ -25,6 +25,7 @@ object TapWords {
         is End.Did -> done(end.done, computer)
         is End.Refused -> refused(end.why, computer, fonso)
         End.NotSent -> say(R.string.end_not_sent, computer.calledComputer())
+        End.Restoring -> say(R.string.end_restoring, computer.calledComputer())
         is End.MaybeArrived -> say(if (end.looked) R.string.end_maybe_looked else R.string.end_maybe, computer.calledComputer())
     }
 

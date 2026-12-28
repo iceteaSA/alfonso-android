@@ -4,6 +4,7 @@ use std::fmt::Write;
 use std::path::Path;
 use std::sync::Arc;
 
+use phone_causes::fakes::without_causes;
 use phone_members::*;
 use phone_rooms::{InList, OpenRoom, Room, RoomMember};
 use serde_json::{Value, json};
@@ -42,9 +43,11 @@ fn everything_recorded_leads_to_its_page() {
             written(&Phone::in_a_room(read(answer)))
         } else if file["request"]["method"] == "rooms.create" {
             kinds[1] += 1;
+            assert_eq!(made(&file), made(&without_causes(&file)), "{name}");
             made(&file)
         } else {
             kinds[2] += 1;
+            assert_eq!(changed(&file), changed(&without_causes(&file)), "{name}");
             changed(&file)
         };
         write!(pages, "\n== {name}\n{text}").expect("a text");

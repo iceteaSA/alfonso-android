@@ -1,6 +1,6 @@
-sheet “Update this flow?”  0,64 360x756
-heading “Update this flow?”  22,90 316x25
-    22,90 316x25 Update this flow?
+sheet “Update this automation?”  0,64 360x756
+heading “Update this automation?”  22,90 316x25
+    22,90 316x25 Update this automation?
 text “Verified first-party version, @cortexkit/flow-board-tidy, Tidy the board, CortexKit · 4.8.0 → 5.0.0”  22,119 316x51
     54,112 104x21 Tidy the board
     74,133 140.3x18 CortexKit · 4.8.0 → 5.0.0

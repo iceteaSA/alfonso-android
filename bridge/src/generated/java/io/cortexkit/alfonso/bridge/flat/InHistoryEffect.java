@@ -8,11 +8,12 @@ public final class InHistoryEffect {
   public static final int Allowed = 0;
   public static final int NotAllowed = 1;
   public static final int AllowedAgain = 2;
-  public static final int Removed = 3;
-  public static final int Deleted = 4;
-  public static final int NotKnown = 5;
+  public static final int Revoked = 3;
+  public static final int Removed = 4;
+  public static final int Deleted = 5;
+  public static final int NotKnown = 6;
 
-  public static final String[] names = { "Allowed", "NotAllowed", "AllowedAgain", "Removed", "Deleted", "NotKnown", };
+  public static final String[] names = { "Allowed", "NotAllowed", "AllowedAgain", "Revoked", "Removed", "Deleted", "NotKnown", };
 
   public static String name(int e) { return names[e]; }
 }

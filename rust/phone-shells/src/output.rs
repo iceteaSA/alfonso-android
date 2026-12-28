@@ -1,4 +1,4 @@
-//! What a command prints while it runs, put together from the pieces that Code Tools sends.
+//! What a command prints while it runs, put together from the pieces that Agent Foundational Toolkit sends.
 //!
 //! A piece can end anywhere, also in the middle of a line, and names the places of its bytes in what the command has
 //! written. By these places nothing comes twice after a break, and what is missing is known. The places count what the
@@ -17,7 +17,7 @@ const HELD: usize = 256 * 1024;
 /// So much is left after the oldest lines have gone, so that not every further piece moves all of it.
 const LEFT: usize = HELD - 32 * 1024;
 
-/// What Code Tools sends instead of a piece that may hold a secret.
+/// What Agent Foundational Toolkit sends instead of a piece that may hold a secret.
 const WITHHELD: &str = "[output withheld: masking context unavailable]";
 
 /// The output of a command, as far as it's here.

@@ -8,7 +8,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use phone_changes::{
     Action, Answer, Call, ChangeId, Changes, Command, CommandId, ComputerId, End as TapEnd,
     Event as TapEvent, Found, FoundLine, Given, Now, OfAFeature, Order as Lane, Outcome, Revoke,
-    Tap as RealTap,
+    Tap as RealTap, WhyNot,
 };
 
 use crate::{computer as computer_of_keys, support::*};
@@ -656,7 +656,7 @@ impl World {
         let (step, _) = self.steps[&id];
         let answer = self.answer.clone();
         let end = match (&end, &answer) {
-            (TapEnd::NotSent | TapEnd::TakenBack, _) => End::NotSent,
+            (TapEnd::NotSent | TapEnd::Restoring | TapEnd::TakenBack, _) => End::NotSent,
             (TapEnd::MaybeArrived { .. }, _) => End::NotKnown,
             (_, Some(Answer::Body(body))) => End::Answered(body),
             (_, Some(Answer::Refused { code, detail, .. })) => End::Refused {
@@ -692,7 +692,7 @@ impl World {
     fn sends(&mut self, place: usize, change: ChangeId, order: Lane, time: Millis) {
         let wait = (self.busy.get(&order).copied().unwrap_or(0) - self.now).max(0);
         let service = Computer::service(self.sent[place].call.operation);
-        let did_not_run = Told::Outcome(Outcome::DidNotRun { updating: false });
+        let did_not_run = Told::Outcome(Outcome::DidNotRun(WhyNot::NotReady));
         if wait >= time {
             return self.fly(time, Flight::End(place, change, did_not_run));
         }

@@ -229,6 +229,13 @@ class ShareScreenTest : ScreenTest() {
     }
 
     @Test
+    fun `nobody is told to send it again in a room that has closed`() = screen(after(toWalk to Became.Refused(Why.RoomEnded))) {
+        sendsTo("Harbour walk")
+        onNodeWithText("What wasn’t sent is in the room.", substring = true).assertExists()
+        onNodeWithText("send it again there", substring = true).assertDoesNotExist()
+    }
+
+    @Test
     fun `it says once where a refused message is, and only then`() {
         val no = Became.Refused(Why.ChatNotRunning)
         fun said(vararg to: Pair<ShareTo, Became>): List<String> {

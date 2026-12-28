@@ -3,19 +3,23 @@
 use std::sync::Arc;
 
 use phone_connections::{ConnectionKey, Seen as ConnectionSeen};
+use phone_feature::causes::CauseOn;
 use phone_feature::{
-    Call, Change, ComputerKey, Event, Facts, Failure, Feature, GoTo, Lane, Millis, Now, Number,
-    Numbers, Offer, Order, PageNumber, Random, Session, Tap, TapEnd,
+    Call, Change, ComputerKey, ComputerName, Event, Facts, Failure, Feature, GoTo, Lane, Millis,
+    Now, Number, Numbers, Offer, Order, PageNumber, Random, Session, Tap, TapEnd,
 };
 use phone_signins::{
     AccessPage, Action, Ask, AskId, Asked, CallId, Came, ChangeKind, Computer, Cost, End, Heard,
-    Offers, Orders as Wanted, Page, Place, Row, Seen, Sheet, SheetId, SignInPage, SignIns as Rules,
+    Note, Offers, Orders as Wanted, Page, Place, Row, Seen, Sheet, SheetId, SignInPage,
+    SignIns as Rules,
 };
 use phone_wire::services::CLAUSTRUM;
 use serde_json::{Value, json};
 
 mod links;
 use links::LinkReader;
+
+use crate::reasoned::Reasoned;
 pub use links::LinkedServices;
 
 /// So long a computer may take for a list or for its plans, and so long one without a session is waited for.
@@ -27,6 +31,16 @@ const PAUSE: Millis = 15_000;
 
 /// What the core has to do.
 type Orders = Vec<Order<SignInsAt, SignInsPage>>;
+
+/// Usage Limits names subscriptions; the vault lists them by the catalog provider.
+fn catalog_provider(provider: &str) -> &str {
+    match provider {
+        "claude" => "anthropic",
+        "codex" => "openai",
+        "gemini" => "google",
+        other => other,
+    }
+}
 
 /// Where the person is. Each one but the list lies over those before it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -46,12 +60,19 @@ pub enum SignInsAt {
         /// The credential's id in a vault.
         id: Arc<str>,
     },
+    /// Open the list at the entries from this provider.
+    Provider {
+        /// The provider named by the cause.
+        provider: Arc<str>,
+        /// The computer whose cause named the provider, if known.
+        computer: Option<ComputerKey>,
+    },
 }
 
 impl SignInsAt {
     fn place(&self) -> Option<&Place> {
         match self {
-            Self::List | Self::Credential { .. } => None,
+            Self::List | Self::Credential { .. } | Self::Provider { .. } => None,
             Self::Computers(place) | Self::One(place) | Self::Access(place, _) => Some(place),
         }
     }
@@ -112,6 +133,8 @@ pub struct SignInsPage {
     pub search: Arc<str>,
     /// The list, with only those rows.
     pub list: Arc<Page>,
+    /// The row to bring into sight on a list opened from a cause. It does not open a sheet.
+    pub focus: Option<Place>,
     /// Everywhere but at the list: the row with all its computers. `None` when it isn't there any more.
     pub row: Option<Arc<Row>>,
     /// The page of one of them on its computer. It's there also below that of a permission.
@@ -122,6 +145,9 @@ pub struct SignInsPage {
     pub sheet: Option<Arc<Sheet>>,
     /// The services that use this sign-in, across its copies. Only on the sign-in detail.
     pub linked_services: Option<LinkedServices>,
+    /// More about the notes of the list that a computer is silent or that its vault couldn't be read, where the computer has said why. By
+    /// the same names.
+    pub troubles: Arc<[CauseOn]>,
 }
 
 /// What a number of ours stands for. The ids are the crate's own.
@@ -151,12 +177,15 @@ pub struct SignIns {
     at: SignInsAt,
     /// A spending row's credential, until the vault lists can place it.
     pending_credential: Option<(ComputerKey, Arc<str>)>,
+    provider: Option<(Arc<str>, Option<ComputerKey>)>,
     search: Arc<str>,
     /// Those that the rules were told of last.
     facts: Option<Arc<Facts>>,
     /// The computers as the rules know them.
     computers: Vec<Computer>,
     readings: Vec<Reading>,
+    /// For the lists only.
+    reasoned: Reasoned,
     /// Plans were lost, and are asked for again at this moment.
     again_at: Option<Millis>,
     /// On the steady clock: the list is another one then, although nothing has happened.
@@ -408,6 +437,17 @@ impl SignIns {
     fn opens(&mut self, page: PageNumber, at: SignInsAt, facts: &Facts, now: Now) -> Orders {
         self.page = Some(page);
         self.search = "".into();
+        self.provider = match &at {
+            SignInsAt::Provider { provider, computer } => {
+                Some((provider.clone(), computer.clone()))
+            }
+            _ => None,
+        };
+        let at = if self.provider.is_some() {
+            SignInsAt::List
+        } else {
+            at
+        };
         let wanted = self.rules.open();
         let mut orders = self.does(wanted, facts, now);
         orders.extend(self.goes(at, facts, now));
@@ -418,6 +458,7 @@ impl SignIns {
         self.rules.close();
         (self.page, self.at) = (None, SignInsAt::List);
         self.pending_credential = None;
+        self.provider = None;
         (self.again_at, self.changes_at) = (None, None);
         self.gives_up(|_| true)
     }
@@ -428,8 +469,10 @@ impl SignIns {
             OnSignIns::Read => rules.comes_back(),
             OnSignIns::Search(text) => {
                 self.search = text.into();
+                self.provider = None;
                 Wanted::default()
             }
+            OnSignIns::Goes(SignInsAt::Provider { .. }) => Wanted::default(),
             OnSignIns::Goes(at) => return self.goes(at, facts, now),
             OnSignIns::Does(seen, action) => rules.tap(&seen, &action),
             OnSignIns::OpenPlans(seen) => rules.open_plans(&seen),
@@ -483,10 +526,15 @@ impl SignIns {
                 its.ask.what == Asked::List && its.ask.computer == ask.computer && its.ask.id < id
             }));
         }
+        if let Some(ask) = ask.as_ref().filter(|ask| ask.what == Asked::List) {
+            self.reasoned.heard(&ask.computer, &result);
+        }
         let came = match &result {
             Ok(body) => Came::Answer(body),
             Err(Failure::Refused { code, .. }) => Came::Refused(code),
-            Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => Came::NoAnswer,
+            Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+                Came::NoAnswer
+            }
         };
         let is_prices = ask.is_some_and(|ask| ask.what == Asked::Prices);
         if came == Came::NoAnswer && is_prices && self.rules.forgets(id) {
@@ -547,9 +595,33 @@ impl SignIns {
             .as_ref()
             .and(self.at.services_at())
             .map(|place| self.links.shown(self.rules.service_copies(place), facts));
+        let is_missing = |name: &ComputerName| {
+            (list.notes.iter()).any(|note| match note {
+                Note::Silent { computer, .. } | Note::CantRead { computer, .. } => {
+                    (&computer.name, &computer.mark) == (&name.name, &name.mark)
+                }
+                _ => false,
+            })
+        };
+        let focus = self.provider.as_ref().and_then(|(provider, computer)| {
+            list.groups
+                .iter()
+                .flat_map(|group| &group.rows)
+                .find(|row| {
+                    row.provider
+                        .as_deref()
+                        .is_some_and(|id| catalog_provider(id) == catalog_provider(provider))
+                        && computer.as_ref().is_none_or(|key| {
+                            row.lines.iter().any(|line| &line.place.computer == key)
+                        })
+                })
+                .map(|row| row.place.clone())
+        });
         let shown = SignInsPage {
+            troubles: self.reasoned.show(facts, CLAUSTRUM, is_missing),
             search: self.search.clone(),
             list: Arc::new(list),
+            focus,
             row: row.map(Arc::new),
             one: one.map(|place| Arc::new(self.rules.sign_in(place))),
             access: match &self.at {
@@ -587,11 +659,13 @@ impl Feature for SignIns {
     // It needs no chance: a change that may have run isn't sent again, and the next list says what became of it.
     fn new(_: Random) -> Self {
         Self {
+            reasoned: Reasoned::default(),
             rules: Rules::new(),
             numbers: Numbers::default(),
             page: None,
             at: SignInsAt::List,
             pending_credential: None,
+            provider: None,
             search: "".into(),
             facts: None,
             computers: Vec::new(),

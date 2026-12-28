@@ -1,8 +1,8 @@
 sheet “Delete the history on studio?”  0,522 360x298
 heading “Delete the history on studio?”  22,548 243.3x25
     22,548 243.3x25 Delete the history on studio?
-text “All answers that studio has kept are deleted. Permissions stay as they are. Backups keep the answers until newer ones replace them.”  22,580 316x66
-    22,580 316x66 in 3 lines All answers that studio has kept are deleted. Permissions stay as they are. Backups keep the answers until newer ones replace them.
+text “All answers that studio has kept are deleted. Permissions stay as they are. Backups keep the answers until newer backups replace them.”  22,580 316x66
+    22,580 316x66 in 3 lines All answers that studio has kept are deleted. Permissions stay as they are. Backups keep the answers until newer backups replace them.
 button “Delete with your fingerprint”  16,662 328x52
     96,677.7 196.3x21 Delete with your fingerprint
 button “Cancel”  16,724 328x52

@@ -1,4 +1,4 @@
-text “Magic Context is summarizing older messages · 340 of 1199”  25,4 333x36
-    25,4 333x36 in 2 lines Magic Context is summarizing older messages · 340 of 1199
+text “Context and Memory Manager is summarizing older messages · 340 of 1199”  25,4 333x36
+    25,4 333x36 in 2 lines Context and Memory Manager is summarizing older messages · 340 of 1199
 text “Checking whether “Summarize history” ran…”  25,48 253.7x18
     25,48 253.7x18 Checking whether “Summarize history” ran…

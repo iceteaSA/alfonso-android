@@ -50,6 +50,17 @@
           }
         ],
         "stopped": {
+          "causes": [
+            {
+              "code": "switch_part_refused",
+              "group": "other",
+              "values": {
+                "module": {
+                  "id": "magic-context"
+                }
+              }
+            }
+          ],
           "code": "check_failed",
           "detail": {
             "obstacles": [

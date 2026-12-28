@@ -24,6 +24,9 @@ pub enum End {
     Refused(Refused),
     /// Surely nothing has happened. The person may try again.
     NotSent,
+    /// Surely nothing has happened, because the computer is being brought back from a backup and takes nothing until that's done. The
+    /// person may try again then.
+    Restoring,
     /// The person has taken it back, and nothing of it had gone out.
     TakenBack,
     /// Nobody can say whether it was done. The page reads the thing and shows how it is.

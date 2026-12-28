@@ -1,24 +1,24 @@
-heading “ALF asks, On studio”  16,36 282x50.7
+heading “ALF asks, On studio, agent-alf”  16,36 282x75.7
     64,36 82x26.7 ALF asks
     83,62.7 72.3x24 On studio
-button “Close”  300,39.3 44x44
-heading “Let Cedar read mail?”  30,106.7 295.7x42.3
-    30,106.7 295.7x42.3 Let Cedar read mail?
-text “Cedar wants to read mail from the accounts and mailboxes that you pick.”  30,154 300x112
-    30,154 300x112 in 3 lines Cedar wants to read mail from the accounts and mailboxes that you pick.
-text “If you don’t answer: “Don't allow””  30,271 300x69.3
-    30,271 300x69.3 in 2 lines If you don’t answer: “Don't allow”
-text “Mail”  32,374.3 296x45.3
-    59,378.3 269x37.3 Mail
-heading “Mail it may read, MAIL IT MAY READ”  22,457.7 260.3x35.3
-    22,457.7 260.3x35.3 MAIL IT MAY READ
-button “iCloud, ada@example.com”  16,501 276x95.7
-    32,513 80.3x37 iCloud
-    32,550 214.3x34.7 ada@example.com
-box “iCloud”, off  292,525 48x48
-button “Google, ada@example.org, 120 more mailboxes, only with the whole account.”  16,596.7 276x67.3
-    32,608.7 89.3x37 Google
-    32,645.7 201.7x34.7 ada@example.org
+    64,86.7 87x25 agent-alf
+button “Close”  300,52 44x44
+heading “Let Cedar read mail?”  30,131.7 295.7x42.3
+    30,131.7 295.7x42.3 Let Cedar read mail?
+text “Cedar wants to read mail from the accounts and mailboxes that you pick.”  30,179 300x112
+    30,179 300x112 in 3 lines Cedar wants to read mail from the accounts and mailboxes that you pick.
+text “If you don’t answer: “Don't allow””  30,296 300x69.3
+    30,296 300x69.3 in 2 lines If you don’t answer: “Don't allow”
+text “Mail”  32,399.3 296x45.3
+    59,403.3 269x37.3 Mail
+heading “Mail it may read, MAIL IT MAY READ”  22,482.7 260.3x35.3
+    22,482.7 260.3x35.3 MAIL IT MAY READ
+button “iCloud, ada@example.com”  16,526 276x95.7
+    32,538 80.3x37 iCloud
+    32,575 214.3x34.7 ada@example.com
+box “iCloud”, off  292,550 48x48
+button “Google, ada@example.org, 120 more mailboxes, only with the whole account.”  16,621.7 276x42.3
+    32,633.7 89.3x37 Google
 button “Allow”, Choose at least one mailbox first., can't be pressed  16,666 328x52
     145,673.7 70.3x37 Allow
 button “Don't allow”  16,728 328x52

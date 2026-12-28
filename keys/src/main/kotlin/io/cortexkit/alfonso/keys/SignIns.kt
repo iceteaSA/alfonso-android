@@ -1,7 +1,12 @@
 package io.cortexkit.alfonso.keys
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Column
 import io.cortexkit.alfonso.bridge.features.OnSignIns
 import io.cortexkit.alfonso.bridge.features.SignInsAt
@@ -63,6 +68,28 @@ fun SignInsScreen(page: SignInsPage?, does: (OnSignIns) -> Unit, goes: (ToKeys) 
     val isFirst = empty != null && list != null && list.isReading && list.notes.all { it is Note.NotYetRead }
     val pull = list?.let { Pull(say(R.string.quotas_refresh), it.isReading && !isFirst) { does(OnSignIns.Read) } }
     val state = rememberPage()
+    var startedAtFocus by rememberSaveable { mutableStateOf(false) }
+    val focus = remember(page?.focus, list, hasSecrets, isFirst) {
+        list?.let { rows ->
+            page.focus?.let { at ->
+                // Search, optional tabs and timestamp, then the notes and one heading per group.
+                var index = 1 + (if (hasSecrets) 1 else 0) + (if (rows.checkedAt == null) 0 else 1) + (if (isFirst) 0 else rows.notes.size)
+                for (group in rows.groups) {
+                    index++
+                    val inGroup = group.rows.indexOfFirst { it.place == at }
+                    if (inGroup >= 0) return@remember index + inGroup
+                    index += group.rows.size
+                }
+            }
+        }
+        null
+    }
+    LaunchedEffect(focus) {
+        if (focus != null && !startedAtFocus) {
+            startedAtFocus = true
+            state.holds(focus, 0)
+        }
+    }
     if (programs != null) TellsVisibleSignIns(state, list?.groups.orEmpty(), programs.inSight)
     Page(say(R.string.sign_ins_title), { goes(ToKeys.Back) }, say(R.string.page_back), pull = pull, state = state) {
         if (hasSecrets) item("lists") { TwoLists(isSecrets = false, goes) }

@@ -71,7 +71,7 @@ class PhoneWordsTest {
         val cases = listOf(
             ProxyTrouble.Untrusted to "Something in this network looks into your connections, and this phone doesn’t trust it. Use another network.",
             ProxyTrouble.Expired to "The certificate has expired or isn’t valid yet. Check this phone’s date and time.",
-            ProxyTrouble.WrongHost to "This network answered in the account’s place. A Wi-Fi may want a sign-in in the browser first.",
+            ProxyTrouble.WrongHost to "This network answered in the account’s place. A Wi-Fi may ask you to sign in with the browser first.",
         )
         for ((why, expected) in cases) {
             assertEquals(expected, Finished.text(JoinWords.trouble(Trouble.Proxy(why))))

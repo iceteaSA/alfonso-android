@@ -53,6 +53,7 @@ object HomeWords {
         // The computer's own sentence about it, `says`, stands where the Fonso's words are otherwise.
         is Standing.Held -> when (standing.why) {
             HeldBack.NeedsPermission -> say(R.string.standing_waits_permission)
+            HeldBack.SpendCheck -> say(R.string.post_spend_check)
             HeldBack.Starting -> say(R.string.standing_starting_chat)
             HeldBack.CouldntStart -> say(R.string.standing_couldnt_start)
         }.always()

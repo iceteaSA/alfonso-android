@@ -5,14 +5,12 @@ text “SWE head persona”  22,88 316x20
     22,88 316x20 SWE head persona
 tab “Tools”, not chosen  16,124 68.7x36
     33.3,134 34.3x16.3 Tools
-tab “Flows”, chosen  84.7,124 71.3x36
-    102,134 37x16.3 Flows
-tab “Skills”, not chosen  156,124 68.7x36
-    173.3,134 34.3x16.3 Skills
-tab “Workers”, not chosen  224.7,124 86.7x36
-    242,134 52.3x16.3 Workers
-tab “Plugins”, not chosen  311.3,124 32.7x36
-    328.7,134 47.7x16.3 Plugins
+tab “Automations”, chosen  84.7,124 115.7x36
+    102,134 81.3x16.3 Automations
+tab “Skills”, not chosen  200.3,124 68.7x36
+    217.7,134 34.3x16.3 Skills
+tab “Workers”, not chosen  269,124 75x36
+    286.3,134 52.3x16.3 Workers
 heading “Active for Juniper, ACTIVE FOR JUNIPER, 2”  22,186 160.3x18
     22,186 147.7x18 ACTIVE FOR JUNIPER
     175.7,186 6.7x16 2
@@ -38,7 +36,7 @@ text “Tidy the board, 1 active”  16,608 328x50
     279.7,623.7 48.3x19 1 active
 box “Document proposals”, on  16,658 328x50
     64,672.7 149.3x21 Document proposals
-button “On demand 3, Juniper can use the same flow more than once., Not saved yet”, folded  16,708 328x26
+button “On demand 3, Juniper can use the same automation more than once., Not saved yet”, folded  16,708 328x26
     32,720 95.7x21 On demand 3
 text “1 change”  22,749.3 65.7x21
     22,749.3 65.7x21 1 change

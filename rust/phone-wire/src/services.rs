@@ -2,7 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
-/// Code Tools: the commands that the Fonsos run.
+/// Agent Foundational Toolkit: the commands that the Fonsos run.
 pub const AFT: &str = "aft";
 
 /// The Spending Tracker: what was really spent, and the limits for it.

@@ -316,7 +316,7 @@ fn joining(line: &JoiningLine) -> Words {
                 Some(ConfirmResult::Refused) => "the computer has said no",
                 Some(ConfirmResult::NotSaved) => "the phone couldn't write it down",
                 Some(ConfirmResult::NoConnection) => "the connection has ended",
-                Some(ConfirmResult::Failed) => "it has failed",
+                Some(ConfirmResult::Failed(_)) => "it has failed",
                 Some(ConfirmResult::Cancelled) => "cancelled",
                 Some(ConfirmResult::NoAnswer) => {
                     "there's no answer, and the computer may have added the phone"

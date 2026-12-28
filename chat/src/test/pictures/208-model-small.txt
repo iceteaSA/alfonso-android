@@ -3,10 +3,10 @@ text “Couldn’t be sent”  57,210 116x21
     57,210 116x21 Couldn’t be sent
 text “No key or sign-in for Anthropic is left on studio. Add one there or choose another model, then send again.”  32,237 256x60
     32,237 256x60 in 3 lines No key or sign-in for Anthropic is left on studio. Add one there or choose another model, then send again.
-button “Send again”  32,307 96.7x34
-    45,316 70.7x16.3 Send again
-button “Choose a model…”  136.7,307 138.3x34
-    149.7,316 112.3x16.3 Choose a model…
+button “Choose a model…”  32,307 138.3x34
+    45,316 112.3x16.3 Choose a model…
+button “Send again”  178.3,307 96.7x34
+    191.3,316 70.7x16.3 Send again
 button “Edit”  32,355 50.3x34
     45,364 24.3x16.3 Edit
 button “Delete”  90.3,355 66.3x34

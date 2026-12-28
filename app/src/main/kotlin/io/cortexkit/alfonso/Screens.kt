@@ -18,6 +18,7 @@ import io.cortexkit.alfonso.bridge.OpenPage
 import io.cortexkit.alfonso.bridge.OpenStep
 import io.cortexkit.alfonso.bridge.ScreenNote
 import io.cortexkit.alfonso.bridge.SearchPage
+import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.StepPage
 import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.bridge.features.OnMakeup
@@ -231,7 +232,12 @@ internal class Screens(private val application: AlfonsoApplication, private val 
         scope.apply {
             launch {
                 val before = core.before.filterNotNull().first()
-                navigator.goesOn(before.screen?.page, core.timeOfDay(), before.endedItself)
+                val page = before.screen?.page
+                if (page != null) {
+                    // Don't ask for a restored computer page until the core has said whether there is a pairing.
+                    val app = core.pages.app.filterNotNull().first { it.facts.stage != Stage.Starting && it.facts.stage !is Stage.CantOpen }
+                    navigator.goesOn(page, core.timeOfDay(), before.endedItself, stage = app.facts.stage)
+                }
                 // The question about a link lies over the whole window, and the navigator knows nothing of it.
                 val warning = snapshotFlow { application.linksInTexts.asked.value != null }
                 val attentionAtChat = combine(chatAttention, warning) { attention, covered -> attention to covered }

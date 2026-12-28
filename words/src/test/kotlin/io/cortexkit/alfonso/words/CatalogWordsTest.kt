@@ -269,6 +269,7 @@ class CatalogWordsTest {
 
         out.show("Search", say(R.string.cat_search))
         out.show("Turn on", say(R.string.cat_turn_on_title))
+        out.show("Heading above what an update changes", say(R.string.cat_changes_heading))
         out.show("Show all", CatalogWords.showAll(Users(List(44) { UsedByFonso(FonsoId("a$it"), null) }, emptyList(), emptyList(), true)))
 
         out.write("catalog-story", "cat_")

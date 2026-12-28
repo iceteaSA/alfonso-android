@@ -509,7 +509,12 @@ impl World {
                             .insert(format!("{answer:?} {photos:?}"));
                     }
                     if self.fails(6) {
-                        let why = [NotSent::Unreachable, NotSent::Updating, NotSent::NotStored];
+                        let why = [
+                            NotSent::Unreachable,
+                            NotSent::Updating,
+                            NotSent::Restoring,
+                            NotSent::NotStored,
+                        ];
                         let end = TapEnd::NotSent(self.random.one_of(&why));
                         let event = Event::Ended(tap, end);
                         self.comes(back, Coming::Ends(self.process, event));

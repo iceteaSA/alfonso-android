@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InJoinAgainPage as FlatInJoinAgainPage
 import io.cortexkit.alfonso.bridge.flat.InJoinAgainPageVariant as FlatInJoinAgainPageVariant
 import io.cortexkit.alfonso.bridge.flat.InJoinAsk as FlatInJoinAsk
@@ -28,6 +29,8 @@ import io.cortexkit.alfonso.bridge.flat.InJoinRefusalVariant as FlatInJoinRefusa
 import io.cortexkit.alfonso.bridge.flat.InJoinTrouble as FlatInJoinTrouble
 import io.cortexkit.alfonso.bridge.flat.InJoinTroubleVariant as FlatInJoinTroubleVariant
 import io.cortexkit.alfonso.bridge.flat.InJoinUnfinished as FlatInJoinUnfinished
+import io.cortexkit.alfonso.bridge.flat.InJoinWhyNotPaired as FlatInJoinWhyNotPaired
+import io.cortexkit.alfonso.bridge.flat.InJoinWhyNotPairedVariant as FlatInJoinWhyNotPairedVariant
 import io.cortexkit.alfonso.bridge.join.AccountWays as AccountWaysOfJoin
 import io.cortexkit.alfonso.bridge.join.Address as AddressOfJoin
 import io.cortexkit.alfonso.bridge.join.Again as AgainOfJoin
@@ -65,10 +68,13 @@ internal class JoinReader(private val all: DownReader) {
     private val inJoinAgainPageEmailCodeTrouble = FlatInJoinTrouble()
     private val inJoinAgainPageSignInTrouble = FlatInJoinTrouble()
     private val inJoinOfferRowState = FlatInJoinOfferState()
+    private val inJoinOfferRowTrouble = FlatInCausesTrouble()
     private val inJoinOfferSheetComputers = FlatInJoinOfferRow()
     private val inJoinOfferSheetLeftOut = FlatInJoinLeftOut()
     private val inJoinOfferSheetStep = FlatInJoinOfferStep()
+    private val inJoinOfferStateNotPairedWhy = FlatInJoinWhyNotPaired()
     private val inJoinPageConfirmingConfirmingPhase = FlatInJoinConfirmPhase()
+    private val inJoinPageConfirmingEndedConfirmingEndedTrouble = FlatInCausesTrouble()
     private val inJoinPageEmailCodeTrouble = FlatInJoinTrouble()
     private val inJoinPageJoiningTrouble = FlatInJoinTrouble()
     private val inJoinPagePairedProof = FlatInJoinProof()
@@ -143,6 +149,7 @@ internal class JoinReader(private val all: DownReader) {
             why = inJoinConfirmEnd(from.confirmingEndedWhy()),
             again = inJoinConfirmAgain(from.confirmingEndedAgain()),
             isChecking = from.isChecking(),
+            trouble = from.confirmingEndedTrouble(inJoinPageConfirmingEndedConfirmingEndedTrouble)?.let { all.causes.inCausesTrouble(it) },
         )
         FlatInJoinPageVariant.Done -> PageOfJoin.Done
         else -> throw BadBytes("PageOfJoin $variant")
@@ -264,18 +271,29 @@ internal class JoinReader(private val all: DownReader) {
         computer = ComputerKey(from.computer()),
         name = from.name(),
         state = inJoinOfferState(from.state(inJoinOfferRowState)),
+        trouble = from.trouble(inJoinOfferRowTrouble)?.let { all.causes.inCausesTrouble(it) },
     )
 
     fun inJoinOfferState(from: FlatInJoinOfferState): OfferStateOfJoin = when (val variant = from.variant()) {
         FlatInJoinOfferStateVariant.Waiting -> OfferStateOfJoin.Waiting
         FlatInJoinOfferStateVariant.Pairing -> OfferStateOfJoin.Pairing
         FlatInJoinOfferStateVariant.Paired -> OfferStateOfJoin.Paired
-        FlatInJoinOfferStateVariant.NotPaired -> OfferStateOfJoin.NotPaired(why = inJoinWhyNotPaired(from.why()))
+        FlatInJoinOfferStateVariant.NotPaired -> OfferStateOfJoin.NotPaired(why = inJoinWhyNotPaired(from.why(inJoinOfferStateNotPairedWhy)))
         FlatInJoinOfferStateVariant.NoAnswer -> OfferStateOfJoin.NoAnswer
         else -> throw BadBytes("OfferStateOfJoin $variant")
     }
 
-    fun inJoinWhyNotPaired(number: Int): WhyNotPairedOfJoin = WhyNotPairedOfJoin.entries[number]
+    fun inJoinWhyNotPaired(from: FlatInJoinWhyNotPaired): WhyNotPairedOfJoin = when (val variant = from.variant()) {
+        FlatInJoinWhyNotPairedVariant.Intercepted -> WhyNotPairedOfJoin.Intercepted
+        FlatInJoinWhyNotPairedVariant.NotAllowed -> WhyNotPairedOfJoin.NotAllowed
+        FlatInJoinWhyNotPairedVariant.PhonesNotAccepted -> WhyNotPairedOfJoin.PhonesNotAccepted
+        FlatInJoinWhyNotPairedVariant.NotReached -> WhyNotPairedOfJoin.NotReached
+        FlatInJoinWhyNotPairedVariant.RanOutOfTime -> WhyNotPairedOfJoin.RanOutOfTime
+        FlatInJoinWhyNotPairedVariant.NotInAccount -> WhyNotPairedOfJoin.NotInAccount
+        FlatInJoinWhyNotPairedVariant.PairedAlready -> WhyNotPairedOfJoin.PairedAlready
+        FlatInJoinWhyNotPairedVariant.Failed -> WhyNotPairedOfJoin.Failed
+        else -> throw BadBytes("WhyNotPairedOfJoin $variant")
+    }
 
     fun inJoinLeftOut(from: FlatInJoinLeftOut): LeftOutOfJoin = LeftOutOfJoin(
         claimed = from.claimed(),

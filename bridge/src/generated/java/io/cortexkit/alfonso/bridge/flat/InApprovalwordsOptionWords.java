@@ -27,16 +27,16 @@ public final class InApprovalwordsOptionWords extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalwordsOptionWords __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence title() { return title(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence title(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence hint() { return hint(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence hint(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence pale() { return pale(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence pale(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence thenATap() { return thenATap(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence thenATap(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence waits() { return waits(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence waits(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence title() { return title(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence title(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence hint() { return hint(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence hint(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence pale() { return pale(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence pale(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence thenATap() { return thenATap(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence thenATap(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence waits() { return waits(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence waits(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords permission() { return permission(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords permission(io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 

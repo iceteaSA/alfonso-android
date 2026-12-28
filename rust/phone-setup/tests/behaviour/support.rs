@@ -208,7 +208,10 @@ pub fn done() -> End {
 }
 
 pub fn refused(code: &str) -> End {
-    End::Refused(phone_setup::Refusal::Code { code: code.into() })
+    End::Refused(phone_setup::Refusal::Code {
+        code: code.into(),
+        reasons: None,
+    })
 }
 
 /// Random numbers that are the same in every run (SplitMix64).

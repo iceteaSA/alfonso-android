@@ -23,6 +23,7 @@ futures-util = { version = "0.3", default-features = false, features = ["std", "
 p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }
 # Its computer with chats, for the one of this crate.
 phone-chat = { path = "../phone-chat", features = ["fakes"], optional = true }
+phone-causes = { path = "../phone-causes" }
 phone-core = { path = "../phone-core" }
 phone-devices = { path = "../phone-devices" }
 phone-join = { path = "../phone-join" }

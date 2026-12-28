@@ -756,6 +756,9 @@ impl Walk {
                     id: "wi_demo_lower_loop".into(),
                 },
             }),
+            Open::Restore(all::OpenRestore {
+                computer: computer.clone(),
+            }),
         ];
 
         let mut visited = BTreeSet::new();
@@ -770,6 +773,13 @@ impl Walk {
                     self.feature_tap(feature, page, Input::Context(all::OnContext::NearTheEnd))
                 }
                 "notices" => self.notice_taps(page),
+                "restore" => {
+                    let phone_all::Page::Restore(restore) = self.feature_page(feature, page) else {
+                        panic!("the page of a restore didn't open");
+                    };
+                    // This computer was never lost, and its world comes from the iPhone's app and isn't changed here.
+                    assert!(restore.card.is_none());
+                }
                 "makeup" => {
                     for tab in [
                         phone_makeup::Tab::Flows,

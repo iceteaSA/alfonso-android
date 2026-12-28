@@ -33,16 +33,16 @@ public final class InApprovalwordsShown extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading state(io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSettledWords settled() { return settled(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSettledWords()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSettledWords settled(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSettledWords obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence line() { return line(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence line(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence line() { return line(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence line(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading question() { return question(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading question(io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence end() { return end(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence end(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence continueUntil() { return continueUntil(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence continueUntil(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence silence() { return silence(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence silence(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence end() { return end(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence end(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence continueUntil() { return continueUntil(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence continueUntil(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence silence() { return silence(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence silence(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsDetails details() { return details(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsDetails()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsDetails details(io.cortexkit.alfonso.bridge.flat.InApprovalwordsDetails obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsMediaWords media() { return media(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsMediaWords()); }
@@ -52,8 +52,8 @@ public final class InApprovalwordsShown extends Table {
   public int spendsForLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSpendsFor.Vector spendsForVector() { return spendsForVector(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSpendsFor.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSpendsFor.Vector spendsForVector(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSpendsFor.Vector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence lookalikes() { return lookalikes(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence lookalikes(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence lookalikes() { return lookalikes(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence lookalikes(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsFieldWords field() { return field(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsFieldWords()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsFieldWords field(io.cortexkit.alfonso.bridge.flat.InApprovalwordsFieldWords obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSectionWords sections(int j) { return sections(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSectionWords(), j); }
@@ -72,18 +72,18 @@ public final class InApprovalwordsShown extends Table {
   public int optionsLength() { int o = __offset(38); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsOptionWords.Vector optionsVector() { return optionsVector(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsOptionWords.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsOptionWords.Vector optionsVector(io.cortexkit.alfonso.bridge.flat.InApprovalwordsOptionWords.Vector obj) { int o = __offset(38); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence onlyDecline() { return onlyDecline(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence onlyDecline(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence onlyDecline() { return onlyDecline(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence onlyDecline(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(40); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading danger() { return danger(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading danger(io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading obj) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSignedWords signed() { return signed(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSignedWords()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSignedWords signed(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSignedWords obj) { int o = __offset(44); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence tryAgain() { return tryAgain(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence tryAgain(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence sendAgain() { return sendAgain(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence sendAgain(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence openPermissions() { return openPermissions(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence openPermissions(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence tryAgain() { return tryAgain(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence tryAgain(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(46); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sendAgain() { return sendAgain(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence sendAgain(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(48); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence openPermissions() { return openPermissions(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence openPermissions(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(50); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsShown(FlatBufferBuilder builder,
       int headOffset,

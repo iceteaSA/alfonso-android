@@ -102,7 +102,7 @@ class InstallWordsTest {
 
         InstallWords.progressTitle().let { out.show("Progress title", it) }
         assertEquals("Installation", Finished.text(InstallWords.progressTitle()))
-        assertEquals("Update this flow?", Finished.text(InstallWords.title(What.Update(null), PackageKind.Flow)))
+        assertEquals("Update this automation?", Finished.text(InstallWords.title(What.Update(null), PackageKind.Flow)))
         assertEquals("Install this persona?", Finished.text(InstallWords.title(What.Add, PackageKind.Persona)))
 
         InstallWords.tryAgain().let { out.show("Try again", it) }

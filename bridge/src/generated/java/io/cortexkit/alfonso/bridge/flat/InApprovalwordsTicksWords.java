@@ -27,10 +27,10 @@ public final class InApprovalwordsTicksWords extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalwordsTicksWords __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence title() { return title(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence title(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence reason() { return reason(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence reason(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence title() { return title(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence title(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence reason() { return reason(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence reason(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords permissions(int j) { return permissions(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords(), j); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords permissions(io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int permissionsLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }

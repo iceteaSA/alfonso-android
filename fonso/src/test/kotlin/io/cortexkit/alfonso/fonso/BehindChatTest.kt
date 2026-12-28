@@ -119,7 +119,7 @@ class BehindChatTest : ScreenTest() {
     private val its = Page(juniper, ComputerKey("studio"), Known.Yes, now, isCurrent = true, team = team, setup = tab)
     private val page = SetupPage(
         Place.Setup, "Juniper", Face("juniper.png", Rgb(0x4f9c8a)), ComputerName("studio", null), false, its,
-        listOf("juniper", "tally", "wren", "ember").map { FaceOf(FonsoId(it), Face("$it.png", null)) }, names,
+        listOf("juniper", "tally", "wren", "ember").map { FaceOf(FonsoId(it), Face("$it.png", null)) }, names, modelsTrouble = null, refused = emptyList(),
     )
     private val madeOf = Summary(24, 3, 2)
 
@@ -375,7 +375,7 @@ class BehindChatTest : ScreenTest() {
     }
 
     private companion object {
-        const val REFUSED = "Magic Context refused a step of the move, so the move couldn’t finish."
+        const val REFUSED = "Context and Memory Manager refused a step of the move, so the move couldn’t finish."
         const val STAYED = "Third-Party Harnesses refused a step of the move, so nothing moved. The Fonso goes on where it was."
         val LONG = (1..14).joinToString("\n\n") { "$it. Messages that Juniper hasn’t read yet are kept in the old chat, and somebody has to pass them on by hand." }
     }

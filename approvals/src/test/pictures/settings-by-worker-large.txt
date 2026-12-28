@@ -1,0 +1,20 @@
+heading “Approval needed, On studio”  16,36 282x50.7
+    16,36 150.7x26.7 Approval needed
+    35,62.7 72.3x24 On studio
+button “Close”  300,39.3 44x44
+heading “Code Tools, CODE TOOLS”  22,117.3 179.7x35.3
+    22,117.3 179.7x35.3 CODE TOOLS
+text “Longest output of a command”  32,172.7 296x74
+    32,172.7 296x74 in 2 lines Longest output of a command
+text “100 lines, 200 lines”  32,246.7 237.7x37.3
+    32,246.7 104.3x37.3 100 lines
+    165.3,246.7 104.3x37.3 200 lines
+text “Changed while a command of one of Maple’s workers ran., The worker wrote: “Raise the limit for the long build””  32,288 296x233
+    64,293 264x112 in 3 lines Changed while a command of one of Maple’s workers ran.
+    64,405 264x112 in 3 lines The worker wrote: “Raise the limit for the long build”
+button “Exact values”  22,550.3 146.7x37.3
+    22,550.3 146.7x37.3 Exact values
+button “Approve with your fingerprint”  16,632 328x86
+    64,638 235x74 in 2 lines Approve with your fingerprint
+button “Undo the change”  16,728 328x52
+    74.3,735.7 211.7x37 Undo the change

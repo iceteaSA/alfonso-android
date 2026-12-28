@@ -2,11 +2,13 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.approval.AtVault as AtVaultOfApproval
+import io.cortexkit.alfonso.bridge.approval.Author as AuthorOfApproval
 import io.cortexkit.alfonso.bridge.approval.By as ByOfApproval
 import io.cortexkit.alfonso.bridge.approval.CardText as CardTextOfApproval
 import io.cortexkit.alfonso.bridge.approval.Change as ChangeOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChangeRow as ChangeRowOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChangeWords as ChangeWordsOfApproval
+import io.cortexkit.alfonso.bridge.approval.ChangedBy as ChangedByOfApproval
 import io.cortexkit.alfonso.bridge.approval.Check as CheckOfApproval
 import io.cortexkit.alfonso.bridge.approval.CheckAbout as CheckAboutOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChoicesVersion as ChoicesVersionOfApproval
@@ -36,6 +38,7 @@ import io.cortexkit.alfonso.bridge.approval.MediaLimit as MediaLimitOfApproval
 import io.cortexkit.alfonso.bridge.approval.MediaReason as MediaReasonOfApproval
 import io.cortexkit.alfonso.bridge.approval.MediaRule as MediaRuleOfApproval
 import io.cortexkit.alfonso.bridge.approval.NoCheck as NoCheckOfApproval
+import io.cortexkit.alfonso.bridge.approval.NoDoes as NoDoesOfApproval
 import io.cortexkit.alfonso.bridge.approval.NoYes as NoYesOfApproval
 import io.cortexkit.alfonso.bridge.approval.NotHere as NotHereOfApproval
 import io.cortexkit.alfonso.bridge.approval.Offer as OfferOfApproval
@@ -80,10 +83,12 @@ import io.cortexkit.alfonso.bridge.approval.Who as WhoOfApproval
 import io.cortexkit.alfonso.bridge.approval.Without as WithoutOfApproval
 import io.cortexkit.alfonso.bridge.approval.Worktrees as WorktreesOfApproval
 import io.cortexkit.alfonso.bridge.approval.Yes as YesOfApproval
+import io.cortexkit.alfonso.bridge.flat.InApprovalAuthor as FlatInApprovalAuthor
 import io.cortexkit.alfonso.bridge.flat.InApprovalChange as FlatInApprovalChange
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeRow as FlatInApprovalChangeRow
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeVariant as FlatInApprovalChangeVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeWords as FlatInApprovalChangeWords
+import io.cortexkit.alfonso.bridge.flat.InApprovalChangedBy as FlatInApprovalChangedBy
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheck as FlatInApprovalCheck
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheckAbout as FlatInApprovalCheckAbout
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheckAboutVariant as FlatInApprovalCheckAboutVariant
@@ -181,11 +186,14 @@ import io.cortexkit.alfonso.bridge.flat.VaultCode as FlatVaultCode
  * only one thread may use it. Only a type that can hold itself gets a new one each time.
  */
 internal class ApprovalReader(private val all: DownReader) {
+    private val inApprovalAuthorWho = FlatInApprovalWho()
+    private val inApprovalChangeRowChangedBy = FlatInApprovalChangedBy()
     private val inApprovalChangeRowWords = FlatInApprovalChangeWords()
     private val inApprovalChangeWordsFrom = FlatInApprovalPart()
     private val inApprovalChangeWordsModule = FlatInApprovalPart()
     private val inApprovalChangeWordsTitle = FlatInApprovalPart()
     private val inApprovalChangeWordsTo = FlatInApprovalPart()
+    private val inApprovalChangedByAuthors = FlatInApprovalAuthor()
     private val inApprovalCheckAbout = FlatInApprovalCheckAbout()
     private val inApprovalCheckPlace = FlatInApprovalPlace()
     private val inApprovalCheckWho = FlatInApprovalWho()
@@ -795,6 +803,7 @@ internal class ApprovalReader(private val all: DownReader) {
         onlyNo = list(from.onlyNoLength()) { all.signed.inSignedOnlyNo(from.onlyNo(inApprovalSignedOnlyNo, it)) },
         saysItself = from.saysItself(inApprovalSignedSaysItself)?.let { inApprovalSaysItself(it) },
         changes = list(from.changesLength()) { inApprovalChangeRow(from.changes(inApprovalSignedChanges, it)) },
+        noDoes = inApprovalNoDoes(from.noDoes()),
         things = list(from.thingsLength()) { inApprovalSwitch(from.things(inApprovalSignedThings, it)) },
         lengths = list(from.lengthsLength()) { all.signed.inSignedChoice(from.lengths(inApprovalSignedLengths, it)) },
         length = from.length(),
@@ -820,6 +829,7 @@ internal class ApprovalReader(private val all: DownReader) {
         change = from.change(),
         loosens = from.loosens(),
         words = from.words(inApprovalChangeRowWords)?.let { inApprovalChangeWords(it) },
+        changedBy = from.changedBy(inApprovalChangeRowChangedBy)?.let { inApprovalChangedBy(it) },
     )
 
     fun inApprovalChangeWords(from: FlatInApprovalChangeWords): ChangeWordsOfApproval = ChangeWordsOfApproval(
@@ -828,6 +838,19 @@ internal class ApprovalReader(private val all: DownReader) {
         from = list(from.fromLength()) { inApprovalPart(from.from(inApprovalChangeWordsFrom, it)) },
         to = list(from.toLength()) { inApprovalPart(from.to(inApprovalChangeWordsTo, it)) },
     )
+
+    fun inApprovalChangedBy(from: FlatInApprovalChangedBy): ChangedByOfApproval = ChangedByOfApproval(
+        authors = list(from.authorsLength()) { inApprovalAuthor(from.authors(inApprovalChangedByAuthors, it)) },
+        others = from.others(),
+    )
+
+    fun inApprovalAuthor(from: FlatInApprovalAuthor): AuthorOfApproval = AuthorOfApproval(
+        who = inApprovalWho(from.who(inApprovalAuthorWho)),
+        byCommand = from.byCommand(),
+        wrote = from.wrote()?.let { CardTextOfApproval(it) },
+    )
+
+    fun inApprovalNoDoes(number: Int): NoDoesOfApproval = NoDoesOfApproval.entries[number]
 
     fun inApprovalSwitch(from: FlatInApprovalSwitch): SwitchOfApproval = SwitchOfApproval(
         id = from.id(),

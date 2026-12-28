@@ -5,13 +5,11 @@ text “SWE head persona”  22,88 316x20
     22,88 316x20 SWE head persona
 tab “Tools”, not chosen  16,124 68.7x36
     33.3,134 34.3x16.3 Tools
-tab “Flows”, chosen  84.7,124 71.3x36
-    102,134 37x16.3 Flows
-tab “Skills”, not chosen  156,124 68.7x36
-    173.3,134 34.3x16.3 Skills
-tab “Workers”, not chosen  224.7,124 86.7x36
-    242,134 52.3x16.3 Workers
-tab “Plugins”, not chosen  311.3,124 32.7x36
-    328.7,134 47.7x16.3 Plugins
-text “Reading flows…”  16,170 328x50
-    62,184.7 113.7x21 Reading flows…
+tab “Automations”, chosen  84.7,124 115.7x36
+    102,134 81.3x16.3 Automations
+tab “Skills”, not chosen  200.3,124 68.7x36
+    217.7,134 34.3x16.3 Skills
+tab “Workers”, not chosen  269,124 75x36
+    286.3,134 52.3x16.3 Workers
+text “Reading automations…”  16,170 328x50
+    62,184.7 165.7x21 Reading automations…

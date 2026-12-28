@@ -24,6 +24,10 @@ Every folder here is an unchanged copy, with its own README and, where it came w
 
 `desktop-operator-v1` and `fed-app-reads-v1` hold only a part of the original folder.
 
+The refusals with `causes` in `ask-dismiss-checked-v1`, `ask-keep-for-later-v1`, `rooms-operator-v1`, `harness-switch-app-v1` and `-v2` come
+from the version of `prefrontal` after 0.1.2, before its tag. In them only the causes are new, and a few facts beside them. The list of
+checksums in `harness-switch-app-v2` has the new sums of its two.
+
 `tests/behaviour/samples.rs` finds every recorded answer of an operation that this crate calls, and
 `tests/behaviour/answers.rs` has one line for each. When a service records new answers, copy its folder anew and change
 the commit here. The tests then name each new answer that has no line yet.

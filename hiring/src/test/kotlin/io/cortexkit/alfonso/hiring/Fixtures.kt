@@ -61,5 +61,5 @@ internal val form = HiringAt.Form(
         model = "Claude Opus 5.6", creature = "creature-fingerprint", hasPicture = true, folders = project.folders,
         isProposed = false, can = Allowed.Yes, hire = null,
     ),
-    face, ReadNow.Yes, studio, SavedForm(Bytes(byteArrayOf(1, 2, 3))),
+    face, ReadNow.Yes, null, studio, SavedForm(Bytes(byteArrayOf(1, 2, 3))),
 )

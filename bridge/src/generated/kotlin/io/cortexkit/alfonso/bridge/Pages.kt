@@ -21,6 +21,7 @@ import io.cortexkit.alfonso.bridge.features.ProjectPage
 import io.cortexkit.alfonso.bridge.features.QuotasPage
 import io.cortexkit.alfonso.bridge.features.ReachPage
 import io.cortexkit.alfonso.bridge.features.RecoveryPage
+import io.cortexkit.alfonso.bridge.features.RestorePage
 import io.cortexkit.alfonso.bridge.features.RunPage
 import io.cortexkit.alfonso.bridge.features.SecretsPage
 import io.cortexkit.alfonso.bridge.features.SetupPage
@@ -589,6 +590,11 @@ class Pages internal constructor() {
     /** The controls alongside the open work card. */
     val worker: StateFlow<FeaturePage<WorkerPage>?> get() = workerNow
 
+    private val restoreNow = MutableStateFlow<FeaturePage<RestorePage>?>(null)
+
+    /** The restore card and the result of a tap, for one open computer page. */
+    val restore: StateFlow<FeaturePage<RestorePage>?> get() = restoreNow
+
     /** Only for the thread that reads from the core. It throws when a step doesn't fit, and then the page stays as it was. */
     internal fun take(core: Int, batch: Batch) {
         when (val content = batch.content) {
@@ -793,6 +799,7 @@ class Pages internal constructor() {
             is io.cortexkit.alfonso.bridge.features.Open.Artifacts -> artifactsNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Artifacts?)?.page)
             is io.cortexkit.alfonso.bridge.features.Open.Members -> membersNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Members?)?.membersPage)
             is io.cortexkit.alfonso.bridge.features.Open.Worker -> workerNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Worker?)?.workerPage)
+            is io.cortexkit.alfonso.bridge.features.Open.Restore -> restoreNow.value = FeaturePage(made, opening, (page as io.cortexkit.alfonso.bridge.features.Page.Restore?)?.restorePage)
         }
     }
 
@@ -828,6 +835,7 @@ class Pages internal constructor() {
             is io.cortexkit.alfonso.bridge.features.Open.Artifacts -> artifactsNow.value = null
             is io.cortexkit.alfonso.bridge.features.Open.Members -> membersNow.value = null
             is io.cortexkit.alfonso.bridge.features.Open.Worker -> workerNow.value = null
+            is io.cortexkit.alfonso.bridge.features.Open.Restore -> restoreNow.value = null
         }
     }
 
@@ -887,5 +895,6 @@ class Pages internal constructor() {
         artifactsNow.value = null
         membersNow.value = null
         workerNow.value = null
+        restoreNow.value = null
     }
 }

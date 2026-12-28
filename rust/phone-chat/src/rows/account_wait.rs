@@ -1,4 +1,4 @@
-//! Account waits look alike whether the computer or this phone still holds the message.
+//! Timed waits look alike whether the computer or this phone still holds the message.
 
 use alfonso_chat::clock::Zone;
 use alfonso_chat::list::shared::{Held, Kind};
@@ -19,7 +19,7 @@ fn read(line: &Line, held: Option<&Held>) -> Option<QueuedSend> {
         return QueuedSend::of_entry(entry);
     }
     let Line::Own(_, own) = line else { return None };
-    let (since_ms, next_ms) = match &own.says.state {
+    let (reason, since_ms, next_ms, deadline_ms) = match &own.says.state {
         State::Waiting {
             what:
                 WaitsFor::Refusal {
@@ -29,13 +29,18 @@ fn read(line: &Line, held: Option<&Held>) -> Option<QueuedSend> {
                 },
             since,
             may_have_arrived: false,
-        } => (*since, *next),
+        } => ("account_limit", *since, *next, None),
         State::Taken { awaits: Some(wait) }
             if wait.party == "runner"
-                && wait.reason == "account_limit"
+                && matches!(wait.reason.as_str(), "account_limit" | "spend_check")
                 && wait.without_end.is_none() =>
         {
-            (wait.since.unwrap_or(own.written), wait.next)
+            (
+                wait.reason.as_str(),
+                wait.since.unwrap_or(own.written),
+                wait.next,
+                wait.deadline,
+            )
         }
         _ => return None,
     };
@@ -46,12 +51,12 @@ fn read(line: &Line, held: Option<&Held>) -> Option<QueuedSend> {
         held: None,
         awaits: Some(Awaits {
             party: "runner".into(),
-            reason: Some("account_limit".into()),
+            reason: Some(reason.into()),
             since_ms,
             next_ms,
             cause: None,
             path: None,
-            deadline_ms: None,
+            deadline_ms,
             attempt: None,
             person: None,
             message: None,
@@ -77,6 +82,7 @@ pub(super) fn words(
     // Other waits still use the existing Android status and its actions.
     let at = match (wait.party.as_str(), wait.reason.as_deref()) {
         ("runner", Some("account_limit")) => wait.next_ms,
+        ("runner", Some("spend_check")) => wait.deadline_ms,
         ("person", Some("auth_required")) => None,
         _ => return None,
     };

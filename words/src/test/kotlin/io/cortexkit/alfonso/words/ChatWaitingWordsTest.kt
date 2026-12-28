@@ -53,9 +53,10 @@ class ChatWaitingWordsTest {
     @Test
     fun `a paused reply says its reason without inventing a time`() {
         val cases = listOf(
-            PausedBy.SignIn to "Cedar’s last reply is paused until you sign in again.",
+            PausedBy.SignIn to "Cedar’s last reply is paused until its sign-in or key works again.",
             PausedBy.AccountLimit to "Cedar’s last reply is paused until a model account has room.",
             PausedBy.SpendLimit to "A spending limit pauses Cedar’s last reply.",
+            PausedBy.SpendCheck to "This Fonso’s last reply waits until your spending can be checked.",
             PausedBy.HeldTool to "Cedar’s last reply waits for an approval.",
             PausedBy.Restart to "Cedar’s last reply goes on after a restart.",
             PausedBy.Other("a new code") to "Cedar’s last reply is paused.",
@@ -65,6 +66,12 @@ class ChatWaitingWordsTest {
             assertEquals("$explanation Your message goes out when the reply goes on, at once if Alfonso is open.", says(waiting(reason)))
             assertEquals("$explanation Your message goes out when the reply goes on.", says(atComputer(WithoutEnd.Refusal(reason))))
         }
+    }
+
+    @Test
+    fun `a spending check waits without saying a limit was reached`() {
+        assertEquals("Waiting: your spending can’t be checked right now. This message sends by itself as soon as it can.", says(waiting(ForNow.SpendCheck)))
+        assertEquals("Your spending couldn’t be checked, so this wasn’t sent.", says(State.Stopped(Why.SpendCheckUnavailable, null, 0)))
     }
 
     @Test

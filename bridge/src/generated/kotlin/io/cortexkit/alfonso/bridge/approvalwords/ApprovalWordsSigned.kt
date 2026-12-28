@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.approvalwords
 
 import io.cortexkit.alfonso.bridge.ApprovalSentenceSlot
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** The app's words for a signed approval. Names, ids, commands and other data remain in the corresponding facts. */
 data class SignedWords(

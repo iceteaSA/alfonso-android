@@ -33,10 +33,10 @@ text “Moss, Until revoked, Allowed on studio”  82,536 103x79
     82,585 103x18 Allowed on studio
 button “Revoke, Moss, Revoke”  255.3,558.3 72.7x34
     268.3,567.3 46.7x16.3 Revoke
-text “Tally, For a day, Removing… It still counts on studio until studio has heard of it.”  16,615 328x99
+text “Tally, For a day, Revoking… It still counts on studio until studio has heard of it.”  16,615 328x99
     82,627 34.3x21 Tally
     82,648 53x18 For a day
-    82,666 246x36 in 2 lines Removing… It still counts on studio until studio has heard of it.
+    82,666 246x36 in 2 lines Revoking… It still counts on studio until studio has heard of it.
 text “mila-laptop”  32,726 70.3x20
     32,726 70.3x20 mila-laptop
 text “May not be the same key as home-pc’s”  32,746 223.3x18

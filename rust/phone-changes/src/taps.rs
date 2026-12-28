@@ -8,7 +8,7 @@ use phone_wire::OnAMove;
 use crate::ends::{End, Refused, Why};
 use crate::events::{
     Action, Answer, ChangeId, Command, CommandId, ComputerId, LookId, Millis, NotBrought, Outcome,
-    Progress, StorageTrouble,
+    Progress, StorageTrouble, WhyNot,
 };
 use crate::lanes::Order;
 use crate::limits::{
@@ -297,9 +297,16 @@ impl OpenTap {
                 self.has_run = true;
                 self.doubts(turn);
             }
-            Outcome::DidNotRun { updating } => {
-                if *updating {
-                    self.waits_for_an_update();
+            Outcome::DidNotRun(why) => {
+                match why {
+                    // A restore takes hours, and a tap isn't kept for so long. So the person hears it at once. An earlier send in doubt
+                    // may have arrived, though, and then the tap ends as it does with any other service that isn't there.
+                    WhyNot::Restoring if !self.doubt => {
+                        self.step = Step::Over(End::Restoring);
+                        return;
+                    }
+                    WhyNot::Updating => self.waits_for_an_update(),
+                    WhyNot::Restoring | WhyNot::NotReady => {}
                 }
                 self.tries_again(None, turn);
             }

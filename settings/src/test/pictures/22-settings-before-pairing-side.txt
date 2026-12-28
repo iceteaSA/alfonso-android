@@ -1,0 +1,20 @@
+button “Back”  14,30 44x44
+heading “Settings”  393.7,42 63.7x19.7
+    393.7,42 63.7x19.7 Settings
+text “mila@example.com”  157.7,98 143x21
+    157.7,98 143x21 mila@example.com
+text “Mila’s phone”  157.7,119 77.7x20
+    157.7,119 77.7x20 Mila’s phone
+button “Look & Feel, Light”  141.7,165 567.7x50
+    191.7,179.7 84.3x21 Look & Feel
+    637,180.7 31.3x19 Light
+button “Notifications, On”  141.7,215 567.7x50
+    191.7,229.7 92.7x21 Notifications
+    651,230.7 17.3x19 On
+button “App permissions”  141.7,265 567.7x50
+    191.7,279.7 121.7x21 App permissions
+button “Storage, 4 MB”  141.7,315 567.7x50
+    191.7,329.7 56.3x21 Storage
+    636,330.7 32.3x19 4 MB
+button “Diagnostics”  141.7,377 567.7x16
+    191.7,391.7 85x21 Diagnostics

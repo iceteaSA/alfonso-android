@@ -625,6 +625,7 @@ internal class QuestionReader(private val all: DownReader) {
     fun inQuestionWhy(from: FlatInQuestionWhy): WhyOfQuestion = when (val variant = from.variant()) {
         FlatInQuestionWhyVariant.Unreachable -> WhyOfQuestion.Unreachable
         FlatInQuestionWhyVariant.Updating -> WhyOfQuestion.Updating
+        FlatInQuestionWhyVariant.Restoring -> WhyOfQuestion.Restoring
         FlatInQuestionWhyVariant.NotStored -> WhyOfQuestion.NotStored
         FlatInQuestionWhyVariant.Moving -> WhyOfQuestion.Moving
         FlatInQuestionWhyVariant.MovedAway -> WhyOfQuestion.MovedAway

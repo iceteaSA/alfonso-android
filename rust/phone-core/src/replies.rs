@@ -31,6 +31,7 @@ pub(crate) fn end_of(end: Ended) -> End {
             Why::Photos(_) => Refused::WithoutPhotos,
             Why::Code(code) => Refused::Code(code),
         }),
+        Ended::Restoring => End::Restoring,
         // Whoever has taken it back is told by the page.
         Ended::NotSent | Ended::TakenBack => End::NotSent,
         Ended::MaybeArrived { looked, word } => End::MaybeArrived { looked, word },
@@ -54,6 +55,7 @@ enum Line {
     MovedAway,
     WithoutPhotos,
     NotSent,
+    Restoring,
     MaybeArrived { looked: bool, word: Option<String> },
 }
 
@@ -81,6 +83,7 @@ pub(crate) fn write(end: &End) -> Vec<u8> {
         End::Refused(Refused::MovedAway) => Line::MovedAway,
         End::Refused(Refused::WithoutPhotos) => Line::WithoutPhotos,
         End::NotSent => Line::NotSent,
+        End::Restoring => Line::Restoring,
         End::MaybeArrived { looked, word } => Line::MaybeArrived { looked, word },
         // The answer to a reading has no line.
         End::Refused(_) | End::Draft(_) | End::Staged(_) | End::RecordPiece(_) | End::Shared(_) => {
@@ -114,6 +117,7 @@ pub(crate) fn read(bytes: &[u8]) -> End {
         Ok(Line::MovedAway) => Some(End::Refused(Refused::MovedAway)),
         Ok(Line::WithoutPhotos) => Some(End::Refused(Refused::WithoutPhotos)),
         Ok(Line::NotSent) => Some(End::NotSent),
+        Ok(Line::Restoring) => Some(End::Restoring),
         Ok(Line::MaybeArrived { looked, word }) => Some(End::MaybeArrived { looked, word }),
         Err(_) => None,
     };
@@ -152,6 +156,7 @@ mod tests {
             End::Refused(Refused::MovedAway),
             End::Refused(Refused::WithoutPhotos),
             End::NotSent,
+            End::Restoring,
             End::MaybeArrived {
                 looked: true,
                 word: Some("odd".into()),

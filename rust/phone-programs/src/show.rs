@@ -283,6 +283,8 @@ pub enum ModelsWhy {
     NoLoginFits,
     /// The person's own settings leave no model for it.
     SwitchedOff,
+    /// AI Model Routing isn't allowed to see some of the saved keys. That is allowed at the computer and never from the phone.
+    KeysWithheld,
 }
 
 impl ModelsWhy {
@@ -290,14 +292,17 @@ impl ModelsWhy {
     pub fn looks_again(&self) -> bool {
         matches!(self, Self::Pending | Self::Program(_))
     }
-}
-
-impl From<phone_wire::WhyEmpty> for ModelsWhy {
-    fn from(why: phone_wire::WhyEmpty) -> Self {
+    /// What an empty model reply can say when it supplies only a reason code, not a structured cause.
+    /// A missing program needs a separate installation status before it can have a line of its own.
+    pub fn from_reason(why: phone_wire::WhyEmpty) -> Option<Self> {
         match why {
-            phone_wire::WhyEmpty::Pending => Self::Pending,
-            phone_wire::WhyEmpty::NoLoginFits => Self::NoLoginFits,
-            phone_wire::WhyEmpty::SwitchedOff => Self::SwitchedOff,
+            phone_wire::WhyEmpty::Pending => Some(Self::Pending),
+            phone_wire::WhyEmpty::NoLoginFits => Some(Self::NoLoginFits),
+            phone_wire::WhyEmpty::SwitchedOff | phone_wire::WhyEmpty::ProgramSwitchedOff => {
+                Some(Self::SwitchedOff)
+            }
+            phone_wire::WhyEmpty::KeysWithheld => Some(Self::KeysWithheld),
+            phone_wire::WhyEmpty::ProgramNotInstalled => None,
         }
     }
 }

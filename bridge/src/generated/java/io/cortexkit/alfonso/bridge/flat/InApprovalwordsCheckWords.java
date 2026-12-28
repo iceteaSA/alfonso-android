@@ -29,8 +29,8 @@ public final class InApprovalwordsCheckWords extends Table {
 
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckTitle title() { return title(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckTitle()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckTitle title(io.cortexkit.alfonso.bridge.flat.InApprovalwordsCheckTitle obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence line() { return line(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence line(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence line() { return line(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence line(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsCheckWords(FlatBufferBuilder builder,
       int titleOffset,

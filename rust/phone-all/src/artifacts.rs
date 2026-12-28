@@ -241,7 +241,7 @@ impl Feature for Artifacts {
                     Ok(body) => Came::Body(body),
                     Err(Failure::Refused { code, .. }) => Came::Refused(code),
                     Err(Failure::TooSlow) => Came::TooSlow,
-                    Err(Failure::Lost | Failure::NotSent) => Came::Lost,
+                    Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => Came::Lost,
                 };
                 (self.numbers.take(number)).map(|number| Its::Answered(number, came))
             }

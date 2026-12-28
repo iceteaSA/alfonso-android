@@ -92,7 +92,7 @@ class JourneyWords(private val fonso: String?) {
     }
 
     /** "Move to home-pc" */
-    fun button(to: Target): Sentence = to.name?.let { say(R.string.setup_move_yes, it.calledComputer()) } ?: say(R.string.setup_move_yes_unknown)
+    fun button(to: Target): Sentence = to.name?.let { say(R.string.journey_move_yes, it.calledComputer()) } ?: say(R.string.setup_move_yes_unknown)
 
     // ---- The start ----
 
@@ -140,7 +140,7 @@ class JourneyWords(private val fonso: String?) {
     // ---- The card ----
 
     fun cardTitle(card: Card): Sentence = when (card.state) {
-        is CardState.Moves, is CardState.StopIsStuck -> (card.to?.calledComputer()?.let { destination -> say(R.string.setup_move_to, destination) } ?: say(R.string.setup_move_to_unknown))
+        is CardState.Moves, is CardState.StopIsStuck -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_moving_to, destination) } ?: say(R.string.setup_move_to_unknown))
         is CardState.Moved -> (card.to?.calledComputer()?.let { destination -> say(R.string.journey_moved, destination) } ?: say(R.string.journey_moved_unknown))
         is CardState.Stopped -> say(R.string.journey_stopped)
     }

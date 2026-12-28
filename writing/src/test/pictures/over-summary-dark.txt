@@ -1,12 +1,12 @@
-sheet “Summarize history”  14,340 332x382
-heading “Summarize history  Context and Memory Manager”  30,354 300x42
-    30,354 300x42 in 2 lines Summarize history  Context and Memory Manager
-field “Keep the newest N messages, 20”, can't be pressed  244,405 86x48
-    244,405 64x21 20
-text “Summarizing 1199 messages, 340 of 1199, Run 2. Magic Context writes the summaries over several model runs, a few minutes in all.”, is said when it changes  30,459 300x119
-    68,470 172x42 in 2 lines Summarizing 1199 messages
-    248,482 70x18 340 of 1199
-    42,531 276x36 in 2 lines Run 2. Magic Context writes the summaries over several model runs, a few minutes in all.
+sheet “Summarize history”  14,322 332x400
+heading “Summarize history  Context and Memory Manager”  30,336 300x42
+    30,336 300x42 in 2 lines Summarize history  Context and Memory Manager
+field “Keep the newest N messages, 20”, can't be pressed  244,387 86x48
+    244,387 64x21 20
+text “Summarizing 1199 messages, 340 of 1199, Run 2. Context and Memory Manager writes the summaries over several model runs, a few minutes in all.”, is said when it changes  30,441 300x137
+    68,452 172x42 in 2 lines Summarizing 1199 messages
+    248,464 70x18 340 of 1199
+    42,513 276x54 in 3 lines Run 2. Context and Memory Manager writes the summaries over several model runs, a few minutes in all.
 text “To summarize, 1,199 messages”  30,590 143x39
     30,590 82x18 To summarize
     30,608 110.7x21 1,199 messages

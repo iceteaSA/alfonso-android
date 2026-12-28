@@ -59,7 +59,7 @@ internal class BytesDownWriter(private val all: DownWriter, to: FlatBufferBuilde
     }
 
     fun approvalSentenceSlot(from: ApprovalSentenceSlot): Int {
-        val sentence = from.sentence?.let { all.approvalwords.inApprovalwordsSentence(it) } ?: 0
+        val sentence = from.sentence?.let { all.sentences.inSentencesSentence(it) } ?: 0
         FlatApprovalSentenceSlot.startApprovalSentenceSlot(to)
         FlatApprovalSentenceSlot.addSentence(to, sentence)
         return FlatApprovalSentenceSlot.endApprovalSentenceSlot(to)

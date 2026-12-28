@@ -19,12 +19,15 @@ use phone_feature::{
     Sentence, SignEnd, SigningHere, TapEnd, Whose,
 };
 use phone_makeup::{
-    Group, Hold, Job, Key, Line, Memory, NotSigned, Place, PluginNote, Remark, Row, Said as Says,
-    SheetState, SkillWish, State, Summary, Tab, Tap, Use, Way, phone_signed,
+    Group, Hold, Job, Key, Line, Memory, NotSigned, Place, PluginNote, RefusedAt, Remark, Row,
+    Said as Says, SheetState, SkillWish, State, Summary, Tab, Tap, Use, Way, phone_signed,
 };
 use serde_json::{Value, json};
 
-use crate::by_hand::{PAGE, Phone, computer, facts, fonso, key, later, row as row_of};
+use crate::by_hand::{
+    PAGE, Phone, TOO_OLD, computer, facts, fonso, key, later, refused_with_a_reason, row as row_of,
+    words,
+};
 use crate::records;
 
 // What the computers say, in the form of the recorded answers
@@ -2175,6 +2178,35 @@ fn an_older_computer_turns_a_plugin_on_as_before() {
     let rows = hands.phone.page().rows.clone().unwrap();
     let is_marked = |line: &Line| matches!(&line.row, Row::Plugin(row) if row.is_changed && matches!(row.note, Some(PluginNote::NotSaved(_))));
     assert!(rows.lines.iter().any(is_marked), "{rows:?}");
+}
+
+/// "Service Connections refused, so it stays off." says nothing about why.
+#[test]
+fn a_plugin_that_was_refused_for_an_unknown_reason_says_what_the_service_says() {
+    for (code, expected) in [
+        ("a_code_of_tomorrow", vec![TOO_OLD.to_owned()]),
+        ("store_failure", vec![]),
+    ] {
+        let mut hands = opened(Tab::Plugins);
+        let package: Arc<str> = package("drive").into();
+        let on = Tap::Plugin {
+            package: package.clone(),
+            on: true,
+        };
+        hands.does(OnMakeup::Changes(on));
+        let orders = hands.does(OnMakeup::Save);
+        let orders = hands.answers(orders);
+        let [Order::Tap(tap)] = &orders[..] else {
+            panic!("{orders:?}")
+        };
+        let orders = (hands.phone).hears(Event::Tapped(tap.number, refused_with_a_reason(code)));
+        hands.answers(orders);
+        let refused = hands.phone.page().refused.clone();
+        let said: Vec<_> = refused.iter().map(|its| words(&its.trouble)).collect();
+        assert_eq!(said, expected, "{code}");
+        let at = RefusedAt::Row(Key::Plugin(package));
+        assert!(refused.iter().all(|its| its.at == at), "{refused:?}");
+    }
 }
 
 /// Somebody else can have the phone in their hand by then.

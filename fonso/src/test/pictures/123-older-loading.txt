@@ -11,43 +11,40 @@ tab “Setup”, not chosen  125.3,154 109.3x44
     161.7,168 37x16.3 Setup
 tab “Context”, chosen  234.7,154 109.3x44
     264.7,168 49.3x16.3 Context
-text “Project docs, ≈3.8k”  32,200 296x16
-    50,193.7 78.3x20 Project docs
-    293.3,194 34.7x19 ≈3.8k
-text “History summaries, ≈21.5k”  32,216 296x25
-    50,218.7 118x20 History summaries
-    285.3,219 42.7x19 ≈21.5k
-text “Reasoning, ≈7.9k”  32,241 296x25
-    50,243.7 65.7x20 Reasoning
-    293.3,244 34.7x19 ≈7.9k
-text “Recent messages, ≈24.6k”  32,266 296x25
-    50,268.7 111x20 Recent messages
-    285.3,269 42.7x19 ≈24.6k
-text “Tool calls and results, ≈32.7k”  32,291 296x25
-    50,293.7 131.7x20 Tool calls and results
-    285.3,294 42.7x19 ≈32.7k
-heading “Cache, CACHE”  22,358 47.3x18
-    22,358 47.3x18 CACHE
-text “94%, Read from cache”  32,398 98.7x63
-    63.3,400 36x25 94%
-    36,425 90.7x34 in 2 lines Read from cache
-text “1, Bust”  130.7,398 98.7x47
-    174.7,400 11x25 1
-    167.3,425 25.7x18 Bust
-text “212, Steps”  229.3,398 98.7x47
-    262.3,400 33x25 212
-    262.3,425 33x18 Steps
-heading “Steps, STEPS”  22,503 42.7x18
-    22,503 42.7x18 STEPS
-text “Stable  2:04 PM, 98% kept, Read 121k · Wrote 2.1k · New 318 · Out 1.2k”  16,529 328x63
-    52,541 101.3x21 Stable  2:04 PM
-    274.3,542.3 53.7x18 98% kept
-    52,562 254x18 Read 121k · Wrote 2.1k · New 318 · Out 1.2k
-text “Bust  1:41 PM, 22% kept, Read 18.4k · Wrote 61k · New 402 · Out 840, Magic Context rebuilt the history.”  16,592 328x81
-    52,604 83.3x21 Bust  1:41 PM
-    275,605.3 53x18 22% kept
-    52,625 251.3x18 Read 18.4k · Wrote 61k · New 402 · Out 840
-    52,643 189.7x18 Magic Context rebuilt the history.
+text “History summaries, ≈21.5k”  32,200 296x23
+    50,200.7 118x20 History summaries
+    285.3,201 42.7x19 ≈21.5k
+text “Reasoning, ≈7.9k”  32,223 296x25
+    50,225.7 65.7x20 Reasoning
+    293.3,226 34.7x19 ≈7.9k
+text “Recent messages, ≈24.6k”  32,248 296x25
+    50,250.7 111x20 Recent messages
+    285.3,251 42.7x19 ≈24.6k
+text “Tool calls and results, ≈32.7k”  32,273 296x25
+    50,275.7 131.7x20 Tool calls and results
+    285.3,276 42.7x19 ≈32.7k
+heading “Cache, CACHE”  22,340 47.3x18
+    22,340 47.3x18 CACHE
+text “94%, Read from cache”  32,380 98.7x63
+    63.3,382 36x25 94%
+    36,407 90.7x34 in 2 lines Read from cache
+text “1, Bust”  130.7,380 98.7x47
+    174.7,382 11x25 1
+    167.3,407 25.7x18 Bust
+text “212, Steps”  229.3,380 98.7x47
+    262.3,382 33x25 212
+    262.3,407 33x18 Steps
+heading “Steps, STEPS”  22,485 42.7x18
+    22,485 42.7x18 STEPS
+text “Stable  2:04 PM, 98% kept, Read 121k · Wrote 2.1k · New 318 · Out 1.2k”  16,511 328x63
+    52,523 101.3x21 Stable  2:04 PM
+    274.3,524.3 53.7x18 98% kept
+    52,544 254x18 Read 121k · Wrote 2.1k · New 318 · Out 1.2k
+text “Bust  1:41 PM, 22% kept, Read 18.4k · Wrote 61k · New 402 · Out 840, Context and Memory Manager rebuilt the history.”  16,574 328x99
+    52,586 83.3x21 Bust  1:41 PM
+    275,587.3 53x18 22% kept
+    52,607 251.3x18 Read 18.4k · Wrote 61k · New 402 · Out 840
+    52,625 276x36 in 2 lines Context and Memory Manager rebuilt the history.
 text “Stable  1:40 PM, 99% kept, Read 118k · Wrote 1.4k · New 96 · Out 310”  16,673 328x63
     52,685 99.3x21 Stable  1:40 PM
     274,686.3 54x18 99% kept

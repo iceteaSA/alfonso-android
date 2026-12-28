@@ -2,10 +2,11 @@ package io.cortexkit.alfonso.words
 
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.approval.NotHere
-import io.cortexkit.alfonso.bridge.approvalwords.Moment
-import io.cortexkit.alfonso.bridge.approvalwords.Part
-import io.cortexkit.alfonso.bridge.approvalwords.Sentence as SharedSentence
-import io.cortexkit.alfonso.bridge.approvalwords.Whose
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Of
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
+import io.cortexkit.alfonso.bridge.sentences.TimeForm
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import java.time.Instant
@@ -18,16 +19,18 @@ class ApprovalPartsTest {
             override fun string(resource: Int) = "%1\$s"
             override fun plural(resource: Int, count: Int) = error("not a plural")
             override fun decimal(number: Double) = error("not a decimal")
-            override fun amount(amount: java.math.BigDecimal) = error("money is already written")
+            override fun amount(amount: java.math.BigDecimal) = amountIn(languageLocale, amount)
         }
-        val parts = SharedSentence(listOf(Part.Name("\u2068مريم\u2069", Whose.Fonso("fonso-private")), Part.Words(":  “"),
-            Part.Quoted("clip"), Part.Words("” #"), Part.Number(1234), Part.Words(" · "), Part.Money("$1.123456789")))
-        assertEquals("\u2068مريم\u2069:  “clip” #1\u202f234 · $1.123456789", french.write(parts.applicationSentence()))
+        val parts = SharedSentence(Language.French, listOf(Piece.Name("\u2068مريم\u2069", Of.Fonso, "fonso-private"), Piece.Words(":  “"),
+            Piece.Quote("clip", null), Piece.Words("” #"), Piece.Count(1234), Piece.Words(" · "), Piece.Money(1_123_456_789L, "USD")))
+        val phrase = parts.copy(pieces = parts.pieces.dropLast(2))
+        assertEquals("\u2068مريم\u2069:  “clip” #1\u202f234", french.write(phrase.applicationSentence()))
+        assertEquals("\u2068مريم\u2069:  “clip” #1,234 · $1.123456789", Finished.write(parts.applicationSentence()))
         assertEquals("fonso-private", parts.namedFonso())
     }
 
     @Test fun `Android isolates a right-to-left name not isolated by the table`() {
-        val name = SharedSentence(listOf(Part.Words("By "), Part.Name("مريم", Whose.Thing), Part.Words(".")))
+        val name = SharedSentence(Language.English, listOf(Piece.Words("By "), Piece.Name("مريم", Of.Other, null), Piece.Words(".")))
         assertEquals("By \u2068مريم\u2069.", Finished.write(name.applicationSentence()))
     }
 
@@ -40,10 +43,10 @@ class ApprovalPartsTest {
     @Test fun `the two clock parts keep their own next change`() {
         val at = Instant.parse("2026-12-23T14:06:00Z").toEpochMilli()
         val now = Instant.parse("2026-12-23T13:00:00Z").toEpochMilli()
-        val real = Moment.At(at).words(utc, now)
+        val real = Piece.Time(at, TimeForm.Moment).words(utc, now)
         assertEquals("14:06", Finished.write(real.words))
         assertEquals(Instant.parse("2026-12-24T00:00:00Z").toEpochMilli(), real.changesAt)
-        val left = Moment.Left(5_000).words(utc, 0)
+        val left = Piece.Countdown(5_000).words(0)
         assertEquals("5 s", Finished.write(left.words))
         assertEquals(1_000L, left.changesAt)
     }

@@ -23,6 +23,8 @@ data class Signed(
      * **Nobody has signed the words.** Empty for every other card.
      */
     val changes: List<ChangeRow>,
+    /** What the no does on such a card. On every other card it's nothing to go by. */
+    val noDoes: NoDoes,
     /**
      * The requests of a Fonso, each with its switch. They stand in the order of
      * [SecretUse.requests][io.cortexkit.alfonso.bridge.signed.SecretUse.requests], one for each. Empty for every other

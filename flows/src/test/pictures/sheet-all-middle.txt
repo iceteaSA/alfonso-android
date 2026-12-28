@@ -7,8 +7,8 @@ text “Current version, 3”  32,138 296x19
     142,135 8.3x22 3
 text “Version 4 is waiting for approval.”  24,183 188.3x18
     24,183 188.3x18 Version 4 is waiting for approval.
-text “The Alfonso persona puts this flow back if it’s removed.”  24,215 312x36
-    24,215 312x36 in 2 lines The Alfonso persona puts this flow back if it’s removed.
+text “The Alfonso persona puts this automation back if it’s removed.”  24,215 312x36
+    24,215 312x36 in 2 lines The Alfonso persona puts this automation back if it’s removed.
 heading “What changed, WHAT CHANGED”  22,281 114.3x18
     22,281 114.3x18 WHAT CHANGED
 text “It also looks at the checks now.”  32,321 193.7x20

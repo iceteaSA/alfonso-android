@@ -83,6 +83,105 @@ fn guarded(last_sent_at: i64, is_untold: bool) -> ResetState {
 
 const RESET: &[u8] = br#"{"result":{"outcome":"reset","person_id":"ada"}}"#;
 
+fn guarded_codex(read_at: i64) -> (Phone, AccountKey) {
+    let (mut phone, key) = opened(&[usage(&[codex(2, read_at)])]);
+    let reset = SavedReset {
+        provider: "codex".into(),
+        account: "ws".into(),
+        person: Some("ada".into()),
+        kind: None,
+    };
+    phone.event(Event::Resets(open(&reset, None, guarded(REAL, false))));
+    (phone, key)
+}
+
+fn refresh(phone: &mut Phone, rows: &[Value]) {
+    phone.event(Event::Refresh);
+    phone.answers(phone.read(), &usage(rows));
+}
+
+fn is_blocked(phone: &Phone) {
+    assert_eq!(
+        row(phone, None).button,
+        Some(Button::Blocked(Blocked::Until {
+            at: REAL + 30 * MINUTE,
+        }))
+    );
+}
+
+#[test]
+fn a_question_from_before_the_wait_does_not_give_the_reset_back() {
+    let (mut phone, _) = guarded_codex(-5 * MINUTE);
+    phone.wait(30 * MINUTE - SECOND);
+    phone.event(Event::Refresh);
+    let first = phone.read();
+    phone.wait(2 * SECOND);
+    phone.answers(first, &usage(&[codex(2, -4 * MINUTE)]));
+    refresh(&mut phone, &[codex(2, -3 * MINUTE)]);
+    is_blocked(&phone);
+    refresh(&mut phone, &[codex(2, 31 * MINUTE)]);
+    assert_eq!(row(&phone, None).button, Some(Button::Hold));
+}
+
+#[test]
+fn only_an_answer_with_its_numbers_counts_as_an_earlier_answer() {
+    for answer in [
+        None,
+        Some(vec![]),
+        Some(vec![with(codex(2, 0), json!({"fetchedAt": null}))]),
+    ] {
+        let (mut phone, _) = guarded_codex(-5 * MINUTE);
+        phone.wait(31 * MINUTE);
+        match answer {
+            Some(rows) => refresh(&mut phone, &rows),
+            None => {
+                phone.event(Event::Refresh);
+                phone.event(Event::Read(phone.read(), phone_quotas::Came::NoAnswer));
+            }
+        }
+        refresh(&mut phone, &[codex(2, -4 * MINUTE)]);
+        is_blocked(&phone);
+        refresh(&mut phone, &[codex(2, 31 * MINUTE)]);
+        assert_eq!(row(&phone, None).button, Some(Button::Hold));
+    }
+}
+
+#[test]
+fn older_or_equal_numbers_do_not_give_the_reset_back() {
+    let (mut phone, _) = guarded_codex(-5 * MINUTE);
+    phone.wait(31 * MINUTE);
+    for read_at in [-4, -5, -4] {
+        refresh(&mut phone, &[codex(2, read_at * MINUTE)]);
+        is_blocked(&phone);
+    }
+    refresh(&mut phone, &[codex(2, 31 * MINUTE)]);
+    assert_eq!(row(&phone, None).button, Some(Button::Hold));
+}
+
+#[test]
+fn numbers_from_another_source_do_not_give_the_reset_back() {
+    let (mut phone, _) = guarded_codex(-5 * MINUTE);
+    let from = |source, at| with(codex(2, at), json!({"source": source}));
+    phone.wait(31 * MINUTE);
+    refresh(&mut phone, &[from("vault", -4 * MINUTE)]);
+    refresh(&mut phone, &[from("api", -3 * MINUTE)]);
+    is_blocked(&phone);
+    refresh(&mut phone, &[from("api", 31 * MINUTE)]);
+    assert_eq!(row(&phone, None).button, Some(Button::Hold));
+}
+
+#[test]
+fn only_the_newest_numbers_from_a_source_date_the_next_reading() {
+    let (mut phone, key) = guarded_codex(-5 * MINUTE);
+    phone.wait(31 * MINUTE);
+    refresh(&mut phone, &[codex(2, -3 * MINUTE), codex(2, -4 * MINUTE)]);
+    refresh(&mut phone, &[codex(2, -3 * MINUTE)]);
+    is_blocked(&phone);
+    refresh(&mut phone, &[codex(2, 31 * MINUTE)]);
+    let (_, _, tap) = hold(&mut phone, &key, None);
+    assert_eq!(tap.read_lasting, Some(REAL + MINUTE));
+}
+
 #[test]
 fn a_hold_goes_to_the_computer_whose_numbers_stand_there() {
     let (mut phone, key) = opened(&[usage(&[codex(1, 0)]), usage(&[codex(2, MINUTE)])]);
@@ -90,7 +189,7 @@ fn a_hold_goes_to_the_computer_whose_numbers_stand_there() {
     assert_eq!((its.available, its.button), (2, Some(Button::Hold)));
     let (_, computer, tap) = hold(&mut phone, &key, None);
     assert_eq!(computer, "laptop");
-    assert_eq!(tap.read_at, Some(REAL + MINUTE));
+    assert_eq!(phone.quotas.account().unwrap().read_at, Some(REAL + MINUTE));
     assert_eq!(tap.reset.person.as_deref(), Some("ada"));
 }
 
@@ -244,13 +343,15 @@ fn other_computers_wait_half_an_hour_and_for_newer_numbers() {
         blocked,
         "its numbers are older than the lost one"
     );
-    phone.event(Event::Refresh);
-    phone.answers(phone.read(), &usage(&[codex(2, MINUTE)]));
+    phone.wait(SECOND);
+    refresh(&mut phone, &[codex(2, MINUTE)]);
+    assert_eq!(row(&phone, None).button, blocked);
+    refresh(&mut phone, &[codex(2, 31 * MINUTE)]);
     assert_eq!(row(&phone, None).button, Some(Button::Hold));
 }
 
 #[test]
-fn the_button_comes_back_by_itself_when_the_half_hour_is_over() {
+fn the_button_waits_for_new_numbers_after_the_half_hour_is_over() {
     let (mut phone, _) = opened(&[usage(&[codex(2, MINUTE)])]);
     let reset = SavedReset {
         provider: "codex".into(),
@@ -262,6 +363,11 @@ fn the_button_comes_back_by_itself_when_the_half_hour_is_over() {
     phone.event(Event::Resets(open(&reset, None, guard)));
     assert_eq!(phone.quotas.wake_at(), Some(30 * MINUTE));
     phone.wait(30 * MINUTE);
+    is_blocked(&phone);
+    phone.wait(SECOND);
+    refresh(&mut phone, &[codex(2, MINUTE)]);
+    is_blocked(&phone);
+    refresh(&mut phone, &[codex(2, 31 * MINUTE)]);
     assert_eq!(row(&phone, None).button, Some(Button::Hold));
 }
 
@@ -471,6 +577,7 @@ fn after_a_day_the_row_says_once_that_nobody_knows() {
     for by_a_hold in [true, false] {
         let (mut phone, key, reset) = a_day_later();
         phone.event(Event::Resets(open(&reset, None, guarded(REAL, true))));
+        refresh(&mut phone, &[codex(2, DAY)]);
         let its = row(&phone, None);
         assert_eq!(
             (its.button, its.outcome),
@@ -485,7 +592,7 @@ fn after_a_day_the_row_says_once_that_nobody_knows() {
             let [Order::ResetIsRead(_), Order::UseReset { tap, .. }] = &phone.orders[..] else {
                 panic!("{:?}", phone.orders);
             };
-            let new = UseSavedReset::new(reset.clone(), Some(REAL + DAY - 2 * MINUTE));
+            let new = UseSavedReset::new(reset.clone(), Some(REAL + DAY - MINUTE - 30 * MINUTE));
             assert_eq!(*tap, new, "it isn't a repeat");
         } else {
             phone.event(Event::Close);
@@ -529,14 +636,14 @@ fn that_nobody_knows_stands_there_also_with_none_left_and_after_a_start() {
 fn an_offer_to_ask_again_says_so_to_the_sender() {
     let (mut phone, key) = opened(&[usage(&[codex(2, 0)])]);
     let (id, _, tap) = hold(&mut phone, &key, None);
-    assert_eq!(tap, UseSavedReset::new(tap.reset.clone(), Some(REAL)));
+    assert_eq!(tap, UseSavedReset::new(tap.reset.clone(), None));
     phone.event(Event::HoldEnded {
         id,
         end: HoldEnd::NotKnown,
         open: open(&tap.reset, Some(1), IN_DOUBT),
     });
     let (_, _, again) = hold(&mut phone, &key, None);
-    assert_eq!(again, UseSavedReset::again(tap.reset, Some(REAL)));
+    assert_eq!(again, UseSavedReset::again(tap.reset, None));
 }
 
 /// Nobody knows whether the account is still signed in there.

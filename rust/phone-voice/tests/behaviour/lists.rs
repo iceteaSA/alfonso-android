@@ -214,7 +214,7 @@ fn routing_not_ready_retries_a_voice_route_without_starting_over() {
     let mut bench = Bench::ready();
     bench.says("r1", SECOND);
     let mut sent = bench.call("route.select");
-    // Replace these hand-written refusals with a recording from the routing service when it is available.
+    // Made by hand, for waits that aren't recorded.
     for (delay, detail) in [
         (5_000, json!({"retryable": true, "retry_after_ms": 5_000})),
         (1_000, json!({"retryable": true, "retry_after_ms": -1})),
@@ -248,6 +248,32 @@ fn routing_not_ready_retries_a_voice_route_without_starting_over() {
     assert_eq!(bench.failure().code.as_deref(), Some("routing_not_ready"));
     bench.waits(10_000);
     assert_eq!(bench.how_often("route.select"), 4);
+}
+
+/// The recorded refusal, as it was before the service said its causes and as it is since.
+#[test]
+fn a_recorded_routing_that_isnt_ready_is_asked_again_with_and_without_causes() {
+    for recorded in [
+        include_str!("../../fixtures/route-open-causes-v1-preview/09-media-start.old.json"),
+        include_str!("../../fixtures/route-open-causes-v1-preview/09-media-start.new.json"),
+    ] {
+        let refusal: Value = serde_json::from_str(recorded).expect("JSON");
+        let mut bench = Bench::ready();
+        bench.says("r1", SECOND);
+        let sent = bench.call("route.select");
+        bench.does(Event::Ended(
+            sent.number,
+            chat_outbox::Outcome::Refused {
+                code: refusal["code"].as_str().expect("a code").into(),
+                detail: Some(refusal["detail"].to_string()),
+            },
+        ));
+        assert!(bench.is_working());
+        bench.waits(999);
+        assert!(!bench.is_out("route.select"));
+        bench.waits(1);
+        assert_eq!(bench.call("route.select").params, sent.params);
+    }
 }
 
 #[test]

@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.approvalwords
 
 import io.cortexkit.alfonso.bridge.approval.CardText
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** The words of one row in a list. */
 data class GlanceWords(

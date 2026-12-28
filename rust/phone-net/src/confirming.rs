@@ -10,7 +10,6 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use async_trait::async_trait;
-use cortexkit_fed_client::CredentialStore as _;
 use cortexkit_fed_client::control::{
     RegistryStore as _, RelayGrantTicket, account_binding_for_pin,
 };
@@ -18,9 +17,11 @@ use cortexkit_fed_client::remote_pairing::{
     PairingDetails, PairingHandle, PairingHooks, PairingStartError, PairingState, PairingStatus,
     PairingTarget, RemotePairing,
 };
+use cortexkit_fed_client::{CauseTarget, CredentialStore as _};
 use fed_core::identity::PublicKey;
 use fed_core::rdv::{CandidateKind, FED_SERVE_CAPABILITY, RegistryRow};
 use fed_core::remote_pair::{Class, Decision};
+use phone_causes::Reasons;
 use phone_core::{ComputerKey, Report};
 use phone_join::{ConfirmProgress, ConfirmResult, Event, Looked, PairingId};
 use phone_store::LibraryStore;
@@ -168,7 +169,7 @@ pub(crate) async fn one(
     note(JoiningLine::ComparingBegun);
     let result = compares(shared, pairing, computer, orders, waiting).await;
     shared.place.may_be_free();
-    note(JoiningLine::ComparingEnded(result));
+    note(JoiningLine::ComparingEnded(result.clone()));
     if result == Some(ConfirmResult::Paired) && shared.members_changed().await.is_err() {
         shared.tasks.fail("the store can't be read".to_owned());
     }
@@ -185,11 +186,12 @@ async fn compares(
 ) -> Option<ConfirmResult> {
     let keys = shared.keys().await?;
     let Ok(key) = PublicKey::from_hex(computer.as_str()) else {
-        return Some(ConfirmResult::Failed);
+        return Some(ConfirmResult::Failed(None));
     };
     let Some(target) = target(shared, key).await else {
-        return Some(ConfirmResult::Failed);
+        return Some(ConfirmResult::Failed(None));
     };
+    let name = target.name.clone();
     let which = Report::PairingWith(pairing, computer.clone());
     shared.outlet.tell(which);
     let _way = MayBeRelayed::new(shared, key);
@@ -198,7 +200,10 @@ async fn compares(
     let handle = match begins(shared, &library, target).await {
         Ok(handle) => handle,
         Err(PairingStartError::Store) => return Some(ConfirmResult::NotSaved),
-        Err(_) => return Some(ConfirmResult::Failed),
+        Err(why) => {
+            let reasons = why.cause().map(Reasons::of_the_library);
+            return Some(ConfirmResult::Failed(reasons));
+        }
     };
     let mut states = handle.states();
     let mut question = None;
@@ -238,13 +243,14 @@ async fn compares(
             }
             changed = states.changed() => {
                 let state = states.borrow_and_update().clone();
-                if let Some(result) = meanings::compared(&state) {
+                let about = CauseTarget::new(computer.as_str(), Some(&name));
+                if let Some(result) = meanings::compared(&state, &about) {
                     return Some(result);
                 }
                 match state {
                     PairingState::MakingProof => tell("getting ready", ConfirmProgress::GettingReady),
                     // The library's task is gone without an end.
-                    _ if changed.is_err() => return Some(ConfirmResult::Failed),
+                    _ if changed.is_err() => return Some(ConfirmResult::Failed(None)),
                     _ => {}
                 }
             }

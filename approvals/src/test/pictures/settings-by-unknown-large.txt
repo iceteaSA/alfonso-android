@@ -1,0 +1,23 @@
+heading “Approval needed, On studio”  16,36 282x50.7
+    16,36 150.7x26.7 Approval needed
+    35,62.7 72.3x24 On studio
+button “Close”  300,39.3 44x44
+heading “A setting was changed in CortexKit’s files”  30,90.7 300x57.3
+    30,21 300x127 in 3 lines A setting was changed in CortexKit’s files
+text “It doesn’t count until you approve it.”  30,153 300x74.7
+    30,153 300x74.7 in 2 lines It doesn’t count until you approve it.
+heading “Code Tools, CODE TOOLS”  22,267.7 179.7x35.3
+    22,267.7 179.7x35.3 CODE TOOLS
+text “Longest output of a command”  32,323 296x74
+    32,323 296x74 in 2 lines Longest output of a command
+text “100 lines, 200 lines”  32,397 237.7x37.3
+    32,397 104.3x37.3 100 lines
+    165.3,397 104.3x37.3 200 lines
+text “It isn’t known who changed it.”  32,442.3 296x74.7
+    32,442.3 296x74.7 in 2 lines It isn’t known who changed it.
+button “Exact values”  22,550.3 146.7x37.3
+    22,550.3 146.7x37.3 Exact values
+button “Approve with your fingerprint”  16,632 328x86
+    64,638 235x74 in 2 lines Approve with your fingerprint
+button “Undo the change”  16,728 328x52
+    74.3,735.7 211.7x37 Undo the change

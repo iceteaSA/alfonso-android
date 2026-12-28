@@ -54,7 +54,7 @@ pub(crate) fn apply(machine: &mut SignedAnswers, event: Event, now: Now) -> (Opt
         Event::Ended(number, _) if number.0 < signed_answers::FIRST_CHANGE => {
             (Some(event), Input::Poll)
         }
-        Event::Ended(number, outcome) => (None, Input::Ended(number, outcome)),
+        Event::Ended(number, outcome) => (None, Input::Ended(number, outcome.into())),
         Event::Tick => (Some(event), Input::Tick),
         other => (Some(other), Input::Poll),
     };
@@ -67,13 +67,13 @@ pub(crate) fn apply(machine: &mut SignedAnswers, event: Event, now: Now) -> (Opt
     if matches!(effects.as_slice(), [(_, Effect::NotMine(..))])
         && let Some((_, Effect::NotMine(number, outcome))) = effects.pop()
     {
-        outside = Some(Event::Ended(number, outcome));
+        outside = Some(Event::Ended(number, outcome.into()));
         effects = machine.handle_in_order(Input::Poll, now.for_signed());
     }
     for (phase, effect) in effects {
         let effect = match effect {
             Effect::NotMine(number, outcome) => {
-                outside = Some(Event::Ended(number, outcome));
+                outside = Some(Event::Ended(number, outcome.into()));
                 continue;
             }
             effect => effect,

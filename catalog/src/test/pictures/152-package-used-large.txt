@@ -1,8 +1,8 @@
 button “Back”  14,38 44x44
 heading “Tidy the board”  113,47.7 133.7x24.3
     113,47.7 133.7x24.3 Tidy the board
-text “Flow”  22,92 85x38
-    50,92 57x38 Flow
+text “Automation”  22,92 169.3x38
+    50,92 141.3x38 Automation
 text “Verified first-party version, CortexKit · Version 4.8.0”  22,132 289x34.7
     42,132 269x34.7 CortexKit · Version 4.8.0
 heading “Tidy the board”  22,175.7 206.7x42.3

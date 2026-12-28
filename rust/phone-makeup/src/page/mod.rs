@@ -2,8 +2,10 @@
 
 mod bar;
 mod build;
+mod refusals;
 mod rows;
 
+pub use refusals::{RefusedAt, UnknownRefusal, unknown_refusals};
 pub use rows::*;
 
 use crate::{makeup::Makeup, sharing::SignSheet};

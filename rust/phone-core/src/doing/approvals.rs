@@ -22,6 +22,7 @@ use super::spending::NamesOf;
 use super::taps::{Owner, PageTap};
 use super::{Do, Doing, SeenApprovals, SeenComputer, SignFor};
 use crate::calls::Call;
+use crate::driver::LookNumber;
 use crate::kotlin::{ApprovalCheck, Ask, Note, PhoneSpeech, Refused, SigningNote};
 use crate::pages::PageNumber;
 
@@ -249,10 +250,6 @@ impl Doing {
             spends.project_id.as_deref().is_some_and(|id| {
                 !self.seen.approval_places.projects.contains_key(id)
                     && !facts.projects.contains_key(id)
-                    && !known
-                        .projects
-                        .get(computer)
-                        .is_some_and(|names| names.contains_key(id))
             }),
             spends.credential_id.as_deref().is_some_and(|id| {
                 !known
@@ -288,6 +285,7 @@ impl Doing {
         computer: ComputerKey,
         pairing: Number,
         which: NamesOf,
+        look: LookNumber,
         answer: Option<Answer>,
     ) {
         if self.number_of(&computer) == Some(pairing)
@@ -295,7 +293,7 @@ impl Doing {
             && self
                 .approvals
                 .spending_names
-                .read(computer.clone(), which, &body)
+                .read(computer.clone(), which, look, &body)
             && self.approvals.wanted().as_ref() == Some(&computer)
         {
             self.approvals.has_news = true;
@@ -333,16 +331,19 @@ impl Doing {
                 .find(|it| it.agent_id == id)
                 .map(|it| it.name.clone())
         };
+        let computer_of_card = self.approvals.wanted();
         let project = |id: &str| {
-            self.approvals
-                .wanted()
-                .as_ref()
-                .and_then(|computer| self.approvals.spending_names.projects.get(computer))
-                .and_then(|projects| projects.get(id))
-                .or_else(|| self.seen.approval_places.projects.get(id))
+            self.seen
+                .approval_places
+                .projects
+                .get(id)
+                .or_else(|| {
+                    self.approvals
+                        .spending_names
+                        .project(computer_of_card.as_ref()?, id)
+                })
                 .map(ToString::to_string)
         };
-        let computer_of_card = self.approvals.wanted();
         let saved = |id: &str| {
             let names = self
                 .approvals
@@ -371,7 +372,7 @@ impl Doing {
             None => approval_words::CheckBy::ThenVerify,
         };
         show(&approval_words::App {
-            language: phone_feature::causes::approval_language(),
+            language: phone_feature::causes::APP_LANGUAGE,
             check,
             device: approval_words::Device::AndroidPhone,
             computer: &computer,
@@ -928,8 +929,8 @@ pub(super) fn name_of(its: &SeenComputer) -> String {
 }
 
 fn provider_name(id: &str) -> Option<String> {
-    use phone_feature::causes::{Language, Of, known_name};
-    known_name(Of::Provider, id, Language::English)
+    use phone_feature::causes::{APP_LANGUAGE, Of, known_name};
+    known_name(Of::Provider, id, APP_LANGUAGE)
 }
 
 fn call_of(call: phone_approval::Call) -> Call {

@@ -318,7 +318,7 @@ impl Doing {
             }
             Some(Whose::Text(id)) => self.text_was_opened(id, answer, now),
             Some(Whose::Spending(computer, pairing, which)) => {
-                self.spending_names_were_read(computer, pairing, which, answer)
+                self.spending_names_were_read(computer, pairing, which, look, answer)
             }
             Some(Whose::Key(number, run)) => self.key_was_looked_for(number, run, answer, now),
             Some(Whose::SecondKey(number, run)) => {

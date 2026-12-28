@@ -81,6 +81,24 @@ sealed interface Trouble {
     data object NotKnown : Trouble
 }
 
+/** Which tap on the page behind the chat was refused. */
+enum class Refused {
+    /** The one on a plan that waits. */
+    Plan,
+
+    /** The start of a move to another harness. */
+    StartMove,
+
+    /** The stop of one. */
+    StopMove,
+
+    /** The one on "Do not disturb". */
+    DoNotDisturb,
+
+    /** The one on "Sleep". */
+    Sleep,
+}
+
 /** The sheet "Juniper's next plan". */
 sealed interface PlanSheet {
     /** It's being read. */

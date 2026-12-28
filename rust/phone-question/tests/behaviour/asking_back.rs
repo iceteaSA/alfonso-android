@@ -76,6 +76,7 @@ fn a_question_back_that_surely_was_not_sent_comes_back_into_the_field() {
     for (end, why) in [
         (TapEnd::NotSent(NotSent::Unreachable), Why::Unreachable),
         (TapEnd::NotSent(NotSent::Updating), Why::Updating),
+        (TapEnd::NotSent(NotSent::Restoring), Why::Restoring),
         (TapEnd::NotSent(NotSent::NotStored), Why::NotStored),
         (
             refused("store_busy", None),

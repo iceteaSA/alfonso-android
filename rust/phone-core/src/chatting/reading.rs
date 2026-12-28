@@ -160,6 +160,6 @@ fn meaning(refusal: ChatRefusal) -> Failure {
             message,
             detail,
         } => refused(code, message, detail),
-        ChatRefusal::WayLost(_) => Failure::RouteDead,
+        ChatRefusal::WayLost(_) | ChatRefusal::NotThere { .. } => Failure::RouteDead,
     }
 }

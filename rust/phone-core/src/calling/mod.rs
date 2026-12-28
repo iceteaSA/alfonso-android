@@ -485,7 +485,7 @@ impl Calling {
                 self.watches.remove(&number);
                 let code = match end {
                     Err(ChatRefusal::Service { code, .. }) => Some(code),
-                    Ok(()) | Err(ChatRefusal::WayLost(_)) => None,
+                    Ok(()) | Err(ChatRefusal::WayLost(_) | ChatRefusal::NotThere { .. }) => None,
                 };
                 Event::WatchEnded(watch, code)
             }

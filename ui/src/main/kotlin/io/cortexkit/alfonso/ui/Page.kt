@@ -427,16 +427,24 @@ internal class OnPage(private val list: LazyListScope, private val texts: Texts)
  * A page with one thing to do and no bar: signing in, pairing, deleting the account. Its title is a part of what is scrolled.
  *
  * @param foot the buttons. They stay at the lower edge.
+ * @param action a round button above the title, kept in view without taking room from the title's line.
+ * @param beforeTitle content that scrolls with the title but needs to be read before it.
  */
 @Composable
-fun FullPage(title: Words?, foot: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit) {
+fun FullPage(
+    title: Words?, foot: (@Composable ColumnScope.() -> Unit)? = null, action: (@Composable () -> Unit)? = null,
+    beforeTitle: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
+) {
     val scroll = rememberScrollState()
     Frame(
-        bar = null, foot = foot, last = null,
+        bar = if (action == null) null else ({ Box(Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 8.dp), Alignment.CenterEnd) { action() } }),
+        foot = foot, last = null,
         fades = { Fades(minOf(1f, scroll.value / FADE.toPx()), if (scroll.canScrollForward) 1f else 0f) },
         onDrawn = null,
     ) { bottom ->
-        Column(Modifier.fillMaxSize().verticalScroll(scroll).wrapContentWidth().widthIn(max = WIDEST).fillMaxWidth().padding(top = 36.dp, bottom = bottom)) {
+        val top = if (action == null) 36.dp else 12.dp
+        Column(Modifier.fillMaxSize().verticalScroll(scroll).wrapContentWidth().widthIn(max = WIDEST).fillMaxWidth().padding(top = top, bottom = bottom)) {
+            beforeTitle?.invoke(this)
             if (title != null) Text(title, TextLook.fullTitle, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp).semantics { heading() })
             content()
         }
@@ -555,7 +563,7 @@ private fun AskingBar(asks: Asking, onClose: (() -> Unit)?, close: Words) {
                         Text(asks.from, TextLook.toolDetail, colors.soft)
                     }
                     if (asks.more != null) Text(asks.more, TextLook.toolDetail, colors.soft)
-                    if (asks.apart != null) Text(exact(asks.apart), TextLook.code, colors.soft)
+                    if (asks.apart != null) IdBelow(asks.apart)
                 }
             }
             if (onClose != null) RoundButton(Sign.Close, close, onClose)

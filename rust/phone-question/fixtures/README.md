@@ -9,6 +9,9 @@ and what differs in each run is a placeholder such as `<ask>`.
 commit `8a6b94a385`. It has the one recorded question whose document was replaced, twice. `ask-recipient-v1` are questions of a
 hired Fonso that went to its head (`ask-recipient-v1-pretag`, 26 December 2026, not under a tag yet).
 
+The three refusals with `causes`, `ask-dismiss-checked-v1/dismiss-stale-refused.json`, `ask-keep-for-later-v1/refused-not-open.json` and
+`refused-not-user.json`, come from the version after 0.1.2, before its tag. Only the causes are new in them.
+
 | Folder | Files here |
 |---|---|
 | `ask-attachments-v1` | 17 |

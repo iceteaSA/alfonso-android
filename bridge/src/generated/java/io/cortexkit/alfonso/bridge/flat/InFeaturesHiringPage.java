@@ -41,14 +41,18 @@ public final class InFeaturesHiringPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector facesVector() { return facesVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector facesVector(io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean facesSame() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble refused() { return refused(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble refused(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesHiringPage(FlatBufferBuilder builder,
       int atOffset,
       int hiresOffset,
       boolean hiresSame,
       int facesOffset,
-      boolean facesSame) {
-    builder.startTable(5);
+      boolean facesSame,
+      int refusedOffset) {
+    builder.startTable(6);
+    InFeaturesHiringPage.addRefused(builder, refusedOffset);
     InFeaturesHiringPage.addFaces(builder, facesOffset);
     InFeaturesHiringPage.addHires(builder, hiresOffset);
     InFeaturesHiringPage.addAt(builder, atOffset);
@@ -57,7 +61,7 @@ public final class InFeaturesHiringPage extends Table {
     return InFeaturesHiringPage.endInFeaturesHiringPage(builder);
   }
 
-  public static void startInFeaturesHiringPage(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInFeaturesHiringPage(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addAt(FlatBufferBuilder builder, int atOffset) { builder.addOffset(0, atOffset, 0); }
   public static void addHires(FlatBufferBuilder builder, int hiresOffset) { builder.addOffset(1, hiresOffset, 0); }
   public static int createHiresVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -67,6 +71,7 @@ public final class InFeaturesHiringPage extends Table {
   public static int createFacesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFacesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addFacesSame(FlatBufferBuilder builder, boolean facesSame) { builder.addBoolean(4, facesSame, false); }
+  public static void addRefused(FlatBufferBuilder builder, int refusedOffset) { builder.addOffset(5, refusedOffset, 0); }
   public static int endInFeaturesHiringPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // at

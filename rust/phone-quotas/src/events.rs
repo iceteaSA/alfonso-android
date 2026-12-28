@@ -14,8 +14,6 @@ pub struct Computer {
     pub number: ComputerId,
     /// There is a session with it.
     pub is_here: bool,
-    /// The difference between the computer's date and the phone's steady clock.
-    pub clock_ahead: Option<phone_changes::Millis>,
     /// What it can do, by its list of operations. `None` as long as that isn't known.
     pub offers: Option<Offers>,
 }

@@ -69,6 +69,11 @@ pub(super) fn refusal(end: &End<'_>) -> Option<(Arc<str>, Value)> {
                 (None, None) => return None,
             };
             let detail = from.read::<&RawValue>("detail").map(read);
+            // Without a detail, the causes stand beside the code.
+            let detail = detail.or_else(|| {
+                let causes = from.read::<&RawValue>("causes").map(read)?;
+                Some(serde_json::json!({ "causes": causes }))
+            });
             Some((code, detail.unwrap_or_default()))
         }
         End::NotSent | End::NotKnown => None,

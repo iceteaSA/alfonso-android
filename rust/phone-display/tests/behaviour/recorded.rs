@@ -175,7 +175,7 @@ fn the_rows_of_what_a_fonso_keeps_in_mind() {
 #[test]
 fn a_view_without_a_template_leaves_the_plain_row() {
     let sets = [
-        ("basal-tool-views-v3", "01-page", "02-views", "03-records"),
+        ("basal-tool-views-v4", "01-page", "02-views", "03-records"),
         (
             "search-views-v3",
             "00-page",

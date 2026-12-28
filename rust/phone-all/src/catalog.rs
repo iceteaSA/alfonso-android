@@ -361,7 +361,9 @@ fn came(result: Result<Vec<u8>, Failure>) -> Came {
     match result {
         Ok(body) => Came::Answer(Body(body)),
         Err(Failure::Refused { code, .. }) => Came::Refused(code),
-        Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => Came::NoAnswer,
+        Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+            Came::NoAnswer
+        }
     }
 }
 

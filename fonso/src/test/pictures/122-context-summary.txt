@@ -13,37 +13,35 @@ tab “Context”, chosen  234.7,154 109.3x44
     264.7,168 49.3x16.3 Context
 heading “Context, CONTEXT”  22,220 65.3x18
     22,220 65.3x18 CONTEXT
-text “Magic Context starts with the next message.”  32,260 277.7x20
-    32,260 277.7x20 Magic Context starts with the next message.
-text “Summarizing history, Started 2:01 PM · run 2, 34 of 120”  16,306 328x63
-    32,318 150.3x21 Summarizing history
-    32,339 133.3x18 Started 2:01 PM · run 2
-    268.3,328 59.7x19 34 of 120
-heading “Cache, CACHE”  22,415 47.3x18
-    22,415 47.3x18 CACHE
-text “94%, Read from cache”  32,455 98.7x63
-    63.3,457 36x25 94%
-    36,482 90.7x34 in 2 lines Read from cache
-text “1, Bust”  130.7,455 98.7x47
-    174.7,457 11x25 1
-    167.3,482 25.7x18 Bust
-text “212, Steps”  229.3,455 98.7x47
-    262.3,457 33x25 212
-    262.3,482 33x18 Steps
-heading “Steps, STEPS”  22,560 42.7x18
-    22,560 42.7x18 STEPS
-text “Stable  2:04 PM, 98% kept, Read 121k · Wrote 2.1k · New 318 · Out 1.2k”  16,586 328x63
-    52,598 101.3x21 Stable  2:04 PM
-    274.3,599.3 53.7x18 98% kept
-    52,619 254x18 Read 121k · Wrote 2.1k · New 318 · Out 1.2k
-text “Bust  1:41 PM, 22% kept, Read 18.4k · Wrote 61k · New 402 · Out 840, Magic Context rebuilt the history.”  16,649 328x81
-    52,661 83.3x21 Bust  1:41 PM
-    275,662.3 53x18 22% kept
-    52,682 251.3x18 Read 18.4k · Wrote 61k · New 402 · Out 840
-    52,700 189.7x18 Magic Context rebuilt the history.
-text “Stable  1:40 PM, 99% kept, Read 118k · Wrote 1.4k · New 96 · Out 310”  16,730 328x63
-    52,742 99.3x21 Stable  1:40 PM
-    274,743.3 54x18 99% kept
-    52,763 244x18 Read 118k · Wrote 1.4k · New 96 · Out 310
-text “This is the first recorded step.”  24,805 171.7x15
-    24,805 171.7x18 This is the first recorded step.
+text “Context and Memory Manager starts with the next message.”  32,260 296x40
+    32,260 296x40 in 2 lines Context and Memory Manager starts with the next message.
+text “Summarizing history, Started 2:01 PM · run 2, 34 of 120”  16,326 328x63
+    32,338 150.3x21 Summarizing history
+    32,359 133.3x18 Started 2:01 PM · run 2
+    268.3,348 59.7x19 34 of 120
+heading “Cache, CACHE”  22,435 47.3x18
+    22,435 47.3x18 CACHE
+text “94%, Read from cache”  32,475 98.7x63
+    63.3,477 36x25 94%
+    36,502 90.7x34 in 2 lines Read from cache
+text “1, Bust”  130.7,475 98.7x47
+    174.7,477 11x25 1
+    167.3,502 25.7x18 Bust
+text “212, Steps”  229.3,475 98.7x47
+    262.3,477 33x25 212
+    262.3,502 33x18 Steps
+heading “Steps, STEPS”  22,580 42.7x18
+    22,580 42.7x18 STEPS
+text “Stable  2:04 PM, 98% kept, Read 121k · Wrote 2.1k · New 318 · Out 1.2k”  16,606 328x63
+    52,618 101.3x21 Stable  2:04 PM
+    274.3,619.3 53.7x18 98% kept
+    52,639 254x18 Read 121k · Wrote 2.1k · New 318 · Out 1.2k
+text “Bust  1:41 PM, 22% kept, Read 18.4k · Wrote 61k · New 402 · Out 840, Context and Memory Manager rebuilt the history.”  16,669 328x99
+    52,681 83.3x21 Bust  1:41 PM
+    275,682.3 53x18 22% kept
+    52,702 251.3x18 Read 18.4k · Wrote 61k · New 402 · Out 840
+    52,720 276x36 in 2 lines Context and Memory Manager rebuilt the history.
+text “Stable  1:40 PM, 99% kept, Read 118k · Wrote 1.4k · New 96 · Out 310”  16,768 328x52
+    52,780 99.3x21 Stable  1:40 PM
+    274,781.3 54x18 99% kept
+    52,801 244x18 Read 118k · Wrote 1.4k · New 96 · Out 310

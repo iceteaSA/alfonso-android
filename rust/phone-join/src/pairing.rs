@@ -132,7 +132,7 @@ impl Pairing {
         }
     }
 
-    pub fn page(&self, has_computers: bool, after_all: bool) -> Page {
+    pub fn page(&self, has_computers: bool, after_all: bool, language: Option<&str>) -> Page {
         match self {
             Self::None if has_computers => Page::Done,
             Self::None => Page::NoComputer { after_all },
@@ -164,7 +164,7 @@ impl Pairing {
                     Step::Saving | Step::StillSaving => Phase::ConnectingAgain,
                 },
             },
-            Self::Confirming(confirming) => confirming.page(),
+            Self::Confirming(confirming) => confirming.page(language),
             Self::AwaitingSession {
                 name, proves_again, ..
             } => Page::Pairing {

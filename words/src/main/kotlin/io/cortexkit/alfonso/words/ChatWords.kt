@@ -119,6 +119,7 @@ object ChatWords {
      */
     fun held(held: Standing.Held, fonso: String?): Sentence = when (held.why) {
         HeldBack.NeedsPermission -> say(R.string.held_permission, calledFonso(fonso))
+        HeldBack.SpendCheck -> say(R.string.post_spend_check)
         HeldBack.Starting -> say(R.string.held_starting, calledFonso(fonso))
         HeldBack.CouldntStart -> say(R.string.held_couldnt_start, calledFonso(fonso))
     }

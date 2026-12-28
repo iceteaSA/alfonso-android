@@ -28,6 +28,8 @@ import io.cortexkit.alfonso.bridge.flat.InJoinRefusalVariant as FlatInJoinRefusa
 import io.cortexkit.alfonso.bridge.flat.InJoinTrouble as FlatInJoinTrouble
 import io.cortexkit.alfonso.bridge.flat.InJoinTroubleVariant as FlatInJoinTroubleVariant
 import io.cortexkit.alfonso.bridge.flat.InJoinUnfinished as FlatInJoinUnfinished
+import io.cortexkit.alfonso.bridge.flat.InJoinWhyNotPaired as FlatInJoinWhyNotPaired
+import io.cortexkit.alfonso.bridge.flat.InJoinWhyNotPairedVariant as FlatInJoinWhyNotPairedVariant
 import io.cortexkit.alfonso.bridge.join.AgainPage as AgainPageOfJoin
 import io.cortexkit.alfonso.bridge.join.Ask as AskOfJoin
 import io.cortexkit.alfonso.bridge.join.ConfirmPhase as ConfirmPhaseOfJoin
@@ -43,6 +45,7 @@ import io.cortexkit.alfonso.bridge.join.Proof as ProofOfJoin
 import io.cortexkit.alfonso.bridge.join.Refusal as RefusalOfJoin
 import io.cortexkit.alfonso.bridge.join.Trouble as TroubleOfJoin
 import io.cortexkit.alfonso.bridge.join.Unfinished as UnfinishedOfJoin
+import io.cortexkit.alfonso.bridge.join.WhyNotPaired as WhyNotPairedOfJoin
 
 /** Each function puts one value into the buffer and returns its place there. */
 internal class JoinDownWriter(private val all: DownWriter, to: FlatBufferBuilder) : Writing(to) {
@@ -181,6 +184,7 @@ internal class JoinDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             val computer = text(from.computer.text)
             val confirmingEndedName = text(from.name)
             val confirmer = from.confirmer?.let { text(it) } ?: 0
+            val confirmingEndedTrouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
             FlatInJoinPage.startInJoinPage(to)
             FlatInJoinPage.addVariant(to, FlatInJoinPageVariant.ConfirmingEnded)
             FlatInJoinPage.addComputer(to, computer)
@@ -189,6 +193,7 @@ internal class JoinDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatInJoinPage.addConfirmingEndedWhy(to, from.why.ordinal)
             FlatInJoinPage.addConfirmingEndedAgain(to, from.again.ordinal)
             FlatInJoinPage.addIsChecking(to, from.isChecking)
+            FlatInJoinPage.addConfirmingEndedTrouble(to, confirmingEndedTrouble)
             FlatInJoinPage.endInJoinPage(to)
         }
         PageOfJoin.Done -> {
@@ -557,10 +562,12 @@ internal class JoinDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val computer = text(from.computer.text)
         val name = text(from.name)
         val state = inJoinOfferState(from.state)
+        val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         FlatInJoinOfferRow.startInJoinOfferRow(to)
         FlatInJoinOfferRow.addComputer(to, computer)
         FlatInJoinOfferRow.addName(to, name)
         FlatInJoinOfferRow.addState(to, state)
+        FlatInJoinOfferRow.addTrouble(to, trouble)
         return FlatInJoinOfferRow.endInJoinOfferRow(to)
     }
 
@@ -581,15 +588,59 @@ internal class JoinDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatInJoinOfferState.endInJoinOfferState(to)
         }
         is OfferStateOfJoin.NotPaired -> {
+            val why = inJoinWhyNotPaired(from.why)
             FlatInJoinOfferState.startInJoinOfferState(to)
             FlatInJoinOfferState.addVariant(to, FlatInJoinOfferStateVariant.NotPaired)
-            FlatInJoinOfferState.addWhy(to, from.why.ordinal)
+            FlatInJoinOfferState.addWhy(to, why)
             FlatInJoinOfferState.endInJoinOfferState(to)
         }
         OfferStateOfJoin.NoAnswer -> {
             FlatInJoinOfferState.startInJoinOfferState(to)
             FlatInJoinOfferState.addVariant(to, FlatInJoinOfferStateVariant.NoAnswer)
             FlatInJoinOfferState.endInJoinOfferState(to)
+        }
+    }
+
+    fun inJoinWhyNotPaired(from: WhyNotPairedOfJoin): Int = when (from) {
+        WhyNotPairedOfJoin.Intercepted -> {
+            FlatInJoinWhyNotPaired.startInJoinWhyNotPaired(to)
+            FlatInJoinWhyNotPaired.addVariant(to, FlatInJoinWhyNotPairedVariant.Intercepted)
+            FlatInJoinWhyNotPaired.endInJoinWhyNotPaired(to)
+        }
+        WhyNotPairedOfJoin.NotAllowed -> {
+            FlatInJoinWhyNotPaired.startInJoinWhyNotPaired(to)
+            FlatInJoinWhyNotPaired.addVariant(to, FlatInJoinWhyNotPairedVariant.NotAllowed)
+            FlatInJoinWhyNotPaired.endInJoinWhyNotPaired(to)
+        }
+        WhyNotPairedOfJoin.PhonesNotAccepted -> {
+            FlatInJoinWhyNotPaired.startInJoinWhyNotPaired(to)
+            FlatInJoinWhyNotPaired.addVariant(to, FlatInJoinWhyNotPairedVariant.PhonesNotAccepted)
+            FlatInJoinWhyNotPaired.endInJoinWhyNotPaired(to)
+        }
+        WhyNotPairedOfJoin.NotReached -> {
+            FlatInJoinWhyNotPaired.startInJoinWhyNotPaired(to)
+            FlatInJoinWhyNotPaired.addVariant(to, FlatInJoinWhyNotPairedVariant.NotReached)
+            FlatInJoinWhyNotPaired.endInJoinWhyNotPaired(to)
+        }
+        WhyNotPairedOfJoin.RanOutOfTime -> {
+            FlatInJoinWhyNotPaired.startInJoinWhyNotPaired(to)
+            FlatInJoinWhyNotPaired.addVariant(to, FlatInJoinWhyNotPairedVariant.RanOutOfTime)
+            FlatInJoinWhyNotPaired.endInJoinWhyNotPaired(to)
+        }
+        WhyNotPairedOfJoin.NotInAccount -> {
+            FlatInJoinWhyNotPaired.startInJoinWhyNotPaired(to)
+            FlatInJoinWhyNotPaired.addVariant(to, FlatInJoinWhyNotPairedVariant.NotInAccount)
+            FlatInJoinWhyNotPaired.endInJoinWhyNotPaired(to)
+        }
+        WhyNotPairedOfJoin.PairedAlready -> {
+            FlatInJoinWhyNotPaired.startInJoinWhyNotPaired(to)
+            FlatInJoinWhyNotPaired.addVariant(to, FlatInJoinWhyNotPairedVariant.PairedAlready)
+            FlatInJoinWhyNotPaired.endInJoinWhyNotPaired(to)
+        }
+        WhyNotPairedOfJoin.Failed -> {
+            FlatInJoinWhyNotPaired.startInJoinWhyNotPaired(to)
+            FlatInJoinWhyNotPaired.addVariant(to, FlatInJoinWhyNotPairedVariant.Failed)
+            FlatInJoinWhyNotPaired.endInJoinWhyNotPaired(to)
         }
     }
 

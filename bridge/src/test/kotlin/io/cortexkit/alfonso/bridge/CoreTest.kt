@@ -704,7 +704,7 @@ class CoreTest {
 
     private val check = Ask.Check(Check(CardText("Really?"), Who.NotNamed, ComputerPlace.On("Workshop"), CardText("Yes"), CheckAbout.TheCard),
         io.cortexkit.alfonso.bridge.approvalwords.CheckWords(io.cortexkit.alfonso.bridge.approvalwords.CheckTitle.Card(CardText("Really?")),
-            io.cortexkit.alfonso.bridge.approvalwords.Sentence(emptyList())))
+            io.cortexkit.alfonso.bridge.sentences.Sentence(io.cortexkit.alfonso.bridge.sentences.Language.English, emptyList())))
     private val signIn = Ask.SignIn(io.cortexkit.alfonso.bridge.join.Ask.Google(Secret("nonce")))
 
     private fun answers() = library.look { last.commands.map { it.kind }.filterIsInstance<Kind.Answer>() }

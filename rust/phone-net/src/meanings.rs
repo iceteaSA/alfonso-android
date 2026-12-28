@@ -6,13 +6,15 @@ use cortexkit_fed_client::enrollment::{EnrollmentError, TerminalReason};
 use cortexkit_fed_client::qr_pairing::QrPairingResult;
 use cortexkit_fed_client::remote_pairing::{BatchTargetState, PairingFailure, PairingState};
 use cortexkit_fed_client::{
-    CoordinatorError, MutationVerdict, OriginCallError, StoreError, Terminal,
+    CauseTarget, CoordinatorError, MutationVerdict, OriginCallError, StoreError, Terminal,
     UnknownCause as Cause, WatchError,
 };
 use fed_core::frame::CallFrameKind;
 use fed_core::remote_pair_batch::TargetCode;
+use phone_causes::Reasons;
 use phone_core::{
-    ChangeEnd, ChatRefusal, Leaving, NotRun, Refusal, RefusalDetail, Said, UnknownCause, WatchEnd,
+    ChangeEnd, ChatRefusal, ComputerKey, Leaving, NotRun, Refusal, RefusalDetail, Said,
+    UnknownCause, WatchEnd,
 };
 use phone_join::{
     ConfirmResult, JoinFailure, Millis, OfferState, PairingResult, Refusal as JoinRefusal,
@@ -106,9 +108,28 @@ pub(crate) enum NoChatAnswer {
     SessionOver,
 }
 
-/// The answer to a call of an open chat. The chat's own rules read the words of the service, so they come as they are.
+/// Why the computer has refused a call that was for this service: by the service's own causes, or else by those that the library knows for
+/// the code.
+fn reasons_for(
+    terminal: &Terminal,
+    detail: Option<&serde_json::Value>,
+    computer: &ComputerKey,
+    service: &str,
+) -> Option<Reasons> {
+    let from_the_library = || {
+        let target = CauseTarget::new(computer.as_str(), None);
+        let cause = terminal.cause(&target, Some(service), false)?;
+        Some(Reasons::of_the_library(cause))
+    };
+    (detail.and_then(Reasons::in_value)).or_else(from_the_library)
+}
+
+/// The answer to a call of an open chat or of a feature. Their own rules read the words of the service, so they come as they are. A refusal
+/// that the computer has made itself gets the causes that the library knows for it, unless it brought some.
 pub(crate) fn chat_answer(
     result: Result<Terminal, OriginCallError>,
+    computer: &ComputerKey,
+    service: &str,
 ) -> Result<Vec<u8>, NoChatAnswer> {
     match result {
         Ok(terminal) if terminal.kind != CallFrameKind::Error => Ok(terminal.body),
@@ -116,8 +137,29 @@ pub(crate) fn chat_answer(
             Some(ChatRefusal::Service { code, .. }) if code == "fed_deadline" => {
                 NoChatAnswer::TooSlow
             }
-            Some(ChatRefusal::Service { code, .. }) if is_no_way(&code) => {
-                NoChatAnswer::WayLost(ChatRefusal::WayLost(code))
+            Some(ChatRefusal::Service { code, detail, .. }) if is_no_way(&code) => {
+                NoChatAnswer::WayLost(
+                    match reasons_for(&terminal, detail.as_ref(), computer, service) {
+                        Some(reasons) => ChatRefusal::NotThere { code, reasons },
+                        None => ChatRefusal::WayLost(code),
+                    },
+                )
+            }
+            Some(ChatRefusal::Service {
+                code,
+                message,
+                detail,
+            }) if code.starts_with("fed_") => {
+                let reasons = reasons_for(&terminal, detail.as_ref(), computer, service);
+                let detail = match reasons {
+                    Some(reasons) => Some(reasons.add_to(detail)),
+                    None => detail,
+                };
+                NoChatAnswer::Refused(ChatRefusal::Service {
+                    code,
+                    message,
+                    detail,
+                })
             }
             Some(refusal) => NoChatAnswer::Refused(refusal),
             None => NoChatAnswer::WayLost(ChatRefusal::WayLost("unreadable".to_owned())),
@@ -216,6 +258,7 @@ pub(crate) fn change(result: Result<(Terminal, MutationVerdict), OriginCallError
             });
             ChangeEnd::DidNotRun(match meaning {
                 Refusal::Updating => NotRun::Updating,
+                Refusal::Restoring => NotRun::Restoring,
                 Refusal::TooLarge => NotRun::TooLarge,
                 Refusal::NotAllowed => NotRun::NotOffered,
                 Refusal::NotUnderstood | Refusal::NotNow => NotRun::NotReady,
@@ -544,7 +587,7 @@ pub(crate) fn paired(result: &QrPairingResult, account_reached: bool) -> Pairing
 ///
 /// **What the library calls `ResultNotReceived` is never a no:** the person has said that the codes are the same, and the computer may
 /// have added this phone.
-pub(crate) fn compared(state: &PairingState) -> Option<ConfirmResult> {
+pub(crate) fn compared(state: &PairingState, target: &CauseTarget<'_>) -> Option<ConfirmResult> {
     Some(match state {
         PairingState::Granted => ConfirmResult::Paired,
         PairingState::ResultNotReceived { .. } => ConfirmResult::NoAnswer,
@@ -560,7 +603,9 @@ pub(crate) fn compared(state: &PairingState) -> Option<ConfirmResult> {
             | PairingFailure::Provider(_)
             | PairingFailure::Protocol
             | PairingFailure::WrongTarget
-            | PairingFailure::Entropy => ConfirmResult::Failed,
+            | PairingFailure::Entropy => {
+                ConfirmResult::Failed(reason.cause(target).map(Reasons::of_the_library))
+            }
         },
         // Also for steps that a later version of the library brings. The page stays at the one it shows.
         _ => return None,
@@ -568,7 +613,13 @@ pub(crate) fn compared(state: &PairingState) -> Option<ConfirmResult> {
 }
 
 /// How far a computer of an offer is.
-pub(crate) fn offered(state: BatchTargetState, is_over: bool) -> OfferState {
+pub(crate) fn offered(
+    state: BatchTargetState,
+    is_over: bool,
+    target: &CauseTarget<'_>,
+) -> OfferState {
+    let failed =
+        |why: PairingFailure| WhyNotPaired::Failed(why.cause(target).map(Reasons::of_the_library));
     OfferState::NotPaired(match state {
         BatchTargetState::Waiting => return OfferState::Waiting,
         BatchTargetState::Pairing => return OfferState::Pairing,
@@ -588,15 +639,16 @@ pub(crate) fn offered(state: BatchTargetState, is_over: bool) -> OfferState {
             TargetCode::NotAllowed => WhyNotPaired::NotAllowed,
             TargetCode::ClassNotAllowed => WhyNotPaired::PhonesNotAccepted,
             TargetCode::TargetUnavailable => WhyNotPaired::NotReached,
-            _ => WhyNotPaired::Failed,
+            // The computers have said no more than this code.
+            _ => WhyNotPaired::Failed(None),
         },
         BatchTargetState::NotGranted(PairingFailure::ClassNotAllowed) => {
             WhyNotPaired::PhonesNotAccepted
         }
         BatchTargetState::NotGranted(PairingFailure::Expired) => WhyNotPaired::RanOutOfTime,
-        BatchTargetState::NotGranted(_)
-        | BatchTargetState::Declined
-        | BatchTargetState::Cancelled => WhyNotPaired::Failed,
+        BatchTargetState::NotGranted(why) => failed(why),
+        BatchTargetState::Declined => failed(PairingFailure::Declined),
+        BatchTargetState::Cancelled => WhyNotPaired::Failed(None),
     })
 }
 

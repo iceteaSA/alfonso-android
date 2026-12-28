@@ -105,6 +105,8 @@ class PageOnPhoneTest {
     fun aSentenceAboutThePageComesWithoutBeginningItAnew() {
         val page = open("harmless")
         page.waitForEnd()
+        // The page can say everything before the browser says that it has finished loading.
+        page.waitForLoad()
         onMain { page.opening.says("The file isn’t there anymore.") }
         seesWords("The file isn’t there anymore.")
         assertEquals("the page was loaded once", 1, seen().count { it.what == "finished" })

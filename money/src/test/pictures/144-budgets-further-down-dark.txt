@@ -34,7 +34,7 @@ text “$60.00”  190,348 51.3x21
     190,348 51.3x21 $60.00
 text “of $150.00”  249.3,349.7 62.7x18
     249.3,349.7 62.7x18 of $150.00
-button “14 more haven’t spent this month”  16,389 328x50
+button “14 more haven’t spent this month”, folded  16,389 328x50
     32,403.7 241.3x21 14 more haven’t spent this month
 heading “Limits reached, LIMITS REACHED”  22,467 117.7x18
     22,467 117.7x18 LIMITS REACHED

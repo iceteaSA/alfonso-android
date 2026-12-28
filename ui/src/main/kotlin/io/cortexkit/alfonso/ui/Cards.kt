@@ -40,11 +40,14 @@ import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.AnnotatedString
@@ -483,6 +486,26 @@ fun CodeBox(text: String, copy: Words? = null, isWhole: Boolean = false, onCopy:
             if (isWhole) Whole(text) else Text(own(text), TextLook.code, look.ink, Modifier.horizontalScroll(rememberScrollState()).padding(10.dp))
         }
         if (copy != null) SmallButton(copy, onCopy, sign = Sign.Copy)
+    }
+}
+
+/** A command to take away, not to run in the app. TalkBack can read and copy it in one stop. */
+@Composable
+fun CopyCodeBox(title: Words, code: String, copy: Words, onCopy: () -> Unit) {
+    Column(Modifier.clearAndSetSemantics {
+        contentDescription = "${title.said}\n$code"
+        role = Role.Button
+        onClick(label = copy.said) { onCopy(); true }
+    }, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Paragraph(title, Letters.Small)
+        Row(
+            Modifier.fillMaxWidth().box(colors.reply, 10.dp).pressed(Press.Yes, 10.dp, onPress = onCopy)
+                .heightIn(min = 48.dp).padding(horizontal = 10.dp, vertical = 6.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(Modifier.weight(1f)) { Whole(code) }
+            SignOf(Sign.Copy, 16.dp, Tone.Soft)
+        }
     }
 }
 

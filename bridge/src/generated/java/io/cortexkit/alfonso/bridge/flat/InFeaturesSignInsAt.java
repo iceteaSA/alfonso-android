@@ -39,14 +39,24 @@ public final class InFeaturesSignInsAt extends Table {
   public String id() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
   public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public String provider() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer providerAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer providerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public String providerComputer() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer providerComputerAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer providerComputerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
 
   public static int createInFeaturesSignInsAt(FlatBufferBuilder builder,
       int variant,
       int placeOffset,
       int grantOffset,
       int computerOffset,
-      int idOffset) {
-    builder.startTable(5);
+      int idOffset,
+      int providerOffset,
+      int providerComputerOffset) {
+    builder.startTable(7);
+    InFeaturesSignInsAt.addProviderComputer(builder, providerComputerOffset);
+    InFeaturesSignInsAt.addProvider(builder, providerOffset);
     InFeaturesSignInsAt.addId(builder, idOffset);
     InFeaturesSignInsAt.addComputer(builder, computerOffset);
     InFeaturesSignInsAt.addGrant(builder, grantOffset);
@@ -55,12 +65,14 @@ public final class InFeaturesSignInsAt extends Table {
     return InFeaturesSignInsAt.endInFeaturesSignInsAt(builder);
   }
 
-  public static void startInFeaturesSignInsAt(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInFeaturesSignInsAt(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addPlace(FlatBufferBuilder builder, int placeOffset) { builder.addOffset(1, placeOffset, 0); }
   public static void addGrant(FlatBufferBuilder builder, int grantOffset) { builder.addOffset(2, grantOffset, 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(3, computerOffset, 0); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(4, idOffset, 0); }
+  public static void addProvider(FlatBufferBuilder builder, int providerOffset) { builder.addOffset(5, providerOffset, 0); }
+  public static void addProviderComputer(FlatBufferBuilder builder, int providerComputerOffset) { builder.addOffset(6, providerComputerOffset, 0); }
   public static int endInFeaturesSignInsAt(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

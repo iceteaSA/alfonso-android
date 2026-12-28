@@ -3,8 +3,9 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use phone_causes::Reasons;
 use phone_changes::{EndRoom, Invite, Leave, Member, Remove, Tap};
-use phone_merge::{FonsoId, RoomId};
+use phone_merge::{ComputerKey, FonsoId, RoomId};
 
 use crate::{
     doing::{Doing, Said, Stage, What},
@@ -15,6 +16,15 @@ use crate::{
     room::{HeldNote, NOT_IN_IT, Seen, Sheet, is_so_already},
     wire::{self, Receipt, Repaired},
 };
+
+/// What computers have said about refusals that the screen has no sentence for.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct UnknownRefusals<'a> {
+    /// About the new room, or about the [note](crate::RoomPage::note) of the last tap in the open one.
+    pub change: Option<(ComputerKey, &'a Reasons)>,
+    /// About the repair of the open room.
+    pub repair: Option<(ComputerKey, &'a Reasons)>,
+}
 
 /// Making a room, and changing who is in one.
 ///
@@ -99,6 +109,34 @@ impl Members {
             Opened::Made(made) => Page::Made(made.clone()),
             Opened::Room(sheet) => Page::Room(self.seen(sheet).page()),
         })
+    }
+
+    /// What the computer has said about the refusals on the page for which the screen can say only that it didn't work.
+    pub fn unknown_refusals(&self) -> UnknownRefusals<'_> {
+        match &self.opened {
+            Some(Opened::NewRoom(form)) => UnknownRefusals {
+                change: form.unknown_refusal(),
+                repair: None,
+            },
+            Some(Opened::Room(sheet)) => {
+                let on = self.seen(sheet).page().computer;
+                let about = |reasons: Option<_>| on.clone().zip(reasons);
+                let note = sheet.note.as_ref().filter(|held| match held.note.how {
+                    How::Refused(why) => why.has_no_words(held.note.whom.as_ref()),
+                    _ => false,
+                });
+                let has_no_words = |end: &RepairEnd| match end {
+                    RepairEnd::Refused(why) => why.has_no_words(None),
+                    _ => false,
+                };
+                let is_unknown = sheet.repair_end.as_ref().is_some_and(has_no_words);
+                UnknownRefusals {
+                    change: about(note.and_then(|held| held.reasons.as_ref())),
+                    repair: about(sheet.repair_reasons.as_ref().filter(|_| is_unknown)),
+                }
+            }
+            Some(Opened::Made(_)) | None => UnknownRefusals::default(),
+        }
     }
 
     fn seen<'a>(&'a self, sheet: &'a Sheet) -> Seen<'a> {
@@ -194,6 +232,7 @@ impl Members {
                 search: String::new(),
                 note: None,
                 repair_end: None,
+                repair_reasons: None,
             }),
         });
         self.reads_what_nobody_knows(orders);
@@ -374,11 +413,17 @@ impl Members {
         let stage = match its.what.clone() {
             What::Repair => self.is_repaired(&its.room, end, is_open),
             What::Deed(deed, whom) => {
+                let reasons = reasons_of(&end);
                 let (how, stage, event) = self.is_done(deed, end);
                 if is_open && let (Some(how), Some(sheet)) = (how, self.sheet_mut()) {
                     let note = Note { deed, whom, how };
                     let by = id;
-                    sheet.note = Some(HeldNote { by, note, event });
+                    sheet.note = Some(HeldNote {
+                        by,
+                        note,
+                        event,
+                        reasons,
+                    });
                 }
                 stage
             }
@@ -428,6 +473,7 @@ impl Members {
 
     /// The end of a repair. It never goes a second time.
     fn is_repaired(&mut self, room: &RoomId, end: End<'_>, is_open: bool) -> Option<Stage> {
+        let reasons = reasons_of(&end);
         let ended = match end {
             End::Answer(body) => match Repaired::read(body) {
                 Some(Repaired::KeptLocal) => RepairEnd::KeptLocal,
@@ -455,7 +501,7 @@ impl Members {
             End::NotKnown => RepairEnd::NotKnown,
         };
         if let Some(sheet) = self.sheet_mut().filter(|_| is_open) {
-            sheet.repair_end = Some(ended);
+            (sheet.repair_end, sheet.repair_reasons) = (Some(ended), reasons);
         }
         (ended == RepairEnd::NotKnown).then_some(Stage::NotKnown(self.mark))
     }
@@ -527,9 +573,18 @@ impl Members {
                     how: How::Done,
                 },
                 event: None,
+                reasons: None,
             }),
             Said::No | Said::Nothing => None,
         };
+    }
+}
+
+/// What the computer says about a refusal.
+pub(crate) fn reasons_of(end: &End<'_>) -> Option<Reasons> {
+    match end {
+        End::Refused { detail, .. } => Reasons::of((*detail)?),
+        _ => None,
     }
 }
 

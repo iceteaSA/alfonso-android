@@ -81,7 +81,7 @@ pub struct NewRoomPage {
     /// It's on its way: "Creating…". Nothing can be changed.
     pub is_creating: bool,
     /// "Create room" can be pressed. It can also when the title is wrong, and then it says so. It's pale while the room is on its way, and
-    /// for as long as the computer has said that it isn't ready.
+    /// for as long as the computer has said that it isn't ready or lets nobody make one from a phone.
     pub can_create: bool,
     /// What has become of the last try, until the next one.
     pub ended: Option<NotMade>,
@@ -162,6 +162,18 @@ pub enum Refusal {
         /// The phone's storage is full.
         is_full: bool,
     },
+}
+
+impl Refusal {
+    /// Whether the screen can say only that it didn't work. A sentence about one Fonso needs its name, and without it this is the one that is
+    /// left.
+    pub(crate) fn has_no_words(self, whom: Option<&Named>) -> bool {
+        match self {
+            Self::Other => true,
+            Self::NotKnownThere | Self::NotRightNow => whom.is_none_or(|its| its.name.is_none()),
+            _ => false,
+        }
+    }
 }
 
 /// Which sheet is open over the page of a room.

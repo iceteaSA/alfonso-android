@@ -3,7 +3,7 @@
 use phone_changes::{
     Action, Card, CardAnswer, ChangeId, Changes, CommandId, ComputerId, Done, End, Event, Found,
     Gone, Millis, NotGranted, Now, Order, Outcome, Owed, OwedLine, Refused, Said, StorageTrouble,
-    VaultCall, VaultEnd, VaultLine, VaultState, VaultYes, Why,
+    VaultCall, VaultEnd, VaultLine, VaultState, VaultYes, Why, WhyNot,
 };
 use phone_wire::VaultCode;
 
@@ -406,7 +406,7 @@ fn an_install_needs_everything_and_other_cards_need_something() {
 fn the_same_bytes_go_again_and_the_pauses_grow() {
     for outcome in [
         DID_NOT_RUN,
-        Outcome::DidNotRun { updating: true },
+        Outcome::DidNotRun(WhyNot::Updating),
         error("store_error", "transient"),
         error("pairing_unavailable", "transient"),
         error("grant_revocations_pending", "transient"),

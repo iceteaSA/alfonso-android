@@ -27,9 +27,9 @@ text “Juniper now runs on Claude Code.”  32,422 246.7x21
 text “Persona, SWE head · Built in”  16,469 328x63
     32,481 60x21 Persona
     32,502 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,532 328x63
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,532 328x63
     32,544 59x21 Made of
-    32,565 176.7x18 24 capabilities, 3 flows, 2 skills
+    32,565 218.7x18 24 capabilities, 3 automations, 2 skills
 button “Do not disturb, On until 3:00 PM”  16,607 328x63
     32,619 101.7x21 Do not disturb
     32,640 96x18 On until 3:00 PM

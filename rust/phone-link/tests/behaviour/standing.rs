@@ -518,6 +518,42 @@ fn a_service_that_is_being_updated_shows_until_it_works_again() {
     assert_eq!(world.wake_at(), None);
 }
 
+/// It takes hours. So nobody reads that it's an update, which would be over in two minutes, and it isn't asked in vain every few seconds.
+#[test]
+fn a_computer_that_is_being_brought_back_is_asked_with_the_longest_pause() {
+    let mut world = World::at_rest();
+    let away = Conduct {
+        watch: OnWatch::Refuse(WatchEnd::NotNow),
+        read: OnRead::Refuse(Refusal::Restoring),
+        ..GOOD
+    };
+    world.behave_for(ONE, Thing::Places, away);
+    world.end_watch(ONE, Thing::Places, WatchEnd::NotNow);
+    world.change(ONE, Thing::Places);
+    world.run(MINUTE);
+    world.forget_the_past();
+    world.run(3 * HOUR);
+    assert!(world.told.is_empty(), "{:?}", world.told);
+    assert_eq!(world.standing(ONE), Answering);
+    let readings = world.tally.readings.get(&Thing::Places).copied();
+    // Each 27 to 30 seconds, and the way there and back.
+    let expected = 3 * 120..=3 * 134;
+    assert!(
+        readings.is_some_and(|count| expected.contains(&count)),
+        "{readings:?}"
+    );
+
+    // Already the first pause is the longest one.
+    let mut world = World::at_rest();
+    world.behave_for(ONE, Thing::Places, away);
+    world.end_watch(ONE, Thing::Places, WatchEnd::NotNow);
+    world.change(ONE, Thing::Places);
+    // The first reading in place of the watch comes after half a minute, and the one after it could come within a second.
+    world.run(50 * SECOND);
+    let readings = world.tally.readings.get(&Thing::Places).copied();
+    assert_eq!(readings, Some(1));
+}
+
 #[test]
 fn an_update_ends_with_the_first_notice() {
     let mut world = World::at_rest();

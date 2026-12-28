@@ -96,6 +96,10 @@ fn the_words_of_the_computers_have_their_meaning() {
             R::NotNow,
         ),
         (Some("target_unavailable"), None, R::NotNow),
+        // A computer that is being brought back from a backup says so in one word, and only that word counts.
+        (Some("target_unavailable"), Some("restoring"), R::Restoring),
+        (None, Some("restoring"), R::Restoring),
+        (Some("target_unavailable"), Some("a_later_one"), R::NotNow),
         (Some("module_timeout"), None, R::NotNow),
         (Some("a word of tomorrow"), None, R::NotNow),
     ];

@@ -68,7 +68,7 @@ class ContextTest : ScreenTest() {
             juniper, ComputerKey("studio"), Known.Yes, now, true, Team(null, null, null, null, emptyList(), null, emptyList()),
             SetupTab(null, null, Model("anthropic", "claude-opus-5-6", null, null), null, false, Known.NotYet, null, null, emptyList(), null, null),
         ),
-        emptyList(), listOf(NameOfModel("anthropic/claude-opus-5-6", "Claude Opus 5.6")),
+        emptyList(), listOf(NameOfModel("anthropic/claude-opus-5-6", "Claude Opus 5.6")), modelsTrouble = null, refused = emptyList(),
     )
 
     private fun part(part: Part, tokens: Long, isEstimate: Boolean = true, things: Long? = null) = PartRow(part, Tokens(tokens, isEstimate), things)
@@ -106,7 +106,7 @@ class ContextTest : ScreenTest() {
         looks("123-context-down", Display.all, goesDown(3), shows(page(facts)))
         looks("122-context-past", content = shows(page(facts.copy(fills = Fills.Measured(breakdown.copy(isPastTheWindow = true, rest = Tokens(1_300, true))), fillsFailed = true))))
         looks("122-context-summary", content = shows(page(facts.copy(summary = Summary(SummaryStands.Running, null, Progress(34, 120), null, 2, now - 5 * minute, null, null), fills = Fills.StartsWithNextMessage))))
-        val noModel = Summary(SummaryStands.NoModel, "Magic Context may use no model on studio. Allow one in its settings, and the older messages are summarized again.", null, 5, null, null, null, null)
+        val noModel = Summary(SummaryStands.NoModel, "Context and Memory Manager may use no model on studio. Allow one in its settings, and the older messages are summarized again.", null, 5, null, null, null, null)
         looks("122-context-no-model", content = shows(page(facts.copy(summary = noModel))))
         looks("122-context-not-managed", content = shows(page(facts.copy(fills = Fills.NotManaged(Tokens(88_000, false)), steps = StepsStand.Unavailable(NoSteps.NotOffered), cache = Cache(null, 0, 0)), emptyList())))
         looks("122-context-reading", content = shows(page(facts.copy(fills = Fills.Reading, steps = StepsStand.Unavailable(NoSteps.NotOffered), cache = Cache(null, 0, 0)), emptyList(), isStarting = true)))

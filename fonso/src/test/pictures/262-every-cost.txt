@@ -15,12 +15,12 @@ one of several “cellar, Can’t take it yet”, not chosen, Can’t take it ye
     64,353 88.7x18 Can’t take it yet
 text “Juniper stops on studio and carries on on another computer. Its chats, memory, notes and settings move with it. It moves only while it’s idle.”  22,395 316x60
     22,395 316x60 in 3 lines Juniper stops on studio and carries on on another computer. Its chats, memory, notes and settings move with it. It moves only while it’s idle.
-text “Another computer isn’t connected. Until it is, Juniper can’t answer. You can stop the move at any time.”  22,464 316x60
-    22,464 316x60 in 3 lines Another computer isn’t connected. Until it is, Juniper can’t answer. You can stop the move at any time.
-text “CortexKit on another computer is too old for this app. After the move you can’t reach Juniper from here until it’s updated there.”  22,533 316x60
-    22,533 316x60 in 3 lines CortexKit on another computer is too old for this app. After the move you can’t reach Juniper from here until it’s updated there.
-text “Another computer doesn’t run Chat Bots and Spending Tracker. What those services keep for Juniper waits there until they do.”  22,602 316x60
-    22,602 316x60 in 3 lines Another computer doesn’t run Chat Bots and Spending Tracker. What those services keep for Juniper waits there until they do.
+text “The other computer isn’t connected. Until it is, Juniper can’t answer. You can stop the move until then.”  22,464 316x60
+    22,464 316x60 in 3 lines The other computer isn’t connected. Until it is, Juniper can’t answer. You can stop the move until then.
+text “CortexKit on the other computer is too old for this app. After the move you can’t reach Juniper from here until it’s updated there.”  22,533 316x60
+    22,533 316x60 in 3 lines CortexKit on the other computer is too old for this app. After the move you can’t reach Juniper from here until it’s updated there.
+text “The other computer doesn’t run Chat Bots and Spending Tracker. What those services keep for Juniper stays on the old computer until then.”  22,602 316x60
+    22,602 316x60 in 3 lines The other computer doesn’t run Chat Bots and Spending Tracker. What those services keep for Juniper stays on the old computer until then.
 button “Scroll down to move”  16,662 328x52
     107,677.7 146x21 Scroll down to move
 button “Cancel”  16,724 328x52

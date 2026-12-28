@@ -576,6 +576,11 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatEnd.addVariant(to, FlatEndVariant.NotSent)
             FlatEnd.endEnd(to)
         }
+        End.Restoring -> {
+            FlatEnd.startEnd(to)
+            FlatEnd.addVariant(to, FlatEndVariant.Restoring)
+            FlatEnd.endEnd(to)
+        }
         is End.MaybeArrived -> {
             val word = from.word?.let { text(it) } ?: 0
             FlatEnd.startEnd(to)

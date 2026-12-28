@@ -424,7 +424,7 @@ impl Open {
             Outcome::Ran(Answer::Refused { code, detail, .. }) => {
                 Heard::refused(code, detail.as_deref())
             }
-            Outcome::DidNotRun { .. } => Heard::DidNotRun,
+            Outcome::DidNotRun(_) => Heard::DidNotRun,
             Outcome::Unknown => Heard::NoAnswer,
             // The computer would send the same long answer once more.
             Outcome::LeftOut => Heard::Unreadable { fonso: None },

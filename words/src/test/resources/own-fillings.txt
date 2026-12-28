@@ -171,3 +171,7 @@ app words | RoomWords.kt | no direct sentence | Words(count(R.plurals.room_and_o
 
 # Only the helper that puts two parts beside each other, with a middle dot between them.
 app words | Sentence.kt | no direct sentence | Words(say(resource,*with))
+
+# The pieces of a sentence from the shared rules. Each language's own file there decides what stands around them, and a length of time or an amount is written the same everywhere.
+app words | SentencePieces.kt | no direct sentence | Words(Spans.length(millis))
+app words | SentencePieces.kt | no direct sentence | Words(sentenceMoney(nanos.toULong(),currency))

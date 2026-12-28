@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use phone_causes::{Language, Reasons, Trouble as Explained, View};
 use phone_merge::ComputerKey;
 
 use crate::events::{LeftOut, Millis, OfferId, OfferState};
@@ -109,6 +110,8 @@ pub enum Page {
         again: ConfirmAgain,
         /// The person has pressed "Check again", and the computer is being asked.
         is_checking: bool,
+        /// More about [`ConfirmEnd::Failed`], if the library knows why.
+        trouble: Option<Box<Explained>>,
     },
     /// Nothing of all this is open. The ordinary pages are there.
     Done,
@@ -228,7 +231,38 @@ pub struct OfferRow {
     pub name: String,
     /// How far it is. [`Waiting`](OfferState::Waiting) until the person has said yes.
     pub state: OfferState,
+    /// More about [`WhyNotPaired::Failed`](crate::WhyNotPaired::Failed), if the library knows why.
+    pub trouble: Option<Explained>,
 }
+
+/// Puts what the library knows about a failed pairing into words. `None` if the apps have no sentence for it: then the page says what it says
+/// without a cause.
+pub(crate) fn explained(
+    reasons: &Reasons,
+    computer: &ComputerKey,
+    name: &str,
+    language: Option<&str>,
+) -> Option<Explained> {
+    let view = View {
+        module: CALLOSUM,
+        computer: name,
+        computer_id: Some(computer.as_str()),
+        clock_ahead: None,
+        // It stands only in the details of a cause without a sentence, and such a one isn't shown.
+        app_version: "",
+        language: Language::choose(language),
+        names: &(),
+        fonso: None,
+        may_unlock: false,
+        may_install: false,
+        changes: false,
+        same_again: false,
+    };
+    reasons.show(&view, None).filter(|its| its.code.is_none())
+}
+
+/// The part that connects the computers, and so the one that a pairing asks.
+const CALLOSUM: &str = "callosum";
 
 /// How far an offer is.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

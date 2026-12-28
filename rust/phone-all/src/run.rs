@@ -166,7 +166,7 @@ impl Run {
                 Its::Refused { number, why, code }
             }
             Err(Failure::TooSlow) => Its::TooSlow(number),
-            Err(Failure::Lost | Failure::NotSent) => Its::Failed(number),
+            Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => Its::Failed(number),
         }
     }
 
@@ -255,7 +255,7 @@ fn watch_ended(number: Id, result: Result<(), Failure>) -> Its {
         Ok(()) => (WatchEnd::NotNow, None),
         // The session's end was in the facts before. What is left is a service that has started anew, and a place that was given
         // to another page.
-        Err(Failure::Lost) => (WatchEnd::Restarted, None),
+        Err(Failure::Lost | Failure::NotThere(_)) => (WatchEnd::Restarted, None),
         Err(Failure::NotSent) => (WatchEnd::NotSent, None),
         Err(Failure::TooSlow) => (WatchEnd::NotNow, None),
         Err(Failure::Refused { code, .. }) => {

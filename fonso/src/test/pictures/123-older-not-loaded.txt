@@ -11,29 +11,29 @@ tab “Setup”, not chosen  125.3,154 109.3x44
     161.7,168 37x16.3 Setup
 tab “Context”, chosen  234.7,154 109.3x44
     264.7,168 49.3x16.3 Context
-text “94%, Read from cache”  32,222 98.7x63
-    63.3,224 36x25 94%
-    36,249 90.7x34 in 2 lines Read from cache
-text “1, Bust”  130.7,222 98.7x47
-    174.7,224 11x25 1
-    167.3,249 25.7x18 Bust
-text “212, Steps”  229.3,222 98.7x47
-    262.3,224 33x25 212
-    262.3,249 33x18 Steps
-heading “Steps, STEPS”  22,327 42.7x18
-    22,327 42.7x18 STEPS
-text “As of 1:06 PM”  24,353 81.7x18
-    24,353 81.7x18 As of 1:06 PM
-text “Stable  2:04 PM, 98% kept, Read 121k · Wrote 2.1k · New 318 · Out 1.2k, Some steps below this line may be missing.”  16,385 328x81
-    52,397 101.3x21 Stable  2:04 PM
-    274.3,398.3 53.7x18 98% kept
-    52,418 254x18 Read 121k · Wrote 2.1k · New 318 · Out 1.2k
-    52,436 251.7x18 Some steps below this line may be missing.
-text “Bust  1:41 PM, 22% kept, Read 18.4k · Wrote 61k · New 402 · Out 840, Magic Context rebuilt the history.”  16,466 328x81
-    52,478 83.3x21 Bust  1:41 PM
-    275,479.3 53x18 22% kept
-    52,499 251.3x18 Read 18.4k · Wrote 61k · New 402 · Out 840
-    52,517 189.7x18 Magic Context rebuilt the history.
+text “94%, Read from cache”  32,204 98.7x63
+    63.3,206 36x25 94%
+    36,231 90.7x34 in 2 lines Read from cache
+text “1, Bust”  130.7,204 98.7x47
+    174.7,206 11x25 1
+    167.3,231 25.7x18 Bust
+text “212, Steps”  229.3,204 98.7x47
+    262.3,206 33x25 212
+    262.3,231 33x18 Steps
+heading “Steps, STEPS”  22,309 42.7x18
+    22,309 42.7x18 STEPS
+text “As of 1:06 PM”  24,335 81.7x18
+    24,335 81.7x18 As of 1:06 PM
+text “Stable  2:04 PM, 98% kept, Read 121k · Wrote 2.1k · New 318 · Out 1.2k, Some steps below this line may be missing.”  16,367 328x81
+    52,379 101.3x21 Stable  2:04 PM
+    274.3,380.3 53.7x18 98% kept
+    52,400 254x18 Read 121k · Wrote 2.1k · New 318 · Out 1.2k
+    52,418 251.7x18 Some steps below this line may be missing.
+text “Bust  1:41 PM, 22% kept, Read 18.4k · Wrote 61k · New 402 · Out 840, Context and Memory Manager rebuilt the history.”  16,448 328x99
+    52,460 83.3x21 Bust  1:41 PM
+    275,461.3 53x18 22% kept
+    52,481 251.3x18 Read 18.4k · Wrote 61k · New 402 · Out 840
+    52,499 276x36 in 2 lines Context and Memory Manager rebuilt the history.
 text “Stable  1:40 PM, 99% kept, Read 118k · Wrote 1.4k · New 96 · Out 310”  16,547 328x63
     52,559 99.3x21 Stable  1:40 PM
     274,560.3 54x18 99% kept

@@ -247,9 +247,9 @@ class BesideTheCoreTest {
         says("SWE head now, Notes from the next refresh on.", words.personaChange(PersonaChange.Named("SWE head", "Notes")))
         says("SWE head now, another one from the next refresh on.", words.personaChange(PersonaChange.Unnamed("SWE head")))
         says("Another version of SWE head from the next refresh on.", words.personaChange(PersonaChange.Version("SWE head")))
-        says("24 capabilities, 1 flow, 2 skills", words.summary(MadeOf(24, 1, 2)))
-        says("1 capability, 0 flows", words.summary(MadeOf(1, 0, null)))
-        for ((tab, name) in Tab.entries.zip(listOf("Tools", "Flows", "Skills", "Workers", "Plugins", "Abilities", "Memory"))) says(name, words.tab(tab))
+        says("24 capabilities, 1 automation, 2 skills", words.summary(MadeOf(24, 1, 2)))
+        says("1 capability, 0 automations", words.summary(MadeOf(1, 0, null)))
+        for ((tab, name) in Tab.entries.zip(listOf("Tools", "Automations", "Skills", "Workers", "Plugins", "Abilities", "Memory"))) says(name, words.tab(tab))
         part("Headings")
         says("Mandatory", words.heading(Group.Tools(Need.Mandatory)))
         says("Importance not known", words.heading(Group.Tools(Need.Other("vital"))))
@@ -264,7 +264,7 @@ class BesideTheCoreTest {
         says("4", words.number(Group.Skills, MakeupRow.Group(4, null)))
         assertNull(words.number(Group.Active, MakeupRow.Group(null, null)))
         part("When something isn't there")
-        says("Reading flows…", words.remark(Remark.Reading, Tab.Flows))
+        says("Reading automations…", words.remark(Remark.Reading, Tab.Flows))
         says("Service Connections on studio isn’t answering right now.", words.remark(Remark.NotRead(Trouble.NoAnswer), Tab.Plugins))
         says("Browser and Computer Use on studio refused to show this.", words.remark(Remark.NotRead(Trouble.Refused("new_code", null)), Tab.Abilities))
         says("No plugin is installed on studio yet. Plugins come from the Catalog.", words.remark(Remark.Nothing, Tab.Plugins))
@@ -273,7 +273,7 @@ class BesideTheCoreTest {
         ours(listOf("Comes with “Calendar”"), words.flow(flow(comesWith = "Calendar")))
         ours(listOf("Comes with an ability"), words.flow(flow(comesWith = "@cortexkit/ability-calendar")))
         ours(listOf("Needs Automations, which studio doesn’t run."), words.flow(flow(ItemState.ProviderMissing)))
-        ours(listOf("Install this flow in the Catalog first."), words.flow(flow(notSaved = notSaved("flow_not_installed"))))
+        ours(listOf("Install this automation in the Catalog first."), words.flow(flow(notSaved = notSaved("flow_not_installed"))))
         ours(listOf("studio refused this change. It wasn’t saved."), words.flow(flow(notSaved = notSaved("some_new_code"))))
         says("1 active", words.active(flow()))
         part("Skills")
@@ -303,7 +303,7 @@ class BesideTheCoreTest {
         lines(listOf("Reads: Harbour walk, Work"), words.ability(ability(reads = listOf("Harbour walk", "Work"))))
         lines(listOf("Reads nothing now."), words.ability(ability(reads = emptyList())))
         lines(
-            listOf("The publisher withdrew this version.", "Remove it, or install a fixed version from the Catalog page."),
+            listOf("The publisher withdrew this version.", "Remove this ability, or install a fixed version from the Catalog page."),
             words.ability(ability(unavailable = "ability_version_revoked")),
         )
         lines(listOf("This ability can’t be used right now."), words.ability(ability(unavailable = "some_new_code")))
@@ -404,7 +404,7 @@ class BesideTheCoreTest {
         says("124k", ContextWords.tokens(breakdown.total!!))
         says("of 200k usable tokens", ContextWords.total(breakdown))
         says("62%", ContextWords.share(breakdown.used!!))
-        says("≈ marks Magic Context’s estimates · As of 14:04", ContextWords.note(breakdown, now, utc))
+        says("≈ marks Context and Memory Manager’s estimates · As of 14:04", ContextWords.note(breakdown, now, utc))
         says("Memory · 31", ContextWords.part(breakdown.parts.single()))
         says("≈6.1k", ContextWords.size(breakdown.parts.single()))
         says("not counted", ContextWords.size(PartRow(Part.Reasoning, null, null)))
@@ -425,7 +425,7 @@ class BesideTheCoreTest {
         says("Read 18.4k · Wrote 61k · New ≈402 · Out 840", ContextWords.figures(bust))
         ours(
             listOf(
-                "Magic Context rebuilt the history.", "Magic Context built the history because the context was full, in an emergency pass.",
+                "Context and Memory Manager rebuilt the history.", "Context and Memory Manager built the history because the context was full, in an emergency pass.",
                 "Changed: model “claude-opus-5-5” → “claude-opus-5-6”, system prompt.", "Dropped 1 message (1.2k tokens).",
             ),
             ContextWords.notes(bust),
@@ -488,9 +488,9 @@ class BesideTheCoreTest {
         part("A summary of the history")
         val running = Summarizing(SummaryStep.Runs, 1_199, 340, 1, now - 4 * MINUTE, null)
         fun summary(summary: Summarizing) = words.summary(summary, now, utc)
-        says("Summarizing 1199 messages | Run 2. Magic Context writes the summaries over several model runs, a few minutes in all.", summary(running))
+        says("Summarizing 1199 messages | Run 2. Context and Memory Manager writes the summaries over several model runs, a few minutes in all.", summary(running))
         says("340 of 1199", words.progress(running))
-        says("Magic Context is summarizing older messages · 340 of 1199", words.line(running, now, utc))
+        says("Context and Memory Manager is summarizing older messages · 340 of 1199", words.line(running, now, utc))
         val over = running.copy(step = SummaryStep.Finished(now), done = 1_199, runs = 4)
         says(
             "History summarized: 1199 messages | 14:02 to 14:06. The summaries replace those messages at Juniper’s next request.", summary(over),
@@ -498,7 +498,7 @@ class BesideTheCoreTest {
         says("4 runs", words.progress(over))
         says("1 run", words.progress(over.copy(runs = 1)))
         says("Waiting for the account until 15:06 | Summarizing goes on then by itself.", summary(running.copy(step = SummaryStep.WaitsForAccount(now + HOUR))))
-        says("A summary run failed | Magic Context tries again at 15:06.", summary(running.copy(step = SummaryStep.FailedRun(now + HOUR))))
+        says("A summary run failed | Context and Memory Manager tries again at 15:06.", summary(running.copy(step = SummaryStep.FailedRun(now + HOUR))))
         says("Summarizing stopped at 14:06 | The chat’s history changed while it ran.", summary(running.copy(step = SummaryStep.Stopped(now, true))))
         says("Closing this doesn’t stop it.", words.closing(running))
         assertNull(words.closing(over))
@@ -725,7 +725,7 @@ class BesideTheCoreTest {
         title("Install Claude Code on studio?", asks)
         text(
             asks, "Your Claude subscription works only through Claude Code, Anthropic’s own program. It isn’t on studio yet.",
-            "studio downloads a version that CortexKit has tested, 162 MB, and keeps it for itself.",
+            "studio downloads a version that CortexKit has tested, 162 MB. Only CortexKit uses it.",
         )
         says("Anthropic’s terms apply.", words.termsApply(Program.ClaudeCode))
         val again = sheet(SheetPage.Asks(null), kind = InstallKind.Beside(Broken("2.1.9", TheirWords("exit status 1"))))
@@ -733,7 +733,7 @@ class BesideTheCoreTest {
         ours(
             listOf(
                 "The Claude Code 2.1.9 on studio doesn’t work with CortexKit.",
-                "studio downloads a version that CortexKit has tested, and keeps it for itself.", "Yours stays as it is.",
+                "studio downloads a version that CortexKit has tested. Only CortexKit uses it.", "Yours stays as it is.",
             ),
             words.text(again),
         )
@@ -798,7 +798,7 @@ class BesideTheCoreTest {
         ours(
             listOf(
                 "Pi 0.62.1 is on studio, and CortexKit doesn’t use it yet.",
-                "CortexKit downloads what it adds, 12 MB, and keeps it for itself. Your Pi stays as it is.",
+                "CortexKit downloads what it adds, 12 MB. Only CortexKit uses it. Your Pi stays as it is.",
             ),
             words.text(asks),
         )
@@ -810,7 +810,7 @@ class BesideTheCoreTest {
         ours(
             listOf(
                 "studio has OpenCode 1, and CortexKit needs OpenCode 2.",
-                "studio downloads a version that CortexKit has tested, and keeps it for itself.", "Your OpenCode 1 and its chats stay as they are.",
+                "studio downloads a version that CortexKit has tested. Only CortexKit uses it.", "Your OpenCode 1 and its chats stay as they are.",
             ),
             words.text(beside),
         )
@@ -837,7 +837,7 @@ class BesideTheCoreTest {
             for (sentence in sentences) Finished.text(sentence).let { assertTrue("$it: ${it.length} signs", it.length <= most) }
         }
         val makeup = MakeupWords("Juniper", studio)
-        fits(10, Tab.entries.map(makeup::tab) + Use.entries.map(makeup::use))
+        fits(12, Tab.entries.map(makeup::tab) + Use.entries.map(makeup::use))
         fits(24, listOf(Bar(12, null, emptyList(), true, emptyList(), 0, false, true, true), Bar(12, null, emptyList(), true, emptyList(), 0, true, true, true)).map(makeup::save))
         val how = listOf(How.Running(now - 25 * HOUR), How.Quiet(now - 25 * HOUR), How.Waiting, How.Exit(255), How.Signal(15), How.StoppedByYou, How.TimedOut)
         fits(20, how.map { ShellsWords.how(it, now, seconds = false)!!.words })

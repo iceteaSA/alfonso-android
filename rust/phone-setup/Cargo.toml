@@ -6,6 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+phone-causes = { path = "../phone-causes" }
 phone-merge = { path = "../phone-merge" }
 # For the rows of the list of Fonsos and the words in them.
 phone-wire = { path = "../phone-wire" }
@@ -16,6 +17,7 @@ serde = { workspace = true, features = ["rc"] }
 serde_json = { workspace = true, features = ["raw_value"] }
 
 [dev-dependencies]
+phone-causes = { path = "../phone-causes", features = ["fakes"] }
 # The taps of the random world go their real way.
 phone-changes = { path = "../phone-changes" }
 sha2 = "0.10"

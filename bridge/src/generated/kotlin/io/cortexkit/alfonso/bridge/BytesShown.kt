@@ -97,5 +97,5 @@ data class LineColors(
 /** A place in a list that may have no app sentence. A row is retained even when its sentence isn't there. */
 data class ApprovalSentenceSlot(
     /** What an approval says at this place, when it has something to say. */
-    val sentence: io.cortexkit.alfonso.bridge.approvalwords.Sentence?,
+    val sentence: io.cortexkit.alfonso.bridge.sentences.Sentence?,
 )

@@ -86,36 +86,39 @@ sealed interface OfferState {
 }
 
 /** Why a computer of an offer wasn't paired. In the sentences "studio" is the computer that offers. */
-enum class WhyNotPaired {
+sealed interface WhyNotPaired {
     /**
      * **The two sides saw different codes, so somebody may be in between.** It stands above everything as a warning:
      * "The connection to attic may have been intercepted. It wasn't paired. Don't pair with it until you know why."
      */
-    Intercepted,
+    data object Intercepted : WhyNotPaired
 
     /**
      * "home-pc doesn't let studio add phones for it. On home-pc, turn on “Add phones” for studio in Computers, then try
      * again."
      */
-    NotAllowed,
+    data object NotAllowed : WhyNotPaired
 
     /** "home-pc doesn't accept phones." */
-    PhonesNotAccepted,
+    data object PhonesNotAccepted : WhyNotPaired
 
     /** "studio couldn't reach home-pc." */
-    NotReached,
+    data object NotReached : WhyNotPaired
 
     /** "home-pc ran out of time. Start again on studio." */
-    RanOutOfTime,
+    data object RanOutOfTime : WhyNotPaired
 
     /** The account's list doesn't have it any more. */
-    NotInAccount,
+    data object NotInAccount : WhyNotPaired
 
     /** The phone had it already, since a moment ago, or its answer to an earlier pairing is missing. */
-    PairedAlready,
+    data object PairedAlready : WhyNotPaired
 
-    /** "Pairing with home-pc failed. Nothing was saved." */
-    Failed,
+    /**
+     * "Pairing with home-pc failed. Nothing was saved." With what the library knows about it, which the row has in
+     * words as its [OfferRow.trouble].
+     */
+    data object Failed : WhyNotPaired
 }
 
 /** What Android is asked for. Each of them is a page over the app, at the person's pace. */

@@ -2,20 +2,52 @@
 
 package io.cortexkit.alfonso.bridge.flat;
 
+import com.google.flatbuffers.BaseVector;
+import com.google.flatbuffers.BooleanVector;
+import com.google.flatbuffers.ByteVector;
+import com.google.flatbuffers.Constants;
+import com.google.flatbuffers.DoubleVector;
+import com.google.flatbuffers.FlatBufferBuilder;
+import com.google.flatbuffers.FloatVector;
+import com.google.flatbuffers.IntVector;
+import com.google.flatbuffers.LongVector;
+import com.google.flatbuffers.ShortVector;
+import com.google.flatbuffers.StringVector;
+import com.google.flatbuffers.Struct;
+import com.google.flatbuffers.Table;
+import com.google.flatbuffers.UnionVector;
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
+
 @SuppressWarnings("unused")
-public final class InJoinWhyNotPaired {
-  private InJoinWhyNotPaired() { }
-  public static final int Intercepted = 0;
-  public static final int NotAllowed = 1;
-  public static final int PhonesNotAccepted = 2;
-  public static final int NotReached = 3;
-  public static final int RanOutOfTime = 4;
-  public static final int NotInAccount = 5;
-  public static final int PairedAlready = 6;
-  public static final int Failed = 7;
+public final class InJoinWhyNotPaired extends Table {
+  public static void ValidateVersion() { Constants.FLATBUFFERS_25_2_10(); }
+  public static InJoinWhyNotPaired getRootAsInJoinWhyNotPaired(ByteBuffer _bb) { return getRootAsInJoinWhyNotPaired(_bb, new InJoinWhyNotPaired()); }
+  public static InJoinWhyNotPaired getRootAsInJoinWhyNotPaired(ByteBuffer _bb, InJoinWhyNotPaired obj) { _bb.order(ByteOrder.LITTLE_ENDIAN); return (obj.__assign(_bb.getInt(_bb.position()) + _bb.position(), _bb)); }
+  public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
+  public InJoinWhyNotPaired __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public static final String[] names = { "Intercepted", "NotAllowed", "PhonesNotAccepted", "NotReached", "RanOutOfTime", "NotInAccount", "PairedAlready", "Failed", };
+  public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
-  public static String name(int e) { return names[e]; }
+  public static int createInJoinWhyNotPaired(FlatBufferBuilder builder,
+      int variant) {
+    builder.startTable(1);
+    InJoinWhyNotPaired.addVariant(builder, variant);
+    return InJoinWhyNotPaired.endInJoinWhyNotPaired(builder);
+  }
+
+  public static void startInJoinWhyNotPaired(FlatBufferBuilder builder) { builder.startTable(1); }
+  public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
+  public static int endInJoinWhyNotPaired(FlatBufferBuilder builder) {
+    int o = builder.endTable();
+    return o;
+  }
+
+  public static final class Vector extends BaseVector {
+    public Vector __assign(int _vector, int _element_size, ByteBuffer _bb) { __reset(_vector, _element_size, _bb); return this; }
+
+    public InJoinWhyNotPaired get(int j) { return get(new InJoinWhyNotPaired(), j); }
+    public InJoinWhyNotPaired get(InJoinWhyNotPaired obj, int j) {  return obj.__assign(__indirect(__element(j), bb), bb); }
+  }
 }
 

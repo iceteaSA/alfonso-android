@@ -23,9 +23,9 @@ text “Computer, home-pc”  32,394 296x22
 text “Current version, 3”  32,423 296x22
     32,425 88.3x18 Current version
     142,423 8.3x22 3
-text “The flow’s details could not be read.”  32,471 199x62
-    32,483 199x38 in 2 lines The flow’s details could not be read.
-button “Try again, The flow’s details could not be read., Try again”  243,485 85x34
+text “The automation’s details could not be read.”  32,471 199x62
+    32,483 199x38 in 2 lines The automation’s details could not be read.
+button “Try again, The automation’s details could not be read., Try again”  243,485 85x34
     256,494 59x16.3 Try again
 button “Pause”  16,545 328x52
     157.7,560.7 45x21 Pause

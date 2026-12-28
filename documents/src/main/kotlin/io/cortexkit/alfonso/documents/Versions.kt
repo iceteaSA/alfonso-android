@@ -131,7 +131,7 @@ internal fun VersionSheet(notes: Notes, sheet: OpenSheet.AVersion, noting: Notin
     ) {
         val words = NoteWords.version(state, around.computer)
         if (words != null) item("state") {
-            Column(Modifier.padding(horizontal = 32.dp, vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Column(Modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 40.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                 if (state == VersionIs.Coming) Wheel(24.dp) else Paragraph(say(words), isCentered = true)
                 if (state is VersionIs.Cannot && state.canPass) SmallButton(say(R.string.try_again), { noting.opens(sheet) })
             }

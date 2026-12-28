@@ -2,14 +2,12 @@ heading “Juniper, studio”  16,36 282x50.7
     64,36 68.7x26.7 Juniper
     83,62.7 47x24 studio
 button “Close”  300,39.3 44x44
-text “Juniper’s reason”  32,90.7 182x30
-    32,86 182x34.7 Juniper’s reason
-text “The signs need three languages, and the printer asks every day.”  32,120.7 296x121
-text “Sign: Harbour, Languages: 3 / Sign: Upper path, Languages: 2”  32,253.7 296x211
-text “Code, text, 90 lines, text en ar tr / size 40 cm”  32,476.7 296x186.7
-button “Hire Harbour-signs”  16,689.3 328x52
-    58.3,697 240.7x37 Hire Harbour-signs
-button “Change first…”  16,751.3 328x48
-    96,757.3 168x36 Change first…
-button “Decline…”  16,799.3 328x20.7
-    125,805.3 110x36 Decline…
+text “Juniper’s reason”  32,120.7 182x34.7
+    32,120.7 182x34.7 Juniper’s reason
+text “The signs need three languages, and the printer asks every day.”  32,155.3 296x121
+text “Sign: Harbour, Languages: 3 / Sign: Upper path, Languages: 2”  32,288.3 296x211
+text “Code, text, 90 lines, text en ar tr / size 40 cm”  32,511.3 296x186.7
+button “Hire Harbour-signs”  16,724 328x52
+    58.3,731.7 240.7x37 Hire Harbour-signs
+button “Change first…”  16,786 328x34
+    96,792 168x36 Change first…

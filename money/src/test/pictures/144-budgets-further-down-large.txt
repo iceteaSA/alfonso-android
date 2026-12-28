@@ -34,5 +34,5 @@ text “$60.00”  32,691.3 88x37
     32,691.3 88x37 $60.00
 text “of $150.00”  128,692.7 120x34.7
     128,692.7 120x34.7 of $150.00
-button “14 more haven’t spent this month”  16,748.3 328x71.7
-    32,760.3 272x74 in 2 lines 14 more haven’t spent this month
+button “14 more haven’t spent this month”, folded  16,748.3 328x71.7
+    32,760.3 271x74 in 2 lines 14 more haven’t spent this month

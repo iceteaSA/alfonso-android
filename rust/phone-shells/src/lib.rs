@@ -1,7 +1,7 @@
 //! The commands of a Fonso, "Shells" in front of the person: what it and its workers run right now or have run in the last half
 //! hour, what one of them prints, and stopping it.
 //!
-//! Code Tools runs the commands and tells of them. Two rules stand above everything else here:
+//! Agent Foundational Toolkit runs the commands and tells of them. Two rules stand above everything else here:
 //!
 //! 1. **"Stopped" is said only when the computer has said so.** A command's row says how it ended, and nothing else does: not the
 //!    press of the button, not an answer without a row, not a stop whose answer was lost.
@@ -69,7 +69,7 @@
 //!
 //! # The way through the crate
 //!
-//! `shell` reads the entries of Code Tools, `output` puts together what a command prints, and `body` gives the screen the lines that
+//! `shell` reads the entries of Agent Foundational Toolkit, `output` puts together what a command prints, and `body` gives the screen the lines that
 //! it shows. **These three are used by the page of one step of a chat, too** (`phone-chat`), so that the same bytes are read in one
 //! place. `rows` says what a person reads of a command, `list` follows the commands of a Fonso, `page` is one of them, `stops` has
 //! everything about "Stop", and `pages` joins them.

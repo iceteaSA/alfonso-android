@@ -7,13 +7,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import io.cortexkit.alfonso.bridge.AccountTrouble
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnRecord
@@ -48,6 +51,9 @@ class SettingsTest : ScreenTest() {
     @Test
     fun settings() {
         looks("22-settings", Display.all) { SettingsScreen(facts, {}) {} }
+        looks("22-settings-before-pairing", Display.all + listOf(Display.LargeDark, Display.Side, Display.Tablet)) {
+            SettingsScreen(facts.copy(hasComputer = false, stored = 4_000_000), {}) {}
+        }
         looks("22-settings-little-known") { SettingsScreen(little, {}) {} }
         fun with(card: AccountCard) = facts.copy(account = card, notifications = false)
         looks("22-settings-sign-in-again") { SettingsScreen(with(account.copy(trouble = AccountTrouble.SignInAgain)), {}) {} }
@@ -87,6 +93,16 @@ class SettingsTest : ScreenTest() {
         assertEquals(true, alerts.areOn)
         assertEquals(false, alerts.copy(isAllowed = false).areOn)
         assertEquals(false, alerts.copy(canArrive = false).areOn)
+    }
+
+    @Test
+    fun `each row of the storage has a title of the same size`() = screen(stored(storage)) {
+        val sizes = listOf("Saved chats", "Waiting to send").map { title ->
+            val layout = ArrayList<TextLayoutResult>()
+            onNodeWithText(title, useUnmergedTree = true).performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(layout) }
+            layout.single().layoutInput.style.fontSize
+        }
+        assertEquals(sizes[0], sizes[1])
     }
 
     private fun stored(facts: StorageFacts?, isFull: Boolean = false, hasFailed: Boolean = false): @Composable () -> Unit = { StorageScreen(facts, isFull, hasFailed, {}, {}) }
@@ -151,7 +167,8 @@ class SettingsTest : ScreenTest() {
         val rows = listOf(
             "Personalization" to ToSettings.Personalization, "Look & Feel" to ToSettings.Look, "Notifications" to ToSettings.Notifications,
             "App permissions" to ToSettings.Permissions, "Storage" to ToSettings.Storage, "Diagnostics" to ToSettings.Diagnostics, "Licenses" to ToSettings.Licenses,
-            "Privacy" to ToSettings.Privacy, "Remove this phone" to ToSettings.RemovePhone, "Delete account" to ToSettings.DeleteAccount,
+            "Vault recovery" to ToSettings.Recovery, "Privacy" to ToSettings.Privacy, "Terms" to ToSettings.Terms,
+            "Remove this phone" to ToSettings.RemovePhone, "Delete account" to ToSettings.DeleteAccount,
         )
         screen({ SettingsScreen(facts, {}) { heard += it } }) {
             for ((words, _) in rows) inSight(words).performTouchInput { click() }
@@ -167,6 +184,24 @@ class SettingsTest : ScreenTest() {
             onNodeWithContentDescription("Back").performTouchInput { click() }
             assertEquals(listOf(ToSettings.SignInAgain, ToSettings.Back), heard)
             assertEquals(listOf(OnAccount.LookAgain, OnAccount.CancelDeletion(deletion.id)), told)
+        }
+    }
+
+    @Test
+    fun `only the computer rows disappear before pairing`() {
+        val heard = ArrayList<ToSettings>()
+        val rows = listOf(
+            "Look & Feel" to ToSettings.Look, "Notifications" to ToSettings.Notifications, "App permissions" to ToSettings.Permissions,
+            "Storage" to ToSettings.Storage, "Diagnostics" to ToSettings.Diagnostics, "Licenses" to ToSettings.Licenses,
+            "Privacy" to ToSettings.Privacy, "Terms" to ToSettings.Terms, "Remove this phone" to ToSettings.RemovePhone,
+            "Delete account" to ToSettings.DeleteAccount,
+        )
+        screen({ SettingsScreen(facts.copy(hasComputer = false), {}) { heard += it } }, Display.Long) {
+            onNodeWithText("Personalization").assertDoesNotExist()
+            onNodeWithText("Vault recovery").assertDoesNotExist()
+            for ((words, _) in rows) inSight(words).performTouchInput { click() }
+            onNodeWithContentDescription("Back").performTouchInput { click() }
+            assertEquals(rows.map { it.second } + ToSettings.Back, heard)
         }
     }
 

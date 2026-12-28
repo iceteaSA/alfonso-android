@@ -1,27 +1,28 @@
-heading “A Fonso asks, On studio”  16,40.7 282x39
-    64,40.7 96.7x21 A Fonso asks
-    83,61.7 55.7x18 On studio
-button “Close”  300,38 44x44
-heading “Mara wants to make “one 10-second video””  30,104 300x50
-    30,104 300x50 in 2 lines Mara wants to make “one 10-second video”
-text “Video”  30,159 35.7x20
-    30,159 35.7x20 Video
-text “Expires in 24 h”  30,184 300x28
-    57,188 273x20 Expires in 24 h
-text “Model, example-model · a provider this phone doesn’t know”  16,236 328x83
-    32,248 44.7x21 Model
-    32,269 296x38 in 2 lines example-model · a provider this phone doesn’t know
-text “Estimated cost, $1.12 · $1.68 to reserve”  16,319 328x50
-    32,333.7 107.3x21 Estimated cost
-    181.7,334.7 146.3x19 $1.12 · $1.68 to reserve
-text “Project, Harbour”  16,369 328x50
-    32,383.7 51.3x21 Project
-    277.3,384.7 50.7x19 Harbour
-text “Why you’re asked, No allowance set · Ask every time (default)”  16,419 328x64
-    32,431 124.7x21 Why you’re asked
-    32,452 264.3x19 No allowance set · Ask every time (default)
-text “From Spending Tracker”  24,495 134x18
-    24,495 134x18 From Spending Tracker
+heading “A Fonso asks, On studio, example-agent”  16,36 282x58
+    64,36 96.7x21 A Fonso asks
+    83,57 55.7x18 On studio
+    64,75 95.3x19 example-agent
+button “Close”  300,43 44x44
+heading “Mara wants to make “one 10-second video””  30,114 300x50
+    30,114 300x50 in 2 lines Mara wants to make “one 10-second video”
+text “Video”  30,169 35.7x20
+    30,169 35.7x20 Video
+text “Expires in 24 h”  30,194 300x28
+    57,198 273x20 Expires in 24 h
+text “Model, example-model · a provider this phone doesn’t know”  16,246 328x83
+    32,258 44.7x21 Model
+    32,279 296x38 in 2 lines example-model · a provider this phone doesn’t know
+text “Estimated cost, $1.12 · $1.68 to reserve”  16,329 328x50
+    32,343.7 107.3x21 Estimated cost
+    181.7,344.7 146.3x19 $1.12 · $1.68 to reserve
+text “Project, Harbour”  16,379 328x50
+    32,393.7 51.3x21 Project
+    277.3,394.7 50.7x19 Harbour
+text “Why you’re asked, No allowance set · Ask every time (default)”  16,429 328x64
+    32,441 124.7x21 Why you’re asked
+    32,462 264.3x19 No allowance set · Ask every time (default)
+text “From Spending Tracker”  24,505 134x18
+    24,505 134x18 From Spending Tracker
 text “The provider may charge more than the reserved amount.”  24,588 312x40
     24,588 312x40 in 2 lines The provider may charge more than the reserved amount.
 button “Approve once”  16,634 328x52

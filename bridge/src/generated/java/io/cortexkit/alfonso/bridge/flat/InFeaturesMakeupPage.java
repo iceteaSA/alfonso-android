@@ -65,12 +65,18 @@ public final class InFeaturesMakeupPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InFeaturesWhom.Vector ownersVector() { return ownersVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesWhom.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesWhom.Vector ownersVector(io.cortexkit.alfonso.bridge.flat.InFeaturesWhom.Vector obj) { int o = __offset(38); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean ownersSame() { int o = __offset(40); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public int draft(int j) { int o = __offset(42); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
-  public int draftLength() { int o = __offset(42); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupRefused refused(int j) { return refused(new io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupRefused(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupRefused refused(io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupRefused obj, int j) { int o = __offset(42); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int refusedLength() { int o = __offset(42); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupRefused.Vector refusedVector() { return refusedVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupRefused.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupRefused.Vector refusedVector(io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupRefused.Vector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean refusedSame() { int o = __offset(44); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public int draft(int j) { int o = __offset(46); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int draftLength() { int o = __offset(46); return o != 0 ? __vector_len(o) : 0; }
   public ByteVector draftVector() { return draftVector(new ByteVector()); }
-  public ByteVector draftVector(ByteVector obj) { int o = __offset(42); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
-  public ByteBuffer draftAsByteBuffer() { return __vector_as_bytebuffer(42, 1); }
-  public ByteBuffer draftInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 42, 1); }
+  public ByteVector draftVector(ByteVector obj) { int o = __offset(46); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer draftAsByteBuffer() { return __vector_as_bytebuffer(46, 1); }
+  public ByteBuffer draftInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 46, 1); }
 
   public static int createInFeaturesMakeupPage(FlatBufferBuilder builder,
       int fonsoOffset,
@@ -92,9 +98,12 @@ public final class InFeaturesMakeupPage extends Table {
       boolean runningSame,
       int ownersOffset,
       boolean ownersSame,
+      int refusedOffset,
+      boolean refusedSame,
       int draftOffset) {
-    builder.startTable(20);
+    builder.startTable(22);
     InFeaturesMakeupPage.addDraft(builder, draftOffset);
+    InFeaturesMakeupPage.addRefused(builder, refusedOffset);
     InFeaturesMakeupPage.addOwners(builder, ownersOffset);
     InFeaturesMakeupPage.addRunning(builder, runningOffset);
     InFeaturesMakeupPage.addCannotSign(builder, cannotSignOffset);
@@ -108,6 +117,7 @@ public final class InFeaturesMakeupPage extends Table {
     InFeaturesMakeupPage.addPersonaChange(builder, personaChangeOffset);
     InFeaturesMakeupPage.addPersona(builder, personaOffset);
     InFeaturesMakeupPage.addFonso(builder, fonsoOffset);
+    InFeaturesMakeupPage.addRefusedSame(builder, refusedSame);
     InFeaturesMakeupPage.addOwnersSame(builder, ownersSame);
     InFeaturesMakeupPage.addRunningSame(builder, runningSame);
     InFeaturesMakeupPage.addSheetSame(builder, sheetSame);
@@ -117,7 +127,7 @@ public final class InFeaturesMakeupPage extends Table {
     return InFeaturesMakeupPage.endInFeaturesMakeupPage(builder);
   }
 
-  public static void startInFeaturesMakeupPage(FlatBufferBuilder builder) { builder.startTable(20); }
+  public static void startInFeaturesMakeupPage(FlatBufferBuilder builder) { builder.startTable(22); }
   public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(0, fonsoOffset, 0); }
   public static void addPersona(FlatBufferBuilder builder, int personaOffset) { builder.addOffset(1, personaOffset, 0); }
   public static void addPersonaChange(FlatBufferBuilder builder, int personaChangeOffset) { builder.addOffset(2, personaChangeOffset, 0); }
@@ -141,7 +151,11 @@ public final class InFeaturesMakeupPage extends Table {
   public static int createOwnersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startOwnersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addOwnersSame(FlatBufferBuilder builder, boolean ownersSame) { builder.addBoolean(18, ownersSame, false); }
-  public static void addDraft(FlatBufferBuilder builder, int draftOffset) { builder.addOffset(19, draftOffset, 0); }
+  public static void addRefused(FlatBufferBuilder builder, int refusedOffset) { builder.addOffset(19, refusedOffset, 0); }
+  public static int createRefusedVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startRefusedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addRefusedSame(FlatBufferBuilder builder, boolean refusedSame) { builder.addBoolean(20, refusedSame, false); }
+  public static void addDraft(FlatBufferBuilder builder, int draftOffset) { builder.addOffset(21, draftOffset, 0); }
   public static int createDraftVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createDraftVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startDraftVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }

@@ -259,14 +259,18 @@ impl Joining {
             State::Waiting(state) => state.page(),
             State::SignedIn(pairing) => {
                 let after_all = self.world.after_all.is_some();
-                pairing.page(self.world.has_computers, after_all)
+                pairing.page(
+                    self.world.has_computers,
+                    after_all,
+                    self.world.turn.language,
+                )
             }
         }
     }
 
     /// The offer of a computer that has to be on the screen now, over whatever else is there.
     pub fn offer(&self) -> Option<OfferSheet> {
-        self.offers.sheet(self.stage())
+        self.offers.sheet(self.stage(), self.world.turn.language)
     }
 
     /// The computers that may have added this phone although their answer never came.

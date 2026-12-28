@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Reference wording for the hand-built approval fixtures. This is not included in the release app. -->
-<resources xmlns:tools="http://schemas.android.com/tools">
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
     <string name="approval_worker_title">A worker asked: ‹%1$s›.</string>
     <string name="approval_everywhere">On every computer</string>
     <string name="approval_asked_on">Asked on %1$s</string>
@@ -253,8 +253,6 @@
     <string name="a_fonso">a Fonso</string>
     <string name="the_fonso">the Fonso</string>
     <string name="the_fonso_first">The Fonso</string>
-    <string name="perm_sheet_and_more" tools:ignore="PluralsCandidate">%1$s and %2$d more</string>
-    <string name="part_of_other">another service</string>
-    <string name="part_of_other_first">Another service</string>
+    <string name="perm_sheet_and_more">%1$s and %2$d more</string>
     <string name="amount_other">%1$s “%2$s”</string>
 </resources>

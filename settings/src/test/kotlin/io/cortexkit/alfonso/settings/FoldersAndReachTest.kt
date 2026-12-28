@@ -95,7 +95,7 @@ class FoldersAndReachTest : ScreenTest() {
         studioKey,
         listOf(
             service("prefrontal", "Agent Coordination", Stands.AllOn), service("occipital", "Chat Views", Stands.AllOn), service("cingulate", "Approvals", Stands.AllOn),
-            service("claustrum", "Credential Vault", Stands.SomeOn), service("thalamus", "Service Connections", Stands.AllOn), service("aft", "Code Tools", Stands.ViewOnly),
+            service("claustrum", "Credential Vault", Stands.SomeOn), service("thalamus", "Service Connections", Stands.AllOn), service("aft", "Agent Foundational Toolkit", Stands.ViewOnly),
             service("tide-notes", "Tide notes", Stands.Off), ServiceRow("x-relay", Title.Code("x-relay"), null),
         ),
         sure,

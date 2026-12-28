@@ -3,6 +3,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use phone_causes::Reasons;
 use phone_merge::{FonsoId, RoomId};
 use phone_rooms::{MakingState, OpenRoom, PendingChange, RoomKind, RoomState};
 
@@ -29,6 +30,8 @@ pub(crate) struct Sheet {
     pub search: String,
     pub note: Option<HeldNote>,
     pub repair_end: Option<RepairEnd>,
+    /// What the computer has said about a repair that it refused.
+    pub repair_reasons: Option<Reasons>,
 }
 
 #[derive(Debug)]
@@ -38,6 +41,8 @@ pub(crate) struct HeldNote {
     pub note: Note,
     /// The event that the tap would have been. When the room lists it as refused itself, the same isn't said twice.
     pub event: Option<Arc<str>>,
+    /// What the computer has said about it, if it was refused.
+    pub reasons: Option<Reasons>,
 }
 
 /// Everything that the page of a room is made of.

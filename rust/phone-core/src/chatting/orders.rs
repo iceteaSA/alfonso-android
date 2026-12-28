@@ -5,6 +5,7 @@
 //! like everything else in it, without a report for each.
 
 use phone_chat::Number;
+use phone_feature::causes::Reasons;
 use phone_link::Millis;
 use phone_views::ComputerKey;
 use serde_json::Value;
@@ -94,4 +95,12 @@ pub enum ChatRefusal {
     },
     /// The way to the service was lost, or there was none. With a few words for the record.
     WayLost(String),
+    /// The computer itself says that the service can't be reached just now. It counts like [`WayLost`](Self::WayLost), and there are
+    /// reasons for it that a page can put into words.
+    NotThere {
+        /// The computer's code, for the record.
+        code: String,
+        /// Why.
+        reasons: Reasons,
+    },
 }

@@ -228,7 +228,7 @@ class SignInWords(private val clock: Clock) {
         Action.TurnBackOn -> say(R.string.sign_in_turn_on)
         Action.SignOut -> say(R.string.sign_in_sign_out)
         Action.Delete -> say(R.string.sign_in_delete, called(name))
-        is Action.RemoveAccess -> say(R.string.sign_in_remove_access)
+        is Action.RemoveAccess -> say(R.string.perm_revoke)
         Action.KeepOnlyHere -> say(R.string.sign_in_keep_here, paired(on).calledComputer())
         Action.ShareAgain -> say(R.string.sign_in_share_again)
     }
@@ -265,9 +265,11 @@ class SignInWords(private val clock: Clock) {
             ChangeKind.TurnBackOn -> say(R.string.sign_in_turning_on)
             ChangeKind.SetPlan, ChangeKind.SetCost, ChangeKind.KeepVersion, ChangeKind.KeepOnlyHere, ChangeKind.ShareAgain -> say(R.string.sign_in_saving)
             ChangeKind.ClearCondition -> say(R.string.sign_in_trying)
-            ChangeKind.RemoveAccess -> say(R.string.sign_in_removing_access)
+            ChangeKind.RemoveAccess -> say(R.string.perm_revoking)
         }
-        ChangeState.Done, ChangeState.Happened -> say(R.string.sign_in_saved)
+        ChangeState.Done, ChangeState.Happened -> if (change.kind == ChangeKind.RemoveAccess) {
+            on?.let { say(R.string.secret_revoked_on, called(it)) } ?: say(R.string.perm_revoked)
+        } else say(R.string.sign_in_saved)
         ChangeState.NotKnown -> say(R.string.sign_in_unconfirmed)
         ChangeState.DidNotHappen -> say(R.string.sign_in_not_happened, paired(on).calledComputer())
         is ChangeState.NotDone -> notDone(state.notDone, name, paired(on))

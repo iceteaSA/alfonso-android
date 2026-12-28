@@ -17,8 +17,8 @@ text “On studio · 5c0e91ab”  32,486 122x18
     32,486 122x18 On studio · 5c0e91ab
 text “Website: reading only”  32,544 132.3x20
     32,544 132.3x20 Website: reading only
-text “This has changed meanwhile.”  32,564 170.3x18
-    32,564 170.3x18 This has changed meanwhile.
+text “This rule has changed in the meantime.”  32,564 226.7x18
+    32,564 226.7x18 This rule has changed in the meantime.
 text “This belongs together and can only be confirmed as a whole.”  22,608 316x40
     22,608 316x40 in 2 lines This belongs together and can only be confirmed as a whole.
 button “Confirm with your fingerprint”  16,662 328x52

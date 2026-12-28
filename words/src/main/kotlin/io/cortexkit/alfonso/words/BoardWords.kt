@@ -59,12 +59,12 @@ object BoardWords {
     }
 
     internal fun open(open: Long, finished: Long): Sentence = when {
-        open > 0 -> say(R.string.lane_open, number(open))
+        open > 0 -> count(R.plurals.lane_open, open)
         finished > 0 -> say(R.string.lane_all_done)
         else -> say(R.string.lane_no_items)
     }
 
-    fun overdue(count: Long): Sentence = say(R.string.lane_overdue, number(count))
+    fun overdue(count: Long): Sentence = count(R.plurals.lane_overdue, count)
 
     /** The line behind which the finished steps are folded. */
     fun finished(lane: BoardLane): Sentence = say(R.string.board_finished, number(lane.finished))

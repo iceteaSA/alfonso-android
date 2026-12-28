@@ -108,6 +108,7 @@ fn not_saved(code: Option<Arc<str>>, reason: Option<Arc<str>>) -> PluginNote {
         reason,
         token: None,
         turning_on: true,
+        reasons: None,
     })
 }
 

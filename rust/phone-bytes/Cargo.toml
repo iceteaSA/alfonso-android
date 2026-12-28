@@ -60,6 +60,7 @@ phone-question = { path = "../phone-question" }
 phone-quotas = { path = "../phone-quotas" }
 phone-reach = { path = "../phone-reach" }
 phone-recovery = { path = "../phone-recovery" }
+phone-restore = { path = "../phone-restore" }
 phone-rooms = { path = "../phone-rooms" }
 phone-run = { path = "../phone-run" }
 phone-secrets = { path = "../phone-secrets" }
@@ -75,6 +76,7 @@ phone-voice = { path = "../phone-voice" }
 phone-wire = { path = "../phone-wire" }
 phone-words = { path = "../phone-words" }
 phone-worker.workspace = true
+sentences.workspace = true
 tick-list.workspace = true
 # The end mark.
 

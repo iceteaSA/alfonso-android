@@ -93,7 +93,7 @@ fn meaning(refusal: Refusal) -> HistoryNews {
         Refusal::NotUnderstood => HistoryNews::NotUnderstood,
         Refusal::TooLarge => HistoryNews::TooLarge,
         Refusal::NotAllowed => HistoryNews::NotOffered,
-        Refusal::Updating | Refusal::NotNow => HistoryNews::Failed,
+        Refusal::Updating | Refusal::Restoring | Refusal::NotNow => HistoryNews::Failed,
     }
 }
 

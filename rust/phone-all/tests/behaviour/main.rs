@@ -28,6 +28,7 @@ mod recovery;
 #[allow(dead_code, reason = "only its vaults and its passkeys are needed here")]
 #[path = "../../../phone-recovery/tests/behaviour/support.rs"]
 mod recovery_vaults;
+mod restore;
 mod run;
 mod secrets;
 mod setup;

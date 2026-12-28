@@ -1,14 +1,21 @@
 package io.cortexkit.alfonso.approvals
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.approval.ChangeRow
+import io.cortexkit.alfonso.bridge.approval.ChangedBy
 import io.cortexkit.alfonso.bridge.approval.Part
 import io.cortexkit.alfonso.bridge.approval.Signed
+import io.cortexkit.alfonso.bridge.approval.Who
 import io.cortexkit.alfonso.bridge.signed.Change
 import io.cortexkit.alfonso.bridge.signed.Entry
 import io.cortexkit.alfonso.bridge.signed.ModuleStart
@@ -16,8 +23,13 @@ import io.cortexkit.alfonso.bridge.signed.Policy
 import io.cortexkit.alfonso.bridge.signed.Settings
 import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.Fact
+import io.cortexkit.alfonso.ui.Face
+import io.cortexkit.alfonso.ui.FaceOf
+import io.cortexkit.alfonso.ui.FaceSize
+import io.cortexkit.alfonso.ui.IdBelow
 import io.cortexkit.alfonso.ui.InLine
 import io.cortexkit.alfonso.ui.Letters
+import io.cortexkit.alfonso.ui.Mark
 import io.cortexkit.alfonso.ui.PageScope
 import io.cortexkit.alfonso.ui.Paragraph
 import io.cortexkit.alfonso.ui.Row
@@ -32,15 +44,21 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.say
+import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.partName
+import io.cortexkit.alfonso.bridge.approvalwords.AuthorWords
 import io.cortexkit.alfonso.bridge.approvalwords.ChangeWords
+import io.cortexkit.alfonso.bridge.approvalwords.ChangedByWords
 import io.cortexkit.alfonso.bridge.approvalwords.EntryWords
 import io.cortexkit.alfonso.bridge.approvalwords.PolicyWords
 import io.cortexkit.alfonso.bridge.approvalwords.SettingValue
 import io.cortexkit.alfonso.bridge.approvalwords.StartWords
 import io.cortexkit.alfonso.bridge.approvalwords.SettingsWords as SharedSettings
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.words.applicationSentence
+import androidx.compose.foundation.layout.Row as LayoutRow
+import io.cortexkit.alfonso.bridge.sentences.Piece as SentencePiece
 
 /**
  * The changes of a computer's settings, those that loosen a protection first. The computer says them in words, and nobody has signed the words. So
@@ -48,7 +66,7 @@ import io.cortexkit.alfonso.words.applicationSentence
  *
  * Then everything else that a yes does: a part that this page left out would be one that nobody has allowed.
  */
-internal fun PageScope.settings(signed: Signed, settings: Settings, isExact: Boolean, turnsExact: () -> Unit, shared: SharedSettings?) {
+internal fun PageScope.settings(signed: Signed, settings: Settings, isExact: Boolean, turnsExact: () -> Unit, faces: (String) -> Face?, shared: SharedSettings?) {
     val rows = signed.changes
     // The rows stand in the order of the core. A module begins a card each time it comes.
     var at = 0
@@ -59,7 +77,7 @@ internal fun PageScope.settings(signed: Signed, settings: Settings, isExact: Boo
         section(rows[at].words?.module?.let { own(it.written()) } ?: shared?.changes?.getOrNull(at)?.module?.let { say(it.applicationSentence()) } ?: say(partName(module)))
         rowsCard(some, { "change ${rows[it].change}" }) { position ->
             val row = rows[position]
-            AChange(row, settings.changes.getOrNull(row.change.toInt()), isExact, shared?.changes?.getOrNull(position))
+            AChange(row, settings.changes.getOrNull(row.change.toInt()), isExact, faces, shared?.changes?.getOrNull(position))
         }
         at = end
     }
@@ -80,7 +98,7 @@ internal fun List<Part>.written() = joinToString("") {
     }
 }
 @Composable
-private fun AChange(row: ChangeRow, change: Change?, isExact: Boolean, shared: ChangeWords?) = Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+private fun AChange(row: ChangeRow, change: Change?, isExact: Boolean, faces: (String) -> Face?, shared: ChangeWords?) = Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
     val words = row.words
     if (words != null) {
         Paragraph(own(words.title.written()), Letters.Title)
@@ -95,7 +113,49 @@ private fun AChange(row: ChangeRow, change: Change?, isExact: Boolean, shared: C
         change.projectId?.let { Fact(Sign.Folder, exact(it)) }
     }
     if (row.loosens) Fact(Sign.Warning, shared?.loosens?.let { say(it) } ?: say(R.string.settings_loosens), Tone.Amber)
+    shared?.changedBy?.let { WhoChanged(row.changedBy, it, faces) }
 }
+
+/** Who changed it, as far as the computer knows. Nobody has signed that, so it decides nothing: it tells the person whom to ask. */
+@Composable
+private fun WhoChanged(by: ChangedBy?, words: ChangedByWords, faces: (String) -> Face?) = Column(Modifier.padding(top = 4.dp)) {
+    words.authors.forEachIndexed { at, author -> AnAuthor(by?.authors?.getOrNull(at)?.who, author, faces) }
+    // The names alone would say that nobody else had a part in it. So this is as easy to read as they are.
+    words.others?.let { others ->
+        Box(Modifier.padding(start = if (words.authors.isEmpty()) 0.dp else FACE + BESIDE_FACE).padding(vertical = 4.dp)) { Paragraph(say(others), Letters.Second, Tone.Ink) }
+    }
+}
+
+/** One thing for TalkBack: what they did, the id where the name isn't enough, and what they wrote about their command. */
+@Composable
+private fun AnAuthor(who: Who?, words: AuthorWords, faces: (String) -> Face?) {
+    val fonso = who?.fonso()
+    LayoutRow(Modifier.semantics(mergeDescendants = true) {}.padding(vertical = 4.dp), Arrangement.spacedBy(BESIDE_FACE)) {
+        Box(Modifier.size(FACE), Alignment.Center) {
+            if (fonso != null) Face(faces(fonso.id)?.shown() ?: FaceOf(null), FaceSize.Choice)
+            // A quick session has no Fonso.
+            else SignOf(Sign.Bubble, 17.dp, Tone.Soft)
+        }
+        Column(Modifier.weight(1f).padding(top = 1.dp)) {
+            Paragraph(say(words.line), Letters.Second, Tone.Ink, marks = listOfNotNull(nameIn(words.line)))
+            fonso?.apart?.let { IdBelow(it) }
+            // It can say anything. The quotation marks around it are in the app's own sentence.
+            words.wrote?.let { Paragraph(say(it), Letters.Second, Tone.Soft) }
+        }
+    }
+}
+
+/** The name that a sentence is about, to be made strong. Null when the same letters stand before it already, because those would be marked instead. */
+private fun nameIn(sentence: Sentence): Mark? {
+    val at = sentence.pieces.indexOfFirst { it is SentencePiece.Name }
+    val name = (sentence.pieces.getOrNull(at) as? SentencePiece.Name)?.text ?: return null
+    val before = sentence.pieces.take(at).joinToString("") { (it as? SentencePiece.Words)?.text.orEmpty() }
+    return if (name in before) null else Mark(own(name))
+}
+
+/** As wide as [FaceSize.Choice]. */
+private val FACE = 22.dp
+private val BESIDE_FACE = 10.dp
 
 @Composable
 private fun value(value: SettingValue): Words = when (value) {

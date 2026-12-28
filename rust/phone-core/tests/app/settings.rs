@@ -7,8 +7,8 @@ use std::sync::Mutex;
 
 use phone_core::chat_outbox::State;
 use phone_core::{
-    AccountEnd, Closed, End, Error, Kind, OnDocument, OnRecord, PageNumber, RecordFacts,
-    RecordText, Refused, Report, Stage, StorageFacts, StorageRow, View,
+    AccountEnd, Closed, End, Error, Kind, Leaves, OnDocument, OnLeaving, OnRecord, PageNumber,
+    RecordFacts, RecordText, Refused, Report, Stage, StorageFacts, StorageRow, View,
 };
 
 use crate::library::{file_at, text};
@@ -225,6 +225,38 @@ fn opens_the_storage(world: &mut World) -> StorageFacts {
     world.show(View::Storage);
     world.settle();
     world.screens.storage.clone().expect("the page is there")
+}
+
+#[test]
+fn before_pairing_storage_and_diagnostics_are_available_and_pairing_does_not_close_them() {
+    let mut world = World::with_an_empty_phone(1);
+    world.joins();
+    assert_eq!(world.stage(), Stage::NoComputer);
+    let storage = opens_the_storage(&mut world);
+    assert!(storage.sum.is_some());
+    let diagnostics = shows_the_record(&mut world);
+    assert!(diagnostics.text.is_some());
+
+    world.join(member_of([0]));
+    world.run(SECOND);
+    assert_eq!(world.stage(), Stage::Ready);
+    assert_eq!(record(&world), diagnostics);
+    assert!(opens_the_storage(&mut world).sum.is_some());
+}
+
+#[test]
+fn before_pairing_the_phone_can_be_removed_from_settings() {
+    let mut world = World::with_an_empty_phone(1);
+    world.joins();
+    assert_eq!(world.stage(), Stage::NoComputer);
+    opens_the_storage(&mut world);
+    world.command(Kind::Leave(OnLeaving::Ask));
+    world.settle();
+    let app = world.screens.app.as_ref().expect("the app page");
+    assert_eq!(
+        app.leaving.as_ref().map(|leaving| &leaving.what),
+        Some(&Leaves::Phone)
+    );
 }
 
 /// Clears these, and says how that ends.

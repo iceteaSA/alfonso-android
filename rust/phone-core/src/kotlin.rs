@@ -1027,6 +1027,9 @@ pub enum End {
     Refused(Refused),
     /// Surely nothing has happened. The person may try again.
     NotSent,
+    /// Surely nothing has happened: the computer is being brought back from a backup and takes nothing until that's done. The person may
+    /// try again then.
+    Restoring,
     /// Nobody can say whether a tap was done. The page of the thing shows how it is.
     MaybeArrived {
         /// The computer was asked after the last try, and it wasn't done there. It could still be done later.

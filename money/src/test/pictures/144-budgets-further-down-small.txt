@@ -34,8 +34,8 @@ text “$60.00”  170,340 51.3x21
     170,340 51.3x21 $60.00
 text “of $150.00”  170,361 62.7x18
     170,361 62.7x18 of $150.00
-button “14 more haven’t spent this month”  16,399 288x66
-    32,411 232x42 in 2 lines 14 more haven’t spent this month
+button “14 more haven’t spent this month”, folded  16,399 288x66
+    32,411 231x42 in 2 lines 14 more haven’t spent this month
 heading “Limits reached, LIMITS REACHED”  22,493 117.7x18
     22,493 117.7x18 LIMITS REACHED
 button “Juniper reached its daily limit of $5.00., Today 2:02 PM · Waiting for your answer, Open the card”  16,519 288x73

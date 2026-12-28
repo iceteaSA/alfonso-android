@@ -4,28 +4,31 @@ package io.cortexkit.alfonso.bridge.bytes
 import com.google.flatbuffers.FlatBufferBuilder
 import io.cortexkit.alfonso.bridge.causes.Command as CommandOfCauses
 import io.cortexkit.alfonso.bridge.causes.Leads as LeadsOfCauses
+import io.cortexkit.alfonso.bridge.causes.Link as LinkOfCauses
 import io.cortexkit.alfonso.bridge.causes.Quoted as QuotedOfCauses
 import io.cortexkit.alfonso.bridge.causes.Trouble as TroubleOfCauses
 import io.cortexkit.alfonso.bridge.flat.InCausesCommand as FlatInCausesCommand
 import io.cortexkit.alfonso.bridge.flat.InCausesLeads as FlatInCausesLeads
 import io.cortexkit.alfonso.bridge.flat.InCausesLeadsVariant as FlatInCausesLeadsVariant
+import io.cortexkit.alfonso.bridge.flat.InCausesLink as FlatInCausesLink
 import io.cortexkit.alfonso.bridge.flat.InCausesQuoted as FlatInCausesQuoted
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 
 /** Each function puts one value into the buffer and returns its place there. */
 internal class CausesDownWriter(private val all: DownWriter, to: FlatBufferBuilder) : Writing(to) {
     fun inCausesTrouble(from: TroubleOfCauses): Int {
-        val says = all.approvalwords.inApprovalwordsSentence(from.says)
-        val shortIt = from.short?.let { all.approvalwords.inApprovalwordsSentence(it) } ?: 0
-        val help = from.help?.let { all.approvalwords.inApprovalwordsSentence(it) } ?: 0
-        val doubt = from.doubt?.let { all.approvalwords.inApprovalwordsSentence(it) } ?: 0
-        val reason = from.reason?.let { all.approvalwords.inApprovalwordsSentence(it) } ?: 0
+        val says = all.sentences.inSentencesSentence(from.says)
+        val shortIt = from.short?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val help = from.help?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val doubt = from.doubt?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val reason = from.reason?.let { all.sentences.inSentencesSentence(it) } ?: 0
         val command = from.command?.let { inCausesCommand(it) } ?: 0
-        val link = from.link?.let { text(it) } ?: 0
+        val link = from.link?.let { inCausesLink(it) } ?: 0
         val quotes = places(from.quotes) { inCausesQuoted(it) }
         val step = from.step?.let { inCausesLeads(it) } ?: 0
         val code = from.code?.let { text(it) } ?: 0
         val details = from.details?.let { text(it) } ?: 0
+        val computer = from.computer?.let { text(it) } ?: 0
         FlatInCausesTrouble.startInCausesTrouble(to)
         FlatInCausesTrouble.addSays(to, says)
         FlatInCausesTrouble.addShortIt(to, shortIt)
@@ -39,16 +42,26 @@ internal class CausesDownWriter(private val all: DownWriter, to: FlatBufferBuild
         FlatInCausesTrouble.addCanTryAgain(to, from.canTryAgain)
         FlatInCausesTrouble.addCode(to, code)
         FlatInCausesTrouble.addDetails(to, details)
+        FlatInCausesTrouble.addComputer(to, computer)
         return FlatInCausesTrouble.endInCausesTrouble(to)
     }
 
     fun inCausesCommand(from: CommandOfCauses): Int {
-        val title = all.approvalwords.inApprovalwordsSentence(from.title)
+        val title = all.sentences.inSentencesSentence(from.title)
         val text = text(from.text)
         FlatInCausesCommand.startInCausesCommand(to)
         FlatInCausesCommand.addTitle(to, title)
         FlatInCausesCommand.addText(to, text)
         return FlatInCausesCommand.endInCausesCommand(to)
+    }
+
+    fun inCausesLink(from: LinkOfCauses): Int {
+        val title = all.sentences.inSentencesSentence(from.title)
+        val address = text(from.address)
+        FlatInCausesLink.startInCausesLink(to)
+        FlatInCausesLink.addTitle(to, title)
+        FlatInCausesLink.addAddress(to, address)
+        return FlatInCausesLink.endInCausesLink(to)
     }
 
     fun inCausesQuoted(from: QuotedOfCauses): Int {
@@ -84,9 +97,11 @@ internal class CausesDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInCausesLeads.endInCausesLeads(to)
         }
         is LeadsOfCauses.Provider -> {
+            val company = text(from.company)
             val page = text(from.page)
             FlatInCausesLeads.startInCausesLeads(to)
             FlatInCausesLeads.addVariant(to, FlatInCausesLeadsVariant.Provider)
+            FlatInCausesLeads.addCompany(to, company)
             FlatInCausesLeads.addPage(to, page)
             FlatInCausesLeads.endInCausesLeads(to)
         }

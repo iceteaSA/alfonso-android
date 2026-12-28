@@ -1,0 +1,14 @@
+button “Settings”  789,34 44x44
+text “Your account will be deleted”  155.7,104 240.7x25
+    155.7,104 240.7x25 Your account will be deleted
+text “Deletion starts on Thursday at 2:06 PM. Any device can cancel it.”  155.7,134 401x20
+    155.7,134 401x20 Deletion starts on Thursday at 2:06 PM. Any device can cancel it.
+text “Sign-in, GitHub”  141.7,178 568x50
+    157.7,193.7 42.3x20 Sign-in
+    643.7,192.3 50x21 GitHub
+text “Asked, Yesterday at 2:06 PM”  141.7,228 568x50
+    157.7,243.7 38.7x20 Asked
+    538.7,242.3 155x21 Yesterday at 2:06 PM
+button “Cancel deletion”  141.7,290 568x9
+button “Sign out”  141.7,301 568x52
+    396,316.7 59.7x21 Sign out

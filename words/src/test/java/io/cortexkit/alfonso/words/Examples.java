@@ -184,7 +184,7 @@ final class Examples {
     /** TODO: nobody has written words for these yet. Whoever does takes the page out of here and gives it a function in one of the Takers. */
     static boolean hasNoWordsYet(Page page) {
         return page instanceof Page.Notices || page instanceof Page.Panel
-                || page instanceof Page.Threads || page instanceof Page.Artifacts || page instanceof Page.Members;
+                || page instanceof Page.Threads || page instanceof Page.Artifacts || page instanceof Page.Members || page instanceof Page.Restore;
     }
 
     private static void take(Page page, Taker taker) {

@@ -21,6 +21,9 @@ serde.workspace = true
 serde_json = { workspace = true, features = ["raw_value"] }
 zeroize = "1.9"
 
+[dev-dependencies]
+phone-causes = { path = "../phone-causes", features = ["fakes"] }
+
 [lints]
 workspace = true
 

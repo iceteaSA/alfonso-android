@@ -17,7 +17,7 @@ use phone_history::{
 };
 use serde_json::{Value, json};
 
-use crate::by_hand::{PAGE, Phone, computer, differences, facts, key, later};
+use crate::by_hand::{PAGE, Phone, computer, differences, facts, key, later, not_there, words};
 
 const PAGES: &str = include_str!("../../../phone-history/fixtures/answer-history-v1/pages.json");
 const MEMBERS: &str =
@@ -142,7 +142,7 @@ impl Written {
                 )
             }
             AT_THE_COMPUTER => {
-                let answer = (Effect::Allowed, "Allowed for this task");
+                let answer = (Effect::Allowed, "Always allowed");
                 let who = Who::Fonso(marble);
                 (request("tool_permission"), who, vec![], here(), answer)
             }
@@ -842,6 +842,25 @@ fn a_new_session_is_read_when_the_old_one_has_lost_the_answer() {
     );
     phone.hears(Event::Answered(new, Ok(nothing_written())));
     assert_eq!(phone.page().its.empty, Some(Empty::NothingYet));
+}
+
+/// The computer is there, and the part that keeps the history isn't. The note says only that something is missing.
+#[test]
+fn a_history_that_isnt_there_says_why_until_it_comes() {
+    let (mut phone, orders) = opened(facts(&[computer(1, "studio", Some(1))]));
+    let not_there = Failure::NotThere(not_there("cingulate"));
+    phone.hears(Event::Answered(asks(&orders)[0].0, Err(not_there)));
+    assert_eq!(whys(&phone), [Missing::Unreached]);
+    let said: Vec<_> = (phone.page().troubles.iter())
+        .map(|its| words(&its.trouble))
+        .collect();
+    assert_eq!(said, ["Approvals doesn’t answer on studio."]);
+    // The computer goes away. Then that's what is wrong, and the page has a sentence for it.
+    phone.learns(facts(&[computer(1, "studio", None)]));
+    assert!(phone.page().troubles.is_empty());
+    let orders = phone.learns(facts(&[computer(1, "studio", Some(2))]));
+    phone.hears(Event::Answered(asks(&orders)[0].0, Ok(nothing_written())));
+    assert_eq!((whys(&phone).len(), phone.page().troubles.len()), (0, 0));
 }
 
 /// The first seconds after a start: nobody can say yet whether the computer answers.

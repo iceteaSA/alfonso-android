@@ -16,7 +16,7 @@ pub struct ShellRow {
     pub task: Arc<str>,
     /// What the Fonso says that it's for. None when it has said nothing: then the command stands in its place.
     pub title: Option<Arc<str>>,
-    /// The command on one line. Its secrets are masked, and one that Code Tools has cut ends with "…".
+    /// The command on one line. Its secrets are masked, and one that Agent Foundational Toolkit has cut ends with "…".
     pub command: Arc<str>,
     /// Who has started it.
     pub who: Who,
@@ -26,7 +26,7 @@ pub struct ShellRow {
     pub how: How,
     /// When it began, in milliseconds since 1970.
     pub began: i64,
-    /// When it ended, if it's over and Code Tools knows it.
+    /// When it ended, if it's over and Agent Foundational Toolkit knows it.
     pub ended: Option<i64>,
 }
 

@@ -6,6 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+phone-causes = { path = "../phone-causes" }
 phone-merge = { path = "../phone-merge" }
 # For the genome of a new creature.
 phone-pictures = { path = "../phone-pictures" }
@@ -21,6 +22,9 @@ serde_json = { workspace = true, features = ["raw_value"] }
 # For the key of a hire, which is made out of what the form says.
 sha2 = "0.10"
 zeroize = "1.9"
+
+[dev-dependencies]
+phone-causes = { path = "../phone-causes", features = ["fakes"] }
 
 [lints]
 workspace = true

@@ -1,8 +1,8 @@
 button “Back”  14,30 44x44
-heading “Flows”  137.7,42 44.7x19.7
-    137.7,42 44.7x19.7 Flows
-tab “Flows”, not chosen  16,86 144x44
-    69.7,100 37x16.3 Flows
+heading “Automations”  111,42 98x19.7
+    111,42 98x19.7 Automations
+tab “Automations”, not chosen  16,86 144x44
+    47.3,100 81.3x16.3 Automations
 tab “Templates”, chosen  160,86 144x44
     198.7,100 67x16.3 Templates
 field “Search templates, ”  16,132 288x48

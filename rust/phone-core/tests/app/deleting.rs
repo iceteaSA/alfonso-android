@@ -18,7 +18,7 @@ use phone_core::phone_join::{
     Address, AgainPage, Answer as Reply, RandomBytes, Secret, SignInWith, Way,
 };
 use phone_core::{
-    AccountEnd, Kind, OnAccount, OnDeleting, OnJoining, OpenPage, Report, View, WhySignedOut,
+    AccountEnd, Kind, OnAccount, OnDeleting, OnJoining, OpenPage, Report, Stage, View, WhySignedOut,
 };
 use serde_json::json;
 
@@ -435,6 +435,32 @@ fn it_is_asked_for_and_cancelled_here() {
     assert_eq!(world.started_over, 0);
     world.end_core();
     assert_eq!(sealed(world.folder.path()), []);
+}
+
+#[test]
+fn before_pairing_deletion_can_be_requested_and_cancelled_from_setup() {
+    let mut world = World::with_an_empty_phone(1);
+    world.joins();
+    assert_eq!(world.stage(), Stage::NoComputer);
+    world.wants_a_mail();
+    world.types_the_code();
+    world.deletes(OnDeleting::Held(world.hold()));
+    assert_eq!(world.deleting.asked, ["proof-1"]);
+    assert_eq!(world.deletion_stands(), DeletionStands::Waits);
+
+    world.show(View::Home);
+    world.settle();
+    world.does_on_account(OnAccount::CancelDeletion(id(2)));
+    assert_eq!(world.cancellings, 1);
+    assert_eq!(
+        world.deletion_stands(),
+        DeletionStands::Cancelled(Cancelled::ByThisPhone)
+    );
+
+    world.show(View::Storage);
+    world.settle();
+    assert_eq!(world.deletion_shown(), None);
+    assert_eq!(world.stage(), Stage::NoComputer);
 }
 
 /// The row isn't in this version of the app.

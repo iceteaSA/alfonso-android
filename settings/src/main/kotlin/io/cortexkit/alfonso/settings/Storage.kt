@@ -65,7 +65,8 @@ fun StorageScreen(facts: StorageFacts?, isFull: Boolean, hasFailed: Boolean, cle
                     val about = row.row.about()
                     val title = say(about.title)
                     val text = say(about.text)
-                    if (!row.canBeCleared) Row(title, row.bytes.shown(), note = text, noteTone = Tone.Soft)
+                    // The others have a button, and all of them stand in one card.
+                    if (!row.canBeCleared) Row(title, row.bytes.shown(), note = text, noteTone = Tone.Soft, titleLetters = Letters.BesideButton)
                     else ActionRow(
                         title, Action.Button(say(R.string.store_clear), press, ButtonLook.DangerPlain) { clears(listOf(row.row)) }, row.bytes.shown(),
                         note = text, noteTone = Tone.Soft,

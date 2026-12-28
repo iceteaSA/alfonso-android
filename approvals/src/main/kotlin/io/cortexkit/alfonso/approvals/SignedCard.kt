@@ -10,6 +10,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.approval.Page
 import io.cortexkit.alfonso.bridge.approval.SaysItself
 import io.cortexkit.alfonso.bridge.approval.Signed
@@ -68,7 +69,7 @@ import io.cortexkit.alfonso.words.applicationSentence
  * The page of a card whose yes is a signature. **Nothing on it comes from the card's own words,** because nobody has signed them: the sentences are
  * made of what is signed. Only what an automation says about itself stands here as well, apart from all else and under a heading of its own.
  */
-internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turnsExact: () -> Unit, taps: Taps, end: String, shown: Shown) {
+internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turnsExact: () -> Unit, faces: (String) -> Face?, taps: Taps, end: String, shown: Shown) {
     val facts = signed.facts
     val words = shown.signed
     item("question") { Question(page, facts, shown) }
@@ -78,7 +79,7 @@ internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turn
         is Facts.Permissions -> facts.permissions.forEachIndexed { at, one -> permission("permission $at", one, signed, isAlone = false, words?.permissions?.getOrNull(at)) }
         is Facts.Install -> install(page, signed, facts.install, words)
         is Facts.VaultAccess -> item("access") { Access(facts.vaultAccess, words?.vault) }
-        is Facts.Settings -> settings(signed, facts.settings, isExact, turnsExact, words?.settings)
+        is Facts.Settings -> settings(signed, facts.settings, isExact, turnsExact, faces, words?.settings)
         null -> Unit
     }
     if (facts != null) lengths(page, signed, taps, words)
@@ -246,7 +247,7 @@ private fun Inside(content: @Composable () -> Unit) = Column(Modifier.padding(ho
 private fun Exactly(id: String) = Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { Paragraph(exact(id), Letters.Code, Tone.Soft) }
 
 @Composable
-private fun Holds(holder: Holder, words: io.cortexkit.alfonso.bridge.approvalwords.Sentence?) {
+private fun Holds(holder: Holder, words: io.cortexkit.alfonso.bridge.sentences.Sentence?) {
     val id = when (holder) {
         is Holder.Fonso -> holder.name.apart
         is Holder.Project -> holder.named.apart

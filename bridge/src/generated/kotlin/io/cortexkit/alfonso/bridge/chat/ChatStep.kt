@@ -37,7 +37,7 @@ data class Step(
     val output: Printing?,
     /** How large the output is, as long as it isn't here. */
     val size: Long?,
-    /** How the command has ended, if Code Tools has said it. */
+    /** How the command has ended, if Agent Foundational Toolkit has said it. */
     val end: End?,
     /** Pictures that the call has given back. `phone-documents` loads them by these names. */
     val pictures: List<io.cortexkit.alfonso.bridge.documents.Picture>,
@@ -94,7 +94,7 @@ enum class Origin {
     /** It's stored with the call, as the Fonso has read it. */
     Stored,
 
-    /** The command prints it, and Code Tools tells it. */
+    /** The command prints it, and Agent Foundational Toolkit tells it. */
     Running,
 
     /** The screen of a program that draws on a whole one. */

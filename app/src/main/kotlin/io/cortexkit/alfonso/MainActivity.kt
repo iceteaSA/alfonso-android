@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso
 
+import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
@@ -27,6 +28,8 @@ import io.cortexkit.alfonso.ui.windowLayout
 class MainActivity : ComponentActivity() {
     internal var deskKeys: DeskKeys? = null
 
+    // Android lets every screen take the keys first. The library only marks its own version of this function as its own.
+    @SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: KeyEvent): Boolean = deskKeys?.pressed(event) == true || super.dispatchKeyEvent(event)
 
     override fun onProvideKeyboardShortcuts(data: MutableList<KeyboardShortcutGroup>, menu: Menu?, deviceId: Int) {

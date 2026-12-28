@@ -197,6 +197,8 @@ pub enum Effect {
     /// A refusal was taken back. That alone allows nothing: it's asked for again from then on.
     AllowedAgain,
     /// A permission was ended.
+    Revoked,
+    /// A "Don't allow" was taken away, or something was ended and the computer is too old to say what it was.
     Removed,
     /// The history was deleted.
     Deleted,

@@ -29,9 +29,9 @@ text “You stopped the move.”  32,464 142.3x20
 text “Persona, SWE head · Built in”  16,510 328x63
     32,522 60x21 Persona
     32,543 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,573 328x63
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,573 328x63
     32,585 59x21 Made of
-    32,606 176.7x18 24 capabilities, 3 flows, 2 skills
+    32,606 218.7x18 24 capabilities, 3 automations, 2 skills
 button “Do not disturb, On until 3:00 PM”  16,648 328x63
     32,660 101.7x21 Do not disturb
     32,681 96x18 On until 3:00 PM

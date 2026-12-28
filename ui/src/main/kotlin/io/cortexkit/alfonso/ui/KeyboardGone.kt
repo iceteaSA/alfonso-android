@@ -52,4 +52,11 @@ internal fun isKeyboardGone(isFocused: Boolean): Boolean {
     return isFocused && isGone
 }
 
+/** For what comes over a page: the field below gives up its cursor, or its keyboard would stand over what has just come. */
+@Composable
+internal fun LeavesFieldBelow() {
+    val focus = LocalFocusManager.current
+    LaunchedEffect(Unit) { focus.clearFocus() }
+}
+
 private const val CHANGES_KEYBOARD_MS = 1_000L

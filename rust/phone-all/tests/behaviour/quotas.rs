@@ -141,8 +141,7 @@ impl Ledger {
             lasting: now.real,
         };
         let may = open.may_use(id, &tap.reset, tap.read_lasting, clocks);
-        let mut again = UseSavedReset::again(tap.reset.clone(), tap.read_at);
-        again.read_lasting = tap.read_lasting;
+        let again = UseSavedReset::again(tap.reset.clone(), tap.read_lasting);
         let is_repeat = *tap == again;
         match may {
             MayUse::New if !is_repeat => {

@@ -1,4 +1,4 @@
-//! What the makers of tools have drawn for their calls, as a computer serves it: recorded samples of Code Tools.
+//! What the makers of tools have drawn for their calls, as a computer serves it: recorded samples of Agent Foundational Toolkit.
 
 use std::collections::BTreeMap;
 
@@ -38,7 +38,7 @@ pub struct Makers {
 }
 
 impl Makers {
-    /// Those of Code Tools for its commands and for reading files.
+    /// Those of Agent Foundational Toolkit for its commands and for reading files.
     pub fn of_code_tools() -> Self {
         let mut makers = Self::default();
         let parsed = |text: &str| serde_json::from_str::<Value>(text).expect("a recorded answer");

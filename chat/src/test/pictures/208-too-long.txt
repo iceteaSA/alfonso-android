@@ -3,10 +3,10 @@ text “Couldn’t be sent”  85,462 116x21
     85,462 116x21 Couldn’t be sent
 text “Too long: 77 KB, and this computer takes up to 64 KB. Put the text into a file and attach it.”  60,489 268x60
     60,489 268x60 in 3 lines Too long: 77 KB, and this computer takes up to 64 KB. Put the text into a file and attach it.
-button “Send again”  60,559 96.7x34
-    73,568 70.7x16.3 Send again
-button “Edit”  164.7,559 50.3x34
-    177.7,568 24.3x16.3 Edit
+button “Edit”  60,559 50.3x34
+    73,568 24.3x16.3 Edit
+button “Send again”  118.3,559 96.7x34
+    131.3,568 70.7x16.3 Send again
 button “Delete”  223,559 66.3x34
     236,568 40.3x16.3 Delete
 button “Details”, folded  60,600 268x48

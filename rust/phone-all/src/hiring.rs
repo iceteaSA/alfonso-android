@@ -8,11 +8,13 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use phone_feature::causes::{self, Reasons, Trouble, Wanted};
 use phone_feature::{
     Call, Computer, ComputerKey, ComputerName, Event, Face, Facts, Failure, Feature, FonsoId,
     Millis, Now, Number, Numbers, Offer, OpenHire, Order, PageNumber, Patience, Portrait,
     PortraitSize, QuestionId, Random, Reach, Session, Whose,
 };
+use phone_hiring::Said;
 use phone_hiring::{
     Action, Around, Ask, CannotHire, ComputerThere, Creature, Elsewhere, Ended, Event as Its,
     Field, FormPage, HirePage, HireRequest, Hiring as Form, Inventory, Listed, MadeOf, Member,
@@ -137,6 +139,9 @@ pub struct HiringPage {
     pub hires: Arc<[HireOf]>,
     /// The pictures of all Fonsos that the page names, in the size of a row. The places and the form have them, too.
     pub faces: Arc<[FaceOf]>,
+    /// More about the open hire, also about the one over the form, where its page says only that it couldn't be made and the computer has said
+    /// why.
+    pub refused: Option<Box<Trouble>>,
 }
 
 /// One of the pages.
@@ -155,6 +160,8 @@ pub enum HiringAt {
         /// How far the models of the runner are. Stays [`ReadNow::Yes`] during a repeat of a list that is still starting,
         /// because that list and its reason stay on the page meanwhile.
         models: ReadNow,
+        /// Why the computer has no models to offer.
+        models_trouble: Option<Box<Trouble>>,
         /// The computer that hires.
         computer: ComputerKey,
         /// **To be given to Android's saved state,** each time the newest. With it [`OpenHiring::Again`] opens the form as it was.
@@ -232,7 +239,7 @@ enum What {
     Elsewhere,
     Personas,
     Models(Arc<str>),
-    ModelStatus(Arc<str>, Option<WhyEmpty>),
+    ModelStatus(Arc<str>, Option<WhyEmpty>, Option<Reasons>),
     MadeOf(Arc<str>),
     Question(QuestionId),
 }
@@ -299,6 +306,7 @@ struct FormHere {
     choices: Option<(Arc<str>, Vec<Choice>)>,
     /// Why the last answer for `choices` had no models, even for programs the form cannot name.
     models_why: Option<ModelsWhy>,
+    models_reasons: Option<Reasons>,
     /// When the last models question for this runner left, on the steady clock.
     models_asked_at: Option<Millis>,
     /// The hires as the form has heard of them last. `None` until it has heard of all that were there at the start.
@@ -433,6 +441,7 @@ impl FormHere {
             has_picture: false,
             choices: None,
             models_why: None,
+            models_reasons: None,
             models_asked_at: None,
             told: None,
             pressed: Vec::new(),
@@ -569,7 +578,7 @@ impl Hiring {
         match &result {
             Ok(_) | Err(Failure::Refused { .. }) => patience.learn(since, now.steady),
             Err(Failure::TooSlow) => patience.was_too_short(),
-            Err(Failure::Lost | Failure::NotSent) => {}
+            Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {}
         }
         let (what, computer) = match its {
             Ordered::Reading(what, computer) => (what, computer),
@@ -582,7 +591,7 @@ impl Hiring {
         if !self.readings.iter().any(&is_it) {
             return Vec::new();
         }
-        if let What::ModelStatus(harness, original) = what {
+        if let What::ModelStatus(harness, original, reasons) = what {
             self.readings.retain(|its| !is_it(its));
             let why = self.installations.reason(
                 computer,
@@ -592,17 +601,19 @@ impl Hiring {
                 facts,
                 now.steady,
             );
-            return self.takes_models(harness, Vec::new(), why, facts, now);
+            return self.takes_models(harness, Vec::new(), (why, reasons), facts, now);
         }
         if let What::Models(harness) = &what {
             let is_repeat = matches!(&self.at, At::Form(here)
                 if here.models_why.as_ref().is_some_and(ModelsWhy::looks_again)
                     && here.choices.as_ref().is_some_and(|(held, _)| held == harness));
-            if let Some((choices, why)) = result
-                .as_ref()
-                .ok()
-                .and_then(|body| Some((models::read_choices(body)?, models::read_empty(body))))
-            {
+            if let Some((choices, why, reasons)) = result.as_ref().ok().and_then(|body| {
+                Some((
+                    models::read_choices(body)?,
+                    models::read_empty(body),
+                    models::empty_reasons(body),
+                ))
+            }) {
                 self.readings.retain(|its| !is_it(its));
                 if choices.is_empty() {
                     let call = models::status_call();
@@ -610,13 +621,14 @@ impl Hiring {
                         its.session.is_some()
                             && its.offers.of(call.service, call.operation) == Offer::Yes
                     }) {
-                        return self.wants(What::ModelStatus(harness.clone(), why), &computer);
+                        return self
+                            .wants(What::ModelStatus(harness.clone(), why, reasons), &computer);
                     }
                 }
                 let why = self
                     .installations
                     .reason(computer, harness, why, None, facts, now.steady);
-                return self.takes_models(harness.clone(), choices, why, facts, now);
+                return self.takes_models(harness.clone(), choices, (why, reasons), facts, now);
             }
             if is_repeat {
                 self.readings.retain(|its| !is_it(its));
@@ -748,6 +760,7 @@ impl Hiring {
                 Action::ReadModels { harness } => {
                     here.choices = None;
                     here.models_why = None;
+                    here.models_reasons = None;
                     here.models_asked_at = None;
                     if let Some(at) = self
                         .readings
@@ -785,13 +798,13 @@ impl Hiring {
         &mut self,
         harness: Arc<str>,
         choices: Vec<Choice>,
-        why: Option<ModelsWhy>,
+        empty: (Option<ModelsWhy>, Option<Reasons>),
         facts: &Facts,
         now: Now,
     ) -> Orders {
         if let At::Form(here) = &mut self.at {
             here.choices = Some((harness, choices));
-            here.models_why = why;
+            (here.models_why, here.models_reasons) = empty;
         }
         self.tells_of_the_models(facts, now)
     }
@@ -1296,6 +1309,10 @@ impl Hiring {
                         .map(|its| facts.face(its))
                         .unwrap_or_default(),
                     models: there.map_or(ReadNow::Away, |there| self.read_now(&models, there)),
+                    models_trouble: here
+                        .models_reasons
+                        .as_ref()
+                        .and_then(|reasons| models::trouble(facts, &here.computer, reasons)),
                     computer: here.computer.clone(),
                     saved: here.form.save(),
                 }
@@ -1307,6 +1324,20 @@ impl Hiring {
             HiringAt::Form { form, .. } => form.hire.as_ref(),
             _ => None,
         };
+        let on = match &at {
+            HiringAt::Form { computer, .. } => Some(computer),
+            HiringAt::Hire(Some(its)) => (facts.computers.iter())
+                .find(|computer| computer.name == its.on)
+                .map(|computer| &computer.key),
+            _ => None,
+        };
+        let why = shown.and_then(|page| match &page.said {
+            Some(Said::Reason(why)) => why.unknown(),
+            _ => None,
+        });
+        let refused = on.zip(why).and_then(|(computer, reasons)| {
+            causes::say(facts, computer, PREFRONTAL, Wanted::Change, reasons).map(Box::new)
+        });
         for page in hires.iter().map(|its| &its.page).chain(shown) {
             fonsos.extend(page.head.iter().map(|head| FonsoId::from(&*head.id)));
             fonsos.extend(page.offers.open.clone());
@@ -1318,6 +1349,7 @@ impl Hiring {
             orders.push(Order::Portraits(number, portraits));
         }
         let page = HiringPage {
+            refused,
             at,
             hires: hires.into(),
             faces: faces.into(),

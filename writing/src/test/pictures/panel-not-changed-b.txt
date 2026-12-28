@@ -2,8 +2,8 @@ sheet “Juniper”  10,544.3 340x241.7
 button “Dismiss”  24,554.3 48x48
 button “Claude Opus 5.6  high”  81,554.3 177.3x48
     81,568 153.3x21 Claude Opus 5.6  high
-text “This Fonso can’t switch models yet. An update on home-pc may help.”, is said when it changes  81,602.3 255x36
-    81,602.3 255x36 in 2 lines This Fonso can’t switch models yet. An update on home-pc may help.
+text “This Fonso can’t switch models yet. An update of CortexKit on home-pc may help.”, is said when it changes  81,602.3 255x36
+    81,602.3 255x36 in 2 lines This Fonso can’t switch models yet. An update of CortexKit on home-pc may help.
 button “124k, of 200k usable tokens, 62%”  24,649 312x65
     24,655 43x25 124k
     73,660.7 128.3x18 of 200k usable tokens

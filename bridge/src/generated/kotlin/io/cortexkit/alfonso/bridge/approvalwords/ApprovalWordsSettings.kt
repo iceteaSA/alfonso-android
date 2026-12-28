@@ -1,6 +1,8 @@
 // Made by rust/phone-mirror from alfonso-rules/crates/approval-words/src/settings.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.approvalwords
 
+import io.cortexkit.alfonso.bridge.sentences.Sentence
+
 /** Words around the changes and their effects, in the order of the page and the settings facts. */
 data class SettingsWords(
     /** What to say beside the exact values, in the same order as `Signed::changes`. */
@@ -33,6 +35,8 @@ data class SettingsWords(
     val rollback: List<RollbackWords>,
     /** The heading above the things that aren't shown. */
     val notShown: Sentence?,
+    /** What the no means where it doesn't put the approved settings back. It stands right above the buttons. */
+    val noNote: Sentence?,
 )
 
 /** The app's words for a single change. */
@@ -47,6 +51,30 @@ data class ChangeWords(
     val applies: Sentence?,
     /** The warning that a protection is loosened. */
     val loosens: Sentence?,
+    /** Who changed it, below the values. Nobody signed it. `null` if the computer says nothing about it. */
+    val changedBy: ChangedByWords?,
+)
+
+/** Who changed a setting: `changed_by` makes it. */
+data class ChangedByWords(
+    /**
+     * One for each of [ChangedBy.authors][io.cortexkit.alfonso.bridge.approval.ChangedBy.authors], in the same order,
+     * so a face can stand beside it.
+     */
+    val authors: List<AuthorWords>,
+    /**
+     * That somebody else had a part in it, or that nobody knows who it was. It has to stand there: the names alone say
+     * too much.
+     */
+    val others: Sentence?,
+)
+
+/** One of those who changed a setting. */
+data class AuthorWords(
+    /** What they did. */
+    val line: Sentence,
+    /** What they wrote about their command, as a quotation below it. */
+    val wrote: Sentence?,
 )
 
 /** A setting written by the app or by its author. */

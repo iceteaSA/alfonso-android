@@ -1,12 +1,12 @@
-sheet “Installation”  0,391 360x429
-heading “Installation”  22,417 95.7x25
-    22,417 95.7x25 Installation
-text “Verified first-party version, @cortexkit/persona-cto, Technical lead, CortexKit · 1.0.0”  22,458 316x58
-    54,458 104.7x21 Technical lead
-    74,479 92x18 CortexKit · 1.0.0
-    54,497 161.3x19 @cortexkit/persona-cto
-text “Another installed package holds this one at its version. Change it on the computer first.”  30,540 300x40
-    30,540 300x40 in 2 lines Another installed package holds this one at its version. Change it on the computer first.
+sheet “Installation”  0,371 360x449
+heading “Installation”  22,397 95.7x25
+    22,397 95.7x25 Installation
+text “Verified first-party version, @cortexkit/persona-cto, Technical lead, CortexKit · 1.0.0”  22,438 316x58
+    54,438 104.7x21 Technical lead
+    74,459 92x18 CortexKit · 1.0.0
+    54,477 161.3x19 @cortexkit/persona-cto
+text “Another installed package needs this one at its version. Change that other package on the computer first.”  30,520 300x60
+    30,520 300x60 in 3 lines Another installed package needs this one at its version. Change that other package on the computer first.
 text “@cortexkit/persona-writer”  30,585 183.3x19
     30,585 183.3x19 @cortexkit/persona-writer
 text “Nothing has been installed.”  22,628 168.7x20

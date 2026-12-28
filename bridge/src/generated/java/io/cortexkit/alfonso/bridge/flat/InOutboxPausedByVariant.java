@@ -8,11 +8,12 @@ public final class InOutboxPausedByVariant {
   public static final int SignIn = 0;
   public static final int AccountLimit = 1;
   public static final int SpendLimit = 2;
-  public static final int HeldTool = 3;
-  public static final int Restart = 4;
-  public static final int Other = 5;
+  public static final int SpendCheck = 3;
+  public static final int HeldTool = 4;
+  public static final int Restart = 5;
+  public static final int Other = 6;
 
-  public static final String[] names = { "SignIn", "AccountLimit", "SpendLimit", "HeldTool", "Restart", "Other", };
+  public static final String[] names = { "SignIn", "AccountLimit", "SpendLimit", "SpendCheck", "HeldTool", "Restart", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

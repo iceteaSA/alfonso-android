@@ -1,11 +1,11 @@
 button “Back”  14,38 44x44
 heading “Catalog”  150.7,50 58.7x19.7
     150.7,50 58.7x19.7 Catalog
-button “Verified first-party version, Tidy the board, CortexKit, Keeps a Fonso’s board true: finds forgotten work and waits that no longer wait on anything., Flow · Used by 4 Fonsos, Update available”  16,88 328x140
+button “Verified first-party version, Tidy the board, CortexKit, Keeps a Fonso’s board true: finds forgotten work and waits that no longer wait on anything., Automation · Used by 4 Fonsos, Update available”  16,88 328x140
     64,69 104x21 Tidy the board
     84,90 53.3x18 CortexKit
     64,111 239x60 in 3 lines Keeps a Fonso’s board true: finds forgotten work and waits that no longer wait on anything.
-    64,175 140x18 Flow · Used by 4 Fonsos
+    64,175 180x18 Automation · Used by 4 Fonsos
     64,197 97x18 Update available
 button “Verified first-party version, Software engineering, CortexKit, How a software project’s memories are kept and maintained., Memory pack · Used by 3 projects”  16,228 328x130
     64,241 154.7x21 Software engineering

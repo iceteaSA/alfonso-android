@@ -831,6 +831,8 @@ pub enum Why {
     Unreachable,
     /// The computer is being updated.
     Updating,
+    /// The computer is being brought back from a backup and takes nothing until that's done, which can be hours.
+    Restoring,
     /// This phone couldn't write it down.
     NotStored,
     /// The Fonso is moving to another computer, and that has taken too long.

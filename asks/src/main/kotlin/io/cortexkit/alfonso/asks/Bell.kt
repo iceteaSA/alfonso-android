@@ -62,6 +62,7 @@ import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.DeletionCard
 import io.cortexkit.alfonso.ui.things.WaitsCard
 import io.cortexkit.alfonso.ui.things.fonso
 import io.cortexkit.alfonso.ui.timed
@@ -252,7 +253,9 @@ private fun PageScope.shows(bell: Bell, tab: BellTab, does: (OnBell) -> Unit, go
     val isApprovals = tab != BellTab.Asks
     val rows = bell.account?.rows.orEmpty()
     val isDeleted = DeviceRow.Deletion in rows
-    if (isApprovals) bell.deletion?.let { deletion(it, does) }
+    if (isApprovals) bell.deletion?.let { deletion ->
+        item("deletion") { DeletionCard(deletion, { does(OnBell.CancelDeletion(it)) }, { does(OnBell.CheckAccount) }) }
+    }
     computers(bell.facts)
     val places = bell.rows.withIndex()
     val elsewhere = places.filter { it.value.key is NeedsKey.Feature }.takeIf { tab == BellTab.All }.orEmpty()

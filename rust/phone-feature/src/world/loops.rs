@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
 use phone_approval::{Checked, NoCheck, NotHere, SigningHere};
-use phone_changes::{Answer, Call, ChangeId, CommandId, Outcome, StorageTrouble};
+use phone_changes::{Answer, Call, ChangeId, CommandId, Outcome, StorageTrouble, WhyNot};
 use phone_link::ComputerId;
 use phone_recovery::Which;
 use phone_views::{ChatOf, ComputerKey, ComputerName, Face, FonsoId, Millis, Now, Reach};
@@ -1723,7 +1723,7 @@ impl<T: Toy> World<T> {
                     self.notes(format!("a hire goes out: {}", call.params));
                     let chance = if self.is_calm { 9 } else { self.dice.below(10) };
                     let outcome = match chance {
-                        0 => Outcome::DidNotRun { updating: false },
+                        0 => Outcome::DidNotRun(WhyNot::NotReady),
                         1 => Outcome::Unknown,
                         2 | 3 => {
                             self.toy.changes(&computer, &call);
@@ -2044,7 +2044,9 @@ fn ended(said: Said) -> TapEnd {
             detail,
             message,
         },
-        Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => TapEnd::MayHaveRun,
+        Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+            TapEnd::MayHaveRun
+        }
     }
 }
 

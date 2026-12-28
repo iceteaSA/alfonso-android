@@ -159,8 +159,10 @@ impl Entry {
                 ))
             })
             .unwrap_or_default();
+        let was_allowed = entry.text("was") == Some("allow");
         let effect = match (&what, effect) {
             (What::DenialLifted, _) => Effect::AllowedAgain,
+            (What::PermissionRemoved, _) if was_allowed => Effect::Revoked,
             (What::PermissionRemoved, _) => Effect::Removed,
             (What::HistoryDeleted, _) => Effect::Deleted,
             (What::Request(_) | What::PermissionGiven, Some("grant")) => Effect::Allowed,

@@ -457,7 +457,10 @@ fn something(world: &mut World, ids: &[String]) {
         23 | 24 => world.change_network(known_after),
         25 | 26 => {
             let manner = match world.random.below(7) {
-                0 => Manner::DoesNotRun(phone_core::NotRun::Updating),
+                0 => Manner::DoesNotRun(
+                    (world.random)
+                        .one_of(&[phone_core::NotRun::Updating, phone_core::NotRun::Restoring]),
+                ),
                 1 => Manner::DoesNotRun(phone_core::NotRun::NotReady),
                 2 => Manner::Vanishes,
                 3 => Manner::LosesTheAnswer,

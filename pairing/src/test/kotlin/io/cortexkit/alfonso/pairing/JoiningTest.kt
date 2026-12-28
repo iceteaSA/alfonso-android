@@ -16,6 +16,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
@@ -29,10 +30,22 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
 import io.cortexkit.alfonso.bridge.AccountComputers
+import io.cortexkit.alfonso.bridge.AccountRow
+import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.ComputerName
+import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.Reason
 import io.cortexkit.alfonso.bridge.SignedOut
 import io.cortexkit.alfonso.bridge.WhySignedOut
+import io.cortexkit.alfonso.bridge.devices.Cancelled
+import io.cortexkit.alfonso.bridge.devices.CardId
+import io.cortexkit.alfonso.bridge.devices.Deletion
+import io.cortexkit.alfonso.bridge.devices.DeletionStands
+import io.cortexkit.alfonso.bridge.devices.Kind
+import io.cortexkit.alfonso.bridge.devices.Line
+import io.cortexkit.alfonso.bridge.devices.SignIn
+import io.cortexkit.alfonso.bridge.devices.Start
 import io.cortexkit.alfonso.bridge.join.Address
 import io.cortexkit.alfonso.bridge.join.Again
 import io.cortexkit.alfonso.bridge.join.Page
@@ -64,12 +77,15 @@ class JoiningTest : ScreenTest() {
     private val ada = Address("ada@harbour.example")
     private val signIn = Page.SignIn(null, null, null, phoneName = "Pixel 9", nameIsEmpty = false)
     private val noComputer = Page.NoComputer(false)
+    private val nonePaired = AccountComputers(emptyList(), canConfirm = false)
+    private val aComputer = AccountComputers(listOf(AccountRow(ComputerKey("juniper"), ComputerName("Juniper", null), true, null)), canConfirm = true)
+    private val deletion = Deletion(CardId(Kind.Deletion, "d1"), now - 86_400_000, SignIn.GitHub, Start(now + 86_400_000, null, false), DeletionStands.Waits, null)
 
     @Composable
     private fun Joining(
         page: Page, phone: ThisPhone = ThisPhone(NetworkRight.Given), signedOut: SignedOut? = null, lost: Reason? = null, heard: MutableList<Any> = ArrayList(),
-        account: AccountComputers? = null, unfinished: List<Unfinished> = emptyList(),
-    ) = JoiningScreen(page, phone, account, unfinished, signedOut, lost, { heard += it }, { heard += it }) { ScanPage(CameraIs.Looking, it) { Spacer(Modifier) } }
+        account: AccountComputers? = null, unfinished: List<Unfinished> = emptyList(), actions: NoComputerActions? = null,
+    ) = JoiningScreen(page, phone, account, unfinished, signedOut, lost, { heard += it }, { heard += it }, noComputer = actions) { ScanPage(CameraIs.Looking, it) { Spacer(Modifier) } }
 
     // ---- How they look ----
 
@@ -129,8 +145,59 @@ class JoiningTest : ScreenTest() {
 
     @Test
     fun noComputer() {
-        looks("04-no-computer", Display.all) { Joining(noComputer) }
-        looks("04-after-all") { Joining(Page.NoComputer(true)) }
+        val displays = Display.all + listOf(Display.LargeDark, Display.Side, Display.Tablet)
+        val actions = NoComputerActions({}, null) {}
+        looks("04-no-computer", displays) { Joining(noComputer, account = nonePaired, actions = actions) }
+        looks("04-after-all") { Joining(Page.NoComputer(true), actions = actions) }
+        looks("04-no-pairing-yet") { Joining(noComputer, account = aComputer, actions = actions) }
+        looks("04-deletion-waits", displays) { Joining(noComputer, account = nonePaired, actions = actions.copy(deletion = deletion)) }
+        for ((name, value) in listOf(
+            "cancelling" to deletion.copy(stands = DeletionStands.BeingCancelled),
+            "refused" to deletion.copy(line = Line.Refused),
+            "unsure" to deletion.copy(stands = DeletionStands.Unsure),
+            "due" to deletion.copy(starts = Start(now, null, true)),
+            "cancelled" to deletion.copy(stands = DeletionStands.Cancelled(Cancelled.ByThisPhone)),
+        )) looks("04-deletion-$name") { Joining(noComputer, account = nonePaired, actions = actions.copy(deletion = value)) }
+    }
+
+    @Test
+    fun `settings is named and disappears while scanning`() {
+        var taps = 0
+        val actions = NoComputerActions({ taps++ }, null) {}
+        screen({ Joining(noComputer, account = aComputer, actions = actions) }, Display.Large) {
+            val settings = onNodeWithContentDescription("Settings")
+            settings.performTouchInput { click() }
+            assertEquals(1, taps)
+            onNodeWithText("Scan the code").performScrollTo().performTouchInput { click() }
+            settings.assertDoesNotExist()
+            runOnUiThread { activity!!.onBackPressedDispatcher.onBackPressed() }
+            settings.assertExists()
+        }
+    }
+
+    @Test
+    fun `the deletion card follows account changes without leaving setup`() {
+        var current by mutableStateOf<Deletion?>(null)
+        val heard = ArrayList<OnAccount>()
+        screen({ Joining(noComputer, account = nonePaired, actions = NoComputerActions({}, current) { heard += it }) }) {
+            val cancel = onNodeWithText("Cancel deletion")
+            cancel.assertDoesNotExist()
+            runOnUiThread { current = deletion }
+            onNodeWithText("GitHub").assertExists()
+            cancel.performTouchInput { click() }
+            assertEquals(listOf(OnAccount.CancelDeletion(deletion.id)), heard)
+            runOnUiThread { current = deletion.copy(stands = DeletionStands.BeingCancelled) }
+            cancel.assertIsNotEnabled()
+            runOnUiThread { current = deletion.copy(stands = DeletionStands.Unsure) }
+            onNodeWithText("Check again").performScrollTo().performTouchInput { click() }
+            assertEquals(listOf(OnAccount.CancelDeletion(deletion.id), OnAccount.LookAgain), heard)
+            runOnUiThread { current = deletion.copy(stands = DeletionStands.Cancelled(Cancelled.ByThisPhone)) }
+            onNodeWithText("Deletion cancelled.").assertExists()
+            cancel.assertDoesNotExist()
+            runOnUiThread { current = null }
+            onNodeWithText("Deletion cancelled.").assertDoesNotExist()
+            onNodeWithText("Set up your computer").assertExists()
+        }
     }
 
     @Test

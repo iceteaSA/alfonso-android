@@ -2,9 +2,11 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import com.google.flatbuffers.FlatBufferBuilder
+import io.cortexkit.alfonso.bridge.approval.Author as AuthorOfApproval
 import io.cortexkit.alfonso.bridge.approval.Change as ChangeOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChangeRow as ChangeRowOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChangeWords as ChangeWordsOfApproval
+import io.cortexkit.alfonso.bridge.approval.ChangedBy as ChangedByOfApproval
 import io.cortexkit.alfonso.bridge.approval.Check as CheckOfApproval
 import io.cortexkit.alfonso.bridge.approval.CheckAbout as CheckAboutOfApproval
 import io.cortexkit.alfonso.bridge.approval.Choosing as ChoosingOfApproval
@@ -66,10 +68,12 @@ import io.cortexkit.alfonso.bridge.approval.What as WhatOfApproval
 import io.cortexkit.alfonso.bridge.approval.Who as WhoOfApproval
 import io.cortexkit.alfonso.bridge.approval.Worktrees as WorktreesOfApproval
 import io.cortexkit.alfonso.bridge.approval.Yes as YesOfApproval
+import io.cortexkit.alfonso.bridge.flat.InApprovalAuthor as FlatInApprovalAuthor
 import io.cortexkit.alfonso.bridge.flat.InApprovalChange as FlatInApprovalChange
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeRow as FlatInApprovalChangeRow
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeVariant as FlatInApprovalChangeVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeWords as FlatInApprovalChangeWords
+import io.cortexkit.alfonso.bridge.flat.InApprovalChangedBy as FlatInApprovalChangedBy
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheck as FlatInApprovalCheck
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheckAbout as FlatInApprovalCheckAbout
 import io.cortexkit.alfonso.bridge.flat.InApprovalCheckAboutVariant as FlatInApprovalCheckAboutVariant
@@ -1305,6 +1309,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInApprovalSigned.addOnlyNo(to, onlyNo)
         FlatInApprovalSigned.addSaysItself(to, saysItself)
         FlatInApprovalSigned.addChanges(to, changes)
+        FlatInApprovalSigned.addNoDoes(to, from.noDoes.ordinal)
         FlatInApprovalSigned.addThings(to, things)
         FlatInApprovalSigned.addLengths(to, lengths)
         FlatInApprovalSigned.addLength(to, length)
@@ -1341,10 +1346,12 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inApprovalChangeRow(from: ChangeRowOfApproval): Int {
         val words = from.words?.let { inApprovalChangeWords(it) } ?: 0
+        val changedBy = from.changedBy?.let { inApprovalChangedBy(it) } ?: 0
         FlatInApprovalChangeRow.startInApprovalChangeRow(to)
         FlatInApprovalChangeRow.addChange(to, from.change)
         FlatInApprovalChangeRow.addLoosens(to, from.loosens)
         FlatInApprovalChangeRow.addWords(to, words)
+        FlatInApprovalChangeRow.addChangedBy(to, changedBy)
         return FlatInApprovalChangeRow.endInApprovalChangeRow(to)
     }
 
@@ -1359,6 +1366,24 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInApprovalChangeWords.addFrom(to, itsFrom)
         FlatInApprovalChangeWords.addTo(to, itsTo)
         return FlatInApprovalChangeWords.endInApprovalChangeWords(to)
+    }
+
+    fun inApprovalChangedBy(from: ChangedByOfApproval): Int {
+        val authors = places(from.authors) { inApprovalAuthor(it) }
+        FlatInApprovalChangedBy.startInApprovalChangedBy(to)
+        FlatInApprovalChangedBy.addAuthors(to, authors)
+        FlatInApprovalChangedBy.addOthers(to, from.others)
+        return FlatInApprovalChangedBy.endInApprovalChangedBy(to)
+    }
+
+    fun inApprovalAuthor(from: AuthorOfApproval): Int {
+        val who = inApprovalWho(from.who)
+        val wrote = from.wrote?.let { text(it.text) } ?: 0
+        FlatInApprovalAuthor.startInApprovalAuthor(to)
+        FlatInApprovalAuthor.addWho(to, who)
+        FlatInApprovalAuthor.addByCommand(to, from.byCommand)
+        FlatInApprovalAuthor.addWrote(to, wrote)
+        return FlatInApprovalAuthor.endInApprovalAuthor(to)
     }
 
     fun inApprovalSwitch(from: SwitchOfApproval): Int {

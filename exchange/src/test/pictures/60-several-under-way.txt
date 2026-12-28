@@ -1,17 +1,17 @@
-sheet “Send to”  0,318 360x502
-button “Done”  277.7,350 70.3x44
-    295.7,362 34.3x20 Done
-text “Juniper, Sending…”  16,400 328x63
-    82,412 55x21 Juniper
-    82,433 55.7x18 Sending…
-text “Moss, Alfonso sends it as soon as its computer can be reached”, is said when it changes  16,475 328x81
-    82,487 39.7x21 Moss
-    82,508 210x36 in 2 lines Alfonso sends it as soon as its computer can be reached
-text “Wren, It isn’t known whether it reached Wren. Look in the chat.”, is said when it changes  16,568 328x81
-    82,580 37.7x21 Wren
-    82,601 210x36 in 2 lines It isn’t known whether it reached Wren. Look in the chat.
-text “Harbour walk, Not sent. The room has closed.”, is said when it changes  16,661 328x63
-    82,673 96.3x21 Harbour walk
-    82,694 180.3x18 Not sent. The room has closed.
-text “What wasn’t sent is in the room. You can change it or send it again there.”  24,736 312x36
-    24,736 312x36 in 2 lines What wasn’t sent is in the room. You can change it or send it again there.
+sheet “Send to”  0,336 360x484
+button “Done”  277.7,368 70.3x44
+    295.7,380 34.3x20 Done
+text “Juniper, Sending…”  16,418 328x63
+    82,430 55x21 Juniper
+    82,451 55.7x18 Sending…
+text “Moss, Alfonso sends it as soon as its computer can be reached”, is said when it changes  16,493 328x81
+    82,505 39.7x21 Moss
+    82,526 210x36 in 2 lines Alfonso sends it as soon as its computer can be reached
+text “Wren, It isn’t known whether it reached Wren. Look in the chat.”, is said when it changes  16,586 328x81
+    82,598 37.7x21 Wren
+    82,619 210x36 in 2 lines It isn’t known whether it reached Wren. Look in the chat.
+text “Harbour walk, Not sent. The room has closed.”, is said when it changes  16,679 328x63
+    82,691 96.3x21 Harbour walk
+    82,712 180.3x18 Not sent. The room has closed.
+text “What wasn’t sent is in the room.”  24,754 184.7x18
+    24,754 184.7x18 What wasn’t sent is in the room.

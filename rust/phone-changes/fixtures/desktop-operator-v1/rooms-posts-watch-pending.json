@@ -7,13 +7,13 @@
     "kind": "changes",
     "pending": [
       {
-        "createdAt": 1800000004000,
-        "eventId": "ev:17:rm_shared_release:32:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:1:l:1:4",
+        "createdAt": 1800000006000,
+        "eventId": "ev:17:rm_shared_release:32:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb:1:l:13:1800000009001",
         "kind": "post",
-        "reason": "rate_limited",
+        "reason": "invalid_request",
         "sendId": "refused-post",
         "state": "rejected",
-        "text": "Rate-limited operator post"
+        "text": "Refused operator post"
       }
     ],
     "servedSeq": 5

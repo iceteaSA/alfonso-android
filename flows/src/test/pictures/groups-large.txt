@@ -1,15 +1,15 @@
 button “Back”  14,38 44x44
-heading “Flows”  152.7,47.7 54.3x24.3
-    152.7,47.7 54.3x24.3 Flows
-tab “Flows”, chosen  16,92.7 164x46.3
-    64,100.7 68.3x30.3 Flows
-tab “Templates”, not chosen  180,92.7 164x46.3
-    200.3,100.7 123.3x30.3 Templates
-field “Search flows, ”  16,140 328x48
+heading “Automations”  120.3,47.7 119.3x24.3
+    120.3,47.7 119.3x24.3 Automations
+tab “Automations”, chosen  16,92.7 184.7x46.3
+    33.3,100.7 150.3x30.3 Automations
+tab “Templates”, not chosen  200.7,92.7 143.3x46.3
+    218,100.7 123.3x30.3 Templates
+field “Search, ”  16,140 328x48
     16,140 200x37 
-    60,144 160.7x40.3 Search flows
-DropdownList “All flows”  16,190 164x44
-    50,197 101x30.3 All flows
+    60,144 86.3x40.3 Search
+DropdownList “All automations”  16,190 247.7x44
+    50,197 184.7x30.3 All automations
 button “Tidy this Fonso’s board, Keeps each board’s forgotten work and dates in order., Alfonso persona, 7 Fonsos”  16,246 328x306.7
     61,259 244x74 in 2 lines Tidy this Fonso’s board
     30,338 300x112 in 3 lines Keeps each board’s forgotten work and dates in order.

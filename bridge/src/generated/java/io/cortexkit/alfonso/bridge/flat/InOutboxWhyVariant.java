@@ -15,31 +15,32 @@ public final class InOutboxWhyVariant {
   public static final int Paused = 7;
   public static final int NoAccount = 8;
   public static final int SpendingPlacementChanged = 9;
-  public static final int NoProgram = 10;
-  public static final int ProgramSwitchedOff = 11;
-  public static final int NoFolder = 12;
-  public static final int NotRestored = 13;
-  public static final int NotBackedUp = 14;
-  public static final int WasMoving = 15;
-  public static final int ModelGone = 16;
-  public static final int NotDelivered = 17;
-  public static final int HostRefused = 18;
-  public static final int Archived = 19;
-  public static final int Released = 20;
-  public static final int NotAllowed = 21;
-  public static final int RunnerRefused = 22;
-  public static final int NotChecked = 23;
-  public static final int Invalid = 24;
-  public static final int TooLarge = 25;
-  public static final int RequestTooLong = 26;
-  public static final int IdConflict = 27;
-  public static final int Files = 28;
-  public static final int File = 29;
-  public static final int RoomEnded = 30;
-  public static final int NotInRoom = 31;
-  public static final int Unknown = 32;
+  public static final int SpendCheckUnavailable = 10;
+  public static final int NoProgram = 11;
+  public static final int ProgramSwitchedOff = 12;
+  public static final int NoFolder = 13;
+  public static final int NotRestored = 14;
+  public static final int NotBackedUp = 15;
+  public static final int WasMoving = 16;
+  public static final int ModelGone = 17;
+  public static final int NotDelivered = 18;
+  public static final int HostRefused = 19;
+  public static final int Archived = 20;
+  public static final int Released = 21;
+  public static final int NotAllowed = 22;
+  public static final int RunnerRefused = 23;
+  public static final int NotChecked = 24;
+  public static final int Invalid = 25;
+  public static final int TooLarge = 26;
+  public static final int RequestTooLong = 27;
+  public static final int IdConflict = 28;
+  public static final int Files = 29;
+  public static final int File = 30;
+  public static final int RoomEnded = 31;
+  public static final int NotInRoom = 32;
+  public static final int Unknown = 33;
 
-  public static final String[] names = { "MayHaveArrived", "Refused", "TakenBack", "TooLong", "Moved", "NotPaired", "ChatNotRunning", "Paused", "NoAccount", "SpendingPlacementChanged", "NoProgram", "ProgramSwitchedOff", "NoFolder", "NotRestored", "NotBackedUp", "WasMoving", "ModelGone", "NotDelivered", "HostRefused", "Archived", "Released", "NotAllowed", "RunnerRefused", "NotChecked", "Invalid", "TooLarge", "RequestTooLong", "IdConflict", "Files", "File", "RoomEnded", "NotInRoom", "Unknown", };
+  public static final String[] names = { "MayHaveArrived", "Refused", "TakenBack", "TooLong", "Moved", "NotPaired", "ChatNotRunning", "Paused", "NoAccount", "SpendingPlacementChanged", "SpendCheckUnavailable", "NoProgram", "ProgramSwitchedOff", "NoFolder", "NotRestored", "NotBackedUp", "WasMoving", "ModelGone", "NotDelivered", "HostRefused", "Archived", "Released", "NotAllowed", "RunnerRefused", "NotChecked", "Invalid", "TooLarge", "RequestTooLong", "IdConflict", "Files", "File", "RoomEnded", "NotInRoom", "Unknown", };
 
   public static String name(int e) { return names[e]; }
 }

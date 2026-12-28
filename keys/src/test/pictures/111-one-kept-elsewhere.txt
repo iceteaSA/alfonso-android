@@ -11,5 +11,5 @@ button “Claude plugin for OpenCode”  16,348 328x50
     32,362.7 202x21 Claude plugin for OpenCode
 button “Model Runner”  16,398 328x50
     32,412.7 101x21 Model Runner
-text “Kept only on studio. home-pc hasn’t heard of it yet, so it still has its copy.”  24,460 312x36
-    24,460 312x36 in 2 lines Kept only on studio. home-pc hasn’t heard of it yet, so it still has its copy.
+text “From now on, only studio keeps it. home-pc hasn’t heard of that yet, so it still has its copy.”  24,460 312x36
+    24,460 312x36 in 2 lines From now on, only studio keeps it. home-pc hasn’t heard of that yet, so it still has its copy.

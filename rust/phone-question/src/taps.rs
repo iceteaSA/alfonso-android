@@ -212,6 +212,7 @@ impl Question {
                     NotSent::WithoutPhotos => Why::WithoutPhotos,
                     NotSent::Unreachable => Why::Unreachable,
                     NotSent::Updating => Why::Updating,
+                    NotSent::Restoring => Why::Restoring,
                     NotSent::NotStored => Why::NotStored,
                     NotSent::TakenBack => return,
                 };

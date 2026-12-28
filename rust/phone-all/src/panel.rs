@@ -7,14 +7,15 @@
 use std::collections::{BTreeMap, VecDeque};
 use std::sync::Arc;
 
+use phone_feature::causes::{self, Reasons, Trouble, Wanted};
 use phone_feature::{
     Call, Change, ComputerKey, ComputerName, Event, Face, Facts, Failure, Feature, FleetRow,
     FonsoId, Lane, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience, Portrait,
     PortraitSize, Random, Tap, TapEnd, Whose,
 };
 use phone_panel::{
-    AskId, ChangeId, Choice, Empty, End, Event as Its, Models, Name, NextModel, Offered, OnPanel,
-    Order as Wants, Page, Panel as Rules, StandIn, Stands, details_of, set_model,
+    AskId, ChangeId, Choice, Empty, End, Event as Its, ListIs, Models, Name, NextModel, Offered,
+    OnPanel, Order as Wants, Page, Panel as Rules, StandIn, Stands, details_of, set_model,
 };
 use phone_programs::Program;
 use phone_wire::services::{OCCIPITAL, PREFRONTAL, STRIATUM};
@@ -57,6 +58,8 @@ pub struct PanelPage {
     pub on: Option<Arc<ComputerName>>,
     /// The line of the model and the list.
     pub its: Arc<Page>,
+    /// Why the list is empty or couldn't be read, if the computer has said why.
+    pub trouble: Option<Box<Trouble>>,
 }
 
 /// What the rules were told last of a Fonso.
@@ -91,6 +94,9 @@ pub struct Panel {
     program: Option<Arc<str>>,
     model_read: Option<(AskId, ComputerKey, Arc<str>)>,
     status_read: Option<(AskId, Option<phone_wire::WhyEmpty>)>,
+    /// The computer and the service that were asked for the list last, and why there was none.
+    list_from: Option<(ComputerKey, &'static str)>,
+    list_reasons: Option<Reasons>,
     installations: models::Installations,
     /// The rules have heard something since the page was made from them.
     is_new: bool,
@@ -191,6 +197,8 @@ impl Panel {
                     .find(|its| its.session == Some(session))
                     .map(|computer| (id, computer.key.clone(), program.into()));
                 let call = models::choices_of(&module, harness.as_deref());
+                self.list_from = (self.model_read.as_ref())
+                    .map(|(_, computer, _)| (computer.clone(), call.service));
                 self.asks(Ordered::Models(id), session, call, now)
             }
             Wants::Forget(id) => {
@@ -357,7 +365,14 @@ impl Panel {
         };
         let known = facts.fonso(fonso);
         let on = known.and_then(|its| facts.computer(its.on?));
+        let is_missing = matches!(its.list.is, ListIs::Failed | ListIs::NothingToChoose(_));
+        let reasons = self.list_reasons.as_ref().filter(|_| is_missing);
+        let trouble = reasons.zip(self.list_from.as_ref());
+        let trouble = trouble.and_then(|(reasons, (computer, service))| {
+            causes::say(facts, computer, service, Wanted::Reading, reasons).map(Box::new)
+        });
         let page = PanelPage {
+            trouble,
             fonso: fonso.clone(),
             name: known.and_then(|its| its.name.clone()),
             face: facts.face(&portrait),
@@ -390,7 +405,7 @@ impl Panel {
             match &result {
                 Ok(_) | Err(Failure::Refused { .. }) => patience.learn(asked.at, now.steady),
                 Err(Failure::TooSlow) => patience.was_too_short(),
-                Err(Failure::Lost | Failure::NotSent) => {}
+                Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {}
             }
         }
         let its = match what {
@@ -418,6 +433,10 @@ impl Panel {
                         now,
                     );
                 }
+                self.list_reasons = match &result {
+                    Ok(body) => models::empty_reasons(body),
+                    Err(failure) => failure.reasons(),
+                };
                 let list = result.ok().and_then(|body| {
                     Some((models::read_choices(&body)?, models::read_empty(&body)))
                 });
@@ -433,7 +452,7 @@ impl Panel {
                         self.installations
                             .reason(computer, &harness, original, None, facts, now.steady)
                     } else {
-                        original.map(Into::into)
+                        original.and_then(phone_programs::ModelsWhy::from_reason)
                     };
                     Some(fallback(choices, why))
                 } else {

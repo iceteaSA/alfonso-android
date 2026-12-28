@@ -7,12 +7,13 @@
 //! **After that word the computer may have added this phone although its answer is missing.** So from then on nothing here says that
 //! nothing was paired, unless the computer has said so itself. The library keeps a receipt for a day, and the person can check again.
 
+use phone_causes::Reasons;
 use phone_merge::ComputerKey;
 
 use crate::events::{Action, ConfirmProgress, ConfirmResult, Looked, Millis, PairingId};
 use crate::limits::{COMPARING, LOOKING_AGAIN};
 use crate::machine::World;
-use crate::page::{ConfirmEnd, ConfirmPhase, Page};
+use crate::page::{ConfirmEnd, ConfirmPhase, Page, explained};
 use crate::turn::Turn;
 
 /// The computer that the person wants, by the account's list.
@@ -38,6 +39,8 @@ pub(crate) enum Confirming {
         /// The computer on which the code was to be confirmed, once its name was known.
         confirmer: Option<String>,
         why: ConfirmEnd,
+        /// What the library knows about a [`ConfirmEnd::Failed`].
+        reasons: Option<Reasons>,
         /// The library's own end is still on its way. After the person's word it can still be a yes.
         still: Option<PairingId>,
         /// The computer is being asked what has become of it.
@@ -96,6 +99,7 @@ impl Confirming {
             target,
             confirmer: None,
             why: ConfirmEnd::NoAnswer,
+            reasons: None,
             still: None,
             looking: None,
         };
@@ -129,7 +133,7 @@ impl Confirming {
         }
     }
 
-    pub fn page(&self) -> Page {
+    pub fn page(&self, language: Option<&str>) -> Page {
         match self {
             Self::Running { target, step, .. } => Page::Confirming {
                 computer: target.computer.clone(),
@@ -150,6 +154,7 @@ impl Confirming {
                 target,
                 confirmer,
                 why,
+                reasons,
                 looking,
                 ..
             } => Page::ConfirmingEnded {
@@ -159,6 +164,9 @@ impl Confirming {
                 why: *why,
                 again: why.again(),
                 is_checking: looking.is_some(),
+                trouble: (reasons.as_ref())
+                    .and_then(|its| explained(its, &target.computer, &target.name, language))
+                    .map(Box::new),
             },
         }
     }
@@ -220,6 +228,7 @@ impl Confirming {
                 still: step.has_match().then_some(*pairing),
                 confirmer: step.confirmer(),
                 why: end,
+                reasons: None,
                 looking: None,
             };
         }
@@ -255,6 +264,7 @@ impl Confirming {
             Self::Running { pairing, step, .. } if *pairing == number => {
                 let has_match = step.has_match();
                 let is_connecting = matches!(step, Step::Connecting);
+                let mut known = None;
                 let end = match result {
                     ConfirmResult::Paired if has_match => {
                         return Then::Paired(number, self.target().clone());
@@ -276,11 +286,14 @@ impl Confirming {
                     ConfirmResult::PhonesNotAccepted => ConfirmEnd::PhonesNotAccepted,
                     ConfirmResult::NotSaved => ConfirmEnd::NotSaved,
                     ConfirmResult::Cancelled => ConfirmEnd::Cancelled,
-                    ConfirmResult::Failed => ConfirmEnd::Failed,
+                    ConfirmResult::Failed(why) => {
+                        known = why;
+                        ConfirmEnd::Failed
+                    }
                 };
                 self.ends(end);
-                if let Self::Ended { still, .. } = self {
-                    *still = None;
+                if let Self::Ended { still, reasons, .. } = self {
+                    (*still, *reasons) = (None, known);
                 }
                 Then::Stays
             }

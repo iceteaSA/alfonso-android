@@ -63,6 +63,8 @@ import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.words.ChatWords
 import io.cortexkit.alfonso.words.PostWords
 import io.cortexkit.alfonso.words.R
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.TroubleLines
 import io.cortexkit.alfonso.words.Sentence
 import io.cortexkit.alfonso.words.computerName
 import io.cortexkit.alfonso.words.fonsoName
@@ -100,7 +102,8 @@ internal const val LIT = 2_400
 fun ChatScreen(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
     onBack: (() -> Unit)? = null, onNewest: (Boolean) -> Unit = {}, transcriptTitle: String? = null,
-    onDetails: (() -> Unit)? = null, retainedPlace: TalkPlace? = null, isLive: Boolean = true, programs: ChatPrograms? = null, start: @Composable () -> Unit = {},
+    onDetails: (() -> Unit)? = null, retainedPlace: TalkPlace? = null, isLive: Boolean = true, programs: ChatPrograms? = null,
+    troubleActions: TroubleActions? = null, start: @Composable () -> Unit = {},
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -110,7 +113,8 @@ fun ChatScreen(
     val width = minOf(constraints.maxWidth - edges.getLeft(density, direction) - edges.getRight(density, direction), with(density) { widest.roundToPx() }).coerceAtLeast(1)
     val zone = clock().zone
     val setting = remember(width, density, letters, zone) { Setting(width, density.density, density.fontScale, letters, zone) }
-    InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting, transcriptTitle, widest, onDetails, retainedPlace, isLive, programs)
+    InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting, transcriptTitle, widest, onDetails, retainedPlace, isLive,
+        programs, troubleActions)
 }
 
 /** A work uses the chat's rows, but never opens a message field. */
@@ -129,14 +133,16 @@ private val ReadOnly = OfferedInChat(calls = false, quotes = false, takesBackWai
 @Composable
 fun ChatAtMessage(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit, onBack: () -> Unit, onNewest: () -> Unit,
-    programs: ChatPrograms? = null,
-) = WithBar({ BarButton(say(R.string.chat_to_newest), onNewest) }) { covered -> ChatScreen(page, around, offered, null, covered, pictures, does, goes, onBack, programs = programs) }
+    programs: ChatPrograms? = null, troubleActions: TroubleActions? = null,
+) = WithBar({ BarButton(say(R.string.chat_to_newest), onNewest) }) { covered ->
+    ChatScreen(page, around, offered, null, covered, pictures, does, goes, onBack, programs = programs, troubleActions = troubleActions)
+}
 
 @Composable
 private fun InWidth(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
     onBack: (() -> Unit)?, onNewest: (Boolean) -> Unit, start: @Composable () -> Unit, setting: Setting, transcriptTitle: String?,
-    widest: Dp, onDetails: (() -> Unit)?, retainedPlace: TalkPlace?, isLive: Boolean, programs: ChatPrograms?,
+    widest: Dp, onDetails: (() -> Unit)?, retainedPlace: TalkPlace?, isLive: Boolean, programs: ChatPrograms?, troubleActions: TroubleActions?,
 ) {
     val facts = page?.facts
     val work = (facts?.whose as? Whose.Work)?.title ?: transcriptTitle
@@ -185,6 +191,7 @@ private fun InWidth(
     val why = shown?.why
     val instead = (why as? Why.Restoring)?.text?.let(::own) ?: facts?.let { ChatWords.shows(it.shows, around.name, around.computer)?.let { words -> say(words) } }
     val rows = list?.pieces.orEmpty()
+    val trouble = facts?.trouble?.takeIf { work == null && rows.isEmpty() }
     val atFoot = why == Why.NotBackedUp && rows.isNotEmpty()
     CompositionLocalProvider(LocalLifts provides rememberLifts()) {
         TalkPage(
@@ -193,12 +200,15 @@ private fun InWidth(
             second = if (work != null && around.computer != null) say(computerName(around.computer)) else null,
             actions = if (work != null && !noTranscript) ({ GroupButton(Sign.Gear, say(R.string.chat_detail), { choosesLevel = true }) }) else null,
             under = { Under(remark, facts, around, hasRows = rows.isNotEmpty(), instead.takeUnless { atFoot }) { does(OnChatPage.HasReadRemark) } },
-            empty = { if (instead != null) Empty(instead, if (shown == Shows.NoMessages) Sign.Bubble else Sign.Away) },
+            empty = {
+                if (trouble != null) TroubleLines(trouble, troubleActions)
+                else if (instead != null) Empty(instead, if (shown == Shows.NoMessages) Sign.Bubble else Sign.Away)
+            },
             hasCome = noTranscript || list != null && (rows.isNotEmpty() || shown != Shows.Nothing),
             over = if (!noTranscript && (onBack == null || work != null) && (talk.isAway || facts?.below == Edge.More)) ({
                 RoundButton(Sign.Down, say(R.string.chat_to_newest), { if (facts?.below == Edge.More) does(OnChatPage.Chat(OnChat.ToEnd)) else talk.toNewest() })
             }) else null,
-            heightOf = { it.height }, slide = slide, isLow = true, widest = widest,
+            heightOf = { it.height }, slide = slide, isLow = true, widest = widest, centerEmpty = trouble != null,
         ) { _, piece -> OnePiece(piece, known, isLit = piece.row.key == lit) { lit = null } }
     }
 }

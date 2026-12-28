@@ -123,6 +123,8 @@ pub(crate) struct Held {
 /// What a Fonso waits for that takes no turns.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum HeldBack {
+    /// The chat waits for the Spending Tracker to answer.
+    SpendCheck,
     /// The person has to allow something that it needs, or has refused it.
     NeedsPermission,
     /// Its chat is starting, or waits for something else before it can.
@@ -462,6 +464,7 @@ pub(crate) fn run(row: &FleetRow) -> RunRow<Arc<RunFacts>> {
 
 fn held(from: &phone_wire::Held) -> Held {
     let why = match (&from.state, from.code.as_str()) {
+        (HeldState::Waiting, "spend_check") => HeldBack::SpendCheck,
         (HeldState::Failed, _) => HeldBack::CouldntStart,
         (_, "waiting_for_permission" | "not_allowed") => HeldBack::NeedsPermission,
         _ => HeldBack::Starting,
@@ -469,7 +472,9 @@ fn held(from: &phone_wire::Held) -> Held {
     Held {
         why,
         says: filled(&from.text),
-        card: from.card_id.as_deref().and_then(filled),
+        card: (why != HeldBack::SpendCheck)
+            .then(|| from.card_id.as_deref().and_then(filled))
+            .flatten(),
     }
 }
 

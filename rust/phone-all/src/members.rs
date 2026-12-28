@@ -5,6 +5,7 @@
 
 use std::sync::Arc;
 
+use phone_feature::causes::{self, Reasons, Trouble, Wanted};
 use phone_feature::{
     BoardTrouble, Call, Change, ChatOf, Computer, ComputerKey, ComputerName, Event, Facts, Feature,
     Fonso as Known, FonsoId, Lane, Millis, Now, Numbers, Offer, Order, Owed, PageNumber, Portrait,
@@ -35,6 +36,11 @@ pub struct MembersPage {
     /// same as that one. While the members aren't known, it stands in their place, and so does a computer whose [`reach`](MembersComputer::reach) says
     /// that it doesn't answer. It goes by itself as soon as the room was read again.
     pub trouble: Option<BoardTrouble>,
+    /// More about a new room that wasn't made or a change of the open room that wasn't done, where the page says only that and the computer
+    /// has said why.
+    pub refused: Option<Box<Trouble>>,
+    /// The same for a repair of the open room.
+    pub repair_refused: Option<Box<Trouble>>,
 }
 
 /// A computer that can make a room or has one.
@@ -190,7 +196,14 @@ impl Members {
             reach: its.reach,
         });
         let trouble = (facts.room_trouble).filter(|_| matches!(its, Page::Room(_)));
+        let say = |refusal: Option<(ComputerKey, &Reasons)>| {
+            let (computer, reasons) = refusal?;
+            causes::say(facts, &computer, PREFRONTAL, Wanted::Change, reasons).map(Box::new)
+        };
+        let unknown = self.rules.unknown_refusals();
         let page = MembersPage {
+            refused: say(unknown.change),
+            repair_refused: say(unknown.repair),
             its: Arc::new(its),
             computers: computers.collect(),
             faces: faces.into(),

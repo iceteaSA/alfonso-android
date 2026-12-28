@@ -145,7 +145,7 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
     let words = approval_words::page(
         &page,
         &approval_words::App {
-            language: approval_words::Language::English,
+            language: phone_causes::APP_LANGUAGE,
             check: approval_words::CheckBy::Fingerprint,
             device: approval_words::Device::AndroidPhone,
             computer: &|_| None,

@@ -3,10 +3,8 @@ heading “What Juniper is made of”  86.3,50 187x19.7
     86.3,50 187x19.7 What Juniper is made of
 text “SWE head persona”  22,88 316x20
     22,88 316x20 SWE head persona
-tab “Tools”, not chosen  16,124 19.3x36
-    -16,134 34.3x16.3 Tools
-tab “Flows”, not chosen  35.3,124 71.3x36
-    52.7,134 37x16.3 Flows
+tab “Automations”, not chosen  16,124 90.7x36
+    8.3,134 81.3x16.3 Automations
 tab “Skills”, not chosen  106.7,124 68.7x36
     124,134 34.3x16.3 Skills
 tab “Workers”, not chosen  175.3,124 86.7x36

@@ -18,49 +18,49 @@ text “124.2k, of 200k usable tokens”  32,260 194x25
     97.7,265.7 128.3x18 of 200k usable tokens
 text “62.1%”  294,263.3 34x18
     294,263.3 34x18 62.1%
-text “≈ marks Magic Context’s estimates · As of 2:04 PM”  32,285 294.7x18
-    32,285 294.7x18 ≈ marks Magic Context’s estimates · As of 2:04 PM
-text “The last reading failed, so this is from before.”  32,303 260.3x18
-    32,303 260.3x18 The last reading failed, so this is from before.
-text “Past the usable window, so the next reply may be cut short.”  32,321 296x36
-    32,321 296x36 in 2 lines Past the usable window, so the next reply may be cut short.
-text “System prompt, 9.4k”  32,385 296x25
-    50,387.7 95.7x20 System prompt
-    301.3,388 26.7x19 9.4k
-text “Tool definitions, 18.2k”  32,410 296x25
-    50,412.7 95.3x20 Tool definitions
-    293.3,413 34.7x19 18.2k
-text “Memory · 31, ≈6.1k”  32,435 296x25
-    50,437.7 78x20 Memory · 31
-    293.3,438 34.7x19 ≈6.1k
-text “Project docs, ≈3.8k”  32,460 296x25
-    50,462.7 78.3x20 Project docs
-    293.3,463 34.7x19 ≈3.8k
-text “History summaries, ≈21.5k”  32,485 296x25
-    50,487.7 118x20 History summaries
-    285.3,488 42.7x19 ≈21.5k
-text “Reasoning, ≈7.9k”  32,510 296x25
-    50,512.7 65.7x20 Reasoning
-    293.3,513 34.7x19 ≈7.9k
-text “Recent messages, ≈24.6k”  32,535 296x25
-    50,537.7 111x20 Recent messages
-    285.3,538 42.7x19 ≈24.6k
-text “Tool calls and results, ≈32.7k”  32,560 296x25
-    50,562.7 131.7x20 Tool calls and results
-    285.3,563 42.7x19 ≈32.7k
-text “Unattributed, ≈1.3k”  32,585 296x25
-    50,587.7 77.3x20 Unattributed
-    293.3,588 34.7x19 ≈1.3k
-heading “Cache, CACHE”  22,652 47.3x18
-    22,652 47.3x18 CACHE
-text “94%, Read from cache”  32,692 98.7x63
-    63.3,694 36x25 94%
-    36,719 90.7x34 in 2 lines Read from cache
-text “1, Bust”  130.7,692 98.7x47
-    174.7,694 11x25 1
-    167.3,719 25.7x18 Bust
-text “212, Steps”  229.3,692 98.7x47
-    262.3,694 33x25 212
-    262.3,719 33x18 Steps
-heading “Steps, STEPS”  22,797 42.7x18
-    22,797 42.7x18 STEPS
+text “≈ marks Context and Memory Manager’s estimates · As of 2:04 PM”  32,285 296x36
+    32,285 296x36 in 2 lines ≈ marks Context and Memory Manager’s estimates · As of 2:04 PM
+text “The last reading failed, so this is from before.”  32,321 260.3x18
+    32,321 260.3x18 The last reading failed, so this is from before.
+text “Past the usable window, so the next reply may be cut short.”  32,339 296x36
+    32,339 296x36 in 2 lines Past the usable window, so the next reply may be cut short.
+text “System prompt, 9.4k”  32,403 296x25
+    50,405.7 95.7x20 System prompt
+    301.3,406 26.7x19 9.4k
+text “Tool definitions, 18.2k”  32,428 296x25
+    50,430.7 95.3x20 Tool definitions
+    293.3,431 34.7x19 18.2k
+text “Memory · 31, ≈6.1k”  32,453 296x25
+    50,455.7 78x20 Memory · 31
+    293.3,456 34.7x19 ≈6.1k
+text “Project docs, ≈3.8k”  32,478 296x25
+    50,480.7 78.3x20 Project docs
+    293.3,481 34.7x19 ≈3.8k
+text “History summaries, ≈21.5k”  32,503 296x25
+    50,505.7 118x20 History summaries
+    285.3,506 42.7x19 ≈21.5k
+text “Reasoning, ≈7.9k”  32,528 296x25
+    50,530.7 65.7x20 Reasoning
+    293.3,531 34.7x19 ≈7.9k
+text “Recent messages, ≈24.6k”  32,553 296x25
+    50,555.7 111x20 Recent messages
+    285.3,556 42.7x19 ≈24.6k
+text “Tool calls and results, ≈32.7k”  32,578 296x25
+    50,580.7 131.7x20 Tool calls and results
+    285.3,581 42.7x19 ≈32.7k
+text “Unattributed, ≈1.3k”  32,603 296x25
+    50,605.7 77.3x20 Unattributed
+    293.3,606 34.7x19 ≈1.3k
+heading “Cache, CACHE”  22,670 47.3x18
+    22,670 47.3x18 CACHE
+text “94%, Read from cache”  32,710 98.7x63
+    63.3,712 36x25 94%
+    36,737 90.7x34 in 2 lines Read from cache
+text “1, Bust”  130.7,710 98.7x47
+    174.7,712 11x25 1
+    167.3,737 25.7x18 Bust
+text “212, Steps”  229.3,710 98.7x47
+    262.3,712 33x25 212
+    262.3,737 33x18 Steps
+heading “Steps, STEPS”  22,815 42.7x5
+    22,815 42.7x18 STEPS

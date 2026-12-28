@@ -2,6 +2,7 @@
 
 use std::fmt;
 
+use phone_causes::Reasons;
 use phone_merge::ComputerKey;
 
 use crate::page::{Proof, ProxyTrouble, Refusal};
@@ -373,7 +374,7 @@ impl fmt::Debug for ConfirmProgress {
 }
 
 /// How the comparing of a code has ended, in the words of the library.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ConfirmResult {
     /// The computer is saved.
     Paired,
@@ -389,8 +390,8 @@ pub enum ConfirmResult {
     NotSaved,
     /// The connection has ended.
     NoConnection,
-    /// It failed for a reason that the person can't influence.
-    Failed,
+    /// It failed for another reason, with what the library knows about it.
+    Failed(Option<Reasons>),
     /// It was cancelled before the person had said that the codes are the same.
     Cancelled,
     /// The person had said that the codes are the same, and there's no answer. The computer may have added this phone.
@@ -441,7 +442,7 @@ pub struct LeftOut {
 }
 
 /// How far one computer of an offer is.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum OfferState {
     /// "Waiting".
     Waiting,
@@ -456,7 +457,7 @@ pub enum OfferState {
 }
 
 /// Why a computer of an offer wasn't paired. In the sentences "studio" is the computer that offers.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum WhyNotPaired {
     /// **The two sides saw different codes, so somebody may be in between.** It stands above everything as a warning: "The connection to
     /// attic may have been intercepted. It wasn't paired. Don't pair with it until you know why."
@@ -473,8 +474,9 @@ pub enum WhyNotPaired {
     NotInAccount,
     /// The phone had it already, since a moment ago, or its answer to an earlier pairing is missing.
     PairedAlready,
-    /// "Pairing with home-pc failed. Nothing was saved."
-    Failed,
+    /// "Pairing with home-pc failed. Nothing was saved." With what the library knows about it, which the row has in words as its
+    /// [`trouble`](crate::OfferRow::trouble).
+    Failed(Option<Reasons>),
 }
 
 /// Something to be done, in the order given.

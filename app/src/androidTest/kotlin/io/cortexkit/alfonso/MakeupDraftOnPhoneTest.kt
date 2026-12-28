@@ -57,7 +57,7 @@ class MakeupDraftOnPhoneTest {
         val edited = MakeupPage(
             fonso = Whom(fonso, "Juniper", Face(null, null)), persona = null, personaChange = null, computer = null,
             summary = null, frame = null, rows = null, tool = null, bar = null, sheet = null, cannotSign = null,
-            running = emptyList(), owners = emptyList(), draft = Bytes(draft),
+            running = emptyList(), owners = emptyList(), refused = emptyList(), draft = Bytes(draft),
         )
         @Suppress("UNCHECKED_CAST")
         val form = forms.single { it.name == "made-of" } as Form<MakeupPage>

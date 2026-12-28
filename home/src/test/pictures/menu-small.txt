@@ -2,8 +2,8 @@ button “Fonsos”, chosen  22,43.3 202x48
     67,57 52.3x21 Fonsos
 button “Rooms”, You’re mentioned in a room  22,91.3 202x48
     67,105 50.3x21 Rooms
-button “Flows”  22,139.3 202x48
-    67,153 42x21 Flows
+button “Automations”  22,139.3 202x48
+    67,153 92.3x21 Automations
 button “Catalog”  22,187.3 202x48
     67,201 55x21 Catalog
 button “Computers”  22,235.3 202x48

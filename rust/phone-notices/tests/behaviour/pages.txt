@@ -50,11 +50,13 @@
   empty
  after change 4
   2 at 1700000000000 unread: Alfonso
-    title: fixture
+    title: A worker of Head is stuck.
+    text: It made no progress for 1 minute, and Head didn’t fix it after two alerts. Ask Head about it.
   mute 1 of head (the Fonso head): kind Some(None), until Some(1700086400000)
  after change 5
   2 at 1700000000000 unread: Alfonso
-    title: fixture
+    title: A worker of Head is stuck.
+    text: It made no progress for 1 minute, and Head didn’t fix it after two alerts. Ask Head about it.
   mute 1 of head (the Fonso head): kind Some(None), until Some(1700086400000)
   mute 2 of Alfonso: kind Some(Some("stuck work")), until Some(1700086400000)
  after change 6

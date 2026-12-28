@@ -25,6 +25,7 @@ import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.OnLeaving
+import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.features.Input
 import io.cortexkit.alfonso.bridge.features.OpenRecovery
 import io.cortexkit.alfonso.bridge.features.OnPrograms
@@ -171,6 +172,7 @@ internal fun SettingsOf(at: Destination.Settings, isTop: Boolean, core: Core, na
                     ToSettings.Diagnostics -> navigator.open(Destination.Settings(SettingsPage.Diagnostics))
                     ToSettings.DeleteAccount -> navigator.open(Destination.Settings(SettingsPage.DeleteAccount))
                     ToSettings.Privacy -> activity.opensInBrowser(PRIVACY)
+                    ToSettings.Terms -> activity.opensInBrowser(TERMS)
                 }
             }
         }
@@ -252,6 +254,7 @@ private fun firstPage(facts: AppFacts?, account: AccountFacts?, stored: Long?, s
     AccountCard(facts?.accountAddress?.text, facts?.ownName, facts?.accountTrouble, account?.deletion), settings.look?.appearance ?: Appearance.System,
     notifications = settings.notifications(cantBeOpened = facts?.alertsCantReach == true)?.areOn, stored,
     canDelete = account?.offersDeletion == true, version = "${BuildConfig.VERSION_NAME} (${BuildConfig.VERSION_CODE})",
+    hasComputer = facts?.stage == Stage.Ready,
 )
 
 internal fun Activity.opensInBrowser(address: String) = try {

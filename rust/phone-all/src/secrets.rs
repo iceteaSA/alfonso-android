@@ -1055,7 +1055,7 @@ impl Secrets {
                     Ok(body) => End::Answer(body),
                     Err(Failure::Refused { code, .. }) => End::Refused(code),
                     Err(Failure::NotSent) => End::NotSent,
-                    Err(Failure::TooSlow | Failure::Lost) => End::NotKnown,
+                    Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_)) => End::NotKnown,
                 };
                 self.has_ended(id, end, now, orders);
             }

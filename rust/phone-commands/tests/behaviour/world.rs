@@ -7,7 +7,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use phone_changes::{
     Action, Answer, ChangeId, Changes, Command, CommandId, ComputerId, End, Found, FoundLine,
-    Given as Before, Kind, Outcome, RunCommand, Tap, Why,
+    Given as Before, Kind, Outcome, RunCommand, Tap, Why, WhyNot,
 };
 use phone_commands::{
     Ask, AskId, Came, Chat, Checked, CommandKey, Commands, Doing, Ended, Event, Given, How, Kept,
@@ -526,7 +526,7 @@ impl World {
         };
         match fate {
             _ if !self.is_here => {
-                let end = Outcome::DidNotRun { updating: false };
+                let end = Outcome::DidNotRun(WhyNot::NotReady);
                 self.fly(soon, Flight::Ends(change, end));
             }
             0..=4 => self.fly(soon, Flight::Arrives(change, request, Told::Everything)),
@@ -542,9 +542,8 @@ impl World {
                 self.fly(later, Flight::Arrives(change, request, Told::Nothing));
             }
             _ => {
-                let end = Outcome::DidNotRun {
-                    updating: self.random.once_in(4),
-                };
+                let why = [WhyNot::NotReady, WhyNot::Updating, WhyNot::Restoring];
+                let end = Outcome::DidNotRun(self.random.one_of(&why));
                 self.fly(soon, Flight::Ends(change, end));
             }
         }
@@ -1108,7 +1107,7 @@ fn end_of(end: End, answer: Option<Answer>) -> RunEnd {
             Why::Storage | Why::StorageFull => RunEnd::NotStored,
             _ => came(),
         },
-        End::NotSent | End::TakenBack => RunEnd::NotSent,
+        End::NotSent | End::Restoring | End::TakenBack => RunEnd::NotSent,
         End::MaybeArrived { .. } => RunEnd::Open {
             body: match answer {
                 Some(Answer::Body(body)) => Some(body),

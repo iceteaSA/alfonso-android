@@ -288,6 +288,7 @@ class EveryFeatureRowTest {
             ours(words.savedShort(row))
             ours(words.savedSpoken(row))
             ours { words.age(row.age, it) }
+            ours { words.age(row.age, it, includesWhy = false) }
             for (limit in row.limits) {
                 ours(words.limit(limit.name))
                 ours { words.used(limit, it) }
@@ -700,6 +701,11 @@ class EveryFeatureRowTest {
             val busy = listOf(Busy.Writing, Busy.ChatIsOpen, Busy.CannotTell, Busy.With("wernicke"), Busy.Something)
             for (why in busy.map(Refusal::Busy) + Refusal.StillArrives("wernicke")) {
                 ours(words.start(Start(from, ComputerName("home-pc", null), StartState.Refused(why))))
+            }
+            for (to in listOf(ComputerName("home-pc", null), null)) {
+                for (why in listOf(Refusal.NoWorkspaceFolder("Home"), Refusal.TargetCannotRead("claustrum"), Refusal.TargetCannotRead(null))) {
+                    ours(words.start(Start(from, to, StartState.Refused(why))))
+                }
             }
             val target = Target("m", null, Says.CannotTakeIt, Costs(false, null, listOf("wernicke", "magic-context")))
             words.costs(target).forEach(::ours)

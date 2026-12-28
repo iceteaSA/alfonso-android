@@ -131,7 +131,7 @@ pub enum StopEnd {
     Unknown,
 }
 
-/// Something to do at Code Tools of a computer. The computers call that service `aft`.
+/// Something to do at Agent Foundational Toolkit of a computer. The computers call that service `aft`.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Order {
     /// Make this call. It only reads.

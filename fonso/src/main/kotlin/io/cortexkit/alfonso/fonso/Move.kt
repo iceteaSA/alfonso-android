@@ -61,7 +61,9 @@ internal fun MoveSheet(sheet: OpenMove, page: SetupPage, its: Page, does: (OnSet
             ) {
                 val models = (sheet.models as? ModelList.Models)?.models.orEmpty()
                 val programLine = (sheet.models as? ModelList.NothingToChoose)?.why as? ModelsWhy.Program
-                val note = if (programLine != null) null else SetupWords.moveSheetLine(sheet, page.on)
+                val trouble = page.modelsTrouble
+                if (trouble != null) item("models-trouble") { io.cortexkit.alfonso.ui.things.TroubleLines(trouble, actions = null) }
+                val note = if (programLine != null || trouble != null) null else SetupWords.moveSheetLine(sheet, page.on)
                 if (sheet.models == null && note != null) item("reading") { RowsCard { Row(say(note), start = Start.AWheel) } }
                 else if (note != null) note(say(note))
                 if (programLine != null) item("program") {

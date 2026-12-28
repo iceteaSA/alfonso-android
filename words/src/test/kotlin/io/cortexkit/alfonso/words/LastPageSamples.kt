@@ -419,6 +419,7 @@ internal object LastPageSamples {
             HiringAt.Hire(HireOf("k", studio, baseHire.copy(rests = false))),
             listOf(HireOf("k", studio, baseHire.copy(rests = false)), HireOf("k2", studio, baseHire)),
             emptyList(),
+            refused = null,
         )
         readHiringPage(sink, hp)
     }
@@ -850,7 +851,7 @@ internal object LastPageSamples {
             io.cortexkit.alfonso.bridge.setup.MoveState.Stuck(null), io.cortexkit.alfonso.bridge.setup.MoveState.Done,
             io.cortexkit.alfonso.bridge.setup.MoveState.Stopped(true, null, null),
             io.cortexkit.alfonso.bridge.setup.MoveState.Stopped(false, null, null),
-            io.cortexkit.alfonso.bridge.setup.MoveState.Stuck("Magic Context refused a step of the move, so the move couldn’t finish."),
+            io.cortexkit.alfonso.bridge.setup.MoveState.Stuck("Context and Memory Manager refused a step of the move, so the move couldn’t finish."),
         ) + io.cortexkit.alfonso.bridge.setup.StepName.entries.map { io.cortexkit.alfonso.bridge.setup.MoveState.Stopped(false, it, null) }
         val stepStates = listOf<io.cortexkit.alfonso.bridge.setup.StepState>(
             io.cortexkit.alfonso.bridge.setup.StepState.Done, io.cortexkit.alfonso.bridge.setup.StepState.Running,

@@ -2,6 +2,7 @@
 
 use std::collections::BTreeMap;
 
+use phone_causes::fakes::without_causes;
 use phone_hiring::{
     CannotHire, Ended, Exists, Heard, HireFacts, HireNow, HirePage, Names, PersonaShown, Proposal,
     Proposed, Stage, Standing, read_personas,
@@ -315,6 +316,7 @@ fn every_recorded_proposal_has_its_page() {
     for (record, page) in [
         (&list[0], HIRE.to_owned()),
         (&watched, HIRE.to_owned()),
+        (&app("ask-hire-workspace-head"), "hire proposed-alfonso as SWE head under Tally".to_owned()),
         (&list[1], "retire hiree (true)".to_owned()),
         (&app("ask-answered-hire-started"), format!("{HIRE} => hired agent_00000017")),
         (
@@ -476,6 +478,7 @@ fn nothing_recorded_is_forgotten() {
         "ask-change-first-resolved-paired-desktop",
         "ask-decline-with-reply",
         "ask-decline-without-reply",
+        "ask-hire-workspace-head",
         "ask-list-open-proposals",
         "ask-watch-hire-proposal",
         "catalog-approve-with-picks",
@@ -492,7 +495,7 @@ fn nothing_recorded_is_forgotten() {
         "persona-choices-before-hire",
         "persona-choices-paired-desktop",
     ];
-    assert_eq!(samples(APP).len(), 97);
+    assert_eq!(samples(APP).len(), 98);
     for (name, case) in samples(APP).iter().chain(&samples(PERSONA)) {
         let is_known = case["request"]["method"] == "agent.hire"
             || elsewhere.contains(&name.as_str())
@@ -563,4 +566,26 @@ fn changing_a_proposal_first_makes_the_recorded_request() {
         .expect("an object")
         .remove("request_key");
     assert_eq!(sent, recorded);
+}
+
+/// A computer that says its causes is read like one that doesn't. They only stand beside the code.
+#[test]
+fn the_causes_change_nothing_about_an_answer_to_a_hire() {
+    let mut with_causes = 0;
+    for (name, case) in samples(APP) {
+        if case["request"]["method"] != "agent.hire" {
+            continue;
+        }
+        let reply = &case["reply"];
+        let before = without_causes(reply);
+        assert_eq!(in_short(reply), in_short(&before), "{name}");
+        let heard = Heard::read(&bytes(reply));
+        let reasons = heard.why().and_then(|why| why.reasons.as_ref());
+        assert_eq!(reasons.is_some(), before != *reply, "{name}");
+        with_causes += usize::from(before != *reply);
+        // Only for a code without a sentence of its own does the page get them.
+        let is_unknown = heard.why().is_some_and(|why| why.unknown().is_some());
+        assert_eq!(is_unknown, name == "hire-purpose-too-long", "{name}");
+    }
+    assert!(with_causes > 25, "{with_causes}");
 }

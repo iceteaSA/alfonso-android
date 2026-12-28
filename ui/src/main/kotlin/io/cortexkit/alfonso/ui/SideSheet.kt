@@ -8,11 +8,9 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.dismiss
 import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.paneTitle
@@ -22,8 +20,7 @@ import androidx.compose.ui.unit.dp
 /** Details keep the two desk panes in place behind them. */
 @Composable
 fun SideSheet(title: Words, close: () -> Unit, content: @Composable () -> Unit) {
-    val focus = LocalFocusManager.current
-    LaunchedEffect(Unit) { focus.clearFocus() }
+    LeavesFieldBelow()
     BackHandler(onBack = close)
     LiesOver(Over.Kind.Side, close) {
         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.CenterEnd) {

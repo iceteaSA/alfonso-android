@@ -2,6 +2,7 @@
 
 package io.cortexkit.alfonso.home
 
+import android.annotation.SuppressLint
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import androidx.compose.foundation.layout.Box
@@ -23,11 +24,13 @@ import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.Asker
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -63,9 +66,13 @@ import io.cortexkit.alfonso.ui.rememberTalk
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.windowLayout
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.shadows.ShadowInstrumentation
 
+// A test has no window around its screen, so the size is the one that the display was given.
+@SuppressLint("ConfigurationScreenWidthHeight")
 class DeskTest : ScreenTest() {
     private val harbour = all.first { it.name == "Harbour" }.copy(
         standing = Standing.Idle(AT - 10 * MINUTE), speech = Speech.Words(plain("Both drafts of the walk are ready. You choose which one goes to print.")),
@@ -100,7 +107,7 @@ class DeskTest : ScreenTest() {
         val picks = mutableListOf<FonsoId>()
         var chosen by mutableStateOf<FonsoId?>(null)
         val choose: (FonsoId) -> Unit = { picks += it; chosen = it }
-        screen({ overview(chosen, choose) }, Display.Desk720) {
+        screen({ Overview(chosen, choose) }, Display.Desk720) {
             onNodeWithText("Harbour").performClick()
             onNodeWithContentDescription("Harbour").assertIsSelected()
             onNodeWithContentDescription("Tally").performClick()
@@ -110,7 +117,7 @@ class DeskTest : ScreenTest() {
 
     @Test fun `the ring of the chosen Fonso leaves its number free`() {
         var ink = 0
-        screen({ ink = colors.ink.toArgb(); overview(harbour.fonso) }, Display.Desk720) {
+        screen({ ink = colors.ink.toArgb(); Overview(harbour.fonso) }, Display.Desk720) {
             val place = onNodeWithContentDescription("Harbour").fetchSemanticsNode().boundsInRoot
             val drawn = runOnUiThread {
                 val view = checkNotNull(activity).window.decorView
@@ -124,13 +131,29 @@ class DeskTest : ScreenTest() {
         }
     }
 
-    @Test fun `wide overview`() = looks("desk-overview", Display.desks) { overview() }
+    @Test fun `wide overview`() = looks("desk-overview", Display.desks) { Overview() }
 
-    @Test fun `board beside the chat`() = looks("desk-board-and-chat", Display.desks) { besideChat() }
+    @Test fun `board beside the chat`() = looks("desk-board-and-chat", Display.desks) { BesideChat() }
+
+    @Test fun `who goes through the rail with a keyboard sees at which Fonso they are`() {
+        // Android knows a finger and keys, and a button only gets the focus with keys.
+        ShadowInstrumentation.getInstrumentation().setInTouchMode(false)
+        screen({ Overview(harbour.fonso) }, Display.Desk720) {
+            for (name in listOf("Harbour", "Tally")) {
+                val place = onNodeWithContentDescription(name).getUnclippedBoundsInRoot()
+                // Between the ring of the chosen one and the picture.
+                val colorBeside = { colorAt(place.left.value.toInt() + 4, ((place.top + place.bottom) / 2).value.toInt()) }
+                val before = colorBeside()
+                onNodeWithContentDescription(name).requestFocus()
+                waitForIdle()
+                assertNotEquals(name, before, colorBeside())
+            }
+        }
+    }
 
     @Test fun `the keyboard lifts the composer but not the rail`() {
         val display = Display.Desk840Keyboard
-        screen({ besideChat() }, display) {
+        screen({ BesideChat() }, display) {
             val topOfKeyboard = (display.height - display.keyboard) * Display.PIXELS
             val settings = onNodeWithContentDescription("Settings").fetchSemanticsNode().boundsInRoot
             val draft = onNodeWithText("Message Juniper").fetchSemanticsNode().boundsInRoot
@@ -140,7 +163,7 @@ class DeskTest : ScreenTest() {
     }
 
     @Test fun `the same filter in the middle of a desk`() = looks("desk-filter", listOf(Display.Desk840, Display.Desk840Dark)) {
-        overview()
+        Overview()
         val size = LocalConfiguration.current
         CompositionLocalProvider(LocalWindowLayout provides windowLayout(size.screenWidthDp.dp, size.screenHeightDp.dp)) {
             FilterSheet(choices(4, "k"), rows, {}, {})
@@ -150,10 +173,10 @@ class DeskTest : ScreenTest() {
     @Test fun `opening needs on a narrow desk puts the matching rows above the cards`() = looks(
         "desk-needs", listOf(Display.Desk720, Display.Desk720Dark),
         before = { onNodeWithText("Needs you", substring = true).performClick() },
-    ) { overview() }
+    ) { Overview() }
 
     @Test fun `the narrow waiting cards use the grid's edges and spacing`() {
-        screen({ overview() }, Display.Desk720) {
+        screen({ Overview() }, Display.Desk720) {
             onNodeWithText("Needs you", substring = true).performClick()
             onNode(SemanticsMatcher.keyIsDefined(SemanticsProperties.Heading) and hasText("Harbour") and hasText("2")).assertExists()
             val first = onNodeWithText("Allow using the key for the printer’s website?").fetchSemanticsNode().boundsInRoot
@@ -168,7 +191,7 @@ class DeskTest : ScreenTest() {
     }
 
     @Composable
-    private fun overview(chosen: FonsoId? = null, choose: (FonsoId) -> Unit = {}) {
+    private fun Overview(chosen: FonsoId? = null, choose: (FonsoId) -> Unit = {}) {
         val size = LocalConfiguration.current
         val desk = windowLayout(size.screenWidthDp.dp, size.screenHeightDp.dp) as WindowLayout.Desk
         val home = homeOf(rows, rows.firstOrNull { it.fonso == chosen })
@@ -182,7 +205,7 @@ class DeskTest : ScreenTest() {
     }
 
     @Composable
-    private fun besideChat() {
+    private fun BesideChat() {
         val size = LocalConfiguration.current
         val desk = windowLayout(size.screenWidthDp.dp, size.screenHeightDp.dp) as WindowLayout.Desk
         val home = homeOf(rows, juniper)

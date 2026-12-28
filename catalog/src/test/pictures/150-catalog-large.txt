@@ -17,9 +17,9 @@ one of several “Plugins”, not chosen  79.3,569.3 113.7x50.7
     92.3,576.3 87.7x36.7 Plugins
 one of several “Skills”, not chosen  200,569.3 86.7x50.7
     213,576.3 60.7x36.7 Skills
-one of several “Flows”, not chosen  293.7,569.3 66.3x50.7
-    306.7,576.3 68.3x36.7 Flows
-button “Verified first-party version, Tidy the board, CortexKit, Keeps a Fonso’s board true: finds forgotten work and waits that no longer wait on anything., Flow · Used by 4 Fonsos, Update available”  16,624 328x196
+one of several “Automations”, not chosen  293.7,569.3 66.3x50.7
+    306.7,576.3 157x36.7 Automations
+button “Verified first-party version, Tidy the board, CortexKit, Keeps a Fonso’s board true: finds forgotten work and waits that no longer wait on anything., Automation · Used by 4 Fonsos, Update available”  16,624 328x196
     64,637 181x37 Tidy the board
     84,674 103.7x34.7 CortexKit
     64,711.7 239x186.7 in 5 lines Keeps a Fonso’s board true: finds forgotten work and waits that no longer wait on anything.

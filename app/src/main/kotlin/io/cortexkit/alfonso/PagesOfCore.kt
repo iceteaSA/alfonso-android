@@ -123,7 +123,7 @@ internal val itsConnections = Needs.OfFeature("connections", Open.Connections(Co
 internal fun projectOf(page: Destination.Project) = Needs.OfFeature(page, Open.Project(OpenProject(page.computer, page.project)))
 
 /** The two lists of one page, each with a feature of its own. */
-internal fun signInsOf(page: Destination.SignIns) = page.seeks?.let { Needs.OfFeature(it, Open.SignIns(it)) } ?: signIns
+internal fun signInsOf(page: Destination.SignIns) = (page.seeks ?: page.provider)?.let { Needs.OfFeature(it, Open.SignIns(it)) } ?: signIns
 private val signIns = Needs.OfFeature("sign-ins", Open.SignIns(SignInsAt.List))
 internal val secrets = Needs.OfFeature("secrets", Open.Secrets(OpenSecrets.List))
 
@@ -207,7 +207,7 @@ internal fun pageOf(open: Open): Destination? = when (open) {
     }
     is Open.Threads -> Destination.Thread(open.openThread)
     is Open.Project -> Destination.Project(open.openProject.computer, open.openProject.project)
-    is Open.SignIns -> Destination.SignIns(seeks = open.signInsAt as? SignInsAt.Credential)
+    is Open.SignIns -> Destination.SignIns(seeks = open.signInsAt as? SignInsAt.Credential, provider = open.signInsAt as? SignInsAt.Provider)
     is Open.Recovery -> Destination.Recovery(open.openRecovery)
     is Open.Secrets -> if (open.openSecrets == OpenSecrets.List) Destination.SignIns(isSecrets = true) else null
     is Open.Hiring -> Destination.Hiring(open.openHiring)

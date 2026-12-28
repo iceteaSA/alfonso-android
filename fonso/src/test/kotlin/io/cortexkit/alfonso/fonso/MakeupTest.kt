@@ -134,7 +134,7 @@ class MakeupTest : ScreenTest() {
     private val bar = Bar(2, null, emptyList(), canSave = true, cantSave = emptyList(), endsElsewhere = 0, isSaving = false, needsCheck = false, canLeave = true)
     private val page = MakeupPage(
         Whom(FonsoId("juniper"), "Juniper", Face("juniper.png", Rgb(0x4f9c8a))), PersonaInfo("SWE head", PersonaSource.BuiltIn), null, MadeOn(ComputerName("studio", null), Reach.Answering), null, frame, tools, null, bar, null, null,
-        emptyList(), emptyList(), null,
+        emptyList(), emptyList(), refused = emptyList(), draft = null,
     )
 
     private fun shows(page: MakeupPage?, heard: MutableList<Any> = ArrayList()): @Composable () -> Unit = { MakeupScreen(page, Means.Fingerprint, { heard += it }, { heard += it }) }

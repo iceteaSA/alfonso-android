@@ -48,6 +48,9 @@ data class Where(
     /** The bell is open, or "back" leads to it again from a page that was opened from it. */
     val hasBell: Boolean get() = sheet == Sheet.Bell || underBell != null
 
+    /** Something lies over the pages and hears Back in their place. The creature's panel is a part of the chat, so it only hears Back when the pages do. */
+    val isCovered: Boolean get() = sheet != null && sheet != Sheet.Creature || program != null
+
     /** Where "back" leads, also for the preview while a finger drags. Null when it leads out of the app. */
     fun back(isDesk: Boolean = false): Where? = when {
         program != null -> copy(program = null)
@@ -199,7 +202,9 @@ sealed interface Destination {
      * @property hasLooked somebody has looked at the secrets since the page was opened, so the core keeps them open behind the sign-ins, too.
      * @property seeks the page was opened for this one, which the core finds by its id. Null for the list.
      */
-    data class SignIns(val isSecrets: Boolean = false, val hasLooked: Boolean = isSecrets, val seeks: SignInsAt.Credential? = null) : Destination {
+    data class SignIns(
+        val isSecrets: Boolean = false, val hasLooked: Boolean = isSecrets, val seeks: SignInsAt.Credential? = null, val provider: SignInsAt.Provider? = null,
+    ) : Destination {
         override val name get() = if (seeks == null) "SignIns" else "SignIns ${seeks.hashCode()}"
     }
 

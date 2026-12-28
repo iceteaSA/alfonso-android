@@ -481,6 +481,9 @@ class MessageBarTest : ScreenTest() {
             waitForIdle()
             assertEquals(listOf("returns"), heard)
             assertEquals("no new line", "Hello", state.text.toString())
+            node.performKeyInput { pressKey(Key.Tab) }
+            waitForIdle()
+            assertEquals("no tab either", "Hello", state.text.toString())
         }
     }
 

@@ -3,12 +3,12 @@ heading “Made of”  128.3,42 63x19.7
     128.3,42 63x19.7 Made of
 text “SWE head persona”  22,80 276x20
     22,80 276x20 SWE head persona
-tab “Tools”, chosen  16,112 96x44
-    47,126 34.3x16.3 Tools
-tab “Flows”, not chosen  112,112 96x44
-    141.7,126 37x16.3 Flows
-tab “Skills”, not chosen  208,112 96x44
-    239,126 34.3x16.3 Skills
+tab “Tools”, chosen  16,112 80.3x44
+    39,126 34.3x16.3 Tools
+tab “Automations”, not chosen  96.3,112 127.3x44
+    119.3,126 81.3x16.3 Automations
+tab “Skills”, not chosen  223.7,112 80.3x44
+    246.7,126 34.3x16.3 Skills
 heading “Mandatory, MANDATORY, 3”  22,184 101.3x18
     22,184 88.7x18 MANDATORY
     116.7,184 6.7x16 3

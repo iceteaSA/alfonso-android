@@ -5,7 +5,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use phone_changes::{
     Action, Answer, ChangeId, Changes, Command, CommandId, End, Event as Change, Found, FoundLine,
-    Given, Kind, Outcome, OwedLine, Tap, Why,
+    Given, Kind, Outcome, OwedLine, Tap, Why, WhyNot,
 };
 use phone_quotas::{
     AccountKey, Blocked, Button, Came, Computer, ComputerId, ComputerKey, Event, HoldEnd, HoldId,
@@ -362,7 +362,6 @@ impl World {
             key: key_of(ComputerId(number)),
             number: ComputerId(number),
             is_here: server.is_here,
-            clock_ahead: Some(REAL),
             offers: Some(server.offers),
         });
         let computers = computers.collect();
@@ -728,7 +727,7 @@ impl World {
                 let command = CommandId(self.commands);
                 let held = Held {
                     id,
-                    read_at: tap.read_at,
+                    read_at: self.quotas.account().and_then(|page| page.read_at),
                     at: REAL + self.now,
                 };
                 self.holds.insert(command, held);
@@ -906,7 +905,7 @@ impl World {
                 self.fly(later, Flight::Does(send));
             }
             Fate::DidNotRun => {
-                let end = Outcome::DidNotRun { updating: false };
+                let end = Outcome::DidNotRun(WhyNot::NotReady);
                 self.fly(soon, Flight::Ends(send, end));
             }
         }
@@ -924,11 +923,11 @@ impl World {
         if open.is_guard {
             return;
         }
-        if !matches!(outcome, Outcome::DidNotRun { .. }) {
+        if !matches!(outcome, Outcome::DidNotRun(_)) {
             open.last_sent_at = out_since.unwrap_or(open.last_sent_at);
         }
         let is_over = match outcome {
-            Outcome::DidNotRun { .. } => !open.in_doubt,
+            Outcome::DidNotRun(_) => !open.in_doubt,
             Outcome::Unknown | Outcome::LeftOut => false,
             Outcome::Ran(Answer::Body(body)) => {
                 let body: Value = serde_json::from_slice(body).expect("it's JSON");
@@ -1564,7 +1563,7 @@ fn word(kind: &ResetKind) -> &str {
 /// What the work loop makes of the end of a tap.
 fn hold_end(end: &End, answer: Option<&Answer>) -> HoldEnd {
     match (end, answer) {
-        (End::NotSent | End::TakenBack, _) => HoldEnd::NotSent,
+        (End::NotSent | End::Restoring | End::TakenBack, _) => HoldEnd::NotSent,
         (_, Some(Answer::Body(body))) => HoldEnd::Answer(body.clone()),
         (
             _,

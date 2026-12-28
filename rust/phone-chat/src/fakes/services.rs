@@ -1,4 +1,4 @@
-//! What the test computer does beside serving chats: it runs commands as Code Tools does, finds messages as Magic Context
+//! What the test computer does beside serving chats: it runs commands as Agent Foundational Toolkit does, finds messages as Magic Context
 //! does, and gives out single messages, whole.
 
 use std::collections::BTreeMap;
@@ -8,7 +8,7 @@ use serde_json::{Value, json};
 use super::computer::{Chat, Computer, Sent};
 use crate::{Failure, refused};
 
-/// Code Tools holds back the newest bytes of a running command, because a secret may begin in them.
+/// Agent Foundational Toolkit holds back the newest bytes of a running command, because a secret may begin in them.
 const HELD_BACK: usize = 32;
 /// A new watch of an output begins this far before its end.
 const BACKFILL: usize = 64 * 1024;
@@ -44,7 +44,7 @@ impl Shell {
     }
 }
 
-/// The watches of Code Tools.
+/// The watches of Agent Foundational Toolkit.
 #[derive(Default)]
 pub struct Tools {
     /// Which state of each command a watch was told.
@@ -82,7 +82,7 @@ impl Computer {
         })
     }
 
-    /// Whether this was a watch of Code Tools.
+    /// Whether this was a watch of Agent Foundational Toolkit.
     pub fn watch_tools(&mut self, number: u64, operation: &str, params: &Value) -> bool {
         if !operation.starts_with("shells.") {
             return false;
@@ -189,7 +189,7 @@ impl Computer {
         self.notices.extend(notices);
     }
 
-    /// Code Tools restarts, and its watches break off.
+    /// Agent Foundational Toolkit restarts, and its watches break off.
     pub fn restart_tools(&mut self) {
         let numbers = self.tools.lists.keys().chain(self.tools.outputs.keys());
         let ends: Vec<_> = numbers.map(|number| (*number, Sent::End(true))).collect();

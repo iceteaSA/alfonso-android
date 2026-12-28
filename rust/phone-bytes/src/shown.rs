@@ -177,11 +177,11 @@ pub(crate) fn line_colors(from: &[Vec<phone_words::Styled>]) -> Vec<LineColors> 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ApprovalSentenceSlot {
     /// What an approval says at this place, when it has something to say.
-    pub sentence: Option<approval_words::Sentence>,
+    pub sentence: Option<sentences::Sentence>,
 }
 
 pub(crate) fn approval_sentence_slots(
-    sentences: &[Option<approval_words::Sentence>],
+    sentences: &[Option<sentences::Sentence>],
 ) -> Vec<ApprovalSentenceSlot> {
     sentences
         .iter()

@@ -85,6 +85,8 @@ public final class InFeaturesInput extends Table {
   public io.cortexkit.alfonso.bridge.flat.InMembersDid did(io.cortexkit.alfonso.bridge.flat.InMembersDid obj) { int o = __offset(60); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesOnWorker onWorker() { return onWorker(new io.cortexkit.alfonso.bridge.flat.InFeaturesOnWorker()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesOnWorker onWorker(io.cortexkit.alfonso.bridge.flat.InFeaturesOnWorker obj) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesOnRestore onRestore() { return onRestore(new io.cortexkit.alfonso.bridge.flat.InFeaturesOnRestore()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesOnRestore onRestore(io.cortexkit.alfonso.bridge.flat.InFeaturesOnRestore obj) { int o = __offset(64); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesInput(FlatBufferBuilder builder,
       int variant,
@@ -116,8 +118,10 @@ public final class InFeaturesInput extends Table {
       int onThreadOffset,
       int onArtifactsOffset,
       int didOffset,
-      int onWorkerOffset) {
-    builder.startTable(30);
+      int onWorkerOffset,
+      int onRestoreOffset) {
+    builder.startTable(31);
+    InFeaturesInput.addOnRestore(builder, onRestoreOffset);
     InFeaturesInput.addOnWorker(builder, onWorkerOffset);
     InFeaturesInput.addDid(builder, didOffset);
     InFeaturesInput.addOnArtifacts(builder, onArtifactsOffset);
@@ -151,7 +155,7 @@ public final class InFeaturesInput extends Table {
     return InFeaturesInput.endInFeaturesInput(builder);
   }
 
-  public static void startInFeaturesInput(FlatBufferBuilder builder) { builder.startTable(30); }
+  public static void startInFeaturesInput(FlatBufferBuilder builder) { builder.startTable(31); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addOnPrograms(FlatBufferBuilder builder, int onProgramsOffset) { builder.addOffset(1, onProgramsOffset, 0); }
   public static void addOnRun(FlatBufferBuilder builder, int onRunOffset) { builder.addOffset(2, onRunOffset, 0); }
@@ -182,6 +186,7 @@ public final class InFeaturesInput extends Table {
   public static void addOnArtifacts(FlatBufferBuilder builder, int onArtifactsOffset) { builder.addOffset(27, onArtifactsOffset, 0); }
   public static void addDid(FlatBufferBuilder builder, int didOffset) { builder.addOffset(28, didOffset, 0); }
   public static void addOnWorker(FlatBufferBuilder builder, int onWorkerOffset) { builder.addOffset(29, onWorkerOffset, 0); }
+  public static void addOnRestore(FlatBufferBuilder builder, int onRestoreOffset) { builder.addOffset(30, onRestoreOffset, 0); }
   public static int endInFeaturesInput(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

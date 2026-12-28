@@ -21,8 +21,10 @@ import androidx.compose.ui.semantics.SemanticsNode
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsFocused
+import androidx.compose.ui.test.assertIsNotFocused
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isFocused
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
@@ -84,7 +86,7 @@ class LowSheetTest : ScreenTest() {
     /** One picture is drawn after the other, and each begins without the text of the one before. */
     @Composable
     private fun Empty(content: @Composable () -> Unit) {
-        remember { text = "" }
+        remember { "".also { text = it } }
         content()
     }
 
@@ -176,6 +178,30 @@ class LowSheetTest : ScreenTest() {
             onNodeWithText("Park").performTouchInput { click() }
             waitForIdle()
             assertEquals(1, parked)
+        }
+    }
+
+    /** A phone on its side has no room for a keyboard and a sheet that nobody writes in. */
+    @Test
+    fun `a sheet takes the cursor away from the page below, and gives it to its own field only when it is there for that`() {
+        var opens by mutableStateOf<String?>(null)
+        screen({
+            Page(own("Harbour"), {}, say(R.string.page_back)) { item("message") { Field(own("Message"), text, { text = it }, isKept = true) } }
+            when (opens) {
+                "members" -> Sheet({ opens = null }, own("Members")) { Paragraph(own("Juniper")) }
+                "name" -> Sheet({ opens = null }, own("Rename")) { Field(own("Name"), "", {}, isKept = true, isFirst = true) }
+            }
+        }, Display.Side) {
+            for ((sheet, hasCursor) in listOf("members" to false, "name" to true)) {
+                focuses()
+                field().assertIsFocused()
+                opens = sheet
+                waitForIdle()
+                assertEquals(sheet, if (hasCursor) 1 else 0, onAllNodes(isFocused()).fetchSemanticsNodes().size)
+                opens = null
+                waitForIdle()
+                field().assertIsNotFocused()
+            }
         }
     }
 

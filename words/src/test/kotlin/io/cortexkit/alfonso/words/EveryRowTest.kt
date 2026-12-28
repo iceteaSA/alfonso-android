@@ -657,7 +657,7 @@ class EveryRowTest : RowChecks(seed = 1) {
                 ours(PermissionWords.stoppedBy(place, row))
                 ours { PermissionWords.seen(place, row, it, utc) }
                 ours(PermissionWords.computer(place.computer))
-                PermissionWords.removal(place).forEach(::ours)
+                PermissionWords.removal(place, row.effect).forEach(::ours)
             }
             row.elsewhere.forEach { ours(PermissionWords.elsewhere(it, row.effect, isAsked = false)) }
             ours(PermissionWords.where(row))

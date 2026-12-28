@@ -248,6 +248,7 @@ internal class ProgramsReader(private val all: DownReader) {
         FlatInProgramsModelsWhyVariant.Pending -> ModelsWhyOfPrograms.Pending
         FlatInProgramsModelsWhyVariant.NoLoginFits -> ModelsWhyOfPrograms.NoLoginFits
         FlatInProgramsModelsWhyVariant.SwitchedOff -> ModelsWhyOfPrograms.SwitchedOff
+        FlatInProgramsModelsWhyVariant.KeysWithheld -> ModelsWhyOfPrograms.KeysWithheld
         else -> throw BadBytes("ModelsWhyOfPrograms $variant")
     }
 

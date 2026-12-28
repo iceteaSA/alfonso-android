@@ -1,7 +1,7 @@
 //! The page of one step of the work: what the Fonso has asked a tool to do, and what came of it.
 //!
 //! It opens with what the row knows. Then the message is read whole, because the chat's own copy has shortened arguments and
-//! only the size of the output. While a command runs, its output comes from Code Tools instead.
+//! only the size of the output. While a command runs, its output comes from Agent Foundational Toolkit instead.
 //!
 //! The shared rules know all calls of the chat and their order. `calls` is one of them, `first` makes what stands at the top, `change` the
 //! lines of a changed file, `drawn` has what stands in the place of all that, the page of the tool, and `beside` asks for what
@@ -115,7 +115,7 @@ pub struct Step {
     pub output: Option<Printing>,
     /// How large the output is, as long as it isn't here.
     pub size: Option<u64>,
-    /// How the command has ended, if Code Tools has said it.
+    /// How the command has ended, if Agent Foundational Toolkit has said it.
     pub end: Option<End>,
     /// Pictures that the call has given back. `phone-documents` loads them by these names.
     pub pictures: Vec<Picture>,
@@ -180,7 +180,7 @@ pub struct Printing {
 pub enum Origin {
     /// It's stored with the call, as the Fonso has read it.
     Stored,
-    /// The command prints it, and Code Tools tells it.
+    /// The command prints it, and Agent Foundational Toolkit tells it.
     Running,
     /// The screen of a program that draws on a whole one.
     Screen,
@@ -302,7 +302,7 @@ struct Shown {
     task: Option<String>,
     folder: Option<String>,
     output_watch: Option<Watch>,
-    /// Code Tools doesn't give this output.
+    /// Agent Foundational Toolkit doesn't give this output.
     is_silent: bool,
     output_again_at: Option<Millis>,
     output_pause: Pause,
@@ -559,7 +559,7 @@ pub(crate) struct Steps {
 
     shells: Shells,
     shells_watch: Option<Watch>,
-    /// Code Tools isn't there, or doesn't tell a phone of commands.
+    /// Agent Foundational Toolkit isn't there, or doesn't tell a phone of commands.
     has_no_shells: bool,
     shells_again_at: Option<Millis>,
     shells_pause: Pause,
@@ -883,7 +883,7 @@ impl Steps {
         }
     }
 
-    /// The command whose output the page needs from Code Tools, if it does.
+    /// The command whose output the page needs from Agent Foundational Toolkit, if it does.
     fn wants_output(&self) -> Option<&Shell> {
         let shown = &self.shown;
         let shell = shown.name.id.as_deref().and_then(|id| self.shells.of(id))?;

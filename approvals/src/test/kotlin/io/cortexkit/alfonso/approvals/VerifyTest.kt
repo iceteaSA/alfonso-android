@@ -81,6 +81,14 @@ class VerifyTest : AllowingTest() {
     @Test fun `it's over`() = looks("verify-over", sheet.copy(stage = Stage.Over, approve = Approve.Waits, decline = Decline.Waits, close = Close.WithoutAnswering))
 
     @Test
+    fun `a request that can't be shown isn't said to wait for this phone alone`() = screen({ Shown(page(sheet.copy(asks = Asks.CannotBeShown, approve = Approve.Not))) }) {
+        mainClock.advanceTimeBy(1_000)
+        waitForIdle()
+        onNodeWithText("This phone can’t show this request. Look at it and answer it on home-pc.").assertExists()
+        onNodeWithText("Only this phone can answer this request.").assertDoesNotExist()
+    }
+
+    @Test
     fun `each touch goes to the core with the sheet that it was on`() {
         val heard = ArrayList<OnVerify>()
         var page by mutableStateOf(page(sheet.copy(close = Close.WithoutAnswering)))

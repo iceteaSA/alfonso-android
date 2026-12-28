@@ -13,6 +13,13 @@ pub enum WhyEmpty {
     NoLoginFits,
     /// The person's own settings leave no model for it. Waiting changes nothing either.
     SwitchedOff,
+    /// The selected program isn't installed on this computer.
+    ProgramNotInstalled,
+    /// The selected program, rather than a model in it, is switched off.
+    ProgramSwitchedOff,
+    /// There are saved keys that would work, and the part that chooses the models isn't allowed to see them. Somebody has to allow it at the
+    /// computer.
+    KeysWithheld,
 }
 
 impl WhyEmpty {
@@ -23,6 +30,9 @@ impl WhyEmpty {
             "list_pending" => Some(Self::Pending),
             "no_login_fits" => Some(Self::NoLoginFits),
             "switched_off" => Some(Self::SwitchedOff),
+            "program_not_installed" => Some(Self::ProgramNotInstalled),
+            "program_switched_off" => Some(Self::ProgramSwitchedOff),
+            "keys_withheld" => Some(Self::KeysWithheld),
             _ => None,
         }
     }
@@ -37,6 +47,15 @@ mod tests {
         assert_eq!(WhyEmpty::of("list_pending"), Some(WhyEmpty::Pending));
         assert_eq!(WhyEmpty::of("no_login_fits"), Some(WhyEmpty::NoLoginFits));
         assert_eq!(WhyEmpty::of("switched_off"), Some(WhyEmpty::SwitchedOff));
+        assert_eq!(WhyEmpty::of("keys_withheld"), Some(WhyEmpty::KeysWithheld));
+        assert_eq!(
+            WhyEmpty::of("program_not_installed"),
+            Some(WhyEmpty::ProgramNotInstalled)
+        );
+        assert_eq!(
+            WhyEmpty::of("program_switched_off"),
+            Some(WhyEmpty::ProgramSwitchedOff)
+        );
         for unknown in ["", "something_new", "Pending", "list-pending"] {
             assert_eq!(WhyEmpty::of(unknown), None, "{unknown}");
         }

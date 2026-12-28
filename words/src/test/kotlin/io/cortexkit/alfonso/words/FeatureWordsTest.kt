@@ -167,7 +167,7 @@ class FeatureWordsTest {
         assertEquals("Remind Juniper at 18:00", called("2026-12-24T18:00:00Z"))
         assertEquals("Remind Juniper at 07:30 tomorrow", called("2026-12-25T07:30:00Z"))
         assertEquals("Remind Juniper at 09:00 on 27 Dec", called("2026-12-27T09:00:00Z"))
-        assertEquals("A flow", Finished.text(flows.name(Name(listOf(NamePart.Text(TheirWords(" \n")))), now)))
+        assertEquals("An automation", Finished.text(flows.name(Name(listOf(NamePart.Text(TheirWords(" \n")))), now)))
         val question = examples.flowQuestion!!.copy(name = name("Remind Juniper at ", "2026-12-24T18:00:00Z"), computer = home, forEveryFonso = false)
         assertEquals("Uninstall “Remind Juniper at 18:00”? | It stops running on home-pc. Its history stays.", Finished.text(flows.question(question, now)))
     }
@@ -250,8 +250,8 @@ class FeatureWordsTest {
         )
         for ((seconds, words) in spans) assertEquals("Every $words", fires(FiresOn.Every(seconds)))
         assertEquals("A pull request gets feedback", fires(FiresOn.Event("plexus", "pull_request_review")))
-        assertEquals("New proposal from Magic Context", fires(FiresOn.Event("magic-context", "docs_proposal")))
-        assertEquals("When Magic Context’s memory review has items", fires(FiresOn.Event("magic-context", "memory_keeper_list")))
+        assertEquals("New proposal from Context and Memory Manager", fires(FiresOn.Event("magic-context", "docs_proposal")))
+        assertEquals("When Context and Memory Manager’s memory review has items", fires(FiresOn.Event("magic-context", "memory_keeper_list")))
         assertEquals("On an event of Model Runner", fires(FiresOn.Event("broca", "some_new_event")))
     }
 
@@ -261,7 +261,7 @@ class FeatureWordsTest {
             Finished.text(flows.makers(Makers.Personas(titles.mapIndexed { place, title -> PersonaName("$place", title?.let(::TheirWords)) })))
         assertEquals("Every Fonso with the Alfonso persona may make one", makers("Alfonso"))
         assertEquals("Every Fonso with the Alfonso, Writer or Tester persona may make one", makers("Alfonso", "Writer", "Tester"))
-        assertEquals("an id isn't a name", "Every Fonso with the Alfonso or another persona may make one", makers("Alfonso", null))
+        assertEquals("an id isn't a name", "Every Fonso with the Alfonso persona may make one, and so may those with a persona that this phone doesn’t know", makers("Alfonso", null))
         assertEquals("Only a Fonso with a certain persona may make one", makers(null))
     }
 
@@ -391,7 +391,7 @@ class FeatureWordsTest {
     @Test
     fun `short words are short`() {
         val most = mapOf(
-            "flow_pause" to 12, "flow_resume" to 12, "flow_uninstall" to 12, "flow_uninstalling" to 14, "flows_title" to 10, "flows_templates" to 10,
+            "flow_pause" to 12, "flow_resume" to 12, "flow_uninstall" to 12, "flow_uninstalling" to 14, "flows_title" to 12, "flows_templates" to 10,
             "flows_filter_failed" to 12, "budget_mark_refuses" to 14, "budget_mark_asks" to 14, "open_card" to 14, "budget_today" to 12,
             "budget_this_month" to 12, "perm_confirm" to 14, "perm_again" to 14, "secret_kind_key" to 12, "secret_kind_login" to 12,
             "secret_kind_sudo" to 18, "secret_save" to 10, "sign_in_save" to 10, "quota_hold" to 24, "quota_hold_again" to 24, "verify_approve" to 10,

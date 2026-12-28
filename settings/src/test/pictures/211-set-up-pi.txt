@@ -3,8 +3,8 @@ heading “Set up your Pi for CortexKit?”  22,515 242x25
     22,515 242x25 Set up your Pi for CortexKit?
 text “Pi 0.62.1 is on studio, and CortexKit doesn’t use it yet.”  22,556 316x40
     22,556 316x40 in 2 lines Pi 0.62.1 is on studio, and CortexKit doesn’t use it yet.
-text “CortexKit downloads what it adds, 12 MB, and keeps it for itself. Your Pi stays as it is.”  22,606 316x40
-    22,606 316x40 in 2 lines CortexKit downloads what it adds, 12 MB, and keeps it for itself. Your Pi stays as it is.
+text “CortexKit downloads what it adds, 12 MB. Only CortexKit uses it. Your Pi stays as it is.”  22,606 316x40
+    22,606 316x40 in 2 lines CortexKit downloads what it adds, 12 MB. Only CortexKit uses it. Your Pi stays as it is.
 button “Set up”  16,662 328x52
     157,677.7 46x21 Set up
 button “Not now”  16,724 328x52

@@ -4,6 +4,7 @@ use std::fmt;
 use std::sync::Arc;
 
 pub use phone_approval::{Checked, NoCheck, SignEnd};
+use phone_causes::Reasons;
 pub use phone_changes::Call;
 use phone_changes::{Owed, SavedReset};
 use phone_hiring::HireRequest;
@@ -177,8 +178,22 @@ pub enum Failure {
     /// The session has ended, or it was over when it was ordered. The same without a session's end when the way to the service was lost,
     /// as when it restarts, and for a watch that had to give its place to the uppermost page.
     Lost,
+    /// The computer is there and says that the service can't be reached, with the reasons for it. **It counts like [`Lost`](Self::Lost),**
+    /// and only a page that has nothing better to say puts the reasons into words.
+    NotThere(Reasons),
     /// The question has surely never left the phone, because it was [taken back](Order::TakeBack) in time.
     NotSent,
+}
+
+impl Failure {
+    /// What is said about why it brought nothing, by the service or by the way to it.
+    pub fn reasons(&self) -> Option<Reasons> {
+        match self {
+            Self::Refused { detail, .. } => Reasons::of(detail.as_deref()?),
+            Self::NotThere(reasons) => Some(reasons.clone()),
+            Self::TooSlow | Self::Lost | Self::NotSent => None,
+        }
+    }
 }
 
 /// Without the detail and the sentence, which can hold names.
@@ -188,6 +203,7 @@ impl fmt::Debug for Failure {
             Self::Refused { code, .. } => write!(f, "Refused({code})"),
             Self::TooSlow => f.write_str("TooSlow"),
             Self::Lost => f.write_str("Lost"),
+            Self::NotThere(_) => f.write_str("NotThere"),
             Self::NotSent => f.write_str("NotSent"),
         }
     }

@@ -133,7 +133,7 @@ internal val Stand.dot: Stands get() = when (this) {
     Stand.Working -> Stands.Well
     is Stand.Idle, Stand.Blocked, is Stand.SwitchingTo, is Stand.MovingTo -> Stands.Idle
     is Stand.Held -> when (why) {
-        HeldBack.NeedsPermission -> Stands.Waits
+        HeldBack.NeedsPermission, HeldBack.SpendCheck -> Stands.Waits
         HeldBack.Starting -> Stands.Idle
         HeldBack.CouldntStart -> Stands.Wrong
     }

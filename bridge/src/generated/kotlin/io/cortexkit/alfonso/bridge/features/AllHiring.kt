@@ -7,6 +7,7 @@ import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.SavedForm
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.hiring.CannotHire
 import io.cortexkit.alfonso.bridge.hiring.Ended
 import io.cortexkit.alfonso.bridge.hiring.Field
@@ -127,6 +128,11 @@ data class HiringPage(
     val hires: List<HireOf>,
     /** The pictures of all Fonsos that the page names, in the size of a row. The places and the form have them, too. */
     val faces: List<FaceOf>,
+    /**
+     * More about the open hire, also about the one over the form, where its page says only that it couldn't be made and
+     * the computer has said why.
+     */
+    val refused: Trouble?,
 )
 
 /** One of the pages. */
@@ -148,6 +154,8 @@ sealed interface HiringAt {
          * because that list and its reason stay on the page meanwhile.
          */
         val models: ReadNow,
+        /** Why the computer has no models to offer. */
+        val modelsTrouble: Trouble?,
         /** The computer that hires. */
         val computer: ComputerKey,
         /**

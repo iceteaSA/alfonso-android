@@ -29,9 +29,9 @@ button “Try again, Couldn’t load the harnesses., Try again”  243,404 85x34
 text “Persona, SWE head · Built in”  16,458 328x63
     32,470 60x21 Persona
     32,491 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,521 328x63
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,521 328x63
     32,533 59x21 Made of
-    32,554 176.7x18 24 capabilities, 3 flows, 2 skills
+    32,554 218.7x18 24 capabilities, 3 automations, 2 skills
 button “Do not disturb, On until 3:00 PM”  16,596 328x63
     32,608 101.7x21 Do not disturb
     32,629 96x18 On until 3:00 PM

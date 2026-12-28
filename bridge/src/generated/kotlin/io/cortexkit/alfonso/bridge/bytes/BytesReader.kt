@@ -23,13 +23,13 @@ import io.cortexkit.alfonso.bridge.flat.DoesVariant as FlatDoesVariant
 import io.cortexkit.alfonso.bridge.flat.Down as FlatDown
 import io.cortexkit.alfonso.bridge.flat.InAlertsShow as FlatInAlertsShow
 import io.cortexkit.alfonso.bridge.flat.InAlertsTells as FlatInAlertsTells
-import io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence as FlatInApprovalwordsSentence
 import io.cortexkit.alfonso.bridge.flat.InDisplayPiece as FlatInDisplayPiece
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpen as FlatInFeaturesOpen
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPage as FlatInFeaturesPage
 import io.cortexkit.alfonso.bridge.flat.InProjectKind as FlatInProjectKind
 import io.cortexkit.alfonso.bridge.flat.InQuestionNoPhoto as FlatInQuestionNoPhoto
 import io.cortexkit.alfonso.bridge.flat.InSecretsAt as FlatInSecretsAt
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.InWordsStyled as FlatInWordsStyled
 import io.cortexkit.alfonso.bridge.flat.LastKind as FlatLastKind
 import io.cortexkit.alfonso.bridge.flat.LastKindVariant as FlatLastKindVariant
@@ -47,7 +47,7 @@ import io.cortexkit.alfonso.bridge.flat.WaitingOnVariant as FlatWaitingOnVariant
 internal class BytesReader(private val all: DownReader) {
     private val alertSaysDoes = FlatDoes()
     private val alertSaysTells = FlatInAlertsTells()
-    private val approvalSentenceSlotSentence = FlatInApprovalwordsSentence()
+    private val approvalSentenceSlotSentence = FlatInSentencesSentence()
     private val canAddNoWhy = FlatInQuestionNoPhoto()
     private val cardCellPieces = FlatInDisplayPiece()
     private val cardRowCells = FlatCardCell()
@@ -73,7 +73,7 @@ internal class BytesReader(private val all: DownReader) {
     }
 
     fun approvalSentenceSlot(from: FlatApprovalSentenceSlot): ApprovalSentenceSlot = ApprovalSentenceSlot(
-        sentence = from.sentence(approvalSentenceSlotSentence)?.let { all.approvalwords.inApprovalwordsSentence(it) },
+        sentence = from.sentence(approvalSentenceSlotSentence)?.let { all.sentences.inSentencesSentence(it) },
     )
 
     fun lineColors(from: FlatLineColors): LineColors = LineColors(

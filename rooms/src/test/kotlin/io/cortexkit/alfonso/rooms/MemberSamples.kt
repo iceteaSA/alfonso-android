@@ -38,7 +38,7 @@ private val fonsos = listOf("Ember", "Juniper", "Moss", "Tally", "Wren")
 
 private fun around(its: Page, reach: Reach = Reach.Answering, trouble: BoardTrouble? = null) = MembersPage(
     its, listOf(MembersComputer(studio, studioName, reach), MembersComputer(homePc, ComputerName("home-pc", null), Reach.Answering)),
-    fonsos.map { FaceOf(FonsoId(it.lowercase()), Face("${it.lowercase()}.png", null)) }, trouble,
+    fonsos.map { FaceOf(FonsoId(it.lowercase()), Face("${it.lowercase()}.png", null)) }, trouble, refused = null, repairRefused = null,
 )
 
 internal fun named(name: String) = Named(FonsoId(name.lowercase()), name)

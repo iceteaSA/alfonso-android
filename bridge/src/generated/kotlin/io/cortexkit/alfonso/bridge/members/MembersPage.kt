@@ -91,7 +91,7 @@ data class NewRoomPage(
     val isCreating: Boolean,
     /**
      * "Create room" can be pressed. It can also when the title is wrong, and then it says so. It's pale while the room
-     * is on its way, and for as long as the computer has said that it isn't ready.
+     * is on its way, and for as long as the computer has said that it isn't ready or lets nobody make one from a phone.
      */
     val canCreate: Boolean,
     /** What has become of the last try, until the next one. */

@@ -474,6 +474,8 @@ pub enum NotSent {
     Unreachable,
     /// The computer is being updated.
     Updating,
+    /// The computer is being brought back from a backup and takes nothing until that's done.
+    Restoring,
     /// This phone couldn't write down that it sends, so it didn't.
     NotStored,
     /// The Fonso is moving to another computer, and that has taken too long.

@@ -56,11 +56,11 @@ class PostWords(
         return when (what) {
             is WaitsFor.Computer -> if (isOffline) Heading(say(R.string.post_offline), say(R.string.post_offline_text))
             else name(what.computer).calledComputer().let { Heading(say(R.string.cant_reach, it), say(R.string.post_cant_reach_text, it)) }
-            // A restore can take hours, and only the computer itself can say that it's restoring.
-            is WaitsFor.Service, is WaitsFor.Restore -> {
-                val computer = (what as? WaitsFor.Service)?.computer ?: (what as WaitsFor.Restore).computer
-                name(computer).calledComputer().let { Heading(say(R.string.post_not_ready, it), say(R.string.post_not_ready_text, it)) }
-            }
+            is WaitsFor.Service ->
+                name(what.computer).calledComputer().let { Heading(say(R.string.post_not_ready, it), say(R.string.post_not_ready_text, it)) }
+            is WaitsFor.Restore -> Heading(
+                say(R.string.post_computer_restored, name(what.computer).calledComputer()), say(R.string.post_computer_restored_text),
+            )
             is WaitsFor.Answer -> dropped(to)
             WaitsFor.Place -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_place_text, recipientName(to)))
             WaitsFor.Move -> Heading(say(R.string.post_waiting_fonso), say(R.string.post_move_text, recipientName(to)))
@@ -100,6 +100,7 @@ class PostWords(
 
     private fun waitingTitle(by: ForNow, computer: ComputerName?): Sentence = when (by) {
         ForNow.AccountLimit, ForNow.NoAccountNow, ForNow.AccountBusy -> say(R.string.post_waiting_account)
+        ForNow.SpendCheck -> say(R.string.details_paused)
         is ForNow.ModelList -> say(R.string.post_waiting_models)
         ForNow.VaultNotOpen -> say(R.string.post_waiting_vault)
         is ForNow.Restoring -> say(R.string.post_waiting_restore)
@@ -111,6 +112,7 @@ class PostWords(
         ForNow.AccountLimit -> say(R.string.post_limit)
         ForNow.NoAccountNow -> say(R.string.post_no_account_now)
         ForNow.AccountBusy -> say(R.string.post_busy_account)
+        ForNow.SpendCheck -> say(R.string.post_spend_check)
         is ForNow.ModelList -> when (by.modelList) {
             ModelList.Withdrawn -> say(R.string.post_models_withdrawn)
             ModelList.Unchecked -> say(R.string.post_models_unchecked, computerOf(to).calledComputer())
@@ -179,6 +181,7 @@ class PostWords(
             Why.Paused -> Heading(title, say(R.string.stop_paused, recipientName(to)))
             Why.NoAccount -> Heading(title, say(R.string.stop_no_account))
             Why.SpendingPlacementChanged -> Heading(title, say(R.string.stop_spending_placement_changed))
+            Why.SpendCheckUnavailable -> Heading(title, say(R.string.stop_spend_check_unavailable))
             is Why.NoProgram -> Heading(
                 title,
                 say(
@@ -230,6 +233,7 @@ class PostWords(
         ForNow.AccountLimit -> say(R.string.stop_limit)
         ForNow.NoAccountNow -> say(R.string.stop_no_account_now)
         ForNow.AccountBusy -> say(R.string.stop_busy_account)
+        ForNow.SpendCheck -> say(R.string.stop_spend_check_unavailable)
         is ForNow.ModelList -> when (by.modelList) {
             ModelList.Withdrawn -> say(R.string.post_models_withdrawn)
             ModelList.Unchecked -> say(R.string.stop_models_unchecked, computer.calledComputer())
@@ -255,6 +259,7 @@ class PostWords(
         PausedBy.SignIn -> say(R.string.post_reply_sign_in, calledFonso(fonso))
         PausedBy.AccountLimit -> say(R.string.post_reply_account_limit, calledFonso(fonso))
         PausedBy.SpendLimit -> say(R.string.post_reply_spend_limit, calledFonso(fonso))
+        PausedBy.SpendCheck -> say(R.string.post_reply_spend_check)
         PausedBy.HeldTool -> say(R.string.post_reply_approval, calledFonso(fonso))
         PausedBy.Restart -> say(R.string.post_reply_restart, calledFonso(fonso))
         is PausedBy.Other -> say(R.string.post_reply_paused, calledFonso(fonso))

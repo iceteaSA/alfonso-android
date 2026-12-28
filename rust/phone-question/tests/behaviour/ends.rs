@@ -187,6 +187,7 @@ fn surely_not_sent() {
     for (end, why) in [
         (NotSent::Unreachable, Why::Unreachable),
         (NotSent::Updating, Why::Updating),
+        (NotSent::Restoring, Why::Restoring),
         (NotSent::NotStored, Why::NotStored),
     ] {
         for case in cases() {

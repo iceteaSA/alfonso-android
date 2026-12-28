@@ -9,10 +9,12 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -36,6 +38,7 @@ import io.cortexkit.alfonso.bridge.join.Secret
 import io.cortexkit.alfonso.exchange.GivingOut
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
+import io.cortexkit.alfonso.navigation.SettingsPage
 import io.cortexkit.alfonso.navigation.Sheet
 import io.cortexkit.alfonso.pairing.AddComputer
 import io.cortexkit.alfonso.pairing.ApprovalsScreen
@@ -44,6 +47,7 @@ import io.cortexkit.alfonso.pairing.INSTALL
 import io.cortexkit.alfonso.pairing.JoiningScreen
 import io.cortexkit.alfonso.pairing.LeavingSheet
 import io.cortexkit.alfonso.pairing.NetworkRight
+import io.cortexkit.alfonso.pairing.NoComputerActions
 import io.cortexkit.alfonso.pairing.OfferOver
 import io.cortexkit.alfonso.pairing.StageScreen
 import io.cortexkit.alfonso.pairing.ThisPhone
@@ -58,6 +62,7 @@ import io.cortexkit.alfonso.ui.WindowLayout
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.nameOf
+import io.cortexkit.alfonso.bridge.join.Page as JoinPage
 
 /**
  * Which page is on the screen. The core says it: what it's opening, signing in and pairing, and leaving go before everything. Behind them is what
@@ -89,7 +94,8 @@ internal fun AppScreens(core: Core, navigator: Navigator, open: OpenPages, says:
             if (stage == Stage.Starting || stage is Stage.CantOpen) {
                 BeforeCore(stage, restart, lastTime) { StageScreen(stage, restart, { core.command(Kind.KeysAgain) }, core::restart) }
             } else WithRestart(restart, core::restart) {
-                if (facts?.joining != null) Joins(core, facts, says, putOff) else Ordinary(core, navigator, open, facts, says, putOff)
+                if (facts?.joining != null && facts.joining !is JoinPage.NoComputer) Joins(core, facts, says, putOff)
+                else Ordinary(core, navigator, open, facts, says, putOff)
             }
         }
         if (offer != null) OfferOver(offer) { core.command(Kind.Joining(it)) }
@@ -106,11 +112,11 @@ internal fun AppFacts?.isTooOld() = (this?.accountTrouble as? AccountTrouble.NoC
 private const val STORE = "https://play.google.com/store/apps/details?id=io.cortexkit.alfonso"
 
 @Composable
-private fun Joins(core: Core, facts: AppFacts, says: AndroidSays, putOff: PutOff) {
+private fun Joins(core: Core, facts: AppFacts, says: AndroidSays, putOff: PutOff, noComputer: NoComputerActions? = null) {
     val goes = rememberErrands(core, putOff)
     JoiningScreen(
         facts.joining ?: return, phone(says, putOff), facts.accountComputers, facts.unfinished, facts.signedOut, facts.lost, { core.command(Kind.Joining(it)) }, goes,
-        facts.accountTrouble,
+        facts.accountTrouble, noComputer,
     ) { CodeCamera(it) }
 }
 
@@ -198,11 +204,13 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val home by core.pages.home.collectAsStateWithLifecycle()
     val account by core.pages.account.collectAsStateWithLifecycle()
     val where by navigator.where.collectAsStateWithLifecycle()
+    val withoutComputer = facts?.joining is JoinPage.NoComputer
+    val inSettings = where.above.firstOrNull() is Destination.Settings
     val approvals = account?.facts?.approvals
     val checks = says.checks
     // Only once there's somebody for whom something could be approved. It goes by itself when the key is there. A demo needs no key.
     val isDemo by core.isDemo.collectAsStateWithLifecycle()
-    val asksForApprovals = !isDemo && home?.rows?.isNotEmpty() == true && checks != null && putOff.isOpen(Question.Approvals) &&
+    val asksForApprovals = !withoutComputer && !inSettings && !isDemo && home?.rows?.isNotEmpty() == true && checks != null && putOff.isOpen(Question.Approvals) &&
         (approvals?.key == Key.ToSetUp || approvals?.key == Key.NoScreenLock || approvals?.key == Key.NoFinger || approvals?.key == Key.NoSensor)
     if (asksForApprovals) {
         val activity = LocalActivity.current
@@ -221,16 +229,28 @@ private fun Ordinary(core: Core, navigator: Navigator, open: OpenPages, facts: A
     val last = where.above.lastOrNull()
     val isHiringSheet = hiring != null && hiring == last
     val unconfirmed = facts?.computers?.singleOrNull()?.proof is Proof.NotAccepted && home?.rows?.isNotEmpty() != true
-    val desk = (LocalWindowLayout.current as? WindowLayout.Desk)?.takeUnless { last?.coversDesk == true || facts?.stage == Stage.SignedOut || unconfirmed }
+    // A pairing can finish while Settings is open. Leave its width alone until the person goes back to the home page.
+    var settingsBeforePairing by rememberSaveable { mutableStateOf(false) }
+    SideEffect {
+        if (!inSettings || withoutComputer) settingsBeforePairing = inSettings && withoutComputer
+    }
+    val desk = (LocalWindowLayout.current as? WindowLayout.Desk)?.takeUnless {
+        withoutComputer || inSettings && settingsBeforePairing || last?.coversDesk == true || facts?.stage == Stage.SignedOut || unconfirmed
+    }
     val screens = (LocalContext.current.applicationContext as AlfonsoApplication).screens
     val makeupExit = screens.leavingMakeupAtDesk
     if (desk != null) DeskInput()
-    UnderSheets(isCovered = where.sheet != null || isHiringSheet || last is Destination.Removal || last is Destination.Step || where.program != null || makeupExit != null) {
+    UnderSheets(isCovered = where.isCovered || isHiringSheet || last is Destination.Removal || last is Destination.Step || makeupExit != null) {
         BackHandler(enabled = desk != null && where.above.isEmpty() && !where.isAll) { navigator.back() }
         DeskFrame(desk, rail = { AtDeskRail(core, navigator, open, home, where) }) {
             PageStack(stack, OnStack::name, { navigator.back() }) { page ->
                 when (page) {
-                    OnStack.Home -> AtHome(core, navigator, open, facts, home, where.pane)
+                    OnStack.Home -> if (facts != null && withoutComputer) {
+                        val settings: (() -> Unit)? = if (facts.leaving == null) ({ navigator.opensSettingsBeforePairing() }) else null
+                        UnderSheets(isCovered = last != null || facts.leaving != null) {
+                            Joins(core, facts, says, putOff, NoComputerActions(settings, account?.facts?.deletion) { core.command(Kind.Account(it)) })
+                        }
+                    } else AtHome(core, navigator, open, facts, home, where.pane)
                     is OnStack.Above -> DeskPage(desk != null && !page.page.coversDesk) {
                         Above(page.page, page.page == last && where.sheet == null, core, navigator, open, facts, home, says, putOff, permissions)
                     }

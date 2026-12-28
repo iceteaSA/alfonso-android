@@ -438,7 +438,18 @@ impl Work {
         if *view != View::Account && self.devices.facts.asking.is_some() {
             self.tell_asking(phone_deletion::Event::Leave, now);
         }
-        let shows = matches!(view, View::Bell | View::Account);
+        self.deletion_sees_the_view(now);
+        if *view == View::Bell {
+            self.tell_devices(Event::BellOpened, now);
+        }
+    }
+
+    pub(crate) fn deletion_sees_the_view(&mut self, now: Time) {
+        // The setup page takes the bell's place before the first pairing.
+        let shows = matches!(self.view, View::Bell | View::Account)
+            || (self.view == View::Home
+                && self.membership.signed_in
+                && self.membership.computers.is_empty());
         let was_shown = std::mem::replace(&mut self.devices.shows_deletion, shows);
         let deletion = self.devices.facts.deletion.as_ref();
         let is_over =
@@ -446,9 +457,6 @@ impl Work {
         // From the bell to the page and back, the person goes on reading how it has ended.
         if is_over && !(shows && was_shown) {
             self.tell_devices(Event::DeletionSeen, now);
-        }
-        if *view == View::Bell {
-            self.tell_devices(Event::BellOpened, now);
         }
     }
 

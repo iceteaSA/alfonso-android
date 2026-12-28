@@ -37,10 +37,10 @@ Installed("key-guard") Some("Key Guard"): 2
 == module-hooks-permission-v1/permissions-list-problem.json
 -- /reply
 Installed("key-guard") None: 1
-  * Your chats | Can read your messages and change them before the model sees them. Can see what tools return and change it before the model or a program sees it.
+  * Your chats | Can read your messages and change them before the model sees them. Can read what tools return and change it before the model or a program sees it.
     Revoke by prefrontal
     on studio:  Allowed
-      doesn't work now: "The module key-guard runs, but its description of what it does in chats is faulty. Another version of the module can change that. New chats wait until that changes, or until you turn the module off or remove it on the Permissions page. Chats that already run go on as they are."
+      doesn't work now: "The module key-guard runs, but its description of what it does in chats is faulty. Another version of the module can change that. New chats wait until that changes, or until you turn the module off or revoke its permission on the Permissions page. Chats that already run go on as they are."
 Installed("word-counter") None: 1
   * Your chats | word-counter may not work in your chats
     AllowAgain by prefrontal, Refused
@@ -49,7 +49,7 @@ Installed("word-counter") None: 1
 == module-hooks-permission-v1/permissions-list.json
 -- /reply
 Installed("key-guard") None: 1
-  * Your chats | Can read your messages and change them before the model sees them. Can see what tools return and change it before the model or a program sees it.
+  * Your chats | Can read your messages and change them before the model sees them. Can read what tools return and change it before the model or a program sees it.
     Revoke by prefrontal
     on studio:  Allowed
 Installed("word-counter") None: 1

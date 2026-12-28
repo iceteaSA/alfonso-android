@@ -164,11 +164,11 @@ Can, empty: None, missing: []
     fact: Folder: /Users/zoe/garden
     fact, one width: Command: rm -r old-plans
     fact: Reason: Prepares the spring plan.
-* 1800003600000 | Marble | Change /Users/zoe/garden/plan.md | Allowed for this task | Alfonso on studio
+* 1800003600000 | Marble | Change /Users/zoe/garden/plan.md | Always allowed | Alfonso on studio
     Request(ToolPermission), Allowed
     title: Fonso permission
     summary: Change /Users/zoe/garden/plan.md
-    prompt: A Fonso wants to write 1 path: /Users/zoe/garden/plan.md
+    prompt: A Fonso wants to change /Users/zoe/garden/plan.md
     fact: Action: Changes files
     fact: Paths: /Users/zoe/garden/plan.md
     fact: Reason: Prepares the spring plan.
@@ -235,7 +235,7 @@ None, empty: None, missing: []
     Request(ToolPermission), NotAllowed
     title: Worker permission
     summary: Change /Users/zoe/taxes
-    prompt: A Fonso wants to write 1 path: /Users/zoe/taxes
+    prompt: A Fonso wants to change /Users/zoe/taxes
     fact: Action: Changes files
     fact: Paths: /Users/zoe/taxes
     fact: Reason: Prepares the spring plan.
@@ -243,18 +243,18 @@ None, empty: None, missing: []
     Request(ToolPermission), Allowed
     title: Worker permission
     summary: Read /Users/zoe/garden/beds.csv
-    prompt: A Fonso wants to read 1 path: /Users/zoe/garden/beds.csv
+    prompt: A Fonso wants to read /Users/zoe/garden/beds.csv
     fact: Action: Reads files
     fact: Paths: /Users/zoe/garden/beds.csv
     fact: Reason: Prepares the spring plan.
 
 == pages.json 4: one agent
 None, empty: None, missing: []
-* 1800003600000 | Marble | Change /Users/zoe/garden/plan.md | Allowed for this task | Alfonso on studio
+* 1800003600000 | Marble | Change /Users/zoe/garden/plan.md | Always allowed | Alfonso on studio
     Request(ToolPermission), Allowed
     title: Fonso permission
     summary: Change /Users/zoe/garden/plan.md
-    prompt: A Fonso wants to write 1 path: /Users/zoe/garden/plan.md
+    prompt: A Fonso wants to change /Users/zoe/garden/plan.md
     fact: Action: Changes files
     fact: Paths: /Users/zoe/garden/plan.md
     fact: Reason: Prepares the spring plan.
@@ -312,18 +312,18 @@ None, empty: None, missing: []
     detail: Kept by: Service Connections
     detail: Removed on: This computer
     verified
-* 1799834400000 | Cedar | Removed: use weather-key on api.weather.example/v1 | Removed | this phone
-    PermissionRemoved, Removed
-    summary: Removed: use weather-key on api.weather.example/v1
+* 1799834400000 | Cedar | Revoked: use weather-key on api.weather.example/v1 | Revoked | this phone
+    PermissionRemoved, Revoked
+    summary: Revoked: use weather-key on api.weather.example/v1
     detail: About: weather-key
     detail: Permission: use weather-key on api.weather.example/v1
     detail: Kept by: Credential Vault
-    detail: Removed on: All computers
-* 1799830800000 | Cedar | Removed: Send email from this account | Removed | this phone
-    PermissionRemoved, Removed
-    summary: Removed: Send email from this account
+    detail: Revoked on: All computers
+* 1799830800000 | Cedar | Revoked: Send email from this account | Revoked | this phone
+    PermissionRemoved, Revoked
+    summary: Revoked: Send email from this account
     detail: About: Garden mail
     detail: Permission: Send email from this account
     detail: Kept by: Service Connections
-    detail: Removed on: This computer
+    detail: Revoked on: This computer
 

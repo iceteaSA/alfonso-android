@@ -251,7 +251,7 @@ private fun OfFlow(flow: Flow, isSubject: Boolean, its: Package) {
     if (reads.isNotEmpty()) told()
     for ((name, value) in flow.more) if (name.isNotBlank() || value.isNotBlank()) MayRow(own(name), listOf(own(value)), signOf(name))
     val update = flow.update ?: return
-    update.changes?.let { MayRow(say(R.string.cat_changes_label), InstallWords.prose(it).map { line -> say(line) }) }
+    update.changes?.let { MayRow(say(R.string.cat_changes_heading), InstallWords.prose(it).map { line -> say(line) }) }
     val access = update.access
     // New access of the flow stands at the top of the review, with a box to tick. That there is none needs no words.
     when {

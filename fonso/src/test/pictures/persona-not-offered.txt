@@ -3,11 +3,11 @@ heading “Made of”  148.3,50 63x19.7
     148.3,50 63x19.7 Made of
 text “SWE head persona”  22,88 316x20
     22,88 316x20 SWE head persona
-tab “Tools”, chosen  16,120 109.3x44
-    53.7,134 34.3x16.3 Tools
-tab “Flows”, not chosen  125.3,120 109.3x44
-    161.7,134 37x16.3 Flows
-tab “Skills”, not chosen  234.7,120 109.3x44
-    272.3,134 34.3x16.3 Skills
+tab “Tools”, chosen  16,120 93.7x44
+    45.7,134 34.3x16.3 Tools
+tab “Automations”, not chosen  109.7,120 140.7x44
+    139.3,134 81.3x16.3 Automations
+tab “Skills”, not chosen  250.3,120 93.7x44
+    280,134 34.3x16.3 Skills
 text “studio doesn’t show what a persona is made of yet.”  24,170 296x18
     24,170 296x18 studio doesn’t show what a persona is made of yet.

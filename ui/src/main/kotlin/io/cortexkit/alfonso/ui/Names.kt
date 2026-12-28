@@ -5,11 +5,14 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.text
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
 import io.cortexkit.alfonso.words.Sentence
@@ -67,3 +70,15 @@ fun Name(of: Named, size: FaceSize = FaceSize.Row) {
 /** A path, an address or an id by itself. As a value of a [Line] or a [Row], [exact] does the same. */
 @Composable
 fun Exact(text: String, tone: Tone = Tone.Soft) = Text(exact(text), TextLook.value, tone.color(colors))
+
+/**
+ * The id of somebody whose name isn't enough, below that name.
+ *
+ * TalkBack reads it after the name. Other [exact] words have a description for TalkBack, without the invisible signs for the line breaks, and a description
+ * is read before all texts beside it. So here it's the text itself that is said without these signs.
+ */
+@Composable
+fun IdBelow(id: String) {
+    val words = exact(id)
+    BasicText(words.shown, Modifier.semantics { text = AnnotatedString(words.said) }, LocalLook.current.style(TextLook.code).merge(color = colors.soft))
+}

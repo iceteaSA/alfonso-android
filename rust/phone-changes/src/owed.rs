@@ -394,7 +394,7 @@ enum Heard {
 impl Heard {
     fn of(outcome: &Outcome) -> Self {
         match outcome {
-            Outcome::DidNotRun { .. } | Outcome::Unknown => Self::Lost,
+            Outcome::DidNotRun(_) | Outcome::Unknown => Self::Lost,
             // It has run. Should it have been refused, that stands in the computer's next list, as below.
             Outcome::LeftOut => Self::Done,
             // What the answer says stands in the computer's next list, too.
@@ -432,7 +432,7 @@ impl KeysHeard {
             _ => (None, Vec::new()),
         };
         match outcome {
-            Outcome::DidNotRun { .. } | Outcome::Unknown => None,
+            Outcome::DidNotRun(_) | Outcome::Unknown => None,
             Outcome::LeftOut => Some(Self::Taken {
                 seal_with: None,
                 seal_key,
@@ -457,7 +457,7 @@ impl KeysHeard {
 impl HereHeard {
     fn of(outcome: &Outcome) -> Self {
         let (code, detail) = match outcome {
-            Outcome::DidNotRun { .. } | Outcome::Unknown => return Self::Lost,
+            Outcome::DidNotRun(_) | Outcome::Unknown => return Self::Lost,
             Outcome::LeftOut => return Self::Taken,
             Outcome::Ran(Answer::Refused { code, detail, .. }) => (code.clone(), detail.as_deref()),
             Outcome::Ran(Answer::Body(bytes)) => {

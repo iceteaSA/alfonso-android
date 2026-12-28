@@ -32,6 +32,8 @@ import io.cortexkit.alfonso.bridge.flat.InMakeupPersonaChangeVariant as FlatInMa
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginNote as FlatInMakeupPluginNote
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginNoteVariant as FlatInMakeupPluginNoteVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupPluginRow as FlatInMakeupPluginRow
+import io.cortexkit.alfonso.bridge.flat.InMakeupRefusedAt as FlatInMakeupRefusedAt
+import io.cortexkit.alfonso.bridge.flat.InMakeupRefusedAtVariant as FlatInMakeupRefusedAtVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupRemark as FlatInMakeupRemark
 import io.cortexkit.alfonso.bridge.flat.InMakeupRemarkVariant as FlatInMakeupRemarkVariant
 import io.cortexkit.alfonso.bridge.flat.InMakeupRole as FlatInMakeupRole
@@ -78,6 +80,7 @@ import io.cortexkit.alfonso.bridge.makeup.Page as PageOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PersonaChange as PersonaChangeOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PluginNote as PluginNoteOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.PluginRow as PluginRowOfMakeup
+import io.cortexkit.alfonso.bridge.makeup.RefusedAt as RefusedAtOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Remark as RemarkOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Role as RoleOfMakeup
 import io.cortexkit.alfonso.bridge.makeup.Row as RowOfMakeup
@@ -1139,6 +1142,21 @@ internal class MakeupDownWriter(private val all: DownWriter, to: FlatBufferBuild
         FlatInMakeupSignSheet.addSheet(to, sheet)
         FlatInMakeupSignSheet.addHasChanged(to, from.hasChanged)
         return FlatInMakeupSignSheet.endInMakeupSignSheet(to)
+    }
+
+    fun inMakeupRefusedAt(from: RefusedAtOfMakeup): Int = when (from) {
+        RefusedAtOfMakeup.Bar -> {
+            FlatInMakeupRefusedAt.startInMakeupRefusedAt(to)
+            FlatInMakeupRefusedAt.addVariant(to, FlatInMakeupRefusedAtVariant.Bar)
+            FlatInMakeupRefusedAt.endInMakeupRefusedAt(to)
+        }
+        is RefusedAtOfMakeup.Row -> {
+            val key = inMakeupKey(from.key)
+            FlatInMakeupRefusedAt.startInMakeupRefusedAt(to)
+            FlatInMakeupRefusedAt.addVariant(to, FlatInMakeupRefusedAtVariant.Row)
+            FlatInMakeupRefusedAt.addKey(to, key)
+            FlatInMakeupRefusedAt.endInMakeupRefusedAt(to)
+        }
     }
 
     private fun pairOfTextAndBool(from: Pair<String, Boolean>): Int {

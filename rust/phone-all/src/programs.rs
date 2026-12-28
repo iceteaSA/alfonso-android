@@ -349,7 +349,9 @@ impl Programs {
                 Came::NotOffered
             }
             Err(Failure::Refused { code, .. }) => Came::Refused(code),
-            Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => Came::Nothing,
+            Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+                Came::Nothing
+            }
         };
         Its::Read(id, came)
     }

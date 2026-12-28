@@ -1,0 +1,9 @@
+text “Spending Tracker had trouble recording new calls from Claude Code. / It may have happened all the same. / The amounts below can be too low. / The computer has the details. / “The record is not ready.” / studio”  58,14 270x183
+    58,14 270x63 in 3 lines Spending Tracker had trouble recording new calls from Claude Code.
+    58,81 218.3x20 It may have happened all the same.
+    58,105 219.7x20 The amounts below can be too low.
+    58,129 184.3x20 The computer has the details.
+    66,157 165x22 “The record is not ready.”
+    66,179 36x18 studio
+button “In a terminal on studio: / ck health meadow”  58,201 270x73
+    58,201 132.3x18 In a terminal on studio:

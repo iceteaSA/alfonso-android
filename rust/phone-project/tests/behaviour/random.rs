@@ -9,7 +9,7 @@ use std::collections::{BTreeMap, VecDeque};
 
 use phone_changes::{
     Action, Answer, ChangeId, Changes, Command, CommandId, ComputerId, Event, Found, FoundLine,
-    Given, Now, OfAFeature, Order, Outcome, StorageTrouble, Tap,
+    Given, Now, OfAFeature, Order, Outcome, StorageTrouble, Tap, WhyNot,
 };
 
 use crate::support::*;
@@ -220,7 +220,7 @@ impl<'a> World<'a> {
         };
         let answer = self.answers.remove(&command);
         let todo = match (end, &answer) {
-            (Told::NotSent | Told::TakenBack, _) | (Told::Refused(_), None) => {
+            (Told::NotSent | Told::Restoring | Told::TakenBack, _) | (Told::Refused(_), None) => {
                 page.ended(call, End::NotSent)
             }
             (_, Some(Answer::Body(body))) => page.ended(call, End::Answer(body)),
@@ -520,7 +520,7 @@ impl<'a> World<'a> {
             }),
             At::OnItsWay if is_lost_on_the_way => {
                 sent.at = At::Nowhere;
-                Outcome::DidNotRun { updating: false }
+                Outcome::DidNotRun(WhyNot::NotReady)
             }
             At::Nowhere => Outcome::Unknown,
             _ if loses => Outcome::Unknown,
@@ -553,7 +553,7 @@ impl<'a> World<'a> {
             self.answers.insert(sent.command, answer.clone());
         }
         let (change, command) = (sent.change, sent.command);
-        if matches!(outcome, Outcome::DidNotRun { .. }) {
+        if matches!(outcome, Outcome::DidNotRun(_)) {
             self.yes_of(command).state = YesState::Called;
         }
         self.tell(Event::Ended(change, outcome));

@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge.features
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.causes.Trouble
 
 /** Opens the panel beside the message field. */
 data class OpenPanel(
@@ -23,4 +24,6 @@ data class PanelPage(
     val on: ComputerName?,
     /** The line of the model and the list. */
     val its: io.cortexkit.alfonso.bridge.panel.Page,
+    /** Why the list is empty or couldn't be read, if the computer has said why. */
+    val trouble: Trouble?,
 )

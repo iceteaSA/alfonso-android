@@ -1,6 +1,6 @@
-sheet “Update this flow?”  0,64 360x756
-heading “Update this flow?”  22,90 316x25
-    22,90 316x25 Update this flow?
+sheet “Update this automation?”  0,64 360x756
+heading “Update this automation?”  22,90 316x25
+    22,90 316x25 Update this automation?
 text “Verified first-party version, @cortexkit/flow-board-tidy, Tidy the board, CortexKit · 4.8.0 → 5.0.0”  22,123 316x58
     54,123 104x21 Tidy the board
     74,144 140.3x18 CortexKit · 4.8.0 → 5.0.0
@@ -27,7 +27,7 @@ heading “Used by 2 Fonsos, USED BY 2 FONSOS”  22,613 133.3x3
     22,613 133.3x18 USED BY 2 FONSOS
 button “Update with your fingerprint”, can't be pressed  16,616 328x52
     93.3,631.7 201.7x21 Update with your fingerprint
-text “This update deletes what the flow has saved. Approve it in Alfonso on a computer.”  24,674 312x36
-    24,674 312x36 in 2 lines This update deletes what the flow has saved. Approve it in Alfonso on a computer.
+text “This update deletes what the automation has saved. Approve it in Alfonso on a computer.”  24,674 312x36
+    24,674 312x36 in 2 lines This update deletes what the automation has saved. Approve it in Alfonso on a computer.
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

@@ -2,7 +2,7 @@
 
 use phone_changes::{
     Action, Answer, Call, ChangeId, Changes, Command, CommandId, ComputerId, End, Event, Found,
-    Given, LookId, Millis, Now, Order, Outcome, Progress, Tap, Ticket,
+    Given, LookId, Millis, Now, Order, Outcome, Progress, Tap, Ticket, WhyNot,
 };
 
 pub const SECOND: Millis = 1_000;
@@ -249,7 +249,7 @@ pub fn refused_for(code: &str, wait: Millis) -> Outcome {
 }
 
 pub const LOST: Outcome = Outcome::Unknown;
-pub const DID_NOT_RUN: Outcome = Outcome::DidNotRun { updating: false };
+pub const DID_NOT_RUN: Outcome = Outcome::DidNotRun(WhyNot::NotReady);
 
 pub const MAYBE: End = End::MaybeArrived {
     looked: false,

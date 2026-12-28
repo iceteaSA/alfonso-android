@@ -14,7 +14,7 @@ use crate::world::{World, member_of};
 pub fn any_manner(random: &mut Random) -> Manner {
     match random.below(12) {
         0 => Manner::DoesNotRun(NotRun::NoConnection),
-        1 => Manner::DoesNotRun(NotRun::Updating),
+        1 => Manner::DoesNotRun(random.one_of(&[NotRun::Updating, NotRun::Restoring])),
         2 => Manner::DoesNotRun(NotRun::NotReady),
         3 => Manner::DoesNotRun(NotRun::NotOffered),
         4 => Manner::DoesNotRun(NotRun::TooLarge),

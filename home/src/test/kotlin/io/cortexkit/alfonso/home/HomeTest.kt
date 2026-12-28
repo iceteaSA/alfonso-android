@@ -446,7 +446,7 @@ class HomeTest : ScreenTest() {
             onNodeWithContentDescription("Home, 3 Fonsos").performTouchInput { click() }
             assertEquals(listOf<DockCommand>(DockCommand.Filter(FilterValue.Workspace("g"), false), DockCommand.Filter(FilterValue.Workspace("h"), true)), told)
             told.clear()
-            onNodeWithContentDescription("Clear Workspace").performTouchInput { click() }
+            onNodeWithContentDescription("Clear workspace").performTouchInput { click() }
             onNodeWithText("Clear all").performTouchInput { click() }
             assertEquals(listOf(DockCommand.Filter(FilterValue.Workspace("g"), false), DockCommand.Filter(FilterValue.Workspace("k"), false), DockCommand.ClearFilter), told)
         }
@@ -549,7 +549,7 @@ class HomeTest : ScreenTest() {
             onNodeWithContentDescription("Menu").performTouchInput { longClick() }
             assertEquals(1, held)
             onNodeWithContentDescription("Menu").performTouchInput { click() }
-            onAllNodesWithText("Flows").assertCountEquals(0)
+            onAllNodesWithText("Automations").assertCountEquals(0)
             onNodeWithText("Rooms").performTouchInput { click() }
             assertEquals(listOf<Any>(ToHome.Filter, ToHome.Menu(Way.Rooms)), heard)
         }

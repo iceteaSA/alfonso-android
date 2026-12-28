@@ -1,18 +1,18 @@
-sheet “Summarize history”  14,233.3 332x472.3
-heading “Summarize history  Context and Memory Manager”  30,247.3 300x111
-    30,247.3 300x111 in 3 lines Summarize history  Context and Memory Manager
-text “Done.”, is said when it changes  30,367.3 300x60
-    68,378.3 70.7x38 Done.
-text “To summarize, 1,199 messages”  30,439.3 143x145.3
-    30,439.3 143x69.3 in 2 lines To summarize
-    30,508.7 143x76 in 2 lines 1,199 messages
-text “Whole history, about 1.2M tokens”  187,439.3 143x145.3
-    187,439.3 143x69.3 in 2 lines Whole history
-    187,508.7 143x76 in 2 lines about 1.2M tokens
-button “Open the artifact”  30,619 222.7x42.3
-    43,625 196.7x30.3 Open the artifact
-button “Dismiss”  252.7,588.7 77.3x103
-    265.7,594.7 51.3x91 in 3 lines Dismiss
+sheet “Summarize history”  14,232.3 332x473.3
+heading “Summarize history  Context and Memory Manager”  30,246.3 300x111
+    30,246.3 300x111 in 3 lines Summarize history  Context and Memory Manager
+text “Done.”, is said when it changes  30,366.3 300x60
+    68,377.3 70.7x38 Done.
+text “To summarize, 1,199 messages”  30,438.3 143x145.3
+    30,438.3 143x69.3 in 2 lines To summarize
+    30,507.7 143x76 in 2 lines 1,199 messages
+text “Whole history, about 1.2M tokens”  187,438.3 143x145.3
+    187,438.3 143x69.3 in 2 lines Whole history
+    187,507.7 143x76 in 2 lines about 1.2M tokens
+button “Open the artifact”  30,590.3 222.7x42.3
+    43,596.3 196.7x30.3 Open the artifact
+button “Dismiss”  30,646.3 119.7x42.3
+    43,652.3 93.7x30.3 Dismiss
 button “Juniper”  12,746 44x44
 field “Message Juniper, ”  64,729.7 284x60.3
     64,729.7 200x40.3 

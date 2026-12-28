@@ -663,6 +663,7 @@ internal class CoreReader(private val all: DownReader) {
         FlatEndVariant.Shared -> End.Shared(file = from.file())
         FlatEndVariant.Refused -> End.Refused(why = refused(from.why(endRefusedWhy)))
         FlatEndVariant.NotSent -> End.NotSent
+        FlatEndVariant.Restoring -> End.Restoring
         FlatEndVariant.MaybeArrived -> End.MaybeArrived(looked = from.looked(), word = from.word())
         else -> throw BadBytes("End $variant")
     }

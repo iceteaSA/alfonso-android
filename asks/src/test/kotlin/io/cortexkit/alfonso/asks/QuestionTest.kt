@@ -111,6 +111,12 @@ class QuestionTest : ScreenTest() {
     }
 
     @Test
+    fun `where there is nothing to choose, it asks to type`() = screen({ Shown(page(Answering.Plain(emptyList(), field()))) }) {
+        to("Type an answer first.")
+        onNodeWithText("Choose an answer first.").assertDoesNotExist()
+    }
+
+    @Test
     fun `everything that can stand above the answer`() = looks("question-marks") {
         val attachments = listOf(
             Attachment("Map of the walk", AttachmentKind.Artifact, null, null, null, Opens.Artifact("m")), Attachment("ramp.jpg", AttachmentKind.File, "image/jpeg", 90_000, 800L to 600L, Opens.Inline(1)),

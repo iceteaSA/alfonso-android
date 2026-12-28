@@ -15,7 +15,7 @@ one of several “Asia/Tokyo”, not chosen  16,317 288x50
     64,331.7 81x21 Asia/Tokyo
 one of several “Europe/Berlin”, not chosen  16,367 288x50
     64,381.7 99x21 Europe/Berlin
-one of several “Europe/Madrid”, chosen  16,417 288x50
+one of several “Europe/Madrid”, not chosen  16,417 288x50
     64,431.7 107.3x21 Europe/Madrid
 button “Save”  16,524 288x52
     142.3,539.7 35.3x21 Save

@@ -121,6 +121,8 @@ sealed interface Page {
         val again: ConfirmAgain,
         /** The person has pressed "Check again", and the computer is being asked. */
         val isChecking: Boolean,
+        /** More about [ConfirmEnd.Failed], if the library knows why. */
+        val trouble: io.cortexkit.alfonso.bridge.causes.Trouble?,
     ) : Page
 
     /** Nothing of all this is open. The ordinary pages are there. */
@@ -248,6 +250,8 @@ data class OfferRow(
     val name: String,
     /** How far it is. [OfferState.Waiting] until the person has said yes. */
     val state: OfferState,
+    /** More about [WhyNotPaired.Failed], if the library knows why. */
+    val trouble: io.cortexkit.alfonso.bridge.causes.Trouble?,
 )
 
 /** How far an offer is. */

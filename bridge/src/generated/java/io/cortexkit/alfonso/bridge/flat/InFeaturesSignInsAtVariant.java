@@ -10,8 +10,9 @@ public final class InFeaturesSignInsAtVariant {
   public static final int One = 2;
   public static final int Access = 3;
   public static final int Credential = 4;
+  public static final int Provider = 5;
 
-  public static final String[] names = { "List", "Computers", "One", "Access", "Credential", };
+  public static final String[] names = { "List", "Computers", "One", "Access", "Credential", "Provider", };
 
   public static String name(int e) { return names[e]; }
 }

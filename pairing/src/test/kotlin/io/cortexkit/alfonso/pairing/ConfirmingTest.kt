@@ -161,6 +161,12 @@ class ConfirmingTest : ScreenTest() {
     }
 
     @Test
+    fun `the link for a second account keeps the margin of the page with the largest letters`() = screen({ Joining(hasAccount(Way.GitHub)) }, Display.Large) {
+        val link = onNodeWithText("Open a second account anyway").performScrollTo().fetchSemanticsNode().boundsInRoot
+        assertTrue("it begins at ${link.left}", link.left >= 16 * Display.PIXELS)
+    }
+
+    @Test
     fun `only the known way is offered, a second account by a link, and all ways after going back`() {
         val heard = ArrayList<Any>()
         screen({ Joining(hasAccount(Way.GitHub), heard = heard) }) {
@@ -323,7 +329,7 @@ class ConfirmingTest : ScreenTest() {
         ConfirmEnd.Cancelled, ConfirmEnd.NotAdded, ConfirmEnd.NoConnection, ConfirmEnd.NotSaved, ConfirmEnd.Failed -> ConfirmAgain.TryAgain
     }
 
-    private fun ended(why: ConfirmEnd) = Page.ConfirmingEnded(pc, "home-pc", "studio", why, again(why), isChecking = false)
+    private fun ended(why: ConfirmEnd) = Page.ConfirmingEnded(pc, "home-pc", "studio", why, again(why), isChecking = false, trouble = null)
 
     @Test
     fun ends() {
@@ -350,7 +356,7 @@ class ConfirmingTest : ScreenTest() {
     // ---- Several computers ----
 
     private fun offer(step: OfferStep, vararg states: OfferState, leftOut: List<LeftOut> = emptyList()) = OfferSheet(
-        OfferId(7), "studio", step, states.mapIndexed { at, state -> OfferRow(ComputerKey("k$at"), NAMES[at % NAMES.size] + if (at < NAMES.size) "" else "-$at", state) }, leftOut,
+        OfferId(7), "studio", step, states.mapIndexed { at, state -> OfferRow(ComputerKey("k$at"), NAMES[at % NAMES.size] + if (at < NAMES.size) "" else "-$at", state, trouble = null) }, leftOut,
     )
 
     private val waiting = OfferState.Waiting
@@ -373,7 +379,10 @@ class ConfirmingTest : ScreenTest() {
         one("-some", offer(OfferStep.Over(1), OfferState.Paired, not(WhyNotPaired.NotReached)), Display.all)
         one("-intercepted", offer(OfferStep.Over(1), OfferState.Paired, not(WhyNotPaired.Intercepted)), Display.all)
         one("-no-answer", offer(OfferStep.Over(1), OfferState.Paired, OfferState.NoAnswer))
-        val others = WhyNotPaired.entries - WhyNotPaired.NotReached - WhyNotPaired.Intercepted
+        val others = listOf(
+            WhyNotPaired.NotAllowed, WhyNotPaired.PhonesNotAccepted, WhyNotPaired.RanOutOfTime, WhyNotPaired.NotInAccount, WhyNotPaired.PairedAlready,
+            WhyNotPaired.Failed,
+        )
         one("-reasons-1", offer(OfferStep.Over(0), *others.take(3).map(::not).toTypedArray()))
         one("-reasons-2", offer(OfferStep.Over(0), *others.drop(3).map(::not).toTypedArray()))
         one("-ended", offer(OfferStep.Ended, waiting, waiting))

@@ -1,0 +1,18 @@
+button “Settings”  298,42 44x44
+heading “Pair Juniper”  22,100 131x30
+    22,100 131x30 Pair Juniper
+text “On Juniper, open Alfonso and choose Computers, then Add a phone. Then scan the code it shows.”  22,144 316x69
+    22,144 316x69 in 3 lines On Juniper, open Alfonso and choose Computers, then Add a phone. Then scan the code it shows.
+text “No Alfonso app there? Run ck callosum pair --qr”  24,229 312x36
+    24,229 312x36 in 2 lines No Alfonso app there? Run ck callosum pair --qr
+button “Scan the code”  16,279 328x52
+    129,294.7 102x21 Scan the code
+button “Paste the code”  16,341 328x52
+    126.3,356.7 107.3x21 Paste the code
+heading “Or confirm on another computer, OR CONFIRM ON ANOTHER COMPUTER”  22,419 271x18
+    22,419 271x18 OR CONFIRM ON ANOTHER COMPUTER
+button “Juniper, Online”  16,445 328x63
+    52,457 55x21 Juniper
+    52,478 36.7x18 Online
+button “Sign out”  16,728 328x52
+    150.3,743.7 59.7x21 Sign out

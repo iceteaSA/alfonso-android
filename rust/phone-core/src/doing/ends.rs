@@ -3,7 +3,7 @@
 use phone_approval::{Age, Answered};
 use phone_changes::{
     Answer, AnswerQuestion, Answers, Choice, Clarify, Dismiss, End, FormAnswer, Keep, KeepForLater,
-    Outcome, Tap, Why,
+    Outcome, Tap, Why, WhyNot,
 };
 use phone_question::{AnswerError, Command, Given, NotSent, Recorded, TapEnd};
 use phone_views::{Json, Millis, NeedsKey};
@@ -36,9 +36,15 @@ pub(super) fn refusal_of_the_driver(end: ChangeEnd, is_approval: bool) -> Change
 pub(super) fn outcome_of(end: ChangeEnd) -> Outcome {
     match end {
         ChangeEnd::Ran(answer) => Outcome::Ran(answer),
-        ChangeEnd::DidNotRun(why) => Outcome::DidNotRun {
-            updating: why == NotRun::Updating,
-        },
+        ChangeEnd::DidNotRun(why) => Outcome::DidNotRun(match why {
+            NotRun::Updating => WhyNot::Updating,
+            NotRun::Restoring => WhyNot::Restoring,
+            NotRun::NoConnection
+            | NotRun::NotReady
+            | NotRun::TooLarge
+            | NotRun::NotOffered
+            | NotRun::NotReadable => WhyNot::NotReady,
+        }),
         ChangeEnd::Unknown(UnknownCause::AnswerLeftOut) => Outcome::LeftOut,
         ChangeEnd::Unknown(_) => Outcome::Unknown,
     }
@@ -59,6 +65,7 @@ pub(crate) fn outcome_for_the_outbox(end: ChangeEnd) -> chat_outbox::Outcome {
             NotRun::NoConnection => Their::NoConnection,
             // Only a piece of a file can't be read, and `phone_files` hears that in its own words.
             NotRun::Updating | NotRun::NotReady | NotRun::NotReadable => Their::NotReady,
+            NotRun::Restoring => Their::Restoring,
             NotRun::TooLarge => Their::TooLarge,
             NotRun::NotOffered => Their::NotOffered,
         }),
@@ -211,6 +218,7 @@ pub(super) fn end_for_a_question(end: End, answer: Option<&Answer>, is_updating:
             },
         },
         End::TakenBack => TapEnd::NotSent(NotSent::TakenBack),
+        End::Restoring => TapEnd::NotSent(NotSent::Restoring),
         End::NotSent if is_updating => TapEnd::NotSent(NotSent::Updating),
         End::NotSent => TapEnd::NotSent(NotSent::Unreachable),
         End::MaybeArrived { .. } => TapEnd::Unknown {
@@ -247,7 +255,7 @@ pub(super) fn end_for_an_approval(end: End, answer: Option<&Answer>, sent_at: Mi
         End::Refused(refused) if matches!(refused.why, Why::Storage | Why::StorageFull) => {
             return Answered::NotSent;
         }
-        End::NotSent | End::TakenBack => return Answered::NotSent,
+        End::NotSent | End::Restoring | End::TakenBack => return Answered::NotSent,
         End::Done(_) | End::Refused(_) | End::MaybeArrived { .. } => {}
     }
     match answer {

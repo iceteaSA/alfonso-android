@@ -335,7 +335,7 @@ fn approval(
     let shown = approval_words::glance(
         &glance,
         &approval_words::App {
-            language: approval_words::Language::English,
+            language: phone_causes::APP_LANGUAGE,
             check: approval_words::CheckBy::ThenVerify,
             device: approval_words::Device::AndroidPhone,
             computer: &|_| None,

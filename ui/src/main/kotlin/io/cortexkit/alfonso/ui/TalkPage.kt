@@ -442,6 +442,7 @@ fun rememberTalk(about: Any?, isCalm: Boolean = false, retainedPlace: TalkPlace?
  * @param isWhole false while there are newer rows than the last one. Then nobody is led to the ones that come in below: they stay where they read.
  * @param under stands still below the bar: why nothing new comes.
  * @param empty stands there while there are no rows.
+ * @param centerEmpty centers the empty content above the message bar instead of starting it below the title.
  * @param hasCome false while the core has said nothing about the page. Then there's the bar, and after a moment the wheel.
  * @param over floats over the lower end at the side, such as the way to the newest row.
  * @param bar stands in the place of the usual bar with [title] and [onBack].
@@ -456,7 +457,7 @@ fun <T : Any> TalkPage(
     opensAt: String? = null, actions: (@Composable () -> Unit)? = null, under: (@Composable () -> Unit)? = null, empty: (@Composable () -> Unit)? = null,
     hasCome: Boolean = true, over: (@Composable () -> Unit)? = null, second: Words? = null, showsBelow: Dp = 0.dp, isWhole: Boolean = true,
     onRest: (List<T>) -> Unit = {}, bar: (@Composable () -> Unit)? = null, heightOf: (T) -> Int = { -1 }, slide: TalkSlide? = null, isLow: Boolean = false,
-    widest: Dp = WIDEST,
+    widest: Dp = WIDEST, centerEmpty: Boolean = false,
     row: @Composable (at: Int, row: T) -> Unit,
 ) {
     val density = LocalDensity.current
@@ -485,6 +486,9 @@ fun <T : Any> TalkPage(
         Box(Modifier.semantics { isTraversalGroup = true }.weight(1f).then(beside)) {
             when {
                 !hasCome -> ComesLate()
+                rows.isEmpty() && centerEmpty -> Box(Modifier.fillMaxSize().padding(bottom = with(density) { cover.pixels.toDp() }), Alignment.Center) {
+                    Box(Modifier.widthIn(max = widest).verticalScroll(rememberScrollState())) { empty?.invoke() }
+                }
                 rows.isEmpty() -> Box(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).endsAbove(cover), Alignment.TopCenter) {
                     Box(Modifier.widthIn(max = widest).padding(top = 60.dp)) { empty?.invoke() }
                 }

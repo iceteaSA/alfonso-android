@@ -9,8 +9,8 @@ use std::sync::Arc;
 use phone_merge::Millis;
 
 use crate::events::{Computer, Order, ReadId, WatchId};
-use crate::join::keys;
-use crate::limits::{GOOD_WATCH, NOTICE_GAP, READING, REPORT, SHORT_DROP, WITHOUT_WATCH};
+use crate::join::{CHATGPT, keys};
+use crate::limits::{ACCOUNTS, GOOD_WATCH, NOTICE_GAP, READING, REPORT, SHORT_DROP, WITHOUT_WATCH};
 use crate::read::{Entry, Reading};
 use crate::rows::AccountKey;
 
@@ -19,6 +19,7 @@ use crate::rows::AccountKey;
 pub(crate) struct Turn {
     /// The clock that never jumps.
     pub now: Millis,
+    pub lasting: Millis,
     /// Nothing else has happened, so no answer is known to wait in the caller's queue.
     pub is_tick: bool,
     pub wake: Option<Millis>,
@@ -51,7 +52,7 @@ pub(crate) struct Lane {
     /// The last reading has brought nothing, so this one is an older one.
     pub has_failed: bool,
     /// The reading that is out, and when it's given up.
-    open: Option<(ReadId, Millis)>,
+    open: Option<Read>,
     /// When the last one was begun.
     begun_at: Option<Millis>,
     /// When the next one is due.
@@ -60,6 +61,21 @@ pub(crate) struct Lane {
     watch: Option<(WatchId, Millis)>,
     /// Since when it can't be asked while the page is in front.
     away_since: Option<Millis>,
+    seen: HashMap<(AccountKey, Option<Arc<str>>), Seen>,
+}
+
+#[derive(Clone, Copy, Debug)]
+struct Read {
+    id: ReadId,
+    until: Millis,
+    asked_at: Millis,
+}
+
+#[derive(Debug)]
+struct Seen {
+    fetched_at: Millis,
+    asked_at: Millis,
+    read_lasting: Option<Millis>,
 }
 
 impl Lane {
@@ -73,6 +89,7 @@ impl Lane {
             due: None,
             watch: None,
             away_since: None,
+            seen: HashMap::new(),
         }
     }
 
@@ -143,7 +160,7 @@ impl Lane {
     }
 
     pub fn reads_as(&self, id: ReadId) -> bool {
-        self.open.is_some_and(|(open, _)| open == id)
+        self.open.is_some_and(|open| open.id == id)
     }
 
     pub fn watches_as(&self, id: WatchId) -> bool {
@@ -156,16 +173,61 @@ impl Lane {
     /// provider. Otherwise it stays, marked as an old one: after a restart, or while the vault is locked, a computer tells nothing about
     /// its accounts for a while, and they would all vanish from the page and come back.
     pub fn has_read(&mut self, reading: Option<Reading>) -> bool {
-        self.open = None;
+        let open = self.open.take();
         self.has_failed = reading.is_none();
         let Some(mut reading) = reading else {
             return false;
         };
+        if let Some(open) = open {
+            self.dates(&mut reading, open.asked_at);
+        }
         self.keeps_newer_numbers(&mut reading);
         self.keeps_what_may_be_there(&mut reading);
         let is_other = self.reading.as_ref() != Some(&reading);
         self.reading = Some(reading);
         is_other
+    }
+
+    /// Only the newest numbers the computer itself gives can date another reading.
+    fn dates(&mut self, reading: &mut Reading, asked_at: Millis) {
+        let keys = keys(&self.computer.key, &reading.entries);
+        let mut newest = HashMap::new();
+        for (index, (key, entry)) in keys.into_iter().zip(&reading.entries).enumerate() {
+            if entry.account.is_none() || !matches!(entry.provider.as_ref(), CHATGPT | "claude") {
+                continue;
+            }
+            let Some(fetched_at) = entry.fetched_at else {
+                continue;
+            };
+            let key = (key, entry.source.clone());
+            let rank = (fetched_at, entry.is_sound() && entry.has_numbers());
+            let best = newest.entry(key).or_insert((rank, index));
+            if rank > best.0 {
+                *best = (rank, index);
+            }
+        }
+        for (key, ((fetched_at, has_numbers), index)) in newest {
+            if !has_numbers {
+                continue;
+            }
+            // A long-lived page can see more accounts than fit in any one answer.
+            if self.seen.len() == ACCOUNTS && !self.seen.contains_key(&key) {
+                self.seen.clear();
+            }
+            let seen = self.seen.entry(key).or_insert(Seen {
+                fetched_at,
+                asked_at,
+                read_lasting: None,
+            });
+            if fetched_at > seen.fetched_at {
+                seen.read_lasting = Some(phone_changes::reading_after_question(seen.asked_at));
+                seen.fetched_at = fetched_at;
+            }
+            if fetched_at == seen.fetched_at {
+                seen.asked_at = asked_at;
+                Arc::make_mut(&mut reading.entries[index]).read_lasting = seen.read_lasting;
+            }
+        }
     }
 
     /// A computer that was off can come back with an older memory. Numbers that were read later than those of its answer stay.
@@ -256,8 +318,8 @@ impl Lane {
         }
         self.away_since = None;
         let mut has_changed = false;
-        if let Some((_, until)) = self.open
-            && turn.has_come(until)
+        if let Some(open) = self.open
+            && turn.has_come(open.until)
         {
             if turn.is_tick {
                 has_changed = !self.has_failed;
@@ -285,7 +347,11 @@ impl Lane {
         self.due = None;
         self.begun_at = Some(turn.now);
         let until = turn.now + READING + REPORT;
-        self.open = Some((id, until));
+        self.open = Some(Read {
+            id,
+            until,
+            asked_at: turn.lasting,
+        });
         turn.has_come(until);
         turn.orders.push(Order::Read {
             id,

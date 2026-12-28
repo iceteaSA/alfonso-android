@@ -109,7 +109,7 @@ impl Doing {
                 Why::Storage | Why::StorageFull => RunEnd::NotStored,
                 _ => said(),
             },
-            End::NotSent | End::TakenBack => RunEnd::NotSent,
+            End::NotSent | End::Restoring | End::TakenBack => RunEnd::NotSent,
             End::MaybeArrived { .. } => RunEnd::Open {
                 body: match answer {
                     Some(Answer::Body(body)) => Some(body.clone()),

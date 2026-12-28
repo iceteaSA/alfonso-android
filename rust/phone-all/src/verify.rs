@@ -474,7 +474,9 @@ impl Verify {
                         AnswerEnd::Refused { code, detail }
                     }
                     Err(Failure::NotSent) => AnswerEnd::NotSent,
-                    Err(Failure::TooSlow | Failure::Lost) => AnswerEnd::NotKnown,
+                    Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_)) => {
+                        AnswerEnd::NotKnown
+                    }
                 };
                 Its::Answered(id, end)
             }

@@ -344,7 +344,9 @@ impl Installing {
         let reply = match result {
             Ok(body) => Reply::Answered(body),
             Err(Failure::Refused { code, detail, .. }) => Reply::Refused { code, detail },
-            Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => Reply::NoAnswer,
+            Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+                Reply::NoAnswer
+            }
         };
         let age = age(its.asked, &its.computer, facts, now);
         Some(Its::Answered(id, reply, age))

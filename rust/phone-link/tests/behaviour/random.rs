@@ -16,8 +16,9 @@ const ENDS: [WatchEnd; 6] = [
     WatchEnd::NotSent,
 ];
 
-const REFUSALS: [Refusal; 5] = [
+const REFUSALS: [Refusal; 6] = [
     Refusal::Updating,
+    Refusal::Restoring,
     Refusal::TooLarge,
     Refusal::NotAllowed,
     Refusal::NotUnderstood,

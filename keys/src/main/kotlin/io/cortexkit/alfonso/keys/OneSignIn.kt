@@ -138,19 +138,34 @@ private fun Facts(one: SignInPage, details: Details, does: (OnSignIns) -> Unit, 
 @Composable
 private fun Actions(one: SignInPage, details: Details, does: (OnSignIns) -> Unit) = RowsCard {
     val words = signInWords()
-    val press = pressOf(one, details.canChange)
     for (action in details.actions) {
+        val press = pressOf(one, details.canChange, action.kind)
         Row(say(words.action(action, details.name, one.computer)), onTap = { does(OnSignIns.Does(details.seen, action)) }, press = press, tone = if (action == Action.Delete) Tone.Brick else Tone.Ink)
     }
 }
 
-/** Whether something can be changed on this page now, and if not, why. */
+/** What the page says is under way when somebody taps this. */
+private val Action.kind get() = when (this) {
+    is Action.ClearCondition -> ChangeKind.ClearCondition
+    Action.TurnBackOn -> ChangeKind.TurnBackOn
+    Action.SignOut -> ChangeKind.SignOut
+    Action.KeepOnlyHere -> ChangeKind.KeepOnlyHere
+    Action.ShareAgain -> ChangeKind.ShareAgain
+    Action.Delete -> ChangeKind.Delete
+    is Action.RemoveAccess -> ChangeKind.RemoveAccess
+}
+
+/**
+ * Whether something can be changed on this page now, and if not, why.
+ *
+ * @param kind what this one changes. While another change is under way, it's only pale: a wheel would say that this one is.
+ */
 @Composable
-internal fun pressOf(one: SignInPage, canChange: Boolean): Press {
+internal fun pressOf(one: SignInPage, canChange: Boolean, kind: ChangeKind? = null): Press {
     if (canChange) return Press.Yes
     val words = signInWords()
     val change = one.change
-    if (change != null && change.isUnderWay) return Press.UnderWay
+    if (change != null && change.isUnderWay) return if (kind == null || kind == change.kind) Press.UnderWay else Press.Not()
     val away = one.notes.firstOrNull { it is Note.Silent || it is Note.CantRead || it is Note.PhoneAccessOff || it is Note.NotOffered }
     val why = away?.let { note -> timed { now -> words.note(note, now).let { Timed(it.title, it.changesAt) } } }
     if (why != null) return Press.Not(why)

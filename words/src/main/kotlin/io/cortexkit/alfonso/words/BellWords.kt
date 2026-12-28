@@ -92,11 +92,9 @@ object BellWords {
                 ?: say(R.string.approval_expired).always()
         }
         return row.decidesAt?.let { at ->
-            Spans.until(at, now, goesAhead) ?: say(R.string.ask_ahead_any_time).always()
+            Spans.ahead(at, now)?.insideSpan { say(R.string.bell_goes_ahead, it) } ?: say(R.string.ask_ahead_any_time).always()
         }
     }
-
-    private val goesAhead = SpanForms(R.plurals.bell_goes_ahead_minutes, R.plurals.bell_goes_ahead_hours, R.plurals.bell_goes_ahead_days)
 
     /** "Asks from studio can't be read". Something may wait in a list that can't be read as a whole. */
     fun unreadable(computer: UnreadableComputer): Sentence = say(

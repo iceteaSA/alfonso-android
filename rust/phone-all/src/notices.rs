@@ -254,12 +254,14 @@ impl Notices {
         match result {
             Ok(_) | Err(Failure::Refused { .. }) => patience.learn(since, now),
             Err(Failure::TooSlow) => patience.was_too_short(),
-            Err(Failure::Lost | Failure::NotSent) => {}
+            Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {}
         }
         let came = match result {
             Ok(body) => Came::Answer(body),
             Err(Failure::Refused { code, .. }) => Came::Refused(code),
-            Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => Came::NoAnswer,
+            Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+                Came::NoAnswer
+            }
         };
         let unexpected = self.rules.heard(id, came, now);
         unexpected

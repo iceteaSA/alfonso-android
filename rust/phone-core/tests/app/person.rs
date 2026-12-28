@@ -637,6 +637,7 @@ impl World {
             What::Answer,
             Why::Unreachable
             | Why::Updating
+            | Why::Restoring
             | Why::NotStored
             | Why::Moving
             | Why::MovedAway

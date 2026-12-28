@@ -5,19 +5,21 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use phone_feature::causes::CauseOn;
 use phone_feature::{
-    Call, Change, CheckFor, Checked, Computer, ComputerKey, Event, Face, Facts, Failure, Feature,
-    FonsoId, LONGEST_CHECK, Lane, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience,
-    Portrait, PortraitSize, Random, Reach, Session, Tap, TapEnd, Whose as Of,
+    Call, Change, CheckFor, Checked, Computer, ComputerKey, ComputerName, Event, Face, Facts,
+    Failure, Feature, FonsoId, LONGEST_CHECK, Lane, Millis, Now, Number, Numbers, Offer, Order,
+    PageNumber, Patience, Portrait, PortraitSize, Random, Reach, Session, Tap, TapEnd, Whose as Of,
 };
 use phone_history::{
     Answer, AskId, By, CallId, Came, Computer as Told, DELETE, End, Fonso, HISTORY,
-    History as Rules, Named, Order as Does, Page, Question, QuestionId, RowKey, Unexpected, Who,
-    Whose,
+    History as Rules, Missing, Named, Order as Does, Page, Question, QuestionId, RowKey,
+    Unexpected, Who, Whose,
 };
 use phone_wire::services::CINGULATE;
 
 use crate::faces::FaceOf;
+use crate::reasoned::Reasoned;
 
 type Orders = Vec<Order<OpenHistory, HistoryPage>>;
 
@@ -67,6 +69,8 @@ pub struct HistoryPage {
     /// The faces of all Fonsos that the page names, in the size of a row, each once. For the list, the answer and the choice above the
     /// list.
     pub faces: Arc<[FaceOf]>,
+    /// More about the notes that a computer's answers can't be reached or shown, where the computer has said why. By the same names.
+    pub troubles: Arc<[CauseOn]>,
 }
 
 /// One answer in full.
@@ -106,6 +110,7 @@ pub struct History {
     readings: Vec<Reading>,
     /// How long each computer may take. One that is slow doesn't change what the others get.
     patience: BTreeMap<ComputerKey, Patience>,
+    reasoned: Reasoned,
     /// The checks of the person that are open, each with the computer that it's for.
     checks: Vec<(CallId, ComputerKey)>,
     page: Option<PageNumber>,
@@ -429,17 +434,20 @@ impl History {
         if let Some(reading) = at.map(|at| self.readings.remove(at))
             && let Some((_, asked)) = reading.asked
         {
+            self.is_news |= self.reasoned.heard(&reading.computer, &result);
             let patience = self.patience.entry(reading.computer).or_default();
             match &result {
                 Ok(_) | Err(Failure::Refused { .. }) => patience.learn(asked, now.steady),
                 Err(Failure::TooSlow) => patience.was_too_short(),
-                Err(Failure::Lost | Failure::NotSent) => {}
+                Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {}
             }
         }
         let came = match &result {
             Ok(body) => Came::Answer(body),
             Err(Failure::Refused { code, .. }) => Came::Refused(code),
-            Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => Came::NoAnswer,
+            Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+                Came::NoAnswer
+            }
         };
         self.heard(id, came, now)
     }
@@ -500,7 +508,15 @@ impl History {
             let face = head.map(|fonso| facts.face(&portrait(&fonso.id, PortraitSize::Head)));
             Arc::new(OpenAnswer { its, face })
         });
+        let is_missing = |name: &ComputerName| {
+            let of_it = page.notes.iter().filter(|note| {
+                (&note.computer.name, &note.computer.mark) == (&name.name, &name.mark)
+            });
+            let mut whys = of_it.map(|note| &note.why);
+            whys.any(|why| matches!(why, Missing::Unreached | Missing::Refused { .. }))
+        };
         let page = HistoryPage {
+            troubles: self.reasoned.show(facts, CINGULATE, is_missing),
             its: Arc::new(page),
             answer,
             question: self.rules.question().cloned(),

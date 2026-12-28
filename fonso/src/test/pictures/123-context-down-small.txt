@@ -26,12 +26,12 @@ text “Stable  2:04 PM, 98% kept, Read 121k · Wrote 2.1k · New 318 · Out 1.2
     52,353 101.3x21 Stable  2:04 PM
     234.3,354.3 53.7x18 98% kept
     52,374 236x36 in 2 lines Read 121k · Wrote 2.1k · New 318 · Out 1.2k
-text “Bust  1:41 PM, 22% kept, Read 18.4k · Wrote 61k · New 402 · Out 840, Magic Context rebuilt the history.”  16,422 288x99
+text “Bust  1:41 PM, 22% kept, Read 18.4k · Wrote 61k · New 402 · Out 840, Context and Memory Manager rebuilt the history.”  16,422 288x117
     52,434 83.3x21 Bust  1:41 PM
     235,435.3 53x18 22% kept
     52,455 236x36 in 2 lines Read 18.4k · Wrote 61k · New 402 · Out 840
-    52,491 189.7x18 Magic Context rebuilt the history.
-text “Stable  1:40 PM, 99% kept, Read 118k · Wrote 1.4k · New 96 · Out 310”  16,521 288x71
-    52,533 99.3x21 Stable  1:40 PM
-    234,534.3 54x18 99% kept
-    52,554 236x36 in 2 lines Read 118k · Wrote 1.4k · New 96 · Out 310
+    52,491 236x36 in 2 lines Context and Memory Manager rebuilt the history.
+text “Stable  1:40 PM, 99% kept, Read 118k · Wrote 1.4k · New 96 · Out 310”  16,539 288x53
+    52,551 99.3x21 Stable  1:40 PM
+    234,552.3 54x18 99% kept
+    52,572 236x36 in 2 lines Read 118k · Wrote 1.4k · New 96 · Out 310

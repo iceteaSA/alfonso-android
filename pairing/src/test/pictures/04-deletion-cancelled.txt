@@ -1,0 +1,18 @@
+button “Settings”  298,42 44x44
+text “Deletion cancelled.”  16,100 328x50
+    66,114.7 137.7x21 Deletion cancelled.
+heading “Set up your computer”  22,178 232x30
+    22,178 232x30 Set up your computer
+text “Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit. Sign in there the same way you did here.”  22,222 316x115
+    22,222 316x115 in 5 lines Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit. Sign in there the same way you did here.
+button “Share the link”  16,353 328x52
+    130.3,368.7 99.7x21 Share the link
+button “Copy the link”  16,415 328x52
+    133.3,430.7 93.7x21 Copy the link
+button “Add a computer”  16,477 328x52
+    122.7,492.7 114.7x21 Add a computer
+text “Waiting for your computer, This page moves on by itself.”  16,539 328x63
+    62,551 188.3x21 Waiting for your computer
+    62,572 168.3x18 This page moves on by itself.
+button “Sign out”  16,728 328x52
+    150.3,743.7 59.7x21 Sign out

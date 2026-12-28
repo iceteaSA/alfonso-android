@@ -298,6 +298,11 @@ internal class OutboxDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInOutboxForNow.addVariant(to, FlatInOutboxForNowVariant.AccountBusy)
             FlatInOutboxForNow.endInOutboxForNow(to)
         }
+        ForNowOfOutbox.SpendCheck -> {
+            FlatInOutboxForNow.startInOutboxForNow(to)
+            FlatInOutboxForNow.addVariant(to, FlatInOutboxForNowVariant.SpendCheck)
+            FlatInOutboxForNow.endInOutboxForNow(to)
+        }
         is ForNowOfOutbox.ModelList -> {
             FlatInOutboxForNow.startInOutboxForNow(to)
             FlatInOutboxForNow.addVariant(to, FlatInOutboxForNowVariant.ModelList)
@@ -345,6 +350,11 @@ internal class OutboxDownWriter(private val all: DownWriter, to: FlatBufferBuild
         PausedByOfOutbox.SpendLimit -> {
             FlatInOutboxPausedBy.startInOutboxPausedBy(to)
             FlatInOutboxPausedBy.addVariant(to, FlatInOutboxPausedByVariant.SpendLimit)
+            FlatInOutboxPausedBy.endInOutboxPausedBy(to)
+        }
+        PausedByOfOutbox.SpendCheck -> {
+            FlatInOutboxPausedBy.startInOutboxPausedBy(to)
+            FlatInOutboxPausedBy.addVariant(to, FlatInOutboxPausedByVariant.SpendCheck)
             FlatInOutboxPausedBy.endInOutboxPausedBy(to)
         }
         PausedByOfOutbox.HeldTool -> {
@@ -447,6 +457,11 @@ internal class OutboxDownWriter(private val all: DownWriter, to: FlatBufferBuild
         WhyOfOutbox.SpendingPlacementChanged -> {
             FlatInOutboxWhy.startInOutboxWhy(to)
             FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.SpendingPlacementChanged)
+            FlatInOutboxWhy.endInOutboxWhy(to)
+        }
+        WhyOfOutbox.SpendCheckUnavailable -> {
+            FlatInOutboxWhy.startInOutboxWhy(to)
+            FlatInOutboxWhy.addVariant(to, FlatInOutboxWhyVariant.SpendCheckUnavailable)
             FlatInOutboxWhy.endInOutboxWhy(to)
         }
         is WhyOfOutbox.NoProgram -> {

@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use phone_changes::{
     Action, Answer, ApplyPlan, Changes, ClearDnd, Command, CommandId, ComputerId, EarlierMove,
-    Found, Given, LookId, Outcome, Runs, SetDnd, StartMove, StopMove, Whom, Why,
+    Found, Given, LookId, Outcome, Runs, SetDnd, StartMove, StopMove, Whom, Why, WhyNot,
 };
 use phone_setup::{
     Came, ComputerKey, End, Event, Fonso, Front, Millis, ModelList, MoveSheet, MoveState, Now,
@@ -409,7 +409,7 @@ impl World {
                         self.fly(late, Flight::Do(send));
                     }
                     Fate::DidNotRun => {
-                        let outcome = Outcome::DidNotRun { updating: false };
+                        let outcome = Outcome::DidNotRun(WhyNot::NotReady);
                         self.fly(soon, Flight::SendEnd(send, Some(outcome)));
                     }
                     Fate::Nonsense => {
@@ -459,10 +459,13 @@ impl World {
             Ended::Done(_) => End::Done { switch: None },
             Ended::Refused(refused) => End::Refused(match refused.why {
                 Why::Moving | Why::MovedAway => Refusal::FonsoMoves,
-                Why::Code(code) => Refusal::Code { code: code.into() },
+                Why::Code(code) => Refusal::Code {
+                    code: code.into(),
+                    reasons: None,
+                },
                 _ => Refusal::Storage,
             }),
-            Ended::NotSent | Ended::TakenBack => End::NotSent,
+            Ended::NotSent | Ended::Restoring | Ended::TakenBack => End::NotSent,
             Ended::MaybeArrived { .. } => End::NotKnown,
         };
         let is_once = matches!(tapped.tap, Tap::ApplyPlan { .. } | Tap::StartMove { .. });

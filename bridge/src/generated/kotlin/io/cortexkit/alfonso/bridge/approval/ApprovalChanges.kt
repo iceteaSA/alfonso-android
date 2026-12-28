@@ -15,6 +15,8 @@ data class ChangeRow(
      * values stand here. Either all changes of a card have words or none has.
      */
     val words: ChangeWords?,
+    /** Who changed the file that it stands in. `null` if the computer says nothing about it. */
+    val changedBy: ChangedBy?,
 )
 
 /** A change in words, each on one line. A character that nobody can see is a code. */

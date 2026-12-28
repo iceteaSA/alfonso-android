@@ -130,10 +130,10 @@ class RecordedTest : AllowingTest() {
         is List<*> -> value.flatMap { wordsOf(it, member) }
         is Pair<*, *> -> wordsOf(value.first, member) + wordsOf(value.second, member)
         is Enum<*> -> emptyList()
-        // The text must name known people; an unnamed Fonso's raw id isn't a name.
+        // The text must name known people; an unnamed thing's raw id isn't a name.
         is Named -> listOfNotNull(value.name).map { "signed.Named" to it }
         is Computer -> listOfNotNull(value.name, value.shortId.takeIf { value.needsId }).map { "signed.Computer" to it }
-        is Fonso -> listOfNotNull(value.name).map { "approval.Fonso" to it }
+        is Fonso -> listOfNotNull(value.name, value.id.takeIf { value.needsId || value.name == null }).map { "approval.Fonso" to it }
         is io.cortexkit.alfonso.bridge.approval.Choosing -> wordsOf(value.section.label) + value.section.options.filter { it.within == null }.flatMap { thing ->
             wordsOf(thing.title) + wordsOf(thing.detail)
         }

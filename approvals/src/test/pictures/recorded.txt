@@ -144,7 +144,7 @@ button “Approve”
 button “Decline”
 
 == phone-approval bot-grants-served-v1 cases 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent_4444444444444444”
 button “Close”
 heading “Allow this access?”
 text “agent_4444444444444444, A Fonso this phone doesn’t know”
@@ -160,7 +160,7 @@ text “Until you revoke it”
 text “Allowed, Waiting for the Fonso to act on it., Nov 11, 12:01 AM”
 
 == phone-approval bot-grants-served-v1 cases 1
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent_4444444444444444”
 button “Close”
 heading “Allow this access?”
 text “Expires in 23 h 59 min”
@@ -178,7 +178,7 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-approval bot-grants-served-v1 cases 4
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “Expires in 1568 h 8 min”
@@ -192,7 +192,7 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-approval bot-grants-served-v1 cases 9
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Keep these permissions?”
 text “agent-example, A Fonso this phone doesn’t know”
@@ -312,9 +312,8 @@ text “Bot, It has no name that this phone can check.”
 text “github_app:20420”
 text “Repository, example-org/repo-02”
 text “github:example-org/repo-02”
-text “Change, Change”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 text “Change, Change”
 text “Read, Read”
@@ -436,9 +435,8 @@ text “Bot, It has no name that this phone can check.”
 text “github_app:20422”
 text “Repository, example-org/repo-02”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
-text “github:example-org/repo-04”
 text “Change, Change”
 text “Read, Read”
 text “Send, Send”
@@ -559,7 +557,7 @@ text “Until you revoke it”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval bot-grants-served-v1 cases 10
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Keep these permissions?”
 text “Expires in 9 min”
@@ -681,7 +679,7 @@ text “github_app:20420”
 text “Repository, example-org/repo-02”
 button “Allow until revoked”
 button “Decline”
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 text “Repository, example-org/repo-05”
 text “github:example-org/repo-05”
@@ -804,9 +802,8 @@ text “agent-example, A Fonso this phone doesn’t know”
 text “Scroll to the end to see what you allow.”
 button “Scroll down to allow”
 button “Decline”
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
-text “Change, Change”
 text “Read, Read”
 text “Send, Send”
 text “agent-example, A Fonso this phone doesn’t know”
@@ -928,7 +925,7 @@ button “Scroll down to allow”
 button “Decline”
 
 == phone-approval bot-grants-served-v1 cases 13
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
@@ -942,7 +939,7 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-approval bot-grants-served-v1 named-cards 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent_example_a”
 button “Close”
 heading “Keep these permissions?”
 text “Expires in 23 h 59 min”
@@ -980,7 +977,7 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-approval bot-grants-served-v1 named-cards 1
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent_example_a”
 button “Close”
 heading “Allow this access?”
 text “Expires in 23 h 59 min”
@@ -1053,7 +1050,7 @@ text “Update CortexKit on studio to approve this here.”
 button “Decline”
 
 == phone-approval card-check-setting-v1 phone 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -1066,7 +1063,7 @@ text “Show the inventory of the example folder.”
 text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval card-check-setting-v1 phone 1
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -1082,7 +1079,7 @@ button “Run once”
 button “Don't run”
 
 == phone-approval card-check-setting-v1 phone 4
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -1098,7 +1095,7 @@ button “Run once, Verify it’s you to approve”
 button “Don't run”
 
 == phone-approval card-check-setting-v1 phone 7
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Use garden.example”
 text “Let ALF browse garden.example?”
@@ -1107,7 +1104,7 @@ text “From Browser and Computer Use”
 text “Already answered: “Allow”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval card-check-setting-v1 phone 8
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Use garden.example”
 text “Let ALF browse garden.example?”
@@ -1119,7 +1116,7 @@ button “Allow”
 button “Don't allow”
 
 == phone-approval card-check-setting-v1 phone 11
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Use garden.example”
 text “Let ALF browse garden.example?”
@@ -1135,16 +1132,19 @@ heading “Approval needed, On studio”
 button “Close”
 heading “3 settings were changed in CortexKit’s files”
 text “They don’t count until you approve them.”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-tools /show_labels”
 text “off, on”
 text “Default, Your setting”
 text “Applies right away”
+text “Changed by a Fonso, agent_0123456789abcdef”
 text “example-tools /wait”
 text “1800, 8100”
 text “Default, Project setting”
 text “Applies right away”
 text “garden”
+text “Changed while a command of one of a Fonso’s workers ran., agent_fedcba9876543210, The worker wrote: “Raise the wait for the long build””
+text “A person or another program changed it, too.”
 text “example-tools /show_status”
 text “on, off”
 text “Default, Your setting”
@@ -1159,7 +1159,7 @@ heading “Approval needed, On studio”
 button “Close”
 heading “2 settings were changed in CortexKit’s files”
 text “They don’t count until you approve them.”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-tools /show_labels”
 text “off, on”
 text “Default, Your setting”
@@ -1174,20 +1174,47 @@ text “garden”
 button “Approve with your fingerprint”
 button “Undo the changes”
 
-== phone-approval config-plan-authors-v1 approve 0
+== phone-approval config-plan-authors-v1 added-in-place 1
 heading “Approval needed, On studio”
 button “Close”
 heading “2 settings were changed in CortexKit’s files”
-heading “Another service, ANOTHER SERVICE”
+text “They don’t count until you approve them.”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-tools /show_labels”
 text “off, on”
 text “Default, Your setting”
 text “Applies right away”
+text “Changed by a Fonso, agent_0123456789abcdef”
 text “example-tools /wait”
 text “1800, 8100”
 text “Default, Project setting”
 text “Applies right away”
 text “garden”
+text “Changed while a command of one of a Fonso’s workers ran., agent_fedcba9876543210, The worker wrote: “Raise the wait for the long build””
+text “A person or another program changed it, too.”
+heading “Projects, PROJECTS”
+text “garden”
+text “If you keep the approved ones, the file stays as it is and its new values have no effect.”
+button “Use the new settings with your fingerprint”
+button “Keep the approved ones”
+
+== phone-approval config-plan-authors-v1 approve 0
+heading “Approval needed, On studio”
+button “Close”
+heading “2 settings were changed in CortexKit’s files”
+heading “Unnamed service, UNNAMED SERVICE”
+text “example-tools /show_labels”
+text “off, on”
+text “Default, Your setting”
+text “Applies right away”
+text “Changed by a Fonso, agent_0123456789abcdef”
+text “example-tools /wait”
+text “1800, 8100”
+text “Default, Project setting”
+text “Applies right away”
+text “garden”
+text “Changed while a command of one of a Fonso’s workers ran., agent_fedcba9876543210, The worker wrote: “Raise the wait for the long build””
+text “A person or another program changed it, too.”
 heading “Projects, PROJECTS”
 text “garden”
 text “Allowed, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
@@ -1196,25 +1223,51 @@ text “Allowed, The computer checks the approval before it changes anything., J
 heading “Approval needed, On studio”
 button “Close”
 heading “2 settings were changed in CortexKit’s files”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-tools /show_labels”
 text “off, on”
 text “Default, Your setting”
 text “Applies right away”
+text “Changed by a Fonso, agent_0123456789abcdef”
 text “example-tools /wait”
 text “1800, 8100”
 text “Default, Project setting”
 text “Applies right away”
 text “garden”
+text “Changed while a command of one of a Fonso’s workers ran., agent_fedcba9876543210, The worker wrote: “Raise the wait for the long build””
+text “A person or another program changed it, too.”
 heading “Projects, PROJECTS”
 text “garden”
 text “Declined, Jan 1, 12:00 AM”
+
+== phone-approval config-plan-authors-v1 two-changes 0
+heading “Approval needed, On studio”
+button “Close”
+heading “2 settings were changed in CortexKit’s files”
+text “They don’t count until you approve them.”
+heading “Unnamed service, UNNAMED SERVICE”
+text “example-tools /show_labels”
+text “off, on”
+text “Default, Your setting”
+text “Applies right away”
+text “Changed by a Fonso, agent_0123456789abcdef”
+text “example-tools /wait”
+text “1800, 8100”
+text “Default, Project setting”
+text “Applies right away”
+text “garden”
+text “Changed while a command of one of a Fonso’s workers ran., agent_fedcba9876543210, The worker wrote: “Raise the wait for the long build””
+text “A person or another program changed it, too.”
+heading “Projects, PROJECTS”
+text “garden”
+button “Approve with your fingerprint”
+button “Undo the changes”
 
 == phone-approval config-plan-local-v1.1 local-approve 0
 heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -1226,7 +1279,7 @@ text “Allowed on another device, The computer checks the approval before it ch
 heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -1238,7 +1291,7 @@ text “Declined on another device, Jan 1, 12:00 AM”
 heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -1294,7 +1347,7 @@ heading “Approval needed, On studio”
 button “Close”
 heading “2 settings were changed in CortexKit’s files”
 text “They don’t count until you approve them.”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-tools /ask_before_sending”
 text “on, off”
 text “Default, Your setting”
@@ -1328,7 +1381,7 @@ button “Undo the changes”
 heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -1341,7 +1394,7 @@ heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
 text “It doesn’t count until you approve it.”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -1355,7 +1408,7 @@ heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
 text “It doesn’t count until you approve it.”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -1369,7 +1422,7 @@ heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
 text “It doesn’t count until you approve it.”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -1382,7 +1435,7 @@ button “Undo the change”
 heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -1394,7 +1447,7 @@ text “Withdrawn before you answered, Jan 1, 12:00 AM”
 heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -1407,7 +1460,7 @@ heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
 text “It doesn’t count until you approve it.”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -1417,7 +1470,7 @@ button “Approve with your fingerprint”
 button “Undo the change”
 
 == phone-approval consent-card-applies-to-v1 operator-get-reply 0
-heading “ALF asks, On every computer, Asked on studio”
+heading “ALF asks, On every computer, Asked on studio, agent-alf”
 button “Close”
 heading “Install Alfonso”
 text “Install Alfonso on every computer in your fleet?”
@@ -1440,7 +1493,7 @@ button “Check now”
 button “Keep disabled”
 
 == phone-approval consent-card-picks-v2 cases 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Install Garden Planner”
 text “Let Garden Planner use these calendars and chats?”
@@ -1458,7 +1511,7 @@ button “Approve, Verify it’s you to approve”, Choose at least one calendar
 button “Decline”
 
 == phone-approval consent-card-picks-v2 cases 9
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Install Garden Planner”
 text “Let Garden Planner use these calendars and chats?”
@@ -1467,7 +1520,7 @@ text “From Fonsos and Projects”
 text “Answered on another device: “Decline”, Jan 15, 8:00 AM”
 
 == phone-approval consent-card-picks-v2 cases 10
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Install Garden Planner”
 text “Let Garden Planner use these calendars and chats?”
@@ -1476,7 +1529,7 @@ text “From Fonsos and Projects”
 text “Answered on another device: “Approve”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval consent-card-picks-v2 cases 12
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Install Garden Planner”
 text “Let Garden Planner use these calendars and chats?”
@@ -1494,7 +1547,7 @@ button “Approve, Verify it’s you to approve”, Choose at least one calendar
 button “Decline”
 
 == phone-approval consent-card-picks-v2 cases 13
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Install Garden Planner”
 text “Let Garden Planner use these calendars and chats?”
@@ -1503,7 +1556,7 @@ text “From Fonsos and Projects”
 text “Already answered: “Approve”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval consent-card-picks-v3 account-and-junk-phone-answer-reply 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Let Cedar read mail?”
 text “Cedar wants to read mail from the accounts and mailboxes that you pick.”
@@ -1512,7 +1565,7 @@ text “From Browser and Computer Use”
 text “Already answered: “Allow”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval consent-card-picks-v3 account-and-junk-phone-get-reply 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Let Cedar read mail?”
 text “Cedar wants to read mail from the accounts and mailboxes that you pick.”
@@ -1738,7 +1791,7 @@ text “// package script bytes”
 text “Withdrawn before you answered, Jan 1, 12:00 AM”
 
 == phone-approval consent-phone-v1 browser-get-pending 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow browser access”
 text “Allow reading this documentation page?”
@@ -1859,7 +1912,7 @@ button “Allow once, Verify it’s you to approve”
 button “Don't allow”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 allowance-exhausted-phone-answer-reply 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, example-agent”
 button “Close”
 heading “Mara wants to make “one 10-second video””
 text “Video”
@@ -1867,15 +1920,15 @@ text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
 text “Why you’re asked, Mara · Video · One-off $2.00 · $0.12 left”
-text “This request exceeds two allowances and a spending limit.”
+text “This request exceeds 2 allowances and a spending limit.”
 text “Mara · Video, One-off $2.00 · $0.12 left”
 text “Harbour · All generated media, $3.00 a month · $1.12 left”
-text “Everyone · Spending limit, $2.00 a day · $0.12 left”
+text “All Fonsos · Spending limit, $2.00 a day · $0.12 left”
 text “From Spending Tracker”
 text “Allowed, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 allowance-exhausted-phone-get-reply 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, example-agent”
 button “Close”
 heading “Mara wants to make “one 10-second video””
 text “Video”
@@ -1884,10 +1937,10 @@ text “Model, example-model · a provider this phone doesn’t know”
 text “Estimated cost, $1.12 · $1.68 to reserve”
 text “Project, Harbour”
 text “Why you’re asked, Mara · Video · One-off $2.00 · $0.12 left”
-text “This request exceeds two allowances and a spending limit.”
+text “This request exceeds 2 allowances and a spending limit.”
 text “Mara · Video, One-off $2.00 · $0.12 left”
 text “Harbour · All generated media, $3.00 a month · $1.12 left”
-text “Everyone · Spending limit, $2.00 a day · $0.12 left”
+text “All Fonsos · Spending limit, $2.00 a day · $0.12 left”
 text “From Spending Tracker”
 text “The provider may charge more than the reserved amount.”
 button “Approve once, Verify it’s you to approve”
@@ -1895,7 +1948,7 @@ button “Decline”
 text “Approve once covers this request only.”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 default-ask-phone-get-reply 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, example-agent”
 button “Close”
 heading “Mara wants to make “one 10-second video””
 text “Video”
@@ -1911,7 +1964,7 @@ button “Decline”
 text “Approve once covers this request only.”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 ordinary-limit-only-phone-get-reply 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, example-agent”
 button “Close”
 heading “Mara wants to make “one 10-second video””
 text “Video”
@@ -1921,14 +1974,14 @@ text “Cost, $1.12”
 text “Project, Harbour”
 text “Why you’re asked, Spending limit”
 text “This request exceeds a spending limit.”
-text “Everyone · Spending limit, $1.00 a day · $1.00 left”
+text “All Fonsos · Spending limit, $1.00 a day · $1.00 left”
 text “From Spending Tracker”
 button “Approve once, Verify it’s you to approve”
 button “Decline”
 text “Approve once covers this request only.”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 rule-ask-phone-answer-reply 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, example-agent”
 button “Close”
 heading “Mara wants to make “one 10-second video””
 text “Video”
@@ -1940,7 +1993,7 @@ text “From Spending Tracker”
 text “Allowed, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 rule-ask-phone-get-reply 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, example-agent”
 button “Close”
 heading “Mara wants to make “one 10-second video””
 text “Video”
@@ -1956,7 +2009,7 @@ button “Decline”
 text “Approve once covers this request only.”
 
 == phone-approval consent-requester-astrocyte-media-v1.3 scoped-limit-phone-get-reply 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, example-agent”
 button “Close”
 heading “Mara wants to make “one 10-second video””
 text “Video”
@@ -2158,7 +2211,7 @@ button “Allow, Verify it’s you to approve”
 button “Don't allow”
 
 == phone-approval consent-session-ended-v1 phone-get-reply 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow app access”
 text “Allow interaction with this app?”
@@ -2167,7 +2220,7 @@ text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Approved, but it didn’t run: the Fonso’s chat ended first., Jan 1, 12:00 AM”
 
 == phone-approval consent-sign-in-asked-by-v1 filed 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent_5a3e000000000001”
 button “Close”
 heading “Gmail needs more access”
 text “Cedar wants to use “Send email”. The Google sign-in doesn't allow it yet.”
@@ -2180,7 +2233,7 @@ button “Not now”
 button “Don't ask again, Fonsos then see only the tools that this sign-in allows.”
 
 == phone-approval consent-sign-in-asked-by-v1 no-name 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent_5a3e000000000003”
 button “Close”
 heading “Gmail needs more access”
 text “Cedar wants to use “Send email”. The Google sign-in doesn't allow it yet.”
@@ -2193,7 +2246,7 @@ button “Not now”
 button “Don't ask again, Fonsos then see only the tools that this sign-in allows.”
 
 == phone-approval consent-sign-in-asked-by-v1 passed-on 0
-heading “Birch asks, On studio”
+heading “Birch asks, On studio, agent_5a3e000000000002”
 button “Close”
 heading “Gmail needs more access”
 text “Birch wants to use “Send email”. The Google sign-in doesn't allow it yet.”
@@ -2355,7 +2408,7 @@ text “TextEdit”
 text “Withdrawn before you answered, Jan 1, 12:00 AM”
 
 == phone-approval danger-option-group-v1 answer-danger-declared 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow TextEdit”
 text “ALF wants to use TextEdit.”
@@ -2364,7 +2417,7 @@ text “From Browser and Computer Use”
 text “Already answered: “Use the whole computer for 30 minutes”, Waiting for the Fonso to act on it., Jan 1, 12:16 AM”
 
 == phone-approval danger-option-group-v1 get-declared 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow TextEdit”
 text “ALF wants to use TextEdit.”
@@ -2381,7 +2434,7 @@ button “Always allow TextEdit”
 button “Don't allow”
 
 == phone-approval danger-option-group-v1 get-undeclared 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow TextEdit”
 text “ALF wants to use TextEdit.”
@@ -2394,7 +2447,7 @@ button “Always allow TextEdit”
 button “Don't allow”
 
 == phone-approval flow-card-structure-v1 install-phone-get 0
-heading “Maple asks, On studio”
+heading “Maple asks, On studio, agent-maple”
 button “Close”
 heading “New flow”
 text “Install module self-diagnosis?”
@@ -2420,7 +2473,7 @@ button “Approve”
 button “Decline”
 
 == phone-approval flow-card-structure-v1 update-phone-get 0
-heading “Maple asks, On studio”
+heading “Maple asks, On studio, agent-maple”
 button “Close”
 heading “Flow update”
 text “Update module self-diagnosis to version 3?”
@@ -2492,7 +2545,7 @@ button “Re-enable the flow”
 button “Keep disabled”
 
 == phone-approval gmail-send-card-served-v2 always-allow-phone-answer-send 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-alf”
 button “Close”
 heading “Send email with Gmail”
 text “Send this email with Gmail?”
@@ -2502,7 +2555,7 @@ text “From Service Connections”
 text “Already answered: “Send”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval gmail-send-card-served-v2 always-allow-phone-answer-unverified 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-alf”
 button “Close”
 heading “Send email with Gmail”
 text “Send this email with Gmail?”
@@ -2518,7 +2571,7 @@ button “Always allow emails to zoe@example.com, Verify it’s you to approve�
 button “Don't send”
 
 == phone-approval gmail-send-card-served-v2 always-allow-phone-answer 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-alf”
 button “Close”
 heading “Send email with Gmail”
 text “Send this email with Gmail?”
@@ -2545,7 +2598,7 @@ button “Send”
 button “Don't send”
 
 == phone-approval gmail-send-card-served-v2 phone-get-preview-only 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-alf”
 button “Close”
 heading “Send email with Gmail”
 text “Send this email with Gmail?”
@@ -2560,7 +2613,7 @@ button “Send”
 button “Don't send”
 
 == phone-approval gmail-send-card-served-v2 single-recipient-phone-get 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-alf”
 button “Close”
 heading “Send email with Gmail”
 text “Send this email with Gmail?”
@@ -2575,7 +2628,7 @@ button “Send”
 button “Don't send”
 
 == phone-approval local-secret-cards-served-v1.3 ssh-passphrase-desktop-get-pending 0
-heading “One of ALF’s workers asks, On studio”
+heading “One of ALF’s workers asks, On studio, agent-alf”
 button “Close”
 heading “Type the passphrase for /home/alice/.ssh/fake_ed25519 to log in to alice@example.test?”
 text “AFT unlocks the key itself; ssh never sees the passphrase. A login gives the Fonso a shell on example.test as alice.”
@@ -2591,7 +2644,7 @@ button “Send”, Type it first., can't be pressed
 button “Decline”
 
 == phone-approval local-secret-cards-served-v1.3 sudo-typed-desktop-get-pending 0
-heading “One of ALF’s workers asks, On studio”
+heading “One of ALF’s workers asks, On studio, agent-alf”
 button “Close”
 heading “Type the password for sudo on fake-computer?”
 text “Runs as root, outside AFT's sandbox.”
@@ -2610,7 +2663,7 @@ button “Send”, Type it first., can't be pressed
 button “Decline”
 
 == phone-approval option-presence-v1 phone 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Send email with Gmail”
 text “Send this email with Gmail?”
@@ -2619,7 +2672,7 @@ text “From Service Connections”
 text “Already answered: “Always allow emails to zoe@example.com”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval option-presence-v1 phone 1
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Send email with Gmail”
 text “Send this email with Gmail?”
@@ -2634,7 +2687,7 @@ button “Always allow emails to zoe@example.com, Verify it’s you to approve�
 button “Don't send”
 
 == phone-approval option-presence-v1 phone 4
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Send email with Gmail”
 text “Send this email with Gmail?”
@@ -2648,7 +2701,7 @@ button “Send”
 button “Don't send”
 
 == phone-approval phone-ordinary-cards-v1 consent 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the orchard notes in Cedar Browser?”
 text “Let Cedar open the orchard notes page in Cedar Browser?”
@@ -2661,7 +2714,7 @@ button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 consent 2
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the orchard notes in Cedar Browser?”
 text “Let Cedar open the orchard notes page in Cedar Browser?”
@@ -2671,7 +2724,7 @@ text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 3
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Share the orchard list with Cedar?”
 text “Let Cedar share your orchard shopping list?”
@@ -2681,7 +2734,7 @@ text “From Browser and Computer Use”
 text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 4
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Change the orchard watering schedule?”
 text “Allow Cedar to change the watering schedule?”
@@ -2694,7 +2747,7 @@ button “Allow once, Verify it’s you to approve”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 consent 6
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Change the orchard watering schedule?”
 text “Allow Cedar to change the watering schedule?”
@@ -2704,7 +2757,7 @@ text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 7
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Change the orchard watering schedule?”
 text “Allow Cedar to change the watering schedule?”
@@ -2714,7 +2767,7 @@ text “From Browser and Computer Use”
 text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 8
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Read the orchard weather log?”
 text “Allow Cedar to read the orchard weather log?”
@@ -2724,7 +2777,7 @@ text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 11
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Download the orchard soil report?”
 text “Allow Cedar to download the soil report?”
@@ -2734,7 +2787,7 @@ text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 13
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Rename the orchard notes file?”
 text “Allow Cedar to rename the orchard notes file?”
@@ -2744,7 +2797,7 @@ text “From Browser and Computer Use”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 14
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Export the orchard calendar?”
 text “Allow Cedar to export the orchard calendar?”
@@ -2754,7 +2807,7 @@ text “From Browser and Computer Use”
 text “Expired without an answer, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 16
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the spring orchard notes”
 text “Let Cedar open the spring orchard notes in Cedar Browser?”
@@ -2764,7 +2817,7 @@ text “From Browser and Computer Use”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 consent 17
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the updated spring orchard notes”
 text “Let Cedar open the spring orchard notes in Cedar Browser?”
@@ -2777,7 +2830,7 @@ button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 consent 20
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Export the autumn orchard list”
 text “Let Cedar export the autumn orchard list?”
@@ -2790,7 +2843,7 @@ button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 consent 21
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Export the autumn orchard list”
 text “Let Cedar export the autumn orchard list?”
@@ -2803,7 +2856,7 @@ button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 consent 22
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Keep the orchard dashboard open?”
 text “Allow Cedar to keep the orchard dashboard open?”
@@ -2816,7 +2869,7 @@ button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 consent 23
-heading “Cedar asks, On every computer, Asked on studio”
+heading “Cedar asks, On every computer, Asked on studio, agent-cedar”
 button “Close”
 heading “Sync orchard settings on every computer?”
 text “Allow Cedar to sync orchard settings on all paired computers?”
@@ -2829,7 +2882,7 @@ button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 consent 28
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Allow Cedar to ring the orchard bell?”
 text “Ring the orchard bell for Cedar?”
@@ -2842,7 +2895,7 @@ button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 macos-permission 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “macOS permission”
 text “Cedar Sync needs macOS permission to access /protected/cedar-vault”
@@ -2852,7 +2905,7 @@ text “From Agent Foundational Toolkit”
 text “Nothing to answer here. The details below say what to do.”
 
 == phone-approval phone-ordinary-cards-v1 macos-permission 3
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “macOS permission”
 text “Cedar Sync needs macOS permission to access /protected/cedar-vault”
@@ -2862,7 +2915,7 @@ text “From Agent Foundational Toolkit”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 refusals 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the orchard ledger?”
 text “Allow Cedar to open the orchard ledger?”
@@ -2875,7 +2928,7 @@ button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 refusals 1
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to read 1 path: /example/orchard/ledger.csv”
@@ -2889,7 +2942,7 @@ button “Allow for this task”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 refusals 2
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the winter orchard ledger?”
 text “Allow Cedar to open the winter orchard ledger?”
@@ -2902,7 +2955,7 @@ button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 sandbox-escape 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -2918,7 +2971,7 @@ button “Run once”
 button “Don't run”
 
 == phone-approval phone-ordinary-cards-v1 sandbox-escape 1
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -2931,7 +2984,7 @@ text “List the orchard folder outside the sandbox”
 text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 sandbox-escape 2
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -2944,7 +2997,7 @@ text “List the orchard folder outside the sandbox”
 text “Already answered: “Don't run”, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 sandbox-escape 3
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -2965,7 +3018,7 @@ button “Run once”
 button “Don't run”
 
 == phone-approval phone-ordinary-cards-v1 sandbox-escape 5
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -2981,7 +3034,7 @@ text “/example/bin/cedar-inventory, /example/bin/cedar-report, Programs”
 text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 sandbox-escape 6
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -2997,7 +3050,7 @@ button “Run once, Verify it’s you to approve”
 button “Don't run”
 
 == phone-approval phone-ordinary-cards-v1 sandbox-escape 11
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3010,7 +3063,7 @@ text “List the orchard folder outside the sandbox”
 text “Expired without an answer, Jan 15, 8:01 AM”
 
 == phone-approval phone-ordinary-cards-v1 sandbox-escape 12
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3023,7 +3076,7 @@ text “List the orchard folder outside the sandbox”
 text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:01 AM”
 
 == phone-approval phone-ordinary-cards-v1 target-id 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send the harvest list to the orchard club.”
@@ -3036,7 +3089,7 @@ button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 target-id 1
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send the harvest list to the orchard club.”
@@ -3049,7 +3102,7 @@ button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to read 1 path: /example/orchard/plan.md”
@@ -3063,7 +3116,7 @@ button “Allow for this task”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 1
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to read 1 path: /example/orchard/plan.md”
@@ -3074,7 +3127,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 2
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to write 1 path: /example/orchard/notes.md”
@@ -3088,7 +3141,7 @@ button “Allow for this task”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 3
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to write 1 path: /example/orchard/notes.md”
@@ -3099,7 +3152,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow for this task”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 4
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to run: ls -la /example/cedar-orchard”
@@ -3114,7 +3167,7 @@ button “Allow for this task”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 5
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to run: ls -la /example/cedar-orchard”
@@ -3126,7 +3179,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 6
-heading “One of Cedar’s workers asks, On studio”
+heading “One of Cedar’s workers asks, On studio, agent-cedar”
 button “Close”
 heading “Worker permission”
 text “River wants to read 1 path: /example/orchard/seeds.csv”
@@ -3141,7 +3194,7 @@ button “Allow for this task”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 7
-heading “One of Cedar’s workers asks, On studio”
+heading “One of Cedar’s workers asks, On studio, agent-cedar”
 button “Close”
 heading “Worker permission”
 text “River wants to read 1 path: /example/orchard/seeds.csv”
@@ -3153,7 +3206,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 8
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to read 1 path: /example/orchard/repeat.md”
@@ -3164,7 +3217,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 10
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to read 1 path: /example/orchard/withdrawn.md”
@@ -3199,7 +3252,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 14
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to write 1 path: /example/orchard/irrigation.conf”
@@ -3213,7 +3266,7 @@ button “Allow for this task, Verify it’s you to approve”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 16
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Fonso permission”
 text “Cedar wants to write 1 path: /example/orchard/irrigation.conf”
@@ -3224,7 +3277,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval sandbox-escape-v1 always 0
-heading “Lark asks, On studio”
+heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3242,7 +3295,7 @@ text “/example/orchard-spring / /example/orchard-autumn, Also in this project�
 text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval sandbox-escape-v1 always 1
-heading “Lark asks, On studio”
+heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3259,7 +3312,7 @@ text “/example/bin/inventory, /example/bin/report, Programs”
 text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval sandbox-escape-v1 always 2
-heading “Lark asks, On studio”
+heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3282,7 +3335,7 @@ button “Run once”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1 always 3
-heading “Lark asks, On studio”
+heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3299,7 +3352,7 @@ button “Run once”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1 cases 0
-heading “Lark asks, On studio”
+heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3313,7 +3366,7 @@ text “Show the inventory report in the example folder.”
 text “Already answered: “Don't run”, Jan 15, 8:00 AM”
 
 == phone-approval sandbox-escape-v1 cases 1
-heading “One of Lark’s workers asks, On studio”
+heading “One of Lark’s workers asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3330,7 +3383,7 @@ button “Run once, Verify it’s you to approve”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1 cases 2
-heading “One of Lark’s workers asks, On studio”
+heading “One of Lark’s workers asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3347,7 +3400,7 @@ button “Run once”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1 cases 3
-heading “One of Lark’s workers asks, On studio”
+heading “One of Lark’s workers asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3361,7 +3414,7 @@ text “Show the inventory report in the example folder.”
 text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval sandbox-escape-v1 development 0
-heading “Lark asks, On studio”
+heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3378,7 +3431,7 @@ button “Run once, Verify it’s you to approve”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1 development 1
-heading “Lark asks, On studio”
+heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3392,7 +3445,7 @@ text “Show the inventory report in the example folder.”
 text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval sandbox-escape-v1 partly-read 0
-heading “Lark asks, On studio”
+heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3410,7 +3463,7 @@ button “Run once, Verify it’s you to approve”
 button “Don't run”
 
 == phone-approval sandbox-escape-v1 partly-read 1
-heading “Lark asks, On studio”
+heading “Lark asks, On studio, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3428,7 +3481,7 @@ button “Run once”
 button “Don't run”
 
 == phone-approval sandbox-escape-worker-title-v1 operator-get 0
-heading “One of Lark’s workers asks, On studio, A worker asked: ‹Restore the index›.”
+heading “One of Lark’s workers asks, On studio, The worker’s task: “Restore the index”, agent-lark”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3445,7 +3498,7 @@ button “Run once”
 button “Don't run”
 
 == phone-approval sealed-text-v1.2 approve-repeat-reply 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Type a one-use sudo password”
 text “Only AFT can open the sealed password. It will use it once.”
@@ -3454,7 +3507,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval sealed-text-v1.2 decline-reply 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Type a one-use sudo password”
 text “Only AFT can open the sealed password. It will use it once.”
@@ -3463,7 +3516,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Not now”, Jan 1, 12:00 AM”
 
 == phone-approval sealed-text-v1.2 phone-card-reply 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Type a one-use sudo password”
 text “Only AFT can open the sealed password. It will use it once.”
@@ -3477,7 +3530,7 @@ button “Allow once”, Type it first., can't be pressed
 button “Not now”
 
 == phone-approval served-time-v1 phone-consent 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow app access”
 text “Allow interaction with this app?”
@@ -3486,7 +3539,7 @@ text “From Service Connections”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval served-time-v1 phone-consent 3
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow app access”
 text “Allow interaction with this app?”
@@ -3498,7 +3551,7 @@ button “Allow once”
 button “Not now”
 
 == phone-approval served-time-v1 phone-consent 4
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow app access”
 text “Allow interaction with this app?”
@@ -3510,7 +3563,7 @@ button “Allow once”
 button “Not now”
 
 == phone-approval served-time-v1 phone-consent 5
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow app access”
 text “Allow interaction with this app?”
@@ -3522,7 +3575,7 @@ button “Allow once”
 button “Not now”
 
 == phone-approval served-time-v1 phone-consent 6
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Allow app access”
 text “Allow interaction with this app?”
@@ -3534,7 +3587,7 @@ button “Allow once”
 button “Not now”
 
 == phone-approval served-time-v1 phone-tool-permission 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to read 1 path: /example/orchard/inventory.txt”
@@ -3545,7 +3598,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval served-time-v1 phone-tool-permission 2
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to read 1 path: /example/orchard/inventory.txt”
@@ -3614,7 +3667,7 @@ button “Run once”
 button “Don't run”
 
 == phone-approval tool-permission-v1.1 access-escalated-phone-get-after-answer-reply 0
-heading “A worker asks, On studio”
+heading “A worker asks, On studio, agent”
 button “Close”
 heading “Worker permission”
 text “A Fonso wants to read 1 path: /x/y”
@@ -3626,7 +3679,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval tool-permission-v1.1 access-escalated-phone-get-after-head-deny-reply 0
-heading “A worker asks, On studio”
+heading “A worker asks, On studio, agent”
 button “Close”
 heading “Worker permission”
 text “A Fonso wants to read 1 path: /tmp/alternative”
@@ -3638,7 +3691,7 @@ text “From Agent Foundational Toolkit”
 text “A Fonso declined it, Jan 1, 12:00 AM”
 
 == phone-approval tool-permission-v1.1 access-escalated-phone-get-after-worker-withdraw-reply 0
-heading “A worker asks, On studio”
+heading “A worker asks, On studio, agent”
 button “Close”
 heading “Worker permission”
 text “A Fonso wants to read 1 path: /x/y”
@@ -3649,7 +3702,7 @@ text “From Agent Foundational Toolkit”
 text “Withdrawn before you answered, Jan 1, 12:00 AM”
 
 == phone-approval tool-permission-v1.1 named-head-phone-get-reply 0
-heading “Navigator asks, On studio”
+heading “Navigator asks, On studio, agent-example”
 button “Close”
 heading “Fonso permission”
 text “Navigator wants to read 1 path: /example/notes”
@@ -3663,7 +3716,7 @@ button “Allow for this task”
 button “Don't allow”
 
 == phone-approval tool-permission-v1.1 operator-app-answer-reply 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent”
 button “Close”
 heading “Fonso permission”
 text “A Fonso wants to run: pwd”
@@ -3675,7 +3728,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval tool-permission-v1.1 phone-get-escalated-reply 0
-heading “A worker asks, On studio”
+heading “A worker asks, On studio, agent”
 button “Close”
 heading “Worker permission”
 text “A Fonso wants to read 1 path: /tmp/file”
@@ -3690,7 +3743,7 @@ button “Allow for this task”
 button “Don't allow”
 
 == phone-approval tool-permission-v1.1 phone-macos-reply 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent”
 button “Close”
 heading “macOS permission”
 text “Terminal needs macOS permission to access /protected”
@@ -3700,7 +3753,7 @@ text “From Agent Foundational Toolkit”
 text “Nothing to answer here. The details below say what to do.”
 
 == phone-approval tool-permission-v1.1 phone-settled-reply 0
-heading “A worker asks, On studio”
+heading “A worker asks, On studio, agent”
 button “Close”
 heading “Worker permission”
 text “A Fonso wants to read 1 path: /tmp/file”
@@ -3712,7 +3765,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow for this task”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-once-v1 decline 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Send this email?”
@@ -3721,7 +3774,7 @@ text “From Service Connections”
 text “Already answered: “Don't send”, Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-once-v1 phone 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Send this email?”
@@ -3730,7 +3783,7 @@ text “From Service Connections”
 text “Already answered: “Send”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-once-v1 phone 1
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Send this email?”
@@ -3744,7 +3797,7 @@ button “Send”
 button “Don't send”
 
 == phone-approval transient-preview-v1 approve-refusals 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Create a Mail draft”
 text “Create this draft in Mail once?”
@@ -3759,7 +3812,7 @@ button “Create draft once”
 button “Don't allow”
 
 == phone-approval transient-preview-v1 approve-refusals 2
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Create a Mail draft”
 text “Create this draft in Mail once?”
@@ -3769,7 +3822,7 @@ text “From Service Connections”
 text “Expired without an answer, Jan 1, 12:01 AM”
 
 == phone-approval transient-preview-v1 approve-refusals 3
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Create a Mail draft”
 text “Create this draft in Mail once?”
@@ -3779,7 +3832,7 @@ text “From Service Connections”
 text “Already answered: “Create draft once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-v1 approve-refusals 4
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Create a Mail draft”
 text “Create this draft in Mail once?”
@@ -3794,7 +3847,7 @@ button “Create draft once”
 button “Don't allow”
 
 == phone-approval transient-preview-v1 cut-notice 1
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Create a Mail draft”
 text “Create this draft in Mail once?”
@@ -3813,7 +3866,7 @@ text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are rea
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
 button “Create draft once”
 button “Don't allow”
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
@@ -3827,7 +3880,7 @@ text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are rea
 text “Scroll to the end to see what you allow.”
 button “Scroll down to allow”
 button “Don't allow”
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
@@ -3841,7 +3894,7 @@ text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are rea
 text “Scroll to the end to see what you allow.”
 button “Scroll down to allow”
 button “Don't allow”
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
@@ -3854,7 +3907,7 @@ text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are rea
 text “Scroll to the end to see what you allow.”
 button “Scroll down to allow”
 button “Don't allow”
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
@@ -3867,21 +3920,7 @@ text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are rea
 text “Scroll to the end to see what you allow.”
 button “Scroll down to allow”
 button “Don't allow”
-heading “ALF asks, On studio”
-button “Close”
-text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
-text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
-text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
-text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
-text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
-text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
-text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
-text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
-text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
-text “Scroll to the end to see what you allow.”
-button “Scroll down to allow”
-button “Don't allow”
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
@@ -3895,7 +3934,7 @@ text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are rea
 text “Scroll to the end to see what you allow.”
 button “Scroll down to allow”
 button “Don't allow”
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
@@ -3909,7 +3948,21 @@ text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are rea
 text “Scroll to the end to see what you allow.”
 button “Scroll down to allow”
 button “Don't allow”
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
+button “Close”
+text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
+text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
+text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
+text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
+text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
+text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
+text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
+text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
+text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
+text “Scroll to the end to see what you allow.”
+button “Scroll down to allow”
+button “Don't allow”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
 text “Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. Dear Anna, the tide tables are ready. ”
@@ -3926,7 +3979,7 @@ button “Scroll down to allow”
 button “Don't allow”
 
 == phone-approval transient-preview-v1 phone 1
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Create a Mail draft”
 text “Create this draft in Mail once?”
@@ -3936,7 +3989,7 @@ text “From Service Connections”
 text “Already answered: “Don't allow”, Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-v1 restart 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Create a Mail draft”
 text “Create this draft in Mail once?”
@@ -3946,7 +3999,7 @@ text “From Service Connections”
 text “Withdrawn before you answered, Jan 1, 12:00 AM”
 
 == phone-approval windows-paths-v1 sandbox-escape 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3959,7 +4012,7 @@ text “Build the garden report.”
 text “Answered on another device: “Run once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval windows-paths-v1 sandbox-escape 1
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3982,7 +4035,7 @@ button “Run once, Verify it’s you to approve”
 button “Don't run”
 
 == phone-approval windows-paths-v1 sandbox-escape 2
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -3999,7 +4052,7 @@ text “C:\Users\zoe\garden-spring / \\server\share\garden, Also in this project
 text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval windows-paths-v1 sandbox-escape 3
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Run one command outside the sandbox?”
 text “Runs outside the sandbox, with full access to your logins and files.”
@@ -4021,7 +4074,7 @@ button “Run once”
 button “Don't run”
 
 == phone-approval windows-paths-v1 tool-exec 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to run: wc -l report.txt”
@@ -4034,7 +4087,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval windows-paths-v1 tool-exec 1
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to run: wc -l report.txt”
@@ -4050,7 +4103,7 @@ button “Allow for this task”
 button “Don't allow”
 
 == phone-approval windows-paths-v1 tool-read 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to read 1 path: C:\Users\zoe\report.txt”
@@ -4061,7 +4114,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval windows-paths-v1 tool-read 1
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to read 1 path: C:\Users\zoe\report.txt”
@@ -4075,7 +4128,7 @@ button “Allow for this task”
 button “Don't allow”
 
 == phone-approval windows-paths-v1 tool-write 0
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to write 2 paths under \\server\share\folder”
@@ -4087,7 +4140,7 @@ text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval windows-paths-v1 tool-write 1
-heading “ALF asks, On studio”
+heading “ALF asks, On studio, agent-alf”
 button “Close”
 heading “Fonso permission”
 text “ALF wants to write 2 paths under \\server\share\folder”
@@ -4139,7 +4192,7 @@ button “Decline”
 heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -4147,7 +4200,7 @@ text “Applies right away”
 text “example-project”
 heading “Safety level, SAFETY LEVEL”
 text “Balanced → Locked”
-text “The settings of another service on studio can’t be read. Approving replaces them completely.”
+text “The settings of Unnamed service on studio can’t be read. Approving replaces them completely.”
 text “example-module”
 text “/home/example/.config/example/settings.jsonc”
 text “The settings file isn't valid JSON: expected a comma on line 3.”
@@ -4163,7 +4216,7 @@ button “Close”
 heading “A setting was changed in CortexKit’s files”
 text “It doesn’t count until you approve it.”
 text “Expires in 4 min”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -4171,7 +4224,7 @@ text “Applies right away”
 text “example-project”
 heading “Safety level, SAFETY LEVEL”
 text “Balanced → Locked”
-text “The settings of another service on studio can’t be read. Approving replaces them completely.”
+text “The settings of Unnamed service on studio can’t be read. Approving replaces them completely.”
 text “example-module”
 text “/home/example/.config/example/settings.jsonc”
 text “The settings file isn't valid JSON: expected a comma on line 3.”
@@ -4186,7 +4239,7 @@ button “Undo the change”
 heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -4194,7 +4247,7 @@ text “Applies right away”
 text “example-project”
 heading “Safety level, SAFETY LEVEL”
 text “Balanced → Locked”
-text “The settings of another service on studio can’t be read. Approving replaces them completely.”
+text “The settings of Unnamed service on studio can’t be read. Approving replaces them completely.”
 text “example-module”
 text “/home/example/.config/example/settings.jsonc”
 text “The settings file isn't valid JSON: expected a comma on line 3.”
@@ -4210,7 +4263,7 @@ button “Close”
 heading “A setting was changed in CortexKit’s files”
 text “It doesn’t count until you approve it.”
 text “Expires in 4 min”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -4227,7 +4280,7 @@ button “Undo the change”
 heading “Approval needed, On studio”
 button “Close”
 heading “A setting was changed in CortexKit’s files”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -4244,7 +4297,7 @@ heading “Approval needed, On studio”
 button “Close”
 heading “Settings on studio”
 text “Expires in 4 min”
-text “The settings of another service on studio can’t be read. Approving replaces them completely.”
+text “The settings of Unnamed service on studio can’t be read. Approving replaces them completely.”
 text “example-module”
 text “/home/example/.config/example/settings.jsonc”
 text “The settings file isn't valid JSON: expected a comma on line 3.”
@@ -4268,7 +4321,7 @@ button “Close”
 heading “A setting was changed in CortexKit’s files”
 text “It doesn’t count until you approve it.”
 text “Expires in 4 min”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -4285,7 +4338,7 @@ button “Close”
 heading “A setting was changed in CortexKit’s files”
 text “It doesn’t count until you approve it.”
 text “Expires in 4 min”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -4302,7 +4355,7 @@ button “Close”
 heading “A setting was changed in CortexKit’s files”
 text “It doesn’t count until you approve it.”
 text “Expires in 4 min”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module settings.enabled”
 text “off, on”
 text “Default, Project setting”
@@ -4319,7 +4372,7 @@ button “Close”
 heading “A setting was changed in CortexKit’s files”
 text “It doesn’t count until you approve it.”
 text “Expires in 4 min”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module /settings/enabled”
 text “off, on”
 text “Default, Project setting”
@@ -4334,7 +4387,7 @@ button “Close”
 heading “A setting was changed in CortexKit’s files”
 text “It doesn’t count until you approve it.”
 text “Expires in 4 min”
-heading “Another service, ANOTHER SERVICE”
+heading “Unnamed service, UNNAMED SERVICE”
 text “example-module /settings/enabled”
 text “off, on”
 text “Default, Project setting”
@@ -6053,7 +6106,7 @@ button “Allow with your fingerprint”
 button “Decline”
 
 == phone-signed grant-card-alternatives-v1 cases 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “agent-A, A Fonso this phone doesn’t know”
@@ -6073,7 +6126,7 @@ text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-alternatives-v1 cases 5
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “agent-A, A Fonso this phone doesn’t know”
@@ -6093,7 +6146,7 @@ text “Only on studio”
 text “Declined, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-alternatives-v1 cases 12
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “agent-A, A Fonso this phone doesn’t know”
@@ -6113,7 +6166,7 @@ text “Only on studio”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-alternatives-v1 cases 17
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “agent-A, A Fonso this phone doesn’t know”
@@ -6133,7 +6186,7 @@ text “Only on studio”
 text “Declined on another device, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-alternatives-v1 cases 18
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 4 min”
@@ -6163,7 +6216,7 @@ text “This request contradicts itself, so it can’t be allowed. Decline it.�
 button “Decline”
 
 == phone-signed grant-card-alternatives-v1 cases 20
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 4 min”
@@ -6185,7 +6238,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed grant-card-alternatives-v1 cases 22
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “agent-A, A Fonso this phone doesn’t know”
@@ -6205,7 +6258,7 @@ text “Only on studio”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-alternatives-v1 cases 25
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 4 min”
@@ -6455,7 +6508,7 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-signed grant-card-batch-v2 signature-list-member 3
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Keep these permissions?”
 text “Expires in 9 min”
@@ -6866,10 +6919,10 @@ text “Until you revoke it”
 text “Declined on another device, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 36
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6879,10 +6932,10 @@ text “Until you revoke it”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 37
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6892,11 +6945,11 @@ text “Until you revoke it”
 text “Declined, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 38
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6907,10 +6960,10 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-signed grant-card-secrets-v1 cases 48
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6920,10 +6973,10 @@ text “Until you revoke it”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 49
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6933,10 +6986,10 @@ text “Until you revoke it”
 text “Declined on another device, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 54
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6946,10 +6999,10 @@ text “Until Jan 15, 8:02 AM”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 55
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6959,11 +7012,11 @@ text “Until Jan 15, 8:02 AM”
 text “Declined, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 56
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6974,10 +7027,10 @@ button “Allow with your fingerprint”
 button “Decline”
 
 == phone-signed grant-card-secrets-v1 cases 66
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -6987,10 +7040,10 @@ text “Until Jan 15, 8:02 AM”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 67
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7000,10 +7053,10 @@ text “Until Jan 15, 8:02 AM”
 text “Declined on another device, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 72
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know and its workers”
+text “agent-A, A Fonso this phone doesn’t know, with its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7013,10 +7066,10 @@ text “Until you revoke it”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 73
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know and its workers”
+text “agent-A, A Fonso this phone doesn’t know, with its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7026,11 +7079,11 @@ text “Until you revoke it”
 text “Declined, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 74
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know and its workers”
+text “agent-A, A Fonso this phone doesn’t know, with its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7041,10 +7094,10 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-signed grant-card-secrets-v1 cases 84
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know and its workers”
+text “agent-A, A Fonso this phone doesn’t know, with its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7054,10 +7107,10 @@ text “Until you revoke it”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 85
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know and its workers”
+text “agent-A, A Fonso this phone doesn’t know, with its workers”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Sent only to api.github.com/repos”
@@ -7067,10 +7120,10 @@ text “Until you revoke it”
 text “Declined on another device, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 90
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 10000000 root”
@@ -7079,10 +7132,10 @@ text “Until you revoke it”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 91
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 10000000 root”
@@ -7091,11 +7144,11 @@ text “Until you revoke it”
 text “Declined, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 92
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 10000000 root”
@@ -7105,10 +7158,10 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-signed grant-card-secrets-v1 cases 102
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 10000000 root”
@@ -7117,10 +7170,10 @@ text “Until you revoke it”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 103
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 10000000 root”
@@ -7129,10 +7182,10 @@ text “Until you revoke it”
 text “Declined on another device, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 108
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on Travel computer · 20000000 root”
@@ -7141,10 +7194,10 @@ text “Until you revoke it”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 109
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 20000000 root”
@@ -7153,11 +7206,11 @@ text “Until you revoke it”
 text “Declined, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 110
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on Travel computer · 20000000 root”
@@ -7167,7 +7220,7 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-signed grant-card-secrets-v1 cases 112
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
@@ -7181,10 +7234,10 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-signed grant-card-secrets-v1 cases 120
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on Travel computer · 20000000 root”
@@ -7193,10 +7246,10 @@ text “Until you revoke it”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-secrets-v1 cases 121
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “sudo-password, Secret”
 text “Send, Use this secret”
 text “Used by sudo on 20000000 root”
@@ -7282,7 +7335,7 @@ text “Until you revoke it”
 text “Declined on another device, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-v2.3 cases 5
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “agent-example, A Fonso this phone doesn’t know”
@@ -7305,7 +7358,7 @@ text “Until you revoke it”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-v2.3 cases 6
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
@@ -7330,7 +7383,7 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-signed grant-card-v2.3 cases 10
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “agent-example, A Fonso this phone doesn’t know”
@@ -7346,7 +7399,7 @@ text “Until you revoke it”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-v2.3 cases 11
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
@@ -7364,7 +7417,7 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-signed grant-card-v2.3 cases 15
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “agent-example, A Fonso this phone doesn’t know”
@@ -7380,7 +7433,7 @@ text “Until you revoke it”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-v2.3 cases 20
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “agent-example, A Fonso this phone doesn’t know”
@@ -7396,7 +7449,7 @@ text “Until you revoke it”
 text “Declined, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-v2.3 cases 29
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “agent-example, A Fonso this phone doesn’t know”
@@ -7412,7 +7465,7 @@ text “Until you revoke it”
 text “Declined on another device, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-v2.3 cases 33
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “agent-example, A Fonso this phone doesn’t know”
@@ -7424,7 +7477,7 @@ text “Until you revoke it”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-v2.3 cases 37
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “Expires in 1 s”
@@ -7438,7 +7491,7 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-signed grant-card-v2.3 cases 38
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “agent-example, A Fonso this phone doesn’t know”
@@ -7450,7 +7503,7 @@ text “Until you revoke it”
 text “Declined, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-v2.3 cases 42
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “agent-example, A Fonso this phone doesn’t know”
@@ -7462,7 +7515,7 @@ text “Until you revoke it”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed grant-card-v2.3 cases 47
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “agent-example, A Fonso this phone doesn’t know”
@@ -7474,7 +7527,7 @@ text “Until you revoke it”
 text “Declined on another device, Jan 15, 8:00 AM”
 
 == phone-signed grant-card-v2.3 cases 54
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-example”
 button “Close”
 heading “Allow this access?”
 text “Expires in 5 min”
@@ -7504,13 +7557,13 @@ heading “How long, HOW LONG”
 one of several “Once”, chosen
 one of several “For an hour after you allow it”, not chosen
 one of several “For a day”, not chosen
-text “Covers only what asked.”
+text “Covers only the one that asked.”
 text “Only on studio”
 button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed local-secret-cards-served-v1.3 sudo-vault-get-pending 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “A Fonso this phone doesn’t know wants to run a command as the administrator”
 text “Not one of your Fonsos.”
@@ -7549,7 +7602,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed option-grant-v1 local-desktop 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
@@ -7561,7 +7614,7 @@ text “Cedar ‹agent-cedar› may send an email with Gmail.”
 button “Open Permissions”
 
 == phone-signed option-grant-v1 local-desktop 1
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
@@ -7574,7 +7627,7 @@ button “@example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send 
 button “Don't send”
 
 == phone-signed option-grant-v1 local-desktop 2
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
@@ -7587,7 +7640,7 @@ button “@example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send 
 button “Don't send”
 
 == phone-signed option-grant-v1 local-desktop 3
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Install Gmail”
 text “Install Gmail and choose who may use it.”
@@ -7596,7 +7649,7 @@ text “From Service Connections”
 text “Answered on another device: “Install”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 local-desktop 4
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Install Gmail”
 text “Install Gmail and choose who may use it.”
@@ -7653,7 +7706,7 @@ button “Install”
 button “Don't install”
 
 == phone-signed option-grant-v1 local-desktop 5
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Install Gmail”
 text “Install Gmail and choose who may use it.”
@@ -7710,7 +7763,7 @@ button “Install”
 button “Don't install”
 
 == phone-signed option-grant-v1 local-desktop 9
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
@@ -7723,7 +7776,7 @@ button “Always allow emails to anna@example.com on this computer”
 button “Don't send”
 
 == phone-signed option-grant-v1 local-desktop 13
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
@@ -7732,7 +7785,7 @@ text “From Service Connections”
 text “Answered on another device: “Always allow emails to anna@example.com on this computer”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 local-desktop 15
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
@@ -7741,7 +7794,7 @@ text “From Service Connections”
 text “Answered on another device: “Don't send”, Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 local-desktop 18
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
@@ -7754,7 +7807,7 @@ button “@example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send 
 button “Don't send”
 
 == phone-signed option-grant-v1 local-desktop 22
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Read two websites”
 text “Cedar wants to read example.com and example.org.”
@@ -7767,7 +7820,7 @@ text “Cedar ‹agent-cedar› may send an email with example.org.”
 button “Open Permissions”
 
 == phone-signed option-grant-v1 local-desktop 23
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Read two websites”
 text “Cedar wants to read example.com and example.org.”
@@ -7780,7 +7833,7 @@ button “@example/site-a, @example/site-b, Always allow, Cedar ‹agent-cedar�
 button “Don't send”
 
 == phone-signed option-grant-v1 local-desktop 25
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Install Gmail”
 text “Install Gmail and choose who may use it.”
@@ -7797,7 +7850,7 @@ button “Install”
 button “Don't install”
 
 == phone-signed option-grant-v1 local-desktop 26
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Install Gmail”
 text “Install Gmail and choose who may use it.”
@@ -7814,7 +7867,7 @@ button “Install”
 button “Don't install”
 
 == phone-signed option-grant-v1 local-desktop 30
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Install Gmail”
 text “Install Gmail and choose who may use it.”
@@ -7835,7 +7888,7 @@ button “Install”
 button “Don't install”
 
 == phone-signed option-grant-v1 paired-desktop 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
@@ -7847,7 +7900,7 @@ text “Cedar ‹agent-cedar› may send an email with Gmail.”
 button “Open Permissions”
 
 == phone-signed option-grant-v1 paired-desktop 3
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Install Gmail”
 text “Install Gmail and choose who may use it.”
@@ -7856,7 +7909,7 @@ text “From Service Connections”
 text “Already answered: “Install”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 paired-desktop 13
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
@@ -7865,7 +7918,7 @@ text “From Service Connections”
 text “Already answered: “Always allow emails to anna@example.com on this computer”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 paired-desktop 15
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
@@ -7874,7 +7927,7 @@ text “From Service Connections”
 text “Already answered: “Don't send”, Jan 1, 12:00 AM”
 
 == phone-signed option-grant-v1 paired-desktop 22
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Read two websites”
 text “Cedar wants to read example.com and example.org.”
@@ -7887,7 +7940,7 @@ text “Cedar ‹agent-cedar› may send an email with example.org.”
 button “Open Permissions”
 
 == phone-signed option-grant-v1 tap 7
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Send an email”
 text “Cedar wants to send an email with Gmail.”
@@ -7900,7 +7953,7 @@ button “@example/plugin-gmail, Always allow, Cedar ‹agent-cedar› may send 
 button “Don't send”
 
 == phone-signed option-grant-v1 tap 10
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-alf”
 button “Close”
 heading “Install Gmail”
 text “Install Gmail and choose who may use it.”
@@ -7922,7 +7975,7 @@ button “Install”
 button “Don't install”
 
 == phone-signed secret-hour-v1 main-agent-card 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “agent-A, Cedar”
@@ -7942,7 +7995,7 @@ text “Only on studio”
 text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-hour-v1 main-agent-card 1
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
@@ -7964,7 +8017,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-hour-v1 main-agent-card 2
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “agent-A, Cedar”
@@ -7984,7 +8037,7 @@ text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-hour-v1 worker-card 0
-heading “One of Cedar’s workers asks, On studio”
+heading “One of Cedar’s workers asks, On studio, agent-A”
 button “Close”
 heading “One of Cedar’s workers wants to use a secret”
 text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
@@ -8000,7 +8053,7 @@ text “Only on studio”
 text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-hour-v1 worker-card 1
-heading “One of Cedar’s workers asks, On studio”
+heading “One of Cedar’s workers asks, On studio, agent-A”
 button “Close”
 heading “One of Cedar’s workers wants to use a secret”
 text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
@@ -8018,7 +8071,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-hour-v1 worker-card 2
-heading “One of Cedar’s workers asks, On studio”
+heading “One of Cedar’s workers asks, On studio, agent-A”
 button “Close”
 heading “One of Cedar’s workers wants to use a secret”
 text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
@@ -8156,10 +8209,10 @@ text “Install daily-fetch”
 text “Declined, Nov 14, 10:13 PM”
 
 == phone-signed secret-rule-port-v1 permission-card 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “home-server-key, Secret”
 text “Send, Use this secret”
 text “Sent only to”
@@ -8173,10 +8226,10 @@ text “Until you revoke it”
 text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed secret-rule-port-v1 permission-card 1
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “home-server-key, Secret”
 text “Send, Use this secret”
 text “Sent only to”
@@ -8190,11 +8243,11 @@ text “Until you revoke it”
 text “Declined on another device, Jan 15, 8:00 AM”
 
 == phone-signed secret-rule-port-v1 permission-card 2
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “home-server-key, Secret”
 text “Send, Use this secret”
 text “Sent only to”
@@ -8209,10 +8262,10 @@ button “Allow until revoked”
 button “Decline”
 
 == phone-signed secret-rule-port-v1 permission-card 3
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “home-server-key, Secret”
 text “Send, Use this secret”
 text “Sent only to”
@@ -8226,10 +8279,10 @@ text “Until you revoke it”
 text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-signed secret-rule-port-v1 permission-card 4
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “Allow this access?”
-text “agent-A, A Fonso this phone doesn’t know only”
+text “agent-A, Only a Fonso this phone doesn’t know, without its workers”
 text “home-server-key, Secret”
 text “Send, Use this secret”
 text “Sent only to”
@@ -8243,7 +8296,7 @@ text “Until you revoke it”
 text “Declined, Jan 15, 8:00 AM”
 
 == phone-signed secret-sign-in-v1 permission-card 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
 text “agent-A, Cedar”
@@ -8261,7 +8314,7 @@ text “Only on studio”
 text “Declined on another device, Nov 14, 10:13 PM”
 
 == phone-signed secret-sign-in-v1 permission-card 1
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
 text “agent-A, Cedar”
@@ -8279,7 +8332,7 @@ text “Only on studio”
 text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-sign-in-v1 permission-card 4
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
 text “Expires in 9 min”
@@ -8299,7 +8352,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-sign-in-v1 permission-card 6
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
 text “agent-A, Cedar”
@@ -8317,7 +8370,7 @@ text “Only on studio”
 text “Declined, Nov 14, 10:13 PM”
 
 == phone-signed secret-sign-in-v1 permission-card 7
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
 text “agent-A, Cedar”
@@ -8335,7 +8388,7 @@ text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-sign-in-v1 worker-card 0
-heading “One of Cedar’s workers asks, On studio”
+heading “One of Cedar’s workers asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
 text “The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.”
@@ -8349,7 +8402,7 @@ text “Only on studio”
 text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-sign-in-v1 worker-card 1
-heading “One of Cedar’s workers asks, On studio”
+heading “One of Cedar’s workers asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
 text “The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.”
@@ -8363,7 +8416,7 @@ text “Only on studio”
 text “Declined on another device, Nov 14, 10:13 PM”
 
 == phone-signed secret-sign-in-v1 worker-card 3
-heading “One of Cedar’s workers asks, On studio”
+heading “One of Cedar’s workers asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
 text “The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.”
@@ -8379,7 +8432,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-sign-in-v1 worker-card 5
-heading “One of Cedar’s workers asks, On studio”
+heading “One of Cedar’s workers asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
 text “The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.”
@@ -8393,7 +8446,7 @@ text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-sign-in-v1 worker-card 6
-heading “One of Cedar’s workers asks, On studio”
+heading “One of Cedar’s workers asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “example-login”?”
 text “The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.”
@@ -8407,7 +8460,7 @@ text “Only on studio”
 text “Declined, Nov 14, 10:13 PM”
 
 == phone-signed secret-use-approval-v1 batch-phone-get 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “A Fonso this phone doesn’t know wants to use 2 secrets”
 text “Not one of your Fonsos.”
@@ -8432,7 +8485,7 @@ button “Allow both with your fingerprint”
 button “Decline”
 
 == phone-signed secret-use-approval-v1 single-phone-get 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “A Fonso this phone doesn’t know wants to use a secret”
 text “Not one of your Fonsos.”
@@ -8452,7 +8505,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-use-approval-v2 phone-allow 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “A Fonso this phone doesn’t know wants to use 2 secrets”
 text “Not one of your Fonsos.”
@@ -8474,7 +8527,7 @@ text “Only on 22222222”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-use-approval-v2 single-phone-get 0
-heading “A Fonso asks, On studio”
+heading “A Fonso asks, On studio, agent-A”
 button “Close”
 heading “A Fonso this phone doesn’t know wants to use a secret”
 text “Not one of your Fonsos.”
@@ -8495,7 +8548,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-use-fleet-statements-v1 local-v2-answer 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to run a command as the administrator”
 text “sudo”
@@ -8512,7 +8565,7 @@ text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-use-fleet-statements-v1 local-v2-get 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to run a command as the administrator”
 text “Expires in 9 min”
@@ -8531,7 +8584,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-use-fleet-statements-v1 local-v2-ssh-answer 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to log in to “127.0.0.1””
 text “alice@127.0.0.1:22”
@@ -8544,7 +8597,7 @@ text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-use-fleet-statements-v1 local-v2-ssh-get 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to log in to “127.0.0.1””
 text “Expires in 9 min”
@@ -8599,7 +8652,7 @@ text “This request doesn’t say which Fonso asks, so it can’t be allowed.�
 button “Decline”
 
 == phone-signed secret-use-fleet-statements-v1 paired-phone-v4-decline 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to use a secret”
 text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
@@ -8614,7 +8667,7 @@ text “Only on studio”
 text “Declined, Nov 14, 10:13 PM”
 
 == phone-signed secret-use-fleet-statements-v1 unmatched-member-get 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to run a command as the administrator”
 text “Expires in 9 min”
@@ -8633,7 +8686,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-use-fleet-statements-v1 v4-answer 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to use a secret”
 text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
@@ -8648,7 +8701,7 @@ text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-use-fleet-statements-v1 v4-flat-host-answer 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to use a secret”
 text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
@@ -8663,7 +8716,7 @@ text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-use-fleet-statements-v1 v4-flat-host-get 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to use a secret”
 text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
@@ -8680,7 +8733,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-use-fleet-statements-v1 v4-flat-login-answer 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “key”?”
 text “The Fonso never sees the password. The computer types it into the sign-in form.”
@@ -8694,7 +8747,7 @@ text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-use-fleet-statements-v1 v4-flat-login-get 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Sign in to login.example.test with the saved login “key”?”
 text “The Fonso never sees the password. The computer types it into the sign-in form.”
@@ -8710,7 +8763,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-use-fleet-statements-v1 v4-flat-prefix-answer 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to use a secret”
 text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
@@ -8725,7 +8778,7 @@ text “Only on studio”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-use-fleet-statements-v1 v4-flat-prefix-get 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to use a secret”
 text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
@@ -8742,7 +8795,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-use-fleet-statements-v1 v4-get 0
-heading “Cedar asks, On studio”
+heading “Cedar asks, On studio, agent-A”
 button “Close”
 heading “Cedar wants to use a secret”
 text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
@@ -8759,7 +8812,7 @@ button “Allow once with your fingerprint”
 button “Decline”
 
 == phone-signed secret-use-fleet-statements-v1 vault-worker-get 0
-heading “One of Cedar’s workers asks, On studio”
+heading “One of Cedar’s workers asks, On studio, agent-A”
 button “Close”
 heading “One of Cedar’s workers wants to use a secret”
 text “The Fonso never sees the secret. The computer adds it to the Fonso’s requests.”
@@ -8840,7 +8893,7 @@ button “Allow with your fingerprint”
 button “Decline”
 
 == phone-demo studio consent.answer.recipe_book 0
-heading “Clover asks, On studio”
+heading “Clover asks, On studio, agent_441455d7b77ae022”
 button “Close”
 heading “Send the recipe book to the printer?”
 text “Recipe box”
@@ -8849,7 +8902,7 @@ text “Copies, 3”
 text “Already answered: a choice this app cannot name, Mar 29, 7:30 AM”
 
 == phone-demo studio consent.get.recipe_book 0
-heading “Clover asks, On studio”
+heading “Clover asks, On studio, agent_441455d7b77ae022”
 button “Close”
 heading “Send the recipe book to the printer?”
 text “Expires in 1 h 59 min”

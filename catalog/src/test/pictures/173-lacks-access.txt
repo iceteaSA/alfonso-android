@@ -7,8 +7,8 @@ text “On studio”  22,112 316x20
     22,112 316x20 On studio
 heading “Needs permission”  30,150 105.7x18
     30,150 105.7x18 Needs permission
-text “This sign-in doesn’t allow Gmail to:”  30,173 215x20
-    30,173 215x20 This sign-in doesn’t allow Gmail to:
+text “This sign-in doesn’t allow the following at Gmail:”  30,173 298.7x20
+    30,173 298.7x20 This sign-in doesn’t allow the following at Gmail:
 text “Send mail”  30,198 61.3x20
     30,198 61.3x20 Send mail
 text “Delete mail”  30,223 69.3x20

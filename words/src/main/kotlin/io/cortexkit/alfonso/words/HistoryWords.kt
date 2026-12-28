@@ -117,6 +117,7 @@ class HistoryWords(private val clock: Clock) {
             Effect.Allowed -> say(R.string.history_allowed)
             Effect.NotAllowed -> say(R.string.history_not_allowed)
             Effect.AllowedAgain -> say(R.string.history_allowed_again)
+            Effect.Revoked -> say(R.string.history_revoked)
             Effect.Removed -> say(R.string.history_removed)
             Effect.Deleted -> say(R.string.history_deleted)
             Effect.NotKnown -> say(R.string.history_answer_unknown)

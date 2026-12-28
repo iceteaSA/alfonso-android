@@ -40,5 +40,5 @@ text “Clearing its copy on studio”, Not started yet  32,684 296x21
 text “Persona, SWE head · Built in”  16,731 328x63
     32,743 60x21 Persona
     32,764 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,794 328x26
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,794 328x26
     32,806 59x21 Made of

@@ -3,6 +3,7 @@
 use std::fmt;
 use std::sync::Arc;
 
+use phone_causes::Reasons;
 use phone_merge::{ComputerKey, FonsoId, Millis};
 use phone_programs::ModelsWhy;
 use phone_wire::FleetRow;
@@ -261,6 +262,8 @@ pub enum Refusal {
     Code {
         /// The code.
         code: Arc<str>,
+        /// What the computer says about it, for a code that the screen has no words for.
+        reasons: Option<Reasons>,
     },
 }
 

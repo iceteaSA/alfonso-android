@@ -137,6 +137,7 @@ fn a_no_ends_the_save_only_when_a_skill_was_in_it() {
     let refusal = Said::Refused {
         code: "item_locked".into(),
         reason: None,
+        reasons: None,
     };
     assert_eq!(
         (&phone.bar.said[..], phone.bar.changes),
@@ -176,6 +177,29 @@ fn a_list_of_skills_that_is_not_true_any_more_takes_the_choices_with_it() {
                 .iter()
                 .any(|said| matches!(said, Said::Refused { .. }))
         );
+    }
+}
+
+/// Its change is saved, and only the setup isn't done. "Nothing was saved" would be wrong.
+#[test]
+fn a_flow_whose_setup_nobody_has_confirmed_is_never_called_unsaved() {
+    let detail =
+        br#"{"causes":[{"code":"automation_change_open","group":"wait","started":"yes"}]}"#;
+    for (code, detail) in [
+        ("flow_change_unconfirmed", None),
+        ("flow_change_unconfirmed", Some(&detail[..])),
+        // Whatever another code is called, its cause says that something was changed.
+        ("a_code_of_tomorrow", Some(&detail[..])),
+    ] {
+        let mut phone = Phone::open(Tab::Flows);
+        phone.tap(turn("extra", true));
+        phone.save();
+        phone.ends(End::Refused { code, detail });
+        // The page is read anew, and what isn't there by then stays marked.
+        assert!(!phone.reads.is_empty(), "{code}");
+        phone.answer_all();
+        assert_eq!(phone.bar.said, [Said::NotKnown], "{code}");
+        assert!(phone.flow("extra").not_saved.is_none(), "{code}");
     }
 }
 
@@ -350,6 +374,7 @@ fn a_service_that_is_not_there_costs_only_its_own_parts() {
         reason: None,
         token: None,
         turning_on,
+        reasons: None,
     };
     assert_eq!(
         phone.plugin("notion").note,

@@ -45,7 +45,7 @@ impl Doing {
     /// `answer` is what the computer has said to it, if anything has come. What a look has brought isn't that.
     pub(super) fn feature_tap_ended(&mut self, number: u64, end: &End, answer: Option<&Answer>) {
         let end = match (end, answer) {
-            (End::NotSent | End::TakenBack, _) => TapEnd::NotSent,
+            (End::NotSent | End::Restoring | End::TakenBack, _) => TapEnd::NotSent,
             (End::MaybeArrived { .. }, _) => TapEnd::MayHaveRun,
             // A look has shown it.
             (End::Done(_), None) => TapEnd::Done(Vec::new()),

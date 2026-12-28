@@ -317,13 +317,15 @@ impl Journey {
             match &result {
                 Ok(_) | Err(Failure::Refused { .. }) => patience.learn(since, now.steady),
                 Err(Failure::TooSlow) => patience.was_too_short(),
-                Err(Failure::Lost | Failure::NotSent) => {}
+                Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {}
             }
         }
         let came = match result {
             Ok(body) => Came::Answer(body),
             Err(Failure::Refused { code, .. }) => Came::Refused(code),
-            Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => Came::Nothing,
+            Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+                Came::Nothing
+            }
         };
         Its::Read(id, came)
     }

@@ -10,6 +10,9 @@ const APART: Millis = 2 * SECOND;
 /// A thing whose watch rests is read this often. It's also the longest wait after a reading that failed.
 pub(crate) const INSTEAD_OF_A_WATCH: Millis = 30 * SECOND;
 
+/// The wait after a failure doubles from one second, so after so many it has reached [`INSTEAD_OF_A_WATCH`].
+const FAILURES_WITH_THE_LONGEST_WAIT: u32 = 5;
+
 /// More pages than this don't belong to one answer. A computer that always says that another one follows would be asked
 /// for ever.
 const PAGES: u32 = 50;
@@ -183,6 +186,12 @@ impl Reads {
         self.failures = self.failures.saturating_add(1);
         let wait = turn.wait(self.failures, INSTEAD_OF_A_WATCH);
         self.retry_at = Some(turn.now.saturating_add(wait));
+    }
+
+    /// The reading brought nothing, and it will be hours until one does. So the next one waits as long as after many failures.
+    pub fn failed_for_hours(&mut self, turn: &mut Turn) {
+        self.failures = self.failures.max(FAILURES_WITH_THE_LONGEST_WAIT);
+        self.failed(turn);
     }
 
     /// The reading brought nothing, and another one in this session wouldn't either.

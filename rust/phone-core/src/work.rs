@@ -1635,6 +1635,7 @@ impl Work {
             self.join(start.membership, now);
         } else {
             self.membership = start.membership;
+            self.deletion_sees_the_view(now);
             let pictures = phone_pictures::Found {
                 files: start.pictures,
                 genomes: start.genomes,
@@ -1769,6 +1770,7 @@ impl Work {
             self.presence.are_paired(&meeting.paired());
         }
         self.joining_hears_of_the_membership(now);
+        self.deletion_sees_the_view(now);
         if !matches!(self.page.change().stage, Stage::CantOpen { .. }) {
             self.page.change().stage = stage_of(&self.membership);
         }

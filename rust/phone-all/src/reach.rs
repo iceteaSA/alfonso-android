@@ -295,14 +295,19 @@ impl Feature for Reach {
                     let came = match &result {
                         Ok(body) => Came::Answer(body),
                         Err(Failure::Refused { code, .. }) => Came::Refused(code),
-                        Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => Came::NoAnswer,
+                        Err(
+                            Failure::TooSlow
+                            | Failure::Lost
+                            | Failure::NotThere(_)
+                            | Failure::NotSent,
+                        ) => Came::NoAnswer,
                     };
                     match &result {
                         Ok(_) | Err(Failure::Refused { .. }) => {
                             self.patience.learn(asked, now.steady);
                         }
                         Err(Failure::TooSlow) => self.patience.was_too_short(),
-                        Err(Failure::Lost | Failure::NotSent) => {}
+                        Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {}
                     }
                     orders.extend(self.tells(Its::Heard(id, came, now.real), facts, now));
                 }

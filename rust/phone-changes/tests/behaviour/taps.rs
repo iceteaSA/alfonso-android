@@ -5,7 +5,7 @@ use phone_changes::{
     Command, CommandId, ComputerId, CreateRoom, Dismiss, Done, End, EndRoom, Event, Given, Invite,
     Keep, KeepForLater, Kind, Leave, Member, Model, Notes, OfAFeature, Order, Outcome, Refused,
     Remove, Revoke, RunCommand, RunState, Runs, SavedReset, SetDnd, StartMove, Stop, StopMove,
-    StorageTrouble, Tap, Unmute, UseSavedReset, When, Whom, Why,
+    StorageTrouble, Tap, Unmute, UseSavedReset, When, Whom, Why, WhyNot,
 };
 use serde_json::json;
 
@@ -385,7 +385,7 @@ fn it_waits_two_minutes_for_a_computer_that_is_being_updated() {
     }));
     // The computer says it with its refusal.
     let (change, ..) = phone.sent();
-    phone.ends(change, Outcome::DidNotRun { updating: true });
+    phone.ends(change, Outcome::DidNotRun(WhyNot::Updating));
     phone.event(Event::SessionDown(MAC));
     assert_eq!(phone.wait(2 * MINUTE - 1), []);
     phone.wait(1);
@@ -405,6 +405,47 @@ fn it_waits_two_minutes_for_a_computer_that_is_being_updated() {
         ran(r#"{"roomId":"rm_1","eventId":"e","state":"committed"}"#),
     );
     assert!(is_done(&phone.replied()));
+}
+
+/// A restore takes hours. So the first refusal that says it is the end, and nothing goes again.
+#[test]
+fn a_tap_ends_at_once_when_its_computer_is_being_brought_back() {
+    let restoring = Outcome::DidNotRun(WhyNot::Restoring);
+    let leave = || {
+        Tap::Leave(Leave {
+            room: "rm_1".into(),
+        })
+    };
+    let mut phone = Phone::connected();
+    phone.tap(leave());
+    let (change, ..) = phone.sent();
+    phone.ends(change, restoring.clone());
+    assert_eq!(phone.replied(), End::Restoring);
+    assert_eq!(phone.wait(10 * MINUTE), []);
+
+    // Also when another reason came first.
+    let mut phone = Phone::connected();
+    phone.tap(leave());
+    let (change, ..) = phone.sent();
+    phone.ends(change, DID_NOT_RUN);
+    let again = sends(&phone.wait(2 * SECOND));
+    phone.ends(again[0].0, restoring.clone());
+    assert_eq!(phone.replied(), End::Restoring);
+
+    // The first send may have arrived. Then nobody may say that nothing was sent.
+    let mut phone = Phone::connected();
+    phone.tap(leave());
+    let (change, ..) = phone.sent();
+    phone.ends(change, Outcome::Unknown);
+    let mut end = None;
+    for _ in 0..100 {
+        for (change, ..) in sends(&phone.wait(SECOND)) {
+            phone.ends(change, restoring.clone());
+        }
+        end = end.or_else(|| phone.reply());
+    }
+    let is_maybe = matches!(end, Some(End::MaybeArrived { .. }));
+    assert!(is_maybe, "{end:?}");
 }
 
 /// It has run, and its answer is too long for the phone. Then a look says how it is, where there's one, and nothing goes again.
@@ -1011,7 +1052,7 @@ fn nothing_is_sent_at_the_last_moment_of_a_command_or_after_it() {
     tap(&mut phone);
     let (change, ..) = phone.sent();
     phone.now = 5 * SECOND;
-    phone.ends(change, Outcome::DidNotRun { updating: true });
+    phone.ends(change, Outcome::DidNotRun(WhyNot::Updating));
     let said = phone.wait(4 * SECOND);
     let last = sends(&said).last().cloned();
     let (change, ..) = last.expect("a session that broke has sent nothing, so it goes once more");

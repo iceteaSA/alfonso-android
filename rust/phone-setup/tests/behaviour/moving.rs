@@ -410,6 +410,7 @@ fn a_refused_yes_leaves_a_new_question_behind() {
     let (id, _) = phone.tapped();
     phone.ends(id, refused("model_not_served"));
     let code = Refusal::Code {
+        reasons: None,
         code: "model_not_served".into(),
     };
     assert_eq!(trouble(&phone), Some(Trouble::Refused(code)));
@@ -507,6 +508,7 @@ fn a_stuck_move_is_tried_again_without_a_claim() {
 
     phone.ends(id, refused("switch_notice_required"));
     let code = Refusal::Code {
+        reasons: None,
         code: "switch_notice_required".into(),
     };
     assert_eq!(trouble(&phone), Some(Trouble::Refused(code)));

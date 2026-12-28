@@ -162,6 +162,7 @@ fn a_refusal_ends_it_for_this_session() {
 fn without_an_answer_they_are_read_again() {
     for read in [
         OnRead::Refuse(Refusal::Updating),
+        OnRead::Refuse(Refusal::Restoring),
         OnRead::Fail,
         OnRead::Hang,
     ] {

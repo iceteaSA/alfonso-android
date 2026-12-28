@@ -14,9 +14,11 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.relocation.bringIntoViewRequester
@@ -53,10 +55,21 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
+import androidx.compose.ui.input.key.isShiftPressed
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.contentDescription
@@ -187,14 +200,15 @@ fun WritingCard(
     FollowsCore(state, text, onType)
     val look = LocalLook.current
     val focus = remember { FocusRequester() }
+    val sight = remember { BringIntoViewRequester() }
     Column(
-        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth().cardBack(look, line = if (isWriting) look.colors.ink else look.colors.hairline)
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).bringIntoViewRequester(sight).fillMaxWidth().cardBack(look, line = if (isWriting) look.colors.ink else look.colors.hairline)
             // Whoever taps beside the words wants to write, too. TalkBack finds the field itself.
             .pointerInput(focus) { detectTapGestures { if (!isLocked) focus.requestFocus() } },
     ) {
         Writes(
             state, touches, Typed.Words, isLong = true, if (isLocked) Press.UnderWay else Press.Yes, null, null,
-            Modifier.focusRequester(focus).semantics { contentDescription = name.said },
+            Modifier.focusRequester(focus).semantics { contentDescription = name.said }, sight = sight,
         ) { inner ->
             Box(Modifier.heightIn(min = 48.dp).padding(start = 16.dp, end = 16.dp, top = 13.dp, bottom = 6.dp)) {
                 if (state.text.isEmpty()) Text(hint, TextLook.body, look.colors.faint)
@@ -230,36 +244,50 @@ private fun Modifier.comesFirst(isFirst: Boolean): Modifier {
 }
 
 /**
- * While a sheet has little room, it's scrolled to the field that somebody writes in, again each time that the room changes: when the keyboard comes, the
+ * A page or a sheet is scrolled to the field that somebody writes in, again each time that the room changes: when the keyboard comes, the
  * field had the cursor already, and what scrolls keeps only what was in sight as a whole before. While somebody types, the field does it by itself.
  *
+ * @param sight what has to be seen as a whole. It can be more than the field, such as the button below it.
  * @param more scrolls further, to the line with the cursor, for a field that can be higher than the room.
  */
 @Composable
-private fun Modifier.staysInSight(isWriting: Boolean, more: suspend () -> Unit = {}): Modifier {
+private fun Modifier.staysInSight(isWriting: Boolean, sight: BringIntoViewRequester? = null, more: suspend () -> Unit = {}): Modifier {
     val room = LocalSheetRoom.current
-    val sight = remember { BringIntoViewRequester() }
+    val keyboard = WindowInsets.ime
+    val density = LocalDensity.current
+    val own = remember { BringIntoViewRequester() }
     val goesOn by rememberUpdatedState(more)
     if (isWriting) LaunchedEffect(room) {
-        snapshotFlow { if (room.isLow) room.high else null }.collectLatest { high ->
-            if (high == null) return@collectLatest
+        // A page has no room of its own that changes, so the keyboard counts, too.
+        snapshotFlow { room.high to keyboard.getBottom(density) }.collectLatest {
             // The sheet has its new height from the next frame on.
             withFrameNanos {}
             // Each on its own, because a finger that scrolls meanwhile ends only that one, and not what waits for the next change of the room.
             coroutineScope {
-                launch { sight.bringIntoView() }.join()
+                launch { (sight ?: own).bringIntoView() }.join()
                 launch { goesOn() }
             }
         }
     }
-    return bringIntoViewRequester(sight)
+    return bringIntoViewRequester(own)
+}
+
+/** Tab goes on to what comes next, as in a field with one line. By itself a field with several lines would write it, and a keyboard would never get out. */
+@Composable
+internal fun Modifier.leftByTab(): Modifier {
+    val focus = LocalFocusManager.current
+    return onPreviewKeyEvent { event ->
+        val isTab = event.key == Key.Tab && !event.isShiftPressed && !event.isCtrlPressed && !event.isAltPressed
+        if (isTab && event.type == KeyEventType.KeyDown) focus.moveFocus(FocusDirection.Next)
+        isTab
+    }
 }
 
 /** What all fields with plain words have in common. */
 @Composable
 internal fun Writes(
     state: TextFieldState, touches: MutableInteractionSource, typed: Typed, isLong: Boolean, press: Press, wrong: Words?, onDone: (() -> Unit)?, modifier: Modifier,
-    isPale: Boolean = press != Press.Yes, around: @Composable (inner: @Composable () -> Unit) -> Unit,
+    isPale: Boolean = press != Press.Yes, sight: BringIntoViewRequester? = null, around: @Composable (inner: @Composable () -> Unit) -> Unit,
 ) {
     val look = colors
     val isWriting by touches.collectIsFocusedAsState()
@@ -269,10 +297,10 @@ internal fun Writes(
     val options = remember(typed, onDone == null, isLong) { typed.options.copy(imeAction = if (onDone != null) ImeAction.Go else if (isLong) ImeAction.Default else ImeAction.Done) }
     BasicTextField(
         state,
-        modifier.staysInSight(isWriting) {
+        modifier.staysInSight(isWriting, sight) {
             val text = laid[0]?.invoke() ?: return@staysInSight
             line.bringIntoView(text.getCursorRect(state.selection.end.coerceIn(0, text.layoutInput.text.length)).translate(0f, -scroll.value.toFloat()))
-        }.fillMaxWidth().alpha(if (isPale) 0.42f else 1f).then(if (wrong == null) Modifier else Modifier.semantics { error(wrong.said) }),
+        }.then(if (isLong) Modifier.leftByTab() else Modifier).fillMaxWidth().alpha(if (isPale) 0.42f else 1f).then(if (wrong == null) Modifier else Modifier.semantics { error(wrong.said) }),
         enabled = press == Press.Yes,
         textStyle = LocalLook.current.style(TextLook.lineName).merge(color = look.ink, fontWeight = FontWeight.Normal).byFirstLetter(),
         keyboardOptions = options,

@@ -4,6 +4,7 @@
 
 use std::sync::Arc;
 
+use phone_causes::Reasons;
 use phone_merge::{ComputerKey, FonsoId, Millis};
 
 use crate::events::{Model, ModelList, QuestionId, Refusal};
@@ -81,6 +82,102 @@ pub enum Trouble {
     NotSent,
     /// Nobody can say whether it was done.
     NotKnown,
+}
+
+/// Which tap on the page behind the chat was refused.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Refused {
+    /// The one on a plan that waits.
+    Plan,
+    /// The start of a move to another harness.
+    StartMove,
+    /// The stop of one.
+    StopMove,
+    /// The one on "Do not disturb".
+    DoNotDisturb,
+    /// The one on "Sleep".
+    Sleep,
+}
+
+impl Refused {
+    /// Whether the screen has a sentence of its own for this code of the computer. For any other one it says only that it didn't work.
+    pub fn has_words_for(self, code: &str) -> bool {
+        let known = match self {
+            Self::Plan => PLAN_WORDS,
+            Self::StartMove | Self::StopMove => MOVE_WORDS,
+            Self::DoNotDisturb | Self::Sleep => QUIET_WORDS,
+        };
+        known.contains(&code)
+    }
+}
+
+/// The codes of a refused plan for which the screen has a sentence of its own. The sentences are in `SetupWords.kt`, so a code that gets one there
+/// belongs here, too.
+const PLAN_WORDS: &[&str] = &["operator_required", "runner_head_not_runner_head"];
+
+/// Those of a move.
+const MOVE_WORDS: &[&str] = &[
+    "agent_moving",
+    "agent_archived",
+    "switch_in_progress",
+    "same_harness",
+    "harness_unsupported",
+    "move_unavailable",
+    "agent_unknown",
+    "store_unavailable",
+    "sealed_history_source_unsupported",
+    "sealed_history_destination_unsupported",
+    "sealed_history_parts_unreadable",
+    "sealed_history_compaction_unsupported",
+    "move_check_unavailable",
+    "model_not_served",
+    "switch_not_cancellable",
+];
+
+/// Those of "Do not disturb" and "Sleep".
+const QUIET_WORDS: &[&str] = &[
+    "until_not_in_future",
+    "person_route_required",
+    "operator_required",
+    "unknown_head",
+    "invalid_request",
+    "storage_error",
+];
+
+impl Page {
+    /// Every refusal on the page for which the screen has only a general sentence, with what the computer says about it.
+    pub fn unknown_refusals(&self) -> impl Iterator<Item = (Refused, &Reasons)> {
+        let setup = &self.setup;
+        let plan = match &setup.plan_sheet {
+            Some(PlanSheet::Waits(Plan {
+                news: Some(PlanNews::Trouble(trouble)),
+                ..
+            })) => Some((Refused::Plan, trouble)),
+            _ => None,
+        };
+        let start = setup.start.as_ref().and_then(|start| match &start.state {
+            StartState::Trouble(trouble) => Some((Refused::StartMove, trouble)),
+            StartState::OnItsWay(_) => None,
+        });
+        let stop = setup.card.as_ref().and_then(|card| match &card.stop_news {
+            Some(StopNews::Trouble(trouble)) => Some((Refused::StopMove, trouble)),
+            _ => None,
+        });
+        let quiet = setup.quiet.iter().filter_map(|row| {
+            let of = match row.kind {
+                QuietKind::DoNotDisturb => Refused::DoNotDisturb,
+                QuietKind::Sleep => Refused::Sleep,
+            };
+            Some((of, row.news.as_ref()?))
+        });
+        let all = plan.into_iter().chain(start).chain(stop).chain(quiet);
+        all.filter_map(|(of, trouble)| match trouble {
+            Trouble::Refused(Refusal::Code { code, reasons }) if !of.has_words_for(code) => {
+                Some((of, reasons.as_ref()?))
+            }
+            _ => None,
+        })
+    }
 }
 
 /// The sheet "Juniper's next plan".

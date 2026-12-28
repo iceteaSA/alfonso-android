@@ -23,8 +23,8 @@ text “Computer, home-pc”  32,394 296x22
 text “Current version, 3”  32,423 296x22
     32,425 88.3x18 Current version
     142,423 8.3x22 3
-text “Reading the flow…”  16,471 328x50
-    62,485.7 131.7x21 Reading the flow…
+text “Reading the automation…”  16,471 328x50
+    62,485.7 184.3x21 Reading the automation…
 button “Pause”  16,533 328x52
     157.7,548.7 45x21 Pause
 text “Pausing also stops a run that’s under way.”  24,595 312x18

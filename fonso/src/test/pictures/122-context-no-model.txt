@@ -18,44 +18,44 @@ text “124.2k, of 200k usable tokens”  32,260 194x25
     97.7,265.7 128.3x18 of 200k usable tokens
 text “62.1%”  294,263.3 34x18
     294,263.3 34x18 62.1%
-text “≈ marks Magic Context’s estimates · As of 2:04 PM”  32,285 294.7x18
-    32,285 294.7x18 ≈ marks Magic Context’s estimates · As of 2:04 PM
-text “System prompt, 9.4k”  32,331 296x25
-    50,333.7 95.7x20 System prompt
-    301.3,334 26.7x19 9.4k
-text “Tool definitions, 18.2k”  32,356 296x25
-    50,358.7 95.3x20 Tool definitions
-    293.3,359 34.7x19 18.2k
-text “Memory · 31, ≈6.1k”  32,381 296x25
-    50,383.7 78x20 Memory · 31
-    293.3,384 34.7x19 ≈6.1k
-text “Project docs, ≈3.8k”  32,406 296x25
-    50,408.7 78.3x20 Project docs
-    293.3,409 34.7x19 ≈3.8k
-text “History summaries, ≈21.5k”  32,431 296x25
-    50,433.7 118x20 History summaries
-    285.3,434 42.7x19 ≈21.5k
-text “Reasoning, ≈7.9k”  32,456 296x25
-    50,458.7 65.7x20 Reasoning
-    293.3,459 34.7x19 ≈7.9k
-text “Recent messages, ≈24.6k”  32,481 296x25
-    50,483.7 111x20 Recent messages
-    285.3,484 42.7x19 ≈24.6k
-text “Tool calls and results, ≈32.7k”  32,506 296x25
-    50,508.7 131.7x20 Tool calls and results
-    285.3,509 42.7x19 ≈32.7k
-text “Summarizing history is paused., Magic Context may use no model on studio. Allow one in its settings, and the older messages are summarized again., 5 waiting”  16,557 328x138
-    32,569 227.3x42 in 2 lines Summarizing history is paused.
-    32,611 227.3x72 in 4 lines Magic Context may use no model on studio. Allow one in its settings, and the older messages are summarized again.
-    271.3,616.3 56.7x19 5 waiting
-heading “Cache, CACHE”  22,723 47.3x18
-    22,723 47.3x18 CACHE
-text “94%, Read from cache”  32,763 98.7x57
-    63.3,765 36x25 94%
-    36,790 90.7x34 in 2 lines Read from cache
-text “1, Bust”  130.7,763 98.7x47
-    174.7,765 11x25 1
-    167.3,790 25.7x18 Bust
-text “212, Steps”  229.3,763 98.7x47
-    262.3,765 33x25 212
-    262.3,790 33x18 Steps
+text “≈ marks Context and Memory Manager’s estimates · As of 2:04 PM”  32,285 296x36
+    32,285 296x36 in 2 lines ≈ marks Context and Memory Manager’s estimates · As of 2:04 PM
+text “System prompt, 9.4k”  32,349 296x25
+    50,351.7 95.7x20 System prompt
+    301.3,352 26.7x19 9.4k
+text “Tool definitions, 18.2k”  32,374 296x25
+    50,376.7 95.3x20 Tool definitions
+    293.3,377 34.7x19 18.2k
+text “Memory · 31, ≈6.1k”  32,399 296x25
+    50,401.7 78x20 Memory · 31
+    293.3,402 34.7x19 ≈6.1k
+text “Project docs, ≈3.8k”  32,424 296x25
+    50,426.7 78.3x20 Project docs
+    293.3,427 34.7x19 ≈3.8k
+text “History summaries, ≈21.5k”  32,449 296x25
+    50,451.7 118x20 History summaries
+    285.3,452 42.7x19 ≈21.5k
+text “Reasoning, ≈7.9k”  32,474 296x25
+    50,476.7 65.7x20 Reasoning
+    293.3,477 34.7x19 ≈7.9k
+text “Recent messages, ≈24.6k”  32,499 296x25
+    50,501.7 111x20 Recent messages
+    285.3,502 42.7x19 ≈24.6k
+text “Tool calls and results, ≈32.7k”  32,524 296x25
+    50,526.7 131.7x20 Tool calls and results
+    285.3,527 42.7x19 ≈32.7k
+text “Summarizing history is paused, Context and Memory Manager may use no model on studio. Allow one in its settings, and the older messages are summarized again., 5 waiting”  16,575 328x117
+    32,587 223.7x21 Summarizing history is paused
+    32,608 227.3x72 in 4 lines Context and Memory Manager may use no model on studio. Allow one in its settings, and the older messages are summarized again.
+    271.3,624 56.7x19 5 waiting
+heading “Cache, CACHE”  22,720 47.3x18
+    22,720 47.3x18 CACHE
+text “94%, Read from cache”  32,760 98.7x60
+    63.3,762 36x25 94%
+    36,787 90.7x34 in 2 lines Read from cache
+text “1, Bust”  130.7,760 98.7x47
+    174.7,762 11x25 1
+    167.3,787 25.7x18 Bust
+text “212, Steps”  229.3,760 98.7x47
+    262.3,762 33x25 212
+    262.3,787 33x18 Steps

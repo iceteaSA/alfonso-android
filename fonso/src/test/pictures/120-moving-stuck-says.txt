@@ -22,21 +22,20 @@ text “Harness, OpenCode”  16,296 328x50
 text “Model, Claude Opus 5.6”  16,346 328x50
     32,360.7 44.7x21 Model
     226,361.7 102x19 Claude Opus 5.6
-text “Magic Context refused a step of the move, so the move couldn’t finish.”  32,422 296x42
-    32,422 296x42 in 2 lines Magic Context refused a step of the move, so the move couldn’t finish.
-text “Pausing Juniper”, Done  32,474 296x21
-    62,474 117.7x21 Pausing Juniper
-text “Moving its memory”, Failed  32,507 296x21
-    62,507 139.3x21 Moving its memory
-button “Try again”  32,541 85x34
-    45,550 59x16.3 Try again
-text “Persona, SWE head · Built in”  16,608 328x63
-    32,620 60x21 Persona
-    32,641 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,671 328x63
-    32,683 59x21 Made of
-    32,704 176.7x18 24 capabilities, 3 flows, 2 skills
-button “Do not disturb, On until 3:00 PM”  16,746 328x63
-    32,758 101.7x21 Do not disturb
-    32,779 96x18 On until 3:00 PM
-button “Sleep”  16,809 328x11
+text “Context and Memory Manager refused a step of the move, so the move couldn’t finish.”  32,422 296x63
+    32,422 296x63 in 3 lines Context and Memory Manager refused a step of the move, so the move couldn’t finish.
+text “Pausing Juniper”, Done  32,495 296x21
+    62,495 117.7x21 Pausing Juniper
+text “Moving its memory”, Failed  32,528 296x21
+    62,528 139.3x21 Moving its memory
+button “Try again”  32,562 85x34
+    45,571 59x16.3 Try again
+text “Persona, SWE head · Built in”  16,629 328x63
+    32,641 60x21 Persona
+    32,662 107.7x18 SWE head · Built in
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,692 328x63
+    32,704 59x21 Made of
+    32,725 218.7x18 24 capabilities, 3 automations, 2 skills
+button “Do not disturb, On until 3:00 PM”  16,767 328x53
+    32,779 101.7x21 Do not disturb
+    32,800 96x18 On until 3:00 PM

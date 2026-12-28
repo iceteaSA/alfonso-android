@@ -8,9 +8,9 @@
 
 use phone_merge::ComputerKey;
 
-use crate::events::{Action, Millis, Offer, OfferId, OfferState};
+use crate::events::{Action, Millis, Offer, OfferId, OfferState, WhyNotPaired};
 use crate::limits::{OFFER, OFFER_RUNS};
-use crate::page::{OfferRow, OfferSheet, OfferStep};
+use crate::page::{OfferRow, OfferSheet, OfferStep, explained};
 use crate::turn::Turn;
 
 /// All offers that aren't over, in the order in which they came. Only the first one can have a sheet.
@@ -82,15 +82,23 @@ impl Offers {
     }
 
     /// The sheet, if there is one now.
-    pub fn sheet(&self, stage: Stage) -> Option<OfferSheet> {
+    pub fn sheet(&self, stage: Stage, language: Option<&str>) -> Option<OfferSheet> {
         let one = self.shown(stage)?;
-        let row = |(at, computer): (usize, &(ComputerKey, String))| OfferRow {
-            computer: computer.0.clone(),
-            name: computer.1.clone(),
-            state: match &one.step {
-                Step::Runs { states, .. } | Step::Over(states) => states[at],
+        let row = |(at, (computer, name)): (usize, &(ComputerKey, String))| {
+            let state = match &one.step {
+                Step::Runs { states, .. } | Step::Over(states) => states[at].clone(),
                 _ => OfferState::Waiting,
-            },
+            };
+            let reasons = match &state {
+                OfferState::NotPaired(WhyNotPaired::Failed(reasons)) => reasons.as_ref(),
+                _ => None,
+            };
+            OfferRow {
+                trouble: reasons.and_then(|its| explained(its, computer, name, language)),
+                computer: computer.clone(),
+                name: name.clone(),
+                state,
+            }
         };
         Some(OfferSheet {
             id: one.id,
@@ -243,7 +251,7 @@ impl Offers {
 fn take_in(states: &mut [OfferState], offer: &Offer, news: &[(ComputerKey, OfferState)]) {
     for (state, (computer, _)) in states.iter_mut().zip(&offer.computers) {
         if let Some((_, new)) = news.iter().find(|(key, _)| key == computer) {
-            *state = *new;
+            state.clone_from(new);
         }
     }
 }
@@ -252,7 +260,7 @@ fn take_in(states: &mut [OfferState], offer: &Offer, news: &[(ComputerKey, Offer
 fn finished(states: &[OfferState]) -> Vec<OfferState> {
     let end = |state: &OfferState| match state {
         OfferState::Waiting | OfferState::Pairing => OfferState::NoAnswer,
-        state => *state,
+        state => state.clone(),
     };
     states.iter().map(end).collect()
 }

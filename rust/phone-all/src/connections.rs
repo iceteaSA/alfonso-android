@@ -787,12 +787,14 @@ impl Connections {
         let came = match result {
             Ok(body) => Came::Answer(body),
             Err(Failure::Refused { code, .. }) => Came::Refused(code),
-            Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => Came::NoAnswer,
+            Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+                Came::NoAnswer
+            }
         };
         match result {
             Ok(_) | Err(Failure::Refused { .. }) => patience.learn(asked, now.steady),
             Err(Failure::TooSlow) => patience.was_too_short(),
-            Err(Failure::Lost | Failure::NotSent) => {}
+            Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {}
         }
         // The oldest first. Of two answers, the rules take the one that was asked for later.
         let mut ids = reading.ids.clone();
@@ -889,7 +891,10 @@ impl Connections {
         if let Some(Ordered::Watch(id)) = self.numbers.take(number) {
             let end = match result {
                 Err(Failure::Refused { .. }) => WatchEnd::Refused,
-                Ok(()) | Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => WatchEnd::Lost,
+                Ok(())
+                | Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+                    WatchEnd::Lost
+                }
             };
             self.tells(Its::WatchEnded(id, end), facts, now, orders);
         }

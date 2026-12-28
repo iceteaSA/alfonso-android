@@ -7,6 +7,9 @@ import io.cortexkit.alfonso.bridge.words.StyledText
 
 /** What a Fonso waits for that takes no turns. */
 enum class HeldBack {
+    /** The chat waits for the Spending Tracker to answer. */
+    SpendCheck,
+
     /** The person has to allow something that it needs, or has refused it. */
     NeedsPermission,
 

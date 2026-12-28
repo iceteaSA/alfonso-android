@@ -3,8 +3,8 @@ heading “Install Pi on studio?”  22,535 167.7x25
     22,535 167.7x25 Install Pi on studio?
 text “Pi isn’t on studio yet.”  22,576 128x20
     22,576 128x20 Pi isn’t on studio yet.
-text “studio downloads a version that CortexKit has tested, 162 MB, and keeps it for itself.”  22,606 316x40
-    22,606 316x40 in 2 lines studio downloads a version that CortexKit has tested, 162 MB, and keeps it for itself.
+text “studio downloads a version that CortexKit has tested, 162 MB. Only CortexKit uses it.”  22,606 316x40
+    22,606 316x40 in 2 lines studio downloads a version that CortexKit has tested, 162 MB. Only CortexKit uses it.
 button “Install”  16,662 328x52
     157.7,677.7 44.7x21 Install
 button “Not now”  16,724 328x52

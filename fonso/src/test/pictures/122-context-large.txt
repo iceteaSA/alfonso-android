@@ -18,25 +18,23 @@ text “124.2k, of 200k usable tokens”  32,347 219.7x110
     137.7,353 114x104 in 3 lines of 200k usable tokens
 text “62.1%”  263.7,384.7 64.3x34.7
     263.7,384.7 64.3x34.7 62.1%
-text “≈ marks Magic Context’s estimates · As of 2:04 PM”  32,457 296x69.3
-    32,457 296x69.3 in 2 lines ≈ marks Magic Context’s estimates · As of 2:04 PM
-text “System prompt, 9.4k”  32,554.3 296x37.3
-    50,554.3 176.3x37.3 System prompt
-    278.3,555.3 49.7x35.3 9.4k
-text “Tool definitions, 18.2k”  32,591.7 296x37.3
-    50,591.7 177.3x37.3 Tool definitions
-    263.7,592.7 64.3x35.3 18.2k
-text “Memory · 31, ≈6.1k”  32,629 296x37.3
-    50,629 143.7x37.3 Memory · 31
-    263.7,630 64.3x35.3 ≈6.1k
-text “Project docs, ≈3.8k”  32,666.3 296x37.3
-    50,666.3 144.7x37.3 Project docs
-    263.7,667.3 64.3x35.3 ≈3.8k
-text “History summaries, ≈21.5k”  32,703.7 296x74.7
-    50,703.7 187x74.7 in 2 lines History summaries
-    249,723.3 79x35.3 ≈21.5k
-text “Reasoning, ≈7.9k”  32,778.3 296x37.3
-    50,778.3 121.3x37.3 Reasoning
-    263.7,779.3 64.3x35.3 ≈7.9k
-text “Recent messages, ≈24.6k”  32,815.7 296x4.3
-    50,815.7 187x74.7 in 2 lines Recent messages
+text “≈ marks Context and Memory Manager’s estimates · As of 2:04 PM”  32,457 296x104
+    32,457 296x104 in 3 lines ≈ marks Context and Memory Manager’s estimates · As of 2:04 PM
+text “System prompt, 9.4k”  32,589 296x37.3
+    50,589 176.3x37.3 System prompt
+    278.3,590 49.7x35.3 9.4k
+text “Tool definitions, 18.2k”  32,626.3 296x37.3
+    50,626.3 177.3x37.3 Tool definitions
+    263.7,627.3 64.3x35.3 18.2k
+text “Memory · 31, ≈6.1k”  32,663.7 296x37.3
+    50,663.7 143.7x37.3 Memory · 31
+    263.7,664.7 64.3x35.3 ≈6.1k
+text “Project docs, ≈3.8k”  32,701 296x37.3
+    50,701 144.7x37.3 Project docs
+    263.7,702 64.3x35.3 ≈3.8k
+text “History summaries, ≈21.5k”  32,738.3 296x74.7
+    50,738.3 187x74.7 in 2 lines History summaries
+    249,758 79x35.3 ≈21.5k
+text “Reasoning, ≈7.9k”  32,813 296x7
+    50,813 121.3x37.3 Reasoning
+    263.7,814 64.3x35.3 ≈7.9k

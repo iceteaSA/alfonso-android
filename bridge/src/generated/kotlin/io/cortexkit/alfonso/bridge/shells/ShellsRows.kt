@@ -7,7 +7,9 @@ data class ShellRow(
     val task: String,
     /** What the Fonso says that it's for. None when it has said nothing: then the command stands in its place. */
     val title: String?,
-    /** The command on one line. Its secrets are masked, and one that Code Tools has cut ends with "…". */
+    /**
+     * The command on one line. Its secrets are masked, and one that Agent Foundational Toolkit has cut ends with "…".
+     */
     val command: String,
     /** Who has started it. */
     val who: Who,
@@ -17,7 +19,7 @@ data class ShellRow(
     val how: How,
     /** When it began, in milliseconds since 1970. */
     val began: Long,
-    /** When it ended, if it's over and Code Tools knows it. */
+    /** When it ended, if it's over and Agent Foundational Toolkit knows it. */
     val ended: Long?,
 )
 

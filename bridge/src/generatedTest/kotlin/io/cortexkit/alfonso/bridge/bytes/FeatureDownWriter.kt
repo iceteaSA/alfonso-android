@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge.bytes
 import com.google.flatbuffers.FlatBufferBuilder
 import io.cortexkit.alfonso.bridge.AllTold
 import io.cortexkit.alfonso.bridge.AskAndroid
+import io.cortexkit.alfonso.bridge.CauseOn
 import io.cortexkit.alfonso.bridge.CheckFor
 import io.cortexkit.alfonso.bridge.Fonso
 import io.cortexkit.alfonso.bridge.GoTo
@@ -13,6 +14,7 @@ import io.cortexkit.alfonso.bridge.StandIn
 import io.cortexkit.alfonso.bridge.flat.AllTold as FlatAllTold
 import io.cortexkit.alfonso.bridge.flat.AskAndroid as FlatAskAndroid
 import io.cortexkit.alfonso.bridge.flat.AskAndroidVariant as FlatAskAndroidVariant
+import io.cortexkit.alfonso.bridge.flat.CauseOn as FlatCauseOn
 import io.cortexkit.alfonso.bridge.flat.CheckFor as FlatCheckFor
 import io.cortexkit.alfonso.bridge.flat.CheckForVariant as FlatCheckForVariant
 import io.cortexkit.alfonso.bridge.flat.Fonso as FlatFonso
@@ -151,6 +153,15 @@ internal class FeatureDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatGoTo.addAddress(to, address)
             FlatGoTo.endGoTo(to)
         }
+    }
+
+    fun causeOn(from: CauseOn): Int {
+        val computer = all.views.computerName(from.computer)
+        val trouble = all.causes.inCausesTrouble(from.trouble)
+        FlatCauseOn.startCauseOn(to)
+        FlatCauseOn.addComputer(to, computer)
+        FlatCauseOn.addTrouble(to, trouble)
+        return FlatCauseOn.endCauseOn(to)
     }
 
     fun fonso(from: Fonso): Int {

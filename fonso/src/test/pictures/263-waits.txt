@@ -40,5 +40,5 @@ button “Stop the move”  32,676 116.7x34
 text “Persona, SWE head · Built in”  16,743 328x63
     32,755 60x21 Persona
     32,776 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,806 328x14
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,806 328x14
     32,818 59x21 Made of

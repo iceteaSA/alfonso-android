@@ -12,7 +12,7 @@
         "askerAgentID": "agent_00000002",
         "askerSessionID": "ses_hire_00000002",
         "blocking": false,
-        "context": "Purpose: Triage new GitHub issues for this project. Tag: issue-triage.",
+        "context": "Purpose: Triage new GitHub issues for this project.\nTag: partial-alfonso.\nPersona: Workspace coordinator.\nProgram: opencode2.\nModel: anthropic/claude-opus-4-7.\nThe new Fonso lives on Studio, the computer of the Fonso that proposes it.\nIt starts in the folder /work/hire-app/project.",
         "deliver": "phone",
         "hireDecision": {
           "action": "hire",
@@ -42,14 +42,83 @@
           }
         ],
         "purpose": "hire_decision",
-        "question": "Hire a new Fonso named Issue Triage?",
+        "question": "Hire a new Fonso named partial-alfonso?",
         "recipientKind": "user",
         "renudgeAttempts": 0,
         "requestID": "ask-hire-partial",
         "resolution": "runner_unsupported",
         "resolutionAtMs": 1700000000002,
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "context": {
+            "join": "lines",
+            "of": [
+              {
+                "join": "sentences",
+                "of": [
+                  {
+                    "code": "hire_purpose"
+                  },
+                  {
+                    "written": "Triage new GitHub issues for this project."
+                  }
+                ]
+              },
+              {
+                "code": "hire_tag",
+                "values": {
+                  "tag": "partial-alfonso"
+                }
+              },
+              {
+                "code": "hire_persona",
+                "values": {
+                  "persona": "Workspace coordinator"
+                }
+              },
+              {
+                "code": "hire_program",
+                "values": {
+                  "program": {
+                    "id": "opencode2",
+                    "name": "opencode2"
+                  }
+                }
+              },
+              {
+                "code": "hire_model",
+                "values": {
+                  "model": {
+                    "id": "claude-opus-4-7",
+                    "name": "anthropic/claude-opus-4-7"
+                  }
+                }
+              },
+              {
+                "code": "hire_lives_on",
+                "values": {
+                  "on": {
+                    "id": "computer-a",
+                    "name": "Studio"
+                  }
+                }
+              },
+              {
+                "code": "hire_starts_in",
+                "values": {
+                  "folder": "/work/hire-app/project"
+                }
+              }
+            ]
+          },
+          "question": {
+            "code": "hire_fonso",
+            "values": {
+              "name": "partial-alfonso"
+            }
+          }
+        }
       }
     },
     "request": {
@@ -72,7 +141,7 @@
         "askerAgentID": "agent_00000002",
         "askerSessionID": "ses_hire_00000002",
         "blocking": false,
-        "context": "Purpose: Triage new GitHub issues for this project. Tag: issue-triage.",
+        "context": "Purpose: Triage new GitHub issues for this project.\nTag: proposed-alfonso.\nPersona: Workspace coordinator.\nProgram: opencode2.\nModel: anthropic/claude-opus-4-7.\nThe new Fonso lives on Studio, the computer of the Fonso that proposes it.\nIt starts in the folder /work/hire-app/project.",
         "deliver": "phone",
         "hireDecision": {
           "action": "hire",
@@ -102,14 +171,83 @@
           }
         ],
         "purpose": "hire_decision",
-        "question": "Hire a new Fonso named Issue Triage?",
+        "question": "Hire a new Fonso named proposed-alfonso?",
         "recipientKind": "user",
         "renudgeAttempts": 0,
         "requestID": "ask-hire-started",
         "resolution": "started",
         "resolutionAtMs": 1700000000002,
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "context": {
+            "join": "lines",
+            "of": [
+              {
+                "join": "sentences",
+                "of": [
+                  {
+                    "code": "hire_purpose"
+                  },
+                  {
+                    "written": "Triage new GitHub issues for this project."
+                  }
+                ]
+              },
+              {
+                "code": "hire_tag",
+                "values": {
+                  "tag": "proposed-alfonso"
+                }
+              },
+              {
+                "code": "hire_persona",
+                "values": {
+                  "persona": "Workspace coordinator"
+                }
+              },
+              {
+                "code": "hire_program",
+                "values": {
+                  "program": {
+                    "id": "opencode2",
+                    "name": "opencode2"
+                  }
+                }
+              },
+              {
+                "code": "hire_model",
+                "values": {
+                  "model": {
+                    "id": "claude-opus-4-7",
+                    "name": "anthropic/claude-opus-4-7"
+                  }
+                }
+              },
+              {
+                "code": "hire_lives_on",
+                "values": {
+                  "on": {
+                    "id": "computer-a",
+                    "name": "Studio"
+                  }
+                }
+              },
+              {
+                "code": "hire_starts_in",
+                "values": {
+                  "folder": "/work/hire-app/project"
+                }
+              }
+            ]
+          },
+          "question": {
+            "code": "hire_fonso",
+            "values": {
+              "name": "proposed-alfonso"
+            }
+          }
+        }
       }
     },
     "request": {
@@ -132,7 +270,7 @@
         "askerAgentID": "agent_00000002",
         "askerSessionID": "ses_hire_00000002",
         "blocking": false,
-        "context": "Purpose: Triage new GitHub issues for this project. Tag: issue-triage.",
+        "context": "Retiring is permanent. The Fonso’s chat is deleted, its work stops and its questions close, so save what you still need from the chat first.",
         "deliver": "phone",
         "hireDecision": {
           "action": "retire",
@@ -149,14 +287,28 @@
           }
         ],
         "purpose": "hire_decision",
-        "question": "Hire a new Fonso named Issue Triage?",
+        "question": "Retire the hired Fonso hiree?",
         "recipientKind": "user",
         "renudgeAttempts": 0,
         "requestID": "ask-retire",
         "resolution": "retired",
         "resolutionAtMs": 1700000000002,
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "context": {
+            "code": "retire_means"
+          },
+          "question": {
+            "code": "retire_fonso",
+            "values": {
+              "fonso": {
+                "id": "agent_00000004",
+                "name": "hiree"
+              }
+            }
+          }
+        }
       }
     },
     "request": {
@@ -179,7 +331,7 @@
         "askerAgentID": "agent_00000002",
         "askerSessionID": "ses_hire_00000002",
         "blocking": false,
-        "context": "Purpose: Triage new GitHub issues for this project. Tag: issue-triage.",
+        "context": "Retiring is permanent. The Fonso’s chat is deleted, its work stops and its questions close, so save what you still need from the chat first.",
         "deliver": "phone",
         "hireDecision": {
           "action": "retire",
@@ -196,14 +348,28 @@
           }
         ],
         "purpose": "hire_decision",
-        "question": "Hire a new Fonso named Issue Triage?",
+        "question": "Retire the hired Fonso start-failed?",
         "recipientKind": "user",
         "renudgeAttempts": 0,
         "requestID": "ask-retire-merged",
         "resolution": "retire_target_merged",
         "resolutionAtMs": 1700000000002,
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "context": {
+            "code": "retire_means"
+          },
+          "question": {
+            "code": "retire_fonso",
+            "values": {
+              "fonso": {
+                "id": "agent_00000006",
+                "name": "start-failed"
+              }
+            }
+          }
+        }
       }
     },
     "request": {
@@ -304,7 +470,7 @@
           "askerAgentID": "agent_00000002",
           "askerSessionID": "ses_hire_00000002",
           "blocking": false,
-          "context": "Purpose: Triage new GitHub issues for this project. Tag: issue-triage.",
+          "context": "Purpose: Triage new GitHub issues for this project.\nTag: proposed-alfonso.\nPersona: Workspace coordinator.\nProgram: opencode2.\nModel: anthropic/claude-opus-4-7.\nThe new Fonso lives on Studio, the computer of the Fonso that proposes it.\nIt starts in the folder /work/hire-app/project.",
           "deliver": "phone",
           "hireDecision": {
             "action": "hire",
@@ -334,12 +500,81 @@
             }
           ],
           "purpose": "hire_decision",
-          "question": "Hire a new Fonso named Issue Triage?",
+          "question": "Hire a new Fonso named proposed-alfonso?",
           "recipientKind": "user",
           "renudgeAttempts": 0,
           "requestID": "ask-hire-declined-with-reply",
           "urgency": "normal",
-          "whyItMatters": "New issues wait days for a first reply."
+          "whyItMatters": "New issues wait days for a first reply.",
+          "words": {
+            "context": {
+              "join": "lines",
+              "of": [
+                {
+                  "join": "sentences",
+                  "of": [
+                    {
+                      "code": "hire_purpose"
+                    },
+                    {
+                      "written": "Triage new GitHub issues for this project."
+                    }
+                  ]
+                },
+                {
+                  "code": "hire_tag",
+                  "values": {
+                    "tag": "proposed-alfonso"
+                  }
+                },
+                {
+                  "code": "hire_persona",
+                  "values": {
+                    "persona": "Workspace coordinator"
+                  }
+                },
+                {
+                  "code": "hire_program",
+                  "values": {
+                    "program": {
+                      "id": "opencode2",
+                      "name": "opencode2"
+                    }
+                  }
+                },
+                {
+                  "code": "hire_model",
+                  "values": {
+                    "model": {
+                      "id": "claude-opus-4-7",
+                      "name": "anthropic/claude-opus-4-7"
+                    }
+                  }
+                },
+                {
+                  "code": "hire_lives_on",
+                  "values": {
+                    "on": {
+                      "id": "computer-a",
+                      "name": "Studio"
+                    }
+                  }
+                },
+                {
+                  "code": "hire_starts_in",
+                  "values": {
+                    "folder": "/work/hire-app/project"
+                  }
+                }
+              ]
+            },
+            "question": {
+              "code": "hire_fonso",
+              "values": {
+                "name": "proposed-alfonso"
+              }
+            }
+          }
         }
       }
     },
@@ -369,7 +604,7 @@
           "askerAgentID": "agent_00000002",
           "askerSessionID": "ses_hire_00000002",
           "blocking": false,
-          "context": "Purpose: Triage new GitHub issues for this project. Tag: issue-triage.",
+          "context": "Purpose: Triage new GitHub issues for this project.\nTag: proposed-alfonso.\nPersona: Workspace coordinator.\nProgram: opencode2.\nModel: anthropic/claude-opus-4-7.\nThe new Fonso lives on Studio, the computer of the Fonso that proposes it.\nIt starts in the folder /work/hire-app/project.",
           "deliver": "phone",
           "hireDecision": {
             "action": "hire",
@@ -398,12 +633,81 @@
             }
           ],
           "purpose": "hire_decision",
-          "question": "Hire a new Fonso named Issue Triage?",
+          "question": "Hire a new Fonso named proposed-alfonso?",
           "recipientKind": "user",
           "renudgeAttempts": 0,
           "requestID": "ask-hire-declined-without-reply",
           "urgency": "normal",
-          "whyItMatters": "New issues wait days for a first reply."
+          "whyItMatters": "New issues wait days for a first reply.",
+          "words": {
+            "context": {
+              "join": "lines",
+              "of": [
+                {
+                  "join": "sentences",
+                  "of": [
+                    {
+                      "code": "hire_purpose"
+                    },
+                    {
+                      "written": "Triage new GitHub issues for this project."
+                    }
+                  ]
+                },
+                {
+                  "code": "hire_tag",
+                  "values": {
+                    "tag": "proposed-alfonso"
+                  }
+                },
+                {
+                  "code": "hire_persona",
+                  "values": {
+                    "persona": "Workspace coordinator"
+                  }
+                },
+                {
+                  "code": "hire_program",
+                  "values": {
+                    "program": {
+                      "id": "opencode2",
+                      "name": "opencode2"
+                    }
+                  }
+                },
+                {
+                  "code": "hire_model",
+                  "values": {
+                    "model": {
+                      "id": "claude-opus-4-7",
+                      "name": "anthropic/claude-opus-4-7"
+                    }
+                  }
+                },
+                {
+                  "code": "hire_lives_on",
+                  "values": {
+                    "on": {
+                      "id": "computer-a",
+                      "name": "Studio"
+                    }
+                  }
+                },
+                {
+                  "code": "hire_starts_in",
+                  "values": {
+                    "folder": "/work/hire-app/project"
+                  }
+                }
+              ]
+            },
+            "question": {
+              "code": "hire_fonso",
+              "values": {
+                "name": "proposed-alfonso"
+              }
+            }
+          }
         }
       }
     },
@@ -413,6 +717,129 @@
         "answer": "Decline",
         "answeredAt": 1700000000001,
         "requestID": "ask-hire-declined-without-reply"
+      }
+    }
+  },
+  "ask-hire-workspace-head": {
+    "reply": {
+      "result": {
+        "answerKind": "single",
+        "answerPhotos": true,
+        "askedAt": 1700000000000,
+        "askerAgentID": "agent_00000003",
+        "askerSessionID": "ses_hire_00000003",
+        "blocking": false,
+        "context": "Purpose: Triage new GitHub issues for this project.\nTag: proposed-alfonso.\nPersona: Workspace coordinator.\nProgram: opencode2.\nModel: anthropic/claude-opus-4-7.\nThe new Fonso lives on Studio, the computer of the Fonso that proposes it.\nIt starts in the folder /work/hire-app/project.",
+        "deliver": "phone",
+        "hireDecision": {
+          "action": "hire",
+          "harness": "opencode2",
+          "model": {
+            "model": "claude-opus-4-7",
+            "provider": "anthropic"
+          },
+          "name": "proposed-alfonso",
+          "persona": "@cortexkit/persona-swe-head",
+          "placement": {
+            "reports_to": "agent_00000003",
+            "role": "workspace_head",
+            "workspace_id": "workspace-ocean"
+          },
+          "purpose": "Triage new GitHub issues for this project.",
+          "start_folder": "/work/hire-app/project",
+          "tag": "proposed-alfonso"
+        },
+        "materialDamage": false,
+        "options": [
+          {
+            "label": "Approve"
+          },
+          {
+            "label": "Decline"
+          }
+        ],
+        "purpose": "hire_decision",
+        "question": "Hire a new workspace head named proposed-alfonso?",
+        "recipientKind": "user",
+        "renudgeAttempts": 0,
+        "requestID": "ask-hire-workspace-head",
+        "urgency": "normal",
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "context": {
+            "join": "lines",
+            "of": [
+              {
+                "join": "sentences",
+                "of": [
+                  {
+                    "code": "hire_purpose"
+                  },
+                  {
+                    "written": "Triage new GitHub issues for this project."
+                  }
+                ]
+              },
+              {
+                "code": "hire_tag",
+                "values": {
+                  "tag": "proposed-alfonso"
+                }
+              },
+              {
+                "code": "hire_persona",
+                "values": {
+                  "persona": "Workspace coordinator"
+                }
+              },
+              {
+                "code": "hire_program",
+                "values": {
+                  "program": {
+                    "id": "opencode2",
+                    "name": "opencode2"
+                  }
+                }
+              },
+              {
+                "code": "hire_model",
+                "values": {
+                  "model": {
+                    "id": "claude-opus-4-7",
+                    "name": "anthropic/claude-opus-4-7"
+                  }
+                }
+              },
+              {
+                "code": "hire_lives_on",
+                "values": {
+                  "on": {
+                    "id": "computer-a",
+                    "name": "Studio"
+                  }
+                }
+              },
+              {
+                "code": "hire_starts_in",
+                "values": {
+                  "folder": "/work/hire-app/project"
+                }
+              }
+            ]
+          },
+          "question": {
+            "code": "hire_workspace_head",
+            "values": {
+              "name": "proposed-alfonso"
+            }
+          }
+        }
+      }
+    },
+    "request": {
+      "method": "ask.get",
+      "params": {
+        "requestID": "ask-hire-workspace-head"
       }
     }
   },
@@ -430,7 +857,7 @@
           "askerAgentID": "agent_00000002",
           "askerSessionID": "ses_hire_00000002",
           "blocking": false,
-          "context": "Purpose: Triage new GitHub issues for this project. Tag: issue-triage.",
+          "context": "Purpose: Triage new GitHub issues for this project.\nTag: proposed-alfonso.\nPersona: Workspace coordinator.\nProgram: opencode2.\nModel: anthropic/claude-opus-4-7.\nThe new Fonso lives on Studio, the computer of the Fonso that proposes it.\nIt starts in the folder /work/hire-app/project.",
           "deliver": "phone",
           "hireDecision": {
             "action": "hire",
@@ -459,11 +886,80 @@
             }
           ],
           "purpose": "hire_decision",
-          "question": "Hire a new Fonso named Issue Triage?",
+          "question": "Hire a new Fonso named proposed-alfonso?",
           "recipientKind": "user",
           "requestID": "ask-hire-started",
           "urgency": "normal",
-          "whyItMatters": "New issues wait days for a first reply."
+          "whyItMatters": "New issues wait days for a first reply.",
+          "words": {
+            "context": {
+              "join": "lines",
+              "of": [
+                {
+                  "join": "sentences",
+                  "of": [
+                    {
+                      "code": "hire_purpose"
+                    },
+                    {
+                      "written": "Triage new GitHub issues for this project."
+                    }
+                  ]
+                },
+                {
+                  "code": "hire_tag",
+                  "values": {
+                    "tag": "proposed-alfonso"
+                  }
+                },
+                {
+                  "code": "hire_persona",
+                  "values": {
+                    "persona": "Workspace coordinator"
+                  }
+                },
+                {
+                  "code": "hire_program",
+                  "values": {
+                    "program": {
+                      "id": "opencode2",
+                      "name": "opencode2"
+                    }
+                  }
+                },
+                {
+                  "code": "hire_model",
+                  "values": {
+                    "model": {
+                      "id": "claude-opus-4-7",
+                      "name": "anthropic/claude-opus-4-7"
+                    }
+                  }
+                },
+                {
+                  "code": "hire_lives_on",
+                  "values": {
+                    "on": {
+                      "id": "computer-a",
+                      "name": "Studio"
+                    }
+                  }
+                },
+                {
+                  "code": "hire_starts_in",
+                  "values": {
+                    "folder": "/work/hire-app/project"
+                  }
+                }
+              ]
+            },
+            "question": {
+              "code": "hire_fonso",
+              "values": {
+                "name": "proposed-alfonso"
+              }
+            }
+          }
         },
         {
           "answerKind": "single",
@@ -476,7 +972,7 @@
           "askerAgentID": "agent_00000002",
           "askerSessionID": "ses_hire_00000002",
           "blocking": false,
-          "context": "Purpose: Triage new GitHub issues for this project. Tag: issue-triage.",
+          "context": "Retiring is permanent. The Fonso’s chat is deleted, its work stops and its questions close, so save what you still need from the chat first.",
           "deliver": "phone",
           "hireDecision": {
             "action": "retire",
@@ -493,11 +989,25 @@
             }
           ],
           "purpose": "hire_decision",
-          "question": "Hire a new Fonso named Issue Triage?",
+          "question": "Retire the hired Fonso hiree?",
           "recipientKind": "user",
           "requestID": "ask-retire",
           "urgency": "normal",
-          "whyItMatters": "New issues wait days for a first reply."
+          "whyItMatters": "New issues wait days for a first reply.",
+          "words": {
+            "context": {
+              "code": "retire_means"
+            },
+            "question": {
+              "code": "retire_fonso",
+              "values": {
+                "fonso": {
+                  "id": "agent_00000004",
+                  "name": "hiree"
+                }
+              }
+            }
+          }
         }
       ]
     },
@@ -547,7 +1057,7 @@
             "askerAgentID": "agent_00000002",
             "askerSessionID": "ses_hire_00000002",
             "blocking": false,
-            "context": "Purpose: Triage new GitHub issues for this project. Tag: issue-triage.",
+            "context": "Purpose: Triage new GitHub issues for this project.\nTag: proposed-alfonso.\nPersona: Workspace coordinator.\nProgram: opencode2.\nModel: anthropic/claude-opus-4-7.\nThe new Fonso lives on Studio, the computer of the Fonso that proposes it.\nIt starts in the folder /work/hire-app/project.",
             "deliver": "phone",
             "hireDecision": {
               "action": "hire",
@@ -576,11 +1086,80 @@
               }
             ],
             "purpose": "hire_decision",
-            "question": "Hire a new Fonso named Issue Triage?",
+            "question": "Hire a new Fonso named proposed-alfonso?",
             "recipientKind": "user",
             "requestID": "ask-hire-started",
             "urgency": "normal",
-            "whyItMatters": "New issues wait days for a first reply."
+            "whyItMatters": "New issues wait days for a first reply.",
+            "words": {
+              "context": {
+                "join": "lines",
+                "of": [
+                  {
+                    "join": "sentences",
+                    "of": [
+                      {
+                        "code": "hire_purpose"
+                      },
+                      {
+                        "written": "Triage new GitHub issues for this project."
+                      }
+                    ]
+                  },
+                  {
+                    "code": "hire_tag",
+                    "values": {
+                      "tag": "proposed-alfonso"
+                    }
+                  },
+                  {
+                    "code": "hire_persona",
+                    "values": {
+                      "persona": "Workspace coordinator"
+                    }
+                  },
+                  {
+                    "code": "hire_program",
+                    "values": {
+                      "program": {
+                        "id": "opencode2",
+                        "name": "opencode2"
+                      }
+                    }
+                  },
+                  {
+                    "code": "hire_model",
+                    "values": {
+                      "model": {
+                        "id": "claude-opus-4-7",
+                        "name": "anthropic/claude-opus-4-7"
+                      }
+                    }
+                  },
+                  {
+                    "code": "hire_lives_on",
+                    "values": {
+                      "on": {
+                        "id": "computer-a",
+                        "name": "Studio"
+                      }
+                    }
+                  },
+                  {
+                    "code": "hire_starts_in",
+                    "values": {
+                      "folder": "/work/hire-app/project"
+                    }
+                  }
+                ]
+              },
+              "question": {
+                "code": "hire_fonso",
+                "values": {
+                  "name": "proposed-alfonso"
+                }
+              }
+            }
           },
           "version": 223
         }
@@ -704,7 +1283,15 @@
           "revision": 1
         },
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "question": {
+            "code": "hire_fonso",
+            "values": {
+              "name": "catalog-hire"
+            }
+          }
+        }
       }
     },
     "request": {
@@ -1603,7 +2190,15 @@
           "revision": 1
         },
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "question": {
+            "code": "hire_fonso",
+            "values": {
+              "name": "titled-config"
+            }
+          }
+        }
       }
     },
     "request": {
@@ -1695,7 +2290,15 @@
           "revision": 1
         },
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "question": {
+            "code": "hire_fonso",
+            "values": {
+              "name": "titled-config"
+            }
+          }
+        }
       }
     },
     "request": {
@@ -1845,7 +2448,15 @@
           "revision": 1
         },
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "question": {
+            "code": "hire_fonso",
+            "values": {
+              "name": "titled-config"
+            }
+          }
+        }
       }
     },
     "request": {
@@ -1933,7 +2544,15 @@
           "revision": 1
         },
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "question": {
+            "code": "hire_fonso",
+            "values": {
+              "name": "titled-config"
+            }
+          }
+        }
       }
     },
     "request": {
@@ -2098,7 +2717,15 @@
           "revision": 1
         },
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "question": {
+            "code": "hire_fonso",
+            "values": {
+              "name": "titled-config"
+            }
+          }
+        }
       }
     },
     "request": {
@@ -2184,7 +2811,15 @@
           "revision": 1
         },
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "question": {
+            "code": "hire_fonso",
+            "values": {
+              "name": "titled-config"
+            }
+          }
+        }
       }
     },
     "request": {
@@ -2266,7 +2901,15 @@
           "revision": 1
         },
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "question": {
+            "code": "hire_fonso",
+            "values": {
+              "name": "titled-config"
+            }
+          }
+        }
       }
     },
     "request": {
@@ -2348,7 +2991,15 @@
           "revision": 1
         },
         "urgency": "normal",
-        "whyItMatters": "New issues wait days for a first reply."
+        "whyItMatters": "New issues wait days for a first reply.",
+        "words": {
+          "question": {
+            "code": "hire_fonso",
+            "values": {
+              "name": "titled-config"
+            }
+          }
+        }
       }
     },
     "request": {
@@ -2680,6 +3331,15 @@
               "state": "active"
             },
             "status": {
+              "causes": [
+                {
+                  "code": "hire_folder_missing",
+                  "group": "not_found",
+                  "values": {
+                    "again": "by_itself"
+                  }
+                }
+              ],
               "code": "folder_missing",
               "retrying": true,
               "state": "failed",
@@ -2715,6 +3375,15 @@
               "state": "active"
             },
             "status": {
+              "causes": [
+                {
+                  "code": "hire_folder_not_approved",
+                  "group": "permission",
+                  "values": {
+                    "again": "by_itself"
+                  }
+                }
+              ],
               "code": "folder_not_approved",
               "retrying": true,
               "state": "failed",
@@ -2750,6 +3419,15 @@
               "state": "active"
             },
             "status": {
+              "causes": [
+                {
+                  "code": "hire_folder_left_project",
+                  "group": "settings",
+                  "values": {
+                    "again": "by_itself"
+                  }
+                }
+              ],
               "code": "placement_root_changed",
               "retrying": true,
               "state": "failed",
@@ -2785,6 +3463,15 @@
               "state": "active"
             },
             "status": {
+              "causes": [
+                {
+                  "code": "hire_model_not_offered",
+                  "group": "not_found",
+                  "values": {
+                    "again": "by_itself"
+                  }
+                }
+              ],
               "code": "model_not_offered",
               "retrying": true,
               "state": "failed",
@@ -2813,6 +3500,15 @@
             },
             "seat": "workspace_head",
             "status": {
+              "causes": [
+                {
+                  "code": "hire_workspace_without_folder",
+                  "group": "settings",
+                  "values": {
+                    "again": "by_itself"
+                  }
+                }
+              ],
               "code": "workspace_root_unset",
               "retrying": true,
               "state": "failed",
@@ -2844,6 +3540,15 @@
             },
             "seat": "workspace_head",
             "status": {
+              "causes": [
+                {
+                  "code": "hire_workspace_folder_not_approved",
+                  "group": "permission",
+                  "values": {
+                    "again": "by_itself"
+                  }
+                }
+              ],
               "code": "workspace_root_not_approved",
               "retrying": true,
               "state": "failed",
@@ -2875,6 +3580,15 @@
             },
             "seat": "workspace_head",
             "status": {
+              "causes": [
+                {
+                  "code": "hire_workspace_folder_elsewhere",
+                  "group": "not_found",
+                  "values": {
+                    "again": "by_itself"
+                  }
+                }
+              ],
               "code": "workspace_root_not_on_this_computer",
               "retrying": true,
               "state": "failed",
@@ -3366,6 +4080,15 @@
     "reply": {
       "result": {
         "agent_id": "agent_00000004",
+        "causes": [
+          {
+            "code": "hire_first_message_unsent",
+            "group": "wait",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "note_failed",
         "state": "failed",
         "step": "e"
@@ -3396,6 +4119,15 @@
     "reply": {
       "result": {
         "agent_id": "agent_00000004",
+        "causes": [
+          {
+            "code": "hire_first_message_unsent",
+            "group": "wait",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "note_failed",
         "detail": "The team-rules module didn't answer in time.",
         "state": "failed",
@@ -3426,6 +4158,13 @@
   "hire-folder-missing": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "folder_not_found",
+            "group": "not_found",
+            "started": "no"
+          }
+        ],
         "code": "folder_missing",
         "state": "refused"
       }
@@ -3452,6 +4191,13 @@
   "hire-folder-not-approved": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "folder_not_approved",
+            "group": "permission",
+            "started": "no"
+          }
+        ],
         "code": "folder_not_approved",
         "state": "refused"
       }
@@ -3479,7 +4225,22 @@
   "hire-harness-not-supported": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "program_cannot_host",
+            "group": "settings",
+            "started": "no",
+            "values": {
+              "program": {
+                "id": "pi"
+              }
+            }
+          }
+        ],
         "code": "harness_not_supported",
+        "program": {
+          "id": "pi"
+        },
         "state": "refused"
       }
     },
@@ -3616,7 +4377,22 @@
   "hire-model-not-offered": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "model_not_offered",
+            "group": "not_found",
+            "started": "no",
+            "values": {
+              "model": {
+                "id": "unoffered"
+              }
+            }
+          }
+        ],
         "code": "model_not_offered",
+        "model": {
+          "id": "unoffered"
+        },
         "state": "refused"
       }
     },
@@ -3643,8 +4419,19 @@
   "hire-nonlocal-start-folder": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "project_folder_not_here",
+            "group": "not_found",
+            "started": "no",
+            "values": {
+              "folder": "checkout-on-another-computer"
+            }
+          }
+        ],
         "code": "folder_not_on_this_computer",
         "detail": "/work/hire-app/checkout-on-another-computer isn't one of this project's folders on this computer. Pick a folder of the project on this computer, or choose the computer that has this folder as the hire's computer.",
+        "folder": "checkout-on-another-computer",
         "state": "refused"
       }
     },
@@ -3759,8 +4546,26 @@
   "hire-placement-taken": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "project_has_fonso",
+            "group": "input",
+            "started": "no",
+            "values": {
+              "fonso": {
+                "id": "agent_00000002",
+                "name": "head"
+              }
+            }
+          }
+        ],
         "code": "placement_taken",
         "detail": "The project already has its first Fonso, head. Hire this one as a Fonso that reports to head.",
+        "fonso": {
+          "id": "agent_00000002",
+          "name": "head"
+        },
+        "holder_unfinished": false,
         "state": "refused"
       }
     },
@@ -3786,8 +4591,26 @@
   "hire-placement-taken-by-unfinished-hire": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "project_has_unfinished_hire",
+            "group": "input",
+            "started": "no",
+            "values": {
+              "fonso": {
+                "id": "agent_00000002",
+                "name": "needs-team-rules"
+              }
+            }
+          }
+        ],
         "code": "placement_taken",
         "detail": "The project already has a Fonso, needs-team-rules, whose hire didn't finish. Try that hire again, or retire needs-team-rules first.",
+        "fonso": {
+          "id": "agent_00000002",
+          "name": "needs-team-rules"
+        },
+        "holder_unfinished": true,
         "state": "refused"
       }
     },
@@ -3813,6 +4636,13 @@
   "hire-project-has-no-head": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "project_without_fonso",
+            "group": "input",
+            "started": "no"
+          }
+        ],
         "code": "project_has_no_head",
         "state": "refused"
       }
@@ -3866,6 +4696,13 @@
   "hire-project-unknown": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "project_unknown_here",
+            "group": "not_found",
+            "started": "no"
+          }
+        ],
         "code": "project_unknown",
         "detail": "This computer doesn't know the project of this hire yet. If you have just made it, try again in a moment.",
         "state": "refused"
@@ -3893,6 +4730,13 @@
   "hire-project-without-local-folders": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "project_folder_not_here",
+            "group": "not_found",
+            "started": "no"
+          }
+        ],
         "code": "folder_not_on_this_computer",
         "detail": "Project project-reef has no folder on this computer. Add one of its folders on this computer first, or choose a computer that has one as the hire's computer.",
         "state": "refused"
@@ -3920,6 +4764,13 @@
   "hire-proposal-not-open": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "hire_proposal_closed",
+            "group": "other",
+            "started": "no"
+          }
+        ],
         "code": "proposal_not_open",
         "detail": "This proposal is no longer open. It was already answered or cancelled, or it proposes a retire, which can't be edited into a hire.",
         "state": "refused"
@@ -3949,6 +4800,13 @@
   "hire-purpose-required": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "purpose_missing",
+            "group": "input",
+            "started": "no"
+          }
+        ],
         "code": "purpose_required",
         "state": "refused"
       }
@@ -3976,7 +4834,18 @@
   "hire-purpose-too-long": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "purpose_too_long",
+            "group": "input",
+            "started": "no",
+            "values": {
+              "most": 500
+            }
+          }
+        ],
         "code": "purpose_too_long",
+        "most": 500,
         "state": "refused"
       }
     },
@@ -4003,6 +4872,13 @@
   "hire-request-key-conflict": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "app_repeated_wrongly",
+            "group": "defect",
+            "started": "no"
+          }
+        ],
         "code": "request_key_conflict",
         "state": "refused"
       }
@@ -4031,6 +4907,13 @@
   "hire-request-key-reserved": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "app_repeated_wrongly",
+            "group": "defect",
+            "started": "no"
+          }
+        ],
         "code": "request_key_reserved",
         "state": "refused"
       }
@@ -4112,6 +4995,15 @@
     "reply": {
       "result": {
         "agent_id": "agent_00000002",
+        "causes": [
+          {
+            "code": "hire_own_folder_unavailable",
+            "group": "disk",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "rootless_workspace_unavailable",
         "state": "failed",
         "step": "d"
@@ -4140,7 +5032,22 @@
     "reply": {
       "result": {
         "agent_id": "agent_00000007",
+        "causes": [
+          {
+            "code": "hire_program_too_old",
+            "group": "update",
+            "values": {
+              "again": "no",
+              "program": {
+                "id": "opencode2"
+              }
+            }
+          }
+        ],
         "code": "runner_unsupported",
+        "program": {
+          "id": "opencode2"
+        },
         "state": "failed",
         "step": "d"
       }
@@ -4169,6 +5076,15 @@
     "reply": {
       "result": {
         "agent_id": "agent_00000006",
+        "causes": [
+          {
+            "code": "hire_chat_not_started",
+            "group": "other",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "start_failed",
         "state": "failed",
         "step": "d"
@@ -4198,6 +5114,15 @@
     "reply": {
       "result": {
         "agent_id": "agent_00000002",
+        "causes": [
+          {
+            "code": "hire_chat_not_started",
+            "group": "other",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "start_failed",
         "detail": "It needs team-rules, which isn't answering right now.",
         "state": "failed",
@@ -4510,6 +5435,13 @@
   "hire-workspace-root-not-approved": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "folder_not_approved",
+            "group": "permission",
+            "started": "no"
+          }
+        ],
         "code": "workspace_root_not_approved",
         "state": "refused"
       }
@@ -4537,6 +5469,13 @@
   "hire-workspace-root-remote": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "project_folder_not_here",
+            "group": "not_found",
+            "started": "no"
+          }
+        ],
         "code": "workspace_root_not_on_this_computer",
         "state": "refused"
       }
@@ -4564,6 +5503,13 @@
   "hire-workspace-root-unset": {
     "reply": {
       "result": {
+        "causes": [
+          {
+            "code": "project_without_folder",
+            "group": "settings",
+            "started": "no"
+          }
+        ],
         "code": "workspace_root_unset",
         "state": "refused"
       }
@@ -4640,6 +5586,15 @@
     "reply": {
       "result": {
         "agent_id": "agent_00000009",
+        "causes": [
+          {
+            "code": "hire_folder_missing",
+            "group": "not_found",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "folder_missing",
         "state": "failed",
         "step": "d"
@@ -4669,6 +5624,15 @@
     "reply": {
       "result": {
         "agent_id": "agent_0000000a",
+        "causes": [
+          {
+            "code": "hire_folder_not_approved",
+            "group": "permission",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "folder_not_approved",
         "state": "failed",
         "step": "d"
@@ -4698,7 +5662,19 @@
     "reply": {
       "result": {
         "agent_id": "agent_0000000c",
+        "causes": [
+          {
+            "code": "hire_model_not_offered",
+            "group": "not_found",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "model_not_offered",
+        "model": {
+          "id": "lost-offer"
+        },
         "state": "failed",
         "step": "d"
       }
@@ -4727,6 +5703,15 @@
     "reply": {
       "result": {
         "agent_id": "agent_0000000b",
+        "causes": [
+          {
+            "code": "hire_folder_left_project",
+            "group": "settings",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "placement_root_changed",
         "state": "failed",
         "step": "d"
@@ -4756,6 +5741,15 @@
     "reply": {
       "result": {
         "agent_id": "agent_0000000f",
+        "causes": [
+          {
+            "code": "hire_workspace_folder_elsewhere",
+            "group": "not_found",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "workspace_root_not_on_this_computer",
         "state": "failed",
         "step": "d"
@@ -4785,6 +5779,15 @@
     "reply": {
       "result": {
         "agent_id": "agent_0000000e",
+        "causes": [
+          {
+            "code": "hire_workspace_folder_not_approved",
+            "group": "permission",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "workspace_root_not_approved",
         "state": "failed",
         "step": "d"
@@ -4814,6 +5817,15 @@
     "reply": {
       "result": {
         "agent_id": "agent_0000000d",
+        "causes": [
+          {
+            "code": "hire_workspace_without_folder",
+            "group": "settings",
+            "values": {
+              "again": "no"
+            }
+          }
+        ],
         "code": "workspace_root_unset",
         "state": "failed",
         "step": "d"

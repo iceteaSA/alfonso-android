@@ -2864,6 +2864,10 @@ pub(crate) fn in_features_input<'a>(
             args.variant = flat::InFeaturesInputVariant::Worker;
             args.on_worker = Some(in_features_on_worker(to, its_on_worker));
         }
+        phone_all::Input::Restore(its_on_restore) => {
+            args.variant = flat::InFeaturesInputVariant::Restore;
+            args.on_restore = Some(in_features_on_restore(to, its_on_restore));
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -4424,6 +4428,24 @@ pub(crate) fn in_features_on_worker<'a>(
         }
     }
     flat::InFeaturesOnWorker::create(to, &args)
+}
+
+pub(crate) fn in_features_on_restore<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::OnRestore,
+) -> WIPOffset<flat::InFeaturesOnRestore<'a>> {
+    let mut args = flat::InFeaturesOnRestoreArgs::default();
+    match from {
+        phone_all::OnRestore::SetDone {
+            id: its_id,
+            done: its_done,
+        } => {
+            args.variant = flat::InFeaturesOnRestoreVariant::SetDone;
+            args.id = Some(to.create_string(its_id));
+            args.done = *its_done;
+        }
+    }
+    flat::InFeaturesOnRestore::create(to, &args)
 }
 
 pub(crate) fn answer<'a>(

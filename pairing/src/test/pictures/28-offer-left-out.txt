@@ -11,8 +11,8 @@ text “home-pc”  16,480 328x50
     32,494.7 64.3x21 home-pc
 text “workshop”  16,530 328x50
     32,544.7 70.7x21 workshop
-text “Each computer gives this phone its standard phone access. Its vault actions wait for confirmation on each computer.”  24,592 312x54
-    24,592 312x54 in 3 lines Each computer gives this phone its standard phone access. Its vault actions wait for confirmation on each computer.
+text “Each computer gives this phone its standard phone access. Using passwords and keys waits for confirmation on each computer.”  24,592 312x54
+    24,592 312x54 in 3 lines Each computer gives this phone its standard phone access. Using passwords and keys waits for confirmation on each computer.
 button “Pair with 2 computers”  16,662 328x52
     100.7,677.7 158.7x21 Pair with 2 computers
 button “Not now”  16,724 328x52

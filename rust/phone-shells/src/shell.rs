@@ -1,4 +1,4 @@
-//! The commands of a Fonso, as Code Tools tells of them.
+//! The commands of a Fonso, as Agent Foundational Toolkit tells of them.
 
 use std::collections::BTreeMap;
 
@@ -11,7 +11,7 @@ pub struct End {
     pub code: Option<i64>,
     /// The signal that ended it.
     pub signal: Option<i64>,
-    /// Why, in the word of Code Tools: `exited`, `timed_out`, `killed`, `cancelled`, `lost`, or one that is new.
+    /// Why, in the word of Agent Foundational Toolkit: `exited`, `timed_out`, `killed`, `cancelled`, `lost`, or one that is new.
     pub why: Option<String>,
     /// When, in milliseconds since 1970.
     pub at: Option<i64>,
@@ -31,7 +31,7 @@ pub struct Holder {
 /// One command.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Shell {
-    /// Its name at Code Tools.
+    /// Its name at Agent Foundational Toolkit.
     pub task: String,
     /// Rises with everything that changes about it.
     pub revision: u64,
@@ -43,9 +43,9 @@ pub struct Shell {
     pub call: Option<String>,
     /// What the Fonso says that it's for.
     pub title: Option<String>,
-    /// The command as it was written. Code Tools has masked its secrets.
+    /// The command as it was written. Agent Foundational Toolkit has masked its secrets.
     pub command: String,
-    /// Code Tools has cut the command.
+    /// Agent Foundational Toolkit has cut the command.
     pub is_command_cut: bool,
     /// The folder in which it runs.
     pub cwd: Option<String>,
@@ -53,9 +53,9 @@ pub struct Shell {
     pub is_behind: bool,
     /// It runs on a build server and not on the computer itself.
     pub is_remote: bool,
-    /// How far it is there, in the word of Code Tools.
+    /// How far it is there, in the word of Agent Foundational Toolkit.
     pub phase: Option<String>,
-    /// How it stands, in the word of Code Tools: `queued`, `running`, `ended`, or one that is new.
+    /// How it stands, in the word of Agent Foundational Toolkit: `queued`, `running`, `ended`, or one that is new.
     pub state: String,
     /// It's over.
     pub has_ended: bool,
@@ -69,7 +69,7 @@ pub struct Shell {
     pub err: u64,
     /// How it has ended. While it runs, nothing of it is known.
     pub end: End,
-    /// Who has stopped it, in the word of Code Tools. `person` is the person, on whichever device.
+    /// Who has stopped it, in the word of Agent Foundational Toolkit. `person` is the person, on whichever device.
     pub stopped_by: Option<String>,
 }
 
@@ -179,7 +179,7 @@ impl Shells {
                     return Ok(Told::One(task.to_owned()));
                 }
             }
-            // Code Tools also tells how it does itself, and a later version may tell more. Nothing of that is about a command.
+            // Agent Foundational Toolkit also tells how it does itself, and a later version may tell more. Nothing of that is about a command.
             _ => {}
         }
         Ok(Told::Nothing)

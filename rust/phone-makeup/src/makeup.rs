@@ -1589,6 +1589,7 @@ impl Makeup {
                 self.says(Said::Refused {
                     code: "agent_moving".into(),
                     reason: None,
+                    reasons: None,
                 });
                 self.runs(Place::Moving);
             }
@@ -1729,8 +1730,11 @@ impl Makeup {
                 self.flow_notes.insert(package.clone(), note);
             }
             _ => {
-                let reason = detail.reason;
-                self.says(Said::Refused { code, reason });
+                self.says(Said::Refused {
+                    code,
+                    reason: detail.reason,
+                    reasons: detail.reasons,
+                });
             }
         }
     }
@@ -1953,6 +1957,7 @@ fn not_saved(code: Option<Arc<str>>, detail: &Detail, turning_on: bool) -> NotSa
         reason: detail.reason.clone(),
         token: detail.token.clone(),
         turning_on,
+        reasons: detail.reasons.clone(),
     }
 }
 

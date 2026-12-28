@@ -83,7 +83,7 @@ class HistoryTest : ScreenTest() {
     )
 
     private fun shown(page: Page = this.page) =
-        HistoryPage(page, null, null, listOf(juniper, wren).map { FaceOf(it.id, Face("${it.name}.png", null)) })
+        HistoryPage(page, null, null, listOf(juniper, wren).map { FaceOf(it.id, Face("${it.name}.png", null)) }, troubles = emptyList())
 
     @Composable
     private fun Shown(page: HistoryPage?, does: (OnHistory) -> Unit = {}, goes: (ToHistory) -> Unit = {}) = HistoryScreen(page, Means.Fingerprint, does, goes)

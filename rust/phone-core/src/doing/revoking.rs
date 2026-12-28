@@ -73,7 +73,7 @@ impl Doing {
         answer: Option<&Answer>,
     ) {
         let end = match (end, answer) {
-            (End::NotSent | End::TakenBack, _) => RevokeEnd::NotSent,
+            (End::NotSent | End::Restoring | End::TakenBack, _) => RevokeEnd::NotSent,
             (_, Some(Answer::Body(body))) => RevokeEnd::Answered(body.clone()),
             (_, Some(Answer::Refused { code, .. })) => RevokeEnd::Refused(code.clone()),
             // Without a line on the storage nothing leaves.

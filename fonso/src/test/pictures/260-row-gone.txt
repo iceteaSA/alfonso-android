@@ -29,9 +29,9 @@ text “Juniper doesn’t live on studio any more, so it can’t move from here.
 text “Persona, SWE head · Built in”  16,534 328x63
     32,546 60x21 Persona
     32,567 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,597 328x63
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,597 328x63
     32,609 59x21 Made of
-    32,630 176.7x18 24 capabilities, 3 flows, 2 skills
+    32,630 218.7x18 24 capabilities, 3 automations, 2 skills
 button “Do not disturb”  16,672 328x50
     32,686.7 101.7x21 Do not disturb
 button “Sleep”  16,722 328x50

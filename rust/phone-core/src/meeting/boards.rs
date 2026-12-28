@@ -481,9 +481,13 @@ impl Meeting {
             let news = match refusal {
                 Some(Refusal::NotAllowed) => BoardNews::NotOffered,
                 Some(Refusal::TooLarge) => BoardNews::TooLarge,
-                Some(Refusal::Updating | Refusal::NotUnderstood | Refusal::NotNow) | None => {
-                    BoardNews::Failed
-                }
+                Some(
+                    Refusal::Updating
+                    | Refusal::Restoring
+                    | Refusal::NotUnderstood
+                    | Refusal::NotNow,
+                )
+                | None => BoardNews::Failed,
             };
             self.board(&reading.computer, fonso, news, now);
         }

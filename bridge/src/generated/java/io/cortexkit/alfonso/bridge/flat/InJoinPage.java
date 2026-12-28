@@ -82,6 +82,8 @@ public final class InJoinPage extends Table {
   public int confirmingEndedWhy() { int o = __offset(56); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public int confirmingEndedAgain() { int o = __offset(58); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public boolean isChecking() { int o = __offset(60); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble confirmingEndedTrouble() { return confirmingEndedTrouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble confirmingEndedTrouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInJoinPage(FlatBufferBuilder builder,
       int variant,
@@ -112,10 +114,12 @@ public final class InJoinPage extends Table {
       int confirmerOffset,
       int confirmingEndedWhy,
       int confirmingEndedAgain,
-      boolean isChecking) {
-    builder.startTable(29);
+      boolean isChecking,
+      int confirmingEndedTroubleOffset) {
+    builder.startTable(30);
     InJoinPage.addSince(builder, since);
     InJoinPage.addSendAgainAt(builder, sendAgainAt);
+    InJoinPage.addConfirmingEndedTrouble(builder, confirmingEndedTroubleOffset);
     InJoinPage.addConfirmer(builder, confirmerOffset);
     InJoinPage.addConfirmingEndedName(builder, confirmingEndedNameOffset);
     InJoinPage.addConfirmingPhase(builder, confirmingPhaseOffset);
@@ -146,7 +150,7 @@ public final class InJoinPage extends Table {
     return InJoinPage.endInJoinPage(builder);
   }
 
-  public static void startInJoinPage(FlatBufferBuilder builder) { builder.startTable(29); }
+  public static void startInJoinPage(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addUnderWay(FlatBufferBuilder builder, int underWay) { builder.addByte(1, (byte) underWay, (byte) 0); }
   public static void addAddress(FlatBufferBuilder builder, int addressOffset) { builder.addOffset(2, addressOffset, 0); }
@@ -176,6 +180,7 @@ public final class InJoinPage extends Table {
   public static void addConfirmingEndedWhy(FlatBufferBuilder builder, int confirmingEndedWhy) { builder.addByte(26, (byte) confirmingEndedWhy, (byte) 0); }
   public static void addConfirmingEndedAgain(FlatBufferBuilder builder, int confirmingEndedAgain) { builder.addByte(27, (byte) confirmingEndedAgain, (byte) 0); }
   public static void addIsChecking(FlatBufferBuilder builder, boolean isChecking) { builder.addBoolean(28, isChecking, false); }
+  public static void addConfirmingEndedTrouble(FlatBufferBuilder builder, int confirmingEndedTroubleOffset) { builder.addOffset(29, confirmingEndedTroubleOffset, 0); }
   public static int endInJoinPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

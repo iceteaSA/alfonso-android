@@ -100,7 +100,7 @@ class PagesTest {
     @Test
     fun `files that are missing on a page of the web`() {
         assertEquals("“style.css” was left out: the Fonso isn’t allowed to read it.", leftOut("style.css" to OmissionReason.Denied))
-        assertEquals("a new reason has no words, and isn't shown", "“style.css” was left out: left out.", leftOut("style.css" to OmissionReason.Other("moved_away")))
+        assertEquals("a new reason has no words, and isn't shown", "“style.css” was left out. The reason isn’t known.", leftOut("style.css" to OmissionReason.Other("moved_away")))
         assertEquals(
             "4 files were left out: “a.js” (not found), “b.css” (not found), “c.png” (not found), and 1 more.",
             leftOut("a.js" to OmissionReason.Missing, "b.css" to OmissionReason.Missing, "c.png" to OmissionReason.Missing, "d.js" to OmissionReason.Missing),
@@ -273,16 +273,16 @@ class PagesTest {
         assertNull(still(both))
         val half = permission(place("home-pc", revoked), place("studio", pending))
         assertEquals("studio", where(half))
-        assertEquals(listOf("home-pc: Revoked", "studio: Revoke pending"), says(half))
-        assertEquals("It still counts on studio until that’s confirmed there.", still(half))
+        assertEquals(listOf("home-pc: Revoked", "studio: Revoke pending. Access may still be allowed."), says(half))
+        assertEquals("It still counts on studio until the change is confirmed there.", still(half))
         val none = permission(place("home-pc", PlaceState.Revoking(false)), place("studio", PlaceState.NotKnown))
-        assertEquals("It still counts on home-pc and studio until that’s confirmed there.", still(none))
+        assertEquals("It still counts on home-pc and studio until the change is confirmed there.", still(none))
         // Taken back here only, because the person wanted it so. Nothing is on its way to the other one.
         val here = permission(place("home-pc", revoked), place("studio"))
         assertEquals("studio", where(here))
         assertNull(still(here))
         // One computer alone stands above its state, but not once it's over there.
-        assertEquals(listOf("Revoke pending"), says(permission(place("studio", pending))))
+        assertEquals(listOf("Revoke pending. Access may still be allowed."), says(permission(place("studio", pending))))
         val over = permission(place("studio", revoked))
         assertNull(where(over))
         assertEquals(listOf("studio: Revoked"), says(over))
@@ -290,9 +290,9 @@ class PagesTest {
         assertEquals(listOf("Revoking…"), says(permission(place("home-pc", PlaceState.Revoking(false)), place("studio", PlaceState.Revoking(false)))))
         // What was signed isn't there yet, and the others are asked by the computer itself.
         val lifted = permission(place("studio", PlaceState.Signed(SignedChange.AllowAgain, SignedState.Telling)), effect = Effect.Refused)
-        assertEquals("It still counts on studio until that’s confirmed there.", still(lifted))
+        assertEquals("It still counts on studio until the change is confirmed there.", still(lifted))
         val kept = Kept.Removing(listOf(RemovalOn(which("attic"), RemovalState.Queued), RemovalOn(which("studio"), RemovalState.Removed)))
-        assertEquals("It still counts on attic until that’s confirmed there.", still(permission(place("home-pc", PlaceState.Kept(kept)))))
+        assertEquals("It still counts on attic until the change is confirmed there.", still(permission(place("home-pc", PlaceState.Kept(kept)))))
         // What stops it everywhere is said without a name, so the names stand here. Otherwise each has a line with its name.
         val stopped = place("home-pc").copy(stoppedBy = StoppedBy.Another)
         assertEquals("home-pc", where(permission(stopped)))
@@ -304,6 +304,18 @@ class PagesTest {
         assertNull(PermissionWords.mark(refusal.copy(revoked = true)))
         // Where it waits it doesn't count, and that stands in its own line.
         assertEquals("studio", where(permission(place("home-pc", waiting = Waiting.NeedsCheck), place("studio"))))
+    }
+
+    @Test
+    fun `a fleet revoke and removal of a refusal use different words`() {
+        val on = listOf(RemovalOn(which("Attic"), RemovalState.Pending), RemovalOn(which("Studio"), RemovalState.Removed))
+        val removing = place("Studio", PlaceState.Kept(Kept.Removing(on)))
+        fun perComputer(effect: Effect) = PermissionWords.removal(removing, effect).map(Finished::text)
+        assertEquals(listOf("Attic: Being revoked", "Studio: Revoked"), perComputer(Effect.Allowed))
+        assertEquals(listOf("Attic: Being removed", "Studio: Removed"), perComputer(Effect.Refused))
+        val here = place("Studio", PlaceState.Kept(Kept.Here))
+        assertEquals("Revoked on Studio.", PermissionWords.state(here, Effect.Allowed)?.let(Finished::text))
+        assertEquals("Removed on Studio only.", PermissionWords.state(here, Effect.Refused)?.let(Finished::text))
     }
 
     @Test

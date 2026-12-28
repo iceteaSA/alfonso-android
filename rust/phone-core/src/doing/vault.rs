@@ -178,7 +178,7 @@ impl Doing {
         };
         let handed = match end {
             End::Done(_) => Handed::Kept,
-            End::NotSent | End::TakenBack | End::Refused(_) => Handed::NotSent,
+            End::NotSent | End::Restoring | End::TakenBack | End::Refused(_) => Handed::NotSent,
             End::MaybeArrived { .. } => Handed::NotKnown,
         };
         if handed != Handed::Kept {

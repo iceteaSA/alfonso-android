@@ -1,4 +1,4 @@
-//! A phone with one tab, and entries as Code Tools sends them.
+//! A phone with one tab, and entries as Agent Foundational Toolkit sends them.
 
 use phone_shells::{
     Choice, Commands, ComputerId, Event, Failure, How, ListState, Millis, News, Now, Number, Order,

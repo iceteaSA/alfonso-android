@@ -2,15 +2,16 @@
 
 use std::{collections::BTreeMap, sync::Arc};
 
-use phone_feature::SavedLabels;
+use phone_feature::{KeyLabels, SavedLabels};
 use phone_views::{ApprovalKey, ComputerKey};
 use phone_wire::services::{CLAUSTRUM, ENTORHINAL};
 
 use crate::calls::Call;
+use crate::driver::LookNumber;
 
 #[derive(Default)]
 pub(super) struct NamedSpending {
-    pub projects: BTreeMap<ComputerKey, BTreeMap<Arc<str>, Arc<str>>>,
+    projects: BTreeMap<ComputerKey, (LookNumber, KeyLabels)>,
     pub saved: Arc<SavedLabels>,
     /// Opening the same card again doesn't reread its lists, even if a read failed.
     pub asked: BTreeMap<ApprovalKey, [bool; 2]>,
@@ -47,19 +48,39 @@ impl NamedSpending {
         self.asked.retain(|card, _| &card.computer != computer);
     }
 
-    pub fn read(&mut self, computer: ComputerKey, which: NamesOf, body: &[u8]) -> bool {
+    pub fn project(&self, computer: &ComputerKey, id: &str) -> Option<&Arc<str>> {
+        self.projects.get(computer)?.1.get(id)
+    }
+
+    pub fn read(
+        &mut self,
+        computer: ComputerKey,
+        which: NamesOf,
+        look: LookNumber,
+        body: &[u8],
+    ) -> bool {
         match which {
             NamesOf::Projects => {
+                if self
+                    .projects
+                    .get(&computer)
+                    .is_some_and(|(last, _)| *last > look)
+                {
+                    return false;
+                }
                 let Some(places) = phone_budgets::read_places(body) else {
                     return false;
                 };
                 self.projects.insert(
                     computer,
-                    places
-                        .projects
-                        .into_iter()
-                        .map(|one| (one.id, one.name))
-                        .collect(),
+                    (
+                        look,
+                        places
+                            .projects
+                            .into_iter()
+                            .map(|one| (one.id, one.name))
+                            .collect(),
+                    ),
                 );
             }
             NamesOf::Saved => {

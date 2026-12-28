@@ -19,6 +19,7 @@ f3b1dba94c6a97208e37059d8af7b5352086a20dff1c3e48e41c0eb4e905c0f2  route-head-cho
 243ba8924a6f3e4528cacff4c792b2e42f3752654b47343a8032e99669012c8b  route-head-choices-v1/unknown-runner.json
 f6e1fa7ddeab596ca57b271ab3c5215157a6bbe188bd0bb2ceb986863870be74  route-head-choices-v1/with-tiers.json
 0cf0db2a9d96c545da70f09b378a52545d5f9ebcab0b5e0014930b6b0707b80b  route-head-choices-v1/without-tiers.json
+a2b7e0d47dd999bca2c9c28445f0b7713c7c27c43c6ecf42d3e0e875a29cb567  route-picker-causes-v1/pairs.json
 f46bc97dfd63115e69cd83981b3d860f2feca832ff31386041c9acbc1e60e92a  runner-head-set-model-v1/README.md
 f8c863ecd4759e8bbf7897cca4d12072452325349e6d36a5a112eb4f54d15fa2  runner-head-set-model-v1/changed.json
 22c0997b3a743b152ef34bcba83df2b69e4ba3631e26b517a251c5f208509c86  runner-head-set-model-v1/details-pending-model.json
@@ -36,3 +37,12 @@ a6bfb222a02e84887d3ae5ebd7287f66ff5c9c913d9839dc01f11335c6916ce5  runner-head-se
 43383dc48780b285ad97fae98795be01432c67c9b486e8022cd6dc59929bd170  runner-head-set-model-v1/refused-unsupported-model.json
 168d712d79182b490091fd348f89c05ebe6bfc867c0b00d6b10f85f987b48d78  runner-head-set-model-v1/refused-unsupported-tier.json
 fc58cc223460c3e1ef3a2232a5c6090bab4f84589e76b0d84e49a93d2b6fdd0a  runner-head-set-model-v1/unchanged.json
+564ebed059e75d7f0cb9b4f78c150b23c357af65bd7ecb2210d04cf31c4cf145  route-open-causes-v1-preview/05-picker-withheld.new.json
+42d4db9cfaaf38526b844940f5ccd114436bc137afb9b2de2a13d66529a0b197  route-open-causes-v1-preview/05-picker-withheld.old.json
+ef945b34b9f9d2b0fd19b24540e6eed041755e78473b1acf082b3d91661d5670  route-open-causes-v1-preview/06-picker-pending.new.json
+694712b238ef567a2217b9f39710aada028177655cee1d31e9165d24ef30fc68  route-open-causes-v1-preview/06-picker-pending.old.json
+7090a5a863ce58abb6dce157e976c9c8346efe7e9878642be3a5bb33ada4dc7d  route-open-causes-v1-preview/07-picker-login.new.json
+f3f02ae3452ed86032ffdf87757d07a5d3caee57d10153cdda5d2b24dd03e9ed  route-open-causes-v1-preview/07-picker-login.old.json
+5bb725e1214976485078bb45e1223e6aeef9ec25fe70d1c32aeaa970b4487c92  route-open-causes-v1-preview/08-picker-settings.new.json
+8c801dda9becb04cccb8c5c090a3683ae546433d86c5f7b1a16f284c590fc8bf  route-open-causes-v1-preview/08-picker-settings.old.json
+17a6ebfbcf0d21217670aa0193b7d5f082320275ffca27b200e50656b7ef9c4f  route-open-causes-v1-preview/README.md

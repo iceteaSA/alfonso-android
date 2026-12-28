@@ -35,6 +35,6 @@ button “Do not disturb, Ember, Head of Harbour walk”  16,618 328x63
     82,651 126x18 Head of Harbour walk
 button “Hire under Juniper…”  16,681 328x50
     82,695.7 145.7x21 Hire under Juniper…
-text “Workspace memory, Magic Context keeps it for the Harbour workspace”  16,743 328x63
+text “Workspace memory, Context and Memory Manager keeps it for the Harbour workspace”  16,743 328x77
     32,755 144.3x21 Workspace memory
-    32,776 290x18 Magic Context keeps it for the Harbour workspace
+    32,776 296x36 in 2 lines Context and Memory Manager keeps it for the Harbour workspace

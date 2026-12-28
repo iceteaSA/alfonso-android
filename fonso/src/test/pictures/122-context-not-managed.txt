@@ -16,8 +16,8 @@ heading “Context, CONTEXT”  22,220 65.3x18
 text “88k, tokens in the last prompt”  32,260 182x25
     32,260 32x25 88k
     70,265.7 144x18 tokens in the last prompt
-text “Magic Context doesn’t manage this chat, so this is the provider’s total alone.”  32,285 296x40
-    32,285 296x40 in 2 lines Magic Context doesn’t manage this chat, so this is the provider’s total alone.
+text “Context and Memory Manager doesn’t manage this chat, so this is the provider’s total alone.”  32,285 296x40
+    32,285 296x40 in 2 lines Context and Memory Manager doesn’t manage this chat, so this is the provider’s total alone.
 heading “Steps, STEPS”  22,367 42.7x18
     22,367 42.7x18 STEPS
 text “studio doesn’t keep cache steps.”  24,393 189.3x18

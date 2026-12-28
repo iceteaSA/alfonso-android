@@ -2,26 +2,38 @@
 
 package io.cortexkit.alfonso.ui
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performKeyInput
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pressKey
+import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.test.swipeDown
+import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.words.R
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.robolectric.shadows.ShadowInstrumentation
 
 /** Writing in a card, the talk below a question, choosing above a list, and a list in a sheet. */
 class WritingTest : ScreenTest() {
@@ -135,6 +147,46 @@ class WritingTest : ScreenTest() {
             onRoot().performTouchInput { swipeDown(startY = height * 0.3f, endY = height * 0.8f) }
             waitForIdle()
             assertEquals(1, reads)
+        }
+    }
+
+    /** Otherwise nobody with a keyboard alone gets from the field to the button below it. */
+    @Test
+    fun `tab goes from a field with several lines to what comes next, and writes nothing`() {
+        // Android knows a finger and keys, and a button only gets the focus with keys.
+        ShadowInstrumentation.getInstrumentation().setInTouchMode(false)
+        var text by mutableStateOf("")
+        screen({
+            Page(own("Juniper asks"), {}, say(R.string.page_close)) {
+                item("answer") { Field(own("Your answer"), text, { text = it }, isLong = true) }
+                item("send") { MainButton(own("Send answer"), {}) }
+            }
+        }) {
+            onNode(hasSetTextAction()).requestFocus()
+            onNode(hasSetTextAction()).performKeyInput { pressKey(Key.Tab) }
+            waitForIdle()
+            assertEquals("", text)
+            onNodeWithText("Send answer").assertIsFocused()
+        }
+    }
+
+    /** The line with the cursor alone isn't enough: nobody would see the end of the field, and how to send what they write. */
+    @Test
+    fun `the keyboard leaves the whole field in sight, with its button`() {
+        screen({
+            Page(own("Juniper asks"), {}, say(R.string.page_close), isOver = true) {
+                item("above") { Box(Modifier.height(390.dp)) }
+                item("answer") { WritingCard(own("Your answer"), FromCore(1, 1, "Tuesday"), { _, _ -> }, own("Type an answer"), own("Send answer"), {}, Press.Yes) }
+                item("below") { Box(Modifier.height(600.dp)) }
+            }
+        }) {
+            onNode(hasSetTextAction()).requestFocus()
+            waitForIdle()
+            keyboard(Display.Light, 300)
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            val button = onNodeWithText("Send answer").getUnclippedBoundsInRoot()
+            assertTrue("the button ends at ${button.bottom}", button.bottom <= (Display.Light.height - 300).dp)
         }
     }
 

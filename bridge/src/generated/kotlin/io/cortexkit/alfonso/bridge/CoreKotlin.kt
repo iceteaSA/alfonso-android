@@ -1276,6 +1276,12 @@ sealed interface End {
     /** Surely nothing has happened. The person may try again. */
     data object NotSent : End
 
+    /**
+     * Surely nothing has happened: the computer is being brought back from a backup and takes nothing until that's
+     * done. The person may try again then.
+     */
+    data object Restoring : End
+
     /** Nobody can say whether a tap was done. The page of the thing shows how it is. */
     data class MaybeArrived(
         /** The computer was asked after the last try, and it wasn't done there. It could still be done later. */

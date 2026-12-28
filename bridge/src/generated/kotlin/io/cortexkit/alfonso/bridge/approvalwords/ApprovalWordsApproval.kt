@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.approvalwords
 
 import io.cortexkit.alfonso.bridge.ApprovalSentenceSlot
 import io.cortexkit.alfonso.bridge.approval.CardText
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** The words that go beside the facts and card text in an approval page. */
 data class Shown(

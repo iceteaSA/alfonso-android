@@ -18,8 +18,8 @@ text “124.2k, of 200k usable tokens”  32,252 194x25
     97.7,257.7 128.3x18 of 200k usable tokens
 text “62.1%”  254,255.3 34x18
     254,255.3 34x18 62.1%
-text “≈ marks Magic Context’s estimates · As of 2:04 PM”  32,277 256x36
-    32,277 256x36 in 2 lines ≈ marks Magic Context’s estimates · As of 2:04 PM
+text “≈ marks Context and Memory Manager’s estimates · As of 2:04 PM”  32,277 256x36
+    32,277 256x36 in 2 lines ≈ marks Context and Memory Manager’s estimates · As of 2:04 PM
 text “System prompt, 9.4k”  32,341 256x25
     50,343.7 95.7x20 System prompt
     261.3,344 26.7x19 9.4k

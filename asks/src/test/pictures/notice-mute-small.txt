@@ -9,8 +9,8 @@ one of several “For a day”, chosen  16,355 84x34
     29,362.3 58x19.3 For a day
 one of several “For a week”, not chosen  107,355 94.3x34
     120,362.3 68.3x19.3 For a week
-one of several “Until I turn it off”, not chosen  16,403 125.3x34
-    29,410.3 99.3x19.3 Until I turn it off
+one of several “Until I turn notices back on”, not chosen  16,403 195.3x34
+    29,410.3 169.3x19.3 Until I turn notices back on
 button “Mute”  16,458 288x52
     141.7,473.7 37x21 Mute
 button “Cancel”  16,520 288x52

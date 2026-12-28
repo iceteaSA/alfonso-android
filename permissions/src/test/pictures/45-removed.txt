@@ -13,16 +13,16 @@ text “The key for the printer’s website, Use it to order prints, studio, hom
     32,321 106.3x18 home-pc: Revoked
 button “Revoke, The key for the printer’s website, Revoke”  255.3,273 72.7x34
     268.3,282 46.7x16.3 Revoke
-text “The key for the printer’s website, Use it to order prints, Removing on other computers…, home-pc: Removed, attic: Waits for the computer, It still counts on attic until that’s confirmed there.”  32,379 282.3x113
+text “The key for the printer’s website, Use it to order prints, Revoking on other computers…, home-pc: Revoked, attic: Waits for the computer, It still counts on attic until the change is confirmed there.”  32,379 296x131
     32,379 231.3x21 The key for the printer’s website
     32,400 126x20 Use it to order prints
-    32,420 183.3x18 Removing on other computers…
-    32,438 111x18 home-pc: Removed
+    32,420 178.7x18 Revoking on other computers…
+    32,438 106.3x18 home-pc: Revoked
     32,456 164.7x18 attic: Waits for the computer
-    32,474 282.3x18 It still counts on attic until that’s confirmed there.
-text “The key for the printer’s website, Use it to order prints, Removed on all computers., home-pc: Removed, attic: Removed”  32,532 231.3x95
-    32,532 231.3x21 The key for the printer’s website
-    32,553 126x20 Use it to order prints
-    32,573 157.7x18 Removed on all computers.
-    32,591 111x18 home-pc: Removed
-    32,609 86x18 attic: Removed
+    32,474 296x36 in 2 lines It still counts on attic until the change is confirmed there.
+text “The key for the printer’s website, Use it to order prints, Revoked on all computers., home-pc: Revoked, attic: Revoked”  32,550 231.3x95
+    32,550 231.3x21 The key for the printer’s website
+    32,571 126x20 Use it to order prints
+    32,591 153x18 Revoked on all computers.
+    32,609 106.3x18 home-pc: Revoked
+    32,627 81.3x18 attic: Revoked

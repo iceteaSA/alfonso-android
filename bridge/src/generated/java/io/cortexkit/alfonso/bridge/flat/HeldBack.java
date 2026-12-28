@@ -5,11 +5,12 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class HeldBack {
   private HeldBack() { }
-  public static final int NeedsPermission = 0;
-  public static final int Starting = 1;
-  public static final int CouldntStart = 2;
+  public static final int SpendCheck = 0;
+  public static final int NeedsPermission = 1;
+  public static final int Starting = 2;
+  public static final int CouldntStart = 3;
 
-  public static final String[] names = { "NeedsPermission", "Starting", "CouldntStart", };
+  public static final String[] names = { "SpendCheck", "NeedsPermission", "Starting", "CouldntStart", };
 
   public static String name(int e) { return names[e]; }
 }

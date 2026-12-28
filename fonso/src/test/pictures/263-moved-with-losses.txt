@@ -35,7 +35,7 @@ button “Details”  34,609 43.7x20
 text “Persona, SWE head · Built in”  16,669 328x63
     32,681 60x21 Persona
     32,702 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,732 328x63
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,732 328x63
     32,744 59x21 Made of
-    32,765 176.7x18 24 capabilities, 3 flows, 2 skills
+    32,765 218.7x18 24 capabilities, 3 automations, 2 skills
 button “Do not disturb”  16,807 328x13

@@ -1,7 +1,7 @@
-sheet “Send to”  0,459 360x361
-button “Done”  277.7,491 70.3x44
-    295.7,503 34.3x20 Done
-text “Couldn’t send to Harbour walk, The room has closed., What wasn’t sent is in the room. You can change it or send it again there.”, is said when it changes  30,559 300x179
-    52.3,635 255.3x25 Couldn’t send to Harbour walk
-    108,666 144x22 The room has closed.
-    30,702 300x36 in 2 lines What wasn’t sent is in the room. You can change it or send it again there.
+sheet “Send to”  0,477 360x343
+button “Done”  277.7,509 70.3x44
+    295.7,521 34.3x20 Done
+text “Couldn’t send to Harbour walk, The room has closed., What wasn’t sent is in the room.”, is said when it changes  30,577 300x161
+    52.3,653 255.3x25 Couldn’t send to Harbour walk
+    108,684 144x22 The room has closed.
+    87.7,720 184.7x18 What wasn’t sent is in the room.

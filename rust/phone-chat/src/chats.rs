@@ -137,6 +137,8 @@ pub struct Chats {
     /// Something has changed, and the pages are to be drawn at this moment.
     draw_at: Option<Millis>,
     drawn: Option<Millis>,
+    /// When the shown reply's spending-check line changes on the display clock.
+    spend_check_at: Option<Millis>,
 }
 
 /// A page that the person opens.
@@ -258,6 +260,7 @@ impl Chats {
             origin: Instant::now(),
             draw_at: None,
             drawn: None,
+            spend_check_at: None,
         }
     }
 
@@ -1414,6 +1417,10 @@ impl Chats {
             let due = Millis::try_from(due.as_millis()).unwrap_or(STEP);
             self.draw_at = Some(now.display + due.max(self.step_time()));
         }
+        self.spend_check_at = self
+            .shown_run()
+            .and_then(|run| run.spend_check_next_change(now.real))
+            .map(|at| now.display.saturating_add(at.saturating_sub(now.real)));
         self.look_at_the_programs(now);
         let Self {
             pages,
@@ -1572,6 +1579,11 @@ impl Chats {
         let at = self.shown_page()?.off_until(PROGRAM_IS_OFF_AFTER)?;
         // The page is drawn at that moment, and then this is over.
         self.drawn.is_none_or(|drawn| drawn < at).then_some(at)
+    }
+
+    fn shown_run(&self) -> Option<&alfonso_chat::transcript::LastRun> {
+        let key = &self.shown_page()?.sheet.as_ref()?.key;
+        self.screens.now(key)?.ending_run()
     }
 
     /// Has the shared chat rules (`alfonso_chat`) take in what has come for all pages that show.
@@ -1830,6 +1842,9 @@ impl Chats {
         if (self.says_that_it_is_off_at()).is_some_and(|at| at <= now.display) {
             self.draw_at = Some(now.display);
         }
+        if self.is_in_front && self.spend_check_at.is_some_and(|at| at <= now.display) {
+            self.draw_at = Some(now.display);
+        }
         let mut turn = turn!(self, now, out);
         self.behind.tick(&mut turn);
         self.known.questions.tick(&mut turn);
@@ -1848,11 +1863,18 @@ impl Chats {
         for chat in due {
             self.keep(&chat, out);
         }
-        self.time_changed(now);
+        self.reword_queued_waits(now);
     }
 
-    /// Reword any account retry time when the device's time or time zone changes, even before the next wake.
+    /// Reword timed waits when the device's time or time zone changes, even before the next wake.
     pub fn time_changed(&mut self, now: Now) {
+        if self.is_in_front && self.shown_run().is_some_and(|run| run.at_spend_check()) {
+            self.draw_at = Some(now.display);
+        }
+        self.reword_queued_waits(now);
+    }
+
+    fn reword_queued_waits(&mut self, now: Now) {
         if self.is_in_front
             && let Some(page) = self.pages.iter_mut().find(|page| page.is_shown())
             && page.list.has_account_candidates()
@@ -1886,6 +1908,7 @@ impl Chats {
             .chain(rests)
             .chain(thinks)
             .chain(is_off)
+            .chain(self.spend_check_at.filter(|_| shown.is_some()))
             .chain(shown.and_then(|page| page.list.account_wait_at))
             .chain(asks)
             .chain(self.carrier.wake_at())

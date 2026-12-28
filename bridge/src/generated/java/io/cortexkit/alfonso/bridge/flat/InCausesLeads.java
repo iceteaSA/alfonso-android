@@ -31,37 +31,43 @@ public final class InCausesLeads extends Table {
   public String provider() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer providerAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer providerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public String page() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer pageAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer pageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
-  public String program() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer programAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer programInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public String fonso() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer fonsoAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer fonsoInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public String company() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer companyAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer companyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public String page() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer pageAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer pageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public String program() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer programAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer programInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public String fonso() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer fonsoAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer fonsoInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
 
   public static int createInCausesLeads(FlatBufferBuilder builder,
       int variant,
       int providerOffset,
+      int companyOffset,
       int pageOffset,
       int programOffset,
       int fonsoOffset) {
-    builder.startTable(5);
+    builder.startTable(6);
     InCausesLeads.addFonso(builder, fonsoOffset);
     InCausesLeads.addProgram(builder, programOffset);
     InCausesLeads.addPage(builder, pageOffset);
+    InCausesLeads.addCompany(builder, companyOffset);
     InCausesLeads.addProvider(builder, providerOffset);
     InCausesLeads.addVariant(builder, variant);
     return InCausesLeads.endInCausesLeads(builder);
   }
 
-  public static void startInCausesLeads(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInCausesLeads(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addProvider(FlatBufferBuilder builder, int providerOffset) { builder.addOffset(1, providerOffset, 0); }
-  public static void addPage(FlatBufferBuilder builder, int pageOffset) { builder.addOffset(2, pageOffset, 0); }
-  public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(3, programOffset, 0); }
-  public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(4, fonsoOffset, 0); }
+  public static void addCompany(FlatBufferBuilder builder, int companyOffset) { builder.addOffset(2, companyOffset, 0); }
+  public static void addPage(FlatBufferBuilder builder, int pageOffset) { builder.addOffset(3, pageOffset, 0); }
+  public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(4, programOffset, 0); }
+  public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(5, fonsoOffset, 0); }
   public static int endInCausesLeads(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

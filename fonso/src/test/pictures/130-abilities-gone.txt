@@ -3,7 +3,7 @@ heading “What Juniper is made of”  86.3,50 187x19.7
     86.3,50 187x19.7 What Juniper is made of
 text “SWE head persona”  22,88 316x20
     22,88 316x20 SWE head persona
-tab “Flows”, not chosen  16,124 4.7x36
+tab “Automations”, not chosen  16,124 4.7x36
 tab “Skills”, not chosen  20.7,124 68.7x36
     38,134 34.3x16.3 Skills
 tab “Workers”, not chosen  89.3,124 86.7x36
@@ -17,8 +17,8 @@ heading “On studio, ON STUDIO, 0 of 1 on”  22,186 133.7x18
     106.3,186 49.3x18 0 of 1 on
 text “Choose what Juniper can access. To turn an ability on, verify it’s you.”  24,212 312x36
     24,212 312x36 in 2 lines Choose what Juniper can access. To turn an ability on, verify it’s you.
-text “Tides, @cortexkit · version 1.0.0 · It can read., The publisher withdrew this version., Remove it, or install a fixed version from the Catalog page.”, off  16,262 328x117
+text “Tides, @cortexkit · version 1.0.0 · It can read., The publisher withdrew this version., Remove this ability, or install a fixed version from the Catalog page.”, off  16,262 328x117
     64,274 40.3x21 Tides
     64,295 220.7x18 @cortexkit · version 1.0.0 · It can read.
     64,313 206.7x18 The publisher withdrew this version.
-    64,331 264x36 in 2 lines Remove it, or install a fixed version from the Catalog page.
+    64,331 264x36 in 2 lines Remove this ability, or install a fixed version from the Catalog page.

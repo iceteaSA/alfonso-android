@@ -1,6 +1,8 @@
 // Made by rust/phone-mirror from alfonso-rules/crates/approval-words/src/media.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.approvalwords
 
+import io.cortexkit.alfonso.bridge.sentences.Sentence
+
 /** What a media spending card says. Its question is in [Shown.question], and the two buttons are in [Shown.options]. */
 data class MediaWords(
     /** What sort of thing is made, in the app's own word. */

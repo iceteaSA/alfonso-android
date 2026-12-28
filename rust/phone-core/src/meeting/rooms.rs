@@ -383,7 +383,9 @@ impl Meeting {
         let hears = match refusal {
             Refusal::TooLarge => RoomHears::TooLarge,
             Refusal::NotAllowed => RoomHears::NotOffered,
-            Refusal::Updating | Refusal::NotUnderstood | Refusal::NotNow => RoomHears::Failed,
+            Refusal::Updating | Refusal::Restoring | Refusal::NotUnderstood | Refusal::NotNow => {
+                RoomHears::Failed
+            }
         };
         self.room_hears(&reading.computer, its, hears, now);
         let event = if refusal == Refusal::TooLarge {

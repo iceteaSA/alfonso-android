@@ -5,8 +5,8 @@ text “studio confirmed this computer on its own screen.”  22,470 316x44
     22,470 316x44 in 2 lines studio confirmed this computer on its own screen.
 text “home-pc”  16,530 328x50
     32,544.7 64.3x21 home-pc
-text “Each computer gives this phone its standard phone access. Its vault actions wait for confirmation on each computer.”  24,592 312x54
-    24,592 312x54 in 3 lines Each computer gives this phone its standard phone access. Its vault actions wait for confirmation on each computer.
+text “Each computer gives this phone its standard phone access. Using passwords and keys waits for confirmation on each computer.”  24,592 312x54
+    24,592 312x54 in 3 lines Each computer gives this phone its standard phone access. Using passwords and keys waits for confirmation on each computer.
 button “Pair with 1 computer”  16,662 328x52
     105,677.7 150.3x21 Pair with 1 computer
 button “Not now”  16,724 328x52

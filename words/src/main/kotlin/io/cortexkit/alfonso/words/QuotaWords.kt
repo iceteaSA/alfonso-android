@@ -140,15 +140,16 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
     fun savedSpoken(row: AccountRow): Sentence? = if (row.savedResets > 0) count(R.plurals.quota_saved, row.savedResets) else null
 
     /** That the numbers aren't of a moment ago, and why. Null when they are. */
-    fun age(age: Age, now: Long): Timed? = when (age) {
+    fun age(age: Age, now: Long, includesWhy: Boolean = true): Timed? = when (age) {
         Age.Fresh -> null
         is Age.Stale -> {
-            val why = age.why?.let(::why)
-            age.readAt?.let { Ages.spelled(it, now) }?.inside { say(R.string.quota_last_reading, it).then(why) }
+            val why = age.why?.takeIf { includesWhy }?.let(::why)
+            age.readAt?.let { if (includesWhy) Ages.spelled(it, now) else Ages.full(it, now) }?.inside { say(R.string.quota_last_reading, it).then(why) }
                 ?: say(R.string.quota_refresh_failing).then(why).always()
         }
         is Age.Old -> age.readAt?.let { Ages.spelled(it, now) }?.inside { say(R.string.quota_last_reading, it) } ?: say(R.string.quota_age_unknown).always()
-        is Age.NoReading -> say(R.string.quota_no_reading_short).then(why(age.whyNoReading)).always()
+        is Age.NoReading -> if (includesWhy) say(R.string.quota_no_reading_short).then(why(age.whyNoReading)).always()
+            else say(R.string.quota_no_reading_row).always()
     }
 
     /** Null for a reason that this app doesn't know. That it fails is said without it. It always stands behind a point. */
@@ -230,7 +231,7 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
     }
 
     /** Beside "Read": "4 min ago". Null when nobody knows it. */
-    fun read(page: AccountPage, now: Long): Timed? = page.readAt?.let { Ages.spelled(it, now) }
+    fun read(page: AccountPage, now: Long): Timed? = page.readAt?.let { if (page.row.trouble == null) Ages.spelled(it, now) else Ages.full(it, now) }
 
     /** Beside "Refresh", when it fails: "failing since 5 min ago". Null when it doesn't. */
     fun refresh(age: Age, now: Long): Timed? {

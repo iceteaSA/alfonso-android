@@ -7,7 +7,7 @@
 
 use std::collections::BTreeMap;
 
-use phone_changes::{Answer, LastRun, Outcome};
+use phone_changes::{Answer, LastRun, Outcome, WhyNot};
 use phone_commands::{PressId, RunEnd};
 use phone_store::{RunSends, SendIs};
 use phone_views::{ComputerKey, Millis};
@@ -106,7 +106,7 @@ struct Refused<'a> {
 fn outcome_of(send: SendIs) -> Option<Outcome> {
     Some(match send {
         SendIs::Open => return None,
-        SendIs::NotSent => Outcome::DidNotRun { updating: false },
+        SendIs::NotSent => Outcome::DidNotRun(WhyNot::NotReady),
         SendIs::Unknown => Outcome::Unknown,
         SendIs::Answered {
             is_error: false,

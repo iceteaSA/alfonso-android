@@ -320,10 +320,11 @@ fn the_bell_names_a_fonso_from_the_fleet_not_the_card() {
     phone.reads("studio", Part::Approvals, &cards(&[card]));
     let row = phone.need("el_1");
     let shown = row.approval_words.as_ref().unwrap();
-    let who = shown.above.parts.iter().find_map(|part| match part {
-        approval_words::Part::Name {
+    let who = shown.above.pieces.iter().find_map(|piece| match piece {
+        phone_causes::Piece::Name {
             text,
-            of: approval_words::Whose::Fonso(_),
+            of: phone_causes::Of::Fonso,
+            ..
         } => Some(text.as_str()),
         _ => None,
     });

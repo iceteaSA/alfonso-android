@@ -8,13 +8,14 @@ public final class InOutboxForNowVariant {
   public static final int AccountLimit = 0;
   public static final int NoAccountNow = 1;
   public static final int AccountBusy = 2;
-  public static final int ModelList = 3;
-  public static final int VaultNotOpen = 4;
-  public static final int Restoring = 5;
-  public static final int ReplyPaused = 6;
-  public static final int Busy = 7;
+  public static final int SpendCheck = 3;
+  public static final int ModelList = 4;
+  public static final int VaultNotOpen = 5;
+  public static final int Restoring = 6;
+  public static final int ReplyPaused = 7;
+  public static final int Busy = 8;
 
-  public static final String[] names = { "AccountLimit", "NoAccountNow", "AccountBusy", "ModelList", "VaultNotOpen", "Restoring", "ReplyPaused", "Busy", };
+  public static final String[] names = { "AccountLimit", "NoAccountNow", "AccountBusy", "SpendCheck", "ModelList", "VaultNotOpen", "Restoring", "ReplyPaused", "Busy", };
 
   public static String name(int e) { return names[e]; }
 }

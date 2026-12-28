@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use phone_changes::{
     Action, Answer, ChangeId, Changes, ComputerId, Event, Found, HereHeard, Now, Order, Outcome,
-    Owed, PersonIs,
+    Owed, PersonIs, WhyNot,
 };
 use phone_views::Millis;
 use phone_wire::{PERSON_HOLDS, person_is};
@@ -347,7 +347,7 @@ impl World {
         assert!(computer.out.is_empty(), "two at the same time");
         computer.out.push(change);
         let wait = (computer.is_free_at - now).max(0);
-        let no = Outcome::DidNotRun { updating: false };
+        let no = Outcome::DidNotRun(WhyNot::NotReady);
         if wait >= time || chance == 1 {
             let at = now + wait.min(time);
             return self.flights.push((at, Flight::Ends(change, no)));

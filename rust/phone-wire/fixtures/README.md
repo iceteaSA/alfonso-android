@@ -45,6 +45,8 @@ Only the files that the tests of this crate read are here.
 | `cingulate-presence-v1` | cingulate, `presence-v2` | none told, Cingulate 0.15.0 | see its `SHA256SUMS` | `presence.report` |
 | `android-approval-key-v1` | callosum | the folder's name | see its `SHA256SUMS` | `callosum.consent_key_status`, `callosum.consent_key_register` |
 | `android-proof-v1.1` | callosum | `android-proof-vectors-v1.1` | `7c9d10f716717bffd964b4e40bd498e4d44b3dd6` | `callosum.own_proof_read` |
+| `restore-status-v1` | Connected Devices | none | see its `SHA256SUMS` | paired-phone restore reads, ticks and catalog |
+| `restore-run-v1` | CortexKit service | none | see its `SHA256SUMS` | undoing status and a watch's snapshots |
 | `push-auth-v1` | prefrontal | none yet | `33d0b7c77afe5455d72416996e06467e50ae1a9d` | `push.sender_keys`, `push.sender_key_ack` |
 | `push-sender-keys-v2` | prefrontal | none yet, recorded as `push-sender-keys-v2-pretag` | see its `SHA256SUMS` | `push.sender_keys` with `ack_members`, `push.sender_key_ack` with the phone's own key |
 | `push-sender-keys-v3` | prefrontal | `push-sender-keys-v3-pretag` of 25 December 2026, tagged under that name without `-pretag` | see its `SHA256SUMS` | `push.sender_keys` and `push.sender_key_ack` of a computer whose vault has secrets for this phone |

@@ -12,8 +12,8 @@ one of several “workshop, Can’t read its memory yet”, not chosen, Can’t 
     64,423 147x18 Can’t read its memory yet
 text “Juniper stops on studio and carries on on home-pc. Its chats, memory, notes and settings move with it. It moves only while it’s idle.”  22,465 316x60
     22,465 316x60 in 3 lines Juniper stops on studio and carries on on home-pc. Its chats, memory, notes and settings move with it. It moves only while it’s idle.
-text “home-pc isn’t connected. Until it is, Juniper can’t answer. You can stop the move at any time.”  22,534 316x40
-    22,534 316x40 in 2 lines home-pc isn’t connected. Until it is, Juniper can’t answer. You can stop the move at any time.
+text “home-pc isn’t connected. Until it is, Juniper can’t answer. You can stop the move until then.”  22,534 316x40
+    22,534 316x40 in 2 lines home-pc isn’t connected. Until it is, Juniper can’t answer. You can stop the move until then.
 text “home-pc has no folder for the project Harbour walk yet. Choose one there first: open Alfonso on home-pc, then Projects & Workspaces.”  22,588 316x60
     22,588 316x60 in 3 lines home-pc has no folder for the project Harbour walk yet. Choose one there first: open Alfonso on home-pc, then Projects & Workspaces.
 button “Move to home-pc”  16,662 328x52

@@ -95,6 +95,8 @@ fn each_end_of_a_change_reaches_the_page() {
     let not_done = |why| Some(Notice::NotDone(What::Answer, why));
     for (end, notice) in [
         (NotRun::NoConnection, not_done(Why::Unreachable)),
+        (NotRun::NotReady, not_done(Why::Unreachable)),
+        (NotRun::Restoring, not_done(Why::Restoring)),
         (
             NotRun::NotOffered,
             not_done(Why::Refused("unknown_method".into())),

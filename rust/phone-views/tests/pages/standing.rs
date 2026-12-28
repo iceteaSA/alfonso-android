@@ -278,6 +278,21 @@ fn the_first_line_that_applies_counts() {
             why(HeldBack::NeedsPermission),
         ),
         line(
+            "a spending check waits without an approval, even with an older failure",
+            answers,
+            [here("ada", 2), away()],
+            Some(with(
+                with(
+                    busy("ada"),
+                    with_card(held("waiting", "spend_check"), "el_1"),
+                ),
+                value!({
+                    "last_turn_failed": {"at_ms": 4_000, "in_a_row": 1}
+                }),
+            )),
+            why(HeldBack::SpendCheck),
+        ),
+        line(
             "waits, and nobody here knows for what",
             answers,
             [here("ada", 2), away()],

@@ -7,5 +7,5 @@ text “Sign-in, Claude”  16,92 328x61
 text “mila@example.com, Signed in as”  16,153 328x96.3
     32,165 153x37 Signed in as
     32,202 228.7x35.3 mila@example.com
-button “Remove access”  16,261.3 328x61
-    32,273.3 197.3x37 Remove access
+button “Revoke”  16,261.3 328x61
+    32,273.3 93x37 Revoke

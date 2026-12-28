@@ -1,5 +1,6 @@
 //! What has come of one send of a hire.
 
+use phone_causes::Reasons;
 use phone_merge::FonsoId;
 use serde_json::Value;
 
@@ -60,6 +61,8 @@ pub struct Reason {
     /// With `identity_refused`: another Fonso of this workspace has the name. Nothing else of the computer's detail is known by
     /// heart, and it isn't shown.
     pub name_taken: bool,
+    /// What the computer says about it, for a code that the screens have no sentence for.
+    pub reasons: Option<Reasons>,
 }
 
 /// The four steps of a hire, as the page lists them.
@@ -81,6 +84,47 @@ const NOT_PASSED_ON: [&str; 4] = [
     "module_warming",
     "module_reloading",
     "target_unavailable",
+];
+
+/// The codes for which the screens have a sentence of their own. For any other one they say only that the hire couldn't be made. The sentences are
+/// in `HiringWords.kt`, so a code that gets one there belongs here, too.
+const WITH_WORDS: &[&str] = &[
+    "caller_not_admitted",
+    "folder_missing",
+    "folder_not_on_this_computer",
+    "folder_not_approved",
+    "harness_not_supported",
+    "hire_catalog_pick_required",
+    "identity_key_conflict",
+    "identity_pending",
+    "identity_refused",
+    "name_conflict",
+    "invalid_params",
+    "invalid_supervisor",
+    "model_not_offered",
+    "persona_failed",
+    "persona_not_head_persona",
+    "placement_taken",
+    "project_has_no_head",
+    "project_unknown",
+    "proposal_not_open",
+    "purpose_required",
+    "request_key_conflict",
+    "request_key_reserved",
+    "runner_unsupported",
+    "start_failed",
+    "rootless_workspace_unavailable",
+    "store_error",
+    "note_failed",
+    "notice_failed",
+    "unknown_op",
+    "placement_root_changed",
+    "supervisor_cycle",
+    "workspace_head_hierarchy_unavailable",
+    "workspace_root_not_approved",
+    "workspace_root_not_on_this_computer",
+    "workspace_root_unset",
+    "hire_abandoned",
 ];
 
 /// The computer has passed the call on, and there was no answer in time.
@@ -131,6 +175,7 @@ impl Heard {
                 why: Reason {
                     code: Some(code.to_owned()),
                     name_taken: is_name_taken(detail),
+                    reasons: detail.and_then(Reasons::in_value),
                 },
             },
         }
@@ -167,6 +212,7 @@ impl Reason {
         Self {
             code: from.get("code").and_then(Value::as_str).map(Into::into),
             name_taken: is_name_taken(from.get("detail")),
+            reasons: Reasons::in_refusal(from),
         }
     }
 
@@ -175,7 +221,15 @@ impl Reason {
         Self {
             code: Some(code.to_owned()),
             name_taken: false,
+            reasons: None,
         }
+    }
+
+    /// What the computer says about a code for which the screens have only the general sentence.
+    pub fn unknown(&self) -> Option<&Reasons> {
+        let is_known = |code: &String| WITH_WORDS.contains(&code.as_str());
+        let reasons = self.reasons.as_ref();
+        reasons.filter(|_| !self.code.as_ref().is_some_and(is_known))
     }
 
     pub(crate) fn is(&self, code: &str) -> bool {

@@ -324,7 +324,7 @@ fn what_the_runner_has_cut_says_so_in_its_own_words() {
     );
 }
 
-/* ------------------------------------------------------------------- what was recorded at Code Tools */
+/* ------------------------------------------------------------------- what was recorded at Agent Foundational Toolkit */
 
 #[test]
 fn a_call_shows_its_start_only_while_running() {
@@ -375,7 +375,7 @@ fn a_recorded_command_prints_on_its_page_while_it_runs() {
     assert_eq!(
         folder.as_deref(),
         Some("/work/project"),
-        "the call didn't say where it runs, and Code Tools does"
+        "the call didn't say where it runs, and Agent Foundational Toolkit does"
     );
     let (first, params) = desk.take("shells.output");
     assert_eq!(
@@ -958,7 +958,7 @@ fn a_command_in_the_background_goes_on_after_its_call() {
 
 #[test]
 fn a_finished_command_is_not_called_running_for_a_moment() {
-    // The result is stored before Code Tools has said that the command is over.
+    // The result is stored before Agent Foundational Toolkit has said that the command is over.
     let (mut desk, watch) = running("one");
     let page = page_with(&[("bash", "one", json!({"command": "make"}), true)]);
     let row = |state: &str, revision: u64| {
@@ -1260,7 +1260,7 @@ fn runs_without_a_word() -> (Desk, phone_chat::Number) {
     (desk, number)
 }
 
-/// The command `one` runs, and this many lines are printed, in pieces as Code Tools sends them.
+/// The command `one` runs, and this many lines are printed, in pieces as Agent Foundational Toolkit sends them.
 fn prints(lines: std::ops::RangeInclusive<u32>) -> (Desk, phone_chat::Number, usize) {
     let (mut desk, number) = runs_without_a_word();
     let at = print(&mut desk, number, 0, lines);

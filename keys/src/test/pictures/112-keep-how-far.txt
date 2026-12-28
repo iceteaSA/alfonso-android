@@ -22,8 +22,8 @@ text “Signs in at https://town.example”  32,404 296x28
     59,408 269x20 Signs in at https://town.example
 text “No Fonso may use it yet. A Fonso asks first, and you approve here.”  32,458 296x36
     32,458 296x36 in 2 lines No Fonso may use it yet. A Fonso asks first, and you approve here.
-text “Kept only on studio. home-pc hasn’t heard of it yet, so it still has its copy.”  32,520 296x36
-    32,520 296x36 in 2 lines Kept only on studio. home-pc hasn’t heard of it yet, so it still has its copy.
+text “From now on, only studio keeps it. home-pc hasn’t heard of that yet, so it still has its copy.”  32,520 296x36
+    32,520 296x36 in 2 lines From now on, only studio keeps it. home-pc hasn’t heard of that yet, so it still has its copy.
 heading “town-4, Site login”  32,594 142x25
     32,594 60x25 town-4
     109,597.7 56x18 Site login

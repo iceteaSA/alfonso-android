@@ -27,21 +27,20 @@ public final class InCausesTrouble extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InCausesTrouble __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence says() { return says(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence says(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence shortIt() { return shortIt(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence shortIt(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence help() { return help(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence help(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence doubt() { return doubt(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence doubt(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence reason() { return reason(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence reason(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence says() { return says(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence says(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence shortIt() { return shortIt(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence shortIt(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence help() { return help(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence help(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence doubt() { return doubt(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence doubt(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence reason() { return reason(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence reason(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InCausesCommand command() { return command(new io.cortexkit.alfonso.bridge.flat.InCausesCommand()); }
   public io.cortexkit.alfonso.bridge.flat.InCausesCommand command(io.cortexkit.alfonso.bridge.flat.InCausesCommand obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String link() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer linkAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer linkInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesLink link() { return link(new io.cortexkit.alfonso.bridge.flat.InCausesLink()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesLink link(io.cortexkit.alfonso.bridge.flat.InCausesLink obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InCausesQuoted quotes(int j) { return quotes(new io.cortexkit.alfonso.bridge.flat.InCausesQuoted(), j); }
   public io.cortexkit.alfonso.bridge.flat.InCausesQuoted quotes(io.cortexkit.alfonso.bridge.flat.InCausesQuoted obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int quotesLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
@@ -56,6 +55,9 @@ public final class InCausesTrouble extends Table {
   public String details() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer detailsAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
   public ByteBuffer detailsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  public String computer() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
 
   public static int createInCausesTrouble(FlatBufferBuilder builder,
       int saysOffset,
@@ -69,8 +71,10 @@ public final class InCausesTrouble extends Table {
       int stepOffset,
       boolean canTryAgain,
       int codeOffset,
-      int detailsOffset) {
-    builder.startTable(12);
+      int detailsOffset,
+      int computerOffset) {
+    builder.startTable(13);
+    InCausesTrouble.addComputer(builder, computerOffset);
     InCausesTrouble.addDetails(builder, detailsOffset);
     InCausesTrouble.addCode(builder, codeOffset);
     InCausesTrouble.addStep(builder, stepOffset);
@@ -86,7 +90,7 @@ public final class InCausesTrouble extends Table {
     return InCausesTrouble.endInCausesTrouble(builder);
   }
 
-  public static void startInCausesTrouble(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startInCausesTrouble(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addSays(FlatBufferBuilder builder, int saysOffset) { builder.addOffset(0, saysOffset, 0); }
   public static void addShortIt(FlatBufferBuilder builder, int shortItOffset) { builder.addOffset(1, shortItOffset, 0); }
   public static void addHelp(FlatBufferBuilder builder, int helpOffset) { builder.addOffset(2, helpOffset, 0); }
@@ -101,6 +105,7 @@ public final class InCausesTrouble extends Table {
   public static void addCanTryAgain(FlatBufferBuilder builder, boolean canTryAgain) { builder.addBoolean(9, canTryAgain, false); }
   public static void addCode(FlatBufferBuilder builder, int codeOffset) { builder.addOffset(10, codeOffset, 0); }
   public static void addDetails(FlatBufferBuilder builder, int detailsOffset) { builder.addOffset(11, detailsOffset, 0); }
+  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(12, computerOffset, 0); }
   public static int endInCausesTrouble(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // says

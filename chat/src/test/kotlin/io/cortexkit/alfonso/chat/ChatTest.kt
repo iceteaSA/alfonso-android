@@ -33,6 +33,10 @@ import io.cortexkit.alfonso.bridge.chat.Stretch
 import io.cortexkit.alfonso.bridge.chat.Tone
 import io.cortexkit.alfonso.bridge.chat.Whose
 import io.cortexkit.alfonso.bridge.chat.Why
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.display.Below
 import io.cortexkit.alfonso.bridge.display.Form
 import io.cortexkit.alfonso.bridge.words.Block
@@ -91,6 +95,13 @@ class ChatTest : ScreenTest() {
 
     @Test
     fun `nobody may read it`() = looks("04-closed", emptyList(), facts.copy(shows = Shows.Closed(Why.Private)))
+
+    @Test
+    fun `the empty chat says why it cannot be read`() {
+        val reason = Sentence(Language.English, listOf(Piece.Words("This chat doesn’t allow the app to read its messages.")))
+        val cause = Trouble(reason, null, null, null, null, null, null, emptyList(), null, false, null, null, null)
+        looks("chat-read-cause", emptyList(), facts.copy(shows = Shows.Closed(Why.Private), trouble = cause))
+    }
 
     @Test
     fun `nothing new comes`() = looks("04-trouble", conversation, facts.copy(shows = Shows.Trouble(Why.Unreachable)))

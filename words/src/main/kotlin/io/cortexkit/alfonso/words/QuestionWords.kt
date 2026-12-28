@@ -307,7 +307,11 @@ object QuestionWords {
         NotYet.Moving -> moving(page)
         NotYet.Checking -> say(R.string.cant_checking)
         NotYet.Unreachable -> page.computer?.let { say(R.string.cant_reach, it.calledComputer()) } ?: say(R.string.cant_reach_unknown)
-        NotYet.Nothing -> say(if (what == What.AskBack) R.string.cant_nothing_back else R.string.cant_nothing)
+        NotYet.Nothing -> say(
+            if (what == What.AskBack) R.string.cant_nothing_back
+            else if ((page.answering as? Answering.Plain)?.options?.isEmpty() == true) R.string.cant_nothing_typed
+            else R.string.cant_nothing,
+        )
         NotYet.HasProblems -> say(R.string.cant_problems)
         NotYet.PhotosNotTaken -> say(R.string.photos_not_here)
         NotYet.TooManyPhotos -> say(R.string.photos_enough)
@@ -357,6 +361,7 @@ object QuestionWords {
             What.AskBack, What.Keep, What.TakeBack -> notDone(what, computer?.let { say(R.string.why_unreachable, it.calledComputer()) } ?: say(R.string.why_unreachable_unknown))
         }
         Why.Updating -> notDone(what, computer?.let { say(R.string.why_updating, it.calledComputer()) } ?: say(R.string.why_updating_unknown))
+        Why.Restoring -> say(R.string.end_restoring, computer.calledComputer())
         Why.NotStored -> notDone(what, say(R.string.why_not_stored))
         // It may arrive after all, so this one must not say that it wasn't done.
         Why.Unknown -> when (what) {

@@ -17,9 +17,9 @@ heading “Persona”  22,361 48.3x18
 button “SWE head, Built in.”  16,384 328x63
     32,396 72.3x21 SWE head
     32,417 42.7x18 Built in.
-text “Made of, 24 capabilities, 3 flows, 2 skills”  16,447 328x63
+text “Made of, 24 capabilities, 3 automations, 2 skills”  16,447 328x63
     32,459 59x21 Made of
-    32,480 176.7x18 24 capabilities, 3 flows, 2 skills
+    32,480 218.7x18 24 capabilities, 3 automations, 2 skills
 heading “Runs on”  22,522 47.7x18
     22,522 47.7x18 Runs on
 button “Runner, Model Runner”  16,545 328x63

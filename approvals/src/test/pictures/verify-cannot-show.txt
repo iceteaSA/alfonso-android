@@ -1,13 +1,11 @@
-sheet “Verify it’s you”  0,484 360x336
-heading “Verify it’s you”  22,510 114.3x25
-    22,510 114.3x25 Verify it’s you
-text “Approvals on home-pc asks:”  22,542 187.3x22
-    22,542 187.3x22 Approvals on home-pc asks:
-text “This phone can’t show this request. Approve it on home-pc.”  32,594 296x48
-    59,598 269x40 in 2 lines This phone can’t show this request. Approve it on home-pc.
-text “Expires in 4:41.”  22,668 87.3x18
-    22,668 87.3x18 Expires in 4:41.
-button “Decline”  16,696 328x52
-    153.3,711.7 53.7x21 Decline
-text “Only this phone can answer this request.”  22,758 316x18
-    22,758 316x18 Only this phone can answer this request.
+sheet “Verify it’s you”  0,512 360x308
+heading “Verify it’s you”  22,538 114.3x25
+    22,538 114.3x25 Verify it’s you
+text “Approvals on home-pc asks:”  22,570 187.3x22
+    22,570 187.3x22 Approvals on home-pc asks:
+text “This phone can’t show this request. Look at it and answer it on home-pc.”  32,622 296x48
+    59,626 269x40 in 2 lines This phone can’t show this request. Look at it and answer it on home-pc.
+text “Expires in 4:41.”  22,696 87.3x18
+    22,696 87.3x18 Expires in 4:41.
+button “Decline”  16,724 328x52
+    153.3,739.7 53.7x21 Decline

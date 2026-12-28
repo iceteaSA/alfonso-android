@@ -76,7 +76,10 @@ internal class Foot(
     private val waits = page.text?.takeIf { isOpen && offers.any { one -> one.allows } }?.`is`
     private val signed = page.signed?.takeIf { isOpen }
 
-    val hasFoot = page.line != null || words.state != null || yeses.isNotEmpty() || page.onlyDecline != null || signed?.let { it.yes != null || it.noYes != null } == true || waits != null
+    /** What the no does when it doesn't put the approved settings back. */
+    private val noNote = words.signed?.settings?.noNote?.takeIf { noes.isNotEmpty() }
+
+    val hasFoot = page.line != null || words.state != null || yeses.isNotEmpty() || page.onlyDecline != null || signed?.let { it.yes != null || it.noYes != null } == true || waits != null || noNote != null
 
     @Composable
     fun Answers() {
@@ -92,6 +95,7 @@ internal class Foot(
             is TextIs.Here -> if (!waits.wasRead) return GoesOn()
             null -> Unit
         }
+        noNote?.let { ApprovalNote(it) }
         // What they allow stands further down on the page. When there are too many rows for the page, the button opens a sheet with them, and the
         // yes on that sheet waits until its last row was seen. So only options whose rows stand on this page wait here.
         val (unread, others) = yeses.partition { !wasSeen || it.waitsForTheEnd && it.signs?.rows?.onASheet == false }

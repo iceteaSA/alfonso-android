@@ -175,6 +175,19 @@ fn an_answer_that_is_not_understood_is_never_a_yes() {
         (removed.given.effect, removed.given.answer),
         (Effect::Removed, line("Removed"))
     );
+
+    // A computer that says what it was: a permission is revoked, and a "Don't allow" is removed.
+    for (was, effect) in [
+        ("allow", Effect::Revoked),
+        ("deny", Effect::Removed),
+        ("of tomorrow", Effect::Removed),
+    ] {
+        let entry = with(
+            entry("0-0", NOON),
+            json!({"kind": "permission_removed", "choice": {"effect": "remove"}, "was": was}),
+        );
+        assert_eq!(row(entry).given.effect, effect, "{was}");
+    }
 }
 
 #[test]

@@ -7,7 +7,7 @@ data class ShellPage(
     val row: ShellRow,
     /** The command as it was written, on as many lines. Its secrets are masked. */
     val command: String,
-    /** Code Tools has cut the command. */
+    /** Agent Foundational Toolkit has cut the command. */
     val isCommandCut: Boolean,
     /** What it has printed. None until something of it is here. */
     val output: ShellOutput?,

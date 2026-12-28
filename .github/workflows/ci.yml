@@ -136,6 +136,22 @@ jobs:
           path: target/gradle/*/pictures/**
           retention-days: 7
 
+  screens-lint:
+    name: Lint of the screens
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/android
+      - name: Android's own check of every module
+        env:
+          GRADLE_OPTS: -Dorg.gradle.workers.max=2
+        run: |
+          source scripts/android-env.sh
+          ./gradlew --continue lintDebug
+
   app:
     name: The app and its bridge to the core
     runs-on: ubuntu-latest

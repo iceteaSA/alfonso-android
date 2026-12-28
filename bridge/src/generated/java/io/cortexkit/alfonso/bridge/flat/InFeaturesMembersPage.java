@@ -44,6 +44,10 @@ public final class InFeaturesMembersPage extends Table {
   public boolean facesSame() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public boolean hasTrouble() { return 0 != __offset(16); }
   public int trouble() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble refused() { return refused(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble refused(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble repairRefused() { return repairRefused(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble repairRefused(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesMembersPage(FlatBufferBuilder builder,
       int itsOffset,
@@ -52,8 +56,12 @@ public final class InFeaturesMembersPage extends Table {
       boolean computersSame,
       int facesOffset,
       boolean facesSame,
-      int trouble) {
-    builder.startTable(7);
+      int trouble,
+      int refusedOffset,
+      int repairRefusedOffset) {
+    builder.startTable(9);
+    InFeaturesMembersPage.addRepairRefused(builder, repairRefusedOffset);
+    InFeaturesMembersPage.addRefused(builder, refusedOffset);
     InFeaturesMembersPage.addFaces(builder, facesOffset);
     InFeaturesMembersPage.addComputers(builder, computersOffset);
     InFeaturesMembersPage.addIts(builder, itsOffset);
@@ -64,7 +72,7 @@ public final class InFeaturesMembersPage extends Table {
     return InFeaturesMembersPage.endInFeaturesMembersPage(builder);
   }
 
-  public static void startInFeaturesMembersPage(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInFeaturesMembersPage(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addIts(FlatBufferBuilder builder, int itsOffset) { builder.addOffset(0, itsOffset, 0); }
   public static void addItsSame(FlatBufferBuilder builder, boolean itsSame) { builder.addBoolean(1, itsSame, false); }
   public static void addComputers(FlatBufferBuilder builder, int computersOffset) { builder.addOffset(2, computersOffset, 0); }
@@ -76,6 +84,8 @@ public final class InFeaturesMembersPage extends Table {
   public static void startFacesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addFacesSame(FlatBufferBuilder builder, boolean facesSame) { builder.addBoolean(5, facesSame, false); }
   public static void addTrouble(FlatBufferBuilder builder, int trouble) { builder.addByte(6, (byte) trouble, (byte) 0); }
+  public static void addRefused(FlatBufferBuilder builder, int refusedOffset) { builder.addOffset(7, refusedOffset, 0); }
+  public static void addRepairRefused(FlatBufferBuilder builder, int repairRefusedOffset) { builder.addOffset(8, repairRefusedOffset, 0); }
   public static int endInFeaturesMembersPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

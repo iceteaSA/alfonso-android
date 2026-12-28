@@ -23,7 +23,7 @@ pub(crate) const VIEW_READ: &str = "session.view_read";
 /// The runner that a session is recorded with, at Entorhinal.
 pub(crate) const FIND_RUNNER: &str = "agent.session_for_harness";
 
-/// The commands of a Fonso, at Code Tools.
+/// The commands of a Fonso, at Agent Foundational Toolkit.
 pub(crate) const SHELLS: &str = "shells.watch";
 
 /// What one of them prints.

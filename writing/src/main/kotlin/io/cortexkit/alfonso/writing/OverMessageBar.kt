@@ -1,7 +1,9 @@
 package io.cortexkit.alfonso.writing
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -253,9 +255,13 @@ private fun EndOf(end: Ended, words: CommandWords, does: (OnOver) -> Unit) {
     }
     Progress(say(words.ended(end)), sign = sign, tone = tone)
     if (end.facts.isNotEmpty()) FactGrid(end.facts.map { it.shown(words) })
-    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+    // With large letters the second one goes into a line of its own.
+    FlowRow(
+        Modifier.fillMaxWidth(), if (end.opens == null) Arrangement.End else Arrangement.SpaceBetween, Arrangement.spacedBy(8.dp),
+        itemVerticalAlignment = Alignment.CenterVertically,
+    ) {
         end.opens?.let { opens -> SmallButton(say(words.opens(opens.kind)), { does(OnOver.OpensIt(opens)) }) }
-        Box(Modifier.weight(1f), Alignment.CenterEnd) { SmallButton(say(R.string.command_dismiss), { does(OnOver.Dismisses) }) }
+        SmallButton(say(R.string.command_dismiss), { does(OnOver.Dismisses) })
     }
 }
 

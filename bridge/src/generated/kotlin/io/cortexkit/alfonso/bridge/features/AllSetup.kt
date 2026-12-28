@@ -4,11 +4,13 @@ package io.cortexkit.alfonso.bridge.features
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.setup.ApplyButton
 import io.cortexkit.alfonso.bridge.setup.Model
 import io.cortexkit.alfonso.bridge.setup.Place
 import io.cortexkit.alfonso.bridge.setup.QuestionId
 import io.cortexkit.alfonso.bridge.setup.QuietKind
+import io.cortexkit.alfonso.bridge.setup.Refused
 import io.cortexkit.alfonso.bridge.setup.Until
 import io.cortexkit.alfonso.bridge.setup.Zone
 
@@ -123,4 +125,16 @@ data class SetupPage(
     val faces: List<FaceOf>,
     /** What the models on the page are called. One that isn't in here is shown by its id. */
     val models: List<NameOfModel>,
+    /** Why the selected program has no models to offer. */
+    val modelsTrouble: Trouble?,
+    /** More about refused taps on the page, where it says only that they didn't work and the computer has said why. */
+    val refused: List<SetupRefused>,
+)
+
+/** Why a tap was refused. */
+data class SetupRefused(
+    /** Which one. */
+    val of: Refused,
+    /** Why. */
+    val trouble: Trouble,
 )

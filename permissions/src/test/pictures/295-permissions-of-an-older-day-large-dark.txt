@@ -7,8 +7,8 @@ tab “History”, not chosen  212,92.7 131.7x46.3
     235.7,100.7 84.3x30.3 History
 text “What your Fonsos may do without asking you. Checked just now.”  24,146 312x104
     24,146 312x104 in 3 lines What your Fonsos may do without asking you. Checked just now.
-text “The permissions on home-pc were restored from December 20. Some that you removed since then may be back.”  62,278 266x224
-    62,278 266x224 in 6 lines The permissions on home-pc were restored from December 20. Some that you removed since then may be back.
+text “The permissions on home-pc were restored from December 20. Some that you revoked since then may be back.”  62,278 266x224
+    62,278 266x224 in 6 lines The permissions on home-pc were restored from December 20. Some that you revoked since then may be back.
 button “Dismiss”  62,502 133x48
     80,508 97x36 Dismiss
 field “Search permissions, ”  16,576 328x48

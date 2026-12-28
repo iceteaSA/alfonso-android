@@ -532,6 +532,11 @@ internal class ProgramsDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInProgramsModelsWhy.addVariant(to, FlatInProgramsModelsWhyVariant.SwitchedOff)
             FlatInProgramsModelsWhy.endInProgramsModelsWhy(to)
         }
+        ModelsWhyOfPrograms.KeysWithheld -> {
+            FlatInProgramsModelsWhy.startInProgramsModelsWhy(to)
+            FlatInProgramsModelsWhy.addVariant(to, FlatInProgramsModelsWhyVariant.KeysWithheld)
+            FlatInProgramsModelsWhy.endInProgramsModelsWhy(to)
+        }
     }
 
     fun inProgramsShown(from: ShownOfPrograms): Int = when (from) {

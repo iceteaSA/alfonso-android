@@ -18,7 +18,9 @@ use phone_members::{
 use phone_rooms::{Fault, MakingState, RoomKind, RoomState};
 use serde_json::{Value, json};
 
-use crate::by_hand::{PAGE, Phone, computer, facts, fonso, later};
+use crate::by_hand::{
+    PAGE, Phone, TOO_OLD, computer, facts, fonso, later, refused_with_a_reason, words,
+};
 
 /// The core reads the open room again after this time.
 const READS_AFTER: Millis = 2_000;
@@ -743,6 +745,35 @@ fn the_sheet_ends_with_the_room_that_was_made() {
     };
     assert_eq!((made.room.as_str(), made.is_there), ("rm_1", true));
     assert_eq!(phone.hears(Event::Closed(PAGE)), []);
+}
+
+/// "The computer couldn't complete this room action." says nothing about why.
+#[test]
+fn a_room_that_wasnt_made_for_an_unknown_reason_says_what_the_computer_says() {
+    for (code, expected) in [
+        ("a_code_of_tomorrow", Some(TOO_OLD.to_owned())),
+        ("title_too_long", None),
+        // About one Fonso, and nobody can say which.
+        ("agent_unknown", Some(TOO_OLD.to_owned())),
+    ] {
+        let mut phone = Phone::new(Members::new(Random::system()), studio(None));
+        phone.hears(Event::Opened(PAGE, Open::NewRoom(Draft::default())));
+        phone.hears(Event::Input(PAGE, Did::Title("Release planning".into())));
+        let orders = phone.hears(Event::Input(PAGE, Did::Create));
+        let [Order::Tap(tap)] = &orders[..] else {
+            panic!("{orders:?}");
+        };
+        phone.hears(Event::Tapped(tap.number, refused_with_a_reason(code)));
+        assert_eq!(
+            phone.page().refused.as_deref().map(words),
+            expected,
+            "{code}"
+        );
+        assert_eq!(phone.page().repair_refused, None);
+        // The next try begins without it.
+        phone.hears(Event::Input(PAGE, Did::Create));
+        assert_eq!(phone.page().refused, None);
+    }
 }
 
 /// While nobody knows the members, the sheet can only say what stands in the way, and it has that from the room's page.

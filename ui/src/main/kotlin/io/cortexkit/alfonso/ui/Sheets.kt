@@ -145,14 +145,15 @@ fun rememberSheet(about: Any? = null): SheetState = remember(about) { SheetState
  * @param closeAtStart a close button alongside the title, even when there is no caption.
  * @param top a [SheetTop] in place of the title, for a sheet that is closed with a button of its own.
  * @param isUnkept whether the form has changes it would lose on close, beyond what its fields report.
+ * @param isFull whether it takes the available height even when the words need less room.
  */
 @Composable
 fun Sheet(
     onClose: () -> Unit, title: Words, words: Words? = null, isHeld: Boolean = false, foot: (@Composable ColumnScope.(close: () -> Unit) -> Unit)? = null,
     state: SheetState = rememberSheet(), onBack: (() -> Unit)? = null, onEnd: (() -> Unit)? = null,
     over: Words? = null, closeAtStart: Boolean = over != null, top: (@Composable () -> Unit)? = null, isUnkept: () -> Boolean = { false },
-    content: @Composable ColumnScope.() -> Unit = {},
-) = Rising(onClose, title, isHeld, onBack = onBack, isUnkept = isUnkept) { layer, close ->
+    isFull: Boolean = false, content: @Composable ColumnScope.() -> Unit = {},
+) = Rising(onClose, title, isHeld, isFull = isFull, onBack = onBack, isUnkept = isUnkept) { layer, close ->
     val scroll = state.scroll
     val overlays = LocalOverlays.current
     val looks = if (onEnd == null || state.isEndDrawn) Modifier else Modifier.drawWithContent {
@@ -472,6 +473,7 @@ private fun Rising(
             if (unkept.isAny || isUnkept()) asks = true else onClose()
         }
     }
+    LeavesFieldBelow()
     SheetOver(closes) { over -> Risen(over, title, isHeld, isFull, closes, unkept, follows, content) }
     BackHandler(onBack = onBack ?: closes)
     if (asks) DiscardChanges({ asks = false }) {

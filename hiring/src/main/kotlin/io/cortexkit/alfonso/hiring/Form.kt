@@ -115,9 +115,11 @@ fun HiringForm(
                 }
             }
         }
-        val noModels = if (programLine != null) null else HiringWords.modelsNote(page.models, form.computer) ?: HiringWords.noModels(form)
+        val trouble = page.modelsTrouble
+        if (trouble != null) item("models-trouble") { io.cortexkit.alfonso.ui.things.TroubleLines(trouble, actions = null) }
+        val noModels = if (programLine != null || trouble != null) null else HiringWords.modelsNote(page.models, form.computer) ?: HiringWords.noModels(form)
         if (noModels != null) note(say(noModels))
-        if (why == NotYet.ModelMissing && noModels == null && programLine == null) {
+        if (why == NotYet.ModelMissing && noModels == null && programLine == null && trouble == null) {
             note(say(HiringWords.cannotYet(why, form.name.most)))
         }
         HiringWords.runnerNote(form)?.let { note(say(it)) }

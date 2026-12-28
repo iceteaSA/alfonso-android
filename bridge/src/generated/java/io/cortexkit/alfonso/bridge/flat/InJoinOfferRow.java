@@ -35,22 +35,27 @@ public final class InJoinOfferRow extends Table {
   public ByteBuffer nameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
   public io.cortexkit.alfonso.bridge.flat.InJoinOfferState state() { return state(new io.cortexkit.alfonso.bridge.flat.InJoinOfferState()); }
   public io.cortexkit.alfonso.bridge.flat.InJoinOfferState state(io.cortexkit.alfonso.bridge.flat.InJoinOfferState obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble() { return trouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInJoinOfferRow(FlatBufferBuilder builder,
       int computerOffset,
       int nameOffset,
-      int stateOffset) {
-    builder.startTable(3);
+      int stateOffset,
+      int troubleOffset) {
+    builder.startTable(4);
+    InJoinOfferRow.addTrouble(builder, troubleOffset);
     InJoinOfferRow.addState(builder, stateOffset);
     InJoinOfferRow.addName(builder, nameOffset);
     InJoinOfferRow.addComputer(builder, computerOffset);
     return InJoinOfferRow.endInJoinOfferRow(builder);
   }
 
-  public static void startInJoinOfferRow(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInJoinOfferRow(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(0, computerOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
   public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(2, stateOffset, 0); }
+  public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(3, troubleOffset, 0); }
   public static int endInJoinOfferRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // computer

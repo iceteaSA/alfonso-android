@@ -409,7 +409,9 @@ fn ended(result: Result<Vec<u8>, Failure>) -> End {
     match result {
         Ok(body) => End::Answer(body),
         Err(Failure::Refused { code, .. }) => End::Refused(code),
-        Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => End::NoAnswer,
+        Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+            End::NoAnswer
+        }
     }
 }
 

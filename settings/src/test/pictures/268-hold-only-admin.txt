@@ -1,7 +1,7 @@
 sheet “Delete account”  0,584 360x236
 heading “Delete account”  22,610 128x25
     22,610 128x25 Delete account
-text “You’re the admin of an organization that has other members. Dissolve the organization or remove its other members first.”  22,642 316x66
-    22,642 316x66 in 3 lines You’re the admin of an organization that has other members. Dissolve the organization or remove its other members first.
+text “You’re the only admin of an organization that has other members. Dissolve the organization or remove its other members first.”  22,642 316x66
+    22,642 316x66 in 3 lines You’re the only admin of an organization that has other members. Dissolve the organization or remove its other members first.
 button “OK”  16,724 328x52
     169.3,739.7 21.3x21 OK

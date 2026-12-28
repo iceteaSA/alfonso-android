@@ -34,26 +34,29 @@ import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.TroubleLines
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.QuotaWords
 import io.cortexkit.alfonso.words.R
 
 @Composable
-internal fun QuotaAccount(account: OpenAccount, words: QuotaWords, does: (OnQuotas) -> Unit) {
+internal fun QuotaAccount(account: OpenAccount, words: QuotaWords, does: (OnQuotas) -> Unit, actions: TroubleActions?) {
     val page = account.page
     val close = { does(OnQuotas.Close) }
     val working = page?.resets?.rows?.any { it.button == Button.Working } == true
     val title = page?.row?.name?.let(::exact) ?: page?.providerName?.let(::own) ?: say(R.string.quotas_title)
-    Sheet(close, title, isHeld = working, over = page?.providerName?.let(::own), closeAtStart = true) {
+    Sheet(close, title, isHeld = working, over = page?.providerName?.let(::own), closeAtStart = true, isFull = page?.row?.trouble != null) {
         WatchHand(does) {
             Column {
                 if (page == null) {
                     Note(say(words.notThereYet()))
                 } else {
+                    page.row.trouble?.let { TroubleLines(it, actions) }
                     words.standing(page)?.let { Note(say(it)) }
                     page.organisation?.let { Note(own(it)) }
                     AccountLimits(page, words)
-                    page.resets?.let { SavedResets(it, page, words) { does(OnQuotas.Held(account.key, it)) } }
+                    page.resets?.let { SavedResets(it, page, words, actions) { does(OnQuotas.Held(account.key, it)) } }
                     Reading(page, words)
                     page.resets?.takeIf { it.byItself == ResetUse.ByHand }?.let { Note(say(words.byItself(page, it))) }
                 }
@@ -70,7 +73,7 @@ private fun AccountLimits(page: AccountPage, words: QuotaWords) {
         Card {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) { for (limit in row.limits) QuotaLimit(limit, words, exactTime = true) }
         }
-    } else if (row.age is Age.NoReading) {
+    } else if (row.age is Age.NoReading && row.trouble == null) {
         Note(say(words.notThereYet()))
     }
     if (row.unmetered.isNotEmpty()) {
@@ -119,7 +122,7 @@ internal fun MeterWords(title: Words, value: Words?) {
 }
 
 @Composable
-private fun SavedResets(resets: SavedResets, page: AccountPage, words: QuotaWords, hold: (io.cortexkit.alfonso.bridge.quotas.ResetKind?) -> Unit) {
+private fun SavedResets(resets: SavedResets, page: AccountPage, words: QuotaWords, actions: TroubleActions?, hold: (io.cortexkit.alfonso.bridge.quotas.ResetKind?) -> Unit) {
     Section(say(R.string.quotas_saved_resets))
     Card {
         Paragraph(say(words.available(resets)), Letters.Title)
@@ -143,7 +146,9 @@ private fun SavedResets(resets: SavedResets, page: AccountPage, words: QuotaWord
             HoldButton(say(words.button(button)), { hold(row.kind) }, press)
             if (press == Press.Yes && below != null) Note(below)
         }
-        row.outcome?.let { outcome -> timed { words.outcome(outcome, page, it) }?.let { Note(it) } }
+        val trouble = row.trouble
+        if (trouble != null) TroubleLines(trouble, actions)
+        else row.outcome?.let { outcome -> timed { words.outcome(outcome, page, it) }?.let { Note(it) } }
     }
     if (resets.byItself != ResetUse.ByHand) Note(say(words.byItself(page, resets)))
 }
@@ -156,12 +161,14 @@ private fun Reading(page: AccountPage, words: QuotaWords) {
         row.plan?.let { Line(say(R.string.quotas_plan), own(it)) }
         val read = timed { words.read(page, it) } ?: say(R.string.quota_no_number)
         Line(say(R.string.quotas_read), read)
-        when (val age = row.age) {
-            is Age.Old -> timed { words.age(age, it) }?.let { Line(say(R.string.quotas_refresh), it) }
-            is Age.Stale -> timed { words.refresh(age, it) }?.let { Line(say(R.string.quotas_refresh), it) }
-            Age.Fresh, is Age.NoReading -> Unit
+        if (row.trouble == null) {
+            when (val age = row.age) {
+                is Age.Old -> timed { words.age(age, it) }?.let { Line(say(R.string.quotas_refresh), it) }
+                is Age.Stale -> timed { words.refresh(age, it) }?.let { Line(say(R.string.quotas_refresh), it) }
+                Age.Fresh, is Age.NoReading -> Unit
+            }
+            words.whyNot(row.age)?.let { Line(say(R.string.quotas_why), say(it)) }
         }
-        words.whyNot(row.age)?.let { Line(say(R.string.quotas_why), say(it)) }
         words.on(page)?.let { Line(say(R.string.quotas_on), say(it)) }
     }
 }

@@ -2,32 +2,32 @@ sheet “harbour-walk #14”  0,64 360x756
 heading “harbour-walk #14”  22,100 270x25
     22,100 270x25 harbour-walk #14
 button “Close”  302,92 44x44
-text “Reaches, Juniper”  32,145 296x22
-    32,147 49.3x18 Reaches
-    142,145 50x22 Juniper
-text “Runs on, A pull request gets feedback”  32,174 296x44
-    32,176 47.3x18 Runs on
-    142,174 186x44 in 2 lines A pull request gets feedback
-text “Computer, home-pc”  32,225 296x22
-    32,227 57.3x18 Computer
-    142,225 58.3x22 home-pc
-text “Current version, 3”  32,254 296x22
-    32,256 88.3x18 Current version
-    142,254 8.3x22 3
-heading “Recent runs, RECENT RUNS”  22,318 96.7x18
-    22,318 96.7x18 RECENT RUNS
-text “pull_request, Succeeded, 4m ago”  16,344 328x64
-    32,356 79.7x21 Succeeded
-    32,377 88x19 pull_request
-    280.7,366.3 47.3x19 4m ago
-text “check_run, Failed, 2h ago”  16,408 328x64
-    32,420 43.7x21 Failed
-    32,441 66x19 check_run
-    285.3,430.3 42.7x19 2h ago
-button “Manifest”  16,484 328x50
-    32,498.7 64x21 Manifest
-text “Comes with a Fonso’s persona or a package, so it can’t be uninstalled here. Change that on home-pc instead.”  58,558 272x60
-    58,558 272x60 in 3 lines Comes with a Fonso’s persona or a package, so it can’t be uninstalled here. Change that on home-pc instead.
+text “Reaches, Juniper”  32,138 296x9
+    32,127 49.3x18 Reaches
+    142,125 50x22 Juniper
+text “Runs on, A pull request gets feedback”  32,154 296x44
+    32,156 47.3x18 Runs on
+    142,154 186x44 in 2 lines A pull request gets feedback
+text “Computer, home-pc”  32,205 296x22
+    32,207 57.3x18 Computer
+    142,205 58.3x22 home-pc
+text “Current version, 3”  32,234 296x22
+    32,236 88.3x18 Current version
+    142,234 8.3x22 3
+heading “Recent runs, RECENT RUNS”  22,298 96.7x18
+    22,298 96.7x18 RECENT RUNS
+text “pull_request, Succeeded, 4m ago”  16,324 328x64
+    32,336 79.7x21 Succeeded
+    32,357 88x19 pull_request
+    280.7,346.3 47.3x19 4m ago
+text “check_run, Failed, 2h ago”  16,388 328x64
+    32,400 43.7x21 Failed
+    32,421 66x19 check_run
+    285.3,410.3 42.7x19 2h ago
+button “Manifest”  16,464 328x50
+    32,478.7 64x21 Manifest
+text “Comes with a Fonso’s persona or a package, so it can’t be uninstalled here. Change the persona or the package on home-pc instead.”  58,538 272x80
+    58,538 272x80 in 4 lines Comes with a Fonso’s persona or a package, so it can’t be uninstalled here. Change the persona or the package on home-pc instead.
 button “Pause”  16,642 328x52
     157.7,657.7 45x21 Pause
 text “Pausing also stops a run that’s under way.”  24,704 312x18

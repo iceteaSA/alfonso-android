@@ -200,7 +200,7 @@ pub const CROSS_AS: &[CrossAs] = &[
         seen_from: &["phone_bytes"],
         how: "phone_bytes::shown::approval_sentence_slots({})",
         back: None,
-        example: "random.some::<_, Vec<_>>(|random| random.maybe(make_in_approvalwords_sentence))",
+        example: "random.some::<_, Vec<_>>(|random| random.maybe(make_in_sentences_sentence))",
     },
     CrossAs {
         member: "approval_words::SignedWords::lengths",
@@ -208,7 +208,7 @@ pub const CROSS_AS: &[CrossAs] = &[
         seen_from: &["phone_bytes"],
         how: "phone_bytes::shown::approval_sentence_slots({})",
         back: None,
-        example: "random.some::<_, Vec<_>>(|random| random.maybe(make_in_approvalwords_sentence))",
+        example: "random.some::<_, Vec<_>>(|random| random.maybe(make_in_sentences_sentence))",
     },
     // Rust keeps the list closed, so that nobody can look for a file in another way than its own.
     CrossAs {
@@ -436,12 +436,6 @@ pub const GIVEN_BACK: &[&str] = &[
 ///
 /// A whole variant can stand here, too, of a type that only comes up: then Kotlin can't give it.
 const LEFT_OUT: &[(&str, Option<&str>, Option<&str>)] = &[
-    // The pattern is for the language table; the screen renders the finished parts.
-    (
-        "approval_words::Sentence::key",
-        None,
-        Some("approval_words::Key::Parts"),
-    ),
     // The picture is named beside it, and nobody shows the id.
     ("phone_alerts::Show::fonso", None, None),
     // Rust itself writes into the record what has happened.
@@ -450,6 +444,12 @@ const LEFT_OUT: &[(&str, Option<&str>, Option<&str>)] = &[
     ("phone_approval::Check::number", None, None),
     // Only the rules of the page need it.
     ("phone_approval::Section::preselected", None, None),
+    // What a computer says about a refusal gets its words in Rust, and the page has them beside it.
+    ("phone_join::WhyNotPaired::Failed::0", None, Some("None")),
+    ("phone_hiring::Reason::reasons", None, Some("None")),
+    ("phone_makeup::NotSaved::reasons", None, Some("None")),
+    ("phone_makeup::Said::Refused::reasons", None, Some("None")),
+    ("phone_setup::Refusal::Code::reasons", None, Some("None")),
     // Rust counts in bytes and a screen in letters, which are in the tint of the note.
     ("phone_notes::Place::bytes", None, None),
     // Only `phone-all` knows what is in them, and so the bridge gives it beside them, see `phone_bytes::OfFeature`.
@@ -530,22 +530,15 @@ const NAMES: &[(&str, &str)] = &[
     ("approval_words::CheckTitle::App::0", "sentence"),
     ("approval_words::Headline::Card::0", "title"),
     ("approval_words::Headline::App::0", "sentence"),
-    ("approval_words::Part::Words::0", "text"),
-    ("approval_words::Part::Quoted::0", "text"),
-    ("approval_words::Part::Plain::0", "text"),
-    ("approval_words::Part::Number::0", "number"),
-    ("approval_words::Part::Money::0", "text"),
     ("approval_words::SettingValue::Own::0", "text"),
     ("approval_words::SettingValue::App::0", "sentence"),
     ("approval_words::Covers::Fonso::0", "id"),
     ("approval_words::Covers::Project::0", "id"),
     ("approval_words::Covers::Workspace::0", "id"),
-    ("approval_words::Whose::Fonso::0", "id"),
-    ("approval_words::Whose::Computer::0", "id"),
-    ("approval_words::Whose::Plugin::0", "id"),
-    ("approval_words::Whose::Service::0", "id"),
-    ("approval_words::Whose::Project::0", "id"),
-    ("approval_words::Whose::Workspace::0", "id"),
+    ("sentences::Piece::Words::0", "text"),
+    ("sentences::Piece::Count::0", "number"),
+    ("sentences::Piece::Size::0", "bytes"),
+    ("sentences::Piece::Duration::0", "millis"),
     ("phone_chat::Why::ProgramIsOff::0", "name"),
     ("phone_chat::Why::Restoring::0", "text"),
     ("phone_display::Opens::Artifact::0", "id"),

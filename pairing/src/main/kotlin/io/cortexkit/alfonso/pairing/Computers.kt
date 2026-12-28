@@ -2,6 +2,8 @@ package io.cortexkit.alfonso.pairing
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -9,10 +11,12 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.AccountComputers
 import io.cortexkit.alfonso.bridge.AccountRow
 import io.cortexkit.alfonso.bridge.AccountTrouble
+import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.join.Again
 import io.cortexkit.alfonso.bridge.join.Page
@@ -33,12 +37,16 @@ import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.NumberedWords
 import io.cortexkit.alfonso.ui.Row
 import io.cortexkit.alfonso.ui.RowsCard
+import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Section
+import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Stands
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Waiting
+import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.DeletionCard
 import io.cortexkit.alfonso.ui.things.named
 import io.cortexkit.alfonso.words.AppWords
 import io.cortexkit.alfonso.words.JoinWords
@@ -54,14 +62,17 @@ private const val COMMAND = "ck callosum pair --qr"
 @Composable
 internal fun NoComputerPage(
     page: Page.NoComputer, phone: ThisPhone, account: AccountComputers?, unfinished: List<Unfinished>, does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit,
-    trouble: AccountTrouble?, camera: @Composable (Scanning) -> Unit,
+    trouble: AccountTrouble?, actions: NoComputerActions?, camera: @Composable (Scanning) -> Unit,
 ) {
     var isAdding by rememberSaveable { mutableStateOf(false) }
-    if (!page.afterAll) return AddComputer(phone, account, unfinished, does, goes, { isAdding = false }, isFirst = !isAdding, adds = { isAdding = true }, signsOut = true, trouble = trouble, camera = camera)
+    if (!page.afterAll) return AddComputer(
+        phone, account, unfinished, does, goes, { isAdding = false }, isFirst = !isAdding, adds = { isAdding = true }, signsOut = true,
+        trouble = trouble, noComputer = actions, camera = camera,
+    )
     Back(does)
     val heading = JoinWords.page(page) ?: return
-    FullPage(
-        say(heading.title),
+    FirstComputerPage(
+        say(heading.title), actions,
         foot = {
             MainButton(say(R.string.scan_title), { does(OnJoining.Close); isAdding = true })
             MainButton(say(R.string.leave_phone_yes), { goes(ToJoining.SignOut) }, look = ButtonLook.DangerPlain)
@@ -69,10 +80,31 @@ internal fun NoComputerPage(
     ) { heading.text?.let { FullWords(say(it)) } }
 }
 
+/** Account actions and the setup instructions share the scroll, but the settings button stays above them. */
+@Composable
+private fun FirstComputerPage(
+    title: Words, actions: NoComputerActions?, foot: (@Composable ColumnScope.() -> Unit)?, content: @Composable ColumnScope.() -> Unit,
+) {
+    val settings = actions?.settings
+    val deletion = actions?.deletion
+    FullPage(
+        title, foot,
+        action = if (settings == null) null else ({ RoundButton(Sign.Gear, say(R.string.menu_settings), settings) }),
+        beforeTitle = if (actions == null || deletion == null) null else ({
+            DeletionCard(deletion, { actions.does(OnAccount.CancelDeletion(it)) }, { actions.does(OnAccount.LookAgain) })
+            Spacer(Modifier.height(16.dp))
+        }),
+        content = content,
+    )
+}
+
 /** Nobody has a computer in this account yet, as far as the account has said. */
 @Composable
-private fun InstallPage(hasCome: Boolean, unfinished: List<Unfinished>, trouble: AccountTrouble?, does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit, adds: () -> Unit) {
-    FullPage(say(R.string.no_computer_title), foot = { SignOut(goes) }) {
+private fun InstallPage(
+    hasCome: Boolean, unfinished: List<Unfinished>, trouble: AccountTrouble?, does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit, adds: () -> Unit,
+    actions: NoComputerActions?,
+) {
+    FirstComputerPage(say(R.string.no_computer_title), actions, foot = { SignOut(goes) }) {
         AllUnfinished(unfinished) { does(OnJoining.LookAgain(it)) }
         FullWords(say(R.string.no_computer_text), listOf(Mark(own(INSTALL))))
         MainButton(say(R.string.no_computer_share), { goes(ToJoining.ShareLink) })
@@ -116,7 +148,7 @@ private enum class Then { Scan, Paste, Confirm }
 fun AddComputer(
     phone: ThisPhone, account: AccountComputers?, unfinished: List<Unfinished>, does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit, onBack: () -> Unit,
     isAgain: Boolean = false, isFirst: Boolean = false, adds: () -> Unit = {}, signsOut: Boolean = false, trouble: AccountTrouble? = null,
-    camera: @Composable (Scanning) -> Unit,
+    noComputer: NoComputerActions? = null, camera: @Composable (Scanning) -> Unit,
 ) {
     var step by rememberSaveable { mutableStateOf(if (!isAgain) Step.Show else if (phone.network == NetworkRight.ToAsk) Step.Network else Step.Camera) }
     val stepsBack = { if (isAgain) onBack() else step = Step.Show }
@@ -141,12 +173,13 @@ fun AddComputer(
     when (if (step == Step.Confirm && row == null) Step.Show else step) {
         Step.Show -> {
             val rows = account?.rows.orEmpty()
-            if (isFirst && rows.isEmpty()) return InstallPage(account != null, unfinished, trouble, does, goes, adds)
+            if (isFirst && rows.isEmpty()) return InstallPage(account != null, unfinished, trouble, does, goes, adds, noComputer)
             // On the very first page there's nothing to go back to, so Android closes the app.
             if (!isFirst) BackHandler(onBack = onBack)
             ShowCodePage(
                 account, unfinished, trouble, does, { goesOn(Then.Scan) }, { goesOn(Then.Paste) }, { chosen = it.key.text; goesOn(Then.Confirm) },
                 foot = if (signsOut) ({ SignOut(goes) }) else null,
+                actions = noComputer,
             )
         }
         Step.Network -> {
@@ -169,12 +202,12 @@ fun AddComputer(
 @Composable
 private fun ShowCodePage(
     account: AccountComputers?, unfinished: List<Unfinished>, trouble: AccountTrouble?, does: (OnJoining) -> Unit, scans: () -> Unit, pastes: () -> Unit, confirms: (AccountRow) -> Unit,
-    foot: (@Composable ColumnScope.() -> Unit)?,
+    foot: (@Composable ColumnScope.() -> Unit)?, actions: NoComputerActions?,
 ) {
     val rows = account?.rows.orEmpty()
     // With only one, everybody knows which computer it's about.
     val one = rows.singleOrNull()?.let { JoinWords.showCodeOf(it.name) }
-    FullPage(one?.let { say(it.title) } ?: say(R.string.scan_title), foot) {
+    FirstComputerPage(one?.let { say(it.title) } ?: say(R.string.scan_title), actions, foot) {
         AllUnfinished(unfinished) { does(OnJoining.LookAgain(it)) }
         FullWords(say(one?.text ?: JoinWords.showCode()), listOf(Mark(say(R.string.pair_app_computers)), Mark(say(R.string.pair_app_add))))
         Note(say(JoinWords.showCodeWithoutApp(COMMAND)), listOf(Mark(own(COMMAND), MarkLook.Code)))

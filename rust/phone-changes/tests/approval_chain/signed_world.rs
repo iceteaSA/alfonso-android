@@ -341,7 +341,9 @@ impl Chain {
                 Action::Reply(reply) => {
                     let end = match reply.end {
                         End::Done(Done::Kept) => Handed::Kept,
-                        End::NotSent | End::TakenBack | End::Refused(_) => Handed::NotSent,
+                        End::NotSent | End::Restoring | End::TakenBack | End::Refused(_) => {
+                            Handed::NotSent
+                        }
                         End::MaybeArrived { .. } => Handed::NotKnown,
                         End::Done(other) => panic!("{other:?}"),
                     };

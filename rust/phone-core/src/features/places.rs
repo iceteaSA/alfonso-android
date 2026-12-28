@@ -350,6 +350,7 @@ fn meaning(refusal: ChatRefusal) -> Failure {
             message: Some(message).filter(|message| !message.is_empty()),
         },
         ChatRefusal::WayLost(_) => Failure::Lost,
+        ChatRefusal::NotThere { reasons, .. } => Failure::NotThere(reasons),
     }
 }
 

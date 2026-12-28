@@ -21,9 +21,8 @@ text “GitHub: harbour-walk, Read and write files, home-pc · Ends tomorrow” 
     32,442 151.3x18 home-pc · Ends tomorrow
 button “Revoke, GitHub: harbour-walk, Revoke”  215.3,413.3 72.7x34
     228.3,422.3 46.7x16.3 Revoke
-text “Run “magick identify”, In the folder harbour-walk, studio, Revoke pending, It still counts on studio until that’s confirmed there.”  32,500 256x92
+text “Run “magick identify”, In the folder harbour-walk, studio, Revoke pending. Access may still be allowed., It still counts on studio until the change is confirmed there.”  32,500 256x92
     32,500 156.7x21 Run “magick identify”
     32,521 158.3x20 In the folder harbour-walk
     32,541 36.3x18 studio
-    32,559 92.3x18 Revoke pending
-    32,577 256x36 in 2 lines It still counts on studio until that’s confirmed there.
+    32,559 256x36 in 2 lines Revoke pending. Access may still be allowed.

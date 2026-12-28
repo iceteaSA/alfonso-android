@@ -155,7 +155,7 @@ private fun BudgetRow(row: BudgetLine, shown: Shown, faces: Map<FonsoId, Face>, 
         else -> null
     }
     if (what is What.More && title != null) {
-        Row(title, end = End.Down, onTap = { does(OnBudgets.Unfold(what.list, !what.isOpen)) })
+        Row(title, end = End.Unfolds(what.isOpen), onTap = { does(OnBudgets.Unfold(what.list, !what.isOpen)) })
         return
     }
     val waits = (what as? What.Reached)?.outcome as? Outcome.Waits

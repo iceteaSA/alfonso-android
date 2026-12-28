@@ -1,5 +1,6 @@
 use crate::{recorded::sample, support::*};
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
+use phone_causes::fakes::without_causes;
 
 pub(super) fn vectors() -> Value {
     sample("secret-delete-elsewhere-v1/samples.json")
@@ -92,7 +93,11 @@ fn every_recorded_elsewhere_exchange_keeps_the_listing_vaults_password() {
     let data = vectors();
     let recorded = data["recorded"].as_object().unwrap();
     assert_eq!(recorded.len(), 10);
-    for (name, record) in recorded {
+    // One of them also says its causes. A vault that doesn't yet is read in the same way.
+    let older = without_causes(&data["recorded"]["update_needed"]);
+    assert_ne!(older, data["recorded"]["update_needed"]);
+    let name = "update_needed".to_owned();
+    for (name, record) in recorded.iter().chain([(&name, &older)]) {
         let prepare = &record["prepare"];
         let mut rules = opened_list(&record["list"], true);
         let before = card(&rules, "sudo").key;

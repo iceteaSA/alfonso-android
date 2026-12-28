@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.BoardTrouble
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.causes.Trouble
 
 /** The page: the sheet "New room", or everything about changing the open room. */
 data class MembersPage(
@@ -24,6 +25,13 @@ data class MembersPage(
      * read again.
      */
     val trouble: BoardTrouble?,
+    /**
+     * More about a new room that wasn't made or a change of the open room that wasn't done, where the page says only
+     * that and the computer has said why.
+     */
+    val refused: Trouble?,
+    /** The same for a repair of the open room. */
+    val repairRefused: Trouble?,
 )
 
 /** A computer that can make a room or has one. */

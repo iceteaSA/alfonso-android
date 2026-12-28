@@ -741,7 +741,10 @@ fn a_whole_app_with_real_threads_draws_beside_its_loop_and_the_thread_goes() {
     // While a picture is being drawn, everything else goes on.
     let id = test.command(handle, Kind::Show(View::Bell));
     test.end_of(handle, id);
-    assert_eq!(test.look(handle).threads, 3);
+    // The look into the folder of the documents at the start has a thread, too, which can still be there on a slow machine.
+    until("only the one that draws is left beside the loop", || {
+        test.look(handle).threads == 3
+    });
     slow.gate.open();
     let all_faces = |test: &Test| {
         let mut rows = test.screens.home.rows.iter();

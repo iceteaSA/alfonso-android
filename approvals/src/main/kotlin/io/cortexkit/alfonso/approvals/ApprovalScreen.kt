@@ -22,7 +22,9 @@ import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.OnApproval
 import io.cortexkit.alfonso.bridge.TypedSecret
 import io.cortexkit.alfonso.bridge.approval.Allow
+import io.cortexkit.alfonso.bridge.approval.ChangedBy
 import io.cortexkit.alfonso.bridge.approval.FieldState
+import io.cortexkit.alfonso.bridge.approval.Fonso
 import io.cortexkit.alfonso.bridge.approval.Line
 import io.cortexkit.alfonso.bridge.approval.OpenedText
 import io.cortexkit.alfonso.bridge.approval.Page
@@ -163,7 +165,7 @@ private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, fa
     val scope = rememberCoroutineScope()
     var sheet by rememberSaveable(page.id) { mutableStateOf<String?>(null) }
     var isExact by rememberSaveable(page.id) { mutableStateOf(false) }
-    var expanded by rememberSaveable(page.id) { mutableStateOf(arrayListOf<String>()) }
+    var expanded by rememberSaveable(page.id) { mutableStateOf<List<String>>(emptyList()) }
     val lines = text?.let { rememberLines(it, state) }
     val hasCard = page.what != null
     val field = page.what?.field
@@ -181,7 +183,7 @@ private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, fa
     ) {
         if (!hasCard) item("instead") { Instead(page, words, taps, goes) }
         else approval(page, text, lines, isExact, { isExact = !isExact }, faces, foot, taps, end, words, expanded) { account ->
-            expanded = ArrayList(if (account in expanded) expanded - account else expanded + account)
+            expanded = if (account in expanded) expanded - account else expanded + account
         }
         if (field != null && editor != null) item("sealed field") {
             key(editor) {
@@ -209,8 +211,23 @@ private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, fa
 @Composable
 private fun endOfAsked(page: Page): String {
     val ends = remember(page.id) { intArrayOf(0) }
-    return remember(page.id, page.what?.copy(field = null), page.signed?.facts) { "end of what is asked ${ends[0]++}" }
+    val authors = page.signed?.changes?.map { it.changedBy?.withoutNames() }
+    return remember(page.id, page.what?.copy(field = null), page.signed?.facts, authors) { "end of what is asked ${ends[0]++}" }
 }
+
+/**
+ * The authors as the computer has named them, by their ids. What they are called is this phone's own knowledge and can come while the card is open. The
+ * request is still the same one then, so nobody has to read to its end again.
+ */
+private fun ChangedBy.withoutNames() = copy(authors = authors.map { author ->
+    when (val who = author.who) {
+        is Who.Fonso -> author.copy(who = Who.Fonso(who.fonso.withoutName()))
+        is Who.Worker -> author.copy(who = who.copy(of = who.of.withoutName()))
+        is Who.Program, is Who.QuickSession, Who.NotNamed -> author
+    }
+})
+
+private fun Fonso.withoutName() = copy(name = null, needsId = false)
 
 /** Somebody chooses that it lasts until they revoke it. What that means stands below, and they have to see it before they press. */
 @Composable
@@ -247,16 +264,22 @@ internal fun textKey(text: TextId) = "text ${text.number}"
 
 @Composable
 private fun asking(page: Page, words: Shown, face: Face, faces: (String) -> Face?): Asking {
-    val fonso = when (val who = page.who) {
-        is Who.Fonso -> who.fonso
-        is Who.Worker -> who.of
-        is Who.Program, is Who.QuickSession, Who.NotNamed, null -> null
-    }
+    val fonso = page.who?.fonso()
     val head = words.head
     val more = listOfNotNull(head.askedOn, head.work).map { say(it) }
     val pictured = head.title.namedFonso()?.let(faces) ?: face.takeIf { fonso != null }
-    return Asking(say(head.title), say(head.place), pictured?.shown(), null, if (more.isEmpty()) null else dotted(more))
+    return Asking(say(head.title), say(head.place), pictured?.shown(), fonso?.apart, if (more.isEmpty()) null else dotted(more))
 }
+
+/** The Fonso itself, or the one that a worker works for. */
+internal fun Who.fonso(): Fonso? = when (this) {
+    is Who.Fonso -> fonso
+    is Who.Worker -> of
+    is Who.Program, is Who.QuickSession, Who.NotNamed -> null
+}
+
+/** Its id, where its name is only the word of the computer that has sent the card, or belongs to another one as well. */
+internal val Fonso.apart get() = id.takeIf { needsId || name == null }
 
 /** What stands in place of a card that isn't there: it can't be read, or it's gone. */
 @Composable

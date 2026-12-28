@@ -45,11 +45,14 @@ import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.clock
+import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.rememberOffers
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.troubleBrief
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.QuotaWords
 import io.cortexkit.alfonso.words.R
@@ -59,7 +62,7 @@ enum class ToQuotas { Back, Budgets }
 
 /** Subscriptions as one list, with the account the core says is open over it. */
 @Composable
-fun QuotasScreen(page: QuotasPage?, does: (OnQuotas) -> Unit, goes: (ToQuotas) -> Unit) {
+fun QuotasScreen(page: QuotasPage?, does: (OnQuotas) -> Unit, goes: (ToQuotas) -> Unit, actions: TroubleActions? = null) {
     val list = page?.list
     val clock = clock()
     val names = page?.computers
@@ -112,7 +115,7 @@ fun QuotasScreen(page: QuotasPage?, does: (OnQuotas) -> Unit, goes: (ToQuotas) -
             }
         }
     }
-    page?.open?.let { key(it.key) { QuotaAccount(it, words, does) } }
+    page?.open?.let { key(it.key) { QuotaAccount(it, words, does, actions) } }
 }
 
 private sealed interface ProviderPiece {
@@ -161,7 +164,10 @@ private fun AccountOnCard(row: AccountRow, provider: String, words: QuotaWords, 
         Row(row.name?.let(::exact) ?: own(provider), words.person(row)?.let { say(it) }, Start.ADot(row.point.stands()), End.Arrow, open,
             tone = Tone.Soft, badges = listOfNotNull(plan, reset), titleLetters = Letters.RowName)
         Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp), verticalArrangement = Arrangement.spacedBy(7.dp)) {
-            timed { words.age(row.age, it) }?.let { Paragraph(it, Letters.Small) }
+            val age = timed { words.age(row.age, it, includesWhy = row.trouble == null) }
+            val reason = row.trouble?.let { troubleBrief(it) }
+            val line = if (age != null && reason != null) dotted(listOf(age, reason)) else age ?: reason
+            line?.let { Paragraph(it, Letters.Small) }
             for (limit in row.limits) QuotaLimit(limit, words, exactTime = false)
             for (pool in row.unmetered) Unmetered(pool, words)
             for (pool in row.credit) Credit(pool, words)

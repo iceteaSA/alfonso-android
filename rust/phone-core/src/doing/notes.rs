@@ -765,7 +765,11 @@ fn call_end(end: ChangeEnd) -> CallEnd {
         ChangeEnd::DidNotRun(NotRun::TooLarge) => CallEnd::Refused(Refusal::too_long_for_the_way()),
         // A set has no piece of a file that couldn't be read.
         ChangeEnd::DidNotRun(
-            NotRun::NoConnection | NotRun::Updating | NotRun::NotReady | NotRun::NotReadable,
+            NotRun::NoConnection
+            | NotRun::Updating
+            | NotRun::Restoring
+            | NotRun::NotReady
+            | NotRun::NotReadable,
         ) => CallEnd::DidNotRun,
         ChangeEnd::Unknown(_) => CallEnd::Unknown,
     }

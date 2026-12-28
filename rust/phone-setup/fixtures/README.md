@@ -6,6 +6,9 @@ same paths, at the commit `14ade0ec1313e0e1ea1044bdd6f34563c0ecef2a`. `agent-det
 `33d0b7c77afe5455d72416996e06467e50ae1a9d`, like the same files in `phone-details`. All the `harness-switch-app-v2` answers
 are from the tag `harness-switch-app-v2.2`; the folder README also records how to update them.
 
+The refusals with `causes` in both folders of `harness-switch-app` come from the version of `prefrontal` after 0.1.2, before its tag. Only the
+causes are new in them, and a few facts beside them.
+
 | Folder | What it's for here |
 |---|---|
 | `agent-details-v1` | with whom a Fonso works: four files of that folder |

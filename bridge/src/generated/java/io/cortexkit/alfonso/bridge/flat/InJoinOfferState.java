@@ -28,20 +28,21 @@ public final class InJoinOfferState extends Table {
   public InJoinOfferState __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public int why() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InJoinWhyNotPaired why() { return why(new io.cortexkit.alfonso.bridge.flat.InJoinWhyNotPaired()); }
+  public io.cortexkit.alfonso.bridge.flat.InJoinWhyNotPaired why(io.cortexkit.alfonso.bridge.flat.InJoinWhyNotPaired obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInJoinOfferState(FlatBufferBuilder builder,
       int variant,
-      int why) {
+      int whyOffset) {
     builder.startTable(2);
-    InJoinOfferState.addWhy(builder, why);
+    InJoinOfferState.addWhy(builder, whyOffset);
     InJoinOfferState.addVariant(builder, variant);
     return InJoinOfferState.endInJoinOfferState(builder);
   }
 
   public static void startInJoinOfferState(FlatBufferBuilder builder) { builder.startTable(2); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addWhy(FlatBufferBuilder builder, int why) { builder.addByte(1, (byte) why, (byte) 0); }
+  public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(1, whyOffset, 0); }
   public static int endInJoinOfferState(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

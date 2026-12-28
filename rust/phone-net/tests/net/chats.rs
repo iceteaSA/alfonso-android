@@ -70,8 +70,6 @@ fn a_call_brings_the_words_of_the_service_as_they_are() {
     let answers = [
         Reply::Body(b"{\"result\": 7}".to_vec()),
         Reply::Refused("session_unknown", json!({"on": "studio"})),
-        // The computer says itself that the service isn't there. That's nothing that the service has said.
-        Reply::Refused("fed_target_unavailable", Value::Null),
         Reply::Refused("fed_deadline", Value::Null),
     ];
     let mut answers = answers.into_iter();
@@ -80,7 +78,6 @@ fn a_call_brings_the_words_of_the_service_as_they_are() {
     let refusals = [
         Ok(b"{\"result\": 7}".to_vec()),
         Err(service("session_unknown", Some(json!({"on": "studio"})))),
-        Err(ChatRefusal::WayLost("fed_target_unavailable".into())),
     ];
     for (number, expected) in (1..).zip(refusals) {
         reads_the_page(&mut scene, &at, number, 20_000);
@@ -92,6 +89,61 @@ fn a_call_brings_the_words_of_the_service_as_they_are() {
     reads_the_page(&mut scene, &at, 9, 20_000);
     assert_eq!(hears(&scene), ChatReport::TooSlow(Number(9)));
     scene.nothing();
+}
+
+/// The computer says itself that the service isn't there. That's nothing that the service has said, and the library knows why.
+#[test]
+fn a_service_that_isnt_there_comes_with_the_reasons_of_the_library() {
+    let (mut scene, at) = with_chats();
+    let own = json!({"causes": [{"code": "vault_locked", "group": "locked"}]});
+    let details = [
+        (Value::Null, "part_not_answering"),
+        (json!({"host_refusal": "module_warming"}), "part_starting"),
+        (json!({"host_reason": "restoring"}), "part_restoring"),
+        // What the computer has sent itself counts more than what the library makes of the code.
+        (own, "vault_locked"),
+    ];
+    let mut answers = details.clone().into_iter();
+    at.computer.answers("session.chat_read", move |_| {
+        Reply::Refused("fed_target_unavailable", answers.next().unwrap().0)
+    });
+    for (number, (_, expected)) in (1..).zip(details) {
+        reads_the_page(&mut scene, &at, number, 20_000);
+        let ChatReport::Answered(_, Err(ChatRefusal::NotThere { code, reasons })) = hears(&scene)
+        else {
+            panic!("the reasons are missing: {expected}");
+        };
+        assert_eq!(code, "fed_target_unavailable");
+        let cause = &reasons.add_to(None)["causes"][0];
+        assert_eq!(cause["code"], expected);
+        if expected != "vault_locked" {
+            assert_eq!(cause["module"], "callosum");
+            assert_eq!(cause["values"]["target"]["id"], at.key.as_str());
+        }
+    }
+    scene.nothing();
+}
+
+/// A refusal of the computer itself that isn't about a service keeps its code, and gets the reason beside it.
+#[test]
+fn a_refusal_of_the_computer_gets_the_reasons_of_the_library_into_its_detail() {
+    let (mut scene, at) = with_chats();
+    let sent = json!({"limit": 3});
+    let answer = sent.clone();
+    at.computer.answers("session.chat_read", move |_| {
+        Reply::Refused("fed_not_exposed", answer.clone())
+    });
+    reads_the_page(&mut scene, &at, 1, 20_000);
+    let ChatReport::Answered(_, Err(ChatRefusal::Service { code, detail, .. })) = hears(&scene)
+    else {
+        panic!("it was refused");
+    };
+    let detail = detail.expect("a detail");
+    assert_eq!(
+        (&*code, &detail["limit"]),
+        ("fed_not_exposed", &sent["limit"])
+    );
+    assert_eq!(detail["causes"][0]["code"], "not_allowed_there");
 }
 
 #[test]

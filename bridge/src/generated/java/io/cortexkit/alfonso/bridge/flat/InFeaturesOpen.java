@@ -85,6 +85,8 @@ public final class InFeaturesOpen extends Table {
   public io.cortexkit.alfonso.bridge.flat.InMembersOpen open(io.cortexkit.alfonso.bridge.flat.InMembersOpen obj) { int o = __offset(58); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesOpenWorker openWorker() { return openWorker(new io.cortexkit.alfonso.bridge.flat.InFeaturesOpenWorker()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesOpenWorker openWorker(io.cortexkit.alfonso.bridge.flat.InFeaturesOpenWorker obj) { int o = __offset(60); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRestore openRestore() { return openRestore(new io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRestore()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRestore openRestore(io.cortexkit.alfonso.bridge.flat.InFeaturesOpenRestore obj) { int o = __offset(62); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesOpen(FlatBufferBuilder builder,
       int variant,
@@ -115,8 +117,10 @@ public final class InFeaturesOpen extends Table {
       int openThreadOffset,
       int openArtifactsOffset,
       int openOffset,
-      int openWorkerOffset) {
-    builder.startTable(29);
+      int openWorkerOffset,
+      int openRestoreOffset) {
+    builder.startTable(30);
+    InFeaturesOpen.addOpenRestore(builder, openRestoreOffset);
     InFeaturesOpen.addOpenWorker(builder, openWorkerOffset);
     InFeaturesOpen.addOpen(builder, openOffset);
     InFeaturesOpen.addOpenArtifacts(builder, openArtifactsOffset);
@@ -149,7 +153,7 @@ public final class InFeaturesOpen extends Table {
     return InFeaturesOpen.endInFeaturesOpen(builder);
   }
 
-  public static void startInFeaturesOpen(FlatBufferBuilder builder) { builder.startTable(29); }
+  public static void startInFeaturesOpen(FlatBufferBuilder builder) { builder.startTable(30); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addOpenPrograms(FlatBufferBuilder builder, int openProgramsOffset) { builder.addOffset(1, openProgramsOffset, 0); }
   public static void addOpenRun(FlatBufferBuilder builder, int openRunOffset) { builder.addOffset(2, openRunOffset, 0); }
@@ -179,6 +183,7 @@ public final class InFeaturesOpen extends Table {
   public static void addOpenArtifacts(FlatBufferBuilder builder, int openArtifactsOffset) { builder.addOffset(26, openArtifactsOffset, 0); }
   public static void addOpen(FlatBufferBuilder builder, int openOffset) { builder.addOffset(27, openOffset, 0); }
   public static void addOpenWorker(FlatBufferBuilder builder, int openWorkerOffset) { builder.addOffset(28, openWorkerOffset, 0); }
+  public static void addOpenRestore(FlatBufferBuilder builder, int openRestoreOffset) { builder.addOffset(29, openRestoreOffset, 0); }
   public static int endInFeaturesOpen(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

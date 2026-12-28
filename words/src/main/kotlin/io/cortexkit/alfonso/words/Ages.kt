@@ -82,6 +82,20 @@ object Ages {
         return Timed(text, plus(at, (many + 1) * unit))
     }
 
+    /** The age written out in full, such as “3 hours ago”. */
+    fun full(at: Long, now: Long): Timed {
+        val since = between(at, now)
+        val (unit, form) = when {
+            since < MINUTE -> return Timed(say(R.string.age_just_now), plus(at, MINUTE))
+            since < HOUR -> MINUTE to R.plurals.age_minutes_ago
+            since < DAY -> HOUR to R.plurals.age_hours_ago
+            else -> DAY to R.plurals.age_days_ago
+        }
+        val many = since / unit
+        val text = relative(count(form, many), many, unit, upcoming = false, RelativeStyle.SpelledOut)
+        return Timed(text, plus(at, (many + 1) * unit))
+    }
+
     /**
      * When the first of the ages of these moments changes. A list needs one alarm for all its visible rows, and this is when it
      * rings.
@@ -238,17 +252,23 @@ internal object Spans {
     fun inWords(end: Long, now: Long): Timed? {
         val left = between(now, end)
         if (left < SECOND) return null
-        val first = UNITS.indexOfFirst { left >= it.first }
-        val (unit, name) = UNITS[first]
-        val large = left / unit
-        val next = UNITS.getOrNull(first + 1)
-        val small = next?.let { left % unit / it.first } ?: 0
-        val shown = large * unit + if (next == null) 0 else small * next.first
+        val (words, shown) = inTwo(left, UNITS)
+        return Timed(words, end - shown + 1)
+    }
+
+    /** A length of time in whole words and at most two units: "2 hours, 5 minutes". Rounded down, but never to nothing. */
+    fun length(millis: Long): Sentence = inTwo(maxOf(SECOND, millis), UNITS.drop(1)).first
+
+    /** At least a second in the largest of these units and the one after it, and how much of it that says. */
+    private fun inTwo(span: Long, units: List<Pair<Long, Int>>): Pair<Sentence, Long> {
+        val first = units.indexOfFirst { span >= it.first }
+        val (unit, name) = units[first]
+        val large = span / unit
+        val next = units.getOrNull(first + 1)
+        val small = next?.let { span % unit / it.first } ?: 0
         val words = count(name, large)
-        return Timed(
-            if (next == null || small == 0L) words else say(R.string.span_two, Filling.Span(words), Filling.Span(count(next.second, small))),
-            end - shown + 1,
-        )
+        if (next == null || small == 0L) return words to large * unit
+        return say(R.string.span_two, Filling.Span(words), Filling.Span(count(next.second, small))) to large * unit + small * next.first
     }
 
     /** How long something took, in at most two units and as short as an age: "14s", "2m 14s", "1h 5m". Rounded down. */

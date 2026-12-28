@@ -14,7 +14,6 @@
 //! let mut quotas = Quotas::new(now);
 //! let studio = Computer {
 //!     key: "the key of studio".into(), number: ComputerId(1), is_here: true,
-//!     clock_ahead: Some(now.real),
 //!     offers: Some(Offers { reading: true, watch: true, reset: true }),
 //! };
 //! quotas.handle(Event::Computers(vec![studio]), now);

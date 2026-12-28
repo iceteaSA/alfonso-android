@@ -1,10 +1,10 @@
 package io.cortexkit.alfonso.approvals.legacy
 
 import io.cortexkit.alfonso.bridge.ComputerName
-import io.cortexkit.alfonso.bridge.approvalwords.Moment
-import io.cortexkit.alfonso.bridge.approvalwords.Part
-import io.cortexkit.alfonso.bridge.approvalwords.Sentence as SharedSentence
-import io.cortexkit.alfonso.words.Clock
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Of
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
 import io.cortexkit.alfonso.words.Filling
 import io.cortexkit.alfonso.words.Line
 import io.cortexkit.alfonso.words.R
@@ -14,8 +14,6 @@ import io.cortexkit.alfonso.words.applicationSentence
 import io.cortexkit.alfonso.words.fonsoName
 import io.cortexkit.alfonso.words.partName
 import io.cortexkit.alfonso.words.words
-import java.time.ZoneOffset
-import java.util.Locale
 
 // The old fixture text uses the same sanitizing and formatting as other Android sentences.
 internal fun say(resource: Int, vararg with: Filling) = Sentence(resource, null, with.asList())
@@ -23,19 +21,19 @@ internal fun count(resource: Int, count: Long, vararg with: Filling) = Sentence(
 internal fun words(resource: Int, vararg with: Filling) = Filling.Words(say(resource, *with))
 internal fun number(number: Long) = Filling.Number(number)
 internal fun nameOf(text: String?): Filling.Name? = (fonsoName(text).with.singleOrNull() as? Filling.Name)?.takeIf { it.text.isNotEmpty() }
-internal fun quoted(text: String?): Filling? = nameOf(text)?.text?.let { filling(Part.Quoted(it)) }
+internal fun quoted(text: String?): Filling? = nameOf(text)?.text?.let { filling(Piece.Quote(it, null)) }
 internal fun own(text: String?): Line? = text?.takeIf { nameOf(it) != null }?.let(Line::Own)
-internal fun marked(text: String?): Filling = quoted(text) ?: filling(Part.Quoted("…"))
+internal fun marked(text: String?): Filling = quoted(text) ?: filling(Piece.Quote("…", null))
 
-private fun filling(part: Part): Filling =
-    (SharedSentence(listOf(part)).applicationSentence().with.single() as Filling.Pieces).pieces.single()
+private fun filling(piece: Piece): Filling =
+    (SharedSentence(Language.English, listOf(piece)).applicationSentence().with.single() as Filling.Pieces).pieces.single()
 
 private val PLAIN = Regex("[A-Za-z0-9._-]*[A-Za-z0-9][A-Za-z0-9._-]*")
 private val ADDRESS = Regex("[A-Za-z0-9._:/-]*[A-Za-z0-9][A-Za-z0-9._:/-]*")
 internal fun plainOrMarked(text: String?): Filling = plainOrMarked(text, PLAIN)
 internal fun plainAddressOrMarked(text: String?): Filling = plainOrMarked(text, ADDRESS)
 private fun plainOrMarked(text: String?, plain: Regex): Filling =
-    if (text != null && plain.matches(text)) filling(Part.Plain(text)) else words(R.string.quoted, marked(text))
+    if (text != null && plain.matches(text)) filling(Piece.Name(text, Of.Address, null)) else words(R.string.quoted, marked(text))
 
 internal fun ComputerName?.named(): Filling? {
     val name = nameOf(this?.name) ?: return null
@@ -48,11 +46,10 @@ internal fun ComputerName?.first(): Filling = named() ?: words(R.string.the_comp
 internal fun theFonsoFirst(name: String?): Filling = nameOf(name) ?: words(R.string.the_fonso_first)
 internal fun aFonso(name: String?): Filling = nameOf(name) ?: words(R.string.a_fonso)
 
-// The shared approval sentences say "another service" where the app's own pages say "Unnamed service".
 internal fun knownPart(id: String): Filling? = partName(id).with.single() as? Filling.Words
-internal fun partFirst(id: String): Filling = knownPart(id) ?: words(R.string.part_of_other_first)
+internal fun partFirst(id: String): Filling = knownPart(id) ?: words(R.string.unnamed_service)
 internal fun legacyPartName(id: String): Sentence = say(R.string.name_alone, partFirst(id))
-internal fun part(id: String): Filling = knownPart(id) ?: words(R.string.part_of_other)
+internal fun part(id: String): Filling = partFirst(id)
 
 internal fun listed(parts: List<Filling>): Filling? = when (parts.size) {
     0 -> null
@@ -66,5 +63,4 @@ internal fun listed(parts: List<Filling>): Filling? = when (parts.size) {
 internal fun Sentence.always() = Timed(this, null)
 internal inline fun Timed.inside(put: (Filling) -> Sentence) = Timed(put(Filling.Words(words)), changesAt)
 
-private val clock = Clock(ZoneOffset.UTC, Locale.ROOT) { error("a steady countdown does not use a calendar") }
-internal fun countdown(until: Long, now: Long) = if (until <= now) null else Moment.Left(until).words(clock, now)
+internal fun countdown(until: Long, now: Long) = if (until <= now) null else Piece.Countdown(until).words(now)

@@ -1,6 +1,8 @@
 //! Messages to a Fonso: where they go, and what becomes of them when the Fonso isn't there.
 
-use chat_outbox::{Address, ChatShows, MessageId, Shows, State as Stands, WaitsFor, Why};
+use chat_outbox::{
+    Address, ChatShows, ForNow, MessageId, PausedBy, Shows, State as Stands, WaitsFor, Why,
+};
 use phone_store::Field;
 use phone_views::ChatOf;
 
@@ -334,6 +336,68 @@ fn runner_refuses(bench: &mut Bench, detail: serde_json::Value) {
         message: None,
     }));
     assert!(bench.changes.is_empty());
+}
+
+#[test]
+fn spend_check_outbox_distinguishes_a_pause_a_refusal_and_an_unsent_message() {
+    let mut behind = Bench::new();
+    sends(&mut behind, 1, &at(STUDIO));
+    runner_refuses(
+        &mut behind,
+        json!({"class":"transient", "runnerCode":"run_paused", "cause":"spend_check", "retryAfterMs":900_000}),
+    );
+    behind.waits(601 * SECOND);
+    assert!(matches!(
+        stands(&behind).as_slice(),
+        [Stands::Waiting {
+            what: WaitsFor::Refusal {
+                by: ForNow::ReplyPaused(PausedBy::SpendCheck),
+                until: None,
+                ..
+            },
+            ..
+        }]
+    ));
+
+    let mut refused = Bench::new();
+    sends(&mut refused, 1, &at(STUDIO));
+    runner_refuses(
+        &mut refused,
+        json!({"class":"transient", "runnerCode":"spend_check_unavailable", "retryAfterMs":900_000}),
+    );
+    refused.waits(7 * SECOND);
+    assert!(matches!(
+        stands(&refused).as_slice(),
+        [Stands::Waiting {
+            what: WaitsFor::Refusal {
+                by: ForNow::SpendCheck,
+                until: Some(_),
+                ..
+            },
+            ..
+        }]
+    ));
+
+    for (receipt, unsent) in [
+        (
+            r#"{"ok":false,"code":"not_delivered","reason":"spend_check_unavailable"}"#,
+            true,
+        ),
+        (
+            r#"{"ok":true,"runId":"r1","error":{"providerCode":"spend_check_unavailable"}}"#,
+            false,
+        ),
+    ] {
+        let mut bench = Bench::new();
+        sends(&mut bench, 1, &at(STUDIO));
+        bench.change_ends(ChangeEnd::Ran(Answer::Body(receipt.as_bytes().to_vec())));
+        assert_eq!(is_stopped(&bench, &Why::SpendCheckUnavailable), unsent);
+        let messages: Vec<Unarrived> = bench.doing.messages_of(&"ada".into());
+        assert_eq!(
+            messages.iter().any(|one| one.message.offers.send_again),
+            unsent
+        );
+    }
 }
 
 /// Somebody may have opened the Credential Vault while the person was away, and the session with the computer has stayed.

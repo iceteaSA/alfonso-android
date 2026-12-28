@@ -1,0 +1,23 @@
+sheet “mila@harbour.example”  0,64 360x756
+button “Close”  18,92 44x44
+text “Claude”  72,92.7 55x18
+    72,92.7 55x18 CLAUDE
+heading “mila@harbour.example”  72,110.7 197.7x25
+    72,110.7 197.7x25 mila@harbour.example
+text “Usage Limits couldn’t read this from the provider.”  58,156 270x42
+    58,156 270x42 in 2 lines Usage Limits couldn’t read this from the provider.
+text “plan_on_hold”  58,216.7 88x19
+    58,216.7 88x19 plan_on_hold
+button “Copy details”  249.7,216 78.3x20
+    249.7,216 78.3x20 Copy details
+heading “Reading, READING”  22,292 63.3x18
+    22,292 63.3x18 READING
+text “Plan, Max”  16,318 328x50
+    32,332.7 32x21 Plan
+    301,333.7 27x19 Max
+text “Read, 3 hours ago”  16,368 328x50
+    32,382.7 36.3x21 Read
+    254.3,383.7 73.7x19 3 hours ago
+text “On, studio”  16,418 328x50
+    32,432.7 20x21 On
+    289,433.7 39x19 studio

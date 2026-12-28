@@ -41,6 +41,12 @@ public final class InFeaturesHistoryPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector facesVector() { return facesVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector facesVector(io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean facesSame() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.CauseOn troubles(int j) { return troubles(new io.cortexkit.alfonso.bridge.flat.CauseOn(), j); }
+  public io.cortexkit.alfonso.bridge.flat.CauseOn troubles(io.cortexkit.alfonso.bridge.flat.CauseOn obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int troublesLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.CauseOn.Vector troublesVector() { return troublesVector(new io.cortexkit.alfonso.bridge.flat.CauseOn.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.CauseOn.Vector troublesVector(io.cortexkit.alfonso.bridge.flat.CauseOn.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean troublesSame() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesHistoryPage(FlatBufferBuilder builder,
       int itsOffset,
@@ -49,19 +55,23 @@ public final class InFeaturesHistoryPage extends Table {
       boolean answerSame,
       int questionOffset,
       int facesOffset,
-      boolean facesSame) {
-    builder.startTable(7);
+      boolean facesSame,
+      int troublesOffset,
+      boolean troublesSame) {
+    builder.startTable(9);
+    InFeaturesHistoryPage.addTroubles(builder, troublesOffset);
     InFeaturesHistoryPage.addFaces(builder, facesOffset);
     InFeaturesHistoryPage.addQuestion(builder, questionOffset);
     InFeaturesHistoryPage.addAnswer(builder, answerOffset);
     InFeaturesHistoryPage.addIts(builder, itsOffset);
+    InFeaturesHistoryPage.addTroublesSame(builder, troublesSame);
     InFeaturesHistoryPage.addFacesSame(builder, facesSame);
     InFeaturesHistoryPage.addAnswerSame(builder, answerSame);
     InFeaturesHistoryPage.addItsSame(builder, itsSame);
     return InFeaturesHistoryPage.endInFeaturesHistoryPage(builder);
   }
 
-  public static void startInFeaturesHistoryPage(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInFeaturesHistoryPage(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addIts(FlatBufferBuilder builder, int itsOffset) { builder.addOffset(0, itsOffset, 0); }
   public static void addItsSame(FlatBufferBuilder builder, boolean itsSame) { builder.addBoolean(1, itsSame, false); }
   public static void addAnswer(FlatBufferBuilder builder, int answerOffset) { builder.addOffset(2, answerOffset, 0); }
@@ -71,6 +81,10 @@ public final class InFeaturesHistoryPage extends Table {
   public static int createFacesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFacesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addFacesSame(FlatBufferBuilder builder, boolean facesSame) { builder.addBoolean(6, facesSame, false); }
+  public static void addTroubles(FlatBufferBuilder builder, int troublesOffset) { builder.addOffset(7, troublesOffset, 0); }
+  public static int createTroublesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startTroublesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addTroublesSame(FlatBufferBuilder builder, boolean troublesSame) { builder.addBoolean(8, troublesSame, false); }
   public static int endInFeaturesHistoryPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

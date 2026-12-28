@@ -38,11 +38,12 @@ import io.cortexkit.alfonso.words.size
  * @property notifications whether any can arrive and Android shows them. Null until it's known.
  * @property stored how many bytes the app keeps on the phone. Null until all of it was counted.
  * @property canDelete whether the deletion of the account can be asked for. Not while one waits: then the card of the account says so.
+ * @property hasComputer whether the phone is paired, even if its computer is offline.
  * @property version the app's, with the number of the build: "1.0 (12)".
  */
 data class SettingsFacts(
     val account: AccountCard, val appearance: Appearance, val notifications: Boolean?, val stored: Long?,
-    val canDelete: Boolean, val version: String,
+    val canDelete: Boolean, val version: String, val hasComputer: Boolean = true,
 )
 
 /**
@@ -61,7 +62,7 @@ enum class ToSettings {
 
     /** This app's page in Android's settings. */
     Permissions,
-    Storage, Diagnostics, Licenses, Privacy,
+    Storage, Diagnostics, Licenses, Privacy, Terms,
 
     /** What would be lost is said before anything happens, on a sheet that lies over every page. */
     RemovePhone,
@@ -77,7 +78,7 @@ fun SettingsScreen(facts: SettingsFacts, does: (OnAccount) -> Unit, goes: (ToSet
     val hasPersonalization = rememberOffers().has(AppPart.Personalization)
     Page(say(R.string.menu_settings), { goes(ToSettings.Back) }, say(R.string.page_back)) {
         item("account") { Account(facts.account, does, goes) }
-        if (hasPersonalization) item("person") {
+        if (facts.hasComputer && hasPersonalization) item("person") {
             RowsCard { Leads(R.string.profile_title, Sign.Person, { goes(ToSettings.Personalization) }, second = R.string.set_personal_text) }
         }
         item("phone") {
@@ -94,10 +95,11 @@ fun SettingsScreen(facts: SettingsFacts, does: (OnAccount) -> Unit, goes: (ToSet
         }
         item("app") {
             RowsCard {
-                Leads(R.string.recovery_vault_title, Sign.Key, { goes(ToSettings.Recovery) })
+                if (facts.hasComputer) Leads(R.string.recovery_vault_title, Sign.Key, { goes(ToSettings.Recovery) })
                 Leads(R.string.set_diagnostics, Sign.Pulse, { goes(ToSettings.Diagnostics) })
                 Leads(R.string.set_licenses, Sign.Text, { goes(ToSettings.Licenses) })
                 Leads(R.string.set_privacy, Sign.Lock, { goes(ToSettings.Privacy) })
+                Leads(R.string.legal_terms, Sign.Text, { goes(ToSettings.Terms) })
             }
         }
         item("leaving") {

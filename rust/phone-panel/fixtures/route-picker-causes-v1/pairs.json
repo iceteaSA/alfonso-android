@@ -1,0 +1,308 @@
+{
+  "mixed-program-absence": {
+    "after": {
+      "result": {
+        "catalog_version": "41",
+        "causes": [
+          {
+            "code": "program_missing",
+            "group": "not_found",
+            "values": {
+              "module": {
+                "id": "example-picker"
+              }
+            }
+          }
+        ],
+        "empty": {
+          "reason": "program_not_installed"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "before": {
+      "result": {
+        "catalog_version": "41",
+        "empty": {
+          "reason": "program_not_installed"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "request": {
+      "method": "route.head_choices",
+      "params": {
+        "runner_module": "example-picker"
+      }
+    }
+  },
+  "no-fitting-login": {
+    "after": {
+      "result": {
+        "catalog_version": "41",
+        "causes": [
+          {
+            "code": "no_matching_login",
+            "group": "sign_in"
+          }
+        ],
+        "empty": {
+          "reason": "no_login_fits"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "before": {
+      "result": {
+        "catalog_version": "41",
+        "empty": {
+          "reason": "no_login_fits"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "request": {
+      "method": "route.head_choices",
+      "params": {
+        "harness": "example-alpha",
+        "runner_module": "example-picker"
+      }
+    }
+  },
+  "nonempty": {
+    "after": {
+      "result": {
+        "catalog_version": "41",
+        "models": [
+          {
+            "model": "example-chat",
+            "pin_only": false,
+            "provider": "openai",
+            "service_tiers": [
+              "standard"
+            ],
+            "variants": []
+          }
+        ],
+        "runner_module": "example-picker"
+      }
+    },
+    "before": {
+      "result": {
+        "catalog_version": "41",
+        "models": [
+          {
+            "model": "example-chat",
+            "pin_only": false,
+            "provider": "openai",
+            "service_tiers": [
+              "standard"
+            ],
+            "variants": []
+          }
+        ],
+        "runner_module": "example-picker"
+      }
+    },
+    "request": {
+      "method": "route.head_choices",
+      "params": {
+        "harness": "example-alpha",
+        "runner_module": "example-picker"
+      }
+    }
+  },
+  "pending": {
+    "after": {
+      "result": {
+        "catalog_version": "41",
+        "causes": [
+          {
+            "code": "model_list_pending",
+            "group": "wait",
+            "values": {
+              "module": {
+                "id": "example-picker"
+              }
+            }
+          }
+        ],
+        "empty": {
+          "reason": "list_pending"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "before": {
+      "result": {
+        "catalog_version": "41",
+        "empty": {
+          "reason": "list_pending"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "request": {
+      "method": "route.head_choices",
+      "params": {
+        "runner_module": "example-picker"
+      }
+    }
+  },
+  "selected-disabled-program": {
+    "after": {
+      "result": {
+        "catalog_version": "41",
+        "causes": [
+          {
+            "code": "program_disabled",
+            "group": "settings",
+            "values": {
+              "module": {
+                "id": "example-picker"
+              }
+            }
+          }
+        ],
+        "empty": {
+          "reason": "program_switched_off"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "before": {
+      "result": {
+        "catalog_version": "41",
+        "empty": {
+          "reason": "program_switched_off"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "request": {
+      "method": "route.head_choices",
+      "params": {
+        "harness": "example-alpha",
+        "runner_module": "example-picker"
+      }
+    }
+  },
+  "settings-exclusion-outranks-withheld": {
+    "after": {
+      "result": {
+        "catalog_version": "41",
+        "causes": [
+          {
+            "code": "model_choice_disabled",
+            "group": "settings"
+          }
+        ],
+        "empty": {
+          "reason": "switched_off"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "before": {
+      "result": {
+        "catalog_version": "41",
+        "empty": {
+          "reason": "switched_off"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "request": {
+      "method": "route.head_choices",
+      "params": {
+        "harness": "example-alpha",
+        "runner_module": "example-picker"
+      }
+    }
+  },
+  "two-withheld-categories": {
+    "after": {
+      "result": {
+        "catalog_version": "41",
+        "causes": [
+          {
+            "code": "keys_withheld",
+            "group": "permission",
+            "values": {
+              "category": "llm-provider"
+            }
+          },
+          {
+            "code": "keys_withheld",
+            "group": "permission",
+            "values": {
+              "category": "llm-gateway"
+            }
+          }
+        ],
+        "empty": {
+          "categories": [
+            "llm-provider",
+            "llm-gateway"
+          ],
+          "reason": "keys_withheld"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "before": {
+      "result": {
+        "catalog_version": "41",
+        "empty": {
+          "categories": [
+            "llm-provider",
+            "llm-gateway"
+          ],
+          "reason": "keys_withheld"
+        },
+        "models": [],
+        "runner_module": "example-picker"
+      }
+    },
+    "request": {
+      "method": "route.head_choices",
+      "params": {
+        "harness": "example-alpha",
+        "runner_module": "example-picker"
+      }
+    }
+  },
+  "unknown-runner": {
+    "after": {
+      "result": {
+        "catalog_version": "41",
+        "models": [],
+        "runner_module": "example-unknown"
+      }
+    },
+    "before": {
+      "result": {
+        "catalog_version": "41",
+        "models": [],
+        "runner_module": "example-unknown"
+      }
+    },
+    "request": {
+      "method": "route.head_choices",
+      "params": {
+        "runner_module": "example-unknown"
+      }
+    }
+  }
+}

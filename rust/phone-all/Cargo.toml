@@ -41,6 +41,7 @@ phone-history = { path = "../phone-history" }
 phone-journey = { path = "../phone-journey" }
 phone-profile = { path = "../phone-profile" }
 phone-reach = { path = "../phone-reach" }
+phone-restore = { path = "../phone-restore" }
 phone-recovery = { path = "../phone-recovery" }
 phone-automations = { path = "../phone-automations" }
 phone-feature = { path = "../phone-feature" }
@@ -57,6 +58,9 @@ serde_json = { workspace = true, features = ["raw_value"] }
 sha2 = "0.10"
 
 [dev-dependencies]
+phone-causes = { path = "../phone-causes", features = ["fakes"] }
+# For what a person reads of a cause.
+sentences.workspace = true
 # The computer that prepares and takes signed permissions, and the recorded cards.
 phone-signed-fakes.workspace = true
 # These two and sha2 stand for the key of the phone in the tests of phone-verify, and the versions are the ones there.

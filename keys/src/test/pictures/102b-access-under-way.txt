@@ -7,7 +7,7 @@ text “Sign-in, Claude”  16,92 328x50
 text “mila@example.com, Signed in as”  16,142 328x50
     32,156.7 87.3x21 Signed in as
     204.3,157.7 123.7x19 mila@example.com
-button “Remove access”, can't be pressed, under way  16,204 328x50
-    32,218.7 113.3x21 Remove access
+button “Revoke”, can't be pressed, under way  16,204 328x50
+    32,218.7 53x21 Revoke
 text “Waiting for you to verify it’s you…”  16,266 328x50
     62,280.7 237.7x21 Waiting for you to verify it’s you…

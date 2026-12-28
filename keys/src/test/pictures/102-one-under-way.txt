@@ -19,7 +19,7 @@ button “Model Runner”  16,498 328x50
     32,512.7 101x21 Model Runner
 button “Sign out”, can't be pressed, under way  16,560 328x50
     32,574.7 59.7x21 Sign out
-button “Delete Claude…”, can't be pressed, under way  16,610 328x50
+button “Delete Claude…”, can't be pressed  16,610 328x50
     32,624.7 112x21 Delete Claude…
 text “Signing out…”  16,672 328x50
     62,686.7 94x21 Signing out…

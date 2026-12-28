@@ -8,9 +8,11 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.cortexkit.alfonso.bridge.AccountComputers
 import io.cortexkit.alfonso.bridge.AccountTrouble
+import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.Reason
 import io.cortexkit.alfonso.bridge.SignedOut
+import io.cortexkit.alfonso.bridge.devices.Deletion
 import io.cortexkit.alfonso.bridge.join.Page
 import io.cortexkit.alfonso.bridge.join.Unfinished
 
@@ -20,6 +22,9 @@ import io.cortexkit.alfonso.bridge.join.Unfinished
  * @property network whether Android lets the app connect to devices in the same network.
  */
 data class ThisPhone(val network: NetworkRight)
+
+/** Account actions that are available before the phone has a paired computer. */
+data class NoComputerActions(val settings: (() -> Unit)?, val deletion: Deletion?, val does: (OnAccount) -> Unit)
 
 /** Android 17 asks the person before an app may reach the other devices in a network. Older ones don't. */
 enum class NetworkRight {
@@ -80,7 +85,7 @@ sealed interface ToJoining {
 @Composable
 fun JoiningScreen(
     page: Page, phone: ThisPhone, account: AccountComputers?, unfinished: List<Unfinished>, signedOut: SignedOut?, lost: Reason?, does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit,
-    trouble: AccountTrouble? = null, camera: @Composable (Scanning) -> Unit,
+    trouble: AccountTrouble? = null, noComputer: NoComputerActions? = null, camera: @Composable (Scanning) -> Unit,
 ) {
     // It stays open while the code from the mail is typed. So whoever comes back from there finds their address in its field.
     var isAtAddress by rememberSaveable { mutableStateOf(false) }
@@ -89,7 +94,7 @@ fun JoiningScreen(
         is Page.EmailCode -> EmailCodePage(page, does = does)
         is Page.Joining -> JoiningPage(page, does)
         is Page.WaitingForApproval -> WaitingPage(page, does)
-        is Page.NoComputer -> NoComputerPage(page, phone, account, unfinished, does, goes, trouble, camera)
+        is Page.NoComputer -> NoComputerPage(page, phone, account, unfinished, does, goes, trouble, noComputer, camera)
         is Page.Pairing -> PairingPage(page, does)
         is Page.Paired -> PairedPage(page, does, goes)
         is Page.PairingEnded -> EndedPage(page, phone, account, unfinished, does, goes, trouble, camera)

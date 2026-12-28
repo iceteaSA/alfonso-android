@@ -39,7 +39,7 @@ class DeskReflowTest : ScreenTest() {
     private var width by mutableStateOf(840.dp)
 
     @Composable
-    private fun room(contents: @Composable () -> Unit) {
+    private fun Room(contents: @Composable () -> Unit) {
         val layout = windowLayout(width, 900.dp)
         CompositionLocalProvider(LocalWindowLayout provides layout, content = contents)
     }
@@ -52,7 +52,7 @@ class DeskReflowTest : ScreenTest() {
             override fun list(key: ListKey) = false
         }
         restoringScreen({
-            room {
+            Room {
                 val draft = rememberTextFieldState()
                 field = draft
                 Bar(false) { BarBox { BarField(draft, own("Message Juniper"), keys, NamesIn { emptyList() }, WritingWords::quote, own("Remove quote")) } }
@@ -75,7 +75,7 @@ class DeskReflowTest : ScreenTest() {
         val kept = TalkPlace()
         val lines = List(80) { "Walking time $it" }
         restoringScreen({
-            room {
+            Room {
                 val talk = rememberTalk("juniper", isCalm = true, retainedPlace = kept)
                 state = talk
                 val widest = if (LocalWindowLayout.current is WindowLayout.Desk) 720.dp else 600.dp
@@ -99,7 +99,7 @@ class DeskReflowTest : ScreenTest() {
 
     @Test fun `an open form remains filled when its sheet moves or is restored`() {
         restoringScreen({
-            room {
+            Room {
                 var name by rememberSaveable { mutableStateOf("") }
                 Sheet({}, own("New room")) { Field(own("Name"), name, { name = it }, isKept = true) }
             }
@@ -128,7 +128,7 @@ class DeskReflowTest : ScreenTest() {
             override fun list(key: ListKey) = false
         }
         screen({
-            room {
+            Room {
                 UnderSheets(covered) {
                     BarField(draft, own("Message Juniper"), keys, NamesIn { emptyList() }, WritingWords::quote, own("Remove quote"))
                 }
@@ -153,7 +153,7 @@ class DeskReflowTest : ScreenTest() {
             override fun list(key: ListKey) = false
         }
         screen({
-            room { BarField(rememberTextFieldState(), own("Message Juniper"), keys, NamesIn { emptyList() }, WritingWords::quote, own("Remove quote")) }
+            Room { BarField(rememberTextFieldState(), own("Message Juniper"), keys, NamesIn { emptyList() }, WritingWords::quote, own("Remove quote")) }
         }, Display.Desk840) {
             val field = onNode(hasSetTextAction())
             field.performTextInput("Studio")

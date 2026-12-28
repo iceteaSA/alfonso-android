@@ -1,0 +1,22 @@
+sheet “mila@harbour.example”  0,64 360x756
+button “Close”  18,128 44x44
+text “Claude”  72,90 110.7x35.3
+    72,90 110.7x35.3 CLAUDE
+heading “mila@harbour.example”  72,125.3 266x84.7
+    72,125.3 266x84.7 in 2 lines mila@harbour.example
+text “The sign-in for Claude has ended. / Sign in again.”  58,228 270x115.3
+    58,228 270x74 in 2 lines The sign-in for Claude has ended.
+    58,306 154.3x37.3 Sign in again.
+button “Open sign-ins”  58,352.7 162.7x37.3
+    58,352.7 162.7x37.3 Open sign-ins
+heading “Reading, READING”  22,437.3 127.3x35.3
+    22,437.3 127.3x35.3 READING
+text “Plan, Max”  16,480.7 328x61
+    32,492.7 56x37 Plan
+    278.3,493.3 49.7x35.3 Max
+text “Read, 3 hours ago”  16,541.7 328x61
+    32,553.7 63x37 Read
+    192,554.3 136x35.3 3 hours ago
+text “On, studio”  16,602.7 328x61
+    32,614.7 35x37 On
+    256,615.3 72x35.3 studio

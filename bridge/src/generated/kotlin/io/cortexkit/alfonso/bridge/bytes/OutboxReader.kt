@@ -177,6 +177,7 @@ internal class OutboxReader(private val all: DownReader) {
         FlatInOutboxForNowVariant.AccountLimit -> ForNowOfOutbox.AccountLimit
         FlatInOutboxForNowVariant.NoAccountNow -> ForNowOfOutbox.NoAccountNow
         FlatInOutboxForNowVariant.AccountBusy -> ForNowOfOutbox.AccountBusy
+        FlatInOutboxForNowVariant.SpendCheck -> ForNowOfOutbox.SpendCheck
         FlatInOutboxForNowVariant.ModelList -> ForNowOfOutbox.ModelList(modelList = inOutboxModelList(from.modelList()))
         FlatInOutboxForNowVariant.VaultNotOpen -> ForNowOfOutbox.VaultNotOpen
         FlatInOutboxForNowVariant.Restoring -> ForNowOfOutbox.Restoring(reason = inOutboxNotBack(from.reason()), path = from.path())
@@ -193,6 +194,7 @@ internal class OutboxReader(private val all: DownReader) {
         FlatInOutboxPausedByVariant.SignIn -> PausedByOfOutbox.SignIn
         FlatInOutboxPausedByVariant.AccountLimit -> PausedByOfOutbox.AccountLimit
         FlatInOutboxPausedByVariant.SpendLimit -> PausedByOfOutbox.SpendLimit
+        FlatInOutboxPausedByVariant.SpendCheck -> PausedByOfOutbox.SpendCheck
         FlatInOutboxPausedByVariant.HeldTool -> PausedByOfOutbox.HeldTool
         FlatInOutboxPausedByVariant.Restart -> PausedByOfOutbox.Restart
         FlatInOutboxPausedByVariant.Other -> PausedByOfOutbox.Other(word = from.word())
@@ -228,6 +230,7 @@ internal class OutboxReader(private val all: DownReader) {
         FlatInOutboxWhyVariant.Paused -> WhyOfOutbox.Paused
         FlatInOutboxWhyVariant.NoAccount -> WhyOfOutbox.NoAccount
         FlatInOutboxWhyVariant.SpendingPlacementChanged -> WhyOfOutbox.SpendingPlacementChanged
+        FlatInOutboxWhyVariant.SpendCheckUnavailable -> WhyOfOutbox.SpendCheckUnavailable
         FlatInOutboxWhyVariant.NoProgram -> WhyOfOutbox.NoProgram(
             harness = from.harness(inOutboxWhyNoProgramHarness)?.let { all.programs.inProgramsProgram(it) },
             isBroken = from.isBroken(),

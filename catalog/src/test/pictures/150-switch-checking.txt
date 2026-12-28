@@ -18,15 +18,15 @@ one of several “Plugins”, not chosen  71,354 71.3x34
     84,361.3 45.3x19.3 Plugins
 one of several “Skills”, not chosen  149.3,354 57.3x34
     162.3,361.3 31.3x19.3 Skills
-one of several “Flows”, not chosen  213.7,354 61.7x34
-    226.7,361.3 35.7x19.3 Flows
-one of several “Personas”, not chosen  282.3,354 77.7x34
-    295.3,361.3 57.3x19.3 Personas
-button “Verified first-party version, Tidy the board, CortexKit, Keeps a Fonso’s board true: finds forgotten work and waits that no longer wait on anything., Flow · Used by 4 Fonsos, Update available”  16,399 328x172
+one of several “Automations”, not chosen  213.7,354 108x34
+    226.7,361.3 82x19.3 Automations
+one of several “Personas”, not chosen  328.7,354 31.3x34
+    341.7,361.3 57.3x19.3 Personas
+button “Verified first-party version, Tidy the board, CortexKit, Keeps a Fonso’s board true: finds forgotten work and waits that no longer wait on anything., Automation · Used by 4 Fonsos, Update available”  16,399 328x172
     64,412 104x21 Tidy the board
     84,433 53.3x18 CortexKit
     64,454 239x60 in 3 lines Keeps a Fonso’s board true: finds forgotten work and waits that no longer wait on anything.
-    64,518 140x18 Flow · Used by 4 Fonsos
+    64,518 180x18 Automation · Used by 4 Fonsos
     64,540 97x18 Update available
 button “Verified first-party version, Software engineering, CortexKit, How a software project’s memories are kept and maintained., Memory pack · Used by 3 projects”  16,571 328x130
     64,584 154.7x21 Software engineering

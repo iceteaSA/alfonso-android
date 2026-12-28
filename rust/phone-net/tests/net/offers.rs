@@ -91,7 +91,11 @@ impl Offering {
 
     fn states(&self) -> Vec<OfferState> {
         let sheet = self.person.sheet().expect("it's there");
-        sheet.computers.iter().map(|row| row.state).collect()
+        sheet
+            .computers
+            .iter()
+            .map(|row| row.state.clone())
+            .collect()
     }
 
     /// Goes on until the offer is over.
@@ -134,7 +138,7 @@ fn one_yes_pairs_with_all_of_them() {
     its.says_yes(&mut scene);
     its.is_over(&mut scene);
     assert_eq!(its.step(), Some(OfferStep::Over { paired: 2 }));
-    assert_eq!(its.states(), [OfferState::Paired; 2]);
+    assert_eq!(its.states(), [OfferState::Paired, OfferState::Paired]);
     // Whoever hears that they are paired finds them.
     assert_eq!(its.person.membership.computers.len(), 3);
     assert_eq!(its.person.account, []);

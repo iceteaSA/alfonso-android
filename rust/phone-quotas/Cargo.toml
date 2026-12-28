@@ -16,7 +16,7 @@ serde_json = { workspace = true, features = ["raw_value"] }
 
 # For the checksums of the recorded answers.
 [dev-dependencies]
-approval-words.workspace = true
+sentences.workspace = true
 sha2 = "0.10"
 
 [lints]

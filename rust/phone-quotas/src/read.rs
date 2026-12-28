@@ -51,6 +51,8 @@ pub(crate) struct Entry {
     pub plan: Option<Arc<str>>,
     /// When the provider was read last with success.
     pub fetched_at: Option<Millis>,
+    pub source: Option<Arc<str>>,
+    pub read_lasting: Option<Millis>,
     /// The sign-in works, also if there is no limit.
     pub is_connected: bool,
     pub limits: Vec<HeldLimit>,
@@ -215,6 +217,7 @@ struct Wire {
     label: Option<Arc<str>>,
     account_info: Option<Info>,
     fetched_at: Option<String>,
+    source: Option<Arc<str>>,
     usage: Option<Usage>,
     spend: Option<Vec<Pool>>,
     saved_resets: Option<Resets>,
@@ -363,6 +366,8 @@ impl From<Wire> for Entry {
             name: name.map(Into::into),
             organisation: organisation.map(Into::into),
             plan: plan.map(|plan| names::of_plan(plan).into()),
+            source: wire.source,
+            read_lasting: None,
             fetched_at: moment(wire.fetched_at),
             is_connected,
             limits,

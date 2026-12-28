@@ -1035,6 +1035,11 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInQuestionWhy.addVariant(to, FlatInQuestionWhyVariant.Updating)
             FlatInQuestionWhy.endInQuestionWhy(to)
         }
+        WhyOfQuestion.Restoring -> {
+            FlatInQuestionWhy.startInQuestionWhy(to)
+            FlatInQuestionWhy.addVariant(to, FlatInQuestionWhyVariant.Restoring)
+            FlatInQuestionWhy.endInQuestionWhy(to)
+        }
         WhyOfQuestion.NotStored -> {
             FlatInQuestionWhy.startInQuestionWhy(to)
             FlatInQuestionWhy.addVariant(to, FlatInQuestionWhyVariant.NotStored)

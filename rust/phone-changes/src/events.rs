@@ -14,7 +14,59 @@ use crate::table::{Kind, Tap};
 use crate::vault::VaultLine;
 use crate::{Card, Records, RecordsLine, RecordsState, VaultState, VaultYes};
 
-pub use signed_answers::{Answer, Call, ChangeId, ComputerId, Millis, Outcome, StorageTrouble};
+pub use signed_answers::{Answer, Call, ChangeId, ComputerId, Millis, StorageTrouble};
+
+/// How a send has ended, as the client library says it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Outcome {
+    /// The service has answered.
+    Ran(Answer),
+    /// Surely nothing has happened.
+    DidNotRun(WhyNot),
+    /// Nobody knows whether it ran.
+    Unknown,
+    /// It has run, and its answer is longer than the phone takes. Whether it was refused isn't known either. Sent again, the answer
+    /// would be as long.
+    LeftOut,
+}
+
+/// What is known about the reason when a send surely didn't run.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum WhyNot {
+    /// There was no way to the computer, or the service isn't there for a reason that has no word of its own.
+    NotReady,
+    /// The service, or the whole computer, is being updated and will be there again in a moment.
+    Updating,
+    /// The computer is being brought back from a backup and has said so. That takes hours.
+    Restoring,
+}
+
+/// The shared rules for signed answers go on trying either way, so a restore is to them a service that isn't there.
+impl From<Outcome> for signed_answers::Outcome {
+    fn from(outcome: Outcome) -> Self {
+        match outcome {
+            Outcome::Ran(answer) => Self::Ran(answer),
+            Outcome::DidNotRun(why) => Self::DidNotRun {
+                updating: why == WhyNot::Updating,
+            },
+            Outcome::Unknown => Self::Unknown,
+            Outcome::LeftOut => Self::LeftOut,
+        }
+    }
+}
+
+impl From<signed_answers::Outcome> for Outcome {
+    fn from(outcome: signed_answers::Outcome) -> Self {
+        use signed_answers::Outcome as Shared;
+        match outcome {
+            Shared::Ran(answer) => Self::Ran(answer),
+            Shared::DidNotRun { updating: true } => Self::DidNotRun(WhyNot::Updating),
+            Shared::DidNotRun { updating: false } => Self::DidNotRun(WhyNot::NotReady),
+            Shared::Unknown => Self::Unknown,
+            Shared::LeftOut => Self::LeftOut,
+        }
+    }
+}
 
 /// A moment on the clocks used for waits, external deadlines, and the age of local work.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]

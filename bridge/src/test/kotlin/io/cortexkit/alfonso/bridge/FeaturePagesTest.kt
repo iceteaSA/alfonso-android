@@ -159,7 +159,7 @@ class FeaturePagesTest {
         fun shows(number: Long, draft: Bytes?) = library.change {
             val page = MakeupPage(
                 Whom(fonso, name = null, Face(file = null, Rgb(0))), persona = null, personaChange = null, computer = null, summary = null, frame = null, rows = null, tool = null, bar = null,
-                sheet = null, cannotSign = null, running = emptyList(), owners = emptyList(), draft,
+                sheet = null, cannotSign = null, running = emptyList(), owners = emptyList(), refused = emptyList(), draft = draft,
             )
             last.out += feature(number, revision++, FeaturesPage.Makeup(page), false)
         }

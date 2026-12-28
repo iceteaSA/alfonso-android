@@ -1,16 +1,17 @@
-heading “A Fonso asks, On studio”  16,36 282x50.7
+heading “A Fonso asks, On studio, example-agent”  16,36 282x75.7
     64,36 120.7x26.7 A Fonso asks
     83,62.7 72.3x24 On studio
-button “Close”  300,39.3 44x44
-heading “Mara wants to make “one 10-second video””  30,106.7 300x127
-    30,106.7 300x127 in 3 lines Mara wants to make “one 10-second video”
-text “Video”  30,238.7 66x37.3
-    30,238.7 66x37.3 Video
-text “Expires in 24 h”  30,281 300x45.3
-    57,285 273x37.3 Expires in 24 h
-text “Model, example-model · a provider this phone doesn’t know”  16,350.3 328x103
-    32,362.3 78.7x37 Model
-    32,399.3 296x106 in 3 lines example-model · a provider this phone doesn’t know
+    64,86.7 125.7x25 example-agent
+button “Close”  300,52 44x44
+heading “Mara wants to make “one 10-second video””  30,131.7 300x127
+    30,131.7 300x127 in 3 lines Mara wants to make “one 10-second video”
+text “Video”  30,263.7 66x37.3
+    30,263.7 66x37.3 Video
+text “Expires in 24 h”  30,306 300x45.3
+    57,310 273x37.3 Expires in 24 h
+text “Model, example-model · a provider this phone doesn’t know”  16,375.3 328x78
+    32,387.3 78.7x37 Model
+    32,424.3 296x106 in 3 lines example-model · a provider this phone doesn’t know
 text “The provider may charge more than the reserved amount.”  24,461.3 312x112
     24,461.3 312x112 in 3 lines The provider may charge more than the reserved amount.
 button “Approve once”  16,579.3 328x52

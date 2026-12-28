@@ -3,8 +3,8 @@ heading “Install OpenCode 2?”  22,485 171x25
     22,485 171x25 Install OpenCode 2?
 text “studio has OpenCode 1, and CortexKit needs OpenCode 2.”  22,526 316x40
     22,526 316x40 in 2 lines studio has OpenCode 1, and CortexKit needs OpenCode 2.
-text “studio downloads a version that CortexKit has tested, 162 MB, and keeps it for itself.”  22,576 316x40
-    22,576 316x40 in 2 lines studio downloads a version that CortexKit has tested, 162 MB, and keeps it for itself.
+text “studio downloads a version that CortexKit has tested, 162 MB. Only CortexKit uses it.”  22,576 316x40
+    22,576 316x40 in 2 lines studio downloads a version that CortexKit has tested, 162 MB. Only CortexKit uses it.
 text “Your OpenCode 1 and its chats stay as they are.”  22,626 295.3x20
     22,626 295.3x20 Your OpenCode 1 and its chats stay as they are.
 button “Install”  16,662 328x52

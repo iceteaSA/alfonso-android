@@ -85,7 +85,7 @@ class NoticeWordsTest {
         assertEquals("Until Fri 14:06", text(NoticeWords.until(muted, now, utc)))
         assertEquals("Until you turn it off", text(NoticeWords.until(muted.copy(until = null), now, utc)))
         assertEquals("Muted (3)", text(NoticeWords.mutedCount(3)))
-        assertEquals(listOf("For a day", "For a week", "Until I turn it off"), MuteTime.entries.map { text(NoticeWords.time(it)) })
+        assertEquals(listOf("For a day", "For a week", "Until I turn notices back on"), MuteTime.entries.map { text(NoticeWords.time(it)) })
         val studio = ComputerName("studio", null)
         assertEquals("Couldn’t read notices from studio. Trying again.", text(NoticeWords.unread(studio)))
         assertEquals(

@@ -95,6 +95,7 @@ import io.cortexkit.alfonso.bridge.setup.Quiet as QuietOfSetup
 import io.cortexkit.alfonso.bridge.setup.QuietKind as QuietKindOfSetup
 import io.cortexkit.alfonso.bridge.setup.QuietRow as QuietRowOfSetup
 import io.cortexkit.alfonso.bridge.setup.Refusal as RefusalOfSetup
+import io.cortexkit.alfonso.bridge.setup.Refused as RefusedOfSetup
 import io.cortexkit.alfonso.bridge.setup.ReportsTo as ReportsToOfSetup
 import io.cortexkit.alfonso.bridge.setup.Role as RoleOfSetup
 import io.cortexkit.alfonso.bridge.setup.SetupTab as SetupTabOfSetup
@@ -517,6 +518,8 @@ internal class SetupReader(private val all: DownReader) {
         hasChanged = from.hasChanged(),
         canConfirm = from.canConfirm(),
     )
+
+    fun inSetupRefused(number: Int): RefusedOfSetup = RefusedOfSetup.entries[number]
 
     fun inSetupZone(from: FlatInSetupZone): ZoneOfSetup = ZoneOfSetup(
         offset = from.offset(),

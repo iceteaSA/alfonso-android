@@ -4,9 +4,9 @@ heading “Hire a Fonso”  131.3,50 97x19.7
 button “SWE head, Built in.”  16,88 328x59
     32,96 72.3x21 SWE head
     32,117 42.7x18 Built in.
-text “Made of, 24 capabilities, 3 flows, 2 skills”  16,147 328x63
+text “Made of, 24 capabilities, 3 automations, 2 skills”  16,147 328x63
     32,159 59x21 Made of
-    32,180 176.7x18 24 capabilities, 3 flows, 2 skills
+    32,180 218.7x18 24 capabilities, 3 automations, 2 skills
 heading “Runs on”  22,222 47.7x18
     22,222 47.7x18 Runs on
 button “Runner, Model Runner”  16,245 328x63

@@ -16,7 +16,7 @@
 //! - **A request is repeated for one day, counted from the first hold.** A computer never forgets an id, but one with a restored
 //!   backup, or one that was set up anew, doesn't know it, and there the same bytes would use a second reset. After that day the
 //!   id is dropped. Nobody can say any more what became of it, so the person is told that once. All computers have to wait as
-//!   above, also the one that it went to.
+//!   above, also the one that it went to. The phone looks for a newer reading after a question made after the wait.
 //!
 //! An ordinary line of a command says only that something may have run. So each request has a line of its own among the owed
 //! things, under a key that begins with [`KEY`]. The store writes it together with the line of the command.
@@ -44,10 +44,8 @@ pub(crate) const KEY: &str = "reset:";
 pub struct UseSavedReset {
     /// Which one.
     pub reset: SavedReset,
-    /// When the numbers on the page were read at the provider, in Unix milliseconds. After a use that nobody can ask about any more,
-    /// another computer is only asked if they are newer.
-    pub read_at: Option<Millis>,
-    /// The same reading on the clock used to guard the reset.
+    /// A lower bound for when the numbers were read, on the lasting clock. Another computer may use a reset only if this is newer
+    /// than the last send that nobody can ask about any more.
     pub read_lasting: Option<Millis>,
     /// The person was offered a repeat, which can't use a second one. So it never goes as a new request.
     is_repeat: bool,
@@ -56,28 +54,21 @@ pub struct UseSavedReset {
 }
 
 impl UseSavedReset {
-    /// The person has held the button of this one, beside numbers from this moment.
-    pub fn new(reset: SavedReset, read_at: Option<Millis>) -> Self {
+    /// The person has held the button of this one, beside numbers with this bound.
+    pub fn new(reset: SavedReset, read_lasting: Option<Millis>) -> Self {
         Self {
             reset,
-            read_at,
-            read_lasting: read_at,
+            read_lasting,
             is_repeat: false,
             request: String::new(),
         }
     }
 
-    /// Attach the reading's time on the lasting clock, if the computer's clock is known.
-    pub fn timed(mut self, now: Now, clock_ahead: Option<Millis>) -> Self {
-        self.read_lasting = reading_lasting(self.read_at, now, clock_ahead);
-        self
-    }
-
     /// The same, for a button that offers to ask once more what became of an open one.
-    pub fn again(reset: SavedReset, read_at: Option<Millis>) -> Self {
+    pub fn again(reset: SavedReset, read_lasting: Option<Millis>) -> Self {
         Self {
             is_repeat: true,
-            ..Self::new(reset, read_at)
+            ..Self::new(reset, read_lasting)
         }
     }
 
@@ -185,15 +176,9 @@ impl OpenResets {
     }
 }
 
-/// A reading's age comes from the computer that supplied it, not from the phone's date.
-pub fn reading_lasting(
-    read_at: Option<Millis>,
-    now: Now,
-    clock_ahead: Option<Millis>,
-) -> Option<Millis> {
-    let computer_now = now.steady.saturating_add(clock_ahead?);
-    let age = computer_now.saturating_sub(read_at?).max(0);
-    Some(now.lasting.saturating_sub(age))
+/// The bound for a reading that is newer than the answer to this question. The question must come after the guard's wait.
+pub fn reading_after_question(asked_at: Millis) -> Millis {
+    asked_at.saturating_sub(GUARD)
 }
 
 impl ResetState {
@@ -398,7 +383,7 @@ impl Resets {
         };
         let has_left = match &hold.end {
             End::Done(_) | End::MaybeArrived { .. } => true,
-            End::NotSent | End::TakenBack => false,
+            End::NotSent | End::Restoring | End::TakenBack => false,
             End::Refused(refused) => refusal(refused).is_some(),
         };
         if let Some(sent_at) = hold.sent_at.filter(|_| has_left) {
@@ -413,7 +398,7 @@ impl Resets {
         let settles = match &hold.end {
             End::Done(_) => Settles::Everywhere,
             End::MaybeArrived { .. } => Settles::Not,
-            End::NotSent | End::TakenBack => nothing_happened,
+            End::NotSent | End::Restoring | End::TakenBack => nothing_happened,
             End::Refused(refused) => match refusal(refused) {
                 // Without an earlier try, a refusal says all that there is to know.
                 Some(Settles::ThisComputer) if !was_in_doubt => Settles::Everywhere,

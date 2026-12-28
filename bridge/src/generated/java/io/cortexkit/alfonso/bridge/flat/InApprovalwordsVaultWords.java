@@ -27,15 +27,15 @@ public final class InApprovalwordsVaultWords extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalwordsVaultWords __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence grants(int j) { return grants(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence grants(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj, int j) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence grants(int j) { return grants(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence grants(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj, int j) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int grantsLength() { int o = __offset(4); return o != 0 ? __vector_len(o) : 0; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence.Vector grantsVector() { return grantsVector(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence.Vector grantsVector(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence.Vector obj) { int o = __offset(4); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence askedName() { return askedName(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence askedName(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence lasts() { return lasts(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence lasts(io.cortexkit.alfonso.bridge.flat.InApprovalwordsSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector grantsVector() { return grantsVector(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector grantsVector(io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector obj) { int o = __offset(4); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence askedName() { return askedName(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence askedName(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence lasts() { return lasts(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence lasts(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsVaultWords(FlatBufferBuilder builder,
       int grantsOffset,

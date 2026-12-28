@@ -33,9 +33,9 @@ class FourthWordsRulesTest {
     @Test
     fun `short words are short`() {
         val most = mapOf(
-            "cat_filter_all" to 5, "cat_filter_plugins" to 9, "cat_filter_skills" to 8, "cat_filter_flows" to 7,
+            "cat_filter_all" to 5, "cat_filter_plugins" to 9, "cat_filter_skills" to 8, "cat_filter_flows" to 12,
             "cat_filter_personas" to 10, "cat_filter_memory_packs" to 14, "cat_filter_abilities" to 11,
-            "cat_kind_plugin" to 9, "cat_kind_skill" to 7, "cat_kind_flow" to 6, "cat_kind_persona" to 9,
+            "cat_kind_plugin" to 9, "cat_kind_skill" to 7, "cat_kind_flow" to 10, "cat_kind_persona" to 9,
             "cat_kind_memory_pack" to 12, "cat_kind_ability" to 10, "cat_kind_package" to 8,
             "cat_update_available" to 16, "cat_state_ready" to 13, "cat_state_needs_approval" to 15,
             "cat_state_not_ready" to 14, "cat_not_installed" to 13, "cat_state_offline" to 8, "cat_state_unknown" to 15,

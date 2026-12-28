@@ -187,7 +187,7 @@ class FlowsTest : ScreenTest() {
         assertEquals(
             listOf(OnAutomations.Look(View.Groups("", filter(Which.Paused)))),
             does(groups) {
-                onNodeWithText("All flows").performTouchInput { click() }
+                onNodeWithText("All automations").performTouchInput { click() }
                 mainClock.advanceTimeBy(500)
                 onAllNodesWithText("Paused").onLast().performTouchInput { click() }
             },
@@ -195,7 +195,7 @@ class FlowsTest : ScreenTest() {
         assertEquals(
             listOf(OnAutomations.Look(View.Groups("", filter(fonso = "Juniper")))),
             does(groups) {
-                onNodeWithText("All flows").performTouchInput { click() }
+                onNodeWithText("All automations").performTouchInput { click() }
                 mainClock.advanceTimeBy(500)
                 onNodeWithText("Juniper").performTouchInput { click() }
             },

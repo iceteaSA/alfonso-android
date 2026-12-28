@@ -27,16 +27,16 @@ button “New plan, Waiting”  16,396 328x50
     256,411.7 47x19 Waiting
 button “Move to another harness…”  16,446 328x50
     32,460.7 191.3x21 Move to another harness…
-text “studio didn’t answer. No move has begun so far. Look again before you try it once more.”  30,520 300x40
-    30,520 300x40 in 2 lines studio didn’t answer. No move has begun so far. Look again before you try it once more.
-text “Persona, SWE head · Built in”  16,584 328x63
-    32,596 60x21 Persona
-    32,617 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,647 328x63
-    32,659 59x21 Made of
-    32,680 176.7x18 24 capabilities, 3 flows, 2 skills
-button “Do not disturb, On until 3:00 PM”  16,722 328x63
-    32,734 101.7x21 Do not disturb
-    32,755 96x18 On until 3:00 PM
-button “Sleep”  16,785 328x35
-    32,799.7 40.7x21 Sleep
+text “studio didn’t answer, so this phone can’t say whether the move has begun. Look again before you try it once more.”  30,520 300x60
+    30,520 300x60 in 3 lines studio didn’t answer, so this phone can’t say whether the move has begun. Look again before you try it once more.
+text “Persona, SWE head · Built in”  16,604 328x63
+    32,616 60x21 Persona
+    32,637 107.7x18 SWE head · Built in
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,667 328x63
+    32,679 59x21 Made of
+    32,700 218.7x18 24 capabilities, 3 automations, 2 skills
+button “Do not disturb, On until 3:00 PM”  16,742 328x63
+    32,754 101.7x21 Do not disturb
+    32,775 96x18 On until 3:00 PM
+button “Sleep”  16,805 328x15
+    32,819.7 40.7x21 Sleep

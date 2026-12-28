@@ -391,7 +391,7 @@ fn recorded_v7_causes_only_add_words_to_the_page() {
         }
     }
     fn words(out: &mut String, file: &str, trouble: phone_causes::Trouble) {
-        use approval_words::text;
+        use sentences::text;
         writeln!(out, "{file}: {}", text(&trouble.says)).unwrap();
         for line in [trouble.short, trouble.help, trouble.reason, trouble.doubt]
             .into_iter()

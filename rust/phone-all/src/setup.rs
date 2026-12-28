@@ -8,6 +8,7 @@ use std::collections::{BTreeMap, VecDeque};
 use std::sync::Arc;
 
 use phone_changes::{ApplyPlan, ClearDnd, EarlierMove, SetDnd, StartMove, StopMove, Whom};
+use phone_feature::causes::{self, Reasons, Trouble, Wanted};
 use phone_feature::{
     Call, Change, Computer, ComputerKey, ComputerName, Event, Face, Facts, Failure, Feature,
     FonsoId, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience, PersonaDetails,
@@ -15,8 +16,8 @@ use phone_feature::{
 };
 use phone_setup::{
     ApplyButton, Came, End, Event as Its, Fonso, Front, Model, ModelList, MoveSheet, OPERATIONS,
-    Order as Does, Page, Place, QuestionId, QuietKind, ReadId, Refusal, ReportsTo, Setup as Rules,
-    Standing, Tap as Wish, TapId, Team, Until, WatchId, When, Zone,
+    Order as Does, Page, Place, QuestionId, QuietKind, ReadId, Refusal, Refused, ReportsTo,
+    Setup as Rules, Standing, Tap as Wish, TapId, Team, Until, WatchId, When, Zone,
 };
 use phone_wire::OnAMove;
 use phone_wire::services::PREFRONTAL;
@@ -127,6 +128,19 @@ pub struct SetupPage {
     pub faces: Arc<[FaceOf]>,
     /// What the models on the page are called. One that isn't in here is shown by its id.
     pub models: Arc<[NameOfModel]>,
+    /// Why the selected program has no models to offer.
+    pub models_trouble: Option<Box<Trouble>>,
+    /// More about refused taps on the page, where it says only that they didn't work and the computer has said why.
+    pub refused: Arc<[SetupRefused]>,
+}
+
+/// Why a tap was refused.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SetupRefused {
+    /// Which one.
+    pub of: Refused,
+    /// Why.
+    pub trouble: Trouble,
 }
 
 /// The rules, and what they needn't know: numbers, the computers as the core has them, pictures, and which page is open.
@@ -150,6 +164,7 @@ pub struct Setup {
     patience: [Patience; 2],
     /// When each list of models was asked for.
     models_asked: BTreeMap<Number, ModelRead>,
+    models_reasons: Option<(ComputerKey, Reasons)>,
     installations: models::Installations,
     portraits: Vec<Portrait>,
     shown: Option<SetupPage>,
@@ -163,6 +178,7 @@ struct ModelRead {
     harness: Arc<str>,
     /// Outer `Some` while a program status request is outstanding, even if the empty model list came without a reason.
     status: Option<Option<phone_wire::WhyEmpty>>,
+    reasons: Option<Reasons>,
 }
 
 /// The session, and which operations the computer lacks in it. `None` without a session, and as long as its services are starting: what
@@ -247,10 +263,13 @@ fn known(wish: Wish) -> phone_changes::Tap {
     }
 }
 
-fn refused(code: &str) -> End {
+fn refused(code: &str, reasons: Option<Reasons>) -> End {
     End::Refused(match OnAMove::of(code) {
         Some(OnAMove::Frozen | OnAMove::NoSettings | OnAMove::Released) => Refusal::FonsoMoves,
-        Some(OnAMove::NotHere) | None => Refusal::Code { code: code.into() },
+        Some(OnAMove::NotHere) | None => Refusal::Code {
+            code: code.into(),
+            reasons,
+        },
     })
 }
 
@@ -258,7 +277,9 @@ fn refused(code: &str) -> End {
 /// `outcome: "refused"`, or with a move that goes on.
 fn ended(end: &TapEnd) -> End {
     let body = match end {
-        TapEnd::Refused { code, .. } => return refused(code),
+        TapEnd::Refused { code, detail, .. } => {
+            return refused(code, detail.as_deref().and_then(Reasons::of));
+        }
         TapEnd::NotSent => return End::NotSent,
         TapEnd::NotStored { .. } => return End::Refused(Refusal::Storage),
         TapEnd::MayHaveRun => return End::NotKnown,
@@ -266,12 +287,12 @@ fn ended(end: &TapEnd) -> End {
     };
     let text = |name| body.get(name).and_then(Value::as_str);
     if body.get("ok") == Some(&Value::Bool(false)) || text("outcome") == Some("refused") {
-        return refused(text("code").unwrap_or_default());
+        return refused(text("code").unwrap_or_default(), Reasons::in_refusal(&body));
     }
     if let Some(record) = body.get("switch").filter(|its| its.is_object()) {
         let is_stopped = record["state"] == "aborted" || !record["stopped"].is_null();
         if !is_stopped && record["cancellable"] != true {
-            return refused(TOO_LATE);
+            return refused(TOO_LATE, None);
         }
     }
     let switch = text("switchId").filter(|switch| !switch.is_empty());
@@ -391,6 +412,7 @@ impl Setup {
                         computer,
                         harness: runner.harness.clone(),
                         status: None,
+                        reasons: None,
                     },
                 );
                 Order::Ask {
@@ -569,13 +591,41 @@ impl Setup {
         }
         let fonso = facts.fonso(&open.fonso);
         let on = fonso.and_then(|its| facts.computer(its.on?));
+        let say = |its: &Arc<Page>| -> Vec<SetupRefused> {
+            let Some(computer) = &its.computer else {
+                return Vec::new();
+            };
+            let refused = its.unknown_refusals().filter_map(|(of, reasons)| {
+                let trouble = causes::say(facts, computer, PREFRONTAL, Wanted::Change, reasons)?;
+                Some(SetupRefused { of, trouble })
+            });
+            refused.collect()
+        };
         let page = SetupPage {
+            refused: self.its.as_ref().map(say).unwrap_or_default().into(),
             place: open.place,
             name: fonso.and_then(|its| its.name.clone()),
             face: facts.face(&head),
             on: on.map(|its| its.name.clone()),
             is_starting: on.is_some_and(|its| its.session.is_some() && standing_of(its).is_none()),
             its: self.its.clone(),
+            models_trouble: self
+                .models_reasons
+                .as_ref()
+                .and_then(|(computer, reasons)| {
+                    match &self.its.as_ref()?.setup.move_sheet {
+                        Some(MoveSheet::Models {
+                            models: Some(ModelList::NothingToChoose(_)),
+                            ..
+                        }) => (),
+                        Some(MoveSheet::Models {
+                            models: Some(ModelList::Models { models }),
+                            ..
+                        }) if models.is_empty() => (),
+                        _ => return None,
+                    }
+                    models::trouble(facts, computer, reasons)
+                }),
             faces: faces.into(),
             models: (self
                 .names
@@ -600,7 +650,7 @@ impl Setup {
         let learns = |patience: &mut Patience, since| match &result {
             Ok(_) | Err(Failure::Refused { .. }) => patience.learn(since, now.steady),
             Err(Failure::TooSlow) => patience.was_too_short(),
-            Err(Failure::Lost | Failure::NotSent) => {}
+            Err(Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {}
         };
         let its = match self.numbers.take(number) {
             Some(Ordered::Reading(id)) => Its::Read(id, result.map_or(Came::Nothing, Came::Answer)),
@@ -619,6 +669,8 @@ impl Setup {
                     )
                 };
                 if let Some(original) = read.status {
+                    self.models_reasons =
+                        read.reasons.map(|reasons| (read.computer.clone(), reasons));
                     let why = self.installations.reason(
                         read.computer,
                         &read.harness,
@@ -641,10 +693,12 @@ impl Setup {
                     None => ModelList::Failed,
                     Some(choices) if choices.is_empty() => {
                         let original = body.as_deref().and_then(models::read_empty);
+                        let reasons = body.as_deref().and_then(models::empty_reasons);
                         if let Some((session, call)) = models::status_on(facts, &read.computer) {
                             let number = self.gives(Ordered::Models(id), read.computer.clone());
                             read.since = now.steady;
                             read.status = Some(original);
+                            read.reasons = reasons;
                             self.models_asked.insert(number, read);
                             return vec![Order::Ask {
                                 number,
@@ -653,6 +707,8 @@ impl Setup {
                                 patience: self.patience[0].millis(),
                             }];
                         }
+                        self.models_reasons =
+                            reasons.map(|reasons| (read.computer.clone(), reasons));
                         empty(self.installations.reason(
                             read.computer,
                             &read.harness,
@@ -662,9 +718,12 @@ impl Setup {
                             now.steady,
                         ))
                     }
-                    Some(choices) => ModelList::Models {
-                        models: choices.into_iter().map(model).collect(),
-                    },
+                    Some(choices) => {
+                        self.models_reasons = None;
+                        ModelList::Models {
+                            models: choices.into_iter().map(model).collect(),
+                        }
+                    }
                 };
                 Its::Models(id, list)
             }
@@ -814,5 +873,47 @@ impl Feature for Setup {
     fn wake_at(&self) -> Option<Millis> {
         let names = self.names.wake_at().filter(|_| self.page.is_some());
         self.rules.wake_at().into_iter().chain(names).min()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use phone_causes::fakes::without_causes;
+
+    use super::*;
+
+    /// The recorded refusals of a move come to the same with and without causes, which only stand beside the code.
+    #[test]
+    fn a_refused_move_is_read_the_same_with_and_without_causes() {
+        let fixtures = concat!(env!("CARGO_MANIFEST_DIR"), "/../phone-setup/fixtures");
+        let mut with_causes = 0;
+        for folder in ["harness-switch-app-v1", "harness-switch-app-v2"] {
+            for file in std::fs::read_dir(format!("{fixtures}/{folder}")).expect("the folder") {
+                let path = file.expect("a file").path();
+                let recorded = std::fs::read(&path).expect("it can be read");
+                let Ok(recorded) = serde_json::from_slice::<Value>(&recorded) else {
+                    continue;
+                };
+                let replies = recorded.get("replies").and_then(Value::as_array);
+                let reply = replies.map_or(&recorded["reply"], |all| &all[0]);
+                if reply["detail"]["causes"].is_null() {
+                    continue;
+                }
+                let end = |reply: &Value| {
+                    ended(&TapEnd::Refused {
+                        code: reply["code"].as_str().expect("a code").into(),
+                        detail: Some(reply["detail"].to_string().into_bytes()),
+                        message: None,
+                    })
+                };
+                with_causes += 1;
+                let mut now = end(reply);
+                if let End::Refused(Refusal::Code { reasons, .. }) = &mut now {
+                    assert!(reasons.take().is_some(), "{path:?}");
+                }
+                assert_eq!(now, end(&without_causes(reply)), "{path:?}");
+            }
+        }
+        assert_eq!(with_causes, 13);
     }
 }

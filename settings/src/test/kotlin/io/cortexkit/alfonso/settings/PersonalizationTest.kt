@@ -10,10 +10,14 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.assertContentDescriptionContains
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertTextContains
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollToNode
@@ -106,6 +110,16 @@ class PersonalizationTest : ScreenTest() {
         after("177c-known-none", "What you know", page = profile(known = Known(emptyList(), false, emptyList(), emptyList())))
         after("177c-known-some-missing", "What you know", page = profile(known = known.copy(notRead = listOf(studioKey), away = listOf(homeKey))))
         after("177d-known-place", "What you know", "Harbour", page = profile(known = known))
+    }
+
+    @Test
+    fun `only one time zone is marked as chosen`() = screen(profile()) {
+        tap("Time zone")
+        onAllNodes(isSelected()).assertCountEquals(1)
+        onNode(isSelected()).assertTextContains("Use this phone’s time zone")
+        onNodeWithContentDescription("Asia/Tokyo").performTouchInput { click() }
+        waitForIdle()
+        onNode(isSelected()).assertContentDescriptionContains("Asia/Tokyo")
     }
 
     /** A page with the core's part in it: what the person saves comes back with an end. */

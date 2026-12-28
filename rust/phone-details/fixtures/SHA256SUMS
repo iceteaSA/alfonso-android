@@ -29,7 +29,7 @@ ae9b19e341d69715e676b4d7f415f1df0c88086dc8d639b86baca44412a4c8eb  agent-details-
 967ab84ceb44f404d28590f7ea425a84b8134c8b600ae6bc7b31500fd6affdf5  agent-details-v1/workspace-head.json
 03fa71eeb75227464980605fcb32ed63a0f5febc40ad9fef08d3f2cc85050167  agent-details-v1/workspace-report.json
 5a2c12413502f2cb01c544100088324dc0f78c7ebea0e58b64845213cc4b64f7  agent-details-v2/broca-work.json
-cc7165a55fcccc1705316b880b54b64016fbbd1052f7a87aae3db2fa4e90cf87  agent-details-v2/failed-work.json
+2b495d086106486f042b060ac3bdbd9bd4204ee359011c1b6b88caa717a55ef2  agent-details-v2/failed-work.json
 e8c30c7e1c0eedf386103d600304a6e35c4676b5f6cdf76f227a09dd22dfbf2c  agent-persona-v1/details-catalog.json
 36fd3d67a2a32ca81ba7a6c827b352411dcca38058f5a70483c32fda97ef7dff  agent-persona-v1/details-default.json
 bcfbce0e6d99d583a0250a0c58699efd7e49759d8eaaaa0a03c49234f6f01b99  agent-persona-v1/details-legacy.json
@@ -50,5 +50,5 @@ ecca1a5a08b2b05cf2057cdb6191630ff734981f1fbc48cd6eb7a5a62e892ed3  work-row-v1/si
 065c7e6aa9909727c146abc7ac159258a6d9ea077a400956c7eaf633fc6c9989  work-row-v1/worker-by-execution.json
 31d449c05faef0a6656d47f5c327c776717d9789d4a4afa22731aaa1e6a37842  work-row-v1/worker-by-item.json
 b83097d3a019a991f94213309f3c97b8548fc6ee2ca9e2dba14878413788d9b3  work-row-v1/worker-delivered.json
-0db7c4543479a78e99b9147a3df90e0a55db49f8ec4a28c8174e307b24675fdf  work-row-v1/worker-failed-no-detail.json
-a702a7a60cd7522ca236acd5d4d53a6511f9ef2609275475a97f904296122ad0  work-row-v1/worker-failed.json
+eb271a6e8ff16b958b5030291488c9efa442c10dc217289d165d40c6efb682c5  work-row-v1/worker-failed-no-detail.json
+a2767dec3edd70c3b324a72ac9480fec7cf5ca0f6ef97d0663f24c757fb1d532  work-row-v1/worker-failed.json

@@ -1,6 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-all/src/history.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.features
 
+import io.cortexkit.alfonso.bridge.CauseOn
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -68,6 +69,11 @@ data class HistoryPage(
      * choice above the list.
      */
     val faces: List<FaceOf>,
+    /**
+     * More about the notes that a computer's answers can't be reached or shown, where the computer has said why. By the
+     * same names.
+     */
+    val troubles: List<CauseOn>,
 )
 
 /** One answer in full. */

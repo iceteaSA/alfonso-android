@@ -20,10 +20,10 @@ text “/Users/mila/harbour-walk/signs, Starts in”  32,338 228.3x41
 text “In charge of, The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.”  32,391 296x87
     32,391 69x18 In charge of
     32,409 296x69 in 3 lines The signs along the walk: their texts in three languages, their sizes, and the printer’s questions.
-text “Persona, Sign writer, New persona, written by Juniper. Saved in its workspace if you hire.”  32,518 296x75
+text “Persona, Sign writer, New persona, written by Juniper. Saved in the new Fonso’s workspace if you hire.”  32,518 296x75
     32,518 48x18 Persona
     32,536 78.3x21 Sign writer
-    32,557 296x36 in 2 lines New persona, written by Juniper. Saved in its workspace if you hire.
+    32,557 296x36 in 2 lines New persona, written by Juniper. Saved in the new Fonso’s workspace if you hire.
 button “persona-sign-writer.md”  32,593 296x48
     59,606.7 170.3x21 persona-sign-writer.md
 text “Made of, 2 changes from the persona’s defaults, Code search: off, Web search: on”  32,641 275.7x75

@@ -113,7 +113,7 @@
 //! [`Chats::has_news_behind`] says whether any of them has something to fetch.
 //!
 //! **The output of a step** comes from two places. The stored one is read with the whole call. While a command runs, or goes
-//! on in the background, Code Tools tells what it prints: at first the last 64 KB, then each further piece. At most 256 KB
+//! on in the background, Agent Foundational Toolkit tells what it prints: at first the last 64 KB, then each further piece. At most 256 KB
 //! of that are held, and [`Printing::earlier`] says how much came before. When the stored form takes over, the page stays
 //! the same, and [`Printing::shift`] says where a line has gone.
 //!

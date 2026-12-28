@@ -31,8 +31,8 @@ text “Creatures, 15.8 MB, What draws each Fonso’s creature. Loaded again fro
     32,634 198.7x54 in 3 lines What draws each Fonso’s creature. Loaded again from paired computers.
 button “Clear, Creatures, Clear”, can't be pressed, under way  242.7,625.3 85.3x34
     281.7,634.3 33.3x16.3 Clear
-text “Waiting to send, 300 KB, Messages, photos, files, voice messages and shares not yet sent. Never cleared here: they stay until they are sent or you delete them in their chat.”  16,700 328x117
-    32,712 111.7x21 Waiting to send
-    32,733 41.3x18 300 KB
-    32,751 296x54 in 3 lines Messages, photos, files, voice messages and shares not yet sent. Never cleared here: they stay until they are sent or you delete them in their chat.
-text “Logs, 200 KB, The connection log and similar records”  32,817 198.7x3
+text “Waiting to send, 300 KB, Messages, photos, files, voice messages and shares not yet sent. Never cleared here: they stay until they are sent or you delete them in their chat.”  16,700 328x115
+    32,712 100x19 Waiting to send
+    32,731 41.3x18 300 KB
+    32,749 296x54 in 3 lines Messages, photos, files, voice messages and shares not yet sent. Never cleared here: they stay until they are sent or you delete them in their chat.
+text “Logs, 200 KB, The connection log and similar records”  32,815 198.7x5

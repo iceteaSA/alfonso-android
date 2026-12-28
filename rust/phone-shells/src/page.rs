@@ -24,7 +24,7 @@ pub struct ShellPage {
     pub row: Arc<ShellRow>,
     /// The command as it was written, on as many lines. Its secrets are masked.
     pub command: Arc<str>,
-    /// Code Tools has cut the command.
+    /// Agent Foundational Toolkit has cut the command.
     pub is_command_cut: bool,
     /// What it has printed. None until something of it is here.
     pub output: Option<ShellOutput>,

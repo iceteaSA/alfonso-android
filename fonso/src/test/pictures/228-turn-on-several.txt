@@ -1,8 +1,8 @@
 sheet “Turn these on for Juniper?”  0,64 360x756
 heading “Turn these on for Juniper?”  22,90 225.7x25
     22,90 225.7x25 Turn these on for Juniper?
-text “This has changed meanwhile.”  30,143 184x20
-    30,143 184x20 This has changed meanwhile.
+text “This rule has changed in the meantime.”  30,143 243x20
+    30,143 243x20 This rule has changed in the meantime.
 text “Juniper may read, and change things after asking you, with Notion 1.”  32,201 296x42
     32,201 296x42 in 2 lines Juniper may read, and change things after asking you, with Notion 1.
 text “@cortexkit/plugin-notion-1”  32,248 190.7x19

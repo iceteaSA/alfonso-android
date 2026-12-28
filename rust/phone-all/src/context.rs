@@ -305,7 +305,9 @@ fn portrait(fonso: &FonsoId) -> Portrait {
 fn trouble(failure: Failure) -> Trouble {
     match failure {
         Failure::Refused { code, detail, .. } => Trouble::Refused { code, detail },
-        Failure::TooSlow | Failure::Lost | Failure::NotSent => Trouble::WayLost,
+        Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent => {
+            Trouble::WayLost
+        }
     }
 }
 

@@ -18,7 +18,9 @@ use phone_signins::{
 };
 use serde_json::{Value, json};
 
-use crate::by_hand::{NOW, PAGE, Phone, computer, differences, facts, key, later};
+use crate::by_hand::{
+    NOW, PAGE, Phone, computer, differences, facts, key, later, not_there, words,
+};
 
 const LIST: &str = "connectors.list";
 const PRICES: &str = "plan.prices";
@@ -437,7 +439,7 @@ impl Vaults {
             asks.extend(rules.heard(ask.id, Came::Answer(&body), 0).orders.asks);
         }
         let row = match &page.at {
-            SignInsAt::List | SignInsAt::Credential { .. } => None,
+            SignInsAt::List | SignInsAt::Credential { .. } | SignInsAt::Provider { .. } => None,
             SignInsAt::Computers(place) | SignInsAt::One(place) | SignInsAt::Access(place, _) => {
                 rules.row(place).map(Arc::new)
             }
@@ -450,11 +452,13 @@ impl Vaults {
             at: page.at.clone(),
             search: page.search.clone(),
             list: Arc::new(rules.search(&page.search, 0)),
+            focus: None,
             row,
             one: one.map(|place| Arc::new(rules.sign_in(&place))),
             access,
             sheet: page.sheet.clone(),
             linked_services: None,
+            troubles: Arc::default(),
         }
     }
 }
@@ -832,6 +836,27 @@ fn place(number: u32, id: &str) -> Place {
 }
 
 #[test]
+fn a_cause_opens_sign_ins_at_its_provider_without_opening_a_sheet() {
+    let open = |computer| SignInsAt::Provider {
+        provider: "claude".into(),
+        computer: Some(key(computer)),
+    };
+    let desk = Desk::opened(open(2));
+    let page = desk.phone.page();
+    assert_eq!(page.at, SignInsAt::List);
+    assert!(page.row.is_none() && page.one.is_none() && page.sheet.is_none());
+    let focus = page
+        .focus
+        .as_ref()
+        .expect("the Anthropic entry is in sight");
+    assert!(focus.id.contains(":anthropic:"));
+
+    let missing = Desk::opened(open(99));
+    assert_eq!(missing.phone.page().at, SignInsAt::List);
+    assert!(missing.phone.page().focus.is_none());
+}
+
+#[test]
 fn a_spending_credential_waits_for_its_vault_then_falls_back_to_another_or_the_list() {
     for (available, first_computer, expected) in [
         ([true, true], 1, Some(2)),
@@ -1201,6 +1226,39 @@ fn a_refusal_names_the_computer_that_keeps_a_sign_in() {
 
 /// The person leaves before any computer has answered, and comes back at once. Nobody has waited for the computers in between, so
 /// nobody can call them silent.
+/// The page itself says only that the computer is silent. Why its vault isn't there stands beside it, until a list comes.
+#[test]
+fn a_vault_that_isnt_there_says_why_until_its_list_comes() {
+    let mut desk = Desk::new();
+    let orders = desk.phone.hears(Event::Opened(PAGE, SignInsAt::List));
+    let mut left = Vec::new();
+    for order in orders {
+        let Order::Ask {
+            number, session, ..
+        } = order
+        else {
+            continue;
+        };
+        let its = desk.phone.facts.computer_in(session).expect("a session");
+        if &*its.name.name == "studio" {
+            let not_there = Failure::NotThere(not_there("claustrum"));
+            left.extend(desk.phone.hears(Event::Answered(number, Err(not_there))));
+        }
+    }
+    let troubles = desk.phone.page().troubles.clone();
+    let [one] = &*troubles else {
+        panic!("one computer: {troubles:?}");
+    };
+    assert_eq!(&*one.computer.name, "studio");
+    assert_eq!(
+        words(&one.trouble),
+        "Credential Vault doesn’t answer on studio."
+    );
+    let orders = desk.phone.hears(Event::Input(PAGE, OnSignIns::Read));
+    desk.answers(orders);
+    assert!(desk.phone.page().troubles.is_empty());
+}
+
 #[test]
 fn a_page_that_opens_again_calls_nobody_silent() {
     let mut desk = Desk::new();

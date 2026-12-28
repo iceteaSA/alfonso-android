@@ -35,24 +35,35 @@ internal fun inDollars(nanoUsd: Long): Filling = Filling.Words(dollars(nanoUsd))
 fun amount(minor: Long, exponent: Long, unit: String): Sentence? {
     if (exponent !in 0..MOST_DIGITS) return null
     val amount = BigDecimal.valueOf(minor, exponent.toInt())
-    return when (unit.uppercase(Locale.ROOT)) {
-        "USD" -> money(amount, R.string.money_dollars, CENTS)
-        "EUR" -> money(amount, R.string.money_euros, CENTS)
-        "GBP" -> money(amount, R.string.money_pounds, CENTS)
-        "JPY" -> money(amount, R.string.money_yen, 0)
-        "CNY" -> money(amount, R.string.money_yuan, CENTS)
-        "CHF" -> money(amount, R.string.money_francs, CENTS)
-        "CAD" -> money(amount, R.string.money_canadian, CENTS)
-        "AUD" -> money(amount, R.string.money_australian, CENTS)
-        else -> {
-            val short = amount.setScale(CENTS, RoundingMode.HALF_UP).stripTrailingZeros()
-            val number = Filling.Amount(if (short.scale() < 0) short.setScale(0) else short)
-            when (unit.lowercase(Locale.ROOT)) {
-                "credit", "credits" -> say(if (short.compareTo(BigDecimal.ONE) == 0) R.string.amount_credit else R.string.amount_credits, number)
-                else -> quoted(unit)?.let { say(R.string.amount_other, number, it) }
-            }
-        }
+    val currency = unit.uppercase(Locale.ROOT)
+    currencyWords(currency)?.let { return money(amount, it, if (currency == "JPY") 0 else CENTS) }
+    val short = amount.setScale(CENTS, RoundingMode.HALF_UP).stripTrailingZeros()
+    val number = Filling.Amount(if (short.scale() < 0) short.setScale(0) else short)
+    return when (unit.lowercase(Locale.ROOT)) {
+        "credit", "credits" -> say(if (short.compareTo(BigDecimal.ONE) == 0) R.string.amount_credit else R.string.amount_credits, number)
+        else -> quoted(unit)?.let { say(R.string.amount_other, number, it) }
     }
+}
+
+/** A sentence can name a cost smaller than a cent: keep all of the reported precision. */
+internal fun sentenceMoney(nanos: ULong, currency: String): Sentence {
+    val exact = BigDecimal(nanos.toString()).movePointLeft(NANO).stripTrailingZeros()
+    val number = Filling.Amount(exact.setScale(maxOf(CENTS, exact.scale())))
+    return currencyWords(currency)?.let { say(it, number) }
+        ?: quoted(currency)?.let { say(R.string.amount_other, number, it) }
+        ?: say(R.string.name_alone, number)
+}
+
+private fun currencyWords(currency: String): Int? = when (currency) {
+    "USD" -> R.string.money_dollars
+    "EUR" -> R.string.money_euros
+    "GBP" -> R.string.money_pounds
+    "JPY" -> R.string.money_yen
+    "CNY" -> R.string.money_yuan
+    "CHF" -> R.string.money_francs
+    "CAD" -> R.string.money_canadian
+    "AUD" -> R.string.money_australian
+    else -> null
 }
 
 private fun money(amount: BigDecimal, words: Int, digits: Int): Sentence {

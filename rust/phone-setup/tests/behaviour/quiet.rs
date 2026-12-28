@@ -189,7 +189,12 @@ fn ending_ones_own_leaves_what_others_have_set() {
 
 #[test]
 fn what_did_not_work_is_said_and_the_row_stays_as_it_is() {
-    let code = |code: &str| Trouble::Refused(Refusal::Code { code: code.into() });
+    let code = |code: &str| {
+        Trouble::Refused(Refusal::Code {
+            code: code.into(),
+            reasons: None,
+        })
+    };
     for (end, news) in [
         (refused("until_not_in_future"), code("until_not_in_future")),
         (

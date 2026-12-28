@@ -72,12 +72,12 @@ impl LastRun {
     /// The same when no answer says that it has run.
     fn without_a_run(sends: &[(&Outcome, Option<Read>)]) -> Self {
         let did_nothing = |(send, read): &(&Outcome, Option<Read>)| {
-            matches!(send, Outcome::DidNotRun { .. }) || matches!(read, Some(Read::DidNotRun))
+            matches!(send, Outcome::DidNotRun(_)) || matches!(read, Some(Read::DidNotRun))
         };
         let mut not_taken = None;
         for (at, (send, read)) in sends.iter().enumerate().rev() {
             let answer = match send {
-                Outcome::DidNotRun { .. } => continue,
+                Outcome::DidNotRun(_) => continue,
                 Outcome::Unknown | Outcome::LeftOut => return Self::Open(None),
                 Outcome::Ran(answer) => answer,
             };

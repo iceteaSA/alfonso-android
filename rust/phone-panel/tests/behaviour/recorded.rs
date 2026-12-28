@@ -32,6 +32,10 @@ fn files(folders: &[&str]) -> Vec<(String, Vec<u8>)> {
 const CHANGE: &str = "runner-head-set-model-v1";
 /// What this one says is read in `phone-all`, for all pages that choose a model.
 const EMPTY: &str = "route-head-choices-empty-v1";
+/// The same for each reason that a list can have.
+const PICKER: &str = "route-picker-causes-v1";
+/// The same answers with and without causes. They are read there, too.
+const CAUSES: &str = "route-open-causes-v1-preview";
 const LISTS: [&str; 2] = ["route-head-choices-platform-v1", "route-head-choices-v1"];
 
 fn samples(folders: &[&str]) -> Vec<(String, Value)> {
@@ -49,7 +53,7 @@ fn the_files_are_the_recorded_ones() {
         .map(|line| (line[66..].to_owned(), line[..64].to_owned()));
     let mut listed: Vec<_> = listed.collect();
     listed.sort();
-    let found = files(&[CHANGE, EMPTY, LISTS[0], LISTS[1]]);
+    let found = files(&[CHANGE, EMPTY, CAUSES, PICKER, LISTS[0], LISTS[1]]);
     // The owners' own lists of checksums aren't in it.
     let found = found
         .iter()
@@ -208,4 +212,21 @@ fn every_recorded_list_is_read_whole() {
         assert_eq!(phone.page().list.rows.len(), rows.len(), "{name}");
     }
     assert_eq!(seen, 17);
+}
+
+#[test]
+fn an_answer_that_names_its_causes_has_the_same_models() {
+    let (_, pairs) = samples(&[PICKER]).remove(0);
+    let pairs = pairs.as_object().expect("the pairs");
+    assert_eq!(pairs.len(), 8);
+    for (name, pair) in pairs {
+        let read = |which: &str| read_models(pair[which].to_string().as_bytes());
+        let before = read("before").expect(name);
+        assert_eq!(read("after"), Some(before), "{name}");
+        let why = |which: &str| {
+            let reason = pair[which]["result"]["empty"]["reason"].as_str();
+            reason.and_then(phone_wire::WhyEmpty::of)
+        };
+        assert_eq!(why("before"), why("after"), "{name}");
+    }
 }

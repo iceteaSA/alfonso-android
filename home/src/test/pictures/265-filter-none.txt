@@ -7,7 +7,7 @@ button “Clear all”  276.3,230 51.7x20
     276.3,230 51.7x20 Clear all
 text “Workspace”  32,297 87.3x18
     32,297 87.3x18 WORKSPACE
-button “Clear Workspace, Clear”  287.3,296 33.3x20
+button “Clear workspace, Clear”  287.3,296 33.3x20
     287.3,296 33.3x20 Clear
 box “Garden, 6 Fonsos, Garden”, off  32,337 86.7x34
     45,344.3 47.7x19.3 Garden

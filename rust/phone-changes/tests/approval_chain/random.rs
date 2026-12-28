@@ -26,7 +26,7 @@ use phone_approval::{
     Reading, Sign, SignEnd, SignId, SignedLine, Signer, Signing, SigningHere, SignsFor, State, Tap,
     TextEnd, TextId, TextIs, ToTheVault, Version,
 };
-use phone_changes::{Call, ChangeId, ComputerId, Outcome};
+use phone_changes::{Call, ChangeId, ComputerId, Outcome, WhyNot};
 use phone_signed::Facts;
 use serde_json::{Value, json};
 
@@ -1240,7 +1240,7 @@ impl World {
         let is_away = self.sessions[computer].is_none();
         let outcome = if is_away || self.is_lost(8) {
             if is_away || self.random.one_in(2) {
-                Outcome::DidNotRun { updating: false }
+                Outcome::DidNotRun(WhyNot::NotReady)
             } else {
                 Outcome::Unknown
             }

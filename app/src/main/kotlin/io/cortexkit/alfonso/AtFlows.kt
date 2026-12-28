@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.ComputerKey
@@ -104,8 +105,8 @@ private class KeptWithKey {
 @Composable
 internal fun AtRun(core: Core, navigator: Navigator, open: OpenPages, run: Destination.Run) {
     val its = remember(run) { runOf(run) }
-    val context = LocalContext.current
-    val texts = remember(context.resources) { textsOf(context.resources) }
+    val resources = LocalResources.current
+    val texts = remember(resources) { textsOf(resources) }
     AtFeature(core, open, its, core.pages.run) { page, does ->
         RunScreen(page?.page, { does(Input.Run(it)) }) {
             when (it) {

@@ -15,6 +15,7 @@ use phone_automations::{
     Automations, Card, Filter, ListChange, NamePart, Note, Shows, Standing, View, Which,
 };
 use phone_changes::Revoke;
+use phone_feature::causes::{self, Trouble, Wanted};
 use phone_feature::{
     Call, Change, ChatOf, Computer, ComputerKey, ComputerName, Event, Face, Facts, Failure,
     Feature, Fonso, FonsoId, LONGEST_CHECK, Lane, Millis, NotHere, Now, Number, Numbers, Offer,
@@ -23,8 +24,9 @@ use phone_feature::{
 };
 use phone_makeup::{
     AskId, Bar, Came, Chat, Do, End, Event as Its, Frame, InProject, Key, Makeup as Rules,
-    Order as Wants, Page as Rows, Place, QuestionId, Read, RunningFlow, RunningFlows, SheetNames,
-    SignSheet, SigningId, StepId, Summary, Tab, ToolPage, Update, phone_signed,
+    Order as Wants, Page as Rows, Place, QuestionId, Read, RefusedAt, RunningFlow, RunningFlows,
+    SheetNames, SignSheet, SigningId, StepId, Summary, Tab, ToolPage, Update, phone_signed,
+    unknown_refusals,
 };
 use phone_wire::services::{BASAL, CEREBELLUM, CINGULATE, ENTORHINAL, PLEXUS, PREFRONTAL};
 use serde_json::value::RawValue;
@@ -153,6 +155,8 @@ pub struct MakeupPage {
     pub running: Arc<[Arc<Card>]>,
     /// The Fonsos to whom these flows belong, each once.
     pub owners: Arc<[Whom]>,
+    /// More about refused changes, where the page says only that they weren't saved and the service has said why.
+    pub refused: Arc<[MakeupRefused]>,
     /// What the screen gives to Android's saved state, each time anew. `None` deletes what is there.
     pub draft: Option<Vec<u8>>,
 }
@@ -185,6 +189,15 @@ pub struct Whom {
     pub name: Option<Arc<str>>,
     /// Its face: in the size of a head for the one whose page it is, and of a row for the owner of a flow.
     pub face: Face,
+}
+
+/// Why a change was refused.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct MakeupRefused {
+    /// Where the refusal stands.
+    pub at: RefusedAt,
+    /// Why.
+    pub trouble: Trouble,
 }
 
 /// The computer that a page is from.
@@ -461,6 +474,19 @@ impl Made {
             Update::Bar(bar) => self.bar = Some(Arc::new(bar)),
             Update::Sheet(sheet) => self.sheet = sheet.map(Arc::new),
         }
+    }
+
+    /// The refusals for which the page has only a general sentence, in the words of their services.
+    fn refused(&self, facts: &Facts) -> Arc<[MakeupRefused]> {
+        let unknown = unknown_refusals(self.bar.as_deref(), self.rows.as_deref()).into_iter();
+        let said = unknown.filter_map(|its| {
+            let (service, reasons) = (its.service, its.reasons);
+            Some(MakeupRefused {
+                trouble: causes::say(facts, &self.computer, service, Wanted::Change, reasons)?,
+                at: its.at,
+            })
+        });
+        said.collect()
     }
 
     /// `false` when it can't go at all, because its computer isn't paired any more.
@@ -743,7 +769,9 @@ impl Made {
                 code,
                 detail: detail.as_deref(),
             },
-            Err(Failure::TooSlow | Failure::Lost | Failure::NotSent) => Came::NoAnswer,
+            Err(Failure::TooSlow | Failure::Lost | Failure::NotThere(_) | Failure::NotSent) => {
+                Came::NoAnswer
+            }
         };
         self.tells(Its::Heard(id, came), turn);
     }
@@ -1397,6 +1425,7 @@ impl Makeup {
                 .map(|made| made.flows.cards.clone())
                 .unwrap_or_default(),
             owners: whom.collect(),
+            refused: made.map(|made| made.refused(facts)).unwrap_or_default(),
             draft: match made {
                 Some(made) => made.rules.to_keep(),
                 // Nobody has read it yet, and the screen would delete it otherwise.

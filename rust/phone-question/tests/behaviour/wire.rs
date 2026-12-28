@@ -1,5 +1,6 @@
 //! What goes out and comes back, against what the service has recorded.
 
+use phone_causes::fakes::without_causes;
 use phone_question::{Answer, Command, Given, Recorded, TapEnd};
 use serde_json::{Value, json};
 
@@ -178,7 +179,14 @@ fn each_recorded_reply_is_read() {
         ),
     ] {
         assert_eq!(code(folder(path)), (word.to_owned(), false, 0), "{path}");
+        let before = without_causes(&sample(path)["reply"]);
+        assert_eq!(read(&before), folder(path), "{path}");
     }
+    let stale = "ask-dismiss-checked-v1/dismiss-stale-refused.json";
+    assert_eq!(
+        read(&without_causes(&sample(stale)["reply"])),
+        folder(stale)
+    );
     assert_eq!(
         code(folder("ask-dismiss-checked-v1/dismiss-stale-refused.json")).0,
         "ask_revised"

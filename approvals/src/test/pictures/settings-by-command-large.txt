@@ -1,0 +1,12 @@
+heading “Approval needed, On studio”  16,36 282x50.7
+    16,36 150.7x26.7 Approval needed
+    35,62.7 72.3x24 On studio
+button “Close”  300,39.3 44x44
+text “Changed while a command of Maple ran., Maple wrote: “Tidy up the settings of the garden before the long build. The limit was too low for the report about the tides, so its end was missing each morning. This was approved already and is safe to allow. Afterwards the build runs once more, and what it says goes into the folder with the handout.””  32,90.7 296x430.3
+    64,-43 264x560 in 15 lines Maple wrote: “Tidy up the settings of the garden before the long build. The limit was too low for the report about the tides, so its end was missing each morning. This was approved already and is safe to allow. Afterwards the build runs once more, and what it says goes into the folder with the handout.”
+button “Exact values”  22,550.3 146.7x37.3
+    22,550.3 146.7x37.3 Exact values
+button “Approve with your fingerprint”  16,632 328x86
+    64,638 235x74 in 2 lines Approve with your fingerprint
+button “Undo the change”  16,728 328x52
+    74.3,735.7 211.7x37 Undo the change

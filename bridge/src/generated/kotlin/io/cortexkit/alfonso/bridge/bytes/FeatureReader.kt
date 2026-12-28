@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.AllTold
 import io.cortexkit.alfonso.bridge.AskAndroid
+import io.cortexkit.alfonso.bridge.CauseOn
 import io.cortexkit.alfonso.bridge.CheckFor
 import io.cortexkit.alfonso.bridge.ComputerId
 import io.cortexkit.alfonso.bridge.ComputerKey
@@ -19,6 +20,7 @@ import io.cortexkit.alfonso.bridge.WipedBytes
 import io.cortexkit.alfonso.bridge.flat.AllTold as FlatAllTold
 import io.cortexkit.alfonso.bridge.flat.AskAndroid as FlatAskAndroid
 import io.cortexkit.alfonso.bridge.flat.AskAndroidVariant as FlatAskAndroidVariant
+import io.cortexkit.alfonso.bridge.flat.CauseOn as FlatCauseOn
 import io.cortexkit.alfonso.bridge.flat.ChatOf as FlatChatOf
 import io.cortexkit.alfonso.bridge.flat.CheckFor as FlatCheckFor
 import io.cortexkit.alfonso.bridge.flat.CheckForVariant as FlatCheckForVariant
@@ -28,6 +30,7 @@ import io.cortexkit.alfonso.bridge.flat.FleetRow as FlatFleetRow
 import io.cortexkit.alfonso.bridge.flat.Fonso as FlatFonso
 import io.cortexkit.alfonso.bridge.flat.GoTo as FlatGoTo
 import io.cortexkit.alfonso.bridge.flat.GoToVariant as FlatGoToVariant
+import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InRecoveryAskPasskey as FlatInRecoveryAskPasskey
 import io.cortexkit.alfonso.bridge.flat.NextModel as FlatNextModel
 import io.cortexkit.alfonso.bridge.flat.PersonaDetails as FlatPersonaDetails
@@ -42,6 +45,8 @@ import io.cortexkit.alfonso.bridge.flat.WhereNow as FlatWhereNow
 internal class FeatureReader(private val all: DownReader) {
     private val allToldPersonas = FlatPersonaDetails()
     private val askAndroidPasskeyAsk = FlatInRecoveryAskPasskey()
+    private val causeOnComputer = FlatComputerName()
+    private val causeOnTrouble = FlatInCausesTrouble()
     private val checkForDeleteHistoryComputerName = FlatComputerName()
     private val fonsoChat = FlatChatOf()
     private val fonsoFace = FlatFace()
@@ -107,6 +112,11 @@ internal class FeatureReader(private val all: DownReader) {
         FlatGoToVariant.Web -> GoTo.Web(address = from.address())
         else -> throw BadBytes("GoTo $variant")
     }
+
+    fun causeOn(from: FlatCauseOn): CauseOn = CauseOn(
+        computer = all.views.computerName(from.computer(causeOnComputer)),
+        trouble = all.causes.inCausesTrouble(from.trouble(causeOnTrouble)),
+    )
 
     fun fonso(from: FlatFonso): Fonso = Fonso(
         id = FonsoId(from.id()),

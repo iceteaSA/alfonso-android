@@ -9,8 +9,9 @@ public final class InProgramsModelsWhyVariant {
   public static final int Pending = 1;
   public static final int NoLoginFits = 2;
   public static final int SwitchedOff = 3;
+  public static final int KeysWithheld = 4;
 
-  public static final String[] names = { "Program", "Pending", "NoLoginFits", "SwitchedOff", };
+  public static final String[] names = { "Program", "Pending", "NoLoginFits", "SwitchedOff", "KeysWithheld", };
 
   public static String name(int e) { return names[e]; }
 }

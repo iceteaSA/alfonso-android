@@ -1,6 +1,6 @@
-use approval_words::text;
-
 use super::*;
+
+use sentences::text;
 
 fn view() -> View<'static> {
     View {
@@ -207,12 +207,19 @@ fn a_provider_opens_only_at_the_address_of_the_shared_rules() {
         .unwrap();
         reasons.show(&view(), None).unwrap().step
     };
-    let Some(Leads::Provider { page }) = step("openai") else {
+    let Some(Leads::Provider { company, page }) = step("openai") else {
         panic!("OpenAI has a page")
     };
+    assert_eq!(company, "OpenAI");
     assert!(
         page.starts_with("https://") && page.contains("openai.com"),
         "{page}"
     );
     assert_eq!(step("a-provider-that-nobody-knows"), None);
+    assert_eq!(step("anthropic"), None);
+    let Some(Leads::Provider { company, page }) = step("codex") else {
+        panic!("Codex has a page")
+    };
+    assert_eq!(company, "OpenAI");
+    assert_eq!(page, "https://chatgpt.com/codex/settings/usage");
 }

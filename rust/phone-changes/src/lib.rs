@@ -155,7 +155,7 @@ pub use dnd::{ClearDnd, SetDnd, Whom};
 pub use ends::{Done, End, Problem, QuestionNow, QuestionState, Refused, Reply, RunState, Why};
 pub use events::{
     Action, Answer, Call, ChangeId, Command, CommandId, ComputerId, Event, Given, LookId, Millis,
-    NotBrought, Now, Outcome, Progress, Runs, StorageTrouble, Ticket, Untold,
+    NotBrought, Now, Outcome, Progress, Runs, StorageTrouble, Ticket, Untold, WhyNot,
 };
 pub use feature::OfAFeature;
 pub use harness::{EarlierMove, Model, StartMove, StopMove};
@@ -171,7 +171,9 @@ pub use plan::{ApplyPlan, When};
 pub use questions::{
     AnswerQuestion, Answers, Choice, Clarify, Dismiss, FormAnswer, Keep, KeepForLater, Notes, Photo,
 };
-pub use resets::{MayUse, OpenReset, OpenResets, ResetState, UseSavedReset, reading_lasting};
+pub use resets::{
+    MayUse, OpenReset, OpenResets, ResetState, UseSavedReset, reading_after_question,
+};
 pub use revoke::Revoke;
 pub use rooms::{AgreeToPost, CreateRoom, EndRoom, Invite, Leave, Member, Remove};
 pub use signed_answers::{

@@ -389,7 +389,7 @@ class ConnectionWordsTest {
             out.show("Preview no conn name", ConnectionWords.preview(RuleSentence(who, eff, act, null, Reach.Everything), null))
         }
         assertEquals(
-            "Juniper may use every action on “Gmail” except sending email.",
+            "Juniper may use every action on “Gmail”. This doesn’t cover sending email.",
             Finished.text(ConnectionWords.preview(RuleSentence(Who.Fonso(FonsoId("f1"), "Juniper"), RuleEffect.Allow, RuleAction.Every(exceptMail = true), null, Reach.Everything), "Gmail")),
         )
         assertEquals("Juniper may use “Send mail” every time.", Finished.text(ConnectionWords.preview(RuleSentence(Who.Fonso(FonsoId("f1"), "Juniper"), RuleEffect.Allow, RuleAction.One(TheirWords("Send mail")), null, Reach.Everything), "Gmail")))

@@ -1,4 +1,4 @@
-//! The recorded answers of Code Tools, played to a phone as they are.
+//! The recorded answers of Agent Foundational Toolkit, played to a phone as they are.
 
 use std::collections::BTreeMap;
 use std::fs;
@@ -23,7 +23,7 @@ fn sample(name: &str) -> Value {
 
 /// Every file here is looked at by one of the tests below.
 #[test]
-fn the_samples_are_those_of_code_tools_and_none_is_left_out() {
+fn the_samples_are_those_of_aft_and_none_is_left_out() {
     let sums = fs::read_to_string(folder().join("SHA256SUMS")).expect("the checksums");
     let listed: BTreeMap<&str, &str> = sums
         .lines()
@@ -110,7 +110,7 @@ fn a_list_has_a_row_for_each_command_of_the_fonso_and_none_for_a_plain_session()
     );
     assert!(
         list.rows[4].command.ends_with("x…"),
-        "Code Tools has cut this one"
+        "Agent Foundational Toolkit has cut this one"
     );
     assert!(!list.rows[0].command.ends_with('…'));
 }
@@ -146,7 +146,7 @@ fn a_watch_is_followed_through_all_of_its_notices() {
     assert_eq!(list.runs, Some(4));
     phone.notice(watch, &notices[5]);
     assert!(!phone.tasks().contains(&release));
-    // How Code Tools itself does is no news here.
+    // How Agent Foundational Toolkit itself does is no news here.
     assert_eq!(phone.notice(watch, &notices[6]).list, None);
     phone.notice(watch, &notices[7]);
     assert_eq!(phone.tasks(), ["bash-0123456789abcdef"]);

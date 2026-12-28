@@ -10,9 +10,9 @@ one of several “Plugins”, not chosen  71,157 71.3x34
     84,164.3 45.3x19.3 Plugins
 one of several “Skills”, not chosen  149.3,157 57.3x34
     162.3,164.3 31.3x19.3 Skills
-one of several “Flows”, not chosen  213.7,157 61.7x34
-    226.7,164.3 35.7x19.3 Flows
-one of several “Personas”, not chosen  282.3,157 77.7x34
-    295.3,164.3 57.3x19.3 Personas
+one of several “Automations”, not chosen  213.7,157 108x34
+    226.7,164.3 82x19.3 Automations
+one of several “Personas”, not chosen  328.7,157 31.3x34
+    341.7,164.3 57.3x19.3 Personas
 text “Reading the catalog…”, is said when it changes  22,318 316x67
     83.7,358 193x27 Reading the catalog…

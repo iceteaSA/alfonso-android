@@ -41,6 +41,6 @@ text “You didn’t confirm, so nothing changed.”  32,679 228x18
 text “Persona, SWE head · Built in”  16,723 328x63
     32,735 60x21 Persona
     32,756 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,786 328x34
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,786 328x34
     32,798 59x21 Made of
-    32,819 176.7x18 24 capabilities, 3 flows, 2 skills
+    32,819 218.7x18 24 capabilities, 3 automations, 2 skills

@@ -1,0 +1,30 @@
+button “Back”  14,38 44x44
+heading “Settings”  141.3,47.7 77.3x24.3
+    141.3,47.7 77.3x24.3 Settings
+text “mila@example.com”  32,106 248.7x37
+    32,106 248.7x37 mila@example.com
+text “Mila’s phone”  32,143 144x37.3
+    32,143 144x37.3 Mila’s phone
+button “Look & Feel, Light”  16,206.3 328x61
+    66,218.3 147x37 Look & Feel
+    245,219 58x35.3 Light
+button “Notifications, On”  16,267.3 328x61
+    66,279.3 161.7x37 Notifications
+    270.7,280 32.3x35.3 On
+button “App permissions”  16,328.3 328x61
+    66,340.3 211.7x37 App permissions
+button “Storage, 4 MB”  16,389.3 328x61
+    66,401.3 98.3x37 Storage
+    243,402 60x35.3 4 MB
+button “Diagnostics”  16,462.3 328x61
+    66,474.3 148.3x37 Diagnostics
+button “Licenses”  16,523.3 328x61
+    66,535.3 111.3x37 Licenses
+button “Privacy”  16,584.3 328x61
+    66,596.3 93.7x37 Privacy
+button “Terms”  16,645.3 328x61
+    66,657.3 80.3x37 Terms
+button “Remove this phone”  16,718.3 328x61
+    66,730.3 241x37 Remove this phone
+button “Delete account”  16,779.3 328x40.7
+    66,791.3 188x37 Delete account

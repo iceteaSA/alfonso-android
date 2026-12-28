@@ -1,9 +1,11 @@
 package io.cortexkit.alfonso.home
 
+import androidx.compose.foundation.LocalIndication
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.indication
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -29,6 +31,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -104,7 +107,8 @@ private fun RailFonso(row: HomeRow, isChosen: Boolean, pick: () -> Unit) {
         contentAlignment = Alignment.Center,
     ) {
         // A border is drawn over what is inside of it, so the ring is a piece of its own, below the number.
-        Box(Modifier.matchParentSize().then(ground))
+        // It also shows the finger and the focus of a keyboard. A round clip around everything would cut the number off.
+        Box(Modifier.matchParentSize().then(ground).clip(CircleShape).indication(interaction, LocalIndication.current))
         Box(Modifier.alpha(if (row.quiet == Quiet.Asleep || row.quiet == Quiet.AsleepForRestart) 0.5f else 1f)) { Face(row.face.shown(), whose = row.fonso.text) }
         Box(Modifier.align(Alignment.TopEnd).clearAndSetSemantics {}) {
             when {

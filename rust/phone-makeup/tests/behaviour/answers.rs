@@ -3,12 +3,25 @@
 
 use std::path::Path;
 
+use phone_causes::fakes::without_causes;
+
 use crate::support::*;
 
 fn fixture(name: &str) -> Value {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
     let bytes = std::fs::read(root.join(name)).unwrap_or_else(|_| panic!("{name}"));
     serde_json::from_slice(&bytes).expect("it's JSON")
+}
+
+/// Everything at the bottom of the page, without what only a newer computer says beside it.
+fn says_the_same(phone: &Phone) -> Bar {
+    let mut bar = phone.bar.clone();
+    for said in &mut bar.said {
+        if let Said::Refused { reasons, .. } = said {
+            *reasons = None;
+        }
+    }
+    bar
 }
 
 /// Ends the step that is out with a recorded reply. The connection makes an end of its own of a service's error, and everything else
@@ -142,6 +155,9 @@ fn every_recorded_save_of_a_configuration_ends_as_the_computer_has_said() {
             let reply = &sample["reply"];
             let mut phone = with_a_tool_and_a_flow();
             hears(&mut phone, reply);
+            let mut before = with_a_tool_and_a_flow();
+            hears(&mut before, &without_causes(reply));
+            assert_eq!(says_the_same(&phone), says_the_same(&before), "{name}");
             if let Some(revision) = reply["result"]["revision"].as_i64() {
                 let next = params(&phone.steps[0].1);
                 assert_eq!(next["expectedRevision"], revision, "{name}");
@@ -156,6 +172,7 @@ fn every_recorded_save_of_a_configuration_ends_as_the_computer_has_said() {
                     .as_str()
                     .or(reply["detail"]["code"].as_str())
                     .map(Into::into),
+                reasons: phone_causes::Reasons::in_refusal(reply),
             };
             match code {
                 "agent_moving" => assert_eq!(place(&phone), Place::Moving, "{name}"),
@@ -829,19 +846,6 @@ fn a_repeat_that_is_refused_for_what_it_wants_ends_the_doubt() {
 
 // Reasons that a program can read
 
-/// The same reply as before the service said its reasons: a list that only the shared words read.
-fn without_causes(value: &Value) -> Value {
-    match value {
-        Value::Object(members) => (members.iter())
-            .filter(|(name, _)| *name != "causes")
-            .map(|(name, value)| (name.clone(), without_causes(value)))
-            .filter(|(name, value)| name != "detail" || value != &json!({}))
-            .collect(),
-        Value::Array(items) => items.iter().map(without_causes).collect(),
-        other => other.clone(),
-    }
-}
-
 /// What the page shows after such a reply, as text.
 fn after(operation: &str, reply: &Value) -> String {
     let mut phone = Phone::closed(Answers {
@@ -883,9 +887,19 @@ fn after(operation: &str, reply: &Value) -> String {
         }
     }
     let frame = phone.frame.as_ref().map(|frame| frame.place);
-    let rows = phone.rows(Tab::Abilities);
+    let mut rows = phone.rows(Tab::Abilities);
+    for line in &mut rows {
+        if let Row::Ability(row) = &mut line.row
+            && let Some(AbilityNote::NotSaved(why)) = &mut row.note
+        {
+            why.reasons = None;
+        }
+    }
     let refused = phone.frame.as_ref().and_then(|it| it.refused.clone());
-    format!("{frame:?} {refused:?} {:?} {rows:#?}", phone.bar)
+    format!(
+        "{frame:?} {refused:?} {:?} {rows:#?}",
+        says_the_same(&phone)
+    )
 }
 
 #[test]

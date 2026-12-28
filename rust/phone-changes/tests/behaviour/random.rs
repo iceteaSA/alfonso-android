@@ -327,6 +327,7 @@ fn whatever_happens_the_promises_hold() {
                     _ => 1,
                 },
                 End::NotSent => 2,
+                End::Restoring => 5,
                 End::MaybeArrived { .. } => 3,
                 End::TakenBack => 4,
             };

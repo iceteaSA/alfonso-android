@@ -893,6 +893,9 @@ sealed interface Why {
     /** The computer is being updated. */
     data object Updating : Why
 
+    /** The computer is being brought back from a backup and takes nothing until that's done, which can be hours. */
+    data object Restoring : Why
+
     /** This phone couldn't write it down. */
     data object NotStored : Why
 

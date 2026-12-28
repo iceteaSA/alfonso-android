@@ -1,33 +1,33 @@
 button “Back”  14,38 44x44
 heading “Juniper”  130.7,44 98.7x32
     170.7,50.3 58.7x19.7 Juniper
-text “The key for the printer’s website, Use it to order prints, studio, home-pc: Revoked, studio couldn’t be reached. It may still have access. Revoke again when it’s back.”  32,106 211.3x152
+text “The key for the printer’s website, Use it to order prints, studio, home-pc: Revoked, studio hasn’t confirmed this yet. The permission may still count there.”  32,106 211.3x134
     32,106 211.3x42 in 2 lines The key for the printer’s website
     32,148 126x20 Use it to order prints
     32,168 36.3x18 studio
     32,186 106.3x18 home-pc: Revoked
-    32,204 211.3x54 in 3 lines studio couldn’t be reached. It may still have access. Revoke again when it’s back.
-button “Revoke, The key for the printer’s website, Revoke”  255.3,165 72.7x34
-    268.3,174 46.7x16.3 Revoke
-text “Run “magick identify”, In the folder harbour-walk, studio, Couldn’t revoke this. It’s still allowed.”  32,298 211x77
-    32,298 156.7x21 Run “magick identify”
-    32,319 158.3x20 In the folder harbour-walk
-    32,339 36.3x18 studio
-    32,357 211x18 Couldn’t revoke this. It’s still allowed.
-button “Revoke, Run “magick identify”, Revoke”  255.3,319.3 72.7x34
-    268.3,328.3 46.7x16.3 Revoke
-text “Run “magick identify”, In the folder harbour-walk, studio, This changed meanwhile, so nothing was done. Look at it again.”  32,415 211.3x95
-    32,415 156.7x21 Run “magick identify”
-    32,436 158.3x20 In the folder harbour-walk
-    32,456 36.3x18 studio
-    32,474 211.3x36 in 2 lines This changed meanwhile, so nothing was done. Look at it again.
-button “Revoke, Run “magick identify”, Revoke”  255.3,445.3 72.7x34
-    268.3,454.3 46.7x16.3 Revoke
-text “The key for the printer’s website, Use it to order prints, Removed on home-pc. Its removal elsewhere couldn’t be confirmed. Remove it on any computer below where it’s still active., home-pc: Removed, studio: Active”  32,550 211.3x170
-    32,550 211.3x42 in 2 lines The key for the printer’s website
-    32,592 126x20 Use it to order prints
-    32,612 211.3x72 in 4 lines Removed on home-pc. Its removal elsewhere couldn’t be confirmed. Remove it on any computer below where it’s still active.
-    32,684 111x18 home-pc: Removed
+    32,204 211.3x36 in 2 lines studio hasn’t confirmed this yet. The permission may still count there.
+button “Revoke, The key for the printer’s website, Revoke”  255.3,156 72.7x34
+    268.3,165 46.7x16.3 Revoke
+text “Run “magick identify”, In the folder harbour-walk, studio, Couldn’t revoke this. It’s still allowed.”  32,280 211x77
+    32,280 156.7x21 Run “magick identify”
+    32,301 158.3x20 In the folder harbour-walk
+    32,321 36.3x18 studio
+    32,339 211x18 Couldn’t revoke this. It’s still allowed.
+button “Revoke, Run “magick identify”, Revoke”  255.3,301.3 72.7x34
+    268.3,310.3 46.7x16.3 Revoke
+text “Run “magick identify”, In the folder harbour-walk, studio, This changed meanwhile, so nothing was done. Look at it again.”  32,397 211.3x95
+    32,397 156.7x21 Run “magick identify”
+    32,418 158.3x20 In the folder harbour-walk
+    32,438 36.3x18 studio
+    32,456 211.3x36 in 2 lines This changed meanwhile, so nothing was done. Look at it again.
+button “Revoke, Run “magick identify”, Revoke”  255.3,427.3 72.7x34
+    268.3,436.3 46.7x16.3 Revoke
+text “The key for the printer’s website, Use it to order prints, Revoked on home-pc. Whether it’s revoked elsewhere couldn’t be confirmed. Revoke it on any computer below where it’s still active., home-pc: Revoked, studio: Active”  32,532 211.3x188
+    32,532 211.3x42 in 2 lines The key for the printer’s website
+    32,574 126x20 Use it to order prints
+    32,594 211.3x90 in 5 lines Revoked on home-pc. Whether it’s revoked elsewhere couldn’t be confirmed. Revoke it on any computer below where it’s still active.
+    32,684 106.3x18 home-pc: Revoked
     32,702 78x18 studio: Active
-button “Revoke, The key for the printer’s website, Revoke”  255.3,618 72.7x34
-    268.3,627 46.7x16.3 Revoke
+button “Revoke, The key for the printer’s website, Revoke”  255.3,609 72.7x34
+    268.3,618 46.7x16.3 Revoke

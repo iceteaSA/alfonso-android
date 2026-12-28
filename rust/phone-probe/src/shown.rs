@@ -178,11 +178,11 @@ fn app(facts: &AppFacts) -> Value {
 
 /// The sheet of a computer that offers others.
 pub fn offer(sheet: &OfferSheet) -> Value {
-    let row = |row: &OfferRow| match row.state {
+    let row = |row: &OfferRow| match &row.state {
         OfferState::NotPaired(why) => {
-            json!({"name": row.name, "state": "not_paired", "why": code(&why)})
+            json!({"name": row.name, "state": "not_paired", "why": code(why)})
         }
-        state => json!({"name": row.name, "state": code(&state)}),
+        state => json!({"name": row.name, "state": code(state)}),
     };
     json!({
         "from": sheet.from,

@@ -29,4 +29,4 @@ button “Move to another harness…”  16,614 328x98
 text “Persona, SWE head · Built in”  16,724 328x95.7
     32,736 104.3x37 Persona
     32,773 207.7x34.7 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,819.7 328x0.3
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,819.7 328x0.3

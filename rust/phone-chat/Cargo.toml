@@ -35,7 +35,6 @@ fakes = []
 
 [dev-dependencies]
 alfonso-chat = { workspace = true }
-approval-words.workspace = true
 phone-chat = { path = ".", features = ["counts", "fakes"] }
 
 [lints]

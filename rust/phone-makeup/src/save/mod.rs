@@ -12,6 +12,7 @@ use std::{
     sync::Arc,
 };
 
+use phone_causes::Reasons;
 use phone_permissions::{Became as Revoked, NotRevoked, revoke_became, revoke_params};
 use phone_wire::services::{CEREBELLUM, CINGULATE, PLEXUS, PREFRONTAL};
 use serde_json::{Value, json};
@@ -162,6 +163,8 @@ pub(crate) struct Detail {
     pub reason: Option<Arc<str>>,
     pub token: Option<Arc<str>>,
     pub is_retryable: bool,
+    /// What the service itself says about the refusal.
+    pub reasons: Option<Reasons>,
     pub field: Option<Arc<str>>,
     pub max: Option<usize>,
     /// The abilities that it names. `None` if it names some in a way that can't be right.
@@ -175,6 +178,7 @@ impl Detail {
             reason: text("reason").or_else(|| text("code")),
             token: text("token"),
             is_retryable: detail["retryable"] == true,
+            reasons: Reasons::in_value(detail),
             field: text("field"),
             max: detail["max"].as_u64().and_then(|max| max.try_into().ok()),
             abilities: named(detail, asked),
@@ -598,8 +602,14 @@ fn became(went: &Went, end: &End<'_>, went_before: bool) -> Became {
     let is_set_up = matches!(went, Went::Configure(request) if !request.has_skills())
         && &*code == "flow_change_unconfirmed"
         && detail.is_retryable;
+    // The change is saved, or may be, so nobody may say that nothing was. The next reading shows it.
+    let may_be_saved = matches!(went, Went::Configure(_))
+        && (&*code == "flow_change_unconfirmed"
+            || (detail.reasons.as_ref()).is_some_and(Reasons::may_have_changed));
     if is_set_up {
         Became::BeingSetUp
+    } else if may_be_saved {
+        Became::NotKnown
     } else if went_before && !answers::settles(&code) {
         Became::StillInDoubt { code, detail }
     } else {

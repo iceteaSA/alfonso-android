@@ -69,7 +69,7 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
     fun run(card: Card): Sentence = nameOf(card.title)?.takeIf { card.doing !is Doing.Runs }?.let { say(R.string.command_run, it) }
         ?: say(R.string.command_running)
 
-    /** Above "Run" while Magic Context already does by itself what the command asks for. */
+    /** Above "Run" while Context and Memory Manager already does by itself what the command asks for. */
     fun joins(card: Card): Heading? =
         if (card.joinsSummary) Heading(say(R.string.command_joins), say(R.string.command_joins_text)) else null
 
@@ -184,7 +184,7 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
         is SummaryStep.Finished, is SummaryStep.Stopped -> null
     }
 
-    /** The one quiet line at the end of the chat: "Magic Context is summarizing older messages · 340 of 1199". */
+    /** The one quiet line at the end of the chat: "Context and Memory Manager is summarizing older messages · 340 of 1199". */
     fun line(summary: Summary, now: Long, clock: Clock): Timed {
         if (summary.step == SummaryStep.Runs) return say(R.string.command_chat_line).then(progress(summary)).always()
         // The line has only the title, and a time in the text doesn't change that.

@@ -18,6 +18,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use async_trait::async_trait;
+use cortexkit_fed_client::CauseTarget;
 use cortexkit_fed_client::remote_pairing::{
     BatchAlert, BatchChannelError, BatchConsentTarget, BatchDecision, BatchEnd, BatchHooks,
     BatchProgress, BatchTarget, BatchTargetState, PairingDetails, PairingHooks, PairingStartError,
@@ -317,8 +318,10 @@ fn states_of(progress: &BatchProgress) -> Vec<(ComputerKey, OfferState)> {
     let is_over = progress.end.is_some();
     let one = |target: &BatchTarget| {
         let key = PublicKey::try_from_bytes(target.computer.target_key.0).ok()?;
-        let state = meanings::offered(target.state, is_over);
-        Some((computer_key(key), state))
+        let computer = computer_key(key);
+        let about = CauseTarget::new(computer.as_str(), target.computer.name.as_deref());
+        let state = meanings::offered(target.state, is_over, &about);
+        Some((computer, state))
     };
     progress.targets.iter().filter_map(one).collect()
 }

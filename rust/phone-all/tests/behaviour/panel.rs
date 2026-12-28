@@ -9,14 +9,14 @@ use std::sync::Arc;
 use phone_all::{OpenPanel, Panel, PanelPage};
 use phone_feature::world::{Dice, Said, Toy, run};
 use phone_feature::{
-    Call, ComputerKey, Event, Facts, Feature, FleetRow, FonsoId, NextModel, Offers, Order, Random,
-    StandIn, TapEnd,
+    Call, ComputerKey, Event, Facts, Failure, Feature, FleetRow, FonsoId, NextModel, Offers, Order,
+    Random, StandIn, TapEnd,
 };
 use phone_panel::{Below, Choice, Line, ListIs, ModelsWhy, NotChanged, OnPanel, Page};
 use serde_json::{Value, json};
 
 use crate::answers;
-use crate::by_hand::{PAGE, Phone, facts, fleet_row, fonso, later, studio};
+use crate::by_hand::{PAGE, Phone, facts, fleet_row, fonso, later, not_there, studio, words};
 
 const DETAILS: &str = include_str!(
     "../../../phone-panel/fixtures/runner-head-set-model-v1/details-pending-non-model.json"
@@ -556,6 +556,118 @@ fn an_empty_list_says_why_only_for_a_program_that_has_a_name() {
     let named = Some((ModelsWhy::NoLoginFits, "OpenCode 2".to_owned()));
     assert_eq!(why_empty("opencode2"), named);
     assert_eq!(why_empty("something-new"), None);
+}
+
+#[test]
+fn the_model_panel_uses_each_recorded_cause_when_the_reply_has_one() {
+    let pairs: Value = serde_json::from_str(include_str!(
+        "../../../phone-panel/fixtures/route-picker-causes-v1/pairs.json"
+    ))
+    .unwrap();
+    for (name, expected) in [
+        (
+            "mixed-program-absence",
+            Some("The chosen program isn’t installed on "),
+        ),
+        (
+            "no-fitting-login",
+            Some("None of your sign-ins and keys work with the chosen program."),
+        ),
+        ("pending", Some("list of models")),
+        (
+            "selected-disabled-program",
+            Some("The chosen program is switched off on "),
+        ),
+        (
+            "settings-exclusion-outranks-withheld",
+            Some("Your settings leave no model to choose from."),
+        ),
+        (
+            "two-withheld-categories",
+            Some("AI Model Routing isn’t allowed to see which keys for AI providers"),
+        ),
+        ("nonempty", None),
+        ("unknown-runner", None),
+    ] {
+        for reply in ["before", "after"] {
+            let mut phone = Phone::new(Panel::new(Random::system()), moss(None));
+            let orders = phone.hears(Event::Opened(
+                PAGE,
+                OpenPanel {
+                    fonso: "moss".into(),
+                },
+            ));
+            let details = json!({"runnerHeadModel": {"provider": "openai", "model": "a-head"},
+                "runnerModule": "thalamus-harness", "runnerHarness": "opencode2"});
+            let orders = says(&mut phone, asked(&orders)[0].1, &details);
+            says(&mut phone, asked(&orders)[0].1, &pairs[name][reply]);
+            match expected.filter(|_| reply == "after") {
+                Some(phrase) => {
+                    let trouble = phone.page().trouble.as_ref().expect(name);
+                    let said = words(trouble);
+                    assert!(said.contains(phrase), "{name}: {said}");
+                    if name == "two-withheld-categories" {
+                        assert!(
+                            sentences::text(trouble.reason.as_ref().unwrap())
+                                .contains("OpenRouter")
+                        );
+                    }
+                }
+                None => assert_eq!(phone.page().trouble, None, "{name}: {reply}"),
+            }
+        }
+    }
+}
+
+#[test]
+fn keys_that_routing_may_not_see_are_the_reason_of_an_empty_list() {
+    let mut phone = Phone::new(Panel::new(Random::system()), moss(None));
+    let open = OpenPanel {
+        fonso: "moss".into(),
+    };
+    let orders = phone.hears(Event::Opened(PAGE, open));
+    let model = json!({"provider": "openai", "model": "a-head"});
+    let runs = json!({"runnerHeadModel": model, "runnerModule": "thalamus-harness", "runnerHarness": "opencode2"});
+    let orders = says(&mut phone, asked(&orders)[0].1, &runs);
+    let answer = include_bytes!(
+        "../../../phone-panel/fixtures/route-open-causes-v1-preview/05-picker-withheld.new.json"
+    );
+    phone.hears(Event::Answered(asked(&orders)[0].1, Ok(answer.to_vec())));
+    let ListIs::NothingToChoose(Some(empty)) = &page(&phone).list.is else {
+        panic!("an empty list with a reason");
+    };
+    assert_eq!(empty.why, ModelsWhy::KeysWithheld);
+    // Only the person can change it, at the computer. So nothing is read again by itself.
+    assert!(!empty.why.looks_again());
+}
+
+/// "The models couldn't be read." says nothing about why. A list that comes later takes the reason away.
+#[test]
+fn a_list_that_couldnt_be_read_says_why_until_it_comes() {
+    let mut phone = Phone::new(Panel::new(Random::system()), moss(None));
+    let opened = phone.hears(Event::Opened(
+        PAGE,
+        OpenPanel {
+            fonso: "moss".into(),
+        },
+    ));
+    let details = json!({"runnerHeadModel": {"provider": "example", "model": "small"},
+        "runnerModule": "thalamus-pi"});
+    let orders = says(&mut phone, asked(&opened)[0].1, &details);
+    let list = asked(&orders)[0].1;
+    phone.hears(Event::Answered(
+        list,
+        Err(Failure::NotThere(not_there("striatum"))),
+    ));
+    assert_eq!(page(&phone).list.is, ListIs::Failed);
+    let trouble = phone.page().trouble.as_ref().expect("the reason");
+    assert_eq!(words(trouble), "AI Model Routing doesn’t answer on studio.");
+    let orders = phone.hears(Event::Input(PAGE, OnPanel::TriesAgain));
+    assert_eq!(phone.page().trouble, None, "it's being read");
+    // Without a word of the computer there's nothing to add.
+    phone.hears(Event::Answered(asked(&orders)[0].1, Err(Failure::Lost)));
+    assert_eq!(page(&phone).list.is, ListIs::Failed);
+    assert_eq!(phone.page().trouble, None);
 }
 
 fn reads_program_status(details: &Value) -> (Phone<Panel>, phone_feature::Number) {

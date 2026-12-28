@@ -148,8 +148,8 @@ impl Applying {
             }
             End::Done { .. } | End::NotKnown => None,
             End::Refused(refusal) => Some(match refusal {
-                Refusal::Code { code } if &**code == "pending_changed" => PlanNews::Replaced,
-                Refusal::Code { code } if &**code == "next_view_unsupported" => {
+                Refusal::Code { code, .. } if &**code == "pending_changed" => PlanNews::Replaced,
+                Refusal::Code { code, .. } if &**code == "next_view_unsupported" => {
                     PlanNews::CannotWaitNow
                 }
                 refusal => PlanNews::Trouble(Trouble::Refused(refusal.clone())),

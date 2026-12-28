@@ -31,9 +31,9 @@ text “Context and Memory Manager wouldn’t undo its part. Once it’s fixed, 
 text “Persona, SWE head · Built in”  16,569 328x63
     32,581 60x21 Persona
     32,602 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,632 328x63
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,632 328x63
     32,644 59x21 Made of
-    32,665 176.7x18 24 capabilities, 3 flows, 2 skills
+    32,665 218.7x18 24 capabilities, 3 automations, 2 skills
 button “Do not disturb”  16,707 328x50
     32,721.7 101.7x21 Do not disturb
 button “Sleep”  16,757 328x50

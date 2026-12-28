@@ -106,7 +106,8 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         LastPageSamples.setupAll(sink)
         LastPageSamples.recoveryAll(sink)
         val unnamed = LastPageSamples.hireTemplate().copy(runner = Named("some-new-program", null), steps = List(4) { Mark.Waits })
-        for (step in HiringWords.steps(unnamed)) sink.sentence(step.text)
+        val named = unnamed.copy(runner = Named("broca", "Model Runner"))
+        for (step in HiringWords.steps(unnamed) + HiringWords.steps(named)) sink.sentence(step.text)
         for (n in listOf(0L, 1L, 2L, 7L)) sink.sentence(AppWords.lostRecordings(n))
         assertEquals("", wrong.values.joinToString("\n"))
         assertTrue("the block of strings wasn't found", blockKeys.size > 250)
@@ -144,9 +145,9 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         assertNull(AppWords.lostRecordings(0))
         assertEquals("1 voice message that isn’t text yet", txt(AppWords.lostRecordings(1)))
         assertEquals("2 voice messages that aren’t text yet", txt(AppWords.lostRecordings(2)))
-        assertEquals("0 capabilities, 0 flows, 0 skills", txt(HiringWords.madeOf(MadeOf(0, 0, 0))))
-        assertEquals("1 capability, 1 flow, 1 skill", txt(HiringWords.madeOf(MadeOf(1, 1, 1))))
-        assertEquals("2 capabilities, 2 flows, 2 skills", txt(HiringWords.madeOf(MadeOf(2, 2, 2))))
+        assertEquals("0 capabilities, 0 automations, 0 skills", txt(HiringWords.madeOf(MadeOf(0, 0, 0))))
+        assertEquals("1 capability, 1 automation, 1 skill", txt(HiringWords.madeOf(MadeOf(1, 1, 1))))
+        assertEquals("2 capabilities, 2 automations, 2 skills", txt(HiringWords.madeOf(MadeOf(2, 2, 2))))
         assertEquals("The name can have at most 0 characters.", txt(HiringWords.cannotYet(NotYet.NameTooLong, 0)))
         assertEquals("The name can have at most 1 character.", txt(HiringWords.cannotYet(NotYet.NameTooLong, 1)))
         assertEquals("The name can have at most 2 characters.", txt(HiringWords.cannotYet(NotYet.NameTooLong, 2)))
@@ -236,7 +237,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         )
         assertEquals("Hire a Fonso", txt(HiringWords.formTitle(form)))
         assertEquals("Built in.", txt(HiringWords.personaFrom(io.cortexkit.alfonso.bridge.hiring.From.BuiltIn)))
-        assertEquals("24 capabilities, 3 flows, 2 skills", txt(HiringWords.madeOf(form.madeOf)))
+        assertEquals("24 capabilities, 3 automations, 2 skills", txt(HiringWords.madeOf(form.madeOf)))
         assertEquals("Model Runner", txt(HiringWords.chosenRunner(form)))
         assertEquals("Claude Opus 5.6", txt(HiringWords.chosenModel(form)))
         assertEquals("Only models Model Runner can run are listed.", txt(HiringWords.runnerNote(form)))
@@ -287,7 +288,7 @@ class LastPagesWordsTest : RowChecks(seed = 9) {
         assertEquals("Head", txt(SetupWords.role(io.cortexkit.alfonso.bridge.setup.Role.Head)))
         assertEquals("Workspace head", txt(SetupWords.role(io.cortexkit.alfonso.bridge.setup.Role.WorkspaceHead)))
         assertEquals(
-            "Magic Context keeps it for the Harbour workspace",
+            "Context and Memory Manager keeps it for the Harbour workspace",
             txt(SetupWords.workspaceMemory("Harbour")),
         )
         val until3 = at("2026-12-23T15:00:00Z")

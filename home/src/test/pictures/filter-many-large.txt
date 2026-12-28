@@ -13,7 +13,7 @@ box “something-new, 2 Fonsos, something-new”, off  32,335.3 235.3x50.7
     45,342.3 190x36.7 something-new
 text “Project”  32,410.3 126.7x35.3
     32,410.3 126.7x35.3 PROJECT
-button “Clear Project, Clear”  266.7,409.3 61.3x37.3
+button “Clear project, Clear”  266.7,409.3 61.3x37.3
     266.7,409.3 61.3x37.3 Clear
 box “Harbour project 1”, off  32,452 237.3x50.7
     45,459 211.3x36.7 Harbour project 1

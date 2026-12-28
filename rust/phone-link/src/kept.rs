@@ -211,6 +211,8 @@ impl Kept {
                 self.updating_since.get_or_insert(turn.now);
                 self.reads.failed(turn);
             }
+            // The person isn't told that it's an update: that would be over in two minutes.
+            Refusal::Restoring => self.reads.failed_for_hours(turn),
             Refusal::NotNow | Refusal::NotUnderstood
                 if self.how.reading == Readings::OnceAndOnceMore =>
             {

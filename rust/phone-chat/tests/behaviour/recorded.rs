@@ -49,6 +49,74 @@ fn play_on(mut desk: Desk, answers: &[Value]) -> Desk {
 }
 
 #[test]
+fn spend_check_chat_words_follow_the_clock_without_network_news() {
+    const SHORT: &str = "Waiting: your spending can’t be checked right now.";
+    const LONG: &str = "Waiting: your spending can’t be checked right now. The Spending Tracker may need attention. While it’s switched off, work goes on without limits.";
+    const BOUNDED: &str =
+        "Waiting: your spending can’t be checked right now. It gives up at 12:01.";
+    let has = |desk: &Desk, expected: &str| {
+        let rows: Vec<_> = desk.chats.rows().iter().map(crate::phone::text).collect();
+        assert!(
+            rows.iter().any(|text| text == expected),
+            "{expected:?} is missing: {rows:?}"
+        );
+    };
+    let play = |recorded: &str, age| {
+        let answer: Value = serde_json::from_str(recorded).unwrap();
+        let mut desk = Desk::before_the_opening("broca", "one");
+        desk.now.real = answer["atMs"].as_i64().unwrap() + age;
+        let (watch, _) = desk.take("session.chat_watch");
+        desk.notice(watch, &json!({"result": answer}));
+        desk.wait(250);
+        desk
+    };
+    let paused = include_str!("../../fixtures/spend-check-wait-v1/paused.json");
+    let bounded = include_str!("../../fixtures/spend-check-wait-v1/bounded.json");
+    for (sample, first) in [(paused, SHORT), (bounded, BOUNDED)] {
+        let mut desk = play(sample, 0);
+        has(&desk, first);
+        desk.wait(59_749);
+        has(&desk, first);
+        desk.wait(1);
+        has(&desk, LONG);
+    }
+    has(&play(paused, 75_000), LONG);
+    let mut resumed = play(bounded, 0);
+    resumed.give(Event::Back);
+    resumed.wait(75_000);
+    resumed.give(Event::Front);
+    has(&resumed, LONG);
+
+    let mut queued = play(
+        include_str!("../../fixtures/spend-check-wait-v1/queued.json"),
+        0,
+    );
+    let waiting = |desk: &Desk| {
+        desk.chats.rows().iter().find_map(|row| match &row.says {
+            Says::Person(person) if person.stands == phone_chat::Stands::Waiting => {
+                person.says.clone()
+            }
+            _ => None,
+        })
+    };
+    assert_eq!(waiting(&queued).as_deref(), Some(BOUNDED));
+    queued.wait(59_750);
+    assert_eq!(waiting(&queued).as_deref(), Some(SHORT));
+
+    let mut ended: Value = serde_json::from_str(bounded).unwrap();
+    let at = ended["atMs"].as_i64().unwrap();
+    ended["entries"][3]["content"]["lastRun"] = json!({
+        "runId": "r0", "state": "error",
+        "error": {"class": "transient", "providerCode": "spend_check_unavailable"},
+        "awaits": {"party": "caller", "sinceMs": at, "nextMs": at + 60_000}
+    });
+    has(
+        &play(&ended.to_string(), 0),
+        "Stopped: your spending couldn’t be checked.",
+    );
+}
+
+#[test]
 fn a_waiting_row_and_its_moment_change_at_the_same_draw() {
     let mut desk = Desk::before_the_opening("ses", "one");
     desk.give(Event::Covered(true));

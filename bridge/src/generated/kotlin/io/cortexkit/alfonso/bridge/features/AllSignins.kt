@@ -1,6 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-all/src/signins.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.features
 
+import io.cortexkit.alfonso.bridge.CauseOn
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.connections.ConnectionKey
 import io.cortexkit.alfonso.bridge.signins.AccessPage
@@ -35,6 +36,14 @@ sealed interface SignInsAt {
         val computer: ComputerKey,
         /** The credential's id in a vault. */
         val id: String,
+    ) : SignInsAt
+
+    /** Open the list at the entries from this provider. */
+    data class Provider(
+        /** The provider named by the cause. */
+        val provider: String,
+        /** The computer whose cause named the provider, if known. */
+        val computer: ComputerKey?,
     ) : SignInsAt
 }
 
@@ -90,6 +99,8 @@ data class SignInsPage(
     val search: String,
     /** The list, with only those rows. */
     val list: io.cortexkit.alfonso.bridge.signins.Page,
+    /** The row to bring into sight on a list opened from a cause. It does not open a sheet. */
+    val focus: Place?,
     /** Everywhere but at the list: the row with all its computers. `null` when it isn't there any more. */
     val row: Row?,
     /** The page of one of them on its computer. It's there also below that of a permission. */
@@ -100,4 +111,9 @@ data class SignInsPage(
     val sheet: Sheet?,
     /** The services that use this sign-in, across its copies. Only on the sign-in detail. */
     val linkedServices: LinkedServices?,
+    /**
+     * More about the notes of the list that a computer is silent or that its vault couldn't be read, where the computer
+     * has said why. By the same names.
+     */
+    val troubles: List<CauseOn>,
 )

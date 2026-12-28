@@ -4,7 +4,7 @@ use std::collections::BTreeMap;
 
 use phone_changes::{
     Action, AgreeToPost, Answer, ChangeId, Changes, Command as TapCommand, CommandId as TapNumber,
-    ComputerId, Event, Given, Kind, Outcome, StorageTrouble, Tap, Untold,
+    ComputerId, Event, Given, Kind, Outcome, StorageTrouble, Tap, Untold, WhyNot,
 };
 use phone_question::{PhotosOf, TapId};
 use phone_store::{Error, Known, Start};
@@ -507,7 +507,7 @@ impl Doing {
         let key = self.key_of(computer).filter(|_| !is_void);
         let to = computer;
         let Some(computer) = key else {
-            let did_not_run = Outcome::DidNotRun { updating: false };
+            let did_not_run = Outcome::DidNotRun(WhyNot::NotReady);
             return self.tell_changes(Event::Ended(change, did_not_run), None, now);
         };
         let number = self.next_change();

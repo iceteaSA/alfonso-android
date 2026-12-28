@@ -228,6 +228,9 @@ pub enum NotRun {
     NoConnection,
     /// The computer, or the service on it, is being updated and will be back in a moment.
     Updating,
+    /// The computer is being brought back from a backup and takes nothing until that's done, which can be hours. Only when it says so
+    /// itself: a service that isn't there for any other reason is [`NotReady`](Self::NotReady).
+    Restoring,
     /// The computer is there, and the service on it is starting, busy or gone.
     NotReady,
     /// It's larger than the library or the computer takes. The same one will never go.

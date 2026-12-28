@@ -18,7 +18,7 @@ class SecretWordsTest {
 
     @Test
     fun `the sealed field names the service when it can be read`() {
-        assertEquals("Sealed on this phone. Only Code Tools on studio can open it.", Finished.text(ApprovalWords.sealedFor("Code\nTools", Place.On("studio"))))
+        assertEquals("Sealed on this phone. Only Agent Foundational Toolkit on studio can open it.", Finished.text(ApprovalWords.sealedFor("Agent\nFoundational Toolkit", Place.On("studio"))))
         assertEquals("Sealed on this phone. Only studio can open it.", Finished.text(ApprovalWords.sealedFor(null, Place.On("studio"))))
         assertEquals("Sealed on this phone. Only studio can open it.", Finished.text(ApprovalWords.sealedFor("\u202e", Place.On("studio"))))
     }

@@ -9,7 +9,7 @@ use phone_changes::{
     Action, Answer, Call, Card, ChangeId, Changes, Command, CommandId, ComputerId, End, Event,
     Found, FoundLine, Given, Gone, HereHeard, KeysHeard, Kind, LookId, Millis, NotBrought, Now,
     Order, Outcome, Owed, OwedLine, PersonIs, Photo, Progress, Runs, StorageTrouble, Tap, Ticket,
-    VaultLine, Whom, Why,
+    VaultLine, Whom, Why, WhyNot,
 };
 
 use serde_json::Value;
@@ -1038,8 +1038,7 @@ impl World {
             .push(format!("{now}         {fate:?} after {wait}"));
         if wait >= time {
             // Its time is over before its turn has come, so the library never sends it.
-            let updating = false;
-            let end = Outcome::DidNotRun { updating };
+            let end = Outcome::DidNotRun(WhyNot::NotReady);
             return self.fly(time, Flight::End(send, Told::Ready(end)));
         }
         let soon = wait + self.random.between(0, 3 * SECOND);
@@ -1071,8 +1070,14 @@ impl World {
                 self.fly(later, Flight::Do(send));
             }
             Fate::DidNotRun => {
-                let updating = self.random.once_in(3);
-                self.fly(soon, end(Outcome::DidNotRun { updating }));
+                let why = [
+                    WhyNot::NotReady,
+                    WhyNot::NotReady,
+                    WhyNot::Updating,
+                    WhyNot::Restoring,
+                ];
+                let why = self.random.one_of(&why);
+                self.fly(soon, end(Outcome::DidNotRun(why)));
             }
             Fate::Nonsense => {
                 self.fly(soon, Flight::Do(send));
@@ -1128,7 +1133,7 @@ impl World {
         };
         let is_right = match end {
             End::Done(_) => was_true,
-            End::NotSent | End::TakenBack => surely_not(),
+            End::NotSent | End::Restoring | End::TakenBack => surely_not(),
             End::Refused(ref refused)
                 if matches!(refused.why, Why::Moving | Why::MovedAway | Why::Photos(_)) =>
             {
@@ -1202,8 +1207,11 @@ impl World {
                             | Kind::UseSavedReset
                     );
                     let is_twice = is_only_once && command.ran > 1 || lines(&command.tap) > 1;
-                    let is_not_sent =
-                        is_done && matches!(command.reply, Some(End::NotSent | End::TakenBack));
+                    let is_not_sent = is_done
+                        && matches!(
+                            command.reply,
+                            Some(End::NotSent | End::Restoring | End::TakenBack)
+                        );
                     assert!(!is_twice, "it's done twice: {}", self.story());
                     assert!(!is_not_sent, "it's done all the same: {}", self.story());
                 }

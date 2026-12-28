@@ -70,6 +70,7 @@ impl Quotas {
         };
         let mut turn = Turn {
             now: self.now.steady,
+            lasting: self.now.lasting,
             is_tick: event == Event::Tick,
             wake: None,
             orders: Vec::new(),
@@ -217,19 +218,13 @@ impl Quotas {
         let Some(offer) = offer.filter(|offer| is_free(&offer.button)) else {
             return;
         };
-        let read_at = account.entry.fetched_at;
-        let clock = self
-            .lanes
-            .iter()
-            .find(|lane| lane.computer.key == account.from)
-            .and_then(|lane| lane.computer.clock_ahead);
+        let read_lasting = account.entry.read_lasting;
         let read = self.not_known(account).filter(|open| kind_of(open) == kind);
         let read = read.map(|open| open.reset.clone()).collect();
         let tap = match offer.button {
-            Button::HoldAgain { .. } => UseSavedReset::again(offer.reset.clone(), read_at),
-            _ => UseSavedReset::new(offer.reset.clone(), read_at),
-        }
-        .timed(self.now, clock);
+            Button::HoldAgain { .. } => UseSavedReset::again(offer.reset.clone(), read_lasting),
+            _ => UseSavedReset::new(offer.reset.clone(), read_lasting),
+        };
         self.are_read(read, turn);
         let id = HoldId(turn.next());
         self.told

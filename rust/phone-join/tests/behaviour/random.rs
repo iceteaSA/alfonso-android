@@ -587,7 +587,7 @@ impl World {
                     ConfirmResult::Expired,
                     ConfirmResult::NoConnection,
                     ConfirmResult::Refused,
-                    ConfirmResult::Failed,
+                    ConfirmResult::Failed(None),
                 ]);
                 self.coming
                     .push((at, Event::ConfirmingEnded(number, result)));

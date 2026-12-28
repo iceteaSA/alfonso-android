@@ -80,7 +80,7 @@ impl Person {
     pub fn end(&mut self, scene: &mut Scene) -> ConfirmResult {
         loop {
             if let Some(Report::Joining(Event::ConfirmingEnded(_, result))) = self.heard.last() {
-                return *result;
+                return result.clone();
             }
             self.hears(scene);
         }

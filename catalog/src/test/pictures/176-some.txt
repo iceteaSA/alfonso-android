@@ -9,10 +9,10 @@ text “Couldn’t read the tools from the server.”  24,138 224x18
     24,138 224x18 Couldn’t read the tools from the server.
 text “No Fonso can use these tools before you approve them.”  24,170 312x36
     24,170 312x36 in 2 lines No Fonso can use these tools before you approve them.
-text “move_page, Moves a page to another space., It gives out keys, so it can’t be approved., Changes”  16,220 328x99
+text “move_page, Moves a page to another space., It gives out passwords or keys, so it can’t be approved., Changes”  16,220 328x99
     66,232 82x21 move_page
     66,253 185x18 Moves a page to another space.
-    66,271 195.3x36 in 2 lines It gives out keys, so it can’t be approved.
+    66,271 195.3x36 in 2 lines It gives out passwords or keys, so it can’t be approved.
     273.3,260 54.7x19 Changes
 box “list_comments, Reads the comments of a page., Changed, Reads”, off  16,319 328x81
     64,331 106x21 list_comments

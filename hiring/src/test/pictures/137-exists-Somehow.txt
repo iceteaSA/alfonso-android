@@ -10,8 +10,8 @@ text “Start its first chat on Model Runner, Model Runner can’t run Claude Op
     62,582 266x36 in 2 lines Model Runner can’t run Claude Opus 5.6 for this account right now.
 text “Tell it who hired it and who it reports to”, Not started yet  32,630 296x42
     62,630 266x42 in 2 lines Tell it who hired it and who it reports to
-text “Harbour-letters exists.”  24,698 128x18
-    24,698 128x18 Harbour-letters exists.
+text “Harbour-letters was created.”  24,698 164.3x18
+    24,698 164.3x18 Harbour-letters was created.
 button “Close”  16,732 159x44
     76.7,744 37.7x20 Close
 button “Try again”  185,732 159x44

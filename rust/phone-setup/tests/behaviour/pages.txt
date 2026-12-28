@@ -73,31 +73,31 @@ state None, news None
 
 == agent-dnd-v1/refused-blank-agent.json
 Quieten { fonso: "agent_1", kind: DoNotDisturb, until: None }
-state None, news Some(Refused(Code { code: "invalid_request" }))
+state None, news Some(Refused(Code { code: "invalid_request", reasons: None }))
 
 == agent-dnd-v1/refused-not-operator.json
 EndQuiet { fonso: "agent_1", kind: DoNotDisturb }
-state Some(ByPerson { until: None }), news Some(Refused(Code { code: "operator_required" }))
+state Some(ByPerson { until: None }), news Some(Refused(Code { code: "operator_required", reasons: None }))
 
 == agent-dnd-v1/refused-person-route-required.json
 Quieten { fonso: "a", kind: Sleep, until: None }
-state None, news Some(Refused(Code { code: "person_route_required" }))
+state None, news Some(Refused(Code { code: "person_route_required", reasons: None }))
 
 == agent-dnd-v1/refused-unknown-head.json
 Quieten { fonso: "missing", kind: DoNotDisturb, until: None }
-state None, news Some(Refused(Code { code: "unknown_head" }))
+state None, news Some(Refused(Code { code: "unknown_head", reasons: None }))
 
 == agent-dnd-v1/refused-unknown-scope-kind.json
 Quieten { fonso: "agent_1", kind: DoNotDisturb, until: None }
-state None, news Some(Refused(Code { code: "invalid_request" }))
+state None, news Some(Refused(Code { code: "invalid_request", reasons: None }))
 
 == agent-dnd-v1/refused-until-not-in-future.json
 Quieten { fonso: "agent_1", kind: DoNotDisturb, until: None }
-state None, news Some(Refused(Code { code: "until_not_in_future" }))
+state None, news Some(Refused(Code { code: "until_not_in_future", reasons: None }))
 
 == agent-dnd-v1/refused-user-dnd-person-route-required.json
 Quieten { fonso: "agent_1", kind: DoNotDisturb, until: None }
-state None, news Some(Refused(Code { code: "person_route_required" }))
+state None, news Some(Refused(Code { code: "person_route_required", reasons: None }))
 
 == agent-dnd-v1/restart-clear-no-claim.json
 EndQuiet { fonso: "agent_*", kind: Sleep }
@@ -176,7 +176,7 @@ switch-app-head: plan None, quiet None, asleep None, moves true, sign None
 
 == harness-switch-app-v1/start-agent-archived.json
 StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "agent_archived" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "agent_archived", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v1/start-agent-moving.json
@@ -186,47 +186,47 @@ no card
 
 == harness-switch-app-v1/start-agent-unknown.json
 StartMove { fonso: "missing-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "agent_unknown" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "agent_unknown", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v1/start-harness-unsupported.json
 StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "harness_unsupported" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "harness_unsupported", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v1/start-invalid-params.json
 StartMove { fonso: "switch-app-head", harness: "pi", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "pi", name: Some("There"), program: Pi }, state: Trouble(Refused(Code { code: "invalid_params" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "pi", name: Some("There"), program: Pi }, state: Trouble(Refused(Code { code: "invalid_params", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v1/start-model-not-served.json
 StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "model_not_served" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "model_not_served", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v1/start-move-check-unavailable.json
 StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "move_check_unavailable" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "move_check_unavailable", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v1/start-move-unavailable.json
 StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "move_unavailable" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "move_unavailable", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v1/start-same-harness.json
 StartMove { fonso: "switch-app-head", harness: "opencode2", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "opencode2", name: Some("There"), program: OpenCode }, state: Trouble(Refused(Code { code: "same_harness" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "opencode2", name: Some("There"), program: OpenCode }, state: Trouble(Refused(Code { code: "same_harness", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v1/start-store-unavailable.json
 StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "store_unavailable" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "store_unavailable", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v1/start-switch-in-progress.json
 StartMove { fonso: "switch-app-head", harness: "broca", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "broca", name: Some("There"), program: ModelRunner }, state: Trouble(Refused(Code { code: "switch_in_progress" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "broca", name: Some("There"), program: ModelRunner }, state: Trouble(Refused(Code { code: "switch_in_progress", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v1/start.json
@@ -546,17 +546,17 @@ GoesBack to Some("Claude Code"), stop false, try again false
 
 == harness-switch-app-v2/start-harness-unsupported.json
 StartMove { fonso: "switch-app-head", harness: "pi", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "pi", name: Some("There"), program: Pi }, state: Trouble(Refused(Code { code: "harness_unsupported" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "pi", name: Some("There"), program: Pi }, state: Trouble(Refused(Code { code: "harness_unsupported", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v2/start-invalid-params.json
 StartMove { fonso: "switch-app-head", harness: "not-a-harness", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "not-a-harness", name: Some("There"), program: Other("not-a-harness") }, state: Trouble(Refused(Code { code: "invalid_params" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "not-a-harness", name: Some("There"), program: Other("not-a-harness") }, state: Trouble(Refused(Code { code: "invalid_params", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v2/start-switch-notice-required.json
 StartMove { fonso: "switch-app-head", harness: "claude-code", model: Model { provider: "anthropic", model: "claude", variant: None, service_tier: None }, notice_shown: false, before: None }
-Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "switch_notice_required" })) }), the sheet is open: true
+Some(Start { to: Harness { id: "claude-code", name: Some("There"), program: ClaudeCode }, state: Trouble(Refused(Code { code: "switch_notice_required", reasons: None })) }), the sheet is open: true
 no card
 
 == harness-switch-app-v2/status-aborted-cancelled.json
@@ -1128,7 +1128,7 @@ notices false, news Some(Replaced)
 ApplyPlan { fonso: "agent_00000099", generation: 1, when: Now }
 plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
 model None, now None
-notices false, news Some(Trouble(Refused(Code { code: "runner_head_not_runner_head" })))
+notices false, news Some(Trouble(Refused(Code { code: "runner_head_not_runner_head", reasons: None })))
 
 == plan-change-view-v1/flush-running.json
 ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
@@ -1271,13 +1271,13 @@ notices false, news None
 ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }
 plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
 model None, now None
-notices false, news Some(Trouble(Refused(Code { code: "operator_required" })))
+notices false, news Some(Trouble(Refused(Code { code: "operator_required", reasons: None })))
 
 == runner-head-flush-v1/refused-plugin-head.json
 ApplyPlan { fonso: "agent_00000022", generation: 1, when: Now }
 plan Some(1) begins Some(AtRebuild(None)), buttons [AtReduction, Now], cannot wait false, may lose thinking false, internal true
 model None, now None
-notices false, news Some(Trouble(Refused(Code { code: "runner_head_not_runner_head" })))
+notices false, news Some(Trouble(Refused(Code { code: "runner_head_not_runner_head", reasons: None })))
 
 == runner-head-flush-v1/unchanged.json
 ApplyPlan { fonso: "agent_00000011", generation: 1, when: Now }

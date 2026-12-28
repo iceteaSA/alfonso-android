@@ -1,8 +1,9 @@
 //! What each recorded answer of the real services means here, and that the requests are the recorded ones.
 
+use phone_causes::fakes::without_causes;
 use phone_changes::{
-    Action, AnswerQuestion, Answers, ApplyPlan, ClearDnd, Command, CommandId, Done, End, Event,
-    Given, Gone, HereHeard, KeysHeard, Outcome, Refused, SetDnd, Tap, When, Whom, Why,
+    Action, Answer, AnswerQuestion, Answers, ApplyPlan, ClearDnd, Command, CommandId, Done, End,
+    Event, Given, Gone, HereHeard, KeysHeard, Outcome, Refused, SetDnd, Tap, When, Whom, Why,
 };
 use serde_json::{Value, json};
 
@@ -1197,6 +1198,55 @@ fn each_recorded_answer_means_what_its_line_says() {
     let said = said.map(|sample| (sample.name.clone(), after(sample)));
     let lines = ANSWERS.iter().map(|(name, end)| (*name, (*end).to_owned()));
     compare(lines.collect(), said.collect());
+}
+
+/// The same as the computer said it before it had causes.
+fn from_an_older_computer(answer: &Answer) -> Answer {
+    let strip = |bytes: &[u8]| {
+        let whole: Value = serde_json::from_slice(bytes).expect("JSON");
+        without_causes(&whole).to_string().into_bytes()
+    };
+    match answer {
+        Answer::Body(body) => Answer::Body(strip(body)),
+        Answer::Refused {
+            code,
+            detail,
+            message,
+        } => Answer::Refused {
+            code: code.clone(),
+            detail: detail.as_deref().map(strip),
+            message: message.clone(),
+        },
+    }
+}
+
+#[test]
+fn causes_change_nothing_about_what_an_answer_means() {
+    let mut with_causes = 0;
+    for mut sample in samples::all() {
+        let before = from_an_older_computer(&sample.answer);
+        let has_none = without_causes_in(&sample.answer);
+        if is_look(&sample) || has_none {
+            continue;
+        }
+        with_causes += 1;
+        let now = after(&sample);
+        sample.answer = before;
+        assert_eq!(now, after(&sample), "{}", sample.name);
+    }
+    assert!(with_causes >= 30, "{with_causes}");
+}
+
+fn without_causes_in(answer: &Answer) -> bool {
+    let (Answer::Body(bytes)
+    | Answer::Refused {
+        detail: Some(bytes),
+        ..
+    }) = answer
+    else {
+        return true;
+    };
+    !String::from_utf8_lossy(bytes).contains("\"causes\"")
 }
 
 #[test]

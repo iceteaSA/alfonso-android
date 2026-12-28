@@ -1,34 +1,34 @@
-heading “ALF asks, On studio”  16,40.7 282x39
-    64,40.7 66x21 ALF asks
-    83,61.7 55.7x18 On studio
-button “Close”  300,38 44x44
-heading “Let Cedar read mail?”  30,104 176x25
-    30,104 176x25 Let Cedar read mail?
-text “Cedar wants to read mail from the accounts and mailboxes that you pick.”  30,134 300x40
-    30,134 300x40 in 2 lines Cedar wants to read mail from the accounts and mailboxes that you pick.
-text “If you don’t answer: “Don't allow””  30,179 188x18
-    30,179 188x18 If you don’t answer: “Don't allow”
-text “Mail”  32,231 296x28
-    59,235 269x20 Mail
-heading “Mail it may read, MAIL IT MAY READ”  22,297 129.7x18
-    22,297 129.7x18 MAIL IT MAY READ
-button “iCloud, ada@example.com, New mailboxes in iCloud no longer come along.”  16,323 276x99
-    32,335 46x21 iCloud
-    32,356 110.7x18 ada@example.com
-    32,374 235x36 in 2 lines New mailboxes in iCloud no longer come along.
-box “iCloud”, off, partly ticked  292,348.7 48x48
-box “Inbox”, off  32,422 312x50
-    48,436.7 39.7x21 Inbox
-box “Archive”, on  32,472 312x50
-    48,486.7 55x21 Archive
-box “Junk, Stays out unless you tick it”, off  32,522 312x63
-    48,534 35.7x21 Junk
-    48,555 154x18 Stays out unless you tick it
-box “Trash, Stays out unless you tick it”, off  32,585 312x63
-    48,597 41.3x21 Trash
-    48,618 154x18 Stays out unless you tick it
-button “Google, ada@example.org, 120 more mailboxes, only with the whole account.”  16,648 276x16
-    32,660 51x21 Google
+heading “ALF asks, On studio, agent-alf”  16,36 282x58
+    64,36 66x21 ALF asks
+    83,57 55.7x18 On studio
+    64,75 66x19 agent-alf
+button “Close”  300,43 44x44
+heading “Let Cedar read mail?”  30,114 176x25
+    30,114 176x25 Let Cedar read mail?
+text “Cedar wants to read mail from the accounts and mailboxes that you pick.”  30,144 300x40
+    30,144 300x40 in 2 lines Cedar wants to read mail from the accounts and mailboxes that you pick.
+text “If you don’t answer: “Don't allow””  30,189 188x18
+    30,189 188x18 If you don’t answer: “Don't allow”
+text “Mail”  32,241 296x28
+    59,245 269x20 Mail
+heading “Mail it may read, MAIL IT MAY READ”  22,307 129.7x18
+    22,307 129.7x18 MAIL IT MAY READ
+button “iCloud, ada@example.com, New mailboxes in iCloud no longer come along.”  16,333 276x99
+    32,345 46x21 iCloud
+    32,366 110.7x18 ada@example.com
+    32,384 235x36 in 2 lines New mailboxes in iCloud no longer come along.
+box “iCloud”, off, partly ticked  292,358.7 48x48
+box “Inbox”, off  32,432 312x50
+    48,446.7 39.7x21 Inbox
+box “Archive”, on  32,482 312x50
+    48,496.7 55x21 Archive
+box “Junk, Stays out unless you tick it”, off  32,532 312x63
+    48,544 35.7x21 Junk
+    48,565 154x18 Stays out unless you tick it
+box “Trash, Stays out unless you tick it”, off  32,595 312x63
+    48,607 41.3x21 Trash
+    48,628 154x18 Stays out unless you tick it
+button “Google, ada@example.org, 120 more mailboxes, only with the whole account.”  16,658 276x6
 button “Allow”  16,666 328x52
     160,681.7 40x21 Allow
 button “Don't allow”  16,728 328x52

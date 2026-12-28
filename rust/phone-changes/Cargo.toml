@@ -16,6 +16,7 @@ signed-answers.workspace = true
 
 # In the random world the hires come from the real form.
 [dev-dependencies]
+phone-causes = { path = "../phone-causes", features = ["fakes"] }
 base64 = "0.22"
 cingulate-grant = "0.6.5"
 p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"] }

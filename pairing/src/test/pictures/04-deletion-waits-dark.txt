@@ -1,0 +1,25 @@
+button “Settings”  298,42 44x44
+text “Your account will be deleted”  30,112 240.7x25
+    30,112 240.7x25 Your account will be deleted
+text “Deletion starts on Thursday at 2:06 PM. Any device can cancel it.”  30,142 300x40
+    30,142 300x40 in 2 lines Deletion starts on Thursday at 2:06 PM. Any device can cancel it.
+text “Sign-in, GitHub”  16,206 328x50
+    32,221.7 42.3x20 Sign-in
+    278,220.3 50x21 GitHub
+text “Asked, Yesterday at 2:06 PM”  16,256 328x50
+    32,271.7 38.7x20 Asked
+    173,270.3 155x21 Yesterday at 2:06 PM
+button “Cancel deletion”  16,318 328x52
+    124.3,333.7 111.7x21 Cancel deletion
+heading “Set up your computer”  22,396 232x30
+    22,396 232x30 Set up your computer
+text “Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit. Sign in there the same way you did here.”  22,440 316x115
+    22,440 316x115 in 5 lines Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit. Sign in there the same way you did here.
+button “Share the link”  16,571 328x52
+    130.3,586.7 99.7x21 Share the link
+button “Copy the link”  16,633 328x52
+    133.3,648.7 93.7x21 Copy the link
+button “Add a computer”  16,695 328x31
+    122.7,710.7 114.7x21 Add a computer
+button “Sign out”  16,728 328x52
+    150.3,743.7 59.7x21 Sign out

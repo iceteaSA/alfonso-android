@@ -42,7 +42,7 @@ class DeskChangesOnPhoneTest {
                 computer = null, summary = null, frame = Frame(listOf(Tab.Tools), Place.Here, null, null, true),
                 rows = MakeupRows(Tab.Tools, emptyList()), tool = null,
                 bar = Bar(1, null, emptyList(), true, emptyList(), 0, false, false, true),
-                sheet = null, cannotSign = null, running = emptyList(), owners = emptyList(), draft = null,
+                sheet = null, cannotSign = null, running = emptyList(), owners = emptyList(), refused = emptyList(), draft = null,
             )
             val opening = checkNotNull(app.screens.open.openingOf(madeOf(place)))
             app.core.pages.makeup.publishFeature(app.core.pages.app.value!!.core, opening, page)

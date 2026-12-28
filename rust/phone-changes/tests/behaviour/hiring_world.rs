@@ -13,7 +13,7 @@ use std::collections::{BTreeMap, BTreeSet, VecDeque};
 
 use phone_changes::{
     Action, Answer, ChangeId, Changes, CommandId, Event, Found, Hire, HireLine, Millis, Now, Order,
-    Outcome, StorageTrouble,
+    Outcome, StorageTrouble, WhyNot,
 };
 use phone_hiring::{
     Action as Does, Event as Form, Field, FormPage, HireRequest, Hiring, Mark, Model, Opening,
@@ -480,7 +480,7 @@ impl World {
         let (change, params) = self.out.remove(place);
         let outcome = match self.random.below(if is_calm { 1 } else { 6 }) {
             // It never got there.
-            1 => Outcome::DidNotRun { updating: false },
+            1 => Outcome::DidNotRun(WhyNot::NotReady),
             // It's lost on its way, or it's still under way.
             2 => {
                 if self.random.once_in(2) {

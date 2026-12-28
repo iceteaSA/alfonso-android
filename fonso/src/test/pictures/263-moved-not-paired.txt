@@ -35,8 +35,8 @@ text “home-pc doesn’t run Chat Bots, so Chat Bots’s part of Juniper stayed
 text “Persona, SWE head · Built in”  16,655 328x63
     32,667 60x21 Persona
     32,688 107.7x18 SWE head · Built in
-button “Made of, 24 capabilities, 3 flows, 2 skills”  16,718 328x63
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,718 328x63
     32,730 59x21 Made of
-    32,751 176.7x18 24 capabilities, 3 flows, 2 skills
+    32,751 218.7x18 24 capabilities, 3 automations, 2 skills
 button “Do not disturb”  16,793 328x27
     32,807.7 101.7x21 Do not disturb

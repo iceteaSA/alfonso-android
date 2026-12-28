@@ -260,9 +260,9 @@ impl Quotas {
             return None;
         }
         let number = lane.computer.number;
-        let read_lasting =
-            phone_changes::reading_lasting(entry.fetched_at, self.now, lane.computer.clock_ahead);
-        let may = self.resets.may_use(number, &reset, read_lasting, self.now);
+        let may = self
+            .resets
+            .may_use(number, &reset, entry.read_lasting, self.now);
         Some(offer(match may {
             MayUse::New | MayUse::Again => Button::Hold,
             MayUse::No(open) => Button::Blocked(match open.state.guarded_until(self.now) {

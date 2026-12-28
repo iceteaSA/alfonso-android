@@ -1,5 +1,6 @@
 //! Pairing with a computer by comparing a code on another one.
 
+use phone_causes::{Cause, Reasons};
 use phone_join::{
     Account, Action, ConfirmAgain, ConfirmEnd, ConfirmPhase, ConfirmProgress, ConfirmResult, Event,
     Looked, Page, PairedAlready, PairingId, Phase, Proof, Refusal, Unfinished,
@@ -241,7 +242,7 @@ fn each_end_before_the_yes_has_its_page() {
             (ConfirmEnd::NotSaved, TryAgain),
         ),
         (
-            ConfirmResult::Failed,
+            ConfirmResult::Failed(None),
             (ConfirmEnd::Failed, TryAgain),
             (ConfirmEnd::Failed, TryAgain),
         ),
@@ -259,16 +260,51 @@ fn each_end_before_the_yes_has_its_page() {
     ] {
         let mut phone = Phone::joined();
         let number = confirms(&phone.does(wants("aa")));
-        phone.does(Event::ConfirmingEnded(number, result));
+        phone.does(Event::ConfirmingEnded(number, result.clone()));
         assert_eq!(end(&phone), while_connecting, "{result:?}");
         let mut phone = Phone::joined();
         let (number, _) = is_comparing(&mut phone);
-        phone.does(Event::ConfirmingEnded(number, result));
+        phone.does(Event::ConfirmingEnded(number, result.clone()));
         assert_eq!(end(&phone), later, "{result:?}");
         // One end for each beginning.
         phone.does(Event::ConfirmingEnded(number, ConfirmResult::NoAnswer));
         assert_eq!(end(&phone), later, "{result:?}");
     }
+}
+
+/// The page has one general sentence for every failure. What the library knows about this one stands beside it.
+#[test]
+fn a_failure_says_what_the_library_knows_about_it() {
+    let trouble = |reasons: Option<Reasons>| {
+        let mut phone = Phone::joined();
+        let number = confirms(&phone.does(wants("aa")));
+        phone.does(Event::ConfirmingEnded(
+            number,
+            ConfirmResult::Failed(reasons),
+        ));
+        match phone.page() {
+            Page::ConfirmingEnded {
+                why: ConfirmEnd::Failed,
+                trouble,
+                ..
+            } => trouble,
+            other => panic!("it hasn't failed: {other:?}"),
+        }
+    };
+    let known = trouble(Some(Reasons::of_the_library(Cause::new(
+        "device_key_unusable",
+        "other",
+    ))));
+    let known = known.expect("there are words for it");
+    assert_eq!(
+        sentences::text(&known.says),
+        "This device couldn’t use its own key."
+    );
+    assert!(known.help.is_some());
+    // For anything else the page says what it says without a cause.
+    let unknown = Reasons::of_the_library(Cause::new("a_code_of_tomorrow", "other"));
+    assert_eq!(trouble(Some(unknown)), None);
+    assert_eq!(trouble(None), None);
 }
 
 #[test]
@@ -281,7 +317,7 @@ fn after_the_yes_only_the_computer_says_that_it_was_a_no() {
     ] {
         let mut phone = Phone::joined();
         let number = is_waiting(&mut phone);
-        phone.does(Event::ConfirmingEnded(number, result));
+        phone.does(Event::ConfirmingEnded(number, result.clone()));
         assert_eq!(end(&phone).0, why, "{result:?}");
     }
     // A library that never ends isn't the computer's no.
@@ -314,7 +350,7 @@ fn stopping_after_the_yes_says_what_can_still_come() {
         let number = is_waiting(&mut phone);
         assert_eq!(phone.does(Event::Stop), [Action::CancelPairing(number)]);
         assert_eq!(end(&phone), stopped);
-        phone.does(Event::ConfirmingEnded(number, result));
+        phone.does(Event::ConfirmingEnded(number, result.clone()));
         match becomes {
             Some(becomes) => assert_eq!(end(&phone), becomes, "{result:?}"),
             None => assert!(matches!(phone.page(), Page::Pairing { .. })),

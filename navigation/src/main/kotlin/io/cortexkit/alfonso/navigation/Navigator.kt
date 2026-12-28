@@ -4,6 +4,7 @@ import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Stage
 import io.cortexkit.alfonso.bridge.alerts.Ticket
+import io.cortexkit.alfonso.bridge.join.Page as JoinPage
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -31,6 +32,8 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
     /** The tickets that have opened something, the oldest first. Read by [note] on another thread, so it's replaced as a whole. */
     @Volatile private var used: List<String> = emptyList()
     private var isReady = false
+    private var withoutComputer = false
+    private var canOpenSetupSettings = false
 
     /** Whether a page was opened since the start. Then the page from before the start comes too late. */
     private var hasMoved = false
@@ -99,6 +102,12 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
         if (now.above.isEmpty()) return open(page)
         val below = now.above.dropLast(1)
         goes(now.copy(above = below.takeWhile { it.name != page.name } + page, program = null))
+    }
+
+    /** A second tap as Settings slides in must not replace the page that is already opening. */
+    fun opensSettingsBeforePairing() {
+        val now = where.value
+        if (canOpenSetupSettings && now.above.isEmpty() && now.sheet == null) open(Destination.Settings(SettingsPage.All))
     }
 
     /** Opens a sheet. There is never more than one. */
@@ -174,6 +183,9 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
      *   take away from under it what the person is asked about.
      */
     fun stands(app: AppFacts?, isAsked: Boolean) {
+        withoutComputer = app?.stage == Stage.NoComputer
+        canOpenSetupSettings = app != null && withoutComputer && app.joining is JoinPage.NoComputer && app.leaving == null && !isAsked
+        if (withoutComputer) whereNow.value = where.value.beforePairing()
         isReady = app != null && app.stage == Stage.Ready && app.joining == null && app.leaving == null && !isAsked
         opensWhatWaits()
     }
@@ -210,8 +222,13 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
 
     private fun goes(where: Where) {
         hasMoved = true
-        whereNow.value = if (where.hasBell) where else where.copy(notices = null)
+        whereNow.value = if (withoutComputer) where.beforePairing() else if (where.hasBell) where else where.copy(notices = null)
     }
+
+    /** A restored stack can have pages of a computer whose last pairing has ended. */
+    private fun Where.beforePairing() = Where(
+        above = above.filter { it is Destination.Settings && it.page != SettingsPage.Personalization }, isAll = isAll,
+    )
 
     // ---- Across the end of the process ----
 
@@ -230,9 +247,11 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
      * @param now the phone's time of day.
      * @param endedItself whether the app has ended itself after a hang. Then it goes on at the same page at any time, because the
      *   person has never left it.
+     * @param stage the stage already known at restore time, even if the screen hasn't called [stands] yet.
      */
-    fun goesOn(page: String?, now: Long, endedItself: Boolean) {
+    fun goesOn(page: String?, now: Long, endedItself: Boolean, stage: Stage? = null) {
         val before = page?.let(Written::read) ?: return
+        if (stage != null) withoutComputer = stage == Stage.NoComputer
         // What has opened something once must not do it again, however long ago it was.
         used = (before.used + used).distinct().takeLast(TICKETS)
         waiting?.let { if (it.ticket in used) waiting = null }
@@ -243,6 +262,7 @@ class Navigator(private val wasOpened: (Ticket) -> Unit = {}, private val choose
     fun startsOver() {
         waiting = null
         messageNow.value = null
+        canOpenSetupSettings = false
         whereNow.value = Where(isAll = desk == true)
     }
 

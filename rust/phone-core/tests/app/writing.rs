@@ -3,13 +3,14 @@
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-use phone_core::chat_outbox::{State, WaitsFor};
-use phone_core::{Error, Kind, NotRun, OnMessage, View};
+use phone_core::chat_outbox::{ComputerId, State, WaitsFor};
+use phone_core::{Error, Kind, NotRun, OnMessage, Refusal, View};
 
 use crate::changing::Manner;
+use crate::computer::Service;
 use crate::support::{HOUR, MINUTE, Random, SECOND, cases};
 use crate::truth::{Doing, key_of};
-use crate::world::World;
+use crate::world::{Conduct, World};
 
 const KIB: u64 = 1024;
 
@@ -121,7 +122,7 @@ pub fn everybody_reads(world: &mut World) {
 fn any_manner(random: &mut Random) -> Manner {
     match random.below(9) {
         0 => Manner::DoesNotRun(NotRun::NoConnection),
-        1 => Manner::DoesNotRun(NotRun::Updating),
+        1 => Manner::DoesNotRun(random.one_of(&[NotRun::Updating, NotRun::Restoring])),
         2 => Manner::DoesNotRun(NotRun::NotReady),
         3 => Manner::Vanishes,
         4 | 5 => Manner::LosesTheAnswer,
@@ -342,6 +343,56 @@ fn whatever_happens_each_message_arrives_once_with_its_files_or_stays_with_the_p
     ] {
         assert!(seen.contains_key(what), "{what} never came up");
     }
+}
+
+/// Nothing of the computer answers for hours. The message says what it waits for, also after a start of the app, and goes out once.
+#[test]
+fn a_message_waits_until_its_computer_is_back_from_a_backup() {
+    let mut world = writing(1, 1, 7);
+    let is_brought_back = |world: &mut World| {
+        world
+            .manners
+            .insert(0, Manner::DoesNotRun(NotRun::Restoring));
+        for service in [Service::Fleet, Service::Questions, Service::Board] {
+            world.behave(0, service, Conduct::RefusesReadings(Refusal::Restoring));
+        }
+    };
+    let waits_for = |world: &mut World| {
+        let pending = world.unarrived();
+        let [one] = &pending[..] else {
+            panic!("{pending:?}")
+        };
+        match &one.message.state {
+            State::Waiting { what, .. } => what.clone(),
+            other => panic!("{other:?}"),
+        }
+    };
+    let studio = || ComputerId::new(key_of(0));
+    is_brought_back(&mut world);
+    let message = world.sends(0, "Hello".into(), Vec::new());
+    for hour in 0..3 {
+        world.run(HOUR);
+        assert_eq!(waits_for(&mut world), WaitsFor::Restore(studio()), "{hour}");
+        if hour == 1 {
+            world.end_core();
+            world.go_front_unopened();
+            world.open();
+        }
+    }
+    assert!(world.writer.views.arrived.is_empty());
+
+    // The same refusal without that word is a service that isn't there, whatever it was a moment ago.
+    world
+        .manners
+        .insert(0, Manner::DoesNotRun(NotRun::NotReady));
+    world.run(3 * MINUTE);
+    assert_eq!(waits_for(&mut world), WaitsFor::Service(studio()));
+
+    world.is_well();
+    world.run(5 * MINUTE);
+    let arrived = &world.writer.views.arrived;
+    assert_eq!(arrived.len(), 1);
+    assert_eq!(arrived[0].id, message.as_str());
 }
 
 #[test]
