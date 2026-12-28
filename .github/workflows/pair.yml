@@ -130,7 +130,7 @@ jobs:
       # The service asks the same list later, or it would update itself in the middle of the walk.
       - name: The list of parts of 28 December
         run: |
-          systemd-run --user --quiet --unit=pair-parts python3 -m http.server 8765 --bind 127.0.0.1 --directory "$PWD/scripts/walk/parts"
+          systemd-run --user --quiet --unit=pair-parts python3 "$PWD/scripts/walk/parts.py" 8765
           mkdir -p "$HOME/.config/systemd/user/cortexkit-subc.service.d"
           printf '%s\n' '[Service]' 'Environment=CK_RELEASE_INDEX_URL=http://127.0.0.1:8765/index.json' > "$HOME/.config/systemd/user/cortexkit-subc.service.d/parts.conf"
           echo 'CK_RELEASE_INDEX_URL=http://127.0.0.1:8765/index.json' >> "$GITHUB_ENV"
