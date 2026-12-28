@@ -6,7 +6,7 @@ name: Pair
 
 on:
   push:
-    branches: ['ci/pair-real']
+    branches: ['ci/pair-real', 'ci/pair-fan']
 
 permissions:
   contents: read
@@ -21,7 +21,7 @@ jobs:
   app:
     name: The debug app for real computers, and the stand-in
     runs-on: ubuntu-latest
-    timeout-minutes: 75
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,7 +86,7 @@ jobs:
     name: The phone and the computer
     needs: app
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 30
     env:
       PAIR: ${{ github.workspace }}/target/walk/pair/computer
       WORD: /tmp/word
@@ -108,11 +108,11 @@ jobs:
       # asks this machine for names. Whoever tries is written down.
       - name: Close the way to the real services
         run: |
-          echo '127.0.0.9 account.cortexkit.io rdv.cortexkit.io' | sudo tee -a /etc/hosts
+          echo '127.0.0.9 account.cortexkit.io rdv.cortexkit.io api.anthropic.com' | sudo tee -a /etc/hosts
           sudo touch /var/log/tried.txt && sudo chmod 666 /var/log/tried.txt
           sudo nohup python3 scripts/walk/closed.py 127.0.0.9 443 /var/log/tried.txt > /dev/null 2>&1 &
           sleep 1
-          getent hosts account.cortexkit.io rdv.cortexkit.io
+          getent hosts account.cortexkit.io rdv.cortexkit.io api.anthropic.com
       - name: Let this user use the machine's virtualization
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -152,6 +152,7 @@ jobs:
           # The address of the account's service is a setting of Connected Devices. It has to stand there before the next command, which
           # turns settings protection on: what the files say at that moment counts, and a later change waits for a person's yes.
           printf '%s\n' '{"cloud":{"service_url":"ws://127.0.0.1:4700/v1/ws","relay_url":"ws://127.0.0.1:4700"},"network":{"router_port_mapping":false}}' > "$HOME/.config/cortexkit/callosum.jsonc"
+          printf '%s\n' '{"opencode2":{"enabled_providers":["anthropic-platform"]}}' > "$HOME/.config/cortexkit/thalamus-harness.jsonc"
           (timeout 600 python3 scripts/walk/computer.py ck setup operator-prompt || true) 2>&1 | tail -30
           "$ck" config status || true
           policy="/usr/share/polkit-1/actions/io.cortexkit.subc.elevate.u$(id -u).policy"
@@ -175,6 +176,16 @@ jobs:
           grep -q callosum "$PAIR/modules.txt"
           for one in ck-callosum ck-prefrontal ck-broca; do echo "$one $("$HOME/.local/share/cortexkit/bin/$one" --version 2>&1 | head -1)"; done | tee "$PAIR/versions.txt"
           grep -q 'ck-callosum.* 0\.1\.9' "$PAIR/versions.txt"
+      - name: Give OpenCode the local model before the service starts again
+        continue-on-error: true
+        run: |
+          if timeout 200 python3 scripts/walk/computer.py opencode > "$PAIR/opencode.txt" 2>&1; then
+            tail -15 "$PAIR/opencode.txt"
+            echo 'PAIR_OPENCODE=1' >> "$GITHUB_ENV"
+          else
+            tail -15 "$PAIR/opencode.txt" || true
+            echo '::warning::Fan has no OpenCode. See computer/opencode.txt. The walk continues with Mina.'
+          fi
       # http has to be allowed by the two developer flags of Connected Devices.
       - name: The computer uses the stand-in
         id: address
@@ -205,6 +216,17 @@ jobs:
           python3 scripts/walk/computer.py project garden "$RUNNER_TEMP/garden" || true
           timeout 600 python3 scripts/walk/computer.py hire garden Mina || echo '::warning::no agent'
           tail -2 "$PAIR/model/requests.jsonl" | cut -c1-300 || true
+      - name: Hire Fan on OpenCode in the same project
+        if: env.PAIR_OPENCODE == '1'
+        continue-on-error: true
+        run: |
+          if timeout 210 python3 scripts/walk/computer.py fan garden > "$PAIR/fan.txt" 2>&1; then
+            tail -15 "$PAIR/fan.txt"
+            echo 'PAIR_FAN=1' >> "$GITHUB_ENV"
+          else
+            tail -15 "$PAIR/fan.txt" || true
+            echo '::warning::Fan was not ready. See computer/fan.txt. The walk continues with Mina.'
+          fi
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 36

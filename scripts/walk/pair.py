@@ -1,4 +1,4 @@
-"""pair.py FOLDER: the first ten steps of a person with this app and a real, released CortexKit, on one simulated phone.
+"""pair.py FOLDER: a person with this app and a real, released CortexKit, on one simulated phone.
 
 After each step there's a picture, the time, what the phone's page has, and what the computer says. A step that goes wrong is written
 down, and the next one is tried all the same. What the person at the computer does is in computer.py.
@@ -17,6 +17,7 @@ from phone import APP, Phone, adb, shell
 
 FOLDER = Path(sys.argv[1])
 FONSO = "Mina"
+FAN = "Fan"
 MODEL = Path(os.environ["PAIR"]) / "model/requests.jsonl"
 steps, phone = [], None
 
@@ -127,7 +128,10 @@ def step(name, does):
         except Exception as again:
             print("no picture:", again)
     print("   ", steps[-1]["result"], flush=True)
-    steps[-1]["computer"] = computer_says()
+    try:
+        steps[-1]["computer"] = computer_says()
+    except Exception as error:
+        steps[-1]["computer"] = f"STOPPED: {error}"
     (FOLDER / "steps.json").write_text(json.dumps(steps, indent=1, ensure_ascii=False))
 
 
@@ -219,16 +223,18 @@ def with_the_group():
     # A question of the app can lie over the page.
     time.sleep(6)
     puts_off()
-    found = waits(FONSO, 60)
+    found = waits([FONSO, FAN], 60)
     if not found:
         # The offer of a session is made at its beginning.
         phone.starts()
         shell(f"am force-stop {APP}")
         phone.starts()
-        found = waits(FONSO, 60)
+        found = waits([FONSO, FAN], 60)
     puts_off()
+    if found and not phone.finds(FONSO, exact=True):
+        choose(FONSO)
     look = picture("list-of-agents", phone.rests())
-    return f"{FONSO} is on the page: {bool(found)}; {seen(look)}"
+    return f"{FONSO} is on the page: {FONSO in seen(look)}; {seen(look)}"
 
 
 def phone_name():
@@ -248,22 +254,53 @@ def is_paired():
         return False
 
 
-def to_the_chat():
+def choose(name):
+    """On a phone the dock gives only the name of the agent in the middle."""
+    puts_off()
+    for _ in range(5):
+        look = phone.rests()
+        if phone.finds("Filter", look, exact=True):
+            break
+        if not look.isOurs:
+            phone.starts()
+        else:
+            phone.back()
+        time.sleep(1)
+    # The other agent can be on the left or the right.
+    for side in (1, -1):
+        if name in seen(look):
+            break
+        dock = next((one for one in look.things if one.role == "SeekBar" and one.width > 3 * one.height), None)
+        if not dock:
+            break
+        x, y = dock.middle
+        phone.tap((x + side * dock.width // 7, y))
+        look = phone.rests()
+    if not phone.finds("Filter", look, exact=True) or name not in seen(look):
+        raise RuntimeError(f"could not select {name} in the dock: {seen(look)}")
+    return look
+
+
+def to_the_chat(name=FONSO):
     """The chat lies beside the home page."""
     puts_off()
     # A question or a card has a page of its own.
     closes = phone.finds("Close", exact=True)
-    if closes and not phone.finds(f"Message {FONSO}"):
+    if closes and not phone.finds(f"Message {name}"):
         phone.tap(closes.middle)
         time.sleep(1.5)
+    look = phone.look()
+    other = FONSO if name == FAN else FAN
+    if phone.finds(f"Message {other}", look) or (phone.finds("Filter", look, exact=True) and other in seen(look)):
+        choose(name)
     for _ in range(3):
-        if waits(f"Message {FONSO}", 4):
+        if waits(f"Message {name}", 4):
             return
         phone.swipe(phone.look(), "right")
         time.sleep(1.5)
-    taps(FONSO, 10)
-    if not waits(f"Message {FONSO}", 20):
-        raise RuntimeError(f"no chat, but {seen(phone.look())}")
+    taps(name, 10)
+    if not waits(f"Message {name}", 20):
+        raise RuntimeError(f"no chat with {name}, but {seen(phone.look())}")
 
 
 def opens_chat():
@@ -273,6 +310,7 @@ def opens_chat():
 
 
 def says_hello():
+    to_the_chat()
     # The mark tells the invented model to answer in the chat with these words.
     sends("hello DAY-NOTE friend")
     before = time.monotonic()
@@ -283,7 +321,8 @@ def says_hello():
     return f"the answer {'came' if came else 'did NOT come'} within {took:.0f} s, the model got it: {model_got('DAY-NOTE friend') > 0}; {seen(look)}"
 
 
-def answers_a_question():
+def answers_a_question(name=FONSO):
+    to_the_chat(name)
     sends("DAY-ASK style=plain")
     asks = waits(["Which color should", "Use green"], 60)
     look = picture("question", phone.rests())
@@ -291,6 +330,9 @@ def answers_a_question():
         return f"no question came: {seen(look)}"
     if not waits("Use green", 2):
         taps("Which color should", 10)
+    if not waits(f"{name} asks", 10):
+        raise RuntimeError(f"no question from {name}: {seen(phone.look())}")
+    before = len(MODEL.read_text().splitlines()) if MODEL.exists() else 0
     taps("Use green", 20)
     picture("question-chosen", phone.rests())
     # The first tap only arms the answer, for some seconds.
@@ -299,9 +341,18 @@ def answers_a_question():
         if found:
             phone.tap(found.middle)
             time.sleep(0.8)
-    time.sleep(5)
+    confirmed = waits(["Answered", "Answer sent."], 10)
     look = picture("question-answered", phone.rests())
-    return f"the model got the answer: {model_got('Use green') > 0}; {seen(look)}"
+    # The options in the question also contain 'Use green'. Only a new message with the answer counts.
+    end = time.monotonic() + 15
+    while time.monotonic() < end:
+        rows = (json.loads(line) for line in MODEL.read_text().splitlines()[before:])
+        heard = any(row["who"] == name and role == "user" and "Answer: Use green" in text
+                    for row in rows for role, parts in row["tail"] for text in parts)
+        if heard:
+            break
+        time.sleep(1)
+    return f"the phone confirmed: {bool(confirmed)}; {name} got the answer: {heard}; {seen(look)}"
 
 
 def back_to_the_chat():
@@ -425,6 +476,43 @@ def restart_while_writing():
     look = picture("after-the-restart", phone.rests())
     on_page = sum(words in text for text in seen(look))
     return f"the model got it {model_got(words)} time(s), {took:.0f} s after the restart began; the page shows it {on_page} time(s); {seen(look)}"
+
+
+def fan_in_list():
+    look = picture("fan-in-list", choose(FAN))
+    return f"Fan is in the dock: {seen(look)}"
+
+
+def fan_chat():
+    to_the_chat(FAN)
+    return f"the chat with Fan has {seen(picture('fan-chat', phone.rests()))}"
+
+
+def fan_history():
+    to_the_chat(FAN)
+    came = waits("Noted garden", 25)
+    look = picture("fan-earlier-message", phone.rests())
+    return f"Fan's answer to the computer is there: {bool(came)}; {seen(look)}"
+
+
+def fan_hello():
+    to_the_chat(FAN)
+    sends("hello DAY-NOTE fan")
+    picture("fan-hello-sent")
+    came = waits("Noted fan", 60)
+    look = picture("fan-hello-answered", phone.rests())
+    return f"Fan answered: {bool(came)}; {seen(look)}"
+
+
+def fan_returns():
+    shell(f"input keyevent KEYCODE_HOME; am force-stop {APP}")
+    phone.starts()
+    waits([FAN, FONSO], 40)
+    picture("fan-opened-again", phone.rests())
+    to_the_chat(FAN)
+    came = waits("Noted fan", 25)
+    look = picture("fan-chat-again", phone.rests())
+    return f"Fan's answer is still there: {bool(came)}; {seen(look)}"
 
 
 def port():
@@ -593,6 +681,16 @@ def main():
         step("7 allow a permission", allows)
         step("8 close and open the app", comes_back)
         step("9 write while the service restarts", restart_while_writing)
+        if os.environ.get("PAIR_FAN") == "1":
+            step("9a Fan in the list", fan_in_list)
+            step("9b open Fan's OpenCode chat", fan_chat)
+            step("9c Fan's earlier message", fan_history)
+            step("9d say hello to Fan", fan_hello)
+            step("9e answer Fan's question", lambda: answers_a_question(FAN))
+            step("9f close and open the app with Fan", fan_returns)
+            step("9g back to Mina", opens_chat)
+        else:
+            step("9a Fan on OpenCode", lambda: "NOT PREPARED: see the computer's OpenCode and Fan steps")
         step("11 the phone is in another network", far_away)
         step("12 the computer sleeps for three minutes", sleeps)
         step("13 notices", notices)

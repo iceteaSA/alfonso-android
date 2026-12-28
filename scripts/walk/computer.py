@@ -6,6 +6,8 @@
     computer.py key                    the invented model of 127.0.0.1:4010 as a gateway
     computer.py project NAME FOLDER    a project in the workspace Home
     computer.py hire PROJECT NAME      an agent in it, by a paired app without a screen
+    computer.py opencode               install OpenCode and set its model address before the service starts again
+    computer.py fan PROJECT            hire Fan on OpenCode and start its chat
     computer.py says NAME TEXT         a message to that agent, by the same kind of app
     computer.py ck ARGUMENTS           any command of ck
 
@@ -17,6 +19,7 @@ import os
 import pty
 import re
 import select
+import shutil
 import subprocess
 import sys
 import threading
@@ -29,6 +32,8 @@ WORD = Path(os.environ["WORD"]).read_text().strip()
 CK = os.path.expanduser("~/.local/share/cortexkit/cmd/ck")
 ACCOUNT, SERVICE = "01JFAKEACCT000000000000000", "http://127.0.0.1:4700"
 MODEL, HEAD = "anthropic-gw-relay", "@cortexkit/persona-swe-head"
+FAN_PROVIDER = "anthropic-platform"
+FAN_MODELS = ("claude-opus-5-5", "claude-opus-5-6", "claude-sonnet-4-6")
 # What nobody lends to a phone for a test: the vault, and what Connected Devices decides by itself.
 NOT_LENT = ("CLAUSTRUM", "CALLOSUM")
 
@@ -181,24 +186,76 @@ def project_id(name):
     return found and found[1]
 
 
-def hire(project, name):
-    app, hired = App("a desk without a screen"), {}
+def opencode():
+    if ck("harness", "install", "opencode", limit=155)[0]:
+        return False
+    code, said = ck("harness", "status", "--json", limit=30, shows=False)
+    if code:
+        say("Fan: no harness status", said[-400:])
+        return False
+    row = next(one for one in json.loads(said)["result"]["harnesses"] if one["harness"] == "opencode")
+    say("Fan: OpenCode", row)
+    if row["state"] != "ready" or row.get("source") != "thalamus" or row.get("switched_off"):
+        return False
+    program = Path(row["path"])
+    data = next(folder.parent for folder in program.parents if folder.name == "harnesses")
+    cache = data / "harness-versions.cache.json"
+    if cache.exists():
+        versions = json.loads(json.loads(cache.read_text())["document"])["harnesses"]["opencode"]["versions"]
+        for version in versions:
+            if version["version"] == row["version"]:
+                archive = version["artifacts"]["linux-x64"]
+                say("Fan: OpenCode", row["version"], archive.get("bytes", "unknown"), "bytes from", archive["url"])
+
+    # A deployment cannot name a program in the managed store. Use a copy of the program that the installer checked.
+    copy = Path(os.environ["RUNNER_TEMP"]) / "opencode"
+    shutil.copy2(program, copy)
+    plugin, = (data / "host-plugins").glob("opencode2-????????????")
+    # The gateway for Mina is not an OpenCode provider. The test supplies the address and a dummy key directly.
+    provider = {
+        "npm": "@ai-sdk/anthropic", "name": "Local model",
+        "options": {"baseURL": "http://127.0.0.1:4010/v1", "apiKey": "not-a-real-key"},
+        "models": {name: {"name": name, "limit": {"context": 200000, "output": 8192}} for name in FAN_MODELS},
+    }
+    with (data / "config.json").open("x") as file:
+        json.dump({"format": 2, "opencode2": {
+            "executable": str(copy), "plugin": str(plugin), "providers": {"provider": {FAN_PROVIDER: provider}},
+        }}, file)
+    say("Fan: the OpenCode test uses a local provider, not the sign-in plugin")
+    return True
+
+
+def hire(project, name, harness="broca"):
+    fan = harness == "opencode2"
+    route = {"runner_module": "thalamus-harness", "harness": harness} if fan else {"runner_module": "broca"}
+    provider = FAN_PROVIDER if fan else MODEL
+    placement = {"project_id": project_id(project)}
+    if fan:
+        # Mina is the head of the project. The router checks for a provider in the vault.
+        placement["hire"] = True
+        if ck("auth", "put", "--id", "apikey:anthropic", "--payload-file", str(PAIR / "key.txt"))[0]:
+            return False
+    app, hired = App("a desk for Fan" if fan else "a desk without a screen"), {}
     for tries in range(60):
-        choices = app.call("striatum", "route.head_choices", {"runner_module": "broca"})
-        fitting = [one for one in choices.get("models") or [] if one.get("provider") == MODEL and "opus" in one.get("model", "").lower()]
+        choices = app.call("striatum", "route.head_choices", route)
+        fitting = [one for one in choices.get("models") or [] if one.get("provider") == provider
+                   and (one.get("model") in FAN_MODELS if fan else "opus" in one.get("model", "").lower())]
         if fitting:
             one = fitting[0]
-            model = {"provider": MODEL, "model": one["model"]}
+            model = {"provider": provider, "model": one["model"]}
+            say("hiring", name, "on", harness, model)
             hired = app.call("prefrontal", "agent.hire", {
                 "request_key": str(uuid.uuid4()), "name": name, "tag": name.lower(), "purpose": "Work in the project.",
-                "placement": {"project_id": project_id(project)}, "harness": "broca", "model": model, "persona": {"package": HEAD},
+                "placement": placement, "harness": harness, "model": model, "persona": {"package": HEAD},
             })
             if hired.get("code") not in ("persona_not_ready", "model_not_offered"):
                 break
         if tries % 6 == 0:
-            say("waits:", hired.get("code") or f"{len(choices.get('models') or [])} models, none of {MODEL}; {json.dumps(choices)[:300]}")
+            say("waits:", hired.get("code") or f"{len(choices.get('models') or [])} models, none fit {provider}; {json.dumps(choices)[:300]}")
         time.sleep(5)
     say("hired:", json.dumps(hired)[:900])
+    if hired.get("state") != "started" or not hired.get("agent_id"):
+        return False
     end = time.monotonic() + 90
     while time.monotonic() < end:
         rows = app.call("prefrontal", "fleet.status", {}).get("agents") or []
@@ -207,7 +264,23 @@ def hire(project, name):
             break
         time.sleep(3)
     say("it is:", json.dumps(mine)[:500])
-    return hired.get("state") == "started"
+    if not fan:
+        return True
+    residence = mine.get("residence") or {}
+    if residence.get("harness") != harness or not residence.get("session"):
+        say("Fan has no OpenCode chat:", residence)
+        return False
+    say("Fan on OpenCode:", residence)
+    sent = enqueue(app, residence, "DAY-NOTE garden")
+    if sent.get("ok") is not True:
+        say("Fan did not accept the earlier message. Try the chat on the phone anyway.")
+    return True
+
+
+def enqueue(app, residence, text):
+    sent = app.call("occipital", "session.enqueue_user_message", {"session": residence["session"], "harness": residence["harness"], "clientMessageId": str(uuid.uuid4()), "text": text})
+    say("sent:", json.dumps(sent)[:400])
+    return sent
 
 
 def says(name, text):
@@ -216,8 +289,7 @@ def says(name, text):
     known = ck("agents", "list", shows=False)[1]
     agent = re.search(rf"(agent_[0-9a-f]+)\s+{re.escape(name)}\b", known)[1]
     residence = next(row for row in rows if row["agentId"] == agent)["residence"]
-    sent = app.call("occipital", "session.enqueue_user_message", {"session": residence["session"], "harness": residence["harness"], "clientMessageId": str(uuid.uuid4()), "text": text})
-    say("sent:", json.dumps(sent)[:400])
+    enqueue(app, residence, text)
 
 
 def operations():
@@ -247,6 +319,10 @@ def main():
         good = bool(project_id(given[0]))
     elif what == "hire":
         good = hire(*given)
+    elif what == "opencode":
+        good = opencode()
+    elif what == "fan":
+        good = hire(given[0], "Fan", "opencode2")
     elif what == "settings":
         # `ck config apply` needs a paired phone or the app for a changed file. Without protection the file counts at once.
         if ck("config", "show", "callosum", shows=False)[1].count("127.0.0.1:4700") != 2:
