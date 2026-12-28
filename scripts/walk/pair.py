@@ -107,6 +107,8 @@ def model_got(words):
 
 
 def computer_says():
+    if os.environ.get("ONLY"):
+        return "there's none"
     said = [computer.ck("callosum", *what, shows=False)[1][-1200:] for what in (("devices", "list"), ("audit",))]
     log = computer.ck("module", "logs", "callosum", shows=False)[1].splitlines()[-14:]
     return {"devices": said[0], "audit": said[1].splitlines()[-4:], "log": log}
@@ -427,7 +429,13 @@ def restart_while_writing():
 
 def port():
     """Where the computer takes connections of devices without the relay."""
-    return re.search(r"listen_addr: \S+:(\d+)", computer.ck("module", "status", "callosum", shows=False)[1])[1]
+    said = subprocess.run(["ss", "-Hltnp"], capture_output=True, text=True).stdout
+    found = {line.split()[3].rsplit(":", 1)[1] for line in said.splitlines() if "callosum" in line}
+    # The modules also listen for each other on addresses of this machine alone. The devices come to this one.
+    own = [one for one in sorted(found, key=int) if any(f"{side}:{one} " in said for side in ("0.0.0.0", "*", "[::]"))]
+    if not own:
+        raise RuntimeError(f"no port of the computer among {said[-1500:]}")
+    return own[0]
 
 
 def shuts(number, on):
@@ -501,10 +509,8 @@ def far_away():
 
 def notices():
     """Whether Google gives this build an address for notices. The makers' service, which sends them, isn't there."""
-    shell(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
     told = {"Google's services": re.findall(r"versionCode=(\d+)", shell("dumpsys package com.google.android.gms") or "")[:1]}
-    adb("logcat", "-c")
-    shell(f"input keyevent KEYCODE_HOME; am force-stop {APP}")
+    shell(f"input keyevent KEYCODE_HOME; am force-stop {APP}; pm grant {APP} android.permission.POST_NOTIFICATIONS")
     phone.starts()
     time.sleep(25)
     puts_off()
@@ -515,8 +521,18 @@ def notices():
         time.sleep(1.5)
         told[words] = seen(picture(f"notices-{words.lower()}", phone.rests()))
     said = adb("logcat", "-d", limit=120).splitlines()
-    told["what Android wrote"] = [line[-260:] for line in said if re.search(r"firebase|FirebaseInst|Google gives no address|FIS_|API_KEY", line, re.I)][:12]
+    told["what Android wrote"] = [line[-300:] for line in said if re.search(r"firebase|Google gives no address|FIS_|API_KEY|PERMISSION_DENIED", line, re.I)][:16]
+    asked = (Path(os.environ["PAIR"]) / "stand-in.txt").read_text().splitlines()
+    told["the service heard of an address"] = [line[:300] for line in asked if "push" in line][-4:]
+    shell(f"input keyevent KEYCODE_HOME; am force-stop {APP}")
+    phone.starts()
     return json.dumps(told, ensure_ascii=False)
+
+
+def only_notices():
+    """Without a computer: signs in and looks whether Google knows this build."""
+    signs_in()
+    return "signed in"
 
 
 def is_removed():
@@ -553,6 +569,13 @@ def main():
     FOLDER.mkdir(parents=True, exist_ok=True)
     phone = Phone(FOLDER)
     print(adb("reverse", "tcp:4700", "tcp:4700"))
+    if os.environ.get("ONLY") == "notices":
+        try:
+            step("1 sign in", only_notices)
+            step("13 notices", notices)
+        finally:
+            (FOLDER / "logcat.txt").write_text(adb("logcat", "-d", limit=120))
+        return
     steps.append({"step": "1 sign in", "utc": time.strftime("%H:%M:%SZ", time.gmtime()), "pictures": [], "result": "see step 2"})
     try:
         step("2 paste the code, four words, approve", pairs)
@@ -572,6 +595,7 @@ def main():
         step("11 the phone is in another network", far_away)
         step("12 the computer sleeps for three minutes", sleeps)
         step("13 notices", notices)
+        home_again()
         step("10 the phone is removed on the computer while it's connected", is_removed)
     finally:
         (FOLDER / "logcat.txt").write_text(adb("logcat", "-d", limit=120))
