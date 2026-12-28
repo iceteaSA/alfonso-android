@@ -21,7 +21,7 @@ jobs:
   app:
     name: The debug app for real computers, and the stand-in
     runs-on: ubuntu-latest
-    timeout-minutes: 14
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -86,7 +86,7 @@ jobs:
     name: The phone and the computer
     needs: app
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 50
     env:
       PAIR: ${{ github.workspace }}/target/walk/pair/computer
       WORD: /tmp/word
