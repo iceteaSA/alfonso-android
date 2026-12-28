@@ -1,0 +1,43 @@
+name: Phone app
+
+# "Alfonso debug" for a real phone with a 64-bit processor, from the makers' unchanged source. It has the makers' own addresses.
+on:
+  push:
+    branches: ['ci/phone-app']
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: never
+  CARGO_INCREMENTAL: 0
+  CARGO_PROFILE_DEV_DEBUG: line-tables-only
+
+jobs:
+  app:
+    name: The debug app for arm64
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/android
+      - name: Build it
+        run: |
+          (cd rust && rustup toolchain install && rustup target add aarch64-linux-android)
+          (cd diagram/rust && rustup toolchain install && rustup target add aarch64-linux-android)
+          source scripts/android-env.sh
+          ./gradlew -Palfonso.processor=arm64-v8a -Palfonso.world=none :app:assembleDebug
+          mkdir -p target/phone && cp target/gradle/app/outputs/apk/debug/app-debug.apk target/phone/
+          tools="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)"
+          "$tools/aapt2" dump badging target/phone/app-debug.apk | grep -E '^package|sdkVersion|native-code|application-label:' | tee target/phone/about.txt
+          "$tools/apksigner" verify --print-certs target/phone/app-debug.apk | tee -a target/phone/about.txt
+          unzip -o -q target/phone/app-debug.apk 'lib/*' -d target/apk
+          strings -n 8 target/apk/lib/arm64-v8a/*.so | grep -oE '(https?|wss?)://[a-z0-9.:-]*(cortexkit\.io|127\.0\.0\.1)[a-z0-9.:/_-]*' | sort | uniq -c | tee -a target/phone/about.txt
+          (cd target/phone && sha256sum app-debug.apk | tee -a about.txt)
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: phone-app
+          path: target/phone
+          retention-days: 14
