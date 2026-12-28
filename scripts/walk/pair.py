@@ -425,6 +425,100 @@ def restart_while_writing():
     return f"the model got it {model_got(words)} time(s), {took:.0f} s after the restart began; the page shows it {on_page} time(s); {seen(look)}"
 
 
+def port():
+    """Where the computer takes connections of devices without the relay."""
+    return re.search(r"listen_addr: \S+:(\d+)", computer.ck("module", "status", "callosum", shows=False)[1])[1]
+
+
+def shuts(number, on):
+    """Nothing gets to this port any more and nothing comes from it. Nobody is told that a connection has ended."""
+    for chain, side in (("INPUT", "--dport"), ("OUTPUT", "--sport")):
+        subprocess.run(["sudo", "iptables", "-I" if on else "-D", chain, "-p", "tcp", side, number, "-j", "DROP"], check=True)
+
+
+def direct(number):
+    """How many devices are connected without the relay."""
+    return len(subprocess.run(["ss", "-Htn", "state", "established", f"( sport = :{number} )"], capture_output=True, text=True).stdout.splitlines())
+
+
+def sleeps():
+    """The lid of the computer closes for three minutes. All its programs stand still, and its network is silent.
+
+    The stand-in goes on calling the computer "online", which the makers' service may do differently.
+    """
+    to_the_chat()
+    number, told, words = port(), {}, "ritten while it slept"
+    told["connected without the relay before"] = direct(number)
+    subprocess.run(["systemctl", "--user", "freeze", "cortexkit-subc.service"], check=True)
+    shuts(number, True)
+    began = time.monotonic()
+    try:
+        time.sleep(5)
+        told["5 s asleep"] = seen(picture("asleep-five-seconds"))
+        sends("written while it slept")
+        for seconds in (30, 90):
+            time.sleep(max(0, began + seconds - time.monotonic()))
+            told[f"{seconds} s asleep"] = seen(picture(f"asleep-{seconds}-seconds"))
+        home_again()
+        told["at home, asleep"] = seen(picture("asleep-at-home", phone.rests()))
+        time.sleep(max(0, began + 180 - time.monotonic()))
+        told["180 s asleep"] = seen(picture("asleep-180-seconds"))
+    finally:
+        shuts(number, False)
+        subprocess.run(["systemctl", "--user", "thaw", "cortexkit-subc.service"], check=True)
+    woke = time.monotonic()
+    while time.monotonic() - woke < 240 and not model_got(words):
+        time.sleep(0.5)
+    told["awake again"] = f"the model got it {model_got(words)} time(s), {time.monotonic() - woke:.0f} s after waking"
+    time.sleep(10)
+    to_the_chat()
+    told["the chat, awake"] = seen(picture("awake-again", phone.rests()))
+    return json.dumps(told, ensure_ascii=False)
+
+
+def far_away():
+    """The phone is in another network: no way to the computer but the relay. The relay is the one of the stand-in."""
+    number, told = port(), {}
+    told["connected without the relay before"] = direct(number)
+    shuts(number, True)
+    try:
+        shell(f"input keyevent KEYCODE_HOME; am force-stop {APP}")
+        time.sleep(3)
+        phone.starts()
+        began = time.monotonic()
+        told["its list came"] = bool(waits([f"Message {FONSO}", FONSO], 90))
+        to_the_chat()
+        sends("hello DAY-NOTE faraway")
+        told["the answer came"] = bool(waits("Noted faraway", 120))
+        told["seconds since the start of the app"] = round(time.monotonic() - began)
+        told["the page"] = seen(picture("far-away", phone.rests()))
+        told["packets that were stopped"] = subprocess.run(["sudo", "iptables", "-L", "INPUT", "-v", "-n"], capture_output=True, text=True).stdout.splitlines()[2:3]
+        told["the stand-in"] = (Path(os.environ["PAIR"]) / "stand-in.txt").read_text().splitlines()[-6:]
+    finally:
+        shuts(number, False)
+    return json.dumps(told, ensure_ascii=False)
+
+
+def notices():
+    """Whether Google gives this build an address for notices. The makers' service, which sends them, isn't there."""
+    shell(f"pm grant {APP} android.permission.POST_NOTIFICATIONS")
+    told = {"Google's services": re.findall(r"versionCode=(\d+)", shell("dumpsys package com.google.android.gms") or "")[:1]}
+    adb("logcat", "-c")
+    shell(f"input keyevent KEYCODE_HOME; am force-stop {APP}")
+    phone.starts()
+    time.sleep(25)
+    puts_off()
+    for words in ("Menu", "Settings", "Notifications"):
+        if not waits(words, 10):
+            home_again()
+        taps(words, 15)
+        time.sleep(1.5)
+        told[words] = seen(picture(f"notices-{words.lower()}", phone.rests()))
+    said = adb("logcat", "-d", limit=120).splitlines()
+    told["what Android wrote"] = [line[-260:] for line in said if re.search(r"firebase|FirebaseInst|Google gives no address|FIS_|API_KEY", line, re.I)][:12]
+    return json.dumps(told, ensure_ascii=False)
+
+
 def is_removed():
     to_the_chat()
     name = phone_name()
@@ -475,6 +569,9 @@ def main():
         step("7 allow a permission", allows)
         step("8 close and open the app", comes_back)
         step("9 write while the service restarts", restart_while_writing)
+        step("11 the phone is in another network", far_away)
+        step("12 the computer sleeps for three minutes", sleeps)
+        step("13 notices", notices)
         step("10 the phone is removed on the computer while it's connected", is_removed)
     finally:
         (FOLDER / "logcat.txt").write_text(adb("logcat", "-d", limit=120))

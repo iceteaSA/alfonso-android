@@ -126,6 +126,15 @@ jobs:
           mkdir -p "$PAIR/model" "$PAIR/outside"
           for _ in $(seq 20); do [ -S "/run/user/$(id -u)/bus" ] && break; sleep 1; done
           dpkg -l polkitd pkexec 2>/dev/null | tail -2
+      # The makers' signed list of 28 December 2026, 07:58 UTC, so that this computer gets exactly the parts of one that was set up that day.
+      # The service asks the same list later, or it would update itself in the middle of the walk.
+      - name: The list of parts of 28 December
+        run: |
+          systemd-run --user --quiet --unit=pair-parts python3 -m http.server 8765 --bind 127.0.0.1 --directory "$PWD/scripts/walk/parts"
+          mkdir -p "$HOME/.config/systemd/user/cortexkit-subc.service.d"
+          printf '%s\n' '[Service]' 'Environment=CK_RELEASE_INDEX_URL=http://127.0.0.1:8765/index.json' > "$HOME/.config/systemd/user/cortexkit-subc.service.d/parts.conf"
+          echo 'CK_RELEASE_INDEX_URL=http://127.0.0.1:8765/index.json' >> "$GITHUB_ENV"
+          sleep 1; curl -fsS http://127.0.0.1:8765/index.json | sha256sum
       - name: Install the released CortexKit, as its guide says
         run: |
           ck="$HOME/.local/share/cortexkit/cmd/ck"
@@ -158,6 +167,8 @@ jobs:
           fi
           "$ck" module list | tee "$PAIR/modules.txt"
           grep -q callosum "$PAIR/modules.txt"
+          for one in ck-callosum ck-prefrontal ck-broca; do echo "$one $("$HOME/.local/share/cortexkit/bin/$one" --version 2>&1 | head -1)"; done | tee "$PAIR/versions.txt"
+          grep -q 'ck-callosum.* 0\.1\.9' "$PAIR/versions.txt"
       # http has to be allowed by the two developer flags of Connected Devices.
       - name: The computer uses the stand-in
         id: address
