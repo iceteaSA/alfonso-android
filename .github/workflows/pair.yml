@@ -108,7 +108,9 @@ jobs:
       # asks this machine for names. Whoever tries is written down.
       - name: Close the way to the real services
         run: |
-          echo '127.0.0.9 account.cortexkit.io rdv.cortexkit.io api.anthropic.com' | sudo tee -a /etc/hosts
+          echo '127.0.0.9 account.cortexkit.io rdv.cortexkit.io' | sudo tee -a /etc/hosts
+          # OpenCode must not reach a real model either.
+          sudo sed -i 's/ rdv\.cortexkit\.io$/& api.anthropic.com/' /etc/hosts
           sudo touch /var/log/tried.txt && sudo chmod 666 /var/log/tried.txt
           sudo nohup python3 scripts/walk/closed.py 127.0.0.9 443 /var/log/tried.txt > /dev/null 2>&1 &
           sleep 1
