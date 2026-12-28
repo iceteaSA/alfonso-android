@@ -234,7 +234,9 @@ def main():
     if what == "enroll":
         good = ck("callosum", "enroll", "--account-file", str(PAIR / "token"), "--signin-context-file", str(PAIR / "context"), "--device-name", "studio")[0] == 0
     elif what == "group":
-        added = [ck("callosum", "expose", "add", "--profile", given[0], "--module", service, "--operation", name, shows=False)[0] == 0 for service, name in operations()]
+        # A file with "module operation" in each line makes a smaller group than everything that the app asks for.
+        wanted = [line.split() for line in Path(given[1]).read_text().splitlines()] if len(given) > 1 else operations()
+        added = [ck("callosum", "expose", "add", "--profile", given[0], "--module", service, "--operation", name, shows=False)[0] == 0 for service, name in wanted]
         say(f"the group {given[0]} has {sum(added)} of {len(added)} operations")
     elif what == "key":
         (PAIR / "key.txt").write_text("not-a-real-key")

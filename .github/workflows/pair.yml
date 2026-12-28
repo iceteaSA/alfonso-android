@@ -197,7 +197,7 @@ jobs:
         continue-on-error: true
         run: |
           python3 scripts/walk/computer.py enroll
-          python3 scripts/walk/computer.py group walk
+          python3 scripts/walk/computer.py group walk scripts/walk/group-small.txt
           mkdir -p "$RUNNER_TEMP/garden" && cd "$RUNNER_TEMP/garden" && git init -q -b main && echo '# Garden' > README.md && git add . && git -c user.name=me -c user.email=me@example.com commit -qm Start
           cd "$GITHUB_WORKSPACE"
           python3 scripts/walk/computer.py key || true
