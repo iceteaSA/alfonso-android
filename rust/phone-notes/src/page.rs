@@ -284,6 +284,8 @@ pub enum Way {
         number: SetNumber,
         /// What the person can do instead.
         end: WayOut,
+        /// So much is in this set, and [`end`](Self::Waits::end) is about all of it and about nothing else.
+        holds: Count,
         /// It isn't the computer that it waits for: "Juniper is moving to another computer."
         is_moving: bool,
     },

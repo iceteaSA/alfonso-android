@@ -45,6 +45,11 @@ android {
         // -PpageTrial=open builds a test app that may also talk without encryption, for the page without rules.
         manifestPlaceholders["pageTrialNetwork"] = "page_trial_" + providers.gradleProperty("pageTrial").getOrElse("closed")
     }
+    // Its sentences stand below words/, where translators find them. Only that folder comes along: with the module itself, the process of a page
+    // would also load the types of the core.
+    sourceSets.named("main") { res.directories.add("../words/src/page/res") }
+    // The languages that only test builds have.
+    sourceSets.named("debug") { res.directories.add("../words/src/pageDebug/res") }
     buildFeatures {
         // For the border between the process that shows a page and the app.
         aidl = true

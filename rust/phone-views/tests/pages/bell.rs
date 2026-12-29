@@ -24,6 +24,32 @@ fn kept(row: Value) -> Value {
 }
 
 #[test]
+fn chat_approval_glances_use_only_the_computer_that_filed_them() {
+    let recording: Value = serde_json::from_str(include_str!(
+        "../../../phone-core/fixtures/approval-card-words/sandbox-escape-v1.6/partly-read.json"
+    ))
+    .unwrap();
+    let card = recording["desktop-get"]["reply"]["result"].clone();
+    let mut phone = Phone::with(&["studio", "meadow"]);
+    phone.reads("studio", Part::Approvals, &cards(&[card]));
+    phone.reads(
+        "meadow",
+        Part::Approvals,
+        &cards(&[super::support::card("el_1", "ada")]),
+    );
+    let before = phone.views.approval_glances(&"studio".into());
+    assert_eq!(before.first().unwrap().0, "el_1");
+    assert!(phone.views.approval_glances(&"meadow".into()).is_empty());
+    phone.handle(Input::Language(phone_causes::Language::German));
+    let after = phone.views.approval_glances(&"studio".into());
+    let approval_words::Headline::App(question) = &after.first().unwrap().1.line else {
+        panic!("the sandbox question")
+    };
+    assert_eq!(question.language, phone_causes::Language::German);
+    assert_ne!(before, after);
+}
+
+#[test]
 fn the_order_of_the_bell() {
     let four = [
         ask("late", "ada", 9),
@@ -176,7 +202,7 @@ fn a_signed_approval_lends_nothing_from_outside_its_signed_text() {
 
     let row = phone.need("open");
     assert!(
-        matches!(row.words, Words::Approval { line: phone_approval::GlanceLine::Question(ref text), .. } if text.0 == "Harmless title")
+        matches!(row.words, Words::Approval { line: phone_approval::GlanceLine::Question(ref text), .. } if text.text == "Harmless title")
     );
     assert_eq!(row.ends_at, Some(START + HOUR));
     assert_eq!(

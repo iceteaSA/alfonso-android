@@ -1291,7 +1291,7 @@ impl Settling {
             Some(answer) => {
                 let named = answer.option.as_deref();
                 let is_it = |its: &&phone_approval::Offer| {
-                    named == Some(&*its.id) || named == Some(&*its.label.0)
+                    named == Some(&*its.id) || named == Some(&*its.label.text)
                 };
                 card.options.iter().find(is_it)
             }

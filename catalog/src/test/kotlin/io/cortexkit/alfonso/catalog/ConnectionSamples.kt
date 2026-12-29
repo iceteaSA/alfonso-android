@@ -150,3 +150,6 @@ internal val draft = DraftPage(
     RuleSentence(juniper, RuleEffect.Allow, opens.action, null, Reach.SiteAndBelow(words("harbour-tickets.example"))), true, true, null,
 )
 internal val emptyDraft = draft.copy(who = null, action = null, kind = null, kindChoices = emptyList(), text = "", wholeDomain = false, canBeWholeDomain = false, rule = null, canAdd = false, asksThePerson = false)
+
+/** With one rule that names no address, because the action has none. */
+internal val readsEveryTime = gmail.copy(policies = PartOfPolicies.Is(policies.copy(rules = listOf(mayMail.copy(action = RuleAction.One(words("Read mail")), reach = Reach.Everything)))))

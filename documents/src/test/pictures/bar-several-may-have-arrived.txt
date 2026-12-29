@@ -1,0 +1,26 @@
+heading “handout.md, home-pc · 637 bytes”  50,43.3 117x37.7
+    50,43.3 92.3x19.7 handout.md
+    50,63 117x18 home-pc · 637 bytes
+button “Share”  252,40 44x44
+button “Close”  302,40 44x44
+heading “Harbour Walk”  30,106 310x24
+text “A gentle loop round the old harbour, with boats and sea air.”  30,138 310x46
+heading “Two ways round”  30,196 310x24
+text “bullet, The lower quay path runs beside the water. / bullet, The upper path follows the cliff garden above the harbour.”  30,228 310x96
+button “Note 1 · Comment · Not sent”  5.3,280 19x19
+    12.7,281.7 4.3x16 1
+heading “Ramp and rail”  30,336 310x24
+text “A ramp of 8 m with a rail leads down to the landing stage, wide enough for prams and wheelchairs. The rail is on the harbour side.”  30,368 310x69
+button “Note 2 · Comment · Open · 1 answer”  5.3,416 19x19
+    12,417.7 6x16 2
+heading “Lookout and opening hours”  30,449 310x24
+text “The stone lookout looks back over the masts towards the headland. The gate opens from 8:00 to 20:00 from April to October, and from 9:00 to 16:30 in winter.”  30,481 310x92
+button “Note 3 · Suggest change · Open”  5.3,483 19x19
+    12,484.7 6x16 3
+button “Note on the whole document”  76.3,590 207.3x34
+    89.3,599 181.3x16.3 Note on the whole document
+button “Notes, 3 open notes, What you sent last may have arrived: 2 notes and 1 reply. Sends as soon as home-pc can be reached.”  14,675 210x111
+    59,684 86.3x21 3 open notes
+    59,705 153x72 in 4 lines What you sent last may have arrived: 2 notes and 1 reply. Sends as soon as home-pc can be reached.
+button “Delete them”  234,713.3 102x34
+    247,722.3 76x16.3 Delete them

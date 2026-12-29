@@ -249,8 +249,8 @@ private fun EndOf(end: Ended, words: CommandWords, does: (OnOver) -> Unit) {
     OverHeading(own(end.title), say(words.service(end.key)))
     val (sign, tone) = when (end.how) {
         How.Applied, How.Scheduled, How.Started -> Sign.Good to Tone.Moss
-        // Only somebody who looks can know it.
-        How.Open -> Sign.Warning to Tone.Amber
+        // Somebody has to look: something may still be running, or nobody knows what has happened.
+        How.StopIncomplete, How.ReplyNotEnded, How.Open -> Sign.Warning to Tone.Amber
         is How.NothingRan, is How.OtherWord -> Sign.Bad to Tone.Soft
     }
     Progress(say(words.ended(end)), sign = sign, tone = tone)

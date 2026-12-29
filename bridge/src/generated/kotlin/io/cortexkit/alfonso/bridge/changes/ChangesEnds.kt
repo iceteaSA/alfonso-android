@@ -62,4 +62,7 @@ enum class RunState {
 
     /** It works now. */
     Started,
+
+    /** It was to stop things, and something may still be running. */
+    StopIncomplete,
 }

@@ -231,6 +231,7 @@ pub(crate) struct Source<'a> {
     /// The time of day, and in which zone it's written.
     pub now: i64,
     pub zone: Zone,
+    pub language: sentences::Language,
 }
 
 impl Source<'_> {
@@ -244,9 +245,9 @@ impl Source<'_> {
         match part.map(|part| &part.what) {
             Some(Thing::Entry(entry)) => match &**entry {
                 Entry::Call(row) => call_of(row, &phone_words::Alone, calls::is_unanswered(&call)),
-                _ => own_row(call, &ask_to, &name_of),
+                _ => own_row(call, &ask_to, &name_of, self.language),
             },
-            _ => own_row(call, &ask_to, &name_of),
+            _ => own_row(call, &ask_to, &name_of, self.language),
         }
     }
 }
@@ -555,6 +556,7 @@ pub(crate) struct Steps {
     messages: Messages,
     count: usize,
     shown: Shown,
+    language: sentences::Language,
     asking: asking::Calls<Asks>,
 
     shells: Shells,
@@ -584,6 +586,7 @@ impl Steps {
             at: source.at.cloned(),
             count: 0,
             shown,
+            language: source.language,
             messages,
             asking: asking::Calls::default(),
             shells: Shells::default(),
@@ -656,6 +659,7 @@ impl Steps {
 
     /// Brings the page up to date with the chat, and asks for what is missing.
     pub fn after(&mut self, source: Source, turn: &mut Turn) {
+        self.language = source.language;
         if self.at.as_ref() != source.at {
             self.at = source.at.cloned();
             self.start_over(turn);
@@ -961,7 +965,7 @@ impl Steps {
         let shown = &mut self.shown;
         let message = shown.copy.as_ref().map(|copy| copy.message.clone());
         // After a change of the history the number can mean another message. Then this one isn't in the answer.
-        let read = message.and_then(|message| exact_message(body, &message).ok());
+        let read = message.and_then(|message| exact_message(body, &message, self.language).ok());
         let Some(mut read) = read else {
             self.set_whole(Whole::Failed);
             return;
@@ -1031,7 +1035,7 @@ impl Steps {
             })
         });
         let named = named.collect();
-        let (pictures, files) = returned(media);
+        let (pictures, files) = returned(media, self.language);
         shown.exact = Some(Exact {
             has_failed,
             pictures,
@@ -1272,11 +1276,11 @@ impl Steps {
 }
 
 /// What a call has given back beside its text.
-fn returned(media: Vec<ToolFile>) -> (Vec<Picture>, Vec<File>) {
+fn returned(media: Vec<ToolFile>, language: sentences::Language) -> (Vec<Picture>, Vec<File>) {
     let (mut pictures, mut files) = (Vec::new(), Vec::new());
     for file in media {
         let given = file.name.filter(|name| !name.trim().is_empty());
-        let name = given.unwrap_or_else(|| chat_file_name(file.mime.as_deref()).to_owned());
+        let name = given.unwrap_or_else(|| chat_file_name(file.mime.as_deref(), language));
         let size = file.width.zip(file.height);
         let is_picture = file.mime.as_deref().is_some_and(is_picture);
         match &file.sha256 {

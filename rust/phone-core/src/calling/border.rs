@@ -6,6 +6,7 @@ use phone_call::{
     CameraId, CameraPage, CameraTrouble, CloseId, Doing, Hindrance, Kind, Lens, Message, Said,
     SayId, Sdp, Side, State,
 };
+use phone_feature::causes::Trouble;
 use phone_views::{ApprovalKey, ComputerKey, Face, FonsoId, Millis};
 
 /// The number of a call: 128 random bits in two halves. **The app draws it anew for each tap on the phone,** "Try again" included, from a
@@ -206,6 +207,8 @@ pub struct CallPage {
     /// `OpenPage::Approval`). It is `Some` only when the service named a usable card for it and the call's computer is still
     /// paired, because a card is asked for at the computer of the call and only that computer can take its answer.
     pub card: Option<ApprovalKey>,
+    /// What Voice and Media says about the failure in the app's current language.
+    pub trouble: Option<Trouble>,
     /// How far it is.
     pub state: State,
     /// The Fonso's creature as the page shows it: in the large size for this page once it is drawn, and a smaller finished

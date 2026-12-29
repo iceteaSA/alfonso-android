@@ -73,6 +73,7 @@ pub(crate) fn own_row(
     call: Told,
     ask_to: &AskTo,
     name_of: &dyn Fn(&str) -> Option<String>,
+    language: sentences::Language,
 ) -> Call {
     let arguments = arguments_of(call.part, call.runs);
     let json = arguments.json.filter(|_| !arguments.is_cut);
@@ -91,15 +92,16 @@ pub(crate) fn own_row(
     let state = if call.runs {
         Some(items::Trailing::Running { elapsed: None })
     } else {
-        ended_note(unanswered, has_failed)
+        ended_note(unanswered, has_failed, language)
     };
     let took = (began.zip(ended)).and_then(|(began, ended)| ended.checked_sub(began));
     let took = took.and_then(|took| i64::try_from(took).ok());
     let mut row = call_of_input(
-        row(tool_of(call.part), &input, ask_to, name_of),
+        row(tool_of(call.part), &input, ask_to, name_of, language),
         state,
         has_failed,
-        took.map(fold::lasted).unwrap_or_default(),
+        took.map(|took| fold::lasted(took, language))
+            .unwrap_or_default(),
         (began.and_then(|began| i64::try_from(began).ok())).unwrap_or(0),
     );
     row.unanswered = is_unanswered(&call);

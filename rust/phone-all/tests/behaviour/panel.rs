@@ -567,7 +567,7 @@ fn the_model_panel_uses_each_recorded_cause_when_the_reply_has_one() {
     for (name, expected) in [
         (
             "mixed-program-absence",
-            Some("The chosen program isn’t installed on "),
+            Some("The program for this isn’t installed on "),
         ),
         (
             "no-fitting-login",
@@ -576,7 +576,7 @@ fn the_model_panel_uses_each_recorded_cause_when_the_reply_has_one() {
         ("pending", Some("list of models")),
         (
             "selected-disabled-program",
-            Some("The chosen program is switched off on "),
+            Some("The program for this is switched off on "),
         ),
         (
             "settings-exclusion-outranks-withheld",

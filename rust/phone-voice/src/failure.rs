@@ -1,6 +1,8 @@
 //! Why a recording couldn't be turned into text, and what the person can do about it.
 
+use chat_outbox::ComputerId;
 use serde::{Deserialize, Serialize};
+use serde_json::Value;
 
 use crate::wire::Refusal;
 
@@ -11,6 +13,12 @@ pub struct Failure {
     pub why: Why,
     /// The computer's code for it, for the details. Never its sentence.
     pub code: Option<String>,
+    /// The original typed causes, without the words drawn for the person.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub causes: Option<Box<Value>>,
+    /// The computer that sent the causes, which may have done the job for another computer.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub answered_on: Option<ComputerId>,
 }
 
 /// See [`Failure`].
@@ -23,6 +31,11 @@ pub enum Why {
     SpendingLimit {
         /// The approval that would lift it, if there is one.
         card: Option<String>,
+    },
+    /// Spending limits couldn't be checked; no limit was known to have been reached.
+    SpendingNotChecked {
+        /// Spending Tracker is still adding up earlier spending, rather than not answering.
+        unsettled: bool,
     },
     /// CortexKit, which makes the list of models that the computers use, doesn't trust it any more.
     ModelListWithdrawn,
@@ -86,11 +99,29 @@ impl Failure {
         }
     }
 
-    pub(crate) fn of(refusal: &Refusal) -> Self {
+    /// Replaces only the general explanations, without changing the things the recording offers.
+    pub fn trouble(&self, view: &phone_causes::View<'_>) -> Option<phone_causes::Trouble> {
+        if !matches!(
+            self.why,
+            Why::Refused | Why::NoEngine | Why::NoEngineForThis | Why::SpendingLimit { .. }
+        ) {
+            return None;
+        }
+        let view = phone_causes::View {
+            module: phone_wire::services::COLLICULUS,
+            ..*view
+        };
+        phone_causes::Reasons::in_list(self.causes.as_deref()?)?.show_known(&view)
+    }
+
+    pub(crate) fn of(refusal: &Refusal, computer: &ComputerId) -> Self {
         let reason = refusal.reason.as_deref();
         let why = match (&refusal.code[..], reason) {
             ("spend_limit_reached", _) => Why::SpendingLimit {
                 card: refusal.card.clone(),
+            },
+            ("spend_check_unavailable" | "spending_unsettled", _) => Why::SpendingNotChecked {
+                unsettled: refusal.code == "spending_unsettled",
             },
             ("engine_unavailable", Some("catalog_withdrawn")) => Why::ModelListWithdrawn,
             ("engine_unavailable", Some("catalog_unchecked")) => Why::ModelListUnchecked,
@@ -115,6 +146,8 @@ impl Failure {
         Self {
             why,
             code: Some(code.clone()),
+            causes: refusal.causes.clone(),
+            answered_on: refusal.causes.as_ref().map(|_| computer.clone()),
         }
     }
 
@@ -148,7 +181,12 @@ impl Failure {
 
 impl From<Why> for Failure {
     fn from(why: Why) -> Self {
-        Self { why, code: None }
+        Self {
+            why,
+            code: None,
+            causes: None,
+            answered_on: None,
+        }
     }
 }
 

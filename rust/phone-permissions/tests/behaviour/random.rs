@@ -236,6 +236,8 @@ fn whatever_happens_nothing_that_is_allowed_is_lost_and_nothing_looks_revoked_th
     let mut nameless = 0;
     let mut prepared = 0;
     let mut not_here = 0;
+    let mut on_some = 0;
+    let mut on_all = 0;
     cases(1_000, |random| {
         let mut worlds: [World; 3] = Default::default();
         let mut told: [Told; 3] = Default::default();
@@ -632,6 +634,23 @@ fn whatever_happens_nothing_that_is_allowed_is_lost_and_nothing_looks_revoked_th
                 assert!(!rows.contains_key(id), "{id} is there");
                 not_here += 1;
             }
+            // Several are called all only when none keeps it.
+            if let Some(Asking::Ask(asked)) = all.asking() {
+                let only = asked.choices.iter().filter_map(|choice| match choice {
+                    Choice::Only(computer) => Some(computer.clone()),
+                    _ => None,
+                });
+                let computers: Vec<_> = only.collect();
+                let keeps_it = !asked.silent.is_empty() || !asked.elsewhere.is_empty();
+                let several = match (computers.len() > 1, keeps_it) {
+                    (false, _) => None,
+                    (true, true) => Some(Choice::These { computers }),
+                    (true, false) => Some(Choice::Everywhere),
+                };
+                assert_eq!(asked.on_several(), several.as_ref());
+                on_some += u32::from(matches!(several, Some(Choice::These { .. })));
+                on_all += u32::from(several == Some(Choice::Everywhere));
+            }
             if all.page().nothing {
                 assert!(rows.is_empty() && told.iter().all(|told| told.newest.is_some()));
             }
@@ -651,5 +670,10 @@ fn whatever_happens_nothing_that_is_allowed_is_lost_and_nothing_looks_revoked_th
     assert!(
         seen.iter().all(|times| *times > 200),
         "{seen:?}: allowed again, led to a refusal, without a name, not here, prepared"
+    );
+    // Rarer, because several computers have to have the same row and to answer at the same time.
+    assert!(
+        on_some > 50 && on_all > 5,
+        "{on_some} on some computers, {on_all} on all"
     );
 }

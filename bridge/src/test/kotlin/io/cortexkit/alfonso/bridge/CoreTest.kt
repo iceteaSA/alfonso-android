@@ -3,9 +3,12 @@ package io.cortexkit.alfonso.bridge
 import io.cortexkit.alfonso.bridge.FakeLibrary.Moment
 import io.cortexkit.alfonso.bridge.alerts.Gone
 import io.cortexkit.alfonso.bridge.alerts.Group
+import io.cortexkit.alfonso.bridge.alerts.AlertText
+import io.cortexkit.alfonso.bridge.alerts.Fixed
 import io.cortexkit.alfonso.bridge.alerts.Show
 import io.cortexkit.alfonso.bridge.alerts.Tells
 import io.cortexkit.alfonso.bridge.alerts.Ticket
+import io.cortexkit.alfonso.bridge.approval.At as CardAt
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.approval.Check
 import io.cortexkit.alfonso.bridge.approval.CheckAbout
@@ -702,8 +705,8 @@ class CoreTest {
 
     // ---- What Android shows over the app ----
 
-    private val check = Ask.Check(Check(CardText("Really?"), Who.NotNamed, ComputerPlace.On("Workshop"), CardText("Yes"), CheckAbout.TheCard),
-        io.cortexkit.alfonso.bridge.approvalwords.CheckWords(io.cortexkit.alfonso.bridge.approvalwords.CheckTitle.Card(CardText("Really?")),
+    private val check = Ask.Check(Check(CardText("Really?", CardAt.Piece), Who.NotNamed, ComputerPlace.On("Workshop"), CardText("Yes", CardAt.Piece), CheckAbout.TheCard),
+        io.cortexkit.alfonso.bridge.approvalwords.CheckWords(io.cortexkit.alfonso.bridge.approvalwords.CheckTitle.Card(CardText("Really?", CardAt.Piece)),
             io.cortexkit.alfonso.bridge.sentences.Sentence(io.cortexkit.alfonso.bridge.sentences.Language.English, emptyList())))
     private val signIn = Ask.SignIn(io.cortexkit.alfonso.bridge.join.Ask.Google(Secret("nonce")))
 
@@ -1289,13 +1292,16 @@ class CoreTest {
         val language = AtomicReference("en")
         process = Process(appLanguage = language::get)
         start()
-        assertEquals(listOf(Signal.AppLanguage("en")), library.look { last.signals.filterIsInstance<Signal.AppLanguage>() })
-        language.set("fr")
-        core.appLanguageChanged()
-        assertEquals(listOf(Signal.AppLanguage("en"), Signal.AppLanguage("fr")), library.look { last.signals.filterIsInstance<Signal.AppLanguage>() })
+        val heard = listOf("en", "de", "zh-Hans").map { Signal.AppLanguage(it) }
+        for (many in 2..heard.size) {
+            assertEquals(heard.take(many - 1), library.look { last.signals.filterIsInstance<Signal.AppLanguage>() })
+            language.set(heard[many - 1].code)
+            core.appLanguageChanged()
+        }
+        assertEquals(heard, library.look { last.signals.filterIsInstance<Signal.AppLanguage>() })
         library.change { last.isStopped = true }
         isOpen(2)
-        eventually("the new core knows the current language") { library.look { Signal.AppLanguage("fr") in last.signals } }
+        eventually("the new core knows the current language") { library.look { Signal.AppLanguage("zh-Hans") in last.signals } }
     }
 
     @Test
@@ -1429,7 +1435,7 @@ class CoreTest {
     fun `what the core says about notifications reaches them in its order`() {
         val screen = OnTheScreen()
         startWith(screen)
-        val show = Show("own", Group.Notices, "Alfonso", "Your message to Mila couldn't be sent", "You have a new notice", null, null, null, null, true)
+        val show = Show("own", Group.Notices, AlertText.Fixed(Fixed.App), AlertText.Fixed(Fixed.UnsentTo("Mila")), AlertText.Fixed(Fixed.Notice), null, null, null, null, true)
         library.change {
             last.out += Given.Alert(show, 7)
             last.out += Given.TakeAway(listOf(Gone("a", Ticket("1")), Gone("b", Ticket("2"))))

@@ -28,19 +28,17 @@ public final class InApprovalChange extends Table {
   public InApprovalChange __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String before() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer beforeAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer beforeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public String after() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer afterAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer afterInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
-  public String text() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public String list(int j) { int o = __offset(12); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText before() { return before(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText before(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText after() { return after(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText after(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText text() { return text(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText text(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText list(int j) { return list(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText list(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int listLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
-  public StringVector listVector() { return listVector(new StringVector()); }
-  public StringVector listVector(StringVector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector listVector() { return listVector(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector listVector(io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInApprovalChange(FlatBufferBuilder builder,
       int variant,

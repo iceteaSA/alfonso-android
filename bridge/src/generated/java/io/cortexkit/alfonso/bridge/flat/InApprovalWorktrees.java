@@ -27,10 +27,11 @@ public final class InApprovalWorktrees extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalWorktrees __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public String folders(int j) { int o = __offset(4); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText folders(int j) { return folders(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText folders(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj, int j) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int foldersLength() { int o = __offset(4); return o != 0 ? __vector_len(o) : 0; }
-  public StringVector foldersVector() { return foldersVector(new StringVector()); }
-  public StringVector foldersVector(StringVector obj) { int o = __offset(4); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector foldersVector() { return foldersVector(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector foldersVector(io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector obj) { int o = __offset(4); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph markedFolders(int j) { return markedFolders(new io.cortexkit.alfonso.bridge.flat.InApprovalParagraph(), j); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph markedFolders(io.cortexkit.alfonso.bridge.flat.InApprovalParagraph obj, int j) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int markedFoldersLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }

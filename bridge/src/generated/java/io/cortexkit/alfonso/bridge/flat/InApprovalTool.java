@@ -27,16 +27,15 @@ public final class InApprovalTool extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalTool __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public String command() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer commandAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
-  public ByteBuffer commandInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
-  public String paths(int j) { int o = __offset(6); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText command() { return command(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText command(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText paths(int j) { return paths(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText paths(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj, int j) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int pathsLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
-  public StringVector pathsVector() { return pathsVector(new StringVector()); }
-  public StringVector pathsVector(StringVector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public String covers() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer coversAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer coversInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector pathsVector() { return pathsVector(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector pathsVector(io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText covers() { return covers(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText covers(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalTool(FlatBufferBuilder builder,
       int commandOffset,

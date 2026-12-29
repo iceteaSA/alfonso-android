@@ -20,19 +20,26 @@ pub trait Painter: Send + Sync {
 pub struct Library;
 
 impl Library {
-    /// Everything that the library draws. The kind that isn't offered for new Fonsos any more is missing in its own list,
-    /// but Fonsos that have it are still there.
+    /// Everything that the library draws. Its own list has only what is offered for new Fonsos. Two kinds can be missing there: the
+    /// oldest, which isn't offered any more but which some Fonsos still have, and the newest, which every app learns to draw before it's
+    /// offered. A Fonso that got it from another app would have no picture here without it.
     pub fn kinds() -> Vec<Kind> {
         let offered = avatar::types().iter();
-        let offered = offered.map(|kind| Kind {
-            name: kind.wire.into(),
-            versions: kind.versions.into(),
-        });
-        let old = Kind {
-            name: avatar::CLASSIC.into(),
-            versions: vec![2],
-        };
-        offered.chain([old]).collect()
+        let mut kinds: Vec<Kind> = offered
+            .map(|kind| Kind {
+                name: kind.wire.into(),
+                versions: kind.versions.into(),
+            })
+            .collect();
+        for (name, version) in [(avatar::FOLDED_PAPER, 1), (avatar::CLASSIC, 2)] {
+            if kinds.iter().all(|kind| *kind.name != *name) {
+                kinds.push(Kind {
+                    name: name.into(),
+                    versions: vec![version],
+                });
+            }
+        }
+        kinds
     }
 
     /// The kind that a new Fonso gets, and the version that the library gives to new ones of it. That can be an older one than the
@@ -137,7 +144,7 @@ mod tests {
     #[test]
     fn every_kind_that_is_named_is_drawn_in_every_mood_and_the_next_version_isnt() {
         let kinds = Library::kinds();
-        assert_eq!(kinds.len(), 8);
+        assert_eq!(kinds.len(), 9);
         for Kind { name, versions } in kinds {
             for version in &versions {
                 let mut one = drawing(&name, *version);

@@ -13,7 +13,7 @@ button “Signs at the east entrance, 2h, The printer has sent an offer.”, 1 o
     32,292.3 188.3x21 Signs at the east entrance
     294,294 14x18 2h
     32,313.3 296x20 The printer has sent an offer.
-text “Compare the offer with the price list, Then the harbour office”, In progress  26,343.3 308x43
+button “Compare the offer with the price list, Then the harbour office”, In progress, unfolded  26,343.3 308x43
     54,344.3 274x20 Compare the offer with the price list
     54,368.3 274x18 Then the harbour office
 text “Juniper”, Working  0,724 360x80

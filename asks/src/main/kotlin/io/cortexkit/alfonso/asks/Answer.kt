@@ -98,20 +98,23 @@ internal fun PageScope.toRead(on: OnQuestionPage) {
     comesOf(on, What.Answer)
 }
 
-/** What another tap on "Send" does, or what it would send. */
+/** What another tap on "Send" does, or what it would send. An option that is armed says this itself, and the button beside the text sends only the text. */
 private fun sendWords(page: Page, isForm: Boolean): Sentence {
-    if (page.armed != Armed.Answer) return QuestionWords.send(page.document?.along, isForm)
-    // With an armed option this button sends that option, too, and not the text that stands above the button.
-    val leaves = armedOption(page)
-    return if (leaves != null && (leaves.text || leaves.notes != Count(0, 0, 0))) QuestionWords.armed(leaves) else QuestionWords.armed(Armed.Answer)
+    val isArmed = page.armed == Armed.Answer && (page.answering as? Answering.Plain)?.options.orEmpty().none { it.isChosen }
+    return if (isArmed) QuestionWords.armed(Armed.Answer) else QuestionWords.send(page.document?.along, isForm)
 }
 
 private fun armedOption(page: Page): Leaves? =
     if (page.armed == Armed.Answer) (page.answering as? Answering.Plain)?.options?.firstNotNullOfOrNull { it.leaves } else null
 
 @Composable
-internal fun pressToSend(on: OnQuestionPage, what: What, of: PhotosOf): Press {
-    val press = pressOf(what, on.page)
+internal fun pressToSend(on: OnQuestionPage, what: What, of: PhotosOf): Press = whenReady(on, of, pressOf(what, on.page))
+
+/** For the button beside the text, which says nothing about an option that is chosen. */
+@Composable
+private fun pressToSendWords(on: OnQuestionPage): Press = whenReady(on, PhotosOf.Answer, pressOf(What.Answer, on.page, QuestionWords.cantSendWords(on.page)))
+
+private fun whenReady(on: OnQuestionPage, of: PhotosOf, press: Press): Press {
     // A photo that is still being made ready would stay behind.
     return if (press == Press.Yes && on.coming.any { it.of == of && it.why == null }) Press.UnderWay else press
 }
@@ -129,7 +132,7 @@ private fun PageScope.plain(on: OnQuestionPage, plain: Answering.Plain) {
         val photos = page.answerPhotos
         WritingCard(
             say(if (hasOptions) R.string.ask_own_words else R.string.ask_your_answer), plain.words.shown(on.opening), { text, number -> on.does(OnQuestion.Typed(Field.Words, number, text)) },
-            say(R.string.ask_type_answer), say(sendWords(page, isForm = false)), { on.does(OnQuestion.Send(page.number)) }, pressToSend(on, What.Answer, PhotosOf.Answer), isLocked = plain.words.locked,
+            say(R.string.ask_type_answer), say(sendWords(page, isForm = false)), { on.does(OnQuestion.SendWords(page.number)) }, pressToSendWords(on), isLocked = plain.words.locked,
             start = photos?.let { { AddPhotos(on, PhotosOf.Answer, it) } }, over = beside(on, PhotosOf.Answer, photos),
         )
     }

@@ -128,7 +128,7 @@ fun NotConfirmedScreen(proof: Proof.NotAccepted, computer: ComputerName, signsOu
     if (showsWhy) return PairedPage(Page.Paired(computer.name, proof), { showsWhy = false }, { signsOut() })
     val heading = JoinWords.proof(proof, computer) ?: return
     FullPage(null) {
-        Failed(say(heading.title), say(JoinWords.notConfirmed(computer))) { MainButton(say(R.string.proof_show_why), { showsWhy = true }, look = ButtonLook.Plain) }
+        Failed(say(heading.title), say(JoinWords.notConfirmed(proof.why, computer))) { MainButton(say(R.string.proof_show_why), { showsWhy = true }, look = ButtonLook.Plain) }
     }
 }
 

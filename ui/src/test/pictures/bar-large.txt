@@ -18,7 +18,7 @@ button “Juniper”  12,703.3 44x44
 text “harbour-plan.pdf, 1.2 MB”  112,535.7 189.3x70
     112,535.7 189.3x34.7 harbour-plan.pdf
     112,570.3 74x35.3 1.2 MB
-button “Take it away”  309.3,546.7 38.7x48
+button “Take it away”  309.3,546.7 32.7x48
 text “The recording stopped.”, is said when it changes  80,624.7 252x74.7
     80,624.7 252x74.7 in 2 lines The recording stopped.
 button “Discard”  142,704.7 107.7x37.3

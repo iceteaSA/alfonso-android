@@ -684,6 +684,7 @@ internal class CoreUpReader(private val all: UpReader) {
         FlatOnQuestionVariant.OwnWords -> OnQuestion.OwnWords(question = from.question(), on = from.on())
         FlatOnQuestionVariant.Stepped -> OnQuestion.Stepped(question = from.steppedQuestion(), up = from.up())
         FlatOnQuestionVariant.Send -> OnQuestion.Send(page = from.page())
+        FlatOnQuestionVariant.SendWords -> OnQuestion.SendWords(page = from.page())
         FlatOnQuestionVariant.Approve -> OnQuestion.Approve(page = from.page())
         FlatOnQuestionVariant.Decline -> OnQuestion.Decline(page = from.page())
         FlatOnQuestionVariant.AskBack -> OnQuestion.AskBack(page = from.page())

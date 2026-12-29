@@ -1,6 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-chat/src/facts.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.chat
 
+import io.cortexkit.alfonso.bridge.approvalwords.GlanceWords
 import io.cortexkit.alfonso.bridge.causes.Trouble
 
 /** The few things that the page shows beside its rows. They always come whole. */
@@ -77,6 +78,8 @@ data class Facts(
      * takes its Fonso along when no other row names it.
      */
     val fonsos: List<NamedFonso>,
+    /** The localized approval headlines that a wake row can refer to by id. */
+    val approvals: List<Pair<String, GlanceWords>>,
 )
 
 /**

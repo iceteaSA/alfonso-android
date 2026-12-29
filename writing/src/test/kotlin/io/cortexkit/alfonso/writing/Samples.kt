@@ -97,9 +97,9 @@ internal fun levels() = Levels().apply { for (at in 0..80) add((0.18f + 0.7f * (
 internal fun Stand(
     page: BarPage, text: TextFieldState = TextFieldState(), over: OverPage? = null, touches: Touches = NoTouches, field: OnBarField = InTheField(),
     names: NamesIn = NamesOf { people }, levels: Levels = levels(), onOver: (OnOver) -> Unit = {}, panel: (@Composable () -> Unit)? = null, seesCovered: (Covered) -> Unit = {},
-    does: (OnBar) -> Unit = {},
+    troubleActions: io.cortexkit.alfonso.ui.things.TroubleActions? = null, does: (OnBar) -> Unit = {},
 ) = WithBar(
-    bar = { MessageBar(page, text, levels, touches, names, field, SamplePhotos, does) },
+    bar = { MessageBar(page, text, levels, touches, names, field, SamplePhotos, does, troubleActions = troubleActions) },
     over = panel ?: over?.let { { OverMessageBar(it, page.to, onOver) } },
     isOverBar = panel != null,
 ) { covered ->
@@ -120,6 +120,7 @@ internal fun Stand(
 
 private const val CONTEXT = "magic-context"
 internal val summarize = CommandKey(CONTEXT, "summarize")
+internal val stopAll = CommandKey("prefrontal", "stop_everything")
 internal fun fact(label: String, text: String?, tone: Tone = Tone.Neutral) = Fact(label, text, tone, if (text == null) null else FactKind.State)
 internal val facts = listOf(
     fact("To summarize", "1,199 messages"), fact("Whole history", "about 1.2M tokens"), fact("Stay as they are", "20 messages"), fact("Summarizer", "Ready", Tone.Success),

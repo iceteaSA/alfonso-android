@@ -1,4 +1,6 @@
 heading “Waiting for approval”  22,68 217.7x30
     22,68 217.7x30 Waiting for approval
-text “This phone was approved before you stopped waiting, but it can’t use your account. Remove it on another device, then sign in again.”  30,124 300x60
-    30,124 300x60 in 3 lines This phone was approved before you stopped waiting, but it can’t use your account. Remove it on another device, then sign in again.
+text “This phone was approved before you stopped waiting, but it can’t use your account. Sign out to take it off your account, then sign in again.”  30,124 300x60
+    30,124 300x60 in 3 lines This phone was approved before you stopped waiting, but it can’t use your account. Sign out to take it off your account, then sign in again.
+button “Sign out”  16,728 328x52
+    150.3,743.7 59.7x21 Sign out

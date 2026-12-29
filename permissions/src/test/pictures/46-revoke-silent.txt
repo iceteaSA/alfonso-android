@@ -1,24 +1,19 @@
-sheet “Revoke this permission?”  0,247 360x573
-heading “Revoke this permission?”  22,273 208x25
-    22,273 208x25 Revoke this permission?
-text “For: Juniper”  22,305 79.3x22
-    22,305 79.3x22 For: Juniper
-text “The key for the printer’s website”  32,357 231.3x21
-    32,357 231.3x21 The key for the printer’s website
-text “Use it to order prints”  32,378 126x20
-    32,378 126x20 Use it to order prints
-text “Juniper will have to ask again.”  22,424 185.7x20
-    22,424 185.7x20 Juniper will have to ask again.
-text “Still allowed on studio, which can’t be reached.”  22,450 287x20
-    22,450 287x20 Still allowed on studio, which can’t be reached.
-text “Also allowed on work-mac · 5c0e91ab, which this phone isn’t paired with. Revoke it there.”  22,476 316x40
-    22,476 316x40 in 2 lines Also allowed on work-mac · 5c0e91ab, which this phone isn’t paired with. Revoke it there.
-one of several “On all computers, home-pc”, chosen  16,530 328x66
-    30,542 113.7x21 On all computers
-    30,564 54.7x20 home-pc
-one of several “Only on home-pc”, not chosen  16,605 328x48
-    30,618.7 113.7x21 Only on home-pc
-button “Revoke on all computers”  16,662 328x52
-    91,677.7 178x21 Revoke on all computers
+sheet “Revoke this permission?”  0,379 360x441
+heading “Revoke this permission?”  22,405 208x25
+    22,405 208x25 Revoke this permission?
+text “For: Juniper”  22,437 79.3x22
+    22,437 79.3x22 For: Juniper
+text “The key for the printer’s website”  32,489 231.3x21
+    32,489 231.3x21 The key for the printer’s website
+text “Use it to order prints”  32,510 126x20
+    32,510 126x20 Use it to order prints
+text “Juniper will have to ask again.”  22,556 185.7x20
+    22,556 185.7x20 Juniper will have to ask again.
+text “Still allowed on studio, which can’t be reached.”  22,582 287x20
+    22,582 287x20 Still allowed on studio, which can’t be reached.
+text “Also allowed on work-mac · 5c0e91ab, which this phone isn’t paired with. Revoke it there.”  22,608 316x40
+    22,608 316x40 in 2 lines Also allowed on work-mac · 5c0e91ab, which this phone isn’t paired with. Revoke it there.
+button “Revoke on home-pc”  16,662 328x52
+    108.3,677.7 143.3x21 Revoke on home-pc
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

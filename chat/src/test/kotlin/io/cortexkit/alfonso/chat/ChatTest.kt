@@ -107,6 +107,9 @@ class ChatTest : ScreenTest() {
     fun `nothing new comes`() = looks("04-trouble", conversation, facts.copy(shows = Shows.Trouble(Why.Unreachable)))
 
     @Test
+    fun `the computer doesn't know this phone any more`() = looks("chat-refuses-phone", conversation, facts.copy(shows = Shows.Closed(Why.RefusesPhone)))
+
+    @Test
     fun `the program of the chat is off`() = looks("04-program-off", conversation, facts.copy(shows = Shows.Trouble(Why.ProgramIsOff("Model Runner"))))
 
     @Test
@@ -217,7 +220,7 @@ class ChatTest : ScreenTest() {
         Hit("h3", Speaker.Fonso, now - 1245 * minute, "4 %. That’s flatter than the ramp at the station.", listOf(29L to 33L), isCut = false),
     )
 
-    private fun search(name: String, page: SearchShown?, text: String = "ramp", on: List<Display> = listOf(Display.Light)) = looks(name, on) { SearchScreen(page, "Juniper", text, {}, {}, {}) }
+    private fun search(name: String, page: SearchShown?, text: String = "ramp", on: List<Display> = listOf(Display.Light)) = looks(name, on) { SearchScreen(page, "Juniper", studioName, text, {}, {}, {}) }
 
     @Test
     fun `what was found`() = search("53-search", SearchShown(Finding.Found, hits, hasMore = true), on = listOf(Display.Keyboard, Display.Dark, Display.Large, Display.Small))
@@ -236,7 +239,7 @@ class ChatTest : ScreenTest() {
     @Test
     fun `a tap in the search`() {
         val heard = ArrayList<Any>()
-        screen({ SearchScreen(SearchShown(Finding.Found, hits, hasMore = true), "Juniper", "ramp", { heard += it }, { heard += it.message }, { heard += "back" }) }) {
+        screen({ SearchScreen(SearchShown(Finding.Found, hits, hasMore = true), "Juniper", studioName, "ramp", { heard += it }, { heard += it.message }, { heard += "back" }) }) {
             onNodeWithText("Is the ramp steep", substring = true).performTouchInput { click() }
             onNodeWithText("More results").performTouchInput { click() }
             onNodeWithContentDescription("Back").performTouchInput { click() }
@@ -244,7 +247,7 @@ class ChatTest : ScreenTest() {
         }
         assertEquals(listOf("h2", OnSearch.More, "back"), heard.toList())
         heard.clear()
-        screen({ SearchScreen(SearchShown(Finding.Failed, emptyList(), hasMore = false), "Juniper", "ramp", { heard += it }, {}, {}) }) { onNodeWithText("Try again").performTouchInput { click() } }
+        screen({ SearchScreen(SearchShown(Finding.Failed, emptyList(), hasMore = false), "Juniper", studioName, "ramp", { heard += it }, {}, {}) }) { onNodeWithText("Try again").performTouchInput { click() } }
         assertEquals(listOf<Any>(OnSearch.Again), heard.toList())
     }
 

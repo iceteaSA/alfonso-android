@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/app-texts.py import. A change belongs into the translation that it was made of. -->
+<!-- Lint's list of German misspellings has "seit dem", which is right before a noun. And French says "one" also of zero, but nothing happens every 0 hours. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity,Typos">
+    <string name="page_page">Página</string>
+    <string name="page_source">Código</string>
+    <string name="page_more">Más</string>
+    <string name="page_leave">Cerrar</string>
+    <string name="page_share">Compartir</string>
+    <string name="page_save">Guardar</string>
+    <string name="page_preparing">Preparando la página en %1$s</string>
+    <string name="page_cannot_show">Esta página no se puede mostrar.</string>
+    <string name="page_not_prepared">No se pudo preparar esta página.</string>
+    <string name="page_no_answer">La página no responde.</string>
+    <string name="page_stop">Detener</string>
+    <string name="page_stopped">La página se detuvo.</string>
+    <string name="page_stopped_do">Toca «Reintentar» para volver a mostrarla.</string>
+    <string name="page_try_again">Reintentar</string>
+    <string name="page_lighter">3D y WebAssembly desactivados</string>
+    <string name="page_not_apart">Este teléfono no puede aislar los scripts de cada página de los de otras páginas, así que están desactivados.</string>
+    <string name="page_old">El visor web de Android está desactualizado en este teléfono, así que los scripts de la página están desactivados. Actualiza «WebView del sistema Android» en Google Play.</string>
+    <string name="page_run_fully">Ejecutar todo</string>
+    <string name="page_run_ask">¿Ejecutar esta página por completo?</string>
+    <string name="page_run_risk">Esto activa los gráficos 3D, WebAssembly y los scripts más rápidos. Son las funciones del navegador que más se usan para atacar teléfonos. Elige «Ejecutar todo» solo en páginas en las que confíes.</string>
+    <string name="page_run_remembered">El teléfono guardará tu decisión solo para esta página. Si la página cambia, volverá a preguntarte.</string>
+    <string name="page_address_ask">¿Abrir esta dirección en tu navegador?</string>
+    <string name="page_address_note">La página pidió abrir esta dirección. El navegador usará las sesiones que tienes abiertas allí.</string>
+    <string name="page_cancel">Cancelar</string>
+    <string name="page_open">Abrir</string>
+</resources>

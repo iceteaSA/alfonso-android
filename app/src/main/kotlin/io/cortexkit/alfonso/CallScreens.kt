@@ -91,8 +91,18 @@ private fun Shown(core: Core, navigator: Navigator, calls: CallsForCore, page: C
     }
     // Nothing waits for the answer: the names stand in the list as soon as Android tells them.
     val names = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val causeActions = rememberCauseActions(navigator)
+    val opensCause = remember(causeActions, page.call, place) {
+        causeActions?.let { actions ->
+            actions.copy(step = { step, computer ->
+                place.does(page.call, OnCall.Close)
+                place.closes()
+                actions.step(step, computer)
+            })
+        }
+    }
     CallScreen(
-        page, AroundCall(faceOf(core, page), computerOf(core, page), remember(sound) { sound.forPage() }, isSpeaking, hasHungUp, place.isLocked), { place.does(page.call, it) },
+        page, AroundCall(faceOf(core, page), computerOf(core, page), remember(sound) { sound.forPage() }, isSpeaking, hasHungUp, place.isLocked, opensCause), { place.does(page.call, it) },
         goes = {
             when (it) {
                 ToCall.Below -> if (place.isLocked) activity.unlocks(place) else place.closes()

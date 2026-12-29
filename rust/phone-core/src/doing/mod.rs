@@ -228,10 +228,13 @@ pub(crate) struct Beginning {
 
 /// See the head of this module.
 pub(crate) struct Doing {
+    language: phone_feature::causes::Language,
     ids: ids::Ids,
     record: Record,
     /// The paired computers in the order of pairing, each with its number.
     computers: Vec<(Number, ComputerKey)>,
+    /// These computers still stand in the roster, but have said they don't know the phone.
+    refusing_phone: Vec<Number>,
     /// Those with a session that what waits may use. In a [`job`], nobody else may.
     here: Vec<Number>,
     /// Those that are being updated.
@@ -311,6 +314,8 @@ impl Doing {
             ids: ids::Ids::new(seed, now),
             record,
             computers: Vec::new(),
+            refusing_phone: Vec::new(),
+            language: Default::default(),
             here: Vec::new(),
             updating: Vec::new(),
             seen: Seen::default(),
@@ -370,10 +375,30 @@ impl Doing {
     pub fn hear(&mut self, fact: Fact, now: Now) {
         match fact {
             Fact::Paired(paired) => self.are_paired(paired, now),
-            Fact::SessionUp(number) => self.session_is_there(number, now),
+            Fact::SessionUp(number) => {
+                if self.refusing_phone.contains(&number) {
+                    self.refusing_phone.retain(|its| *its != number);
+                    if let Some(key) = self.key_of(number) {
+                        self.approval_phone_was_accepted(&key);
+                        self.stands(&key, chat_outbox::Standing::Away, now);
+                    }
+                }
+                self.session_is_there(number, now);
+            }
             Fact::SessionDown(number) => {
                 self.approval_app_proof(number, phone_approval::AppProof::NotKnown, now);
                 self.session_is_gone(number, now);
+            }
+            Fact::RefusesPhone(number) => {
+                if let Some(key) = self.key_of(number) {
+                    self.refusing_phone.push(number);
+                    self.stands(&key, chat_outbox::Standing::NotPaired, now);
+                    self.tell_changes(
+                        phone_changes::Event::RefusesPhone(ComputerId(number)),
+                        None,
+                        now,
+                    );
+                }
             }
             Fact::WereFound(number, is_known) => self.were_found(number, is_known),
             Fact::Carries(number, carries) => {
@@ -437,7 +462,9 @@ impl Doing {
         };
         self.limits_are_old(&key);
         self.forget_request_limits(&key);
-        self.stands(&key, chat_outbox::Standing::Here, now);
+        if !self.refusing_phone.contains(&number) {
+            self.stands(&key, chat_outbox::Standing::Here, now);
+        }
         self.notes_hear_of(&key, true, now);
         if for_all {
             self.names_have_a_new_session(&key);
@@ -457,7 +484,9 @@ impl Doing {
             return;
         };
         self.sleep_list_is_old(&key);
-        self.stands(&key, chat_outbox::Standing::Away, now);
+        if !self.refusing_phone.contains(&number) {
+            self.stands(&key, chat_outbox::Standing::Away, now);
+        }
         self.notes_hear_of(&key, false, now);
         if was_for_all {
             self.text_hears_of_the_end(&key, now);
@@ -503,6 +532,7 @@ impl Doing {
                 continue;
             }
             is_one_gone = true;
+            self.refusing_phone.retain(|its| its != number);
             self.has_no_session(*number);
             self.forget_approval_app_proof(key);
             self.approvals.spending_names.forget(key);

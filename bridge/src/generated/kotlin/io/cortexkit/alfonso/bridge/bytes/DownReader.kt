@@ -40,6 +40,9 @@ internal class DownReader() {
     private var cachedCall: CallReader? = null
     internal val call: CallReader
         get() = cachedCall ?: CallReader(this).also { cachedCall = it }
+    private var cachedCardwords: CardwordsReader? = null
+    internal val cardwords: CardwordsReader
+        get() = cachedCardwords ?: CardwordsReader(this).also { cachedCardwords = it }
     private var cachedCatalog: CatalogReader? = null
     internal val catalog: CatalogReader
         get() = cachedCatalog ?: CatalogReader(this).also { cachedCatalog = it }

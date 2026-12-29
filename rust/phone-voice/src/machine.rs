@@ -685,7 +685,7 @@ impl Voice {
                     }
                     What::Status | What::Result => {
                         let is_result = matches!(what, What::Result);
-                        about_the_job(its, is_result, outcome, now);
+                        about_the_job(its, &flight.computer, is_result, outcome, now);
                     }
                     What::Begin
                     | What::SelectElsewhere
@@ -714,7 +714,8 @@ impl Voice {
             },
             Heard::Refused(refusal) => Some(Failure {
                 why: Why::WordListRefused,
-                code: Some(refusal.code),
+                code: Some(refusal.code.clone()),
+                ..Failure::of(&refusal, &key.0)
             }),
             Heard::NotOffered => Some(Why::WordListRefused.into()),
             Heard::LeftOut | Heard::TooLarge => Some(Why::Unreadable.into()),
@@ -946,7 +947,7 @@ impl Voice {
         let Some(its) = self.recordings.get_mut(id) else {
             return;
         };
-        if standing == Standing::NotPaired && its.kept.job.as_ref().is_some_and(Job::may_run) {
+        if standing == Standing::NotPaired {
             return its.fails(Why::NotPaired);
         }
         // Without a job, the file is needed first. That takes a moment for a long one.
@@ -1478,7 +1479,7 @@ fn has_chosen(
                 its.silent_since = None;
                 return;
             }
-            let mut failure = Failure::of(&refusal);
+            let mut failure = Failure::of(&refusal, &computer);
             if failure.why == Why::NoEngine {
                 failure.why = no_engine;
             }
@@ -1604,7 +1605,7 @@ fn about_the_upload(
             }
         }
         Heard::Refused(refusal) => {
-            let failure = Failure::of(&refusal);
+            let failure = Failure::of(&refusal, computer);
             if is_not_offered(&refusal.code) || matches!(what, What::Begin) {
                 its.fails(failure);
             } else if refusal.is_transient {
@@ -1735,7 +1736,7 @@ fn has_submitted(
     // Whatever was refused was not taken: under an id that it knows, the computer would have named the job. So the id stays the
     // recording's own.
     its.is_changed = true;
-    let failure = Failure::of(&refusal);
+    let failure = Failure::of(&refusal, computer);
     let has_expired = refusal.routing_code.as_deref() == Some("unknown_decision");
     if its.is_working() && has_expired && !its.is_remade {
         its.is_remade = true;
@@ -1772,7 +1773,13 @@ fn has_submitted(
 }
 
 /// Takes the answer to a question about the job that runs.
-fn about_the_job(its: &mut Recording, is_result: bool, outcome: &Outcome, now: Millis) {
+fn about_the_job(
+    its: &mut Recording,
+    computer: &ComputerId,
+    is_result: bool,
+    outcome: &Outcome,
+    now: Millis,
+) {
     // When the recording waits for the person, the job is asked again only after a tap.
     if !its.is_working() || !matches!(its.kept.job, Some(Job::Taken { .. })) {
         return;
@@ -1795,7 +1802,9 @@ fn about_the_job(its: &mut Recording, is_result: bool, outcome: &Outcome, now: M
             match wire::read_job_status(body) {
                 Ok(JobIs::Running) => its.look_at = now.saturating_add(LOOK_AGAIN),
                 Ok(JobIs::Done) => its.is_done = true,
-                Ok(JobIs::Failed(refusal)) => its.job_has_ended(Failure::of(&refusal), true),
+                Ok(JobIs::Failed(refusal)) => {
+                    its.job_has_ended(Failure::of(&refusal, computer), true)
+                }
                 Ok(JobIs::Cancelled) => its.job_has_ended(Why::Ended, false),
                 Err(_) => its.fails(Why::Unreadable),
             }
@@ -1815,7 +1824,7 @@ fn about_the_job(its: &mut Recording, is_result: bool, outcome: &Outcome, now: M
         its.look_at = now.saturating_add(LOOK_AGAIN);
         return;
     }
-    let failure = Failure::of(&refusal);
+    let failure = Failure::of(&refusal, computer);
     if refusal.is_transient {
         its.pause.pauses(now);
         its.is_silent(now);

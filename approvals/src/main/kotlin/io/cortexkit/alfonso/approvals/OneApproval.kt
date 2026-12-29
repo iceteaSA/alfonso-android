@@ -42,7 +42,7 @@ fun OneApproval(
         ApprovalScreen(
             shown, page.text, page.face, means, faces,
             // A cached card takes no taps. When page numbering starts over, a different card can have the same number.
-            { input -> if (now?.isSameAs(page) == true) does(page.number, input) }, goes, page.words,
+            { input -> if (now?.isSameAs(page) == true) does(page.number, input) }, goes, page.words, page.computerRefusesPhone,
         )
     }
 }

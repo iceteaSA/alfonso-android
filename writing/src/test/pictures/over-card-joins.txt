@@ -1,0 +1,27 @@
+sheet “Summarize history”  14,326 332x396
+heading “Summarize history  Context and Memory Manager”  30,340 300x42
+    30,340 300x42 in 2 lines Summarize history  Context and Memory Manager
+field “Keep the newest N messages, 20”  244,391 86x48
+    244,391 64x21 20
+text “Context and Memory Manager is already summarizing this chat, A run you start now joins the one in progress.”, is said when it changes  30,445 300x89
+    68,456 250x42 in 2 lines Context and Memory Manager is already summarizing this chat
+    42,505 261x18 A run you start now joins the one in progress.
+text “Older messages become summaries over one or more model runs. They leave the prompt at the next rebuild.”  30,546 300x60
+    30,546 300x60 in 3 lines Older messages become summaries over one or more model runs. They leave the prompt at the next rebuild.
+text “To summarize, 1,199 messages”  30,616 143x39
+    30,616 82x18 To summarize
+    30,634 110.7x21 1,199 messages
+text “Whole history, about 1.2M tokens”  187,616 143x39
+    187,616 78x18 Whole history
+    187,634 125x21 about 1.2M tokens
+text “Stay as they are, 20 messages”  30,665 143x39
+    30,665 91.3x18 Stay as they are
+    30,683 89.7x21 20 messages
+text “Summarizer, Ready”  187,665 143x39
+    187,665 69.7x18 Summarizer
+    187,683 41.7x21 Ready
+button “Juniper”  24,746 44x44
+text “Summarize history”  94,759.7 5.3x16.3
+    94,759.7 5.3x16.3 /
+button “Remove command”  238.3,760.3 15x15
+button “Run Summarize history”  278,750 53x36

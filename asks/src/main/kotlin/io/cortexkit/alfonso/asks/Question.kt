@@ -358,10 +358,13 @@ private fun Parked(kept: Kept, page: Page, does: (OnQuestion) -> Unit) = Card {
 
 /** Whether something can be done now: it's under way, it can, or why not. */
 @Composable
-internal fun pressOf(what: What, page: Page): Press {
-    if (page.sending?.what == what) return Press.UnderWay
-    val why = QuestionWords.cant(what, page) ?: return Press.Yes
-    return Press.Not(say(why))
+internal fun pressOf(what: What, page: Page): Press = pressOf(what, page, QuestionWords.cant(what, page))
+
+@Composable
+internal fun pressOf(what: What, page: Page, why: Sentence?): Press = when {
+    page.sending?.what == what -> Press.UnderWay
+    why == null -> Press.Yes
+    else -> Press.Not(say(why))
 }
 
 private fun PageScope.puts(on: OnQuestionPage) {
@@ -404,6 +407,7 @@ internal fun TextField.shown(opening: Long) = FromCore(opening, number, text)
  */
 fun OnQuestion.seenOn(page: Long): OnQuestion = when (this) {
     is OnQuestion.Send -> OnQuestion.Send(page)
+    is OnQuestion.SendWords -> OnQuestion.SendWords(page)
     is OnQuestion.Approve -> OnQuestion.Approve(page)
     is OnQuestion.Decline -> OnQuestion.Decline(page)
     is OnQuestion.AskBack -> OnQuestion.AskBack(page)

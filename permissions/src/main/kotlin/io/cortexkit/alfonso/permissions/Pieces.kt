@@ -28,6 +28,7 @@ import io.cortexkit.alfonso.ui.Row
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.Start
+import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.clock
@@ -36,6 +37,7 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.ui.things.filed
 import io.cortexkit.alfonso.words.PermissionWords
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
@@ -78,7 +80,7 @@ internal fun PageScope.permissions(rows: List<Permission>, fonso: String?, does:
 /** One permission or refusal: what it covers, where it counts and for how long, and what can be done with it. */
 @Composable
 internal fun PermissionCard(row: Permission, fonso: String?, does: (OnPermissions) -> Unit, leads: (OtherRow) -> Unit) = Card {
-    val subject = own(row.subject.text)
+    val subject = filed(row.read?.subject?.map { it.lines }, row.subject.text) ?: own(row.subject.text)
     val words = PermissionWords.offer(row.offer)
     val end: @Composable () -> Unit = {
         when (row.offer) {
@@ -89,7 +91,7 @@ internal fun PermissionCard(row: Permission, fonso: String?, does: (OnPermission
         }
     }
     Beside(end) {
-        Covers(row, fonso)
+        Covers(row, subject, fonso)
         Stands(row, fonso)
         if (row.offer == Offer.OnComputer && words != null) Small(words)
     }
@@ -100,20 +102,24 @@ internal fun PermissionCard(row: Permission, fonso: String?, does: (OnPermission
     }
     for (place in row.places) place.problem?.let { problem ->
         val from = PermissionWords.says(place, row)?.let { say(it) }
-        if (from == null) Problem(own(problem.text)) else Problem(from + own(problem.text), listOf(Mark(from)))
+        val words = filed(place.readProblem?.map { it.lines }, problem.text) ?: own(problem.text)
+        if (from == null) Problem(words) else Problem(from + words, listOf(Mark(from)))
     }
 }
 
 @Composable
-private fun Covers(row: Permission, fonso: String?) {
+private fun Covers(row: Permission, subject: Words, fonso: String?) {
     val mark = PermissionWords.mark(row)
     if (row.effect == Effect.Allowed && mark != null) InLine {
-        Paragraph(own(row.subject.text), Letters.Title)
+        Paragraph(subject, Letters.Title)
         Badge(say(mark), Tone.Amber)
-    } else Paragraph(own(row.subject.text), Letters.Title)
+    } else Paragraph(subject, Letters.Title)
     row.heldBy?.let { Paragraph(own(it.text)) }
     PermissionWords.worker(row, fonso)?.let { Paragraph(say(it)) }
-    Says(row.line, row.sentence, row.mail, isAsked = false)
+    val line = if (row.line != null) filed(row.read?.line?.map { it.lines }, row.line?.text)
+        else if (row.mail !is Mail.Rule) filed(row.read?.scope?.map { it.lines }, row.sentence?.text) else null
+    line?.let { Paragraph(it) }
+    Says(null, null, row.mail, isAsked = false)
     PermissionWords.methods(row)?.let { Paragraph(say(it)) }
     if (row.effect != Effect.Allowed && mark != null) Small(mark, if (row.effect == Effect.Refused) Tone.Brick else Tone.Amber)
 }

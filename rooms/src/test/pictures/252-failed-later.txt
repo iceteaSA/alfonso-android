@@ -3,11 +3,11 @@ button “Open Moss”  302,38 44x44
 heading “Juniper ⇄ Moss, Their conversation”  116.7,39.3 126.3x41.3
     116.7,39.3 126.3x23.3 Juniper ⇄ Moss
     126.3,62.7 107x18 Their conversation
-text “Couldn’t load the conversation.”  30,100 191.3x20
-    30,100 191.3x20 Couldn’t load the conversation.
-button “Try again”  30,132 85x34
-    43,141 59x16.3 Try again
-text “Today”  162.7,201 35x18
+text “studio can’t be reached right now. New messages come when it answers again.”  30,100 300x40
+    30,100 300x40 in 2 lines studio can’t be reached right now. New messages come when it answers again.
+button “Try again”  30,152 85x34
+    43,161 59x16.3 Try again
+text “Today”  162.7,217 35x2
     162.7,201 35x18 Today
 text “Urgent”  18,238 40.3x18
     18,238 40.3x18 Urgent

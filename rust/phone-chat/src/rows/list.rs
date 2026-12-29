@@ -236,7 +236,14 @@ impl List {
     }
 
     /// Refresh the timed status of waiting messages, without walking delivered messages or asking for anything.
-    pub fn account_waits(&mut self, held: Option<&Held>, whose: &str, now: Now, zone: Zone) {
+    pub fn account_waits(
+        &mut self,
+        held: Option<&Held>,
+        whose: &str,
+        now: Now,
+        zone: Zone,
+        language: sentences::Language,
+    ) {
         #[cfg(feature = "counts")]
         {
             self.account_clock = Some(now);
@@ -247,7 +254,7 @@ impl List {
             let Some(entry) = self.rows.get_mut(&place) else {
                 continue;
             };
-            let shown = account_wait::words(&entry.row, held, whose, now, zone);
+            let shown = account_wait::words(&entry.row, held, whose, now, zone, language);
             let line = shown.map(|(line, at)| {
                 next = next.into_iter().chain(at).min();
                 line

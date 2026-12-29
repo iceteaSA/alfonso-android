@@ -22,7 +22,7 @@ class CallWordsTest {
     private val now = 1_795_000_000_000L
     private val studio = ComputerName("studio", null)
     private val base = CallPage(
-        call = CallNumber(1L, 2L), fonso = FonsoId("fonso-juniper"), name = "Juniper", computer = ComputerKey("ck-studio"), card = null,
+        call = CallNumber(1L, 2L), fonso = FonsoId("fonso-juniper"), name = "Juniper", computer = ComputerKey("ck-studio"), card = null, trouble = null,
         state = CallState.Running(since = now - 84_000L), face = Face(null, null), isMuted = false, isOnHold = false,
         camera = CameraPage.NotOffered, said = null, doing = null,
         isConnectingAgain = false, closesByItself = false, canTryAgain = true,
@@ -120,6 +120,7 @@ class CallWordsTest {
             CallWhy.HungUp, CallWhy.ComputerEnded, CallWhy.ComputerForgot, CallWhy.ProviderLost,
             CallWhy.SoundFailed, CallWhy.Silence, CallWhy.OnHoldTooLong, CallWhy.TooLong,
             CallWhy.PermissionOver, CallWhy.Unpaired, CallWhy.SpendLimit(card = "el_1"), CallWhy.SpendLimit(card = null),
+            CallWhy.SpendingNotChecked(unsettled = false), CallWhy.SpendingNotChecked(unsettled = true),
             CallWhy.ModelsWithdrawn, CallWhy.ModelsUnchecked, CallWhy.VoiceStaysHome, CallWhy.MicrophoneDenied,
             CallWhy.AndroidRefused, CallWhy.NoConnection, CallWhy.ComputerTooOld, CallWhy.CannotYet,
             CallWhy.NotNow, CallWhy.NotThisMoment, CallWhy.Moving, CallWhy.NotStored, CallWhy.CouldNotStart,

@@ -23,6 +23,7 @@ import io.cortexkit.alfonso.files.Trouble
 import io.cortexkit.alfonso.ui.AboveField
 import io.cortexkit.alfonso.ui.Bar
 import io.cortexkit.alfonso.ui.BarBox
+import io.cortexkit.alfonso.ui.BarContent
 import io.cortexkit.alfonso.ui.BarField
 import io.cortexkit.alfonso.ui.BarSign
 import io.cortexkit.alfonso.ui.BarWords
@@ -57,6 +58,10 @@ import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.TroubleLines
+import io.cortexkit.alfonso.ui.things.TroubleLook
+import io.cortexkit.alfonso.ui.things.troubleStep
 import io.cortexkit.alfonso.voice.Why
 import io.cortexkit.alfonso.words.CommandWords
 import io.cortexkit.alfonso.words.R
@@ -81,6 +86,7 @@ import io.cortexkit.alfonso.words.size
 fun MessageBar(
     page: BarPage, text: TextFieldState, levels: Levels, touches: Touches, names: NamesIn, field: OnBarField, previews: LittlePictures, does: (OnBar) -> Unit,
     onPictures: ((List<Uri>) -> Unit)? = null,
+    troubleActions: TroubleActions? = null,
 ) {
     val to = page.to
     val face: (@Composable () -> Unit)? = if (to !is To.AFonso) null else ({
@@ -115,7 +121,7 @@ fun MessageBar(
                             QuietButton(say(VoiceWords.okLabel())) { does(OnBar.LeavesMicrophoneOff) }
                             SmallButton(say(VoiceWords.settingsLabel()), { does(OnBar.OpensSettings) }, look = ButtonLook.Dark)
                         }
-                        Instead.Voice -> Spoken(page, levels, does)
+                        Instead.Voice -> Spoken(page, levels, does, troubleActions)
                         Instead.Command -> InField(page.card!!, to, does)
                     }
                 }
@@ -232,10 +238,10 @@ internal fun Above.sentence(computer: ComputerName?, fonso: String?): Sentence? 
 
 /** What stands in the field while something was said for it that isn't text yet. */
 @Composable
-private fun Spoken(page: BarPage, levels: Levels, does: (OnBar) -> Unit) {
+private fun Spoken(page: BarPage, levels: Levels, does: (OnBar) -> Unit, troubleActions: TroubleActions?) {
     val strip = page.strip ?: return
     val computer = page.to.computer
-    val said = timed(isSteady = true) { now -> VoiceWords.stripSpoken(strip, now, computer) } ?: return
+    val said = if (strip is Strip.Failed) null else timed(isSteady = true) { now -> VoiceWords.stripSpoken(strip, now, computer) }
     when (strip) {
         is Strip.Recording -> {
             val time = timed(isSteady = true) { now -> VoiceWords.time(strip, now) } ?: return
@@ -245,25 +251,38 @@ private fun Spoken(page: BarPage, levels: Levels, does: (OnBar) -> Unit) {
                 QuietButton(say(R.string.voice_cancel)) { does(OnBar.CancelsSpeaking(strip.id)) }
                 SmallButton(say(R.string.stop), { does(OnBar.StopsSpeaking(strip.id)) }, look = ButtonLook.Dark)
             })
-            SpeakingStrip(levels, time, said, buttons)
+            SpeakingStrip(levels, time, said ?: return, buttons)
         }
-        is Strip.Working -> BarWords(say(VoiceWords.stripText(strip, computer) ?: return), said, BarSign.Works) {
+        is Strip.Working -> BarWords(say(VoiceWords.stripText(strip, computer) ?: return), said ?: return, BarSign.Works) {
             VoiceWords.primaryButton(strip, page.offers)?.let { QuietButton(say(it)) { does(OnBar.DiscardsRecording(strip.recording)) } }
         }
-        is Strip.Stopped -> Waits(strip, strip.id, page, said, does)
-        is Strip.Failed -> Waits(strip, strip.id, page, said, does)
+        is Strip.Stopped -> Waits(strip, strip.id, page, said, does, null)
+        is Strip.Failed -> Waits(strip, strip.id, page, said, does, troubleActions)
     }
 }
 
 /** The person decides what becomes of a recording. */
 @Composable
-private fun Waits(strip: Strip, recording: io.cortexkit.alfonso.bridge.voice.RecordingId, page: BarPage, said: io.cortexkit.alfonso.ui.Words, does: (OnBar) -> Unit) =
-    BarWords(say(VoiceWords.stripText(strip, page.to.computer) ?: Sentence(R.string.voice_generic, null, emptyList())), said) {
+private fun Waits(strip: Strip, recording: io.cortexkit.alfonso.bridge.voice.RecordingId, page: BarPage, said: Words?, does: (OnBar) -> Unit, troubleActions: TroubleActions?) {
+    val failure = (strip as? Strip.Failed)?.let { VoiceWords.failure(it.failure, page.to.computer, page.trouble) }
+    val trouble = (failure as? VoiceWords.FailureText.Cause)?.trouble
+    val buttons: @Composable () -> Unit = {
         VoiceWords.secondaryButton(strip)?.let { QuietButton(say(it)) { does(OnBar.DiscardsRecording(recording)) } }
         val card = page.offers?.card
-        VoiceWords.openCard(strip, page.offers)?.let { SmallButton(say(it), { does(OnBar.OpensApproval(card!!)) }) }
+        val approval = VoiceWords.openCard(strip, page.offers)
+        if (card != null && approval != null) SmallButton(say(approval), { does(OnBar.OpensApproval(card)) })
+        else troubleStep(trouble, troubleActions)?.let { (label, open) -> SmallButton(label, open) }
         VoiceWords.primaryButton(strip, page.offers)?.let { SmallButton(say(it), { does(OnBar.UsesRecording(recording)) }, look = ButtonLook.Dark) }
     }
+    when (failure) {
+        is VoiceWords.FailureText.Cause -> BarContent(buttons) { TroubleLines(failure.trouble, troubleActions, look = TroubleLook.Voice) }
+        is VoiceWords.FailureText.Fallback -> BarWords(say(failure.says), say(failure.spoken), end = buttons)
+        null -> {
+            val words = say(VoiceWords.stripText(strip, page.to.computer) ?: return)
+            BarWords(words, said ?: words, end = buttons)
+        }
+    }
+}
 
 @Composable
 private fun InField(card: Card, to: To, does: (OnBar) -> Unit) {
@@ -272,6 +291,8 @@ private fun InField(card: Card, to: To, does: (OnBar) -> Unit) {
     val seen = card.preview.shown?.id
     CommandInBar(
         own(card.title), if (card.canBeDropped) say(R.string.command_remove) else null, { does(OnBar.DropsCommand) },
-        if (run == null) null else ({ RunButton(say(words.run(card)), run.press.isHeld, { wasHeld -> if (seen != null) does(OnBar.Runs(seen, wasHeld)) }, isOn = run.isOn && seen != null) }),
+        if (run == null) null else ({
+            RunButton(say(words.runShort(card)), run.press.isHeld, { wasHeld -> if (seen != null) does(OnBar.Runs(seen, wasHeld)) }, isOn = run.isOn && seen != null, said = say(words.run(card)))
+        }),
     )
 }

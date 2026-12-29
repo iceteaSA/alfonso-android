@@ -161,6 +161,7 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalwordsShown as FlatInApprovalwo
 import io.cortexkit.alfonso.bridge.flat.InCallCameraPage as FlatInCallCameraPage
 import io.cortexkit.alfonso.bridge.flat.InCallSaid as FlatInCallSaid
 import io.cortexkit.alfonso.bridge.flat.InCallState as FlatInCallState
+import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InChangesDone as FlatInChangesDone
 import io.cortexkit.alfonso.bridge.flat.InChangesOwed as FlatInChangesOwed
 import io.cortexkit.alfonso.bridge.flat.InChatBatch as FlatInChatBatch
@@ -383,6 +384,7 @@ internal class CoreReader(private val all: DownReader) {
     private val callPageFace = FlatFace()
     private val callPageSaid = FlatInCallSaid()
     private val callPageState = FlatInCallState()
+    private val callPageTrouble = FlatInCausesTrouble()
     private val callsFactsCall = FlatCallPage()
     private val chatLinksChat = FlatInDocumentsChat()
     private val chatLinksLinks = FlatPairOfInWordsTargetAndInDocumentsOpens()
@@ -440,6 +442,7 @@ internal class CoreReader(private val all: DownReader) {
     private val fieldFactsInRoom = FlatFieldInRoom()
     private val fieldFactsOffers = FlatInVoiceOffers()
     private val fieldFactsStrip = FlatInVoiceStrip()
+    private val fieldFactsTrouble = FlatInCausesTrouble()
     private val fieldsFactsFields = FlatFieldFacts()
     private val givenAlertShow = FlatInAlertsShow()
     private val givenBatchBatch = FlatBatch()
@@ -781,6 +784,7 @@ internal class CoreReader(private val all: DownReader) {
             words = all.approvalwords.inApprovalwordsShown(from.words(contentApprovalWords)),
             face = all.views.face(from.face(contentApprovalFace)),
             text = from.text(contentApprovalText)?.let { all.approval.inApprovalOpenedText(it) },
+            computerRefusesPhone = from.computerRefusesPhone(),
         )
         FlatContentVariant.Notes -> Content.Notes(news = notesNews(from.notesNews(contentNotesNotesNews)))
         FlatContentVariant.Version -> Content.Version(page = versionContent(from.versionPage(contentVersionVersionPage)))
@@ -1284,6 +1288,7 @@ internal class CoreReader(private val all: DownReader) {
         edition = from.edition(),
         strip = from.strip(fieldFactsStrip)?.let { all.voice.inVoiceStrip(it) },
         offers = from.offers(fieldFactsOffers)?.let { all.voice.inVoiceOffers(it) },
+        trouble = from.trouble(fieldFactsTrouble)?.let { all.causes.inCausesTrouble(it) },
         hasButton = from.hasButton(),
         inRoom = from.inRoom(fieldFactsInRoom)?.let { fieldInRoom(it) },
         left = if (from.hasLeft()) from.left() else null,
@@ -1319,6 +1324,7 @@ internal class CoreReader(private val all: DownReader) {
         name = from.name(),
         computer = from.computer()?.let { ComputerKey(it) },
         card = from.card(callPageCard)?.let { all.merge.approvalKey(it) },
+        trouble = from.trouble(callPageTrouble)?.let { all.causes.inCausesTrouble(it) },
         state = all.call.inCallState(from.state(callPageState)),
         face = all.views.face(from.face(callPageFace)),
         isMuted = from.isMuted(),

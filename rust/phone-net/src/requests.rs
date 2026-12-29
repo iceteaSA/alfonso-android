@@ -3,19 +3,19 @@
 //! **Each is sent once.** The first arrival uses a code up, so a second one that nobody has asked for would turn a right code into
 //! one that is refused. `phone-join` knows when it's worth another try.
 
-use std::sync::{Arc, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use phone_core::Report;
 use phone_join::{Answer, Event, Millis, ProxyTrouble, Request, Secret};
 use reqwest::header::{
-    ACCEPT, CONTENT_TYPE, DATE, HeaderMap, HeaderName, HeaderValue, RETRY_AFTER,
+    ACCEPT, CONTENT_TYPE, DATE, HeaderMap, HeaderName, HeaderValue, RETRY_AFTER, USER_AGENT,
 };
-use reqwest::{Client, Method, Response, Url, redirect};
+use reqwest::{Client, Method, RequestBuilder, Response, Url, redirect};
 use tokio_util::bytes::Bytes;
 use zeroize::Zeroizing;
 
-use crate::computer::Shared;
+use crate::computer::{Shared, lock};
 use crate::proxy::{self, IsKnown};
 use crate::record::{JoiningLine, Line};
 
@@ -34,6 +34,7 @@ pub(crate) struct Requests {
     client: OnceLock<Option<Client>>,
     /// Until then a request ends as it does without a network, and nothing goes out.
     is_proxy_known: IsKnown,
+    agent: Mutex<HeaderValue>,
 }
 
 impl Requests {
@@ -43,6 +44,24 @@ impl Requests {
             base: base.filter(is_safe),
             client: OnceLock::new(),
             is_proxy_known: proxy::is_known,
+            agent: Mutex::new(user_agent(None)),
+        }
+    }
+
+    pub(crate) fn app_version(&self, version: Option<&str>) {
+        *lock(&self.agent) = user_agent(version);
+    }
+
+    fn account_request(&self, client: &Client, method: Method, address: Url) -> RequestBuilder {
+        let to_account = self
+            .base
+            .as_ref()
+            .is_some_and(|base| base.origin() == address.origin());
+        let request = client.request(method, address);
+        if to_account {
+            request.header(USER_AGENT, lock(&self.agent).clone())
+        } else {
+            request
         }
     }
 
@@ -87,7 +106,8 @@ impl Requests {
         proof: Option<&Secret>,
         body: Vec<u8>,
     ) -> Option<Answer> {
-        let mut request = (self.client()?.request(method.clone(), address))
+        let mut request = self
+            .account_request(self.client()?, method.clone(), address)
             .bearer_auth(token)
             .header(CONTENT_TYPE, "application/json")
             .header(ACCEPT, "application/json")
@@ -131,8 +151,8 @@ impl Requests {
             ));
         }
         let body = Bytes::from_owner(Wiped(body.clone()));
-        let response = client
-            .post(address)
+        let response = self
+            .account_request(client, Method::POST, address)
             .header(CONTENT_TYPE, "application/json")
             .header(ACCEPT, "application/json")
             .body(body)
@@ -156,6 +176,18 @@ impl Requests {
             body,
         }))
     }
+}
+
+fn user_agent(version: Option<&str>) -> HeaderValue {
+    let version = version.filter(|version| {
+        !version.is_empty()
+            && version
+                .bytes()
+                .all(|byte| byte.is_ascii_alphanumeric() || matches!(byte, b'.' | b'-'))
+    });
+    version
+        .and_then(|version| HeaderValue::from_str(&format!("Alfonso-Android/{version}")).ok())
+        .unwrap_or_else(|| HeaderValue::from_static("Alfonso-Android"))
 }
 
 /// Whether something secret may be sent there.
@@ -320,6 +352,37 @@ mod tests {
             });
             assert!(answer.unwrap().is_none() && came.is_ok());
         });
+    }
+
+    #[test]
+    fn account_user_agent_names_only_the_app_and_only_to_the_account_origin() {
+        crate::driver::has_a_provider();
+        let requests = Requests::new("https://account.example.test");
+        let client = Client::builder().build().unwrap();
+        let sent = |url: &str| {
+            requests
+                .account_request(&client, Method::POST, Url::parse(url).unwrap())
+                .build()
+                .unwrap()
+                .headers()
+                .get(USER_AGENT)
+                .cloned()
+        };
+        let home = "https://account.example.test/v1/sign-in";
+        assert_eq!(sent(home).unwrap(), "Alfonso-Android");
+        requests.app_version(Some("0.42.1-rc2"));
+        assert_eq!(sent(home).unwrap(), "Alfonso-Android/0.42.1-rc2");
+        for away in [
+            "https://account.example.test:8443/v1",
+            "http://account.example.test/v1",
+            "https://account.example.test.other/v1",
+        ] {
+            assert!(sent(away).is_none());
+        }
+        for invalid in ["", "3.4 (200)", "1.0+build", "1\r\nprivate"] {
+            requests.app_version(Some(invalid));
+            assert_eq!(sent(home).unwrap(), "Alfonso-Android");
+        }
     }
 
     #[test]

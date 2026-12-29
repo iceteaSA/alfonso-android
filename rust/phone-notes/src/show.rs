@@ -474,10 +474,12 @@ impl Notes {
         } else {
             WayOut::TakeBack
         };
+        let holds = set.count();
         let is_moving = self.standing == Standing::Moving || set.run.is_frozen;
         Some(Way::Waits {
             number,
             end,
+            holds,
             is_moving,
         })
     }

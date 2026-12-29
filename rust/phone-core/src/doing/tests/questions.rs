@@ -1,6 +1,6 @@
 //! The page of a question, from the second tap to its end.
 
-use phone_question::{AnsweredBy, Notice, Settled, State, What, Why};
+use phone_question::{AnsweredBy, NotYet, Notice, Settled, State, What, Why};
 use phone_store::Error;
 
 use super::*;
@@ -47,6 +47,49 @@ fn an_answer_leaves_after_its_words_and_its_line() {
             ..
         })
     ));
+}
+
+#[test]
+fn a_phone_refused_keeps_the_unsent_answer_and_disables_sending() {
+    let mut bench = Bench::new();
+    let number = bench.opens_listed("ask-1");
+    bench.stores = false;
+    bench.answers(number, "Friday");
+    while !bench
+        .jobs
+        .iter()
+        .any(|job| matches!(job, Job::StartCommand { .. }))
+    {
+        assert!(
+            !bench.jobs.is_empty(),
+            "the answer must still be going through storage"
+        );
+        bench.storage_says(&Ok(()));
+    }
+    bench.hear(Fact::RefusesPhone(1));
+    bench.sees();
+    let page = bench.page();
+    assert_eq!(page.state, State::Open);
+    assert_eq!(
+        page.notice,
+        Some(Notice::NotDone(What::Answer, Why::NotPaired))
+    );
+    assert_eq!(page.can.send, Err(NotYet::NotPaired));
+    assert!(bench.changes.is_empty());
+
+    bench.stores = true;
+    bench.storage_says(&Ok(()));
+    bench.hear(Fact::SessionUp(1));
+    bench.sees();
+    assert_eq!(
+        bench.page().can.send,
+        Ok(()),
+        "the typed answer is still there"
+    );
+    assert!(
+        bench.changes.is_empty(),
+        "pairing does not retry the answer"
+    );
 }
 
 #[test]

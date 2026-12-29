@@ -732,7 +732,7 @@ Comes
 
 
 ===== more/work-shows-a-message
-(Our head: Read a worker's delivery | wi_1234567890abcdef)
+(Our head: Read a worker’s delivery | wi_1234567890abcdef)
 (The crate's, not shown: Read the work | Done)
 FACTS
     Work item: wi_1234567890abcdef

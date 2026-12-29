@@ -1,18 +1,18 @@
 button “Back”  14,38 44x44
 heading “Quotas”  152.7,50 54.3x19.7
     152.7,50 54.3x19.7 Quotas
-button “12%, Claude, week left”  16,92 102x125
+button “Claude, 12%, Weekly limit left”  16,92 102x125
     46,121.7 42x21 12%
-    22,165 90x21 Claude
-    22,189 90x18 week left
-button “63%, ChatGPT, 5 hours left”  128,92 102x125
+    18,165 98x21 Claude
+    18,189 98x18 Weekly limit left
+button “ChatGPT, 63%, 5-hour limit left”  128,92 102x125
     158,121.7 42x21 63%
-    134,165 90x21 ChatGPT
-    134,189 90x18 5 hours left
-button “88%, Gemini, day left”  240,92 102x125
+    130,165 98x21 ChatGPT
+    130,189 98x18 5-hour limit left
+button “Gemini, 88%, Daily limit left”  240,92 102x125
     270,121.7 42x21 88%
-    246,165 90x21 Gemini
-    246,189 90x18 day left
+    242,165 98x21 Gemini
+    242,189 98x18 Daily limit left
 text “Showing the last reading. The latest refresh failed.”  24,229 288.7x18
     24,229 288.7x18 Showing the last reading. The latest refresh failed.
 text “Claude”  32,271 50x21
@@ -28,23 +28,23 @@ button “mila@harbour.example, Max”  16,336 328x50
     215,352 25x18 Max
 text “5 hours”  32,386 43.3x18
     32,386 43.3x18 5 hours
-text “41% · in 2h 13m”  236.3,386 91.7x18
-    236.3,386 91.7x18 41% · in 2h 13m
+text “41% used · in 2h 13m”  204.7,386 123.3x18
+    204.7,386 123.3x18 41% used · in 2h 13m
 text “Week”  32,419 33x18
     32,419 33x18 Week
-text “88% · in 1d 6h”  247.7,419 80.3x18
-    247.7,419 80.3x18 88% · in 1d 6h
+text “88% used · in 1d 6h”  216,419 112x18
+    216,419 112x18 88% used · in 1d 6h
 button “studio@harbour.example, Pro”  16,455 328x50
     52,472 158.7x16.3 studio@harbour.example
     227.7,471 20.7x18 Pro
 text “5 hours”  32,505 43.3x18
     32,505 43.3x18 5 hours
-text “7% · in 4h 2m”  251,505 77x18
-    251,505 77x18 7% · in 4h 2m
+text “7% used · in 4h 2m”  219.3,505 108.7x18
+    219.3,505 108.7x18 7% used · in 4h 2m
 text “Week”  32,538 33x18
     32,538 33x18 Week
-text “22% · in 5d”  265.3,538 62.7x18
-    265.3,538 62.7x18 22% · in 5d
+text “22% used · in 5d”  233.7,538 94.3x18
+    233.7,538 94.3x18 22% used · in 5d
 text “ChatGPT”  32,596 64.7x21
     32,596 64.7x21 ChatGPT
 button “mila@harbour.example, Pro, +2 resets”  16,627 328x50
@@ -52,12 +52,12 @@ button “mila@harbour.example, Pro, +2 resets”  16,627 328x50
     215,643 20.7x18 Pro
 text “5 hours”  32,677 43.3x18
     32,677 43.3x18 5 hours
-text “37.5% · in 2h 13m”  225.7,677 102.3x18
-    225.7,677 102.3x18 37.5% · in 2h 13m
+text “37.5% used · in 2h 13m”  194,677 134x18
+    194,677 134x18 37.5% used · in 2h 13m
 text “Week”  32,710 33x18
     32,710 33x18 Week
-text “10% · in 6d”  265.3,710 62.7x18
-    265.3,710 62.7x18 10% · in 6d
+text “10% used · in 6d”  233.7,710 94.3x18
+    233.7,710 94.3x18 10% used · in 6d
 text “Gemini”  32,768 51.3x21
     32,768 51.3x21 Gemini
 button “wren@harbour.example, Pro”  16,799 328x21

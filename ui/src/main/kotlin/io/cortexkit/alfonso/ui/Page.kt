@@ -63,8 +63,11 @@ import androidx.compose.ui.semantics.isTraversalGroup
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.traversalIndex
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.constrainHeight
+import androidx.compose.ui.unit.constrainWidth
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
 import io.cortexkit.alfonso.words.Line
@@ -278,6 +281,9 @@ interface PageScope {
      * @param key what the text is. [endOf] says how its last paragraph is called for [Watched].
      */
     fun textCard(key: String, text: List<Revealed>, letters: Letters = Letters.Code)
+
+    /** A card whose paragraphs can be drawn independently as they come into view. */
+    fun textCard(key: String, count: Int, paragraph: @Composable (Int) -> Unit)
 }
 
 /** The key of the last paragraph of a [PageScope.textCard]. */
@@ -392,12 +398,14 @@ internal class OnPage(private val list: LazyListScope, private val texts: Texts)
 
     override fun note(words: Words) = list.item("note ${notes++}", "note") { Note(words) }
 
-    override fun textCard(key: String, text: List<Revealed>, letters: Letters) = list.items(text.size, { "$key $it" }, { "paragraph" }) { at ->
-        val piece = pieceOf(at, text.size)
+    override fun textCard(key: String, text: List<Revealed>, letters: Letters) = textCard(key, text.size) { at -> Paragraph(text[at], letters) }
+
+    override fun textCard(key: String, count: Int, paragraph: @Composable (Int) -> Unit) = list.items(count, { "$key $it" }, { "paragraph" }) { at ->
+        val piece = pieceOf(at, count)
         Box(
             Modifier.padding(start = 16.dp, end = 16.dp, bottom = if (piece.isLast) 12.dp else 0.dp).fillMaxWidth().cardBack(LocalLook.current, piece = piece)
                 .padding(start = 16.dp, end = 16.dp, top = if (at == 0) 14.dp else 0.dp, bottom = if (piece.isLast) 14.dp else 0.dp),
-        ) { Paragraph(text[at], letters) }
+        ) { paragraph(at) }
     }
 
     private fun pieceOf(at: Int, count: Int) = when {
@@ -465,9 +473,9 @@ fun FullWords(words: Words, marks: List<Mark> = emptyList()) =
 @Composable
 fun Section(words: Words, count: Long? = null, action: SectionAction? = null, tone: Tone = Tone.Soft, figure: Words? = null, end: (@Composable () -> Unit)? = null) {
     val name = @Composable {
-        Row(Modifier.padding(top = 16.dp, bottom = 8.dp).semantics(mergeDescendants = true) { heading() }, Arrangement.spacedBy(6.dp)) {
+        HeadingAndFigure(Modifier.padding(top = 16.dp, bottom = 8.dp).semantics(mergeDescendants = true) { heading() }) {
             // TalkBack reads words in capitals letter by letter, so it gets the words as they are.
-            Text(Words(words.shown.uppercase(), words.said, isOwn = words.isOwn), TextLook.section, tone.color(colors), Modifier.weight(1f, fill = false))
+            Text(Words(words.shown.uppercase(), words.said, isOwn = words.isOwn), TextLook.section, tone.color(colors))
             (figure ?: count?.let { own(it.toString()) })?.let { Text(it, TextLook.meta, if (tone == Tone.Soft) colors.faint else tone.color(colors)) }
         }
     }
@@ -483,6 +491,24 @@ fun Section(words: Words, count: Long? = null, action: SectionAction? = null, to
                 }
             },
         )
+    }
+}
+
+/** The figure stands right behind the heading. Where that would break a word of the heading, it goes below. */
+@Composable
+private fun HeadingAndFigure(modifier: Modifier, content: @Composable () -> Unit) = Layout(content, modifier) { measurables, constraints ->
+    val loose = constraints.copy(minWidth = 0, minHeight = 0)
+    val heading = measurables.first()
+    val figure = measurables.getOrNull(1)?.measure(loose)
+    val beside = if (figure == null) 0 else figure.width + 6.dp.roundToPx()
+    val room = if (constraints.hasBoundedWidth) maxOf(0, constraints.maxWidth - beside) else Constraints.Infinity
+    val isBelow = figure != null && heading.minIntrinsicWidth(constraints.maxHeight) > room
+    val words = heading.measure(if (isBelow) loose else loose.copy(maxWidth = room))
+    val width = if (isBelow) maxOf(words.width, beside) else words.width + beside
+    val height = if (isBelow) words.height + figure.height else maxOf(words.height, figure?.height ?: 0)
+    layout(constraints.constrainWidth(width), constraints.constrainHeight(height)) {
+        words.placeRelative(0, 0)
+        figure?.placeRelative(if (isBelow) 0 else words.width + beside - figure.width, if (isBelow) words.height else 0)
     }
 }
 

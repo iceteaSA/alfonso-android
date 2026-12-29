@@ -39,12 +39,12 @@ internal class AlertDesk(private val file: AlertFile, private val display: Displ
 
     /** @return what the core has to hear about it. */
     @Synchronized
-    fun arrived(came: Came): Tells? {
+    fun arrived(came: Came, language: String = "en"): Tells? {
         val began = around.steady()
         val showing = showing()
         val opened = key.of(file.key())
         val unwrapped = around.steady()
-        val says = file.arrived(came, showing.map { it.tag }, opened, around.timeOfDay())
+        val says = file.arrived(came, showing.map { it.tag }, opened, around.timeOfDay(), language)
         opened?.fill(0)
         val read = around.steady()
         if (says == null) {

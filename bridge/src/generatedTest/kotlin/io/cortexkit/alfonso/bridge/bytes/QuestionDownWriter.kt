@@ -849,6 +849,7 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
     fun inQuestionCan(from: CanOfQuestion): Int {
         FlatInQuestionCan.startInQuestionCan(to)
         (from.send as? Allowed.No)?.let { present { FlatInQuestionCan.addSend(to, it.why.ordinal) } }
+        (from.sendWords as? Allowed.No)?.let { present { FlatInQuestionCan.addSendWords(to, it.why.ordinal) } }
         (from.askBack as? Allowed.No)?.let { present { FlatInQuestionCan.addAskBack(to, it.why.ordinal) } }
         (from.keep as? Allowed.No)?.let { present { FlatInQuestionCan.addKeep(to, it.why.ordinal) } }
         (from.dismiss as? Allowed.No)?.let { present { FlatInQuestionCan.addDismiss(to, it.why.ordinal) } }
@@ -1028,6 +1029,11 @@ internal class QuestionDownWriter(private val all: DownWriter, to: FlatBufferBui
         WhyOfQuestion.Unreachable -> {
             FlatInQuestionWhy.startInQuestionWhy(to)
             FlatInQuestionWhy.addVariant(to, FlatInQuestionWhyVariant.Unreachable)
+            FlatInQuestionWhy.endInQuestionWhy(to)
+        }
+        WhyOfQuestion.NotPaired -> {
+            FlatInQuestionWhy.startInQuestionWhy(to)
+            FlatInQuestionWhy.addVariant(to, FlatInQuestionWhyVariant.NotPaired)
             FlatInQuestionWhy.endInQuestionWhy(to)
         }
         WhyOfQuestion.Updating -> {

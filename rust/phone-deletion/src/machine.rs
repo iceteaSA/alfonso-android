@@ -18,7 +18,7 @@ use crate::page::{Apple, For, Line, Page, Step};
 pub struct Asking {
     /// The account of this phone. Nothing is ever asked for another one.
     account: String,
-    language: Option<&'static str>,
+    language: Option<phone_join::Language>,
     state: State,
     line: Option<Line>,
     /// A deletion waits, as far as the phone knows.
@@ -161,7 +161,7 @@ impl Asking {
     }
 
     /// Updates both the current sign-in and the next one, if it hasn't begun yet.
-    pub fn set_language(&mut self, language: Option<&'static str>) {
+    pub fn set_language(&mut self, language: Option<phone_join::Language>) {
         self.language = language;
         if let State::SignIn { again, .. } = &mut self.state {
             again.set_language(language);

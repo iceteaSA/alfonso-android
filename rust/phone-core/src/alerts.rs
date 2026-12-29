@@ -251,7 +251,7 @@ pub(crate) struct Alerting {
     /// next change.
     told: Vec<Told>,
     /// The computers that the file was told of last.
-    paired: Option<Vec<(ComputerKey, i64)>>,
+    paired: Option<Vec<(ComputerKey, i64, String)>>,
     /// How far the person has read each room since the start.
     read: BTreeMap<RoomId, u64>,
     /// The change of settings that the person has on the screen.
@@ -412,11 +412,18 @@ impl Work {
             // Without its number a computer would count as one that isn't paired.
             return;
         }
-        let computers = computers.iter().map(|its| its.key.clone());
-        let paired: Vec<_> = computers.zip(pairings.iter().copied()).collect();
+        let paired: Vec<_> = computers
+            .iter()
+            .zip(pairings)
+            .map(|(computer, number)| (computer.key.clone(), *number, computer.name.clone()))
+            .collect();
         if self.alerting.paired.as_ref() != Some(&paired) {
-            self.alerting.paired = Some(paired.clone());
-            self.job(Job::OnlyThesePaired(paired));
+            let keys = paired
+                .iter()
+                .map(|(key, number, _)| (key.clone(), *number))
+                .collect();
+            self.alerting.paired = Some(paired);
+            self.job(Job::OnlyThesePaired(keys));
         }
     }
 

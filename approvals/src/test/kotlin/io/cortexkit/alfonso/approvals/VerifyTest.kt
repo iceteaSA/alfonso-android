@@ -18,6 +18,10 @@ import io.cortexkit.alfonso.bridge.approval.Part
 import io.cortexkit.alfonso.bridge.features.LastWord
 import io.cortexkit.alfonso.bridge.features.OnVerify
 import io.cortexkit.alfonso.bridge.features.VerifyPage
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Of
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.verify.Approve
 import io.cortexkit.alfonso.bridge.verify.Asks
 import io.cortexkit.alfonso.bridge.verify.Back
@@ -45,6 +49,18 @@ class VerifyTest : AllowingTest() {
 
     private val rule = Asks.Text(listOf(Paragraph(listOf(Part.Words("Revoke this permission in Service Connections")))))
     private val folder = Asks.Text(listOf(Paragraph(listOf(Part.Words("Let the project “Garden” use the folder /Users/mila/garden.")))))
+    private val german = Asks.Words(
+        listOf(
+            io.cortexkit.alfonso.bridge.cardwords.Paragraph(
+                listOf(
+                    Sentence(
+                        Language.German,
+                        listOf(Piece.Words("Darf das Projekt „"), Piece.Name("Garden", Of.Other, null), Piece.Words("“ den Ordner „"), Piece.Quote("/Users/mila/garden", null), Piece.Words("“ nutzen?")),
+                    ),
+                ),
+            ),
+        ),
+    )
     private val sheet = Sheet(
         id(3), "ab".repeat(32), "Approvals", rule, Scope.ThisDevice, steady + 281_000, Stage.Open, Approve.Works, Decline.Works, close = null, back = Back.Declines, failure = null, worksFrom = steady,
     )
@@ -73,6 +89,7 @@ class VerifyTest : AllowingTest() {
 
     @Test fun `after a tap of the person`() = looks("97-verify", sheet, Display.all)
     @Test fun `all devices are asked`() = looks("98-verify-all", sheet.copy(askedBy = "Agents and Projects", asks = folder, scope = Scope.AllDevices, endsAt = steady + 238_000, close = Close.WithoutAnswering))
+    @Test fun `in the person's language`() = looks("98b-verify-german", sheet.copy(asks = german, scope = Scope.AllDevices, close = Close.WithoutAnswering))
     @Test fun `it wasn't the person`() = looks("99-verify-failed", sheet.copy(failure = Failure.NotVerified, close = Close.WithoutAnswering, endsAt = steady + 246_000))
     @Test fun `a review`() = looks("100-verify-review", review, listOf(Display.Light, Display.Small))
     @Test fun `on its way`() = looks("verify-approving", sheet.copy(stage = Stage.Approving, approve = Approve.Waits, decline = Decline.Waits, close = Close.AnswerMayHaveArrived))

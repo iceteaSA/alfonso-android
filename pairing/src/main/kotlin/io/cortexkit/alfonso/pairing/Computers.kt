@@ -123,7 +123,7 @@ private fun NoWayOut(trouble: AccountTrouble?) = AppWords.proxy(trouble)?.let { 
 
 /** Without it, somebody who has signed in with the wrong account could never leave the pages on which the first computer is added. */
 @Composable
-private fun SignOut(goes: (ToJoining) -> Unit) = MainButton(say(R.string.sign_out), { goes(ToJoining.SignOut) }, look = ButtonLook.Plain)
+internal fun SignOut(goes: (ToJoining) -> Unit) = MainButton(say(R.string.sign_out), { goes(ToJoining.SignOut) }, look = ButtonLook.Plain)
 
 /** Where somebody gets CortexKit for their computer, as it stands in the sentence. */
 const val INSTALL = "cortexkit.io/install"

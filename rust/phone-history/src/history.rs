@@ -165,6 +165,17 @@ impl History {
         }
     }
 
+    /// Make the readable text again without changing the open answer, the list, or its filters.
+    pub fn set_language(&mut self, language: phone_causes::Language) -> bool {
+        if self.names.language == language {
+            return false;
+        }
+        self.names.language = language;
+        self.renamed();
+        self.arrange();
+        true
+    }
+
     /// The id of this phone, as the computers write it down. `None` while it isn't known.
     pub fn set_own_device(&mut self, id: Option<Arc<str>>) {
         if self.names.own_device != id {

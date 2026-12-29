@@ -1,5 +1,7 @@
 package io.cortexkit.alfonso.chat
 
+import io.cortexkit.alfonso.ui.things.approvalHeadline
+
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
@@ -196,9 +198,10 @@ private fun inLetter(letter: Letter, known: InPieces, instead: (() -> Unit)?): I
     val urgent = say(R.string.room_urgent)
     val marks = listOfNotNull(CardMark(urgent, Tone.Amber).takeIf { letter.urgent }, letter.ended?.mark(), letter.status?.mark())
     val opens = instead ?: leads(letter)?.let { place -> { known.goes(place) } }
+    val approval = (letter.opens as? ArrivalOpens.Approval)?.id?.let { known.approvals[it] }
     return InLetter(
         sender(letter.from, known), letter.to?.let { sender(it, known) }, letter.time.takeIf { it.isNotEmpty() }?.let(::own), marks, letter.subject?.takeIf { it.isNotBlank() }?.let(::own),
-        letter.lead?.takeIf { it.isNotBlank() }?.let(::own), letter.words.plain()?.let(::own), opens,
+        letter.lead?.takeIf { it.isNotBlank() }?.let(::own), approval?.approvalHeadline() ?: letter.words.plain()?.let(::own), opens,
     )
 }
 

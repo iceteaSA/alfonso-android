@@ -674,7 +674,14 @@ impl Doing {
         let computers = self.seen.computers.iter().map(|computer| Computer {
             key: computer.key.clone(),
             name: computer.name.clone(),
-            reach: computer.reach,
+            reach: if self
+                .number_of(&computer.key)
+                .is_some_and(|number| self.refusing_phone.contains(&number))
+            {
+                phone_views::Reach::NotPaired { last_answer: None }
+            } else {
+                computer.reach
+            },
             // Nobody says which operations a computer offers. A refusal takes the offer back.
             offers: Offers::ALL,
         });

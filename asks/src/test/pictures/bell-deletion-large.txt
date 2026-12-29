@@ -5,10 +5,10 @@ heading “Needs you”  130.7,105.7 98.3x24.3
     130.7,105.7 98.3x24.3 Needs you
 one of several “All 5”, chosen  16,146 76.7x50.7
     29,153 50.7x36.7 All 5
-one of several “Approvals 2”, not chosen  99.7,146 168x50.7
-    112.7,153 142x36.7 Approvals 2
-one of several “Asks 3”, not chosen  274.7,146 85.3x50.7
-    287.7,153 76.7x36.7 Asks 3
+one of several “Approvals 1”, not chosen  99.7,146 164x50.7
+    112.7,153 138x36.7 Approvals 1
+one of several “Asks 3”, not chosen  270.7,146 89.3x50.7
+    283.7,153 76.7x36.7 Asks 3
 text “Your account will be deleted”  30,212.7 300x84.7
     30,212.7 300x84.7 in 2 lines Your account will be deleted
 text “Deletion starts on Friday at 1:06 PM. Any device can cancel it.”  30,302.3 300x112

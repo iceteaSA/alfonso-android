@@ -38,12 +38,10 @@ public final class InApprovalPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalPlace place(io.cortexkit.alfonso.bridge.flat.InApprovalPlace obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalWho who() { return who(new io.cortexkit.alfonso.bridge.flat.InApprovalWho()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalWho who(io.cortexkit.alfonso.bridge.flat.InApprovalWho obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String requestCallsItself() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer requestCallsItselfAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer requestCallsItselfInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
-  public String filedBy() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer filedByAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer filedByInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText requestCallsItself() { return requestCallsItself(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText requestCallsItself(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText filedBy() { return filedBy(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText filedBy(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalWhat what() { return what(new io.cortexkit.alfonso.bridge.flat.InApprovalWhat()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalWhat what(io.cortexkit.alfonso.bridge.flat.InApprovalWhat obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalEnd end() { return end(new io.cortexkit.alfonso.bridge.flat.InApprovalEnd()); }

@@ -8,7 +8,8 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
-use cingulate_grant::{GrantPayload, Names, RecordFacts, render};
+use cingulate_grant::{GrantPayload, Names, RecordFacts, hour_grant, render};
+use cortexkit_fleet_records::{Computers, Record, Signer, signing_input};
 use p256::ecdsa::{Signature, VerifyingKey, signature::Verifier as _};
 use phone_core::phone_changes::Answer;
 use phone_core::{Call, Millis};
@@ -17,7 +18,7 @@ use serde_json::{Value, json};
 use sha2::{Digest as _, Sha256};
 
 use crate::computer::{bytes, names_the_features, params};
-use crate::support::{MINUTE, SECOND, START};
+use crate::support::{DAY, MINUTE, SECOND, START};
 use crate::truth::{At, Truth, box_of, key_of};
 
 /// So long after the moment in it, a vault takes an envelope.
@@ -92,6 +93,8 @@ pub struct Filed {
     pub requests: Vec<String>,
     /// The digests of the permissions' records.
     records: Vec<String>,
+    /// The record and the payload of the permission that one for an hour is made from, and the id of that one.
+    hour: Option<(Vec<u8>, Vec<u8>, String)>,
 }
 
 /// The sorts of signed cards that there are here.
@@ -101,6 +104,8 @@ pub enum Sort {
     SavedKeys(usize),
     /// The same on a new computer. The card alone hears it.
     FleetKey,
+    /// The same, and it can also be allowed for good or for an hour that begins with the yes.
+    KeyForAnHour,
     /// A program wants into the vault.
     Access,
     /// The settings of the computer change.
@@ -115,6 +120,12 @@ static PERMISSION: LazyLock<Value> = LazyLock::new(|| {
     let sample = sample("flow-install-grants-v1/two-keys.json");
     let card = &sample["routes"]["paired-phone"]["get"]["reply"]["result"];
     card["flowInstall"]["secrets"][0]["grant"].clone()
+});
+
+/// The owner's sample of a saved key with an hour among its choices.
+static HOUR: LazyLock<Value> = LazyLock::new(|| {
+    let sample = sample("grant-hour-v1-pretag/key-card.json");
+    sample["paired-phone"]["get"]["reply"]["result"].clone()
 });
 
 static FLOW: LazyLock<Value> = LazyLock::new(|| {
@@ -182,6 +193,62 @@ fn permission(number: u64, at: At, made: Millis) -> Value {
             "rows": here(&PERMISSION["rows"]),
         },
     })
+}
+
+/// The owner's sample of a saved key with an hour among its choices, for this Fonso and computer, and what the hour is made from.
+fn key_for_an_hour(
+    numbers: [u64; 4],
+    at: At,
+    fonso: &str,
+    made: Millis,
+) -> (Value, (Vec<u8>, Vec<u8>, String)) {
+    let [request, alone, with_workers, hour] = numbers;
+    let own = |text: String| {
+        let id = |digits: &str, number: u64| (digits.repeat(16), format!("{number:032x}"));
+        let mut names = vec![
+            ("2".repeat(32), box_of(at)),
+            (format!("fed-computer:{}", "1".repeat(32)), vault_of(at)),
+            ("agent-A".to_owned(), fonso.to_owned()),
+            ("01HF7YAT000000000000000001".to_owned(), request_id(request)),
+            ("1700000000000".to_owned(), made.to_string()),
+            ("1700086400000".to_owned(), (made + DAY).to_string()),
+            ("1700604800000".to_owned(), (made + 7 * DAY).to_string()),
+        ];
+        names.extend([id("37", alone), id("38", with_workers), id("39", hour)]);
+        (names.iter()).fold(text, |text, (old, new)| text.replace(old, new))
+    };
+    let part = |value: &Value| -> Value {
+        let text = String::from_utf8(decode(value)).expect("it's a text");
+        serde_json::from_str(&own(text)).expect("it's still JSON")
+    };
+    let mut lasting = Vec::new();
+    for its in HOUR["grant"]["alternatives"].as_array().expect("two") {
+        let payload = canonical(&part(&its["payload_b64url"]));
+        let mut record = part(&its["record_b64url"]);
+        record["payload_digest"] = json!(digest(&payload));
+        lasting.push((canonical(&record), payload));
+    }
+    let alternatives: Vec<Value> = (lasting.iter())
+        .map(|(record, payload)| {
+            let its = json!({"record_b64url": encode(record), "payload_b64url": encode(payload)});
+            drawn(&json!({"grant": its}))
+        })
+        .collect();
+    let options: Value =
+        serde_json::from_str(&own(HOUR["options"].to_string())).expect("it's still JSON");
+    let hour = format!("{hour:032x}");
+    let statement = encode(&canonical(&part(&HOUR["grant"]["local_statement_b64url"])));
+    let body = json!({
+        "kind": "grant", "default": "decline", "target": {"kind": "grant", "label": "Grant"},
+        "requesterLabel": "reserved:claustrum", "createdAtMs": made, "options": options,
+        "grant": {
+            "alternatives": alternatives, "local_choices": ["once", "session"],
+            "local_statement_b64url": statement,
+            "hour": {"from": format!("{alone:032x}"), "grant_id": hour},
+        },
+    });
+    let (record, payload) = lasting.swap_remove(0);
+    (body, (record, payload, hour))
 }
 
 /// The permission of a Fonso to use a plugin, and the digest of its record. **That's an everyday one, unless it's for one address,** which
@@ -324,6 +391,8 @@ impl std::fmt::Debug for Given {
 
 #[derive(Clone, Debug, Default)]
 pub struct Guards {
+    /// The codes of the answers to cards that didn't count, in their order.
+    pub refusals: Vec<String>,
     /// The machine that the permissions on new cards are about, if it isn't the one that files them.
     pub about: Option<At>,
     /// The phone's own connection key, as hex digits.
@@ -686,6 +755,8 @@ impl Truth {
         sort: Sort,
         wait: Option<Millis>,
     ) -> String {
+        // The vault gives such a request a day.
+        let wait = wait.or((sort == Sort::KeyForAnHour).then_some(DAY));
         // A plugin asks its own vault, and permissions stand only beside requests of the vault on the same computer.
         let is_local = match sort {
             Sort::Access => true,
@@ -699,7 +770,11 @@ impl Truth {
         let mut permissions = Vec::new();
         let is_first = !matches!(
             sort,
-            Sort::FleetKey | Sort::Settings | Sort::Automation(_, 0) | Sort::Permissions(_)
+            Sort::FleetKey
+                | Sort::KeyForAnHour
+                | Sort::Settings
+                | Sort::Automation(_, 0)
+                | Sort::Permissions(_)
         );
         match sort {
             Sort::SavedKeys(count) => {
@@ -748,7 +823,7 @@ impl Truth {
                 says["expires_at_ms"] = json!(filed + 60 * MINUTE);
                 statements.push(says);
             }
-            Sort::Settings => {}
+            Sort::Settings | Sort::KeyForAnHour => {}
             Sort::Permissions(count) => {
                 for _ in 0..count {
                     let number = self.number();
@@ -801,7 +876,14 @@ impl Truth {
                 json!({"request_id": says["request_id"], "statement_b64url": text})
             })
             .collect();
+        let mut hour = None;
         let mut body = match sort {
+            Sort::KeyForAnHour => {
+                let numbers = std::array::from_fn(|_| self.number());
+                let (body, its) = key_for_an_hour(numbers, at, fonso, made);
+                hour = Some(its);
+                body
+            }
             Sort::SavedKeys(_) | Sort::FleetKey => {
                 json!({"kind": "secret_use", "secretUse": {"items": items}})
             }
@@ -857,6 +939,7 @@ impl Truth {
                 .map(|says| says["request_id"].as_str().expect("an id").to_owned())
                 .collect(),
             records: permissions.iter().map(record).collect(),
+            hour,
         };
         if is_first {
             let guard = self.guards.at(vault);
@@ -906,6 +989,7 @@ impl Truth {
             vault: None,
             requests: Vec::new(),
             records: vec![record],
+            hour: None,
         });
         id
     }
@@ -951,6 +1035,14 @@ impl Truth {
     /// on, so a yes counts there also when the computer doesn't know the phone's key just now. The world knows more: whatever
     /// comes has to be signed by the key that the phone had at that moment, and by the person's own finger.
     fn checks_a_signed_yes(&self, at: At, filed: &Filed, params: &Value) -> Result<(), String> {
+        if let Some((record, payload, id)) = &filed.hour {
+            assert_eq!(
+                params["choiceId"],
+                format!("grant:{id}"),
+                "the others are tested elsewhere"
+            );
+            return self.checks_an_hour(at, (record, payload, id), params);
+        }
         if filed.vault.is_some() {
             // Nobody may tell the card of a yes that no vault has allowed.
             assert!(self.guards.is_allowed(filed), "the vault hasn't allowed it");
@@ -1011,6 +1103,57 @@ impl Truth {
         Ok(())
     }
 
+    /// The answer brings the time and the signature. The computer makes the permission itself, and never with a time that can't be right.
+    fn checks_an_hour(
+        &self,
+        at: At,
+        (record, payload, id): (&[u8], &[u8], &str),
+        params: &Value,
+    ) -> Result<(), String> {
+        let (now, begins) = (self.guards.clock(at), params["issuedAtMs"].as_i64());
+        let begins = begins.expect("a time");
+        let Ok(Record::Grant(base)) = Record::decode(record) else {
+            panic!("the world has made it");
+        };
+        let filed = i64::try_from(base.issued_at_ms).expect("a time");
+        if begins < filed {
+            return Err("signed_before_card".to_owned());
+        }
+        if begins > now + 5 * MINUTE {
+            return Err("signed_ahead".to_owned());
+        }
+        if now >= begins + 60 * MINUTE {
+            return Err("hour_over".to_owned());
+        }
+        let Computers::Listed(computers) = &base.computers else {
+            panic!("it's for one computer");
+        };
+        let facts = RecordFacts {
+            id: &base.id,
+            computers,
+            payload_digest: &base.payload_digest,
+            issued_at_ms: filed,
+        };
+        let payload = GrantPayload::decode(payload, facts).expect("it's sound");
+        let (made, _) = hour_grant(&base, &payload, id, begins).expect("it can be made");
+        let [signature] = &params["grantSignatures"].as_array().expect("one")[..] else {
+            panic!("there's one permission");
+        };
+        assert_eq!(signature["grant_id"], id);
+        let fingerprint = signature["signer"]
+            .as_str()
+            .expect("a fingerprint")
+            .to_owned();
+        let text = signing_input(&Record::Grant(made), &Signer::Device { fingerprint });
+        let given = self.guards.given(&text);
+        assert!(fits(
+            &given.key,
+            &text,
+            &decode(&signature["signature_b64url"])
+        ));
+        Ok(())
+    }
+
     /// Settings are the one thing whose signature is verified at once, by Connected Devices. When it can't, because it doesn't know
     /// the key, the same card is filed again with a higher round and says so.
     fn cannot_be_verified(&self, at: At, filed: &Filed, params: &Value) -> bool {
@@ -1034,6 +1177,7 @@ impl Truth {
             "signature_b64url",
             "grantSignatures",
             "grantListSignature",
+            "issuedAtMs",
         ];
         let mut params = params(call, &known);
         names_the_features(params.remove("clientFeatures"));
@@ -1041,15 +1185,20 @@ impl Truth {
         let params = Value::Object(params);
         let id = params["elicitationId"].as_str().expect("an id").to_owned();
         if is_yes && let Err(code) = self.checks_a_signed_yes(at, filed, &params) {
+            self.guards.refusals.push(code.clone());
             // The card comes along, and like every one in a reply it doesn't say whether a list is taken.
             let card = self.cards.get(&(at, id.clone())).map(|card| card.json(&id));
             return answered(&match card {
-                Some(card) => json!({"ok": false, "code": code, "elicitation": card}),
+                Some(mut card) => {
+                    card["servedAtMs"] = self.guards.clock(at).into();
+                    json!({"ok": false, "code": code, "elicitation": card})
+                }
                 None => json!({"ok": false, "code": code}),
             });
         }
         if !is_yes {
             assert_eq!(params.get("signature_b64url"), None, "a no isn't signed");
+            assert_eq!(params.get("issuedAtMs"), None, "a no begins nothing");
         }
         let round = filed.body["round"].as_u64().unwrap_or(0);
         if filed.body["kind"] == "config_plan" && params["expectedRound"] != round {

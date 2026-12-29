@@ -30,7 +30,7 @@ internal val face = FaceOf("juniper.png", 0xff4f9c8a.toInt())
 internal fun running(minutes: Int, seconds: Int) = State.Running(STEADY - (minutes * 60 + seconds) * 1_000L)
 
 internal val connecting = CallPage(
-    CallNumber(1, 2), juniper, "Juniper", ComputerKey("home-pc"), card = null, State.Connecting, Face(null, null), isMuted = false, isOnHold = false, CameraPage.Off(null), said = null, doing = null,
+    CallNumber(1, 2), juniper, "Juniper", ComputerKey("home-pc"), card = null, trouble = null, State.Connecting, Face(null, null), isMuted = false, isOnHold = false, CameraPage.Off(null), said = null, doing = null,
     isConnectingAgain = false, closesByItself = false, canTryAgain = false,
 )
 internal val speaks = connecting.copy(

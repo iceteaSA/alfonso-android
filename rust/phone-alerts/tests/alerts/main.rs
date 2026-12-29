@@ -1,6 +1,7 @@
 //! What the crate does, seen from outside.
 
 mod chaos;
+mod english;
 mod file;
 mod keys;
 mod measure;

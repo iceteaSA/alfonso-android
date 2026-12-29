@@ -48,7 +48,7 @@ internal fun MadeUpCall(isOver: Boolean, isFinished: Boolean, onClose: () -> Uni
         val state = if (isOver) State.Over(Why.SpendLimit(card = "el_1"), wasRunning = false) else State.Running(SystemClock.elapsedRealtime())
         val said = Said(Side.Fonso, "I see the sign at the fork. The upper path is the one to the right.")
         val camera = CameraPage.On(Lens.Back)
-        mutableStateOf(CallPage(CallNumber(1, 2), FonsoId("juniper"), "Juniper", null, card = null, state, Face(null, null), false, false, camera, said, Doing.LookingUp, false, false, isOver))
+        mutableStateOf(CallPage(CallNumber(1, 2), FonsoId("juniper"), "Juniper", null, card = null, trouble = null, state, Face(null, null), false, false, camera, said, Doing.LookingUp, false, false, isOver))
     }
     CallScreen(
         page, AroundCall(face, ComputerName("home-pc", null), SoundWays(listOf(ear, loud), sound)),

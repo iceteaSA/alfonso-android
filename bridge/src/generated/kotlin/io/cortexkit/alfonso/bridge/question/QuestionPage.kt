@@ -626,6 +626,11 @@ sealed interface Way {
 data class Can(
     /** Send the answer. For a proposal, a yes and a no. */
     val send: Allowed<NotYet>,
+    /**
+     * Send what stands in the field of a plain question, whether an option is chosen or not. A form and a proposal have
+     * no such field, and for them it's [NotYet.NotOffered].
+     */
+    val sendWords: Allowed<NotYet>,
     /** Ask back. With [NotYet.NotOffered] the page has no field for it. */
     val askBack: Allowed<NotYet>,
     /** Put the question off, or take that back when [Page.kept] is there. */
@@ -674,6 +679,9 @@ enum class NotYet {
 
     /** Its computer doesn't answer. */
     Unreachable,
+
+    /** Its computer said that it no longer knows this phone. */
+    NotPaired,
 
     /** There is nothing to send. */
     Nothing,
@@ -889,6 +897,9 @@ enum class What {
 sealed interface Why {
     /** The computer couldn't be reached. */
     data object Unreachable : Why
+
+    /** The computer said that it no longer knows this phone. */
+    data object NotPaired : Why
 
     /** The computer is being updated. */
     data object Updating : Why

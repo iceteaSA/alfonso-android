@@ -16,9 +16,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 
 /** A strip of equal tiles. With larger text, fewer tiles fit and the others can be scrolled into view. */
@@ -27,19 +31,31 @@ fun MeterStrip(content: LazyListScope.() -> Unit) {
     LazyRow(contentPadding = PaddingValues(start = 16.dp, end = 16.dp, bottom = 12.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), content = content)
 }
 
-/** A ring and its words are one button. Without a fraction the ring has no colored arc. */
+/**
+ * A ring and its words are one button. Without a fraction the ring has no colored arc.
+ *
+ * TalkBack says whose it is before the number: "Claude, 63%, 5-hour limit left".
+ */
 @Composable
 fun MeterTile(title: Words, detail: Words, amount: Words?, part: Double?, tone: Tone, onTap: () -> Unit, sign: Sign? = null, press: Press = Press.Yes) {
     val wide = LocalDensity.current.fontScale > 1.3f
     val look = LocalLook.current
+    val said = listOfNotNull(title, amount, detail).joinToString { it.said }
     Column(
-        Modifier.width(if (wide) 150.dp else 102.dp).cardBack(look).pressed(press, 18.dp, onPress = onTap)
-            .padding(horizontal = 6.dp, vertical = 10.dp),
+        Modifier.width(if (wide) 150.dp else 102.dp).cardBack(look).semantics { contentDescription = said }.pressed(press, 18.dp, onPress = onTap)
+            // "Monthly limit left" just fits into one line, so that the tiles beside each other are equally high.
+            .padding(horizontal = 2.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(3.dp),
     ) {
-        val track = look.colors.chosen
-        val arc = tone.color(look.colors)
+        MeterFace(title, detail, amount, part, tone.color(look.colors), wide, sign)
+        Reason(press)
+    }
+}
+
+@Composable
+private fun MeterFace(title: Words, detail: Words, amount: Words?, part: Double?, arc: Color, wide: Boolean, sign: Sign?) {
+    Column(Modifier.clearAndSetSemantics {}, Arrangement.spacedBy(3.dp), Alignment.CenterHorizontally) {
+        val track = colors.chosen
         // A known zero still has a visible state. It must not look like the empty track of a missing reading.
         Box(
             Modifier.size(if (wide) 94.dp else 60.dp).drawBehind {
@@ -60,7 +76,6 @@ fun MeterTile(title: Words, detail: Words, amount: Words?, part: Double?, tone: 
         }
         Paragraph(title, Letters.Title, isCentered = true)
         Paragraph(detail, Letters.Small, isCentered = true)
-        Reason(press)
     }
 }
 

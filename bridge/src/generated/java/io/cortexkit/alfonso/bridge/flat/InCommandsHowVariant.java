@@ -8,11 +8,13 @@ public final class InCommandsHowVariant {
   public static final int Applied = 0;
   public static final int Scheduled = 1;
   public static final int Started = 2;
-  public static final int NothingRan = 3;
-  public static final int OtherWord = 4;
-  public static final int Open = 5;
+  public static final int StopIncomplete = 3;
+  public static final int ReplyNotEnded = 4;
+  public static final int NothingRan = 5;
+  public static final int OtherWord = 6;
+  public static final int Open = 7;
 
-  public static final String[] names = { "Applied", "Scheduled", "Started", "NothingRan", "OtherWord", "Open", };
+  public static final String[] names = { "Applied", "Scheduled", "Started", "StopIncomplete", "ReplyNotEnded", "NothingRan", "OtherWord", "Open", };
 
   public static String name(int e) { return names[e]; }
 }

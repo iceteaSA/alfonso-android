@@ -251,6 +251,7 @@ internal class CommandsReader(private val all: DownReader) {
         FlatInCommandsNoticeVariant.Hold -> NoticeOfCommands.Hold
         FlatInCommandsNoticeVariant.NotChecked -> NoticeOfCommands.NotChecked
         FlatInCommandsNoticeVariant.CheckNotPossible -> NoticeOfCommands.CheckNotPossible
+        FlatInCommandsNoticeVariant.ReplyNotEnded -> NoticeOfCommands.ReplyNotEnded
         FlatInCommandsNoticeVariant.HasChanged -> NoticeOfCommands.HasChanged
         else -> throw BadBytes("NoticeOfCommands $variant")
     }
@@ -279,6 +280,8 @@ internal class CommandsReader(private val all: DownReader) {
         FlatInCommandsHowVariant.Applied -> HowOfCommands.Applied
         FlatInCommandsHowVariant.Scheduled -> HowOfCommands.Scheduled
         FlatInCommandsHowVariant.Started -> HowOfCommands.Started
+        FlatInCommandsHowVariant.StopIncomplete -> HowOfCommands.StopIncomplete
+        FlatInCommandsHowVariant.ReplyNotEnded -> HowOfCommands.ReplyNotEnded
         FlatInCommandsHowVariant.NothingRan -> HowOfCommands.NothingRan(why = inCommandsWhyNothing(from.why(inCommandsHowNothingRanWhy)))
         FlatInCommandsHowVariant.OtherWord -> HowOfCommands.OtherWord(word = from.word())
         FlatInCommandsHowVariant.Open -> HowOfCommands.Open

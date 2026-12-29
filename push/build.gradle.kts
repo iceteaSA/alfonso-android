@@ -13,6 +13,7 @@ android {
 dependencies {
     // What a tap leads to, `Target`, is a type of the bridge, and whoever uses this module gets it.
     api(project(":bridge"))
+    implementation(project(":words"))
     implementation(project(":host"))
     implementation(libs.androidx.core)
     implementation(libs.firebase.messaging) {

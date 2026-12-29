@@ -1,7 +1,7 @@
 //! A yes that is a signature, from the notice of its card to its last answer: the approval key at each computer, Android's prompt,
 //! the way over the vault, and everything that can come in between.
 
-use phone_core::phone_approval::phone_signed::Facts;
+use phone_core::phone_approval::phone_signed::{Facts, Lasts};
 use phone_core::phone_approval::{
     AtVault, By, Ending, Line, NoYes, NotHere, Page, SignedLine, State, Who,
 };
@@ -837,6 +837,45 @@ fn the_time_is_that_of_the_vaults_computer() {
     world.run(5 * SECOND);
     assert!(world.is_allowed_by_us(), "{:?}", world.approval());
     assert_eq!(world.answers(&id), 1);
+}
+
+/// The hour begins with the yes, by the clock of the computer. When that clock was set meanwhile, the computer refuses the time and says
+/// its own, the card stays, and the next yes goes by that one.
+#[test]
+fn an_hour_begins_with_the_yes_by_the_clock_of_the_computer() {
+    // A clock that was set back, and one that was set forward by more than the hour. The last one stays as it is.
+    for (moves, refused) in [
+        (-20 * MINUTE, &["signed_ahead"][..]),
+        (90 * MINUTE, &["hour_over"]),
+        (0, &[]),
+    ] {
+        let mut world = World::new(1, 1);
+        world.truth.guards.at(0).ahead = 3 * 60 * MINUTE;
+        world.open();
+        world.run(5 * SECOND);
+        let id = world.opens_a_signed(0, 0, Sort::KeyForAnHour);
+        // Long enough that a clock that goes back is still later than the card.
+        world.run(30 * MINUTE);
+        let page = world.approval();
+        let signed = page.signed.as_ref().expect("it's a signed one");
+        let hour = (signed.lengths.iter()).find(|its| its.lasts == Some(Lasts::HourFromNow));
+        let (version, length) = (page.version, hour.expect("it's offered").id.clone());
+        world.on_approval(OnApproval::Length { version, length });
+        world.run(SECOND);
+
+        world.truth.guards.at(0).ahead += moves;
+        for _ in refused {
+            world.allows_and_signs();
+            assert_eq!(world.answers(&id), 0, "{moves}");
+            let page = world.approval();
+            assert_eq!(page.state, State::Open { without: None }, "{moves}");
+            assert_eq!(page.line, Some(Line::NotAnswered), "{moves}");
+        }
+        world.allows_and_signs();
+        assert!(world.is_allowed_by_us(), "{moves}: {:?}", world.approval());
+        assert_eq!(world.answers(&id), 1);
+        assert_eq!(world.truth.guards.refusals, refused);
+    }
 }
 
 #[test]

@@ -774,6 +774,7 @@ impl Pages {
             page: page.into(),
             face: made::make_face(random),
             text: comes.map(Arc::new),
+            computer_refuses_phone: random.yes(),
         }
     }
 
@@ -1343,6 +1344,7 @@ pub fn large() -> Vec<Large> {
         page: approval.into(),
         face: made::make_face(random),
         text: None,
+        computer_refuses_phone: false,
     };
     let pages = [
         ("home, 40 rows", View::Home, first),

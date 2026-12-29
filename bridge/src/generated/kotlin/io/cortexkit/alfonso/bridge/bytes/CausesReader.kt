@@ -4,12 +4,16 @@ package io.cortexkit.alfonso.bridge.bytes
 import io.cortexkit.alfonso.bridge.causes.Command as CommandOfCauses
 import io.cortexkit.alfonso.bridge.causes.Leads as LeadsOfCauses
 import io.cortexkit.alfonso.bridge.causes.Link as LinkOfCauses
+import io.cortexkit.alfonso.bridge.causes.NoticeText as NoticeTextOfCauses
+import io.cortexkit.alfonso.bridge.causes.Paragraph as ParagraphOfCauses
 import io.cortexkit.alfonso.bridge.causes.Quoted as QuotedOfCauses
 import io.cortexkit.alfonso.bridge.causes.Trouble as TroubleOfCauses
 import io.cortexkit.alfonso.bridge.flat.InCausesCommand as FlatInCausesCommand
 import io.cortexkit.alfonso.bridge.flat.InCausesLeads as FlatInCausesLeads
 import io.cortexkit.alfonso.bridge.flat.InCausesLeadsVariant as FlatInCausesLeadsVariant
 import io.cortexkit.alfonso.bridge.flat.InCausesLink as FlatInCausesLink
+import io.cortexkit.alfonso.bridge.flat.InCausesNoticeText as FlatInCausesNoticeText
+import io.cortexkit.alfonso.bridge.flat.InCausesParagraph as FlatInCausesParagraph
 import io.cortexkit.alfonso.bridge.flat.InCausesQuoted as FlatInCausesQuoted
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
@@ -21,6 +25,9 @@ import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSe
 internal class CausesReader(private val all: DownReader) {
     private val inCausesCommandTitle = FlatInSentencesSentence()
     private val inCausesLinkTitle = FlatInSentencesSentence()
+    private val inCausesNoticeTextBody = FlatInCausesParagraph()
+    private val inCausesNoticeTextTitle = FlatInCausesParagraph()
+    private val inCausesParagraphLines = FlatInSentencesSentence()
     private val inCausesTroubleCommand = FlatInCausesCommand()
     private val inCausesTroubleDoubt = FlatInSentencesSentence()
     private val inCausesTroubleHelp = FlatInSentencesSentence()
@@ -72,4 +79,13 @@ internal class CausesReader(private val all: DownReader) {
         FlatInCausesLeadsVariant.ChooseModel -> LeadsOfCauses.ChooseModel(fonso = from.fonso())
         else -> throw BadBytes("LeadsOfCauses $variant")
     }
+
+    fun inCausesParagraph(from: FlatInCausesParagraph): ParagraphOfCauses = ParagraphOfCauses(
+        lines = list(from.linesLength()) { all.sentences.inSentencesSentence(from.lines(inCausesParagraphLines, it)) },
+    )
+
+    fun inCausesNoticeText(from: FlatInCausesNoticeText): NoticeTextOfCauses = NoticeTextOfCauses(
+        title = if (from.titleVector() == null) null else list(from.titleLength()) { inCausesParagraph(from.title(inCausesNoticeTextTitle, it)) },
+        body = if (from.bodyVector() == null) null else list(from.bodyLength()) { inCausesParagraph(from.body(inCausesNoticeTextBody, it)) },
+    )
 }

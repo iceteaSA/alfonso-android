@@ -14,6 +14,8 @@ use phone_alerts::{
 use phone_merge::ComputerKey;
 use serde_json::{Value, json};
 
+pub use crate::english::{english, public_english};
+
 pub const APP: &str = "1.0";
 /// When the recorded messages arrive.
 pub const NOW: i64 = 1_700_000_010_000;
@@ -219,9 +221,9 @@ impl Phone {
     }
 
     /// What is on the screen: for each tag its text.
-    pub fn texts(&self) -> Vec<(&str, &str)> {
+    pub fn texts(&self) -> Vec<(&str, String)> {
         (self.screen.iter())
-            .map(|(tag, show)| (tag.as_str(), show.text.as_str()))
+            .map(|(tag, show)| (tag.as_str(), english(&show.text)))
             .collect()
     }
 }
@@ -321,10 +323,38 @@ pub fn with(text: &Value, changes: Value) -> Value {
     text
 }
 
+pub struct Shown {
+    pub tag: String,
+    pub group: phone_alerts::Group,
+    pub title: String,
+    pub text: String,
+    pub public_text: &'static str,
+    pub fonso: Option<phone_merge::FonsoId>,
+    pub face: Option<String>,
+    pub ticket: Option<phone_alerts::Ticket>,
+    pub target: Option<phone_alerts::Target>,
+    pub timeout: Option<i64>,
+    pub quiet: bool,
+    pub not_opened: Option<phone_alerts::NotOpened>,
+}
+
 #[track_caller]
-pub fn shown(action: Action) -> Show {
+pub fn shown(action: Action) -> Shown {
     match action {
-        Action::Show(show) => *show,
+        Action::Show(show) => Shown {
+            title: english(&show.title),
+            text: english(&show.text),
+            public_text: public_english(&show.public_text),
+            tag: show.tag,
+            group: show.group,
+            fonso: show.fonso,
+            face: show.face,
+            ticket: show.ticket,
+            target: show.target,
+            timeout: show.timeout,
+            quiet: show.quiet,
+            not_opened: show.not_opened,
+        },
         other => panic!("{other:?}"),
     }
 }

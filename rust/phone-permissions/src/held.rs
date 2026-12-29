@@ -44,6 +44,11 @@ pub(crate) struct Held {
     /// two rows either.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub problem: Option<TheirWords>,
+    /// What the service filed, only for showing. It is not part of the text that compares two copies.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub phrases: Option<Arc<serde_json::Value>>,
+    #[serde(skip)]
+    has_private_phrases: bool,
     /// The subject, for the order. Neither this nor the next is on the disk.
     #[serde(skip)]
     pub order: Arc<str>,
@@ -187,7 +192,18 @@ pub(crate) fn read_row(raw: &RawValue, module: &str) -> Result<Held, Unreadable>
         return Err(Unreadable { id: None });
     };
     let id = row.id("id").ok_or(Unreadable { id: None })?;
-    held(&row, module, id.clone()).ok_or(Unreadable { id: Some(id) })
+    let mut held = held(&row, module, id.clone()).ok_or(Unreadable { id: Some(id) })?;
+    if let Member::Value(words) = row.get("words") {
+        held.phrases = phone_causes::filed::phrases(words.get()).map(|words| {
+            Arc::new(serde_json::json!({"subject_label": row.text("subject_label"), "scope_label": row.text("scope_label"),
+                "removal_note": row.text("removal_note"), "line": row.text("line"),
+                "problem": row.object("problem").and_then(|problem| problem.text("text")).map(|text| serde_json::json!({"text": text})), "words": words}))
+        });
+        held.has_private_phrases = held.phrases.is_none();
+    } else if matches!(row.get("words"), Member::Unclear) {
+        held.has_private_phrases = true;
+    }
+    Ok(held)
 }
 
 fn held(row: &Members<'_>, module: &str, id: Arc<str>) -> Option<Held> {
@@ -263,6 +279,8 @@ fn held(row: &Members<'_>, module: &str, id: Arc<str>) -> Option<Held> {
         problem: (row.object("problem"))
             .and_then(|problem| readable(&problem.text("text")?, limits::TEXT))
             .map(|text| TheirWords(text.into())),
+        phrases: None,
+        has_private_phrases: false,
         order: "".into(),
         search: "".into(),
     };
@@ -284,6 +302,16 @@ impl Held {
         (self.line.iter()).for_each(|line| add(line.as_str()));
         (self.problem.iter()).for_each(|problem| add(problem.as_str()));
         (text.held_by.iter()).for_each(|name| add(name.as_str()));
+        self.add_search_names(&mut all);
+        self.search = all.into();
+    }
+
+    pub(crate) fn add_search_names(&self, all: &mut String) {
+        let text = &self.text;
+        let mut add = |more: &str| {
+            all.push('\n');
+            all.push_str(&folded(more));
+        };
         text.methods.iter().for_each(|method| add(method));
         if let Kind::Mail(Some(mail)) = &text.kind {
             add(&mail.account);
@@ -293,7 +321,6 @@ impl Held {
                 MailTo::Anyone => {}
             }
         }
-        self.search = all.into();
     }
 
     /// Whether it may have a mail address in it. Such a row isn't written to the disk.
@@ -307,7 +334,9 @@ impl Held {
             text.held_by.as_ref(),
             text.removal_note.as_ref(),
         ];
-        matches!(text.kind, Kind::Mail(_))
+        self.has_private_phrases
+            || self.phrases.as_deref().is_some_and(has_private_value)
+            || matches!(text.kind, Kind::Mail(_))
             || (words.into_iter().flatten()).any(|words| has_address(words.as_str()))
             || self.label.as_deref().is_some_and(has_address)
     }
@@ -364,6 +393,17 @@ impl Held {
 
     pub(crate) fn grant(&self) -> Option<&Grant> {
         self.shared.as_ref().map(|shared| &shared.grant)
+    }
+}
+
+fn has_private_value(value: &serde_json::Value) -> bool {
+    match value {
+        serde_json::Value::String(text) => has_address(text),
+        serde_json::Value::Array(items) => items.iter().any(has_private_value),
+        serde_json::Value::Object(items) => items
+            .iter()
+            .any(|(key, value)| has_address(key) || has_private_value(value)),
+        _ => false,
     }
 }
 

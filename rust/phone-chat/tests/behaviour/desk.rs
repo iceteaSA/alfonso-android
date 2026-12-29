@@ -114,7 +114,7 @@ impl Desk {
         let mut desk = Self {
             chat: Chat::new(harness, session),
             watch: Number(0),
-            chats: Chats::new(Zone::Utc),
+            chats: Chats::new(Zone::Utc, sentences::Language::English),
             now: Now {
                 display: 1_000,
                 steady: 5_000,

@@ -14,6 +14,7 @@ use std::collections::HashMap;
 use std::sync::Arc;
 
 use chat_outbox::ComputerId;
+use phone_feature::causes::Trouble;
 use phone_rooms::{Addresses, RoomKind};
 use phone_store::{Draft, Field};
 use phone_views::{ComputerKey, FonsoId, Input, RoomId};
@@ -46,6 +47,8 @@ pub struct FieldFacts {
     pub strip: Option<Strip>,
     /// For a strip that has failed: what the person can do beside "Discard".
     pub offers: Option<Offers>,
+    /// The current words for a known cause in a failed strip, in place of its general explanation.
+    pub trouble: Option<Trouble>,
     /// There's a button to say something into this field. Without one there's no Fonso whose computer could turn it into text, that
     /// computer doesn't do it, or the words of the field are just on their way. There's none while a call with a Fonso is there,
     /// because it has the microphone.

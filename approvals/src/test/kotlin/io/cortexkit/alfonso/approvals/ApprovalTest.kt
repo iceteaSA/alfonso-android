@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performScrollToIndex
 import androidx.compose.ui.test.performSemanticsAction
@@ -27,6 +28,7 @@ import io.cortexkit.alfonso.bridge.OnApproval
 import io.cortexkit.alfonso.bridge.approval.Allow
 import io.cortexkit.alfonso.bridge.approval.AtVault
 import io.cortexkit.alfonso.bridge.approval.By
+import io.cortexkit.alfonso.bridge.approval.At as CardAt
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.approval.Ending
 import io.cortexkit.alfonso.bridge.approval.FieldState
@@ -245,7 +247,7 @@ class ApprovalTest : AllowingTest() {
     @Test fun checking() = looks("checking", site2.copy(state = State.Checking("once"), options = emptyList()))
     @Test fun sending() = looks("sending", site2.copy(state = State.Sending("once")))
     @Test fun lost() = looks("not-known", site2.copy(state = State.NotKnown, options = emptyList()))
-    @Test fun allowed() = looks("allowed", ended(Ending.Allowed(CardText("Open it once")), outcome = Outcome.Done))
+    @Test fun allowed() = looks("allowed", ended(Ending.Allowed(CardText("Open it once", CardAt.Piece)), outcome = Outcome.Done))
     @Test fun `allowed for good`() =
         looks("allowed-for-good", ended(Ending.Allowed(null), outcome = null, lasting = listOf(PermissionLine("Juniper may read pages on tides.example.", emptyList()))))
     @Test fun declined() = looks("declined-elsewhere", ended(Ending.Declined(null), By.AnotherDevice))
@@ -322,6 +324,41 @@ class ApprovalTest : AllowingTest() {
                 assertEquals(OnApproval.Tap(Tap(page.version, page.choices, "send")), heard.last())
                 assertEquals(2, heard.size)
             }
+        }
+    }
+
+    @Test
+    fun `new approval words ask the reader to scroll from the top again`() {
+        val what = checkNotNull(mailRead.what)
+        val title = checkNotNull(what.title).copy(at = io.cortexkit.alfonso.bridge.approval.At.Card("title"))
+        val page = mailRead.copy(what = what.copy(title = title))
+        val language = io.cortexkit.alfonso.bridge.sentences.Language.German
+        val translated = io.cortexkit.alfonso.bridge.sentences.Sentence(language, listOf(io.cortexkit.alfonso.bridge.sentences.Piece.Words("Eine Nachricht senden?")))
+        val card = io.cortexkit.alfonso.bridge.ApprovalCard("de", listOf(io.cortexkit.alfonso.bridge.ApprovalCardLine("title",
+            io.cortexkit.alfonso.bridge.CardWording.Ours(listOf(io.cortexkit.alfonso.bridge.causes.Paragraph(listOf(translated)))),
+        )))
+        var isGerman by mutableStateOf(false)
+        screen({
+            val english = fixtureWords(page)
+            val words = if (isGerman) english.copy(head = english.head.copy(title = english.head.title.copy(language = language)), card = card) else english
+            ApprovalScreen(page, mailText, juniperFace, Means.Fingerprint, faces, {}, {}, words)
+        }, Display.Large) {
+            draw()
+            repeat(20) {
+                val scroll = onAllNodesWithText("Scroll down to allow")
+                if (scroll.fetchSemanticsNodes().isNotEmpty()) {
+                    scroll[0].performTouchInput { click() }
+                    mainClock.advanceTimeBy(1_000)
+                    draw()
+                }
+            }
+            onNodeWithText("Send it").assertIsDisplayed()
+            isGerman = true
+            waitForIdle()
+            draw()
+            onNodeWithText("Eine Nachricht senden?").assertIsDisplayed()
+            onNodeWithText("Scroll down to allow").assertIsDisplayed()
+            onNodeWithText("Send it").assertDoesNotExist()
         }
     }
 

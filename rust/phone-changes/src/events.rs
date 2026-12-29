@@ -199,6 +199,8 @@ pub enum Event {
     /// The session is gone. A change that is out goes on: the library asks what became of it in the next session, and
     /// its end is still reported. A look in this session is over.
     SessionDown(ComputerId),
+    /// The computer no longer knows the phone. Only answers and decisions stop; the pairing and its other work stay.
+    RefusesPhone(ComputerId),
     /// Whether the computer, or one of its services, is being updated.
     Updating(ComputerId, bool),
     /// The computer isn't paired any more.

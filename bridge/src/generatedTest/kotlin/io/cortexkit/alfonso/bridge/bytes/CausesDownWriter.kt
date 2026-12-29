@@ -5,12 +5,16 @@ import com.google.flatbuffers.FlatBufferBuilder
 import io.cortexkit.alfonso.bridge.causes.Command as CommandOfCauses
 import io.cortexkit.alfonso.bridge.causes.Leads as LeadsOfCauses
 import io.cortexkit.alfonso.bridge.causes.Link as LinkOfCauses
+import io.cortexkit.alfonso.bridge.causes.NoticeText as NoticeTextOfCauses
+import io.cortexkit.alfonso.bridge.causes.Paragraph as ParagraphOfCauses
 import io.cortexkit.alfonso.bridge.causes.Quoted as QuotedOfCauses
 import io.cortexkit.alfonso.bridge.causes.Trouble as TroubleOfCauses
 import io.cortexkit.alfonso.bridge.flat.InCausesCommand as FlatInCausesCommand
 import io.cortexkit.alfonso.bridge.flat.InCausesLeads as FlatInCausesLeads
 import io.cortexkit.alfonso.bridge.flat.InCausesLeadsVariant as FlatInCausesLeadsVariant
 import io.cortexkit.alfonso.bridge.flat.InCausesLink as FlatInCausesLink
+import io.cortexkit.alfonso.bridge.flat.InCausesNoticeText as FlatInCausesNoticeText
+import io.cortexkit.alfonso.bridge.flat.InCausesParagraph as FlatInCausesParagraph
 import io.cortexkit.alfonso.bridge.flat.InCausesQuoted as FlatInCausesQuoted
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 
@@ -119,5 +123,21 @@ internal class CausesDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInCausesLeads.addFonso(to, fonso)
             FlatInCausesLeads.endInCausesLeads(to)
         }
+    }
+
+    fun inCausesParagraph(from: ParagraphOfCauses): Int {
+        val lines = places(from.lines) { all.sentences.inSentencesSentence(it) }
+        FlatInCausesParagraph.startInCausesParagraph(to)
+        FlatInCausesParagraph.addLines(to, lines)
+        return FlatInCausesParagraph.endInCausesParagraph(to)
+    }
+
+    fun inCausesNoticeText(from: NoticeTextOfCauses): Int {
+        val title = from.title?.let { places(it, evenIfEmpty = true) { inCausesParagraph(it) } } ?: 0
+        val body = from.body?.let { places(it, evenIfEmpty = true) { inCausesParagraph(it) } } ?: 0
+        FlatInCausesNoticeText.startInCausesNoticeText(to)
+        FlatInCausesNoticeText.addTitle(to, title)
+        FlatInCausesNoticeText.addBody(to, body)
+        return FlatInCausesNoticeText.endInCausesNoticeText(to)
     }
 }

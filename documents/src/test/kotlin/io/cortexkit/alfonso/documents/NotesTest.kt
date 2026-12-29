@@ -139,8 +139,9 @@ class NotesTest : ScreenTest() {
         fun with(name: String, change: (io.cortexkit.alfonso.bridge.notes.Bar) -> io.cortexkit.alfonso.bridge.notes.Bar) =
             looks("bar-$name", before = { comes(TITLE) }) { Shown(notes(bar = change(bar(listOf(upperNote, railNote, stoneNote, goneNote))))) }
         with("sending") { it.copy(toSend = none, onTheirWay = Count(1, 0, 0), way = Way.Sending) }
-        with("waits") { it.copy(toSend = none, onTheirWay = Count(1, 0, 0), way = Way.Waits(SetNumber("s"), WayOut.TakeBack, isMoving = false)) }
-        with("may-have-arrived") { it.copy(toSend = none, onTheirWay = Count(1, 0, 0), way = Way.Waits(SetNumber("s"), WayOut.Delete, isMoving = true)) }
+        with("waits") { it.copy(toSend = none, onTheirWay = Count(1, 0, 0), way = Way.Waits(SetNumber("s"), WayOut.TakeBack, Count(1, 0, 0), isMoving = false)) }
+        with("may-have-arrived") { it.copy(toSend = none, onTheirWay = Count(1, 0, 0), way = Way.Waits(SetNumber("s"), WayOut.Delete, Count(1, 0, 0), isMoving = true)) }
+        with("several-may-have-arrived") { it.copy(toSend = none, onTheirWay = Count(2, 1, 0), way = Way.Waits(SetNumber("s"), WayOut.Delete, Count(2, 1, 0), isMoving = false)) }
         with("refused") { it.copy(notSent = NotSent(Problem.NotStored, isMarked = false)) }
         with("sent") { it.copy(toSend = none, isSent = true) }
         looks("bar-not-checked", before = { comes(TITLE) }) { Shown(notes(emptyList(), about = about.copy(earlier = Earlier.Failed))) }
@@ -239,7 +240,7 @@ class NotesTest : ScreenTest() {
             assertEquals(listOf<Any>(OnNotes.Send), heard)
         }
         heard.clear()
-        val waits = bar(listOf(railNote)).copy(way = Way.Waits(SetNumber("s"), WayOut.TakeBack, false), onTheirWay = Count(1, 0, 0))
+        val waits = bar(listOf(railNote)).copy(way = Way.Waits(SetNumber("s"), WayOut.TakeBack, Count(1, 0, 0), false), onTheirWay = Count(1, 0, 0))
         screen({ Shown(notes(listOf(railNote), waits), heard) }) {
             onNodeWithText("Edit").performTouchInput { click() }
             assertEquals(listOf<Any>(OnNotes.TakeBack(SetNumber("s"))), heard)

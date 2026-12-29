@@ -31,29 +31,33 @@ public final class InApprovalSwitch extends Table {
   public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
   public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
   public boolean isOn() { int o = __offset(6); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean canChange() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalStaysOff staysOff() { return staysOff(new io.cortexkit.alfonso.bridge.flat.InApprovalStaysOff()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalStaysOff staysOff(io.cortexkit.alfonso.bridge.flat.InApprovalStaysOff obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalStaysOff staysOff(io.cortexkit.alfonso.bridge.flat.InApprovalStaysOff obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.VaultCode leftOut() { return leftOut(new io.cortexkit.alfonso.bridge.flat.VaultCode()); }
-  public io.cortexkit.alfonso.bridge.flat.VaultCode leftOut(io.cortexkit.alfonso.bridge.flat.VaultCode obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.VaultCode leftOut(io.cortexkit.alfonso.bridge.flat.VaultCode obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalSwitch(FlatBufferBuilder builder,
       int idOffset,
       boolean isOn,
+      boolean canChange,
       int staysOffOffset,
       int leftOutOffset) {
-    builder.startTable(4);
+    builder.startTable(5);
     InApprovalSwitch.addLeftOut(builder, leftOutOffset);
     InApprovalSwitch.addStaysOff(builder, staysOffOffset);
     InApprovalSwitch.addId(builder, idOffset);
+    InApprovalSwitch.addCanChange(builder, canChange);
     InApprovalSwitch.addIsOn(builder, isOn);
     return InApprovalSwitch.endInApprovalSwitch(builder);
   }
 
-  public static void startInApprovalSwitch(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInApprovalSwitch(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
   public static void addIsOn(FlatBufferBuilder builder, boolean isOn) { builder.addBoolean(1, isOn, false); }
-  public static void addStaysOff(FlatBufferBuilder builder, int staysOffOffset) { builder.addOffset(2, staysOffOffset, 0); }
-  public static void addLeftOut(FlatBufferBuilder builder, int leftOutOffset) { builder.addOffset(3, leftOutOffset, 0); }
+  public static void addCanChange(FlatBufferBuilder builder, boolean canChange) { builder.addBoolean(2, canChange, false); }
+  public static void addStaysOff(FlatBufferBuilder builder, int staysOffOffset) { builder.addOffset(3, staysOffOffset, 0); }
+  public static void addLeftOut(FlatBufferBuilder builder, int leftOutOffset) { builder.addOffset(4, leftOutOffset, 0); }
   public static int endInApprovalSwitch(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

@@ -256,21 +256,22 @@ fn a_session_says_whether_the_computer_lets_a_phone_review() {
 
 /// Asked of each session anew, because an older version of the computer takes the word for a mistake.
 #[test]
-fn a_session_says_whether_the_computer_knows_marks() {
+fn a_session_says_whether_the_computer_knows_marks_and_words() {
     let mut scene = Scene::still();
     scene.hears_offers = true;
     let announces = |scene: &Scene| match scene.next() {
-        Report::Offers(_, announced) => (announced.reviews_presence, announced.marks_presence),
+        Report::Offers(_, its) => (its.reviews_presence, its.marks_presence, its.words_presence),
         other => panic!("not what a computer offers: {other:?}"),
     };
     let at = scene.connected();
-    assert_eq!(announces(&scene), (false, false));
-    for knows in [true, false] {
-        at.computer.marks_presence(knows);
+    assert_eq!(announces(&scene), (false, false, false));
+    for (marks, words) in [(true, false), (false, true), (true, true), (false, false)] {
+        at.computer.marks_presence(marks);
+        at.computer.words_presence(words);
         at.computer.breaks();
         assert_eq!(scene.next(), Report::SessionDown(at.link));
         scene.pass(2 * SECOND);
         scene.up(at.link);
-        assert_eq!(announces(&scene), (false, knows));
+        assert_eq!(announces(&scene), (false, marks, words));
     }
 }

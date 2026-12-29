@@ -1,0 +1,13 @@
+button “Back”  14,38 44x44
+heading “Juniper, Voice call”  0,88 360x52
+    142.3,88 75.3x28 Juniper
+    147.7,118 64.7x22 Voice call
+text “OpenAI doesn’t accept the saved key. / Save a new key.”, is said when it changes  34,538 292x48
+    34,538 286x24 OpenAI doesn’t accept the saved key.
+    34,566 292x20 Save a new key.
+button “Open sign-ins”  16,610 328x52
+    130,625.7 100.3x21 Open sign-ins
+button “Try again”  16,672 328x52
+    146.3,687.7 67.3x21 Try again
+button “Close”  16,734 328x52
+    159.7,749.7 40.7x21 Close

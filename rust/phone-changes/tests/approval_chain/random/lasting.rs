@@ -482,7 +482,7 @@ impl World {
     fn judge_the_members(&self, params: &Value, page: &Page) {
         match page.sections.first() {
             Some(section) => {
-                assert_eq!(params["picksDigest"], json!(section.section.label.0));
+                assert_eq!(params["picksDigest"], json!(section.section.label.text));
                 assert_eq!(params["selections"], json!({"things": section.chosen}));
             }
             None => assert_eq!(params.get("selections"), None),

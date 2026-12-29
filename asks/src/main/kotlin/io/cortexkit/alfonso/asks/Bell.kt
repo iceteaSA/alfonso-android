@@ -197,7 +197,7 @@ fun BellSheet(bell: Bell?, place: BellPlace, does: (OnBell) -> Unit, goes: (ToBe
         },
         above = {
             if (shown != null) Chips(
-                BellTab.entries.map { say(BellWords.tab(it, shown.facts)) }, setOf(tab.ordinal),
+                BellTab.entries.map { say(BellWords.tab(it, shown.facts, shown.isDeleted)) }, setOf(tab.ordinal),
                 {
                     place.comes = null
                     leaves()
@@ -209,6 +209,8 @@ fun BellSheet(bell: Bell?, place: BellPlace, does: (OnBell) -> Unit, goes: (ToBe
     ) {
         if (shown == null) return@ListSheet item("reading") { Waiting(say(R.string.bell_reading)) }
         val on = shown.notices?.let { page -> OnNotices(page, steady::takesNotice, { does(OnBell.Notices(it)) }, goes, { place.showsMuted.value = it }) { mutes = true } }
+        // One notice, or what is muted, is a page of its own.
+        if (!isInside) ofTheAccount(shown, does) { at, to -> if (steady.takesTap(at)) goes(to) }
         if (tab == BellTab.Notices) {
             if (shown.facts.offline) computers(shown.facts)
             if (on == null) item("reading") { Waiting(say(R.string.standing_not_read)) } else notices(on, isMuted)
@@ -248,26 +250,37 @@ private fun Turns(order: BellOrder, does: (OnBell) -> Unit) {
     RoundButton(Sign.Sort, say(BellWords.order(other)), { does(OnBell.Order(other)) })
 }
 
+/** Whether the deletion of the account is one of the account's requests. A deletion that was cancelled still has its card, and isn't one any more. */
+private val Bell.isDeleted get() = DeviceRow.Deletion in account?.rows.orEmpty()
+
+/**
+ * What is about the account itself: its deletion, and the file for its recovery. It stands on top under every tab, because no tab is named after it.
+ *
+ * @param goes gets the place of the row in [Bell.rows].
+ */
+private fun PageScope.ofTheAccount(bell: Bell, does: (OnBell) -> Unit, goes: (Int, ToBell) -> Unit) {
+    bell.deletion?.let { deletion ->
+        item("deletion") { DeletionCard(deletion, { does(OnBell.CancelDeletion(it)) }, { does(OnBell.CheckAccount) }) }
+    }
+    for ((at, row) in bell.rows.withIndex()) {
+        val waits = (row.key as? NeedsKey.Feature)?.waits ?: continue
+        item(row.key.text) { WaitsCard(row) { goes(at, ToBell.Elsewhere(waits)) } }
+    }
+}
+
 /** @param goes gets the place of the row in [Bell.rows], or -1 for one that stands above them. */
 private fun PageScope.shows(bell: Bell, tab: BellTab, does: (OnBell) -> Unit, goes: (Int, ToBell) -> Unit) {
     val isApprovals = tab != BellTab.Asks
-    val rows = bell.account?.rows.orEmpty()
-    val isDeleted = DeviceRow.Deletion in rows
-    if (isApprovals) bell.deletion?.let { deletion ->
-        item("deletion") { DeletionCard(deletion, { does(OnBell.CancelDeletion(it)) }, { does(OnBell.CheckAccount) }) }
-    }
     computers(bell.facts)
     val places = bell.rows.withIndex()
-    val elsewhere = places.filter { it.value.key is NeedsKey.Feature }.takeIf { tab == BellTab.All }.orEmpty()
     val approvals = places.filter { it.value.key is NeedsKey.Approval }.takeIf { tab != BellTab.Asks }.orEmpty()
     val questions = places.filter { it.value.key is NeedsKey.Question }.takeIf { tab != BellTab.Approvals }.orEmpty()
-    val devices = if (isApprovals) rows - DeviceRow.Deletion else emptyList()
+    val devices = if (isApprovals) bell.account?.rows.orEmpty() - DeviceRow.Deletion else emptyList()
     if (bell.account?.check == Check.Failed && tab != BellTab.Asks) item("account") {
         RowsCard { ActionRow(say(R.string.account_check_failed), Action.Button(say(R.string.try_again)) { does(OnBell.CheckAccount) }, start = Start.ASign(Sign.Devices, Tone.Soft)) }
     }
-    for ((at, row) in elsewhere) item(row.key.text) { WaitsCard(row) { goes(at, ToBell.Elsewhere((row.key as NeedsKey.Feature).waits)) } }
     if (devices.isNotEmpty() || approvals.isNotEmpty()) {
-        section(say(R.string.bell_heading_approvals), bell.facts.account + bell.facts.approvals - if (isDeleted) 1 else 0, tone = Tone.Amber)
+        section(say(R.string.bell_heading_approvals), BellWords.approvals(bell.facts, bell.isDeleted), tone = Tone.Amber)
         for ((at, row) in devices.withIndex()) item("device ${row.text ?: at}") { DeviceCard(row) { goes(-1, ToBell.Device(it)) } }
         for ((at, row) in approvals) item(row.key.text) { WaitsCard(row) { goes(at, ToBell.Approval((row.key as NeedsKey.Approval).approval)) } }
     }
@@ -292,7 +305,7 @@ private fun PageScope.nothing(bell: Bell, tab: BellTab) {
     val facts = bell.facts
     val hasRows = when (tab) {
         BellTab.All -> bell.rows.isNotEmpty() || bell.account?.rows?.isNotEmpty() == true || facts.notices > 0 || bell.notices?.its?.firstUnread?.isNotEmpty() == true
-        BellTab.Approvals -> bell.rows.any { it.key is NeedsKey.Approval } || bell.account?.rows?.isNotEmpty() == true
+        BellTab.Approvals -> bell.rows.any { it.key is NeedsKey.Approval } || bell.account?.rows.orEmpty().any { it != DeviceRow.Deletion }
         BellTab.Asks -> bell.rows.any { it.key is NeedsKey.Question }
         BellTab.Notices -> true
     }

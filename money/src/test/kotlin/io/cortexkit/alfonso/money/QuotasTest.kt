@@ -114,7 +114,7 @@ class QuotasTest : ScreenTest() {
     @Test fun `provider tile goes to its card and account row opens that account`() {
         val heard = ArrayList<OnQuotas>()
         screen({ QuotasScreen(sample.ready, { heard += it }, {}) }) {
-            onNodeWithText("63%").performTouchInput { click() }
+            onNodeWithContentDescription("ChatGPT, 63%, 5-hour limit left").performTouchInput { click() }
             val accounts = onAllNodesWithContentDescription(mila)
             accounts[accounts.fetchSemanticsNodes().lastIndex].assertIsDisplayed().performTouchInput { click() }
             assertEquals(listOf(OnQuotas.Touched(true), OnQuotas.Touched(false), OnQuotas.Touched(true), OnQuotas.Open(sample.chat), OnQuotas.Touched(false)), heard)

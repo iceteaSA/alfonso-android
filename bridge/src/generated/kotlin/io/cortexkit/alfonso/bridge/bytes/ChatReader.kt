@@ -61,6 +61,7 @@ import io.cortexkit.alfonso.bridge.chat.Whole as WholeOfChat
 import io.cortexkit.alfonso.bridge.chat.Whose as WhoseOfChat
 import io.cortexkit.alfonso.bridge.chat.Why as WhyOfChat
 import io.cortexkit.alfonso.bridge.chat.Words as WordsOfChat
+import io.cortexkit.alfonso.bridge.flat.InApprovalwordsGlanceWords as FlatInApprovalwordsGlanceWords
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InChatAnswer as FlatInChatAnswer
 import io.cortexkit.alfonso.bridge.flat.InChatArrivalOpens as FlatInChatArrivalOpens
@@ -132,9 +133,9 @@ import io.cortexkit.alfonso.bridge.flat.InShellsEnd as FlatInShellsEnd
 import io.cortexkit.alfonso.bridge.flat.InShellsText as FlatInShellsText
 import io.cortexkit.alfonso.bridge.flat.InWordsChange as FlatInWordsChange
 import io.cortexkit.alfonso.bridge.flat.InWordsWritten as FlatInWordsWritten
-import io.cortexkit.alfonso.bridge.flat.PairOfFixedTextAndText as FlatPairOfFixedTextAndText
 import io.cortexkit.alfonso.bridge.flat.PairOfI64AndI64 as FlatPairOfI64AndI64
 import io.cortexkit.alfonso.bridge.flat.PairOfMaybeTextPlainAndText as FlatPairOfMaybeTextPlainAndText
+import io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords as FlatPairOfTextAndInApprovalwordsGlanceWords
 import io.cortexkit.alfonso.bridge.flat.PairOfTextAndText as FlatPairOfTextAndText
 import io.cortexkit.alfonso.bridge.flat.PairOfU32AndU32 as FlatPairOfU32AndU32
 import io.cortexkit.alfonso.bridge.flat.PairOfU64AndMaybeWholeu64 as FlatPairOfU64AndMaybeWholeu64
@@ -163,6 +164,7 @@ internal class ChatReader(private val all: DownReader) {
     private val inChatChangesFiles = FlatInChatChangedFile()
     private val inChatConversationLines = FlatInChatSpokenLine()
     private val inChatConversationPassedOn = FlatInChatPassedOn()
+    private val inChatFactsApprovals = FlatPairOfTextAndInApprovalwordsGlanceWords()
     private val inChatFactsFonsos = FlatInChatNamedFonso()
     private val inChatFactsShows = FlatInChatShows()
     private val inChatFactsStops = FlatInChatStops()
@@ -190,7 +192,7 @@ internal class ChatReader(private val all: DownReader) {
     private val inChatLetterWords = FlatInWordsWritten()
     private val inChatNoteSaid = FlatPairOfTextAndText()
     private val inChatNoticeCard = FlatInDisplayRowCard()
-    private val inChatNoticeDelivery = FlatPairOfFixedTextAndText()
+    private val inChatNoticeDelivery = FlatPairOfTextAndText()
     private val inChatNoticeForm = FlatInDisplayForm()
     private val inChatNoticeLetter = FlatInChatLetter()
     private val inChatOpensAt = FlatInChatPlace()
@@ -205,7 +207,7 @@ internal class ChatReader(private val all: DownReader) {
     private val inChatQuestionAnswers = FlatPairOfMaybeTextPlainAndText()
     private val inChatRowSays = FlatInChatSays()
     private val inChatSaysAnswerAnswer = FlatInChatAnswer()
-    private val inChatSaysArrivalsDelivery = FlatPairOfFixedTextAndText()
+    private val inChatSaysArrivalsDelivery = FlatPairOfTextAndText()
     private val inChatSaysArrivalsRows = FlatInChatLetter()
     private val inChatSaysAsideAsideWords = FlatInWordsWritten()
     private val inChatSaysAsideFlow = FlatInChatFlow()
@@ -240,6 +242,7 @@ internal class ChatReader(private val all: DownReader) {
     private val inChatStretchFromTo = FlatPairOfI64AndI64()
     private val inChatWordsFlow = FlatInChatFlow()
     private val inChatWordsWords = FlatInWordsWritten()
+    private val pairOfTextAndInApprovalwordsGlanceWordsSecond = FlatInApprovalwordsGlanceWords()
 
     fun inChatBatch(from: FlatInChatBatch): BatchOfChat = BatchOfChat(
         page = from.page(),
@@ -271,6 +274,7 @@ internal class ChatReader(private val all: DownReader) {
 
     fun inChatRow(from: FlatInChatRow): RowOfChat = RowOfChat(
         key = from.key(),
+        language = from.language(),
         at = if (from.hasAt()) from.at() else null,
         above = inChatAbove(from.above()),
         under = from.under(),
@@ -297,7 +301,7 @@ internal class ChatReader(private val all: DownReader) {
         )
         FlatInChatSaysVariant.Note -> SaysOfChat.Note(note = inChatNote(from.note(inChatSaysNoteNote)))
         FlatInChatSaysVariant.Arrivals -> SaysOfChat.Arrivals(
-            delivery = from.delivery(inChatSaysArrivalsDelivery)?.let { pairOfFixedTextAndText(it) },
+            delivery = from.delivery(inChatSaysArrivalsDelivery)?.let { pairOfTextAndText(it) },
             rows = list(from.rowsLength()) { inChatLetter(from.rows(inChatSaysArrivalsRows, it)) },
         )
         FlatInChatSaysVariant.Notice -> SaysOfChat.Notice(notice = inChatNotice(from.notice(inChatSaysNoticeNotice)))
@@ -473,7 +477,7 @@ internal class ChatReader(private val all: DownReader) {
 
     fun inChatArrivalOpens(from: FlatInChatArrivalOpens): ArrivalOpensOfChat = when (val variant = from.variant()) {
         FlatInChatArrivalOpensVariant.Conversation -> ArrivalOpensOfChat.Conversation(from = from.from(), to = from.to(), message = from.message())
-        FlatInChatArrivalOpensVariant.Sent -> ArrivalOpensOfChat.Sent(to = from.to(), message = from.sentMessage())
+        FlatInChatArrivalOpensVariant.Sent -> ArrivalOpensOfChat.Sent(to = from.sentTo(), message = from.sentMessage())
         FlatInChatArrivalOpensVariant.Room -> ArrivalOpensOfChat.Room(room = from.room(), seq = from.seq())
         FlatInChatArrivalOpensVariant.Work -> ArrivalOpensOfChat.Work(item = from.item(), task = from.task())
         FlatInChatArrivalOpensVariant.Sidekick -> ArrivalOpensOfChat.Sidekick(id = from.id())
@@ -490,7 +494,7 @@ internal class ChatReader(private val all: DownReader) {
     )
 
     fun inChatNotice(from: FlatInChatNotice): NoticeOfChat = NoticeOfChat(
-        delivery = from.delivery(inChatNoticeDelivery)?.let { pairOfFixedTextAndText(it) },
+        delivery = from.delivery(inChatNoticeDelivery)?.let { pairOfTextAndText(it) },
         letter = inChatLetter(from.letter(inChatNoticeLetter)),
         form = all.display.inDisplayForm(from.form(inChatNoticeForm)),
         card = from.card(inChatNoticeCard)?.let { all.display.inDisplayRowCard(it) },
@@ -567,6 +571,7 @@ internal class ChatReader(private val all: DownReader) {
         isCurrent = from.isCurrent(),
         looking = inChatLooking(from.looking()),
         fonsos = list(from.fonsosLength()) { inChatNamedFonso(from.fonsos(inChatFactsFonsos, it)) },
+        approvals = list(from.approvalsLength()) { pairOfTextAndInApprovalwordsGlanceWords(from.approvals(inChatFactsApprovals, it)) },
     )
 
     fun inChatWhose(from: FlatInChatWhose): WhoseOfChat = when (val variant = from.variant()) {
@@ -601,6 +606,7 @@ internal class ChatReader(private val all: DownReader) {
         FlatInChatWhyVariant.Busy -> WhyOfChat.Busy
         FlatInChatWhyVariant.NotRunning -> WhyOfChat.NotRunning
         FlatInChatWhyVariant.Unreachable -> WhyOfChat.Unreachable
+        FlatInChatWhyVariant.RefusesPhone -> WhyOfChat.RefusesPhone
         FlatInChatWhyVariant.Failed -> WhyOfChat.Failed
         else -> throw BadBytes("WhyOfChat $variant")
     }
@@ -745,11 +751,11 @@ internal class ChatReader(private val all: DownReader) {
 
     fun inChatSpeaker(number: Int): SpeakerOfChat = SpeakerOfChat.entries[number]
 
-    private fun pairOfFixedTextAndText(from: FlatPairOfFixedTextAndText) = Pair(from.first(), from.second())
-
     private fun pairOfI64AndI64(from: FlatPairOfI64AndI64) = Pair(from.first(), from.second())
 
     private fun pairOfMaybeTextPlainAndText(from: FlatPairOfMaybeTextPlainAndText) = Pair(from.first(), from.second())
+
+    private fun pairOfTextAndInApprovalwordsGlanceWords(from: FlatPairOfTextAndInApprovalwordsGlanceWords) = Pair(from.first(), all.approvalwords.inApprovalwordsGlanceWords(from.second(pairOfTextAndInApprovalwordsGlanceWordsSecond)))
 
     private fun pairOfTextAndText(from: FlatPairOfTextAndText) = Pair(from.first(), from.second())
 

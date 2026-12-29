@@ -315,7 +315,7 @@ impl Toy for Computers {
                 let parts = text.iter().flat_map(|paragraph| &paragraph.parts);
                 parts.eq([&Part::Words(summary)])
             }
-            Asks::Review(_) | Asks::CannotBeShown => false,
+            Asks::Words(_) | Asks::Review(_) | Asks::CannotBeShown => false,
         };
         if !is_whole {
             return Err("the sheet doesn't show what is asked".to_owned());
@@ -433,27 +433,33 @@ fn watches(orders: &Orders) -> Vec<Value> {
 fn a_watch_asks_only_for_what_the_computer_announces_in_this_session() {
     let mut phone = Phone::new();
     let all = phone.facts.computers[0].offers.clone();
-    phone.is_in(5, Offers::default(), (false, false));
+    phone.is_in(5, Offers::default(), (false, false, false));
     phone.hears(Event::Facts);
     let begins = phone.hears(Event::Found(Key::passing("closed"), Found::Nothing));
     assert_eq!(watches(&begins), Vec::<Value>::new());
-    phone.is_in(5, all.clone(), (true, true));
+    phone.is_in(5, all.clone(), (true, true, true));
     let orders = phone.hears(Event::Facts);
-    let both = json!({"any_device": true, "reviews": true, "marks": true});
-    assert_eq!(watches(&orders), [both]);
+    assert_eq!(
+        watches(&orders),
+        [json!({"any_device": true, "reviews": true, "marks": true, "words": true})]
+    );
     // Nothing new was said.
     assert_eq!(watches(&phone.hears(Event::Facts)), Vec::<Value>::new());
     for (session, announces, params) in [
-        (6, (false, false), json!({"any_device": true})),
-        (7, (false, true), json!({"any_device": true, "marks": true})),
+        (6, (false, false, false), json!({"any_device": true})),
+        (
+            7,
+            (false, true, false),
+            json!({"any_device": true, "marks": true}),
+        ),
         (
             8,
-            (true, false),
+            (true, false, false),
             json!({"any_device": true, "reviews": true}),
         ),
     ] {
         // What the last session has announced says nothing about this one.
-        phone.is_in(session, Offers::default(), (false, false));
+        phone.is_in(session, Offers::default(), (false, false, false));
         assert_eq!(watches(&phone.hears(Event::Facts)), Vec::<Value>::new());
         phone.is_in(session, all.clone(), announces);
         assert_eq!(watches(&phone.hears(Event::Facts)), [params]);
@@ -465,7 +471,7 @@ fn a_watch_asks_only_for_what_the_computer_announces_in_this_session() {
 fn with_marks_the_time_left_is_known_at_once() {
     let mut phone = Phone::new();
     let all = phone.facts.computers[0].offers.clone();
-    phone.is_in(5, all, (true, true));
+    phone.is_in(5, all, (true, true, false));
     phone.hears(Event::Facts);
     let orders = phone.hears(Event::Found(Key::passing("closed"), Found::Nothing));
     let watch = orders.iter().find_map(|order| match order {
@@ -531,13 +537,14 @@ impl Phone {
         }
     }
 
-    /// Its computer is in this session, where it offers this and announces reviews and marks or doesn't.
-    fn is_in(&mut self, session: u64, offers: Offers, (reviews, marks): (bool, bool)) {
+    /// Its computer is in this session, offering operations and announcing watch capabilities.
+    fn is_in(&mut self, session: u64, offers: Offers, (reviews, marks, words): (bool, bool, bool)) {
         let studio = phone_feature::Computer {
             session: Some(session),
             offers,
             reviews_presence: reviews,
             marks_presence: marks,
+            words_presence: words,
             ..self.facts.computers[0].clone()
         };
         self.facts = Arc::new(Facts {

@@ -34,6 +34,7 @@ impl Pause {
 pub(crate) struct Computer {
     pub session: Option<Session>,
     pub answers: bool,
+    pub refuses_phone: bool,
     patience: BTreeMap<Service, Patience>,
     /// When something last came from it.
     pub heard: Millis,

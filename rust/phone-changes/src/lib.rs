@@ -94,6 +94,10 @@
 //! | leave it to its page, which reads the thing | revoking a permission, a change of a feature |
 //! | the person repeats it, and until then nothing else goes for the same thing | using a saved reset |
 //!
+//! **A service that can know more in a moment is asked again.** It stops a whole chat, for example, and the reply is still ending. Then the
+//! same command goes up to three times more within seven seconds, and the last answer counts. Nobody hears of it before that. When one of
+//! these answers is lost, it's a doubt like any other.
+//!
 //! A refusal that names a wait is tried again after it. **One isn't:** a room that the computer can't make yet, because the person
 //! decides about that. And after a start, a tap that never went out goes only if it does no harm then, see `AfterAStart`.
 //!

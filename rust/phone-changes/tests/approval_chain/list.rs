@@ -1,4 +1,4 @@
-use phone_approval::{Line, State};
+use phone_approval::{Line, SignedLine, State};
 use phone_approval_fakes::sample;
 use phone_signed::Facts;
 use serde_json::{Value, json};
@@ -37,6 +37,7 @@ fn the_row_in_the_list_knows_the_same_cards_as_signed() {
         collect(&recorded(path), &mut cards);
     }
     assert!(cards.len() > 50, "{}", cards.len());
+    let mut asked_again = 0;
     for card in cards {
         let card = with(card, |card| card["state"] = json!("pending"));
         let row = phone_wire::read_approval(&serde_json::value::to_raw_value(&card).unwrap());
@@ -44,17 +45,24 @@ fn the_row_in_the_list_knows_the_same_cards_as_signed() {
         let page = Phone::with(&card).page();
         let signed = page.signed.as_ref().expect("the page says it, too");
         assert_eq!(page.state, State::Open { without: None });
-        assert_eq!(page.line, None::<Line>);
+        // One of them was filed again, because the last approval of its settings couldn't be checked, and says so from the start.
+        let facts = signed.facts.as_deref();
+        let is_again =
+            matches!(facts, Some(Facts::Settings(settings)) if settings.unverified.is_some());
+        asked_again += usize::from(is_again);
+        let line = is_again.then_some(Line::Signed(SignedLine::NotVerified));
+        assert_eq!(page.line, line);
         // No word that nobody has signed is on the page.
         let what = page.what.as_ref().unwrap();
         assert_eq!(
             (&what.title, &what.prompt, what.facts.len()),
             (&None, &None, 0)
         );
-        assert_eq!(page.options[0].label.0, "");
+        assert_eq!(page.options[0].label.text, "");
         let is_install = matches!(signed.facts.as_deref(), Some(Facts::Install(_)));
         assert_eq!(signed.says_itself.is_some(), is_install);
     }
+    assert_eq!(asked_again, 1);
     // An automation that asks for nothing to sign is an ordinary card on both.
     let plain = sample("consent-card-text-v1/flow-install-phone-get.json");
     let raw = serde_json::value::to_raw_value(&plain["result"]).unwrap();

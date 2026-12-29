@@ -1,0 +1,10 @@
+button “Menu”  14,38 44x44
+button “All Fonsos”, chosen  14,92 44x44
+button “Harbour”, not chosen, Idle · active 10m ago · 2 waiting for you  10,150 52x52
+    51,150 6x16 2
+button “Tally”, not chosen, Working · 2 waiting for you  10,209 52x52
+    51,209 6x16 2
+button “Juniper”, not chosen, Working · 2 waiting for you  10,268 52x14
+    51,268 6x16 2
+button “Needs you”, 3  14,290 44x44
+button “Settings”  14,344 44x44

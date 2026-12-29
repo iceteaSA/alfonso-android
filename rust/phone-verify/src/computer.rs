@@ -10,6 +10,8 @@ use crate::turn::Turn;
 const REVIEWS: &str = "presence-review-v1";
 /// It says how much time is left, and when it has sent all that is open.
 const MARKS: &str = "presence-marks-v1";
+/// It takes a watch that asks for the words beside the summary.
+const WORDS: &str = "presence-words-v1";
 
 /// A watch that should be open.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -27,6 +29,7 @@ pub(crate) struct Computer {
     pub offers_watch: bool,
     has_reviews: bool,
     pub has_marks: bool,
+    has_words: bool,
     /// What was said about the key in this session.
     pub key: Option<SigningHere>,
     /// How far its clock is ahead of the steady one.
@@ -57,6 +60,7 @@ impl Computer {
         self.offers_watch = offers_watch;
         self.has_reviews = lists(REVIEWS);
         self.has_marks = lists(MARKS);
+        self.has_words = lists(WORDS);
         self.key = None;
         self.up_since = now;
         self.is_released = false;
@@ -99,6 +103,9 @@ impl Computer {
         }
         if self.has_marks {
             params.insert("marks".to_owned(), Value::Bool(true));
+        }
+        if self.has_words {
+            params.insert("words".to_owned(), Value::Bool(true));
         }
         Some(Watch {
             number: self.number,

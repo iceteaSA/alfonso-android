@@ -51,6 +51,8 @@ pub(crate) struct Held {
     pub title: Option<Arc<str>>,
     pub body: Option<Arc<str>>,
     pub excerpt: Option<Arc<str>>,
+    /// What the reader needs to draw the notice again after a language change.
+    pub phrases: Option<Arc<serde_json::Value>>,
     pub is_said: bool,
     pub is_urgent: bool,
     pub state: State,
@@ -185,6 +187,12 @@ fn read_row(raw: &RawValue, computer: &ComputerKey) -> Result<Held, Option<i64>>
     let is_said = row.get("message").is_some();
     let title = words(&row, "title", limits::TITLE).ok_or(Some(id))?;
     let body = row.text("body");
+    let phrases = row.get("words").and_then(|words| {
+        let phrases = phone_causes::filed::phrases(words.get())?;
+        Some(Arc::new(
+            serde_json::json!({"title": &*title, "body": &body, "words": phrases}),
+        ))
+    });
     let excerpt = (body.as_deref()).and_then(|body| paragraph(body, limits::EXCERPT));
     let body = body.and_then(|body| prose(&body, limits::BODY));
     let state = match row.text("state").ok_or(Some(id))?.as_str() {
@@ -217,6 +225,7 @@ fn read_row(raw: &RawValue, computer: &ComputerKey) -> Result<Held, Option<i64>>
         title: (!is_said || body.is_none()).then_some(title),
         body: body.map(Arc::from),
         excerpt: excerpt.map(Arc::from),
+        phrases,
         is_said,
         is_urgent: row.text("severity").as_deref() == Some("urgent"),
         state,

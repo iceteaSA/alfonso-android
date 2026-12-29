@@ -11,8 +11,8 @@ text “2 notes, 1 reply and 3 marks go with your answer”  24,200 272x36
     24,200 272x36 in 2 lines 2 notes, 1 reply and 3 marks go with your answer
 field “Or answer in your own words, The map, but please turn it so that the harbour is at the bottom.”  16,250 288x61
     16,250 256x42 in 2 lines The map, but please turn it so that the harbour is at the bottom.
-button “Tap again to send it with 2 notes, 1 reply and 3 marks, without your text”  32,360.7 260x44.7
-    45,366.7 234x32.7 in 2 lines Tap again to send it with 2 notes, 1 reply and 3 marks, without your text
+button “Send answer with 2 notes, 1 reply and 3 marks”  32,360.7 260x44.7
+    45,366.7 234x32.7 in 2 lines Send answer with 2 notes, 1 reply and 3 marks
 heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,443 182.7x18
     22,443 182.7x18 ASK JUNIPER A QUESTION
 field “Ask Juniper a question, Ask for clarification, ”  16,469 288x48

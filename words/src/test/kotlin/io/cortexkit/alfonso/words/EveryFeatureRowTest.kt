@@ -220,7 +220,7 @@ class EveryFeatureRowTest {
             "flow_or",
             // The examples have no names of services and events that exist, no zones and few round spans. FeatureWordsTest has these.
             "flow_on_feedback", "flow_on_proposal", "flow_on_review", "flow_daily", "flow_weekdays", "flow_weekly", "flow_in_zone", "flow_every_minutes",
-            "flow_every_hours", "flow_every_days",
+            "flow_every_hours", "flow_every_days", "template_moment_within",
             // Its Fonso has a name in no example of a moved flow. FeatureWordsTest has it.
             "flow_moved_here",
         ),
@@ -703,7 +703,7 @@ class EveryFeatureRowTest {
                 ours(words.start(Start(from, ComputerName("home-pc", null), StartState.Refused(why))))
             }
             for (to in listOf(ComputerName("home-pc", null), null)) {
-                for (why in listOf(Refusal.NoWorkspaceFolder("Home"), Refusal.TargetCannotRead("claustrum"), Refusal.TargetCannotRead(null))) {
+                for (why in listOf(Refusal.TargetIsGone, Refusal.NoProjectFolder("Garden"), Refusal.NoWorkspaceFolder("Home"), Refusal.TargetCannotRead("claustrum"), Refusal.TargetCannotRead(null))) {
                     ours(words.start(Start(from, to, StartState.Refused(why))))
                 }
             }

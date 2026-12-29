@@ -150,10 +150,22 @@ data class Question(
  */
 sealed interface Choice {
     /**
-     * On all computers that have it. Only offered when there are several, or when a removal is to be asked for once
-     * more that is done on its own computer and not confirmed for the others. Those stand in [Kept.Failed].
+     * On all computers that have it. Only offered when it can be removed on several now and on each that has it, or
+     * when a removal is to be asked for once more that is done on its own computer and not confirmed for the others.
+     * Those stand in [Kept.Failed].
      */
     data object Everywhere : Choice
+
+    /**
+     * On each computer where it can be removed now. It's offered in place of [Choice.Everywhere] while it stays in
+     * force on another one: on one that is [Question.silent], or [Question.elsewhere].
+     */
+    data class These(
+        /** These are at least two, in the order of the row. */
+        val computers: List<ComputerName>,
+    ) : Choice {
+        override fun toString() = "These(..)"
+    }
 
     /** Only on this one. */
     data class Only(val computer: ComputerName) : Choice {

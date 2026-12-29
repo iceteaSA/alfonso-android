@@ -40,15 +40,12 @@ public final class InApprovalMedia extends Table {
   public ByteBuffer requestIdAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
   public ByteBuffer requestIdInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
   public int kind() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String output() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer outputAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
-  public ByteBuffer outputInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
-  public String provider() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer providerAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer providerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
-  public String model() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer modelAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer modelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText output() { return output(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText output(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText provider() { return provider(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText provider(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText model() { return model(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText model(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public long estimateNanos() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public boolean hasMaximumNanos() { return 0 != __offset(22); }
   public long maximumNanos() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }

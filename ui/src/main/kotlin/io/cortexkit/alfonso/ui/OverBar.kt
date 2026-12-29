@@ -239,7 +239,11 @@ fun Tray(count: Int, content: @Composable () -> Unit) {
         if (count > before[0]) scroll.animateScrollTo(scroll.maxValue)
         before[0] = count
     }
-    Row(Modifier.fillMaxWidth().horizontalScroll(scroll).padding(start = 8.dp, end = 8.dp, top = 8.dp, bottom = 4.dp), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) { content() }
+    Row(
+        // The field is round there. The row ends before its corners, so that nothing has to be cut off for them while it scrolls.
+        Modifier.fillMaxWidth().padding(horizontal = 6.dp).horizontalScroll(scroll).padding(start = 2.dp, end = 6.dp, top = 8.dp, bottom = 4.dp),
+        Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+    ) { content() }
 }
 
 /** Another file beside the words, with its name and how large it is. */

@@ -348,19 +348,24 @@ impl Calls {
             let call = self.owed.remove(place).call;
             turn.act(Action::DeleteLine(call));
             // The phone may have noticed the end before it heard the reason.
-            if let (Some(better), Some(over)) = (better, &mut self.over)
+            if let (Some(failure), Some(over)) = (better, &mut self.over)
                 && over.page.call == call
                 && let State::Over { why, .. } = &mut over.page.state
                 && why.is_vague()
             {
-                let asks_for_something = better.asks_for_something();
-                let can_try_again = better.can_try_again();
-                *why = better;
-                over.page.can_try_again = can_try_again;
-                if asks_for_something {
-                    // The person has to find it there.
-                    over.page.closes_by_itself = false;
-                    over.until = None;
+                if let Some(better) = failure.why_ended() {
+                    let asks_for_something = better.asks_for_something();
+                    over.page.can_try_again = better.can_try_again();
+                    *why = better;
+                    over.page.causes = failure.causes;
+                    if asks_for_something {
+                        // The person has to find it there.
+                        over.page.closes_by_itself = false;
+                        over.until = None;
+                    }
+                } else if *why == Why::ComputerEnded && over.page.causes.is_none() {
+                    // This is still a generic computer end, but the reply may say what failed.
+                    over.page.causes = failure.causes;
                 }
             }
             return;

@@ -91,6 +91,7 @@ impl Work {
             computer.offers = announced.offers;
             computer.reviews_presence = announced.reviews_presence;
             computer.marks_presence = announced.marks_presence;
+            computer.words_presence = announced.words_presence;
             computer.extras = self.features.extras(computer.session);
             if let Some(doing) = &self.doing {
                 let number = computer.id.0;
@@ -117,7 +118,7 @@ impl Work {
                 .unwrap_or_else(|| Arc::new(work))
         });
         Some(Facts {
-            language: phone_feature::causes::Language::choose(self.app_language),
+            language: self.app_language,
             app_version: if *known.app_version == self.app_version {
                 known.app_version.clone()
             } else {

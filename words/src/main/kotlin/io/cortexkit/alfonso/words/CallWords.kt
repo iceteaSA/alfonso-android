@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.words
 
 import io.cortexkit.alfonso.bridge.CallPage
 import io.cortexkit.alfonso.bridge.ComputerName
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.call.CameraPage
 import io.cortexkit.alfonso.bridge.call.CameraTrouble
 import io.cortexkit.alfonso.bridge.call.Doing
@@ -14,7 +15,7 @@ import io.cortexkit.alfonso.bridge.call.Why as CallWhy
 /**
  * The words of a call with a Fonso: its page, the bar over other pages, and what Android's call notification says.
  *
- * The notification's two texts are the ones of `call/` ("Connecting…", "Voice call"), so one thing has one name there and
+ * The notification's two texts are the ones that `call/` shows ("Connecting…", "Voice call"), so one thing has one name there and
  * here. What was said on the call stands as [Line.Own], never inside our sentence. The card of an ended call and the page
  * of its whole conversation get their finished sentences from `phone-chat`.
  */
@@ -56,7 +57,7 @@ object CallWords {
 
     /** The one line for what happens on the call page ("Connecting…", "Looking it up", "Passed to Juniper", an end). */
     fun status(page: CallPage, computer: ComputerName? = null): Sentence? = when (val state = page.state) {
-        is CallState.Over -> why(state.why, state.wasRunning, page.name, computer)
+        is CallState.Over -> why(page, computer)
         CallState.Connecting -> say(R.string.call_notice_connecting)
         is CallState.Running -> runningStatus(page, state, computer)
     }
@@ -119,8 +120,10 @@ object CallWords {
 
     // ---- Why a call is over, or couldn't start ----
 
-    fun why(page: CallPage, computer: ComputerName? = null): Sentence? =
-        (page.state as? CallState.Over)?.let { why(it.why, it.wasRunning, page.name, computer) }
+    fun cause(page: CallPage): Trouble? = page.trouble.takeIf { page.state is CallState.Over }
+
+    fun why(page: CallPage, computer: ComputerName? = null): Sentence? = cause(page)?.says?.applicationSentence()
+        ?: (page.state as? CallState.Over)?.let { why(it.why, it.wasRunning, page.name, computer) }
 
     fun why(why: CallWhy, wasRunning: Boolean, name: String? = null, computer: ComputerName? = null): Sentence = when (why) {
         CallWhy.HungUp, CallWhy.ComputerEnded -> say(R.string.call_ended)
@@ -136,6 +139,12 @@ object CallWords {
             why.card != null -> say(R.string.call_start_spend_card)
             else -> say(R.string.call_start_spend)
         }
+        is CallWhy.SpendingNotChecked -> say(
+            when {
+                why.unsettled -> if (wasRunning) R.string.call_end_spend_unsettled else R.string.call_start_spend_unsettled
+                else -> if (wasRunning) R.string.call_end_spend_not_checked else R.string.call_start_spend_not_checked
+            },
+        )
         CallWhy.ModelsWithdrawn -> say(if (wasRunning) R.string.call_end_models else R.string.call_start_models)
         CallWhy.ModelsUnchecked -> say(if (wasRunning) R.string.call_ended else R.string.call_cant_start_unchecked)
         CallWhy.VoiceStaysHome -> say(if (wasRunning) R.string.call_end_stays_home else R.string.call_start_stays_home)

@@ -30,7 +30,7 @@ class CallPlaceTest {
 
     private val juniper = FonsoId("juniper")
     private val one = CallNumber(1, 2)
-    private val runs = CallPage(one, juniper, "Juniper", null, card = null, State.Running(0), Face(null, null), false, false, CameraPage.NotOffered, null, null, false, false, false)
+    private val runs = CallPage(one, juniper, "Juniper", null, card = null, trouble = null, State.Running(0), Face(null, null), false, false, CameraPage.NotOffered, null, null, false, false, false)
     private val failed = runs.copy(state = State.Over(Why.SoundFailed, wasRunning = true))
     private val ended = runs.copy(state = State.Over(Why.HungUp, wasRunning = true), closesByItself = true)
 

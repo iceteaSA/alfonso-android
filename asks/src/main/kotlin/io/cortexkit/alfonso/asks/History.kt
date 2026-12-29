@@ -1,5 +1,8 @@
 package io.cortexkit.alfonso.asks
 
+import io.cortexkit.alfonso.ui.dotted
+import io.cortexkit.alfonso.words.Line
+
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -230,9 +233,22 @@ private fun Answered(row: Row, page: HistoryPage, words: HistoryWords, opens: ()
         else -> Start.AFace(face, FaceSize.Small)
     }
     val look = if (row.given.effect == Effect.NotAllowed) MarkLook.Wrong else MarkLook.Strong
+    val wording = row.wording
+    val asked = wording.read("summary", excerpt = true) ?: when (val line = words.asked(row)) {
+        is Line.Own -> wording.written("summary", line.text)
+        is Line.Ours -> say(line)
+    }
+    val answer = wording.read("choice/answer", excerpt = true) ?: when (val line = words.answer(row.given)) {
+        is Line.Own -> wording.written("choice/answer", line.text)
+        is Line.Ours -> say(line)
+    }
+    val result = if (wording == null) say(words.result(row)) else dotted(listOfNotNull(answer, say(words.by(row)), words.computer(row)?.let { say(it) }))
+    val asker = if (row.who is Who.Other && row.what is What.Request) {
+        wording.read("subject/label", excerpt = true)?.let { dotted(listOfNotNull(it, words.forWhom(row)?.let { note -> say(note) })) }
+    } else null
     RowPart(
-        say(words.asked(row)), words.asker(row)?.let { say(it) }, start, End.Value(say(words.time(row))), opens,
-        note = say(words.result(row)), noteTone = Tone.Soft, noteMarks = listOf(Mark(say(words.answer(row.given)), look)), isFromTop = true,
+        asked, asker ?: words.asker(row)?.let { say(it) }, start, End.Value(say(words.time(row))), opens,
+        note = result, noteTone = Tone.Soft, noteMarks = listOf(Mark(answer, look)), isFromTop = true,
     )
 }
 

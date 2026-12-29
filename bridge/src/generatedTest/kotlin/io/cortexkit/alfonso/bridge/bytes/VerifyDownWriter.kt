@@ -53,6 +53,13 @@ internal class VerifyDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInVerifyAsks.addList(to, list)
             FlatInVerifyAsks.endInVerifyAsks(to)
         }
+        is AsksOfVerify.Words -> {
+            val wordsList = places(from.list) { all.cardwords.inCardwordsParagraph(it) }
+            FlatInVerifyAsks.startInVerifyAsks(to)
+            FlatInVerifyAsks.addVariant(to, FlatInVerifyAsksVariant.Words)
+            FlatInVerifyAsks.addWordsList(to, wordsList)
+            FlatInVerifyAsks.endInVerifyAsks(to)
+        }
         is AsksOfVerify.Review -> {
             val review = inVerifyReview(from.review)
             FlatInVerifyAsks.startInVerifyAsks(to)

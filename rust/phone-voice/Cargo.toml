@@ -6,6 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+phone-causes = { path = "../phone-causes" }
 # For the names of computers and Fonsos, and for how a call has ended.
 chat-outbox.workspace = true
 # What this has in common with every other upload in pieces.

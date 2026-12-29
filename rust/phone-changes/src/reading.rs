@@ -27,6 +27,9 @@ pub(crate) enum Read {
     DidNotRun,
     /// The service has passed it on and has lost the answer, so nobody knows whether it ran.
     Lost,
+    /// The service knows the change by its id and can know more in a moment, so the same is asked again for a short while. This is what the
+    /// answer means if it still says so then.
+    AskAgain(Box<Self>),
     /// It can't be read, or its word isn't known. The computer has taken the change, and nobody knows what came of it.
     Unclear(Option<String>),
 }

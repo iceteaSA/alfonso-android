@@ -2,6 +2,8 @@ package io.cortexkit.alfonso.push
 
 import io.cortexkit.alfonso.bridge.AlertFile
 import io.cortexkit.alfonso.bridge.AlertSays
+import io.cortexkit.alfonso.bridge.alerts.AlertText
+import io.cortexkit.alfonso.bridge.alerts.Fixed
 import io.cortexkit.alfonso.bridge.Came
 import io.cortexkit.alfonso.bridge.Does
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -33,7 +35,7 @@ class AlertDeskTest {
 
     private val file = object : AlertFile {
         override fun key() = keyOfFile
-        override fun arrived(came: Came, onScreen: List<String>, key: ByteArray?, timeOfDay: Long): AlertSays? {
+        override fun arrived(came: Came, onScreen: List<String>, key: ByteArray?, timeOfDay: Long, language: String): AlertSays? {
             usedKey = key?.copyOf()
             steps += "asked with $onScreen"
             return says
@@ -105,7 +107,7 @@ class AlertDeskTest {
     private val desk = AlertDesk(file, screen, key, around)
 
     private fun show(tag: String, ticket: String = "1", group: Group = Group.Asks, face: String? = null, timeout: Long? = null) =
-        Show(tag, group, "Mila", "Which one?", "A decision needs you", face, Ticket(ticket), Target.Chat(FonsoId(tag)), timeout, false)
+        Show(tag, group, AlertText.Written("Mila"), AlertText.Written("Which one?"), AlertText.Fixed(Fixed.Decision), face, Ticket(ticket), Target.Chat(FonsoId(tag)), timeout, false)
 
     private fun arrives(does: Does, tells: Tells? = null): Tells? {
         says = AlertSays(does, 7, tells)

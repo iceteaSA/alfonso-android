@@ -90,10 +90,11 @@ fun DiagnosticsScreen(record: RecordFacts?, pieces: List<PieceOfRecord?>, sharin
 /** Every line that would go out. */
 @Composable
 private fun RecordPage(pieces: List<PieceOfRecord?>, asks: (Int) -> Unit, back: () -> Unit) = Page(say(R.string.diag_preview), back, say(R.string.page_back)) {
+    val hasLines = pieces.any { it is PieceOfRecord.Lines }
     pieces.forEachIndexed { number, piece ->
         when (piece) {
             null -> item("piece $number") { Unread { asks(number) } }
-            PieceOfRecord.Failed -> item("piece $number") { Box(Modifier.padding(horizontal = 22.dp, vertical = 3.dp)) { Paragraph(say(R.string.diag_failed)) } }
+            PieceOfRecord.Failed -> item("piece $number") { Box(Modifier.padding(horizontal = 22.dp, vertical = 3.dp)) { Paragraph(say(if (hasLines) R.string.diag_missing else R.string.diag_failed)) } }
             is PieceOfRecord.Lines -> piece.lines.forEachIndexed { at, line ->
                 item("$number $at") { Box(Modifier.padding(horizontal = 22.dp, vertical = 3.dp)) { Paragraph(own(line), Letters.Code) } }
             }

@@ -221,11 +221,12 @@ fun StopButton(name: Words, onHeld: () -> Unit, press: Press = Press.Yes) {
 /**
  * The button that runs a command, in the place of "send".
  *
+ * @param said what TalkBack says, where that's more than what stands there.
  * @param isHeld it has to be held for [HELD_FOR]. It fills from its beginning meanwhile.
  * @param onPress with whether it was held for the whole time. A short tap on one that has to be held comes, too, so that the page can say it.
  */
 @Composable
-fun RunButton(words: Words, isHeld: Boolean, onPress: (wasHeld: Boolean) -> Unit, isOn: Boolean = true) {
+fun RunButton(words: Words, isHeld: Boolean, onPress: (wasHeld: Boolean) -> Unit, isOn: Boolean = true, said: Words = words) {
     val look = colors
     val fill = if (isOn) look.button else look.chosen
     val ink = if (isOn) look.onButton else look.soft
@@ -242,7 +243,10 @@ fun RunButton(words: Words, isHeld: Boolean, onPress: (wasHeld: Boolean) -> Unit
                 }
             }.heightIn(min = 36.dp).padding(horizontal = 14.dp, vertical = 7.dp),
             Alignment.Center,
-        ) { Text(words, TextLook.smallButton, ink, align = TextAlign.Center) }
+        ) {
+            val says = if (said == words) Modifier else Modifier.clearAndSetSemantics { contentDescription = said.said }
+            Text(words, TextLook.smallButton, ink, says, align = TextAlign.Center)
+        }
     }
     val press = if (isOn) Press.Yes else Press.UnderWay
     if (!isHeld) {
@@ -250,7 +254,7 @@ fun RunButton(words: Words, isHeld: Boolean, onPress: (wasHeld: Boolean) -> Unit
         return Box(Modifier.roomForFinger().then(quiet), Alignment.Center) { body(null) }
     }
     val holding = rememberHolding({ onPress(true) }, { onPress(false) })
-    Box(Modifier.heldButton(words, holding, press) { onPress(true) }.roomForFinger(), Alignment.Center) {
+    Box(Modifier.heldButton(said, holding, press) { onPress(true) }.roomForFinger(), Alignment.Center) {
         Box(Modifier.clearAndSetSemantics {}) { body(holding) }
     }
 }
@@ -302,7 +306,7 @@ private fun Modifier.heldButton(name: Words, holding: Holding, press: Press, onH
     if (press == Press.Yes) onClick { onHeld(); true } else disabled()
 }.then(if (press == Press.Yes) Modifier.pointerInput(holding) { with(holding) { watches() } } else Modifier)
 
-/** A command in the field, in place of the words, with the button that runs it. When both are too long for one line, the button's words are enough. */
+/** A command in the field, in place of the words, with the button that runs it. A name that is too long for the rest of the line is cut off at its end. */
 @Composable
 fun CommandInBar(title: Words, remove: Words?, onRemove: () -> Unit, run: (@Composable () -> Unit)? = null) {
     val look = colors
@@ -331,19 +335,17 @@ fun CommandInBar(title: Words, remove: Words?, onRemove: () -> Unit, run: (@Comp
         val cross = close.measure(loose)
         // Beside the cross there's room for a finger already.
         val bare = inside + mark.width + cross.width
-        val wanted = name.maxIntrinsicWidth(constraints.maxHeight) + between
-        val endWants = end.maxIntrinsicWidth(constraints.maxHeight)
-        val isWhole = endWants == 0 || bare + wanted + gap + endWants <= constraints.maxWidth
-        val words = if (isWhole) name.measure(loose.copy(maxWidth = (constraints.maxWidth - bare - between).coerceAtLeast(0))) else null
-        val chipWidth = bare + if (words == null) 0 else words.width + between
-        val run = end.measure(loose.copy(maxWidth = (constraints.maxWidth - chipWidth - gap).coerceAtLeast(0)))
+        val run = end.measure(loose.copy(maxWidth = (constraints.maxWidth - bare - between - gap).coerceAtLeast(0)))
+        val atEnd = if (run.width == 0) 0 else gap + run.width
+        val words = name.measure(loose.copy(maxWidth = (constraints.maxWidth - bare - between - atEnd).coerceAtLeast(0)))
+        val chipWidth = bare + words.width + between
         val chipHeight = maxOf(32.dp.roundToPx(), mark.height + 8.dp.roundToPx())
         val behind = back.measure(Constraints.fixed(chipWidth, chipHeight))
         val height = maxOf(44.dp.roundToPx(), run.height - 4.dp.roundToPx(), chipHeight)
         layout(constraints.maxWidth, height) {
             behind.placeRelative(0, (height - chipHeight) / 2)
             mark.placeRelative(inside, (height - mark.height) / 2)
-            words?.placeRelative(inside + mark.width + between, (height - words.height) / 2)
+            words.placeRelative(inside + mark.width + between, (height - words.height) / 2)
             cross.placeRelative(chipWidth - cross.width, (height - cross.height) / 2)
             run.placeRelative(constraints.maxWidth - run.width, (height - run.height) / 2)
         }
@@ -464,7 +466,7 @@ fun SpeakingStrip(levels: Levels, time: Words, said: Words, buttons: (@Composabl
 fun BarWords(words: Words, said: Words = words, sign: BarSign? = null, end: (@Composable () -> Unit)? = null) {
     val look = colors
     val isWarning = sign == BarSign.Throws
-    InPlaceOfField(end, { first, width -> width >= first.minIntrinsicWidth(Constraints.Infinity) && first.minIntrinsicHeight(width) <= 42.dp.toPx() * fontScale }) {
+    BarContent(end) {
         Row(Modifier.semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(9.dp), Alignment.CenterVertically) {
             when (sign) {
                 BarSign.Works -> Wheel()
@@ -478,6 +480,12 @@ fun BarWords(words: Words, said: Words = words, sign: BarSign? = null, end: (@Co
             )
         }
     }
+}
+
+/** Use the field's width to decide whether its actions go beside the text or below it. */
+@Composable
+fun BarContent(end: (@Composable () -> Unit)?, content: @Composable () -> Unit) {
+    InPlaceOfField(end, { first, width -> width >= first.minIntrinsicWidth(Constraints.Infinity) && first.minIntrinsicHeight(width) <= 42.dp.toPx() * fontScale }, content)
 }
 
 /** The quiet way out beside the button that somebody most likely wants: "Cancel", "Discard". */

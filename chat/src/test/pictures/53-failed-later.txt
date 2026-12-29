@@ -14,7 +14,7 @@ button “Juniper, Tue 5:21 PM, 4 %. That’s flatter than the ramp at the stati
     32,334 50.7x21 Juniper
     260.3,335.3 67.7x18 Tue 5:21 PM
     32,362 296x46 in 2 lines 4 %. That’s flatter than the ramp at the station.
-heading “Couldn’t search this chat.”  62,472 236.3x28.7
-    62,472 236.3x28.7 Couldn’t search this chat.
-button “Try again”  137.7,525.7 85x34
-    150.7,534.7 59x16.3 Try again
+heading “studio can’t be reached right now, so older messages aren’t searched.”  24,472 312x84.7
+    24,472 312x84.7 in 3 lines studio can’t be reached right now, so older messages aren’t searched.
+button “Try again”  137.7,581.7 85x34
+    150.7,590.7 59x16.3 Try again

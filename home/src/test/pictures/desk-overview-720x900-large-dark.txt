@@ -22,7 +22,7 @@ one of several “Needs you 2, Needs you”, not chosen  175.3,96 173.3x50.7
     188.3,103 128x36.7 Needs you
 one of several “Working 3, Working”, not chosen  355.7,96 147.7x50.7
     368.7,103 102x36.7 Working
-one of several “Idle 4, Idle”, not chosen  510.3,96 91.7x50.7
+one of several “Idle 5, Idle”, not chosen  510.3,96 91x50.7
     523.3,103 45x36.7 Idle
 button “Harbour, Idle · active 10m ago, 2 waiting for you, Both drafts of the walk are ready. You choose which one goes to print.”  92,154.7 298x304
     157,168.7 102.7x37 Harbour

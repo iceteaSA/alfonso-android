@@ -33,24 +33,31 @@ public final class Arrived extends Table {
   public int onScreenLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
   public StringVector onScreenVector() { return onScreenVector(new StringVector()); }
   public StringVector onScreenVector(StringVector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public String language() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer languageAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer languageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
 
   public static int createArrived(FlatBufferBuilder builder,
       int whatOffset,
-      int onScreenOffset) {
-    builder.startTable(2);
+      int onScreenOffset,
+      int languageOffset) {
+    builder.startTable(3);
+    Arrived.addLanguage(builder, languageOffset);
     Arrived.addOnScreen(builder, onScreenOffset);
     Arrived.addWhat(builder, whatOffset);
     return Arrived.endArrived(builder);
   }
 
-  public static void startArrived(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startArrived(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addWhat(FlatBufferBuilder builder, int whatOffset) { builder.addOffset(0, whatOffset, 0); }
   public static void addOnScreen(FlatBufferBuilder builder, int onScreenOffset) { builder.addOffset(1, onScreenOffset, 0); }
   public static int createOnScreenVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startOnScreenVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addLanguage(FlatBufferBuilder builder, int languageOffset) { builder.addOffset(2, languageOffset, 0); }
   public static int endArrived(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // what
+    builder.required(o, 8);  // language
     return o;
   }
 

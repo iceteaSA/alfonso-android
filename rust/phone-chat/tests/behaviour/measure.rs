@@ -65,7 +65,8 @@ fn measure_how_long_a_kept_chat_takes_to_open() {
         let mut read = Vec::new();
         let mut first = Vec::new();
         for _ in 0..31 {
-            let mut chats = phone_chat::Chats::new(phone_chat::Zone::Utc);
+            let mut chats =
+                phone_chat::Chats::new(phone_chat::Zone::Utc, sentences::Language::English);
             let open = Event::Open {
                 page: PAGE.into(),
                 at: Some(address(STUDIO, &key)),

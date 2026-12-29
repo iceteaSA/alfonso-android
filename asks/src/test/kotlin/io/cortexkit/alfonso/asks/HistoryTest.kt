@@ -16,6 +16,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Lacks
+import io.cortexkit.alfonso.bridge.approval.At as CardAt
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.approval.Kind
 import io.cortexkit.alfonso.bridge.approval.NoCheck
@@ -67,7 +68,7 @@ class HistoryTest : ScreenTest() {
     private val there = By.You(Device.AlfonsoOn("studio"))
 
     private fun row(id: String, ago: Long, who: Named, asked: String, effect: Effect, answer: String?, by: By, what: What = request) =
-        Row(RowKey(id), NOW - ago * MINUTE, Who.Fonso(who), emptyList(), what, CardText(asked), Given(effect, answer?.let(::CardText)), by, null)
+        Row(RowKey(id), NOW - ago * MINUTE, Who.Fonso(who), emptyList(), what, CardText(asked, CardAt.Piece), Given(effect, answer?.let { CardText(it, CardAt.Piece) }), by, null, wording = null)
 
     private val today = listOf(
         row("1", 4, juniper, "Run a command outside the sandbox", Effect.Allowed, "Allowed once", here),
@@ -92,12 +93,12 @@ class HistoryTest : ScreenTest() {
     private val question = QuestionId::class.java.getDeclaredMethod("box-impl", Long::class.java).invoke(null, 4L) as QuestionId
 
     private fun text(vararg lines: String) = lines.map { Paragraph(listOf(Part.Words(it))) }
-    private fun detail(label: String?, text: String, isCommand: Boolean = false) = Detail(label?.let(::CardText), text(text), isCommand)
+    private fun detail(label: String?, text: String, isCommand: Boolean = false) = Detail(label?.let { CardText(it, CardAt.Piece) }, text(text), isCommand)
 
     private val answer = Answer(
-        RowKey("2"), NOW - 19 * MINUTE + 9_000, studio, Who.Fonso(juniper), emptyList(), request, null, CardText("Use “printer-key” for harbour-print.example"), emptyList(), null,
+        RowKey("2"), NOW - 19 * MINUTE + 9_000, studio, Who.Fonso(juniper), emptyList(), request, null, CardText("Use “printer-key” for harbour-print.example", CardAt.Piece), emptyList(), null,
         listOf(detail("Secret", "printer-key"), detail("Sent only to", "harbour-print.example"), detail("What for", "“Order 200 prints of the handout.”")), emptyList(), emptyList(), emptyList(),
-        Given(Effect.Allowed, CardText("Always allowed")), there, isVerified = true, isShortened = false, isIncomplete = false, listOf(juniper),
+        Given(Effect.Allowed, CardText("Always allowed", CardAt.Piece)), there, isVerified = true, isShortened = false, isIncomplete = false, listOf(juniper), wording = null,
     )
     private val opened = shown().copy(answer = OpenAnswer(answer, Face("Juniper.png", null)))
 
@@ -108,10 +109,30 @@ class HistoryTest : ScreenTest() {
     fun `one answer`() = looks("answer", Display.all) { Shown(opened) }
 
     @Test
+    fun `an answer reads its display words without replacing the filed command`() {
+        val language = io.cortexkit.alfonso.bridge.sentences.Language.German
+        fun line(text: String) = listOf(io.cortexkit.alfonso.bridge.causes.Paragraph(listOf(
+            io.cortexkit.alfonso.bridge.sentences.Sentence(language, listOf(io.cortexkit.alfonso.bridge.sentences.Piece.Words(text))),
+        )))
+        val read = io.cortexkit.alfonso.bridge.history.EntryWording("de", listOf(
+            "choice/answer" to line("Einmal erlaubt"),
+            "details/0/value" to line("Not the command"),
+            "title" to line("Drucker verwenden"),
+        ))
+        val one = answer.copy(wording = read, facts = emptyList(), details = listOf(detail("Command", "echo orchard", true)))
+        screen({ Shown(opened.copy(answer = OpenAnswer(one, null))) }, Display.Long) {
+            onNodeWithText("Drucker verwenden").assertExists()
+            onNodeWithText("echo orchard").assertExists()
+            onNodeWithText("Einmal erlaubt").assertExists()
+            onNodeWithText("Not the command").assertDoesNotExist()
+        }
+    }
+
+    @Test
     fun `an answer with everything`() = looks("answer-parts") {
         val more = answer.copy(
-            who = Who.Worker(juniper, CardText("Drawing the map")), forWhom = listOf(wren), title = null, prompt = text("May the worker run this on studio?"), target = Target("app", CardText("Terminal"), null), facts = emptyList(),
-            details = listOf(detail("Command", "apt-get install ghostscript --yes", true)), refused = listOf(detail(null, "The folder of the letters")), picked = listOf(CardText("Only this project")),
+            who = Who.Worker(juniper, CardText("Drawing the map", CardAt.Piece)), forWhom = listOf(wren), title = null, prompt = text("May the worker run this on studio?"), target = Target("app", CardText("Terminal", CardAt.Piece), null), facts = emptyList(),
+            details = listOf(detail("Command", "apt-get install ghostscript --yes", true)), refused = listOf(detail(null, "The folder of the letters")), picked = listOf(CardText("Only this project", CardAt.Piece)),
             given = Given(Effect.NotKnown, null), by = By.NotKnown, isVerified = false, isShortened = true, isIncomplete = true, permissionsOf = emptyList(),
         )
         Shown(opened.copy(answer = OpenAnswer(more, null)))
@@ -135,8 +156,8 @@ class HistoryTest : ScreenTest() {
     @Test
     fun `what became of deleting`() = looks("history-deleted") {
         val all = listOf(Deleting.Sending to false, Deleting.Done to true, Deleting.NoCheck(NoCheck.entries.first()) to true, Deleting.NotKnown to true)
-        val deleted = Row(RowKey("d"), NOW - 2 * MINUTE, Who.NotNamed, emptyList(), What.HistoryDeleted, null, Given(Effect.Deleted, null), here, null)
-        val given = Row(RowKey("g"), NOW - 3 * MINUTE, Who.NotNamed, listOf(wren, juniper), What.PermissionGiven, CardText("Read tides.example"), Given(Effect.Allowed, CardText("Always allowed")), here, studio)
+        val deleted = Row(RowKey("d"), NOW - 2 * MINUTE, Who.NotNamed, emptyList(), What.HistoryDeleted, null, Given(Effect.Deleted, null), here, null, wording = null)
+        val given = Row(RowKey("g"), NOW - 3 * MINUTE, Who.NotNamed, listOf(wren, juniper), What.PermissionGiven, CardText("Read tides.example", CardAt.Piece), Given(Effect.Allowed, CardText("Always allowed", CardAt.Piece)), here, studio, wording = null)
         Shown(shown(page.copy(rows = listOf(deleted, given), deletions = all.mapIndexed { at, (how, isOver) -> Deletion(studio.copy(key = ComputerKey("$at")), how, isOver) })))
     }
 

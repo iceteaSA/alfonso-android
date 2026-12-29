@@ -87,7 +87,7 @@ fun RoomScreen(
     val clock = clock()
     val words = remember(known, clock) { PostWords(known.computers, { null }, known.isOffline, clock) }
     val facts = page?.facts
-    val why = timed { now -> facts?.let { RoomWords.above(it, now) } }
+    val why = timed { now -> facts?.let { RoomWords.above(it, now, rows.isNotEmpty()) } }
     val moved = rememberMoved(talk, facts?.goal, does)
     if (page != null) {
         ComesNear(talk, page, does)

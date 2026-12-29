@@ -46,7 +46,7 @@ fn every_recorded_case_ends_as_the_push_service_says() {
                     assert_eq!(show.not_opened, None, "{name}");
                 } else {
                     assert_eq!(
-                        (&*show.title, &*show.text),
+                        (english(&show.title).as_str(), english(&show.text).as_str()),
                         ("Alfonso", text.as_str().unwrap())
                     );
                 }

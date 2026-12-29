@@ -32,19 +32,23 @@ public final class InNotesWay extends Table {
   public ByteBuffer numberAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer numberInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
   public int end() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean isMoving() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String question() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer questionAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer questionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InNotesCount holds() { return holds(new io.cortexkit.alfonso.bridge.flat.InNotesCount()); }
+  public io.cortexkit.alfonso.bridge.flat.InNotesCount holds(io.cortexkit.alfonso.bridge.flat.InNotesCount obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean isMoving() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String question() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer questionAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer questionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
 
   public static int createInNotesWay(FlatBufferBuilder builder,
       int variant,
       int numberOffset,
       int end,
+      int holdsOffset,
       boolean isMoving,
       int questionOffset) {
-    builder.startTable(5);
+    builder.startTable(6);
     InNotesWay.addQuestion(builder, questionOffset);
+    InNotesWay.addHolds(builder, holdsOffset);
     InNotesWay.addNumber(builder, numberOffset);
     InNotesWay.addIsMoving(builder, isMoving);
     InNotesWay.addEnd(builder, end);
@@ -52,12 +56,13 @@ public final class InNotesWay extends Table {
     return InNotesWay.endInNotesWay(builder);
   }
 
-  public static void startInNotesWay(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInNotesWay(FlatBufferBuilder builder) { builder.startTable(6); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addNumber(FlatBufferBuilder builder, int numberOffset) { builder.addOffset(1, numberOffset, 0); }
   public static void addEnd(FlatBufferBuilder builder, int end) { builder.addByte(2, (byte) end, (byte) 0); }
-  public static void addIsMoving(FlatBufferBuilder builder, boolean isMoving) { builder.addBoolean(3, isMoving, false); }
-  public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(4, questionOffset, 0); }
+  public static void addHolds(FlatBufferBuilder builder, int holdsOffset) { builder.addOffset(3, holdsOffset, 0); }
+  public static void addIsMoving(FlatBufferBuilder builder, boolean isMoving) { builder.addBoolean(4, isMoving, false); }
+  public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(5, questionOffset, 0); }
   public static int endInNotesWay(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

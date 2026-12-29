@@ -1,5 +1,7 @@
 package io.cortexkit.alfonso.bridge
 
+import io.cortexkit.alfonso.bridge.alerts.AlertText
+import io.cortexkit.alfonso.bridge.alerts.Fixed
 import io.cortexkit.alfonso.bridge.alerts.Group
 import io.cortexkit.alfonso.bridge.alerts.Show
 import io.cortexkit.alfonso.bridge.alerts.Target
@@ -55,10 +57,10 @@ class AlertFileTest {
         assertTrue(wrapped.contentEquals(file.key()))
         val question = question("a", 5, """, "agentName": "Mila", "quiet": true""")
         // Nothing is remembered before it's shown.
-        repeat(2) { assertEquals("Which one?", arrives(question).shows.text) }
+        repeat(2) { assertEquals(AlertText.Written("Which one?"), arrives(question).shows.text) }
         val says = arrives(question)
         val show = says.shows
-        assertEquals(listOf("a", Group.Asks, "Mila", "A decision needs you", true), listOf(show.tag, show.group, show.title, show.publicText, show.quiet))
+        assertEquals(listOf("a", Group.Asks, AlertText.Written("Mila"), AlertText.Fixed(Fixed.Decision), true), listOf(show.tag, show.group, show.title, show.publicText, show.quiet))
         assertNull(says.tells)
         file.done(says.receipt)
         assertEquals(Does.Nothing, arrives(question).does)
@@ -80,7 +82,7 @@ class AlertFileTest {
         prepare()
         for (bad in listOf(null, ByteArray(32), ByteArray(5))) {
             val says = file.arrived(question("a", 5), emptyList(), bad, System.currentTimeMillis())!!
-            assertEquals("A decision needs you", says.shows.text)
+            assertEquals(AlertText.Fixed(Fixed.Decision), says.shows.text)
             assertEquals(Target.Bell, file.tap(says.shows.ticket!!))
         }
     }
@@ -89,7 +91,7 @@ class AlertFileTest {
     fun `what Google has thrown away, and an alert of the account`() {
         prepare()
         val dropped = arrives(Came.Dropped).shows
-        assertEquals("You have new notices" to Target.Bell, dropped.text to file.tap(dropped.ticket!!))
+        assertEquals(AlertText.Fixed(Fixed.Notices) to Target.Bell, dropped.text to file.tap(dropped.ticket!!))
         val account = arrives(Came.Message(listOf("v" to "1", "server_notice" to "device", "id" to "n")))
         assertEquals(Tells.Account to Target.Account, account.tells to account.shows.target)
     }
@@ -104,10 +106,10 @@ class AlertFileTest {
         }
         assertNull(planted("alertKey") { file.key() })
         val says = planted("alert") { arrives(question) }
-        assertEquals(listOf("a", "A decision needs you", Group.Asks, null, 0L), says.shows.run { listOf(tag, text, group, ticket, says.receipt) })
+        assertEquals(listOf("a", AlertText.Fixed(Fixed.Decision), Group.Asks, null, 0L), says.shows.run { listOf(tag, text, group, ticket, says.receipt) })
         val good = arrives(question)
         planted("alertDone") { file.done(good.receipt) }
-        assertEquals("it isn't remembered, so it shows once more", "Which one?", arrives(question).shows.text)
+        assertEquals("it isn't remembered, so it shows once more", AlertText.Written("Which one?"), arrives(question).shows.text)
         val ticket = good.shows.ticket!!
         assertNull(planted("tap") { file.tap(ticket) })
         planted("wasOpened") { file.wasOpened(ticket) }
@@ -152,7 +154,7 @@ class AlertFileTest {
                 val began = System.nanoTime()
                 val says = arrives(question)
                 assertEquals("question-$number", says.shows.tag)
-                val couldBeRead = says.shows.text == "Which one?"
+                val couldBeRead = says.shows.text == AlertText.Written("Which one?")
                 if (couldBeRead) opened++
                 file.done(says.receipt)
                 times += System.nanoTime() - began
@@ -161,7 +163,7 @@ class AlertFileTest {
                 // A core that begins puts its own keys there. An alert that came just then has only the fixed text, and shows its words when it comes
                 // once more.
                 if (!couldBeRead && again.does is Does.Show) {
-                    assertEquals("$number", "Which one?", again.shows.text)
+                    assertEquals("$number", AlertText.Written("Which one?"), again.shows.text)
                     file.done(again.receipt)
                     again = arrives(question, onScreen)
                 }

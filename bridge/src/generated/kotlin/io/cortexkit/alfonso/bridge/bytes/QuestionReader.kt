@@ -535,6 +535,7 @@ internal class QuestionReader(private val all: DownReader) {
 
     fun inQuestionCan(from: FlatInQuestionCan): CanOfQuestion = CanOfQuestion(
         send = (if (from.hasSend()) inQuestionNotYet(from.send()) else null)?.let { Allowed.No(it) } ?: Allowed.Yes,
+        sendWords = (if (from.hasSendWords()) inQuestionNotYet(from.sendWords()) else null)?.let { Allowed.No(it) } ?: Allowed.Yes,
         askBack = (if (from.hasAskBack()) inQuestionNotYet(from.askBack()) else null)?.let { Allowed.No(it) } ?: Allowed.Yes,
         keep = (if (from.hasKeep()) inQuestionNotYet(from.keep()) else null)?.let { Allowed.No(it) } ?: Allowed.Yes,
         dismiss = (if (from.hasDismiss()) inQuestionNotYet(from.dismiss()) else null)?.let { Allowed.No(it) } ?: Allowed.Yes,
@@ -624,6 +625,7 @@ internal class QuestionReader(private val all: DownReader) {
 
     fun inQuestionWhy(from: FlatInQuestionWhy): WhyOfQuestion = when (val variant = from.variant()) {
         FlatInQuestionWhyVariant.Unreachable -> WhyOfQuestion.Unreachable
+        FlatInQuestionWhyVariant.NotPaired -> WhyOfQuestion.NotPaired
         FlatInQuestionWhyVariant.Updating -> WhyOfQuestion.Updating
         FlatInQuestionWhyVariant.Restoring -> WhyOfQuestion.Restoring
         FlatInQuestionWhyVariant.NotStored -> WhyOfQuestion.NotStored

@@ -50,6 +50,7 @@ internal class BytesUpReader(private val all: UpReader) {
     fun arrived(from: FlatArrived): Arrived = Arrived(
         what = came(from.what(arrivedWhat)),
         onScreen = list(from.onScreenLength()) { from.onScreen(it) },
+        language = from.language(),
     )
 
     fun came(from: FlatCame): Came = when (val variant = from.variant()) {

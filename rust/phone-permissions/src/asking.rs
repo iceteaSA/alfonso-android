@@ -126,11 +126,25 @@ pub struct Question {
 /// Where a row is to be removed.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Choice {
-    /// On all computers that have it. Only offered when there are several, or when a removal is to be asked for once more that
-    /// is done on its own computer and not confirmed for the others. Those stand in [`Kept::Failed`](crate::Kept::Failed).
+    /// On all computers that have it. Only offered when it can be removed on several now and on each that has it, or when a
+    /// removal is to be asked for once more that is done on its own computer and not confirmed for the others. Those stand in
+    /// [`Kept::Failed`](crate::Kept::Failed).
     Everywhere,
+    /// On each computer where it can be removed now. It's offered in place of [`Everywhere`](Self::Everywhere) while it stays
+    /// in force on another one: on one that is [`silent`](Question::silent), or [`elsewhere`](Question::elsewhere).
+    These {
+        /// These are at least two, in the order of the row.
+        computers: Vec<Arc<ComputerName>>,
+    },
     /// Only on this one.
     Only(Arc<ComputerName>),
+}
+
+impl Question {
+    /// The choice that means more than one computer, if there is one.
+    pub fn on_several(&self) -> Option<&Choice> {
+        (self.choices.iter()).find(|choice| !matches!(choice, Choice::Only(_)))
+    }
 }
 
 /// How a call of `permissions.revoke` has ended.
@@ -358,7 +372,7 @@ impl Permissions {
         let mut calls = Vec::new();
         for (copy, target) in press.targets {
             let is_chosen = match choice {
-                Choice::Everywhere => true,
+                Choice::Everywhere | Choice::These { .. } => true,
                 Choice::Only(computer) => computer.key == copy.computer,
             };
             if !is_chosen {
@@ -379,7 +393,9 @@ impl Permissions {
             };
             self.taps.insert(copy, tap);
         }
-        if let (Asking::Ask(asked), Choice::Everywhere) = (press.asking, choice) {
+        if let (Asking::Ask(asked), Choice::Everywhere | Choice::These { .. }) =
+            (press.asking, choice)
+        {
             for silent in asked.silent {
                 let copies: Vec<CopyKey> = (press.copies.iter())
                     .filter(|copy| copy.computer == silent.key)
@@ -651,6 +667,7 @@ impl Permissions {
         let mut targets = Vec::new();
         let mut choices = Vec::new();
         let mut silent = Vec::new();
+        let mut computers = Vec::new();
         let mut has_repeat = false;
         for copy in &group.copies {
             if !self.can_revoke(copy) {
@@ -666,6 +683,7 @@ impl Permissions {
                 row: copy.row.clone(),
             };
             targets.push((self.copy_key(copy), target));
+            computers.push(lane.name.clone());
             if copy.row.is_repeatable() {
                 // "Only on this one" is done already.
                 has_repeat = true;
@@ -676,7 +694,13 @@ impl Permissions {
         if targets.is_empty() {
             return Next::Closes(Vec::new());
         }
-        if has_repeat || choices.len() + silent.len() > 1 {
+        // It's always empty for "Allow again": a refusal of several computers needs a signature, and has a sheet instead.
+        let elsewhere = self.elsewhere(group);
+        let is_all = silent.is_empty() && elsewhere.is_empty();
+        if computers.len() > 1 && !is_all {
+            choices.insert(0, Choice::These { computers });
+        } else if has_repeat || computers.len() > 1 {
+            // A repeat asks its computer to have it removed on all of them, so alone it's never for some.
             choices.insert(0, Choice::Everywhere);
         }
         let Text {
@@ -714,8 +738,7 @@ impl Permissions {
             counts_again,
             choices,
             silent,
-            // It's always empty for "Allow again": a refusal of several computers needs a signature, and has a sheet instead.
-            elsewhere: self.elsewhere(group),
+            elsewhere,
         };
         Next::Shows(Asking::Ask(Box::new(question)), targets)
     }

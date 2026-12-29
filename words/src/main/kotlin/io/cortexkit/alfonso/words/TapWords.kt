@@ -39,6 +39,7 @@ object TapWords {
             RunState.Applied -> say(R.string.done_command)
             RunState.Scheduled -> say(R.string.done_command_later)
             RunState.Started -> say(R.string.done_command_started)
+            RunState.StopIncomplete -> say(R.string.command_stop_incomplete)
         }
     }
 

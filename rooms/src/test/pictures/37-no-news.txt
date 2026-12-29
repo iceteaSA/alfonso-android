@@ -1,0 +1,31 @@
+button “Back”  14,38 44x44
+button “Members”  302,38 44x44
+heading “Harbour walk”  129,50 102x19.7
+    129,50 102x19.7 Harbour walk
+text “studio can’t be reached right now. New messages come when it answers again.”  24,88 312x36
+    24,88 312x36 in 2 lines studio can’t be reached right now. New messages come when it answers again.
+text “Today”  162.7,153 35x18
+    162.7,153 35x18 Today
+text “Moss, 1:20 PM”  55,190 88x23
+    57,191 32x18 Moss
+    95,191 48x18 1:20 PM
+text “The printer needs the sizes by four. Is the wide sign decided?”  68,223 264.7x46
+button “You answered on the phone, The wider one is fine.”  68,297 186.3x62
+    80,306 162.3x18 You answered on the phone
+    80,327 150.7x23 The wider one is fine.
+text “Then I order it now.”  68,367 135.7x23
+text “Tally joined”  0,406 360x34
+    148,418 64.3x18 Tally joined
+heading “New”  0,440 360x30
+    166.7,450 26.3x18 New
+text “Juniper, 1:58 PM”  55,482 100.3x23
+    57,483 44.3x18 Juniper
+    107.3,483 48x18 1:58 PM
+button “Moss, The printer needs the sizes by four. Is the wide sign decided?”  68,515 265x54
+    102,515 32x18 Moss
+    79,533 254x36 in 2 lines The printer needs the sizes by four. Is the wide sign decided?
+text “The map says 1.9 km. @mila, do we round that to 2 km on the sign?”  68,577 245x46
+text “Moss and Tally”  68,623 130.3x34
+    102,635 86.3x18 Moss and Tally
+field “Message Harbour walk, ”  24,746.7 312x43
+    24,746.7 113.3x23 

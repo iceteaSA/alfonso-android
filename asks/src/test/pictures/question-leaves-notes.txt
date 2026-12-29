@@ -27,3 +27,5 @@ text “2 notes go with your answer”  24,684 162.3x18
     24,684 162.3x18 2 notes go with your answer
 field “Or answer in your own words, The map, but please turn it so that the harbour is at the bottom.”  16,716 328x61
     16,716 296x42 in 2 lines The map, but please turn it so that the harbour is at the bottom.
+button “Send answer with 2 notes”  144,784 188x34
+    157,793 162x16.3 Send answer with 2 notes

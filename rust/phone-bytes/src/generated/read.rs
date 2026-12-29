@@ -2770,6 +2770,9 @@ pub(crate) fn on_question(from: flat::OnQuestion<'_>) -> Result<phone_core::OnQu
             up: from.up(),
         },
         flat::OnQuestionVariant::Send => phone_core::OnQuestion::Send { page: from.page() },
+        flat::OnQuestionVariant::SendWords => {
+            phone_core::OnQuestion::SendWords { page: from.page() }
+        }
         flat::OnQuestionVariant::Approve => phone_core::OnQuestion::Approve { page: from.page() },
         flat::OnQuestionVariant::Decline => phone_core::OnQuestion::Decline { page: from.page() },
         flat::OnQuestionVariant::AskBack => phone_core::OnQuestion::AskBack { page: from.page() },
@@ -5374,6 +5377,7 @@ pub(crate) fn arrived(from: flat::Arrived<'_>) -> Result<crate::Arrived, Malform
                 .collect::<Result<_, Malformed>>()?,
             None => Default::default(),
         },
+        language: from.language().into(),
     })
 }
 

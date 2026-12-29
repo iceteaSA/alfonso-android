@@ -2,10 +2,11 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.FonsoId
-import io.cortexkit.alfonso.bridge.approval.CardText as CardTextOfApproval
+import io.cortexkit.alfonso.bridge.flat.InApprovalCardText as FlatInApprovalCardText
 import io.cortexkit.alfonso.bridge.flat.InApprovalKind as FlatInApprovalKind
 import io.cortexkit.alfonso.bridge.flat.InApprovalParagraph as FlatInApprovalParagraph
 import io.cortexkit.alfonso.bridge.flat.InApprovalTarget as FlatInApprovalTarget
+import io.cortexkit.alfonso.bridge.flat.InCausesParagraph as FlatInCausesParagraph
 import io.cortexkit.alfonso.bridge.flat.InHistoryAnswer as FlatInHistoryAnswer
 import io.cortexkit.alfonso.bridge.flat.InHistoryBy as FlatInHistoryBy
 import io.cortexkit.alfonso.bridge.flat.InHistoryByVariant as FlatInHistoryByVariant
@@ -16,6 +17,7 @@ import io.cortexkit.alfonso.bridge.flat.InHistoryDeletion as FlatInHistoryDeleti
 import io.cortexkit.alfonso.bridge.flat.InHistoryDetail as FlatInHistoryDetail
 import io.cortexkit.alfonso.bridge.flat.InHistoryDevice as FlatInHistoryDevice
 import io.cortexkit.alfonso.bridge.flat.InHistoryDeviceVariant as FlatInHistoryDeviceVariant
+import io.cortexkit.alfonso.bridge.flat.InHistoryEntryWording as FlatInHistoryEntryWording
 import io.cortexkit.alfonso.bridge.flat.InHistoryGiven as FlatInHistoryGiven
 import io.cortexkit.alfonso.bridge.flat.InHistoryMissing as FlatInHistoryMissing
 import io.cortexkit.alfonso.bridge.flat.InHistoryMissingVariant as FlatInHistoryMissingVariant
@@ -29,6 +31,7 @@ import io.cortexkit.alfonso.bridge.flat.InHistoryWhatVariant as FlatInHistoryWha
 import io.cortexkit.alfonso.bridge.flat.InHistoryWho as FlatInHistoryWho
 import io.cortexkit.alfonso.bridge.flat.InHistoryWhoVariant as FlatInHistoryWhoVariant
 import io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName as FlatInPermissionsComputerName
+import io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed170InOrder as FlatPairOfTextAndMaybeListNamed170InOrder
 import io.cortexkit.alfonso.bridge.history.Answer as AnswerOfHistory
 import io.cortexkit.alfonso.bridge.history.By as ByOfHistory
 import io.cortexkit.alfonso.bridge.history.Choices as ChoicesOfHistory
@@ -39,6 +42,7 @@ import io.cortexkit.alfonso.bridge.history.Device as DeviceOfHistory
 import io.cortexkit.alfonso.bridge.history.DeviceKind as DeviceKindOfHistory
 import io.cortexkit.alfonso.bridge.history.Effect as EffectOfHistory
 import io.cortexkit.alfonso.bridge.history.Empty as EmptyOfHistory
+import io.cortexkit.alfonso.bridge.history.EntryWording as EntryWordingOfHistory
 import io.cortexkit.alfonso.bridge.history.Given as GivenOfHistory
 import io.cortexkit.alfonso.bridge.history.Missing as MissingOfHistory
 import io.cortexkit.alfonso.bridge.history.More as MoreOfHistory
@@ -65,16 +69,23 @@ internal class HistoryReader(private val all: DownReader) {
     private val inHistoryAnswerForWhom = FlatInHistoryNamed()
     private val inHistoryAnswerGiven = FlatInHistoryGiven()
     private val inHistoryAnswerPermissionsOf = FlatInHistoryNamed()
+    private val inHistoryAnswerPicked = FlatInApprovalCardText()
     private val inHistoryAnswerPrompt = FlatInApprovalParagraph()
     private val inHistoryAnswerRefused = FlatInHistoryDetail()
+    private val inHistoryAnswerSummary = FlatInApprovalCardText()
     private val inHistoryAnswerTarget = FlatInApprovalTarget()
+    private val inHistoryAnswerTitle = FlatInApprovalCardText()
     private val inHistoryAnswerWhat = FlatInHistoryWhat()
     private val inHistoryAnswerWho = FlatInHistoryWho()
+    private val inHistoryAnswerWording = FlatInHistoryEntryWording()
     private val inHistoryByFonsoNamed = FlatInHistoryNamed()
     private val inHistoryByYouDevice = FlatInHistoryDevice()
     private val inHistoryDeletionComputer = FlatInPermissionsComputerName()
     private val inHistoryDeletionState = FlatInHistoryDeleting()
+    private val inHistoryDetailLabel = FlatInApprovalCardText()
     private val inHistoryDetailText = FlatInApprovalParagraph()
+    private val inHistoryEntryWordingTexts = FlatPairOfTextAndMaybeListNamed170InOrder()
+    private val inHistoryGivenAnswer = FlatInApprovalCardText()
     private val inHistoryNoteComputer = FlatInPermissionsComputerName()
     private val inHistoryNoteWhy = FlatInHistoryMissing()
     private val inHistoryPageCanDelete = FlatInPermissionsComputerName()
@@ -84,15 +95,20 @@ internal class HistoryReader(private val all: DownReader) {
     private val inHistoryPageNotes = FlatInHistoryNote()
     private val inHistoryPageRows = FlatInHistoryRow()
     private val inHistoryQuestionComputer = FlatInPermissionsComputerName()
+    private val inHistoryRowAsked = FlatInApprovalCardText()
     private val inHistoryRowBy = FlatInHistoryBy()
     private val inHistoryRowComputer = FlatInPermissionsComputerName()
     private val inHistoryRowForWhom = FlatInHistoryNamed()
     private val inHistoryRowGiven = FlatInHistoryGiven()
     private val inHistoryRowWhat = FlatInHistoryWhat()
     private val inHistoryRowWho = FlatInHistoryWho()
+    private val inHistoryRowWording = FlatInHistoryEntryWording()
     private val inHistoryWhatRequestKind = FlatInApprovalKind()
     private val inHistoryWhoFonsoNamed = FlatInHistoryNamed()
+    private val inHistoryWhoOtherText = FlatInApprovalCardText()
     private val inHistoryWhoWorkerOf = FlatInHistoryNamed()
+    private val inHistoryWhoWorkerTitle = FlatInApprovalCardText()
+    private val pairOfTextAndMaybeListNamed170InOrderSecond = FlatInCausesParagraph()
 
     fun inHistoryPage(from: FlatInHistoryPage, last: PageOfHistory? = null): PageOfHistory = PageOfHistory(
         rows = if (from.rowsSame()) before(last).rows else list(from.rowsLength()) { inHistoryRow(from.rows(inHistoryPageRows, it)) },
@@ -114,19 +130,22 @@ internal class HistoryReader(private val all: DownReader) {
         who = inHistoryWho(from.who(inHistoryRowWho)),
         forWhom = list(from.forWhomLength()) { inHistoryNamed(from.forWhom(inHistoryRowForWhom, it)) },
         what = inHistoryWhat(from.what(inHistoryRowWhat)),
-        asked = from.asked()?.let { CardTextOfApproval(it) },
+        asked = from.asked(inHistoryRowAsked)?.let { all.approval.inApprovalCardText(it) },
         given = inHistoryGiven(from.given(inHistoryRowGiven)),
         by = inHistoryBy(from.by(inHistoryRowBy)),
         computer = from.computer(inHistoryRowComputer)?.let { all.permissions.inPermissionsComputerName(it) },
+        wording = from.wording(inHistoryRowWording)?.let { inHistoryEntryWording(it) },
     )
 
     fun inHistoryWho(from: FlatInHistoryWho): WhoOfHistory = when (val variant = from.variant()) {
         FlatInHistoryWhoVariant.Fonso -> WhoOfHistory.Fonso(named = inHistoryNamed(from.named(inHistoryWhoFonsoNamed)))
         FlatInHistoryWhoVariant.Worker -> WhoOfHistory.Worker(
             of = inHistoryNamed(from.of(inHistoryWhoWorkerOf)),
-            title = from.title()?.let { CardTextOfApproval(it) },
+            title = from.title(inHistoryWhoWorkerTitle)?.let { all.approval.inApprovalCardText(it) },
         )
-        FlatInHistoryWhoVariant.Other -> WhoOfHistory.Other(text = CardTextOfApproval(from.text()))
+        FlatInHistoryWhoVariant.Other -> WhoOfHistory.Other(
+            text = all.approval.inApprovalCardText(from.text(inHistoryWhoOtherText)),
+        )
         FlatInHistoryWhoVariant.NotNamed -> WhoOfHistory.NotNamed
         else -> throw BadBytes("WhoOfHistory $variant")
     }
@@ -149,7 +168,7 @@ internal class HistoryReader(private val all: DownReader) {
 
     fun inHistoryGiven(from: FlatInHistoryGiven): GivenOfHistory = GivenOfHistory(
         effect = inHistoryEffect(from.effect()),
-        answer = from.answer()?.let { CardTextOfApproval(it) },
+        answer = from.answer(inHistoryGivenAnswer)?.let { all.approval.inApprovalCardText(it) },
     )
 
     fun inHistoryEffect(number: Int): EffectOfHistory = EffectOfHistory.entries[number]
@@ -174,6 +193,11 @@ internal class HistoryReader(private val all: DownReader) {
     }
 
     fun inHistoryDeviceKind(number: Int): DeviceKindOfHistory = DeviceKindOfHistory.entries[number]
+
+    fun inHistoryEntryWording(from: FlatInHistoryEntryWording): EntryWordingOfHistory = EntryWordingOfHistory(
+        language = from.language(),
+        texts = list(from.textsLength()) { pairOfTextAndMaybeListNamed170InOrder(from.texts(inHistoryEntryWordingTexts, it)) },
+    )
 
     fun inHistoryChoices(from: FlatInHistoryChoices): ChoicesOfHistory = ChoicesOfHistory(
         by = inHistoryWhose(from.by()),
@@ -229,24 +253,25 @@ internal class HistoryReader(private val all: DownReader) {
         who = inHistoryWho(from.who(inHistoryAnswerWho)),
         forWhom = list(from.forWhomLength()) { inHistoryNamed(from.forWhom(inHistoryAnswerForWhom, it)) },
         what = inHistoryWhat(from.what(inHistoryAnswerWhat)),
-        summary = from.summary()?.let { CardTextOfApproval(it) },
-        title = from.title()?.let { CardTextOfApproval(it) },
+        summary = from.summary(inHistoryAnswerSummary)?.let { all.approval.inApprovalCardText(it) },
+        title = from.title(inHistoryAnswerTitle)?.let { all.approval.inApprovalCardText(it) },
         prompt = list(from.promptLength()) { all.approval.inApprovalParagraph(from.prompt(inHistoryAnswerPrompt, it)) },
         target = from.target(inHistoryAnswerTarget)?.let { all.approval.inApprovalTarget(it) },
         facts = list(from.factsLength()) { inHistoryDetail(from.facts(inHistoryAnswerFacts, it)) },
         details = list(from.detailsLength()) { inHistoryDetail(from.details(inHistoryAnswerDetails, it)) },
         refused = list(from.refusedLength()) { inHistoryDetail(from.refused(inHistoryAnswerRefused, it)) },
-        picked = list(from.pickedLength()) { CardTextOfApproval(from.picked(it)) },
+        picked = list(from.pickedLength()) { all.approval.inApprovalCardText(from.picked(inHistoryAnswerPicked, it)) },
         given = inHistoryGiven(from.given(inHistoryAnswerGiven)),
         by = inHistoryBy(from.by(inHistoryAnswerBy)),
         isVerified = from.isVerified(),
         isShortened = from.isShortened(),
         isIncomplete = from.isIncomplete(),
         permissionsOf = list(from.permissionsOfLength()) { inHistoryNamed(from.permissionsOf(inHistoryAnswerPermissionsOf, it)) },
+        wording = from.wording(inHistoryAnswerWording)?.let { inHistoryEntryWording(it) },
     )
 
     fun inHistoryDetail(from: FlatInHistoryDetail): DetailOfHistory = DetailOfHistory(
-        label = from.label()?.let { CardTextOfApproval(it) },
+        label = from.label(inHistoryDetailLabel)?.let { all.approval.inApprovalCardText(it) },
         text = list(from.textLength()) { all.approval.inApprovalParagraph(from.text(inHistoryDetailText, it)) },
         isCommand = from.isCommand(),
     )
@@ -255,4 +280,6 @@ internal class HistoryReader(private val all: DownReader) {
         id = QuestionIdOfHistory(from.id()),
         computer = all.permissions.inPermissionsComputerName(from.computer(inHistoryQuestionComputer)),
     )
+
+    private fun pairOfTextAndMaybeListNamed170InOrder(from: FlatPairOfTextAndMaybeListNamed170InOrder) = Pair(from.first(), if (from.secondVector() == null) null else list(from.secondLength()) { all.causes.inCausesParagraph(from.second(pairOfTextAndMaybeListNamed170InOrderSecond, it)) })
 }

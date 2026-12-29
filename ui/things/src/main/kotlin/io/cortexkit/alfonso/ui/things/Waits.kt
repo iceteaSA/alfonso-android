@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import io.cortexkit.alfonso.bridge.NeedsKey
 import io.cortexkit.alfonso.bridge.NeedsRow
+import io.cortexkit.alfonso.bridge.Words
+import io.cortexkit.alfonso.bridge.approval.GlanceLine
 import io.cortexkit.alfonso.bridge.details.ClosedAsk
 import io.cortexkit.alfonso.bridge.details.Outcome
 import io.cortexkit.alfonso.ui.ApprovalCard
@@ -27,7 +29,9 @@ import io.cortexkit.alfonso.words.computerName
 @Composable
 fun WaitsCard(row: NeedsRow, margin: PaddingValues = WAIT_CARD_MARGIN, onTap: () -> Unit) {
     val opens = if (row.readable) onTap else null
-    val question = say(BellWords.question(row))
+    val question = row.approvalWords?.approvalHeadline()
+        ?: ((row.words as? Words.Approval)?.line as? GlanceLine.Question)?.question?.approvalText(null)
+        ?: say(BellWords.question(row))
     val why = BellWords.cantOpen(row)?.let { say(it) }
     val end = timed { now -> BellWords.end(row, now) }
     val age = timed { now -> BellWords.age(row, now) }

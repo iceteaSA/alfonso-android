@@ -2,10 +2,13 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.AlertSays
+import io.cortexkit.alfonso.bridge.ApprovalCard
+import io.cortexkit.alfonso.bridge.ApprovalCardLine
 import io.cortexkit.alfonso.bridge.ApprovalSentenceSlot
 import io.cortexkit.alfonso.bridge.CanAdd
 import io.cortexkit.alfonso.bridge.CardCell
 import io.cortexkit.alfonso.bridge.CardRow
+import io.cortexkit.alfonso.bridge.CardWording
 import io.cortexkit.alfonso.bridge.Does
 import io.cortexkit.alfonso.bridge.Down
 import io.cortexkit.alfonso.bridge.LastKind
@@ -13,16 +16,21 @@ import io.cortexkit.alfonso.bridge.LineColors
 import io.cortexkit.alfonso.bridge.OfFeature
 import io.cortexkit.alfonso.bridge.WaitingOn
 import io.cortexkit.alfonso.bridge.flat.AlertSays as FlatAlertSays
+import io.cortexkit.alfonso.bridge.flat.ApprovalCard as FlatApprovalCard
+import io.cortexkit.alfonso.bridge.flat.ApprovalCardLine as FlatApprovalCardLine
 import io.cortexkit.alfonso.bridge.flat.ApprovalSentenceSlot as FlatApprovalSentenceSlot
 import io.cortexkit.alfonso.bridge.flat.CanAdd as FlatCanAdd
 import io.cortexkit.alfonso.bridge.flat.CanAddVariant as FlatCanAddVariant
 import io.cortexkit.alfonso.bridge.flat.CardCell as FlatCardCell
 import io.cortexkit.alfonso.bridge.flat.CardRow as FlatCardRow
+import io.cortexkit.alfonso.bridge.flat.CardWording as FlatCardWording
+import io.cortexkit.alfonso.bridge.flat.CardWordingVariant as FlatCardWordingVariant
 import io.cortexkit.alfonso.bridge.flat.Does as FlatDoes
 import io.cortexkit.alfonso.bridge.flat.DoesVariant as FlatDoesVariant
 import io.cortexkit.alfonso.bridge.flat.Down as FlatDown
 import io.cortexkit.alfonso.bridge.flat.InAlertsShow as FlatInAlertsShow
 import io.cortexkit.alfonso.bridge.flat.InAlertsTells as FlatInAlertsTells
+import io.cortexkit.alfonso.bridge.flat.InCausesParagraph as FlatInCausesParagraph
 import io.cortexkit.alfonso.bridge.flat.InDisplayPiece as FlatInDisplayPiece
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpen as FlatInFeaturesOpen
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPage as FlatInFeaturesPage
@@ -47,10 +55,13 @@ import io.cortexkit.alfonso.bridge.flat.WaitingOnVariant as FlatWaitingOnVariant
 internal class BytesReader(private val all: DownReader) {
     private val alertSaysDoes = FlatDoes()
     private val alertSaysTells = FlatInAlertsTells()
+    private val approvalCardLineWording = FlatCardWording()
+    private val approvalCardLines = FlatApprovalCardLine()
     private val approvalSentenceSlotSentence = FlatInSentencesSentence()
     private val canAddNoWhy = FlatInQuestionNoPhoto()
     private val cardCellPieces = FlatInDisplayPiece()
     private val cardRowCells = FlatCardCell()
+    private val cardWordingOursParagraphs = FlatInCausesParagraph()
     private val doesShowShow = FlatInAlertsShow()
     private val downFeature = FlatOfFeature()
     private val downNext = FlatNext()
@@ -65,6 +76,24 @@ internal class BytesReader(private val all: DownReader) {
         ahead = from.ahead(),
         feature = from.feature(downFeature)?.let { ofFeature(it, last?.feature) },
     )
+
+    fun approvalCard(from: FlatApprovalCard): ApprovalCard = ApprovalCard(
+        language = from.language(),
+        lines = list(from.linesLength()) { approvalCardLine(from.lines(approvalCardLines, it)) },
+    )
+
+    fun approvalCardLine(from: FlatApprovalCardLine): ApprovalCardLine = ApprovalCardLine(
+        path = from.path(),
+        wording = cardWording(from.wording(approvalCardLineWording)),
+    )
+
+    fun cardWording(from: FlatCardWording): CardWording = when (val variant = from.variant()) {
+        FlatCardWordingVariant.Ours -> CardWording.Ours(
+            paragraphs = list(from.paragraphsLength()) { all.causes.inCausesParagraph(from.paragraphs(cardWordingOursParagraphs, it)) },
+        )
+        FlatCardWordingVariant.AsWritten -> CardWording.AsWritten
+        else -> throw BadBytes("CardWording $variant")
+    }
 
     fun canAdd(from: FlatCanAdd): CanAdd = when (val variant = from.variant()) {
         FlatCanAddVariant.More -> CanAdd.More(count = from.count())

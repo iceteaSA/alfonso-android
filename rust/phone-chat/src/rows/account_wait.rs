@@ -66,6 +66,7 @@ fn read(line: &Line, held: Option<&Held>) -> Option<QueuedSend> {
         runner_code: None,
         retry_after_ms: None,
         cause: None,
+        path: None,
         detail: None,
     })
 }
@@ -76,6 +77,7 @@ pub(super) fn words(
     whose: &str,
     now: Now,
     zone: Zone,
+    language: sentences::Language,
 ) -> Option<(String, Option<Millis>)> {
     let send = read(line, held)?;
     let wait = send.awaits.as_ref().filter(|_| send.runner_queued())?;
@@ -86,7 +88,7 @@ pub(super) fn words(
         ("person", Some("auth_required")) => None,
         _ => return None,
     };
-    let line = send.waits(whose, now.real, zone)?.line;
+    let line = send.waits(whose, now.real, zone, language)?.line;
     let wake = at.filter(|at| *at > now.real).map(|at| {
         let at = midnight(now.real, zone).map_or(at, |midnight| at.min(midnight));
         now.display.saturating_add(at.saturating_sub(now.real))

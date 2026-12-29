@@ -28,7 +28,7 @@ interface AlertFile {
      * @param timeOfDay in Unix milliseconds.
      * @return null when the Rust library can't be used at all. Then nobody knows more than that something has come.
      */
-    fun arrived(came: Came, onScreen: List<String>, key: ByteArray?, timeOfDay: Long): AlertSays?
+    fun arrived(came: Came, onScreen: List<String>, key: ByteArray?, timeOfDay: Long, language: String = "en"): AlertSays?
 
     /** Remembers what was done with an alert. **Only after it's on the screen or gone:** see [AlertSays.receipt]. */
     fun done(receipt: Long)
@@ -57,8 +57,8 @@ internal class RustAlertFile(
 ) : AlertFile {
     override fun key(): ByteArray? = calmly("alertKey") { alertKey(folder, appVersion) }
 
-    override fun arrived(came: Came, onScreen: List<String>, key: ByteArray?, timeOfDay: Long): AlertSays? = calmly("alert") {
-        Reader().alertSays(alert(folder, appVersion, Arrived(came, onScreen).write(), key, timeOfDay))
+    override fun arrived(came: Came, onScreen: List<String>, key: ByteArray?, timeOfDay: Long, language: String): AlertSays? = calmly("alert") {
+        Reader().alertSays(alert(folder, appVersion, Arrived(came, onScreen, language).write(), key, timeOfDay))
     }
 
     override fun done(receipt: Long) {

@@ -1154,6 +1154,8 @@ pub enum Content {
         /// its number, and again only when the page was lost. Keep it as long as the page names this number, and drop it then,
         /// also from the screen. It's in memory only: no file, no log, no state that Android saves, no clipboard.
         text: Option<Arc<OpenedText>>,
+        /// The computer said that it no longer knows this phone when the app tried to answer.
+        computer_refuses_phone: bool,
     },
     /// For [`View::Notes`]. The first one is whole, and later ones have only what is new.
     Notes(Box<NotesNews>),

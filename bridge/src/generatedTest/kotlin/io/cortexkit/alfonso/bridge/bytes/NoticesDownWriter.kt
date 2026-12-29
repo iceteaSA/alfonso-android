@@ -62,6 +62,7 @@ internal class NoticesDownWriter(private val all: DownWriter, to: FlatBufferBuil
         val who = inNoticesWho(from.who)
         val title = from.title?.let { text(it) } ?: 0
         val text = from.text?.let { text(it) } ?: 0
+        val read = from.read?.let { all.causes.inCausesNoticeText(it) } ?: 0
         val resolved = from.resolved?.let { inNoticesResolved(it) } ?: 0
         val attachments = places(from.attachments) { inNoticesAttachment(it) }
         FlatInNoticesRow.startInNoticesRow(to)
@@ -69,6 +70,8 @@ internal class NoticesDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInNoticesRow.addWho(to, who)
         FlatInNoticesRow.addTitle(to, title)
         FlatInNoticesRow.addText(to, text)
+        FlatInNoticesRow.addRead(to, read)
+        FlatInNoticesRow.addFiledInEnglish(to, from.filedInEnglish)
         FlatInNoticesRow.addIsSaid(to, from.isSaid)
         FlatInNoticesRow.addIsUrgent(to, from.isUrgent)
         FlatInNoticesRow.addIsUnread(to, from.isUnread)

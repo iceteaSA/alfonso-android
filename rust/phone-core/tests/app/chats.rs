@@ -8,8 +8,8 @@ use phone_chat::fakes::{BEGAN, Chat, ToAWish};
 use phone_chat::{Aim, Change, Edge, Goal, Level, Looking, Says, Shows, Window};
 use phone_core::chat_outbox::{MessageId, State, TakingBack, Why};
 use phone_core::{
-    CommandId, End, Error, Field, Kind, NotRun, OnChat, OnMessage, OnQuestion, OpenChat, OpenPage,
-    Refused, Stage, Unarrived, Unsent, View, WritingField,
+    Away, CommandId, End, Error, Field, Kind, NotRun, OnChat, OnMessage, OnQuestion, OpenChat,
+    OpenPage, Refused, Report, Stage, Unarrived, Unsent, View, WritingField,
 };
 use serde_json::json;
 
@@ -1430,6 +1430,34 @@ fn whatever_happens_nothing_is_lost_or_there_twice() {
     if std::env::var_os("PHONE_CORE_CASE").is_none() {
         assert_eq!(seen.len(), 11, "not everything has come up: {seen:?}");
     }
+}
+
+/// A person who only reads a chat sends nothing that could stop with a reason. So the chat itself says why nothing new comes.
+#[test]
+fn an_open_chat_says_that_its_computer_does_not_know_this_phone_any_more() {
+    let (mut world, ids) = talking(1, 1, 12);
+    let ada = ids[0].as_str();
+    world.opens_the_chat(ada);
+    world.run(2 * SECOND);
+    let shows = |world: &World| {
+        let page = world.screens.chat.as_ref().expect("the page");
+        page.facts.shows.clone()
+    };
+    assert_eq!(shows(&world), Shows::Chat);
+    let link = world.last_numbers_of_links().unwrap();
+    world.refuses_phone.insert(0, Away::RemovedByComputer);
+    world.report(Report::LinkAway(link, Some(Away::RemovedByComputer)));
+    world.break_session(0, 0);
+    world.run(SECOND);
+    let refused = Shows::Closed(phone_chat::Why::RefusesPhone);
+    assert_eq!(shows(&world), refused);
+    world.run(60 * SECOND);
+    assert_eq!(shows(&world), refused);
+    // Paired again.
+    world.refuses_phone.clear();
+    world.change_network(0);
+    world.run(10 * SECOND);
+    assert_eq!(shows(&world), Shows::Chat);
 }
 
 /// The program that runs the chat is off. The page says so after ten seconds, and it doesn't take the person's message along: that one

@@ -1,0 +1,75 @@
+{
+  "ended_answer": {
+    "call_id": "invented-call",
+    "failure": {
+      "class": "transient",
+      "code": "spend_limit_reached",
+      "detail": {
+        "card_id": "example-card",
+        "id": "example-project",
+        "limit_nanos": "200000000",
+        "period": "day",
+        "reason": "limit_reached",
+        "resets_at_ms": "91003",
+        "scope": "project",
+        "spent_nanos": "199000000"
+      },
+      "message": "The spending limit was reached.",
+      "retry_after_ms": 30000
+    },
+    "status": "ended"
+  },
+  "event": {
+    "at_ms": 61003,
+    "call_id": "invented-call",
+    "causes": [
+      {
+        "code": "spending_approval_open",
+        "group": "limit",
+        "module": "colliculus",
+        "started": "yes"
+      }
+    ],
+    "failure": {
+      "class": "transient",
+      "code": "spend_limit_reached",
+      "detail": {
+        "card_id": "example-card",
+        "id": "example-project",
+        "limit_nanos": "200000000",
+        "period": "day",
+        "reason": "limit_reached",
+        "resets_at_ms": "91003",
+        "scope": "project",
+        "spent_nanos": "199000000"
+      },
+      "message": "The spending limit was reached.",
+      "retry_after_ms": 30000
+    },
+    "type": "ended"
+  },
+  "frame": "stream_data",
+  "usage": {
+    "auth_method": "api_key",
+    "budget_request_id": "colliculus-00000000-0000-4000-8000-000000000001",
+    "call_id": "invented-call",
+    "caller": {
+      "agent_id": "invented-agent",
+      "device": null,
+      "purpose": "voice_call"
+    },
+    "charge_basis": "vendor",
+    "credential_ref": "fixture-credential",
+    "decision_id": "invented-decision",
+    "finished_at_ms": 61003,
+    "incomplete": true,
+    "measurements": [],
+    "model": "gpt-live-1.2",
+    "principal": "reserved:callosum",
+    "provider": "openai",
+    "record_id": "call:720569de3355eb15c4524a5fc98a1a5f66f67c187df5b2e545ea7a72b1f37c66",
+    "selectors": {},
+    "started_at_ms": 1003,
+    "status": "ended"
+  }
+}

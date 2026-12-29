@@ -179,9 +179,10 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
             (row, None)
         }
         Line::Sent(row, own) => (row, Some(&**own)),
-        Line::Own(_, own) => {
+        Line::Own(row, own) => {
             return Some(Row {
                 key: own.key.clone(),
+                language: row.language.tag(),
                 at: Some(own.written),
                 above: Above::Apart,
                 under: None,
@@ -218,13 +219,13 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
                 let delivery = arrivals.delivery.as_ref().map(|delivery| {
                     use items::Delivery::{Arrived, WithResult, Woken};
                     let (Woken(time) | Arrived(time) | WithResult(time)) = delivery;
-                    (delivery.label(), time.clone())
+                    (delivery.label(row.language), time.clone())
                 });
                 match (beside.card, &arrivals.rows[..]) {
                     // Only a message that came alone has a card.
                     (Some(drawn), [arrival]) => Says::Notice(Box::new(Notice {
                         delivery,
-                        letter: letter(arrival, around, None),
+                        letter: letter(arrival, around, None, row.language),
                         form: drawn.form,
                         card: drawn.card.clone(),
                         call: entry_in(&row.key).to_owned(),
@@ -233,15 +234,15 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
                         delivery,
                         rows: rows
                             .iter()
-                            .map(|arrival| letter(arrival, around, None))
+                            .map(|arrival| letter(arrival, around, None, row.language))
                             .collect(),
                     },
                 }
             }
             Item::Message(arrival) => {
-                Says::BetweenFonsos(Box::new(letter(arrival, around, beside.peer)))
+                Says::BetweenFonsos(Box::new(letter(arrival, around, beside.peer, row.language)))
             }
-            Item::Ask(card) => Says::Question(question(card)),
+            Item::Ask(card) => Says::Question(question(card, row.language)),
             Item::AskReply(reply) => Says::Answer(Answer {
                 question: reply.ask.clone(),
                 words: reply
@@ -333,6 +334,7 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
     };
     Some(Row {
         key: row.key.clone(),
+        language: row.language.tag(),
         at: beside.at,
         above: above(row.above),
         under: row.stretch.clone(),
@@ -574,15 +576,20 @@ fn card_beside(state: &CallState, card: Option<&Arc<RowCard>>) -> Option<Arc<Row
     }))
 }
 
-fn who(party: &Party) -> Who {
+fn who(party: &Party, language: sentences::Language) -> Who {
     match party {
         Party::Alfonso { name, id } => Who::Fonso(name.clone(), id.clone()),
         Party::Worker { kind } => Who::Worker(kind.clone()),
-        Party::Mark(mark, name) => Who::Other(mark.name(), name.clone()),
+        Party::Mark(mark, name) => Who::Other(mark.name(language), name.clone()),
     }
 }
 
-fn letter(arrival: &Arrival, around: &dyn Around, sent: Option<&PeerThread>) -> Letter {
+fn letter(
+    arrival: &Arrival,
+    around: &dyn Around,
+    sent: Option<&PeerThread>,
+    language: sentences::Language,
+) -> Letter {
     let peer = match &arrival.reading.opens {
         ArrivalOpens::Conversation { from, message, .. } => Some(PeerThread {
             other: from.clone(),
@@ -592,8 +599,8 @@ fn letter(arrival: &Arrival, around: &dyn Around, sent: Option<&PeerThread>) -> 
     };
     Letter {
         key: arrival.id.clone(),
-        from: who(&arrival.from),
-        to: arrival.to.as_ref().map(who),
+        from: who(&arrival.from, language),
+        to: arrival.to.as_ref().map(|party| who(party, language)),
         subject: arrival.subject.clone(),
         lead: arrival.lead.clone(),
         words: written(&arrival.text, around),
@@ -606,15 +613,15 @@ fn letter(arrival: &Arrival, around: &dyn Around, sent: Option<&PeerThread>) -> 
     }
 }
 
-fn question(card: &AskCard) -> Question {
+fn question(card: &AskCard, language: sentences::Language) -> Question {
     let question = one_line(&card.question, Tags::None, &[]).text;
     let heading = match card.stub {
         true => AskCard {
             question: question.clone(),
             ..card.clone()
         }
-        .stub_line(),
-        false => card.heading(),
+        .stub_line(language),
+        false => card.heading(language),
     };
     Question {
         id: card.opens.as_ref().map(|opens| opens.ask.clone()),
@@ -683,7 +690,7 @@ mod tests {
             agent: Some("ada".into()),
             name: Some("Ada".into()),
         };
-        let heading = |card: &AskCard| question(card).heading;
+        let heading = |card: &AskCard| question(card, sentences::Language::English).heading;
         assert_eq!(heading(&card(None, Some(true), false)), "Asks you");
         assert_eq!(heading(&card(None, None, false)), "Asks you");
         assert_eq!(heading(&card(None, Some(false), false)), "Asked you");
@@ -691,10 +698,13 @@ mod tests {
             heading(&card(Some(ada.clone()), Some(false), false)),
             "Asked Ada"
         );
-        let earlier = question(&card(Some(ada), Some(false), true));
+        let earlier = question(
+            &card(Some(ada), Some(false), true),
+            sentences::Language::English,
+        );
         assert_eq!(earlier.question, "Which build shall I take?");
         assert_eq!(earlier.heading, "Asked Ada: Which build shall I take?");
-        let earlier = question(&card(None, None, true));
+        let earlier = question(&card(None, None, true), sentences::Language::English);
         assert_eq!(earlier.heading, "Asked you: Which build shall I take?");
     }
 }

@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <!-- The name of these notifications in the phone's settings. -->
-    <string name="call_channel">Calls</string>
-    <string name="call_connecting">Connecting…</string>
-    <string name="call_voice_call">Voice call</string>
-    <string name="call_hang_up">Hang up</string>
-</resources>

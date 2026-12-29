@@ -27,12 +27,10 @@ public final class InApprovalFact extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalFact __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public String label() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer labelAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
-  public ByteBuffer labelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
-  public String value() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer valueAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer valueInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText label() { return label(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText label(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText value() { return value(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText value(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalFact(FlatBufferBuilder builder,
       int labelOffset,

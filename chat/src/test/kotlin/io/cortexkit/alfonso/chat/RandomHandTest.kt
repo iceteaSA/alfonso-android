@@ -86,7 +86,7 @@ class RandomHandTest : ScreenTest() {
             ) at checkNotNull(line.at) + it * 5 * 3_600_000L
         }
 
-        private fun turned(line: Row, open: Boolean) = Row(line.key, line.at, line.above, line.under, line.isStopped, Says.Stretch((line.says as Says.Stretch).stretch.copy(open = open)))
+        private fun turned(line: Row, open: Boolean) = line.copy(says = Says.Stretch((line.says as Says.Stretch).stretch.copy(open = open)))
 
         /** @return what happened, for the message of a failure, and the key of the row that the person has touched. */
         fun happens(): Pair<String, String?> {
@@ -106,7 +106,7 @@ class RandomHandTest : ScreenTest() {
                         val done = "r${number++}"
                         val row = rows[live]
                         // Its first word stays, so that it's found under its new name.
-                        rows = rows.filter { it.key != "now" }.map { if (it.key == "live") Row(done, row.at, row.above, row.under, row.isStopped, row.says) else it }
+                        rows = rows.filter { it.key != "now" }.map { if (it.key == "live") row.copy(key = done) else it }
                         was = mapOf(done to "live")
                     }
                     return "the answer is over" to null

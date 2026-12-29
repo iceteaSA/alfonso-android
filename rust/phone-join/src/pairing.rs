@@ -132,7 +132,12 @@ impl Pairing {
         }
     }
 
-    pub fn page(&self, has_computers: bool, after_all: bool, language: Option<&str>) -> Page {
+    pub fn page(
+        &self,
+        has_computers: bool,
+        after_all: bool,
+        language: Option<crate::Language>,
+    ) -> Page {
         match self {
             Self::None if has_computers => Page::Done,
             Self::None => Page::NoComputer { after_all },

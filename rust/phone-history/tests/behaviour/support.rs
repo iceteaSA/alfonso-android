@@ -15,6 +15,7 @@ pub fn computer(index: usize, keeps_history: Option<bool>) -> Computer {
     Computer {
         key: key(index),
         name: NAMES[index].into(),
+        machine: None,
         keeps_history,
     }
 }

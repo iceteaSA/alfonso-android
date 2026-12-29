@@ -250,7 +250,7 @@ impl Work {
             false => Vec::new(),
         };
         let now = &mut self.calls_told.now;
-        let mut call = calling.page();
+        let mut call = calling.page(self.features.facts(), self.app_language);
         if let Some(page) = &mut call {
             page.face = meeting.face_for_call(&page.fonso);
         }

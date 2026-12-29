@@ -28,6 +28,12 @@ fn request_of(press: PressId) -> String {
 #[derive(Clone, Debug, Default, PartialEq)]
 struct Typed(BTreeMap<String, String>);
 
+/// Whether the service can give another answer to the same run a moment later.
+fn can_know_more(answer: &Value) -> bool {
+    let word = answer["outcome"].as_str();
+    matches!(word, Some("stop_all_turn_not_ended" | "outcome_unknown"))
+}
+
 /// The computer with its service.
 #[derive(Default)]
 struct Service {
@@ -77,7 +83,12 @@ impl Service {
     /// Does what a run says, unless it has done so already.
     fn run(&mut self, request: &Value, random: &mut Random, is_calm: bool, now: Millis) -> Said {
         let id = request["request_id"].as_str().expect("an id").to_owned();
-        if let Some(answer) = self.answers.get(&id) {
+        if let Some(answer) = self.answers.get_mut(&id) {
+            if can_know_more(answer) && random.once_in(3) {
+                // It has the same number still, so it runs only now.
+                answer["outcome"] = json!("applied");
+                self.ran.push(id);
+            }
             return Said::Answer(answer.clone());
         }
         if self.waiting.contains_key(&id) || !is_calm && random.once_in(12) {
@@ -100,11 +111,18 @@ impl Service {
                 "applied",
                 "scheduled",
                 "started",
+                "stop_incomplete",
+                "stop_all_turn_not_ended",
+                "outcome_unknown",
+                "not_applied",
                 "not_ready",
                 "of_the_future",
             ]),
         };
-        let runs = matches!(word, "applied" | "scheduled" | "started");
+        let runs = matches!(
+            word,
+            "applied" | "scheduled" | "started" | "stop_incomplete"
+        );
         let answer =
             json!({"outcome": word, "facts": [{"label": "Request", "value": 1, "noun": id}]});
         if is_approved {
@@ -648,6 +666,8 @@ impl World {
             Flight::Looked(press) => {
                 let id = request_of(press);
                 let end = match self.service.answers.get(&id) {
+                    // The service could know more by now, and nobody asks it any more.
+                    Some(answer) if can_know_more(answer) => RunEnd::Open { body: None },
                     Some(answer) => RunEnd::Answered(answer.to_string().into_bytes()),
                     None => {
                         let is_on_its_way = self.service.waiting.contains_key(&id)
@@ -674,7 +694,9 @@ impl World {
         if was_out(&before)
             && let Some(card) = &page.card
         {
-            let is_told = matches!(card.notice, Some(Notice::NothingRan(_)));
+            // That the reply goes on says nothing of what else has been stopped.
+            let goes_on = card.notice == Some(Notice::ReplyNotEnded);
+            let is_told = goes_on || matches!(card.notice, Some(Notice::NothingRan(_)));
             let row_says_it = card.rows.iter().any(|row| row.is_not_taken);
             if card.can_be_dropped {
                 assert!(
@@ -682,7 +704,9 @@ impl World {
                     "not a word about it: {}",
                     self.story()
                 );
-                self.claims.insert(press, Claim::NothingRan);
+                if !goes_on {
+                    self.claims.insert(press, Claim::NothingRan);
+                }
             }
         } else if before.end.is_none()
             && let Some(Ended {
@@ -969,8 +993,9 @@ impl World {
             How::Applied => Claim::Done("applied"),
             How::Scheduled => Claim::Done("scheduled"),
             How::Started => Claim::Done("started"),
+            How::StopIncomplete => Claim::Done("stop_incomplete"),
             How::NothingRan(_) => Claim::NothingRan,
-            How::OtherWord(_) | How::Open => return,
+            How::ReplyNotEnded | How::OtherWord(_) | How::Open => return,
         };
         match press {
             Some(press) => {
@@ -1080,10 +1105,14 @@ impl World {
                     How::Applied => "applied",
                     How::Scheduled => "scheduled",
                     How::Started => "started",
+                    How::StopIncomplete => "stop_incomplete",
+                    How::Open if word.as_deref() == Some("outcome_unknown") => "outcome_unknown",
+                    How::NothingRan(WhyNothing::Said(word)) => word,
                     How::OtherWord(word) => word,
                     how => panic!("everything works: {how:?} {}", self.story()),
                 },
                 (None, Some(Notice::NothingRan(WhyNothing::NotReady))) => "not_ready",
+                (None, Some(Notice::ReplyNotEnded)) => "stop_all_turn_not_ended",
                 (None, notice) => panic!("everything works: {notice:?} {}", self.story()),
             };
             assert_eq!(Some(told), word.as_deref(), "{}", self.story());

@@ -19,7 +19,7 @@
 //! ```
 //! use phone_chat::{Address, Aim, Chats, ComputerId, Event, Level, Now, Order, Shows, Zone};
 //!
-//! let mut chats = Chats::new(Zone::Utc);
+//! let mut chats = Chats::new(Zone::Utc, sentences::Language::English);
 //! let now = Now { display: 0, steady: 0, real: 1_794_700_000_000 };
 //! let studio = ComputerId(1);
 //! chats.handle(Event::Session { computer: studio, session: Some(7) }, now);
@@ -167,7 +167,7 @@ pub use alfonso_chat::transcript::{FallbackRound, NextModel};
 pub use cards::CardJob;
 pub use chats::Chats;
 pub use events::*;
-pub use facts::{Edge, Facts, Looking, NamedFonso, Shows, Stops, Whose};
+pub use facts::{ApprovalGlances, Edge, Facts, Looking, NamedFonso, Shows, Stops, Whose};
 pub use names::NOT_ANSWERING;
 pub use open::{Ready, Recipe};
 pub use page::Batch;

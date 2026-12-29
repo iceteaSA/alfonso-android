@@ -42,6 +42,17 @@ pub(crate) struct Entry {
     pub is_verified: bool,
     pub is_shortened: bool,
     pub is_whole: bool,
+    /// Kept only for display. The fields above are authoritative even if the phrases can't be read.
+    pub filed: Option<DisplaySource>,
+}
+
+#[derive(Clone, PartialEq, Eq)]
+pub(crate) struct DisplaySource(pub Arc<Value>);
+
+impl std::fmt::Debug for DisplaySource {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        out.debug_struct("DisplaySource").finish_non_exhaustive()
+    }
 }
 
 /// Who asked, in the words of the computer.
@@ -93,9 +104,10 @@ pub(crate) struct Part {
 const AT_THE_COMPUTER: &str = "operator_app";
 
 pub(crate) fn read_part(body: &[u8]) -> Result<Part, Unexpected> {
-    let members = answer(body)?;
-    let entries = (members.get("entries").and_then(Value::as_array))
-        .ok_or_else(|| Unexpected::new("`entries` isn't a list"))?;
+    let mut members = answer(body)?;
+    let Some(Value::Array(entries)) = members.remove("entries") else {
+        return Err(Unexpected::new("`entries` isn't a list"));
+    };
     let next = match members.get("next_before") {
         None | Some(Value::Null) => None,
         // Taken for the end, it would hide everything older without a word.
@@ -117,7 +129,7 @@ pub(crate) fn read_part(body: &[u8]) -> Result<Part, Unexpected> {
     };
     let mut ids = HashSet::with_capacity(entries.len());
     for value in entries {
-        let Some(entry) = Entry::read(value) else {
+        let Some(mut entry) = Entry::read(&value) else {
             let mut number = DefaultHasher::new();
             value.to_string().hash(&mut number);
             part.unreadable.insert(number.finish());
@@ -128,6 +140,10 @@ pub(crate) fn read_part(body: &[u8]) -> Result<Part, Unexpected> {
             return Err(Unexpected::new("`entries` aren't in the order of time"));
         }
         if ids.insert(entry.id.clone()) {
+            // Partial entries can lose rows from their lists, so their text paths might not match the filed entry.
+            if entry.is_whole && value.get("words").is_some_and(Value::is_object) {
+                entry.filed = Some(DisplaySource(Arc::new(value)));
+            }
             part.entries.push(Arc::new(entry));
         }
     }
@@ -211,6 +227,7 @@ impl Entry {
             is_verified: false,
             is_shortened: entry.is_true("shortened"),
             is_whole: true,
+            filed: None,
         };
         read.is_verified = entry
             .inner("answeredBy", |by| Some(by.is_true("verified")))

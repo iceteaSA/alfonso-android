@@ -1104,6 +1104,12 @@ internal class CoreWriter(private val all: UpWriter, to: FlatBufferBuilder) : Wr
             FlatOnQuestion.addPage(to, from.page)
             FlatOnQuestion.endOnQuestion(to)
         }
+        is OnQuestion.SendWords -> {
+            FlatOnQuestion.startOnQuestion(to)
+            FlatOnQuestion.addVariant(to, FlatOnQuestionVariant.SendWords)
+            FlatOnQuestion.addPage(to, from.page)
+            FlatOnQuestion.endOnQuestion(to)
+        }
         is OnQuestion.Approve -> {
             FlatOnQuestion.startOnQuestion(to)
             FlatOnQuestion.addVariant(to, FlatOnQuestionVariant.Approve)

@@ -58,6 +58,7 @@ pub fn computer(number: u32, name: &str, session: Option<Session>) -> Computer {
         reviews_presence: false,
         extras: Default::default(),
         marks_presence: false,
+        words_presence: false,
         signing: SigningHere::Not(NotHere::Preparing),
         signs_at_vault: SigningHere::Not(NotHere::Preparing),
         clock_ahead: None,

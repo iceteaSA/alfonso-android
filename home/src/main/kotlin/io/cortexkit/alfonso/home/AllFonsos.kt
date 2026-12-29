@@ -85,9 +85,10 @@ internal enum class GridFilter(val words: Int) {
 internal fun HomeRow.matches(filter: GridFilter): Boolean = when (filter) {
     GridFilter.All -> true
     GridFilter.NeedsYou -> badge.waiting > 0L
-    // A Fonso can be working while a question or approval still needs the person, so those two chips can include the same Fonso.
+    // A Fonso can work, or be idle, while a question or approval still needs the person. Its card says "Working" or "Idle" also then, so it's below
+    // that chip as well as below "Needs you".
     GridFilter.Working -> mood == Mood.Working
-    GridFilter.Idle -> badge.waiting == 0L && mood != Mood.Working
+    GridFilter.Idle -> mood != Mood.Working
 }
 
 internal fun List<HomeRow>.shownInGrid(filter: GridFilter, query: String): List<HomeRow> {
@@ -96,6 +97,9 @@ internal fun List<HomeRow>.shownInGrid(filter: GridFilter, query: String): List<
 }
 
 internal fun List<NeedsRow>.forGrid(fonsos: Set<FonsoId>): List<NeedsRow> = filter { it.fonso?.fonso?.let(fonsos::contains) == true }
+
+/** How many cards each chip leaves, with the same words in the search. */
+internal fun List<HomeRow>.countsInGrid(query: String): Map<GridFilter, Int> = GridFilter.entries.associateWith { shownInGrid(it, query).size }
 
 internal data class WaitingCard(val row: NeedsRow, val groupSize: Int = 0)
 
@@ -221,7 +225,7 @@ fun AllFonsos(
     pick: (FonsoId) -> Unit, openFilter: () -> Unit, openWaiting: (NeedsRow) -> Unit,
 ) {
     val rows = remember(home.rows, place.filter, place.query) { home.rows.shownInGrid(place.filter, place.query) }
-    val counts = remember(home.rows) { GridFilter.entries.associateWith { filter -> home.rows.count { it.matches(filter) } } }
+    val counts = remember(home.rows, place.query) { home.rows.countsInGrid(place.query) }
     val active = remember(waiting) { waiting.filterNot { it.ended || it.kept } }
     val folded = remember(active, rows, place.filter, desk.hasWaitingColumn) {
         if (desk.hasWaitingColumn || place.filter != GridFilter.NeedsYou) emptyList() else active.forGrid(rows.mapTo(HashSet()) { it.fonso })

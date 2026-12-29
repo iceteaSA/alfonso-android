@@ -4,11 +4,11 @@ heading “Check a Fonso”  22,100 270x25
 button “Close”  302,92 44x44
 text “See which media rules apply to this Fonso on studio. This check runs no job and saves nothing.”  24,142 312x36
     24,142 312x36 in 2 lines See which media rules apply to this Fonso on studio. This check runs no job and saves nothing.
-button “Fonso, Choose a Fonso”  0,192 360x63
-    16,204 36x18 Fonso
-    16,222 115x21 Choose a Fonso
-button “Project, No project”  0,255 360x63
-    16,267 41x18 Project
-    16,285 75x21 No project
-text “This phone can’t check studio’s media rules yet.”  24,318 274x18
-    24,318 274x18 This phone can’t check studio’s media rules yet.
+button “Fonso, Choose a Fonso”  16,192 328x63
+    32,204 36x18 Fonso
+    32,222 115x21 Choose a Fonso
+button “Project, No project”  16,255 328x63
+    32,267 41x18 Project
+    32,285 75x21 No project
+text “This phone can’t check studio’s media rules yet.”  24,330 274x18
+    24,330 274x18 This phone can’t check studio’s media rules yet.

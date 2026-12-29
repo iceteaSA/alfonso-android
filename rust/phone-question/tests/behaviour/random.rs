@@ -297,6 +297,20 @@ impl World {
                     assert_eq!(tapped(page), *revision, "{}", self.story());
                     assert_eq!(before.armed, Some(Armed::Answer), "{}", self.story());
                 }
+                (
+                    Command::Answer {
+                        revision, answer, ..
+                    },
+                    Event::SendWords { page },
+                ) => {
+                    assert_eq!(tapped(page), *revision, "{}", self.story());
+                    assert_eq!(before.armed, Some(Armed::Answer), "{}", self.story());
+                    let Some(Answering::Plain { words, .. }) = &before.answering else {
+                        panic!("only a plain question has this button\n{}", self.story());
+                    };
+                    let typed = Answer::Words(words.text.trim().to_owned());
+                    assert_eq!(*answer, typed, "{}", self.story());
+                }
                 (Command::Dismiss { revision, .. }, Event::Dismiss { page }) => {
                     assert_eq!(tapped(page), *revision, "{}", self.story());
                     assert_eq!(before.armed, Some(Armed::Dismiss), "{}", self.story());
@@ -1138,11 +1152,16 @@ impl World {
                 });
             }
             7..10 => {
-                self.happens(Event::Send { page: number });
+                let sends_words = self.random.once_in(3);
+                let send = |page| match sends_words {
+                    true => Event::SendWords { page },
+                    false => Event::Send { page },
+                };
+                self.happens(send(number));
                 let pause = self.random.below(1_500) as Millis;
                 self.runs(pause);
                 let page = self.page().number;
-                self.happens(Event::Send { page });
+                self.happens(send(page));
             }
             10 => {
                 // Now and then the tap was on a page from before.

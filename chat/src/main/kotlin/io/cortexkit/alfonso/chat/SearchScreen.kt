@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.chat
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.OnSearch
 import io.cortexkit.alfonso.bridge.SearchPage
 import io.cortexkit.alfonso.bridge.chat.Finding
@@ -29,16 +30,17 @@ fun SearchPage.shown() = SearchShown(news.state, hits, news.hasMore)
  * The search in the open chat.
  *
  * @param page null while the core has said nothing about it. Then the field is there already, so that nobody has to wait with typing.
+ * @param computer the one that is searched, as far as it's known.
  * @param text what the field says. The core never says it, so whoever keeps this page keeps the text, too.
  * @param onGoes the person wants to see this hit in its chat.
  */
 @Composable
-fun SearchScreen(page: SearchShown?, name: String?, text: String, does: (OnSearch) -> Unit, onGoes: (Hit) -> Unit, onBack: () -> Unit) =
+fun SearchScreen(page: SearchShown?, name: String?, computer: ComputerName?, text: String, does: (OnSearch) -> Unit, onGoes: (Hit) -> Unit, onBack: () -> Unit) =
     FindPage(say(R.string.chat_search), text, { does(OnSearch.Types(it)) }, onBack, say(R.string.page_back)) {
         if (page == null) return@FindPage
         val hits = page.hits
         items(hits.size, { hits[it].message }, "hit") { at -> OneHit(hits[at], name) { onGoes(hits[at]) } }
-        val instead = ChatWords.finding(page.state, hits.isNotEmpty())
+        val instead = ChatWords.finding(page.state, hits.isNotEmpty(), computer)
         when {
             instead != null -> item("instead", "instead") {
                 when (page.state) {

@@ -103,6 +103,12 @@ pub(crate) const RUNNING: Millis = 330 * SECOND;
 /// time.
 pub(crate) const LONGEST_PAUSE_IN_DOUBT: Millis = 15 * SECOND;
 
+/// **Rule.** When the service of a command says that it can know more in a moment, it's asked again so many times.
+pub(crate) const ASKED_AGAIN: u32 = 3;
+
+/// **Rule.** All of these begin so soon after the first such answer. Then the last answer counts.
+pub(crate) const ASKING_AGAIN: Millis = 7 * SECOND;
+
 /// **Rule.** A computer that asks its owner before it answers gets no more time than this for a change of a feature.
 pub(crate) const LONGEST_CHECK: Millis = 5 * MINUTE;
 

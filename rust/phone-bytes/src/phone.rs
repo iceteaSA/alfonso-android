@@ -37,6 +37,8 @@ pub struct Arrived {
     pub what: Came,
     /// The tags of this app's notifications that are on the screen.
     pub on_screen: Vec<String>,
+    /// The language of the app's resources, also when the app is not running.
+    pub language: String,
 }
 
 /// What Google has brought.

@@ -81,6 +81,7 @@ fn the_files_are_those_of_their_owners() {
         ("phone-gpt-live-v1", true),
         ("phone-gemini-live-v1", true),
         ("head-reader-v3", false),
+        ("spend-limit-v1.3", false),
     ] {
         let sums = std::fs::read_to_string(folder(name).join("SHA256SUMS")).unwrap();
         let mut listed = BTreeSet::from(["SHA256SUMS".to_owned()]);
@@ -182,7 +183,13 @@ fn recorded_causes_do_not_change_a_refused_call() {
             };
             (phone.page(), actions)
         };
-        assert_eq!(run(&before), run(&after), "{file}");
+        let (mut page, actions) = run(&after);
+        assert_eq!(
+            page.causes.take().is_some(),
+            operation == "realtime.token" && matches!(page.state, State::Over { .. }),
+            "{file}"
+        );
+        assert_eq!(run(&before), (page, actions), "{file}");
         pairs += 1;
     }
     assert_eq!(pairs, 6);
@@ -278,6 +285,59 @@ fn the_watch_says_what_was_recorded() {
     assert!(actions.contains(&Action::HangUp(CALL)));
     assert_eq!(phone.over(), (Why::ComputerEnded, true));
     assert!(phone.asked("realtime.call_ended").is_some());
+}
+
+#[test]
+fn a_paid_call_can_be_refused_or_end_without_a_spending_check() {
+    for (suffix, unsettled) in [("not-checked", false), ("unsettled", true)] {
+        let why = Why::SpendingNotChecked { unsettled };
+        let key = sample("spend-limit-v1.3", &format!("call-key-{suffix}"));
+        let (mut phone, _) = asks_like(&key);
+        phone.answers("realtime.token", outcome(&key));
+        assert_eq!(phone.over(), (why.clone(), false));
+        assert!(phone.page().can_try_again && !phone.page().closes_by_itself);
+
+        let ended = sample("spend-limit-v1.3", &format!("call-ended-{suffix}"));
+        let mut phone = Phone::runs();
+        let watch = phone.watch.unwrap();
+        let their_call = ended["event"]["call_id"].as_str().unwrap();
+        let event = Message(with_our_number(&ended["event"], their_call));
+        let actions = phone.does(Event::Watched(watch, event));
+        assert!(actions.contains(&Action::HangUp(CALL)));
+        assert_eq!(phone.over(), (why.clone(), true));
+        assert!(phone.page().can_try_again && phone.page().closes_by_itself);
+
+        // The same reason can arrive only in the answer to ending a call, for instance when the watch was lost.
+        let answer = Answer::Body(with_our_number(&ended["ended_answer"], their_call));
+        let mut phone = Phone::runs();
+        phone.does(Event::SoundFailed(CALL));
+        phone.answers("realtime.call_ended", Outcome::Ran(answer));
+        assert_eq!(phone.over(), (why, true));
+        assert!(phone.page().can_try_again);
+    }
+}
+
+#[test]
+fn a_paid_call_that_reaches_a_limit_is_still_distinct() {
+    let key = sample("spend-limit-v1.3", "call-key-refused");
+    let (mut phone, _) = asks_like(&key);
+    phone.answers("realtime.token", outcome(&key));
+    assert_eq!(phone.over(), (Why::SpendLimit { card: None }, false));
+
+    let ended = sample("spend-limit-v1.3", "call-ended");
+    let mut phone = Phone::runs();
+    let event = &ended["event"];
+    let message = Message(with_our_number(event, event["call_id"].as_str().unwrap()));
+    phone.does(Event::Watched(phone.watch.unwrap(), message));
+    assert_eq!(
+        phone.over(),
+        (
+            Why::SpendLimit {
+                card: Some("example-card".into())
+            },
+            true
+        )
+    );
 }
 
 fn lease(file: &str) -> (Value, Outcome) {

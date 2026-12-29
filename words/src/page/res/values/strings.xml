@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     The sentences of the module page/, which shows a web page of a Fonso in a process of its own. That process loads as little as possible, so
+     page/ doesn't depend on words/: its build takes only this folder. All keys begin with "page_", and none is in the large file, too: the app
+     has one table of sentences, and one of the two would be lost there. How the notes are written stands at the top of the large file,
+     words/src/main/res/values/strings.xml, and scripts/app-texts.py reads both.
+-->
+<resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
+    <!-- [documents] The page that shows a web page made by a Fonso: a bar above it, and lines below it or in its place. A Fonso is one of the person’s AI partners. -->
+    <!-- One of two small buttons above the web page: it shows the page as a browser does. A noun, beside “Source”. -->
+    <string name="page_page">Page</string>
+    <!-- One of two small buttons above the web page: it shows the text that the page is written in. A noun, beside “Page”. -->
+    <string name="page_source">Source</string>
+    <!-- Round button with three dots, read aloud: opens a menu with “Share” and “Save”. -->
+    <string name="page_more">More</string>
+    <!-- Round button with a cross, read aloud: closes the web page. A command. -->
+    <string name="page_leave">Close</string>
+    <!-- In the menu behind the three dots: gives the web page to another app. A command. -->
+    <string name="page_share">Share</string>
+    <!-- In the menu behind the three dots: keeps the web page as a file on the phone. A command. -->
+    <string name="page_save">Save</string>
+
+    <!-- Below a turning wheel, before the web page opens: the computer collects its files. -->
+    <string name="page_preparing">Preparing the page on <xliff:g id="computer" example="Studio">%1$s</xliff:g></string>
+    <!-- Heading in place of the web page after a refusal. The reason stands below it. -->
+    <string name="page_cannot_show">This page can’t be shown.</string>
+    <!-- Heading in place of the web page after a failure. The reason stands below it, and a button tries again. -->
+    <string name="page_not_prepared">Couldn’t prepare this page.</string>
+    <!-- Line below the web page: it takes no taps, because its own program is busy. The button “Stop” stands beside it. -->
+    <string name="page_no_answer">The page doesn’t answer.</string>
+    <!-- Button beside “The page doesn’t answer.”: ends the web page. A command. -->
+    <string name="page_stop">Stop</string>
+    <!-- Heading in place of a web page that has ended, for example because the phone had no memory left. Don’t say that the person did it. -->
+    <string name="page_stopped">The page stopped.</string>
+    <!-- Line below “The page stopped.” “Try again” is the name of the button below it, “it” is the page. -->
+    <string name="page_stopped_do">Try again to show it again.</string>
+    <!-- Button below a page that couldn’t be shown. A command. -->
+    <string name="page_try_again">Try again</string>
+
+    <!-- Line below the web page, beside the button “Run fully”: these parts are off until the person turns them on, which is no fault. WebAssembly is a technique for fast programs in web pages. -->
+    <string name="page_lighter">3D and WebAssembly off</string>
+    <!-- Line below the web page. A script is a small program in it. “Apart”: from the scripts of other pages. “They” are the scripts. -->
+    <string name="page_not_apart">This phone can’t keep a page’s scripts apart, so they’re off.</string>
+    <!-- Line below the web page. The web view is the part of Android that shows web pages. “Android System WebView” is its name in Google Play: write it as Google Play does in your language. -->
+    <string name="page_old">Android’s web view on this phone is old, so the page’s scripts are off. Update “Android System WebView” in Google Play.</string>
+    <!-- Button beside “3D and WebAssembly off”, and in the question that follows: turns on all parts of the web page. A command. -->
+    <string name="page_run_fully">Run fully</string>
+
+    <!-- Heading of the question after the button “Run fully”. -->
+    <string name="page_run_ask">Run this page fully?</string>
+    <!-- Below “Run this page fully?”. It warns, so say the danger as clearly as the English does. “Run fully” is what the button does. -->
+    <string name="page_run_risk">This turns on 3D graphics, WebAssembly and faster scripts. These are the parts of the browser most often used to attack phones, so run fully only pages you trust.</string>
+    <!-- Last line below “Run this page fully?”. “This” is the answer, “it” in “it asks again” is the phone. -->
+    <string name="page_run_remembered">The phone remembers this for this page. If the page changes, it asks again.</string>
+
+    <!-- Heading of a question. The web address stands below it. A web page made by a Fonso wants to open it, not the person. -->
+    <string name="page_address_ask">Open this address in your browser?</string>
+    <!-- Last line below “Open this address in your browser?”. “It” is the address. “With your usual sign-ins”: the person is signed in to websites there as always, so the website can know them. -->
+    <string name="page_address_note">The page asked to open it. Your browser opens it with your usual sign-ins.</string>
+    <!-- Button below a question of this page: nothing happens. A command. -->
+    <string name="page_cancel">Cancel</string>
+    <!-- Button below “Open this address in your browser?”: opens it in the browser. A command. -->
+    <string name="page_open">Open</string>
+</resources>

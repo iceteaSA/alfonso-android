@@ -15,6 +15,7 @@ use crate::support::{Phone, SECOND, STUDIO, came, folder, params};
 const RELAYED: &str = "phone-commands-v4";
 const OF_THE_SERVICE: &str = "mc-user-commands-samples-v8";
 const SECTION: &str = "mc-app-read-samples-v42";
+const ABOUT_THE_CHAT: &str = "chat-commands-v1";
 
 fn text(set: &str, name: &str) -> String {
     let path = folder().join("fixtures").join(set).join(name);
@@ -37,7 +38,7 @@ fn answers(set: &str) -> Vec<String> {
 
 #[test]
 fn the_samples_are_the_ones_that_were_given_out() {
-    for set in [RELAYED, OF_THE_SERVICE, SECTION] {
+    for set in [RELAYED, OF_THE_SERVICE, SECTION, ABOUT_THE_CHAT] {
         let listed: BTreeSet<_> = text(set, "SHA256SUMS")
             .lines()
             .map(|line| {
@@ -333,6 +334,78 @@ fn of_the_section(name: &str) -> String {
     lines
 }
 
+/// All exchanges about "Stop everything" and "Do not disturb", but for those that no phone ever hears of: a caller that isn't Chat Views
+/// is refused before anything else.
+fn about_the_chat() -> Vec<(String, Value)> {
+    let all = json_of(ABOUT_THE_CHAT, "exchanges.json");
+    let all = all.as_object().expect("exchanges by their names").iter();
+    let of_chat_views = all.filter(|(_, exchange)| exchange["route"].get("caller").is_none());
+    of_chat_views
+        .map(|(name, exchange)| (name.clone(), exchange.clone()))
+        .collect()
+}
+
+/// What the phone makes of an answer of Agent Coordination that Chat Views passes on.
+fn of_the_chat(name: &str, exchange: &Value, entries: &[Value]) -> String {
+    let (reply, params_of_it) = (&exchange["reply"], &exchange["request"]["params"]);
+    let method = exchange["request"]["method"].as_str().expect("a name");
+    if method == "commands.describe" {
+        let mut phone = Phone::with(entries);
+        phone.types("/");
+        return said::page(&phone.page());
+    }
+    // Chat Views adds who the caller is, and takes away whose command it is.
+    let mut request = params_of_it.clone();
+    let its = request.as_object_mut().expect("the parameters");
+    its.shift_remove("caller");
+    its.insert("module".to_owned(), "prefrontal".into());
+    let mut entry = (entries.iter())
+        .find(|entry| entry["command"]["id"] == request["id"])
+        .cloned();
+    let entry = entry.get_or_insert_with(|| {
+        // The phone could only know it from an old list.
+        let mut entry = entries[0].clone();
+        entry["command"]["id"] = request["id"].clone();
+        entry
+    });
+    let session = &request["subject"]["session"];
+    let mut phone = at(session);
+    phone.answers(&json!({ "subject": session }));
+    phone.answers(&json!({ "commands": [entry.clone()] }));
+    phone.picks(entry);
+    let wanted = without_defaults(&request, entry);
+    let until = &wanted["args"]["until"];
+    if !until.is_null() {
+        // A phone can only give one of the options. The recorded switch in place of one stands for any value that isn't taken.
+        let chosen = until.as_str().unwrap_or("one_hour").to_owned();
+        phone.event(Event::Set {
+            key: "until".into(),
+            given: phone_commands::Given::Choice(chosen),
+        });
+        phone.wait(SECOND);
+    }
+    let ask = phone.asked();
+    let is_a_phones = until.is_null() || until.is_string();
+    if method == "commands.preview" {
+        assert!(!is_a_phones || params(&ask.params) == wanted, "{name}");
+        phone.hears(ask.id, came_of(reply));
+        return said::page(&phone.page());
+    }
+    assert_eq!(method, "commands.run", "{name}");
+    let preview = json!({"version": request["preview_version"], "available": true});
+    phone.hears(ask.id, came(&preview));
+    phone.presses(5);
+    let run = phone.run();
+    let ours = json!({
+        "module": run.command.service, "id": run.command.id,
+        "subject": params(run.subject.get()), "args": params(run.args.get()),
+        "preview_version": run.preview, "request_id": request["request_id"],
+    });
+    assert_eq!(ours, wanted, "{name}");
+    phone.ends(5, end_of(reply));
+    said::page(&phone.page())
+}
+
 /// To make the file anew, run this test with `PHONE_COMMANDS_WRITES=1`, and read the difference.
 #[test]
 fn what_the_phone_makes_of_every_recorded_answer() {
@@ -348,6 +421,15 @@ fn what_the_phone_makes_of_every_recorded_answer() {
     }
     for name in answers(SECTION) {
         add(SECTION, &name, of_the_section(&name));
+    }
+    let exchanges = about_the_chat();
+    let entries: Vec<_> = (exchanges[0].1["reply"]["commands"].as_array())
+        .expect("the first one describes the commands")
+        .iter()
+        .map(|command| json!({"module": "prefrontal", "command": command}))
+        .collect();
+    for (name, exchange) in &exchanges {
+        add(ABOUT_THE_CHAT, name, of_the_chat(name, exchange, &entries));
     }
     let path = folder().join("tests/behaviour/recorded.txt");
     if std::env::var_os("PHONE_COMMANDS_WRITES").is_some() {

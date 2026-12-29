@@ -1,0 +1,8 @@
+button “Juniper”  24,746 44x44
+text “The disk is full, so Voice and Media can’t save anything. / Free up some space, then try again.”, is said when it changes  92,678 228x64
+    92,678 228x40 in 2 lines The disk is full, so Voice and Media can’t save anything.
+    92,722 219.3x20 Free up some space, then try again.
+button “Discard”  177.3,756 67.7x20
+    187.3,756 47.7x20 Discard
+button “Try again”  245,749 85x34
+    258,758 59x16.3 Try again

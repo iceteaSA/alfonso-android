@@ -27,27 +27,22 @@ public final class InApprovalCommand extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalCommand __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public String text() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
-  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
-  public String folder() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer folderAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer folderInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public String shell() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer shellAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer shellInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText text() { return text(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText text(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText folder() { return folder(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText folder(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText shell() { return shell(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText shell(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalCommandParts marked() { return marked(new io.cortexkit.alfonso.bridge.flat.InApprovalCommandParts()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalCommandParts marked(io.cortexkit.alfonso.bridge.flat.InApprovalCommandParts obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public String level() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer levelAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
   public ByteBuffer levelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
   public boolean keepsRunning() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String reason() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer reasonAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer reasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
-  public String note() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer noteAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer noteInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText reason() { return reason(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText reason(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText note() { return note(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText note(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalCommand(FlatBufferBuilder builder,
       int textOffset,

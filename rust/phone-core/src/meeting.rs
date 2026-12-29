@@ -104,6 +104,8 @@ struct Computer {
     link: Option<LinkId>,
     /// The session in the link, as far as the phone knows.
     session: Option<SessionId>,
+    /// The computer said that it no longer knows this phone. Only a new session can say otherwise.
+    refuses_phone: bool,
     /// A service of it has said something in this session.
     has_spoken: bool,
     /// The time of day until which the phone surely knew what is so there: a service of it said something, or a session
@@ -434,6 +436,7 @@ impl Meeting {
                     id: ComputerId(self.last_id),
                     link: None,
                     session: None,
+                    refuses_phone: false,
                     has_spoken: false,
                     last_seen: None,
                     pairing: None,
@@ -623,6 +626,10 @@ impl Meeting {
         self.computers.iter().map(|its| (&its.key, its.session))
     }
 
+    pub fn refuses_phone(&self, computer: &ComputerKey) -> bool {
+        self.find(computer).is_some_and(|its| its.refuses_phone)
+    }
+
     /// Tells the keeper of the account and the computers, and what the page needs of them.
     fn tell_membership(&mut self) {
         let signed_in = self.signed_in && self.has_joined;
@@ -803,6 +810,8 @@ impl Meeting {
                 let mut computers = self.computers.iter_mut();
                 if let Some(computer) = computers.find(|its| its.link == Some(link)) {
                     computer.session = Some(session);
+                    self.may_differ |= computer.refuses_phone;
+                    computer.refuses_phone = false;
                     self.paired_sessions_may_differ = true;
                     self.chats_may_differ = true;
                     self.documents_may_differ = true;
@@ -850,7 +859,21 @@ impl Meeting {
                 }
                 self.tell(Event::LinkRefused(link), now);
             }
-            Report::LinkAway(link, reason) => self.tell(Event::LinkAway(link, reason), now),
+            Report::LinkAway(link, reason) => {
+                if matches!(
+                    reason,
+                    Some(phone_link::Away::RemovedByComputer | phone_link::Away::NotPaired)
+                ) && let Some(computer) =
+                    self.computers.iter_mut().find(|its| its.link == Some(link))
+                    && !computer.refuses_phone
+                {
+                    computer.refuses_phone = true;
+                    self.may_differ = true;
+                    self.chats_may_differ = true;
+                    self.facts.push(Fact::RefusesPhone(computer.id.0));
+                }
+                self.tell(Event::LinkAway(link, reason), now);
+            }
             Report::NoCommonVersion(link, older) => {
                 let older = match older {
                     phone_views::Older::ThisApp => phone_link::Older::ThisApp,

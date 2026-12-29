@@ -2,7 +2,8 @@
 
 use base64::{Engine as _, engine::general_purpose::URL_SAFE_NO_PAD};
 use phone_approval::{Paragraph, Part};
-use phone_verify::{Approve, Asks, Body, Decline, Event, Scope, Sheet};
+use phone_verify::{Approve, Asks, Body, Decline, Event, Scope, Sheet, Touch};
+use sentences::{Language, text};
 use serde_json::{Value, json};
 
 use crate::support::{
@@ -29,6 +30,93 @@ fn is_only_declined(notice: &Value, why: &str) {
 #[track_caller]
 fn is_readable(notice: &Value) {
     assert_ne!(shown(notice).asks, Asks::CannotBeShown, "{notice}");
+}
+
+fn made_up_presence_words_notice() -> Value {
+    // The question and phrase code are from the shared Callosum English catalog.
+    let mut notice = plain(
+        &studio(),
+        &id(1),
+        "Use the permissions for all your computers again?",
+    );
+    notice["asked_by"] = "Connected Devices".into();
+    notice["words"] = json!({"module": "callosum", "code": "use_permissions_again"});
+    notice
+}
+
+#[test]
+fn display_words_follow_the_language_but_the_same_original_summary_is_signed_byte_for_byte() {
+    let notice = made_up_presence_words_notice();
+    let mut phone = Phone::new();
+    phone.connects(&studio(), &["presence-words-v1"]);
+    phone.hears(&studio(), &notice);
+    let open = phone.sheet();
+    for (language, expected) in [
+        (
+            Language::German,
+            "Die Berechtigungen für alle deine Computer wieder nutzen?",
+        ),
+        (
+            Language::French,
+            "Utiliser à nouveau les autorisations pour tous vos ordinateurs ?",
+        ),
+    ] {
+        let shown = phone
+            .verify
+            .sheet_with_words(language, |_| Some("Studio"))
+            .unwrap();
+        assert_eq!(shown.id, open.id);
+        assert_eq!(shown.works_from, open.works_from);
+        let Asks::Words(paragraphs) = shown.asks else {
+            panic!("the question should be shown in {language:?}");
+        };
+        assert_eq!(text(&paragraphs[0].lines[0]), expected);
+    }
+
+    let mut as_written = notice.clone();
+    as_written.as_object_mut().unwrap().remove("words");
+    let mut old = Phone::ready();
+    old.hears(&studio(), &as_written);
+    old.touches(Touch::Approve);
+    phone.touches(Touch::Approve);
+    let signed = phone.is_to_sign().bytes;
+    assert_eq!(signed, old.is_to_sign().bytes);
+    let signed: Value = serde_json::from_slice(&signed).unwrap();
+    let original = notice["summary"].as_str().unwrap();
+    assert_eq!(
+        signed["summary_sha256"],
+        format!("sha256:{}", hex(original.as_bytes()))
+    );
+}
+
+#[test]
+fn untrusted_words_leave_the_original_question_as_written() {
+    for words in [
+        Value::Null,
+        json!({"module": "callosum", "code": "from_next_year"}),
+        json!({"module": "callosum", "code": "computer_removed"}),
+    ] {
+        let mut notice = made_up_presence_words_notice();
+        notice["words"] = words;
+        let mut phone = Phone::ready();
+        phone.hears(&studio(), &notice);
+        assert_eq!(
+            phone.verify.sheet_with_words(Language::German, |_| None),
+            Some(phone.sheet())
+        );
+        assert_eq!(phone.sheet().approve, Approve::Works);
+    }
+    let mut notice = made_up_presence_words_notice();
+    let another = "Do not use the permissions for all your computers again?";
+    notice["summary"] = another.into();
+    notice["summary_sha256"] = format!("sha256:{}", hex(another.as_bytes())).into();
+    let mut phone = Phone::ready();
+    phone.hears(&studio(), &notice);
+    assert_eq!(
+        phone.verify.sheet_with_words(Language::German, |_| None),
+        Some(phone.sheet())
+    );
+    assert_eq!(phone.sheet().approve, Approve::Works);
 }
 
 #[test]

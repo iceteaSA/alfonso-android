@@ -27,38 +27,43 @@ public final class InApprovalwordsGlanceWords extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalwordsGlanceWords __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
+  public io.cortexkit.alfonso.bridge.flat.ApprovalCard card() { return card(new io.cortexkit.alfonso.bridge.flat.ApprovalCard()); }
+  public io.cortexkit.alfonso.bridge.flat.ApprovalCard card(io.cortexkit.alfonso.bridge.flat.ApprovalCard obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence above() { return above(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence above(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence above(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeadline line() { return line(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeadline()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeadline line(io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeadline obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeadline line(io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeadline obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence place() { return place(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence place(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence place(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence askedOn() { return askedOn(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence askedOn(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence askedOn(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsGlanceWords(FlatBufferBuilder builder,
+      int cardOffset,
       int aboveOffset,
       int lineOffset,
       int placeOffset,
       int askedOnOffset) {
-    builder.startTable(4);
+    builder.startTable(5);
     InApprovalwordsGlanceWords.addAskedOn(builder, askedOnOffset);
     InApprovalwordsGlanceWords.addPlace(builder, placeOffset);
     InApprovalwordsGlanceWords.addLine(builder, lineOffset);
     InApprovalwordsGlanceWords.addAbove(builder, aboveOffset);
+    InApprovalwordsGlanceWords.addCard(builder, cardOffset);
     return InApprovalwordsGlanceWords.endInApprovalwordsGlanceWords(builder);
   }
 
-  public static void startInApprovalwordsGlanceWords(FlatBufferBuilder builder) { builder.startTable(4); }
-  public static void addAbove(FlatBufferBuilder builder, int aboveOffset) { builder.addOffset(0, aboveOffset, 0); }
-  public static void addLine(FlatBufferBuilder builder, int lineOffset) { builder.addOffset(1, lineOffset, 0); }
-  public static void addPlace(FlatBufferBuilder builder, int placeOffset) { builder.addOffset(2, placeOffset, 0); }
-  public static void addAskedOn(FlatBufferBuilder builder, int askedOnOffset) { builder.addOffset(3, askedOnOffset, 0); }
+  public static void startInApprovalwordsGlanceWords(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(0, cardOffset, 0); }
+  public static void addAbove(FlatBufferBuilder builder, int aboveOffset) { builder.addOffset(1, aboveOffset, 0); }
+  public static void addLine(FlatBufferBuilder builder, int lineOffset) { builder.addOffset(2, lineOffset, 0); }
+  public static void addPlace(FlatBufferBuilder builder, int placeOffset) { builder.addOffset(3, placeOffset, 0); }
+  public static void addAskedOn(FlatBufferBuilder builder, int askedOnOffset) { builder.addOffset(4, askedOnOffset, 0); }
   public static int endInApprovalwordsGlanceWords(FlatBufferBuilder builder) {
     int o = builder.endTable();
-    builder.required(o, 4);  // above
-    builder.required(o, 6);  // line
-    builder.required(o, 8);  // place
+    builder.required(o, 6);  // above
+    builder.required(o, 8);  // line
+    builder.required(o, 10);  // place
     return o;
   }
 

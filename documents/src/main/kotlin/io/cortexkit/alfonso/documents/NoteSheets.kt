@@ -81,7 +81,7 @@ internal fun NotesBar(notes: Notes, around: AroundPaper, does: (OnPaper) -> Unit
     val end: (@Composable () -> Unit)? = when {
         way is Way.Waits -> ({
             val what = if (way.end == io.cortexkit.alfonso.bridge.notes.WayOut.TakeBack) OnNotes.TakeBack(way.number) else OnNotes.Delete(way.number)
-            SmallButton(say(NoteWords.wayOut(way.end)), note(what), look = if (what is OnNotes.Delete) ButtonLook.DangerPlain else ButtonLook.Plain)
+            SmallButton(say(NoteWords.wayOut(way)), note(what), look = if (what is OnNotes.Delete) ButtonLook.DangerPlain else ButtonLook.Plain)
         })
         way is Way.NotChecked || !bar.canBeSent() && notes.news.about.earlier == Earlier.Failed -> ({ SmallButton(say(R.string.try_again), note(OnNotes.TryNow)) })
         bar.canBeSent() -> ({ SmallButton(say(NoteWords.send(around.fonso)), note(OnNotes.Send), look = ButtonLook.Amber) })

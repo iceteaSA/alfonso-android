@@ -203,7 +203,13 @@ impl Mine {
     }
 
     /// The outbox has these messages for the chat now, all of them in their order.
-    pub fn set(&mut self, messages: Vec<OwnMessage>, now: Now, zone: Zone) -> NewOwn {
+    pub fn set(
+        &mut self,
+        messages: Vec<OwnMessage>,
+        now: Now,
+        zone: Zone,
+        language: sentences::Language,
+    ) -> NewOwn {
         let mut renamed = Vec::new();
         for old in &self.messages {
             let id = &old.message.id;
@@ -235,7 +241,7 @@ impl Mine {
         self.said.retain(|id, _| is_there(id));
         self.asked.retain(is_there);
         self.without_entry.retain(is_there);
-        self.rows(renamed, now, zone)
+        self.rows(renamed, now, zone, language)
     }
 
     /// The messages, as the outbox has them.
@@ -267,7 +273,13 @@ impl Mine {
 
     /// Finds the messages whose entries the list has lost, although the outbox still has something to say about them. Their rows
     /// need another name. One whose entry is there after all goes on under its own.
-    pub fn lose_their_entries(&mut self, held: &Held, now: Now, zone: Zone) -> Option<NewOwn> {
+    pub fn lose_their_entries(
+        &mut self,
+        held: &Held,
+        now: Now,
+        zone: Zone,
+        language: sentences::Language,
+    ) -> Option<NewOwn> {
         let mut renamed = Vec::new();
         for OwnMessage { message, .. } in &self.messages {
             let id = message.id.as_str();
@@ -296,11 +308,21 @@ impl Mine {
             }
         });
         let renamed = renamed.collect();
-        Some(self.rows(renamed, now, zone))
+        Some(self.rows(renamed, now, zone, language))
     }
 
-    fn rows(&mut self, renamed: Vec<(Key, Key)>, now: Now, zone: Zone) -> NewOwn {
-        let written = |message: &Message| written_at(message.written, now.real, zone);
+    pub fn reword(&mut self, now: Now, zone: Zone, language: sentences::Language) -> NewOwn {
+        self.rows(Vec::new(), now, zone, language)
+    }
+
+    fn rows(
+        &mut self,
+        renamed: Vec<(Key, Key)>,
+        now: Now,
+        zone: Zone,
+        language: sentences::Language,
+    ) -> NewOwn {
+        let written = |message: &Message| written_at(message.written, now.real, zone, language);
         let unsent = self.messages.iter().map(|OwnMessage { message, .. }| {
             let (quote, text) = quoting(&message.text);
             let item = Item::User(User {

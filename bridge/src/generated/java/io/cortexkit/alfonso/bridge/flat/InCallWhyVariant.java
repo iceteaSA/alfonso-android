@@ -16,21 +16,22 @@ public final class InCallWhyVariant {
   public static final int PermissionOver = 8;
   public static final int Unpaired = 9;
   public static final int SpendLimit = 10;
-  public static final int ModelsWithdrawn = 11;
-  public static final int ModelsUnchecked = 12;
-  public static final int VoiceStaysHome = 13;
-  public static final int MicrophoneDenied = 14;
-  public static final int AndroidRefused = 15;
-  public static final int NoConnection = 16;
-  public static final int ComputerTooOld = 17;
-  public static final int CannotYet = 18;
-  public static final int NotNow = 19;
-  public static final int NotThisMoment = 20;
-  public static final int Moving = 21;
-  public static final int NotStored = 22;
-  public static final int CouldNotStart = 23;
+  public static final int SpendingNotChecked = 11;
+  public static final int ModelsWithdrawn = 12;
+  public static final int ModelsUnchecked = 13;
+  public static final int VoiceStaysHome = 14;
+  public static final int MicrophoneDenied = 15;
+  public static final int AndroidRefused = 16;
+  public static final int NoConnection = 17;
+  public static final int ComputerTooOld = 18;
+  public static final int CannotYet = 19;
+  public static final int NotNow = 20;
+  public static final int NotThisMoment = 21;
+  public static final int Moving = 22;
+  public static final int NotStored = 23;
+  public static final int CouldNotStart = 24;
 
-  public static final String[] names = { "HungUp", "ComputerEnded", "ComputerForgot", "ProviderLost", "SoundFailed", "Silence", "OnHoldTooLong", "TooLong", "PermissionOver", "Unpaired", "SpendLimit", "ModelsWithdrawn", "ModelsUnchecked", "VoiceStaysHome", "MicrophoneDenied", "AndroidRefused", "NoConnection", "ComputerTooOld", "CannotYet", "NotNow", "NotThisMoment", "Moving", "NotStored", "CouldNotStart", };
+  public static final String[] names = { "HungUp", "ComputerEnded", "ComputerForgot", "ProviderLost", "SoundFailed", "Silence", "OnHoldTooLong", "TooLong", "PermissionOver", "Unpaired", "SpendLimit", "SpendingNotChecked", "ModelsWithdrawn", "ModelsUnchecked", "VoiceStaysHome", "MicrophoneDenied", "AndroidRefused", "NoConnection", "ComputerTooOld", "CannotYet", "NotNow", "NotThisMoment", "Moving", "NotStored", "CouldNotStart", };
 
   public static String name(int e) { return names[e]; }
 }

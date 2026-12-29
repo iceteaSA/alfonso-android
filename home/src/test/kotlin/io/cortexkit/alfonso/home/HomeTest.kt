@@ -127,7 +127,7 @@ class HomeTest : ScreenTest() {
             row.copy(lane = row.lane.copy(status = linked("The printer has sent an offer.", "an offer" to file), items = listOf(step)))
         }
         val says = juniper.copy(speech = Speech.Words(linked("The tide table is new. I’m checking the times.", "tide table" to web)))
-        looks("links", listOf(Display.Light, Display.Dark)) { Shown(homeOf(listOf(says), says), board(juniper, lane), artifacts = artifacts(isThere = false)) }
+        looks("links", listOf(Display.Light, Display.Dark), { onNodeWithText("Compare the offer", substring = true).performTouchInput { click(topLeft + androidx.compose.ui.geometry.Offset(60f, 20f)) } }) { Shown(homeOf(listOf(says), says), board(juniper, lane), artifacts = artifacts(isThere = false)) }
     }
 
     private val web = LinkTarget.Web("https://harbour.example/tides", null)
@@ -389,8 +389,9 @@ class HomeTest : ScreenTest() {
     fun `a link among the words leads somewhere, and the words around it still fold the card`() {
         val status = "The printer has sent an offer."
         val lane = lane("signs", "Signs at the east entrance", null, now, listOf(step("1", "x", Bead.WaitsForYou, yours("q1", MINUTE)))).let { row ->
-            val step = row.lane.items.single().copy(text = linked("Compare it with the price list", "price list" to file), followUp = linked("Then the harbour office", "harbour office" to web))
-            row.copy(lane = row.lane.copy(status = linked(status, "an offer" to file), items = listOf(step)))
+            val step = row.lane.items.single().copy(text = linked("Compare it with the price list", "price list" to file), followUp = plain("Nobody sees this note"))
+            val noted = step("2", "x", Bead.Active).copy(text = linked("Write to the printer", "the printer" to file), followUp = linked("Then the harbour office", "harbour office" to web))
+            row.copy(lane = row.lane.copy(status = linked(status, "an offer" to file), items = listOf(step, noted)))
         }
         val says = juniper.copy(speech = Speech.Words(linked("The tide table is new.", "tide table" to web)))
         screen({ Shown(homeOf(listOf(says), says), board(juniper, lane)) }) {
@@ -401,11 +402,20 @@ class HomeTest : ScreenTest() {
             tapsOn("The printer", status)
             heard.clear()
             tapsOn("price list", "Compare it with the price list")
-            tapsOn("harbour office", "Then the harbour office")
             tapsOn("Compare", "Compare it with the price list")
-            assertEquals(listOf<Any>(ToHome.Linked(juniper.fonso, file), ToHome.Linked(juniper.fonso, web), ToHome.Question(QuestionId("q1"))), heard)
-            val offers = onNodeWithText("Compare it with the price list").fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
-            assertEquals(listOf("Open “price list”", "Open “harbour office”"), offers)
+            assertEquals(listOf<Any>(ToHome.Linked(juniper.fonso, file), ToHome.Question(QuestionId("q1"))), heard)
+            onAllNodesWithText("Nobody sees this note", substring = true).assertCountEquals(0)
+            // The note of a step is there after a tap on its words, and gone after the next one.
+            heard.clear()
+            fun offers() = onNodeWithText("Write to the printer").fetchSemanticsNode().config[SemanticsActions.CustomActions].map { it.label }
+            assertEquals(listOf("Open “the printer”"), offers())
+            onAllNodesWithText("Then the harbour office").assertCountEquals(0)
+            tapsOn("Write", "Write to the printer")
+            tapsOn("harbour office", "Then the harbour office")
+            assertEquals(listOf<Any>(ToHome.Linked(juniper.fonso, web)), heard)
+            assertEquals(listOf("Open “the printer”", "Open “harbour office”"), offers())
+            tapsOn("Write", "Write to the printer")
+            onAllNodesWithText("Then the harbour office").assertCountEquals(0)
         }
     }
 

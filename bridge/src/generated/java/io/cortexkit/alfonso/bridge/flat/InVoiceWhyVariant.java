@@ -7,26 +7,27 @@ public final class InVoiceWhyVariant {
   private InVoiceWhyVariant() { }
   public static final int NothingSaid = 0;
   public static final int SpendingLimit = 1;
-  public static final int ModelListWithdrawn = 2;
-  public static final int ModelListUnchecked = 3;
-  public static final int ModelListMissing = 4;
-  public static final int StaysOnDevices = 5;
-  public static final int WordListRefused = 6;
-  public static final int NoEngine = 7;
-  public static final int NoEngineForThis = 8;
-  public static final int LanguageNotSupported = 9;
-  public static final int NotAnswering = 10;
-  public static final int NotPaired = 11;
-  public static final int NotOffered = 12;
-  public static final int TakesLong = 13;
-  public static final int TooLarge = 14;
-  public static final int Damaged = 15;
-  public static final int FileGone = 16;
-  public static final int Ended = 17;
-  public static final int Unreadable = 18;
-  public static final int Refused = 19;
+  public static final int SpendingNotChecked = 2;
+  public static final int ModelListWithdrawn = 3;
+  public static final int ModelListUnchecked = 4;
+  public static final int ModelListMissing = 5;
+  public static final int StaysOnDevices = 6;
+  public static final int WordListRefused = 7;
+  public static final int NoEngine = 8;
+  public static final int NoEngineForThis = 9;
+  public static final int LanguageNotSupported = 10;
+  public static final int NotAnswering = 11;
+  public static final int NotPaired = 12;
+  public static final int NotOffered = 13;
+  public static final int TakesLong = 14;
+  public static final int TooLarge = 15;
+  public static final int Damaged = 16;
+  public static final int FileGone = 17;
+  public static final int Ended = 18;
+  public static final int Unreadable = 19;
+  public static final int Refused = 20;
 
-  public static final String[] names = { "NothingSaid", "SpendingLimit", "ModelListWithdrawn", "ModelListUnchecked", "ModelListMissing", "StaysOnDevices", "WordListRefused", "NoEngine", "NoEngineForThis", "LanguageNotSupported", "NotAnswering", "NotPaired", "NotOffered", "TakesLong", "TooLarge", "Damaged", "FileGone", "Ended", "Unreadable", "Refused", };
+  public static final String[] names = { "NothingSaid", "SpendingLimit", "SpendingNotChecked", "ModelListWithdrawn", "ModelListUnchecked", "ModelListMissing", "StaysOnDevices", "WordListRefused", "NoEngine", "NoEngineForThis", "LanguageNotSupported", "NotAnswering", "NotPaired", "NotOffered", "TakesLong", "TooLarge", "Damaged", "FileGone", "Ended", "Unreadable", "Refused", };
 
   public static String name(int e) { return names[e]; }
 }

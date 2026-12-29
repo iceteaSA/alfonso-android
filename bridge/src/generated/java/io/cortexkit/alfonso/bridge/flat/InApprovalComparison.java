@@ -27,12 +27,10 @@ public final class InApprovalComparison extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalComparison __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public String against() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer againstAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
-  public ByteBuffer againstInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
-  public String note() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer noteAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer noteInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText against() { return against(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText against(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText note() { return note(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText note(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalDifference rows(int j) { return rows(new io.cortexkit.alfonso.bridge.flat.InApprovalDifference(), j); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalDifference rows(io.cortexkit.alfonso.bridge.flat.InApprovalDifference obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int rowsLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }

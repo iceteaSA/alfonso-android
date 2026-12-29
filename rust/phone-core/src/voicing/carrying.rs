@@ -4,6 +4,7 @@ use std::collections::BTreeSet;
 
 use chat_outbox::{ComputerId, FonsoId, Now};
 use phone_feature::Offer;
+use phone_feature::causes::KnownNames;
 use phone_notes::Record as NotesRecord;
 use phone_store::{Draft, Error, Field, KeptNotes};
 use phone_views::ComputerKey;
@@ -221,7 +222,12 @@ impl Work {
             return;
         };
         let computers = meeting.computers_for_chats().into_iter();
-        let computers = computers.map(|its| (its.key, its.session)).collect();
+        let computers = computers
+            .map(|its| {
+                let refuses_phone = meeting.refuses_phone(&its.key);
+                (its.key, its.session, refuses_phone)
+            })
+            .collect();
         let computer_of = |fonso: &FonsoId| {
             let on = meeting.chat_of(&fonso.as_str().into()).on?;
             Some(ComputerId::new(on.as_str()))
@@ -319,9 +325,19 @@ impl Work {
 
     fn facts_of(&self, open: OpenField) -> FieldFacts {
         let strip: Option<Strip> = (self.voicing.as_ref()).and_then(|its| its.strip(&open.place));
-        let offers = match &strip {
-            Some(Strip::Failed { failure, .. }) => Some(failure.offers()),
-            _ => None,
+        let (offers, trouble) = match &strip {
+            Some(Strip::Failed { failure, .. }) => {
+                let trouble = failure.answered_on.as_ref().and_then(|computer| {
+                    let computer = ComputerKey::from(computer.as_str());
+                    let names = KnownNames::new(self.features.facts(), &computer);
+                    let mut view = names.view(phone_wire::services::COLLICULUS);
+                    view.language = self.app_language;
+                    view.fonso = open.fonso.as_ref().map(|fonso| fonso.as_str());
+                    failure.trouble(&view)
+                });
+                (Some(failure.offers()), trouble)
+            }
+            _ => (None, None),
         };
         let (in_room, left, too_many_bytes) = match &open.place {
             Place::Message(field) => self.facts_of_words(field),
@@ -332,6 +348,7 @@ impl Work {
             left,
             too_many_bytes,
             offers,
+            trouble,
             field: (&open.place).into(),
             edition: open
                 .edition

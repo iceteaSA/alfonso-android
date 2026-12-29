@@ -7,18 +7,18 @@ one of several “All 5”, chosen  16,153 53x34
     29,160.3 27x19.3 All 5
 one of several “Approvals 4”, not chosen  76,153 101x34
     89,160.3 75x19.3 Approvals 4
-one of several “Asks 0”, not chosen  184,153 67.3x34
-    197,160.3 41.3x19.3 Asks 0
-one of several “Notices 0”, not chosen  258.3,153 86x34
-    271.3,160.3 60x19.3 Notices 0
-text “Couldn’t check with your account. Try again.”  66,198 165x62
-    66,210 165x38 in 2 lines Couldn’t check with your account. Try again.
-button “Try again, Couldn’t check with your account. Try again., Try again”  243,212 85x34
-    256,221 59x16.3 Try again
-button “studio, Your recovery file isn’t saved yet, 1h”  16,272 328x94.3
-    67,285 36.3x18 studio
-    67,308 242.3x23.3 Your recovery file isn’t saved yet
-    294.7,336.3 12.3x18 1h
+one of several “Asks”, not chosen  184,153 55.3x34
+    197,160.3 29.3x19.3 Asks
+one of several “Notices”, not chosen  246.3,153 74x34
+    259.3,160.3 48x19.3 Notices
+button “studio, Your recovery file isn’t saved yet, 1h”  16,198 328x94.3
+    67,211 36.3x18 studio
+    67,234 242.3x23.3 Your recovery file isn’t saved yet
+    294.7,262.3 12.3x18 1h
+text “Couldn’t check with your account. Try again.”  66,304.3 165x62
+    66,316.3 165x38 in 2 lines Couldn’t check with your account. Try again.
+button “Try again, Couldn’t check with your account. Try again., Try again”  243,318.3 85x34
+    256,327.3 59x16.3 Try again
 heading “Approvals, APPROVALS, 4”  22,394.3 96x18
     22,394.3 82.7x18 APPROVALS
     110.7,394.3 7.3x16 4

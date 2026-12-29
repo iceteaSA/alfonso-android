@@ -4,29 +4,29 @@ heading “Check a Fonso”  22,100 270x25
 button “Close”  302,92 44x44
 text “See which media rules apply to this Fonso on studio. This check runs no job and saves nothing.”  24,142 312x36
     24,142 312x36 in 2 lines See which media rules apply to this Fonso on studio. This check runs no job and saves nothing.
-button “Fonso, Choose a Fonso”  0,192 360x63
-    16,204 36x18 Fonso
-    16,222 115x21 Choose a Fonso
-button “Project, No project”  0,255 360x63
-    16,267 41x18 Project
-    16,285 75x21 No project
-heading “Images, IMAGES”  22,334 54.7x18
-    22,334 54.7x18 IMAGES
-text “Everyone · Images · Ask every time”  24,360 200.3x18
-    24,360 200.3x18 Everyone · Images · Ask every time
-heading “Video, VIDEO”  22,408 44x18
-    22,408 44x18 VIDEO
-text “No allowance set · Ask every time (default)”  24,434 247x18
-    24,434 247x18 No allowance set · Ask every time (default)
-heading “Speech, SPEECH”  22,482 54.3x18
-    22,482 54.3x18 SPEECH
-text “A rule · Ask every time”  24,508 128x18
-    24,508 128x18 A rule · Ask every time
-heading “Transcription, TRANSCRIPTION”  22,556 114.7x18
-    22,556 114.7x18 TRANSCRIPTION
-text “Can’t be shown on this phone”  24,582 170x18
-    24,582 170x18 Can’t be shown on this phone
-heading “Music, MUSIC”  22,630 45.7x18
-    22,630 45.7x18 MUSIC
-text “No allowance set · Ask every time (default)”  24,656 247x18
-    24,656 247x18 No allowance set · Ask every time (default)
+button “Fonso, Choose a Fonso”  16,192 328x63
+    32,204 36x18 Fonso
+    32,222 115x21 Choose a Fonso
+button “Project, No project”  16,255 328x63
+    32,267 41x18 Project
+    32,285 75x21 No project
+heading “Images, IMAGES”  22,346 54.7x18
+    22,346 54.7x18 IMAGES
+text “Everyone · Images · Ask every time”  24,372 200.3x18
+    24,372 200.3x18 Everyone · Images · Ask every time
+heading “Video, VIDEO”  22,420 44x18
+    22,420 44x18 VIDEO
+text “No allowance set · Ask every time (default)”  24,446 247x18
+    24,446 247x18 No allowance set · Ask every time (default)
+heading “Speech, SPEECH”  22,494 54.3x18
+    22,494 54.3x18 SPEECH
+text “A rule · Ask every time”  24,520 128x18
+    24,520 128x18 A rule · Ask every time
+heading “Transcription, TRANSCRIPTION”  22,568 114.7x18
+    22,568 114.7x18 TRANSCRIPTION
+text “Can’t be shown on this phone”  24,594 170x18
+    24,594 170x18 Can’t be shown on this phone
+heading “Music, MUSIC”  22,642 45.7x18
+    22,642 45.7x18 MUSIC
+text “No allowance set · Ask every time (default)”  24,668 247x18
+    24,668 247x18 No allowance set · Ask every time (default)

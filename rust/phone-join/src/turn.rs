@@ -15,7 +15,7 @@ pub(crate) struct Turn {
     pub is_tick: bool,
     /// What a sign-in that is begun is for.
     pub purpose: Purpose,
-    pub language: Option<&'static str>,
+    pub language: Option<crate::Language>,
     last_number: u64,
 }
 

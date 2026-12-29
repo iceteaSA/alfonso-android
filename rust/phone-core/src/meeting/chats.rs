@@ -13,6 +13,14 @@ use crate::chatting::SeenComputer;
 use crate::driver::SessionId;
 
 impl Meeting {
+    pub fn approval_glances(&self, computer: ComputerId) -> phone_chat::ApprovalGlances {
+        self.computers
+            .iter()
+            .find(|its| its.id == computer)
+            .map(|its| self.views.approval_glances(&its.key))
+            .unwrap_or_default()
+    }
+
     /// Whether the lists or the connections can be others since the last call. It's asked with each word that a Fonso writes, so
     /// it looks at nothing.
     pub fn chats_may_differ(&mut self) -> bool {
@@ -49,6 +57,7 @@ impl Meeting {
             session: (its.session).filter(|_| !self.apart.held.contains(&its.id.0)),
             answers: (reaches.iter())
                 .any(|(key, _, reach)| *key == its.key && *reach == Reach::Answering),
+            refuses_phone: its.refuses_phone,
         });
         computers.collect()
     }

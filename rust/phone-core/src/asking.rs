@@ -75,9 +75,15 @@ fn is_offered(is_open: bool, has_an_account: bool, is_pending: bool) -> bool {
 }
 
 impl Work {
+    pub(crate) fn asking_uses_language(&mut self) {
+        if let Some(machine) = &mut self.devices.asker.machine {
+            machine.set_language(Some(self.app_language));
+        }
+    }
     /// The phone belongs to this account. With a record, the person was signing in for the deletion when the last core ended.
     pub(crate) fn asking_begins(&mut self, account: String, record: Option<Record>, now: Time) {
-        let (machine, actions) = Asking::new(account, record, of_asking(now));
+        let (mut machine, actions) = Asking::new(account, record, of_asking(now));
+        machine.set_language(Some(self.app_language));
         let asker = &mut self.devices.asker;
         asker.machine = Some(machine);
         asker.todo.extend(actions);
@@ -92,7 +98,7 @@ impl Work {
         let asker = &mut self.devices.asker;
         match (&mut asker.machine, event) {
             (Some(machine), event) => {
-                machine.set_language(self.app_language);
+                machine.set_language(Some(self.app_language));
                 let actions = machine.handle(event, of_asking(now));
                 asker.todo.extend(actions);
                 self.does_for_asking(now);

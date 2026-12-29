@@ -179,6 +179,8 @@ pub struct World {
     pub computers: Vec<Computer>,
     conducts: BTreeMap<(At, Service), Conduct>,
     reachable: Vec<bool>,
+    /// What a computer tells the driver instead of opening a new session.
+    pub refuses_phone: BTreeMap<At, phone_core::Away>,
     pub delay: Millis,
 
     core: Option<Stepped>,
@@ -386,6 +388,7 @@ impl World {
             truth,
             conducts: BTreeMap::new(),
             reachable: vec![true; computers],
+            refuses_phone: BTreeMap::new(),
             delay: 100,
             core: None,
             features: Arc::new(Vec::new),
@@ -1660,6 +1663,10 @@ impl World {
             return;
         }
         let at = link.at;
+        if let Some(why) = self.refuses_phone.get(&at).copied() {
+            self.net.report(Report::LinkAway(id, Some(why)));
+            return;
+        }
         if !self.wants_a_signature(at, id) {
             self.session_begins(id, false);
         }

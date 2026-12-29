@@ -16,6 +16,7 @@ import io.cortexkit.alfonso.ui.End
 import io.cortexkit.alfonso.ui.ListSheet
 import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Row
+import io.cortexkit.alfonso.ui.RowsCard
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.own
@@ -40,11 +41,11 @@ internal fun MediaCheck(page: CheckPage, faces: Map<FonsoId, Face>, words: Budge
             when (sees) {
                 null -> {
                     note(say(words.about(page)))
-                    if (page.fonsos.isNotEmpty()) item("choose-fonso", "action") {
-                        Row(say(words.fonso(page)), over = say(R.string.budget_check_fonso), end = End.Down, onTap = { sees = Choose.Fonso })
-                    }
-                    if (page.projects.isNotEmpty()) item("choose-project", "action") {
-                        Row(say(words.project(page)), over = say(R.string.budget_check_project), end = End.Down, onTap = { sees = Choose.Project })
+                    if (page.fonsos.isNotEmpty() || page.projects.isNotEmpty()) item("choose", "action") {
+                        RowsCard {
+                            if (page.fonsos.isNotEmpty()) Row(say(words.fonso(page)), over = say(R.string.budget_check_fonso), end = End.Down, onTap = { sees = Choose.Fonso })
+                            if (page.projects.isNotEmpty()) Row(say(words.project(page)), over = say(R.string.budget_check_project), end = End.Down, onTap = { sees = Choose.Project })
+                        }
                     }
                     words.state(page)?.let { note(say(it)) }
                     (page.state as? CheckState.Checked)?.let { answer ->

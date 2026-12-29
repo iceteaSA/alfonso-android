@@ -12,7 +12,7 @@ import io.cortexkit.alfonso.bridge.Sentence as PromptSentence
  *
  * Android takes no page without a title, so nobody may leave it empty.
  */
-data class PromptPage(val title: Line, val second: Line? = null, val text: Sentence? = null)
+data class PromptPage(val title: Line, val second: Line? = null, val text: Sentence? = null, val titleLanguage: String? = null)
 
 /** The words on Android's own page when it checks the person. */
 object PromptWords {
@@ -28,7 +28,9 @@ object PromptWords {
             is io.cortexkit.alfonso.bridge.approvalwords.CheckTitle.Card -> Line.Own(title.title.text)
             is io.cortexkit.alfonso.bridge.approvalwords.CheckTitle.App -> Line.Ours(title.sentence.applicationSentence())
         }
-        return PromptPage(title, Line.Ours(check.line.applicationSentence()))
+        val original = check.title as? io.cortexkit.alfonso.bridge.approvalwords.CheckTitle.Card
+        val language = original?.title?.at?.takeUnless { it is io.cortexkit.alfonso.bridge.approval.At.AsWritten }?.let { "en" }
+        return PromptPage(title, Line.Ours(check.line.applicationSentence()), titleLanguage = language)
     }
 
     /** Its own sentence isn't written yet. The page behind it says what it's for. */

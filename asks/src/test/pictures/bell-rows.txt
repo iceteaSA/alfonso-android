@@ -9,8 +9,8 @@ one of several “Approvals 2”, not chosen  76,153 100.3x34
     89,160.3 74.3x19.3 Approvals 2
 one of several “Asks 3”, not chosen  183.3,153 66x34
     196.3,160.3 40x19.3 Asks 3
-one of several “Notices 0”, not chosen  256.3,153 86x34
-    269.3,160.3 60x19.3 Notices 0
+one of several “Notices”, not chosen  256.3,153 74x34
+    269.3,160.3 48x19.3 Notices
 heading “Approvals, APPROVALS, 2”  22,214 95.3x18
     22,214 82.7x18 APPROVALS
     110.7,214 6.7x16 2

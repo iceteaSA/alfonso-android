@@ -227,6 +227,7 @@ fn the_bar_says_at_once_how_a_set_stands() {
         Some(Way::Waits {
             number: number.clone(),
             end,
+            holds: count(1, 0, 0),
             is_moving: false,
         })
     };

@@ -1,7 +1,7 @@
 {
   "empty_fleet": {
     "result": {
-      "card_section": "Linear\nCalls: mcp_remote · mcp.linear.app\nSign-in: none\n- search_issues (read)\n- get_issue (read)\n- create_issue (write; asks first)\n- comment_issue (write; asks first)\n- update_issue_status (write; asks first)\nReads 2 · Changes 3",
+      "card_section": "Linear\nConnects to mcp.linear.app\nNeeds no sign-in\nIts tools are listed after you connect. Each one asks you first, unless the service says that it only reads.",
       "ok": true
     }
   },
@@ -23,7 +23,7 @@
           {
             "key": "alfonsos",
             "kind": "alfonso",
-            "label": "Which Fonsos may use Linear issues?",
+            "label": "Which Fonsos may use Linear?",
             "max": 3,
             "min": 0,
             "options": [
@@ -43,20 +43,20 @@
           }
         ]
       },
-      "card_section": "Linear\nCalls: mcp_remote · mcp.linear.app\nSign-in: none\n- search_issues (read)\n- get_issue (read)\n- create_issue (write; asks first)\n- comment_issue (write; asks first)\n- update_issue_status (write; asks first)\nReads 2 · Changes 3",
+      "card_section": "Linear\nConnects to mcp.linear.app\nNeeds no sign-in\nIts tools are listed after you connect. Each one asks you first, unless the service says that it only reads.",
       "ok": true,
-      "picks_digest": "abdccf8b28bef759ee77a4570a21cb1d916bcaabe024652a02ea6621a8107a10"
+      "picks_digest": "5038f0709de84bd8e8498bb8803a402e9c674c8bbeedfd3fdba3b2d272a1041b"
     }
   },
   "two_candidates": {
     "result": {
-      "card_section": "Linear\nCalls: mcp_remote · mcp.linear.app\nSign-in: none\n- search_issues (read)\n- get_issue (read)\n- create_issue (write; asks first)\n- comment_issue (write; asks first)\n- update_issue_status (write; asks first)\nReads 2 · Changes 3\n\nLinear\nCalls: mcp_remote · mcp.linear.app\nSign-in: none\n- search_issues (read)\n- get_issue (read)\n- create_issue (write; asks first)\n- comment_issue (write; asks first)\n- update_issue_status (write; asks first)\nReads 2 · Changes 3",
+      "card_section": "Linear\nConnects to mcp.linear.app\nNeeds no sign-in\nIts tools are listed after you connect. Each one asks you first, unless the service says that it only reads.\n\nNotion\nConnects to mcp.linear.app\nNeeds no sign-in\nIts tools are listed after you connect. Each one asks you first, unless the service says that it only reads.",
       "ok": true
     }
   },
   "unchanged": {
     "result": {
-      "card_section": "Linear\nCalls: mcp_remote · mcp.linear.app\nSign-in: none\n- search_issues (read)\n- get_issue (read)\n- create_issue (write; asks first)\n- comment_issue (write; asks first)\n- update_issue_status (write; asks first)\nReads 2 · Changes 3",
+      "card_section": "Linear\nConnects to mcp.linear.app\nNeeds no sign-in\nIts tools are listed after you connect. Each one asks you first, unless the service says that it only reads.",
       "ok": true
     }
   },
@@ -67,7 +67,7 @@
           {
             "key": "alfonsos",
             "kind": "alfonso",
-            "label": "Which Fonsos may use Linear issues?",
+            "label": "Which Fonsos may use Linear?",
             "max": 3,
             "min": 0,
             "options": [
@@ -87,9 +87,9 @@
           }
         ]
       },
-      "card_section": "Linear\nCalls: mcp_remote · mcp.linear.app\nSign-in: none\n- search_issues (read)\n- get_issue (read)\n- create_issue (write; asks first)\n- comment_issue (write; asks first)\n- update_issue_status (write; asks first)\nReads 2 · Changes 3\n\nLinear\nCalls: mcp_remote · mcp.linear.app\nSign-in: none\n- search_issues (read)\n- get_issue (read)\n- create_issue (write; asks first)\n- comment_issue (write; asks first)\n- update_issue_status (write; asks first)\nReads 2 · Changes 3",
+      "card_section": "Notion\nConnects to mcp.linear.app\nNeeds no sign-in\nIts tools are listed after you connect. Each one asks you first, unless the service says that it only reads.\n\nLinear\nConnects to mcp.linear.app\nNeeds no sign-in\nIts tools are listed after you connect. Each one asks you first, unless the service says that it only reads.",
       "ok": true,
-      "picks_digest": "abdccf8b28bef759ee77a4570a21cb1d916bcaabe024652a02ea6621a8107a10"
+      "picks_digest": "5038f0709de84bd8e8498bb8803a402e9c674c8bbeedfd3fdba3b2d272a1041b"
     }
   },
   "upgrade_preserving": {
@@ -99,7 +99,7 @@
           {
             "key": "alfonsos",
             "kind": "alfonso",
-            "label": "Which other Fonsos may use Linear issues? Fonsos with access keep it.",
+            "label": "Give more Fonsos access to Linear issues? Fonsos that already use it keep their access.",
             "max": 3,
             "min": 0,
             "options": [
@@ -119,9 +119,9 @@
           }
         ]
       },
-      "card_section": "Linear\nCalls: mcp_remote · mcp.linear.app\nSign-in: none\n- search_issues (read)\n- get_issue (read)\n- create_issue (write; asks first)\n- comment_issue (write; asks first)\nReads 2 · Changes 2",
+      "card_section": "Linear issues\nConnects to mcp.linear.app\nNeeds no sign-in\nIts tools are listed after you connect. Each one asks you first, unless the service says that it only reads.",
       "ok": true,
-      "picks_digest": "c4fd7d31176e756bf4e883b25b056fd8eae777fb57e7ecbf7be948caa54b0a93"
+      "picks_digest": "2d58dce0b3fa20086f6313e798d1fcf910d6d2c7570fc5cf36b583b93a2591ce"
     }
   },
   "upgrade_revoking": {
@@ -131,7 +131,7 @@
           {
             "key": "alfonsos",
             "kind": "alfonso",
-            "label": "Which Fonsos may use Linear issues after this update? Access ends for anyone not picked.",
+            "label": "Which Fonsos may use Linear after this update? Access ends for anyone not picked.",
             "max": 3,
             "min": 0,
             "options": [
@@ -151,9 +151,9 @@
           }
         ]
       },
-      "card_section": "Linear\nCalls: mcp_remote · mcp.linear.app\nSign-in: none\n- search_issues (read)\n- get_issue (read)\n- create_issue (write; asks first)\n- comment_issue (write; asks first)\n- update_issue_status (write; asks first)\nReads 2 · Changes 3",
+      "card_section": "Linear\nConnects to new.example.test\nNeeds no sign-in\nIts tools are listed after you connect. Each one asks you first, unless the service says that it only reads.",
       "ok": true,
-      "picks_digest": "09f527e654fc42c1f2d7f9bcee2f631bcf59a8431db5f012172a70b8d06e3e7e"
+      "picks_digest": "775cc04a18f8de91eb000f80881017e202d1d2a96532e37024fc6b303e826876"
     }
   }
 }

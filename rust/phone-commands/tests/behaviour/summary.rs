@@ -230,6 +230,18 @@ fn a_run_joins_what_magic_context_does_by_itself() {
 }
 
 #[test]
+fn a_command_that_cannot_run_joins_nothing() {
+    let mut phone = Phone::with(&[wrapup()]);
+    phone.picks(&wrapup());
+    phone.answers(&json!({"version": "v1", "available": false, "reason": "summary_running"}));
+    hears(&mut phone, 0, &json!({"state": "running"}));
+    let card = phone.card();
+    let shown = card.preview.shown.expect("the preview is there");
+    assert!(!shown.is_possible);
+    assert!(!card.joins_summary);
+}
+
+#[test]
 fn only_a_wish_that_was_taken_is_followed() {
     for (word, how) in [("applied", Some(How::Applied)), ("not_ready", None)] {
         let mut phone = Phone::with_card(&wrapup(), &beds("v1", 1));

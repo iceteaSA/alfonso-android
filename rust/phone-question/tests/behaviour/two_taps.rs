@@ -168,6 +168,46 @@ fn own_words_count_when_no_option_is_chosen() {
     assert_eq!(words(phone.sends().1), "Neither");
 }
 
+/// Somebody has tapped an option once and then presses the button beside their own text. They send the text, and never the option.
+#[test]
+fn the_button_beside_the_text_sends_the_text_and_takes_the_option_back() {
+    let mut phone = Phone::at(&plain(1));
+    phone.types(Field::Words, " Neither ").chooses("Staging");
+    phone.passes(SECOND);
+    assert_eq!(phone.page().can.send_words, Ok(()));
+    let armed = phone.page().number;
+    phone.does(Event::SendWords { page: armed });
+    assert_eq!(
+        phone.actions,
+        [],
+        "the option had the first tap, not the text"
+    );
+    assert_eq!(chosen_option(phone.page()), None);
+    assert_eq!(phone.page().armed, Some(Armed::Answer));
+    phone.passes(SECOND);
+    // Neither a second tap on the option nor one on the text counts when it was made before the page asked for it.
+    phone.does(Event::Send { page: armed });
+    phone.does(Event::SendWords { page: armed });
+    assert_eq!(phone.actions, []);
+    let page = phone.page().number;
+    phone.does(Event::SendWords { page });
+    assert_eq!(words(phone.sent().1), "Neither");
+}
+
+#[test]
+fn an_option_gives_the_button_beside_an_empty_field_nothing_to_send() {
+    let mut phone = Phone::at(&plain(1));
+    phone.types(Field::Words, " ").chooses("Staging");
+    phone.passes(SECOND);
+    assert_eq!(phone.page().can.send, Ok(()));
+    assert_eq!(phone.page().can.send_words, Err(NotYet::Nothing));
+    let page = phone.page().number;
+    phone.does(Event::SendWords { page });
+    assert_eq!(phone.actions, []);
+    assert_eq!(chosen_option(phone.page()), Some("Staging"));
+    assert_eq!(words(phone.taps_send().sent().1), "Staging");
+}
+
 #[test]
 fn one_thing_is_on_its_way_at_a_time() {
     let mut phone = Phone::at(&plain(1));
@@ -176,6 +216,7 @@ fn one_thing_is_on_its_way_at_a_time() {
     let page = phone.page().number;
     for event in [
         Event::Send { page },
+        Event::SendWords { page },
         Event::Dismiss { page },
         Event::AskBack { page },
         Event::Keep,

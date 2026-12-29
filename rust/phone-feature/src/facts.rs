@@ -233,6 +233,8 @@ pub struct Computer {
     /// In this session it announces that it knows `marks` on that watch: how much time a request has left, and when all that are open
     /// were sent. `false` without a session. Like everything that a session announces, it can come a moment after the session itself.
     pub marks_presence: bool,
+    /// This session's hello says that the presence watch can send display words beside its question.
+    pub words_presence: bool,
     /// Whether this phone may sign something that **the computer itself** checks, and with what. That names the session and no pairing.
     pub signing: SigningHere,
     /// Whether it may sign something that **its vault** checks, such as the delete of a saved key. That names the pairing, and it's ready

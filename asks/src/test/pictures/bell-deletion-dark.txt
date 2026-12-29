@@ -5,12 +5,12 @@ heading “Needs you”  139.3,108 81.3x19.7
     139.3,108 81.3x19.7 Needs you
 one of several “All 5”, chosen  16,153 53x34
     29,160.3 27x19.3 All 5
-one of several “Approvals 2”, not chosen  76,153 100.3x34
-    89,160.3 74.3x19.3 Approvals 2
-one of several “Asks 3”, not chosen  183.3,153 66x34
-    196.3,160.3 40x19.3 Asks 3
-one of several “Notices 0”, not chosen  256.3,153 86x34
-    269.3,160.3 60x19.3 Notices 0
+one of several “Approvals 1”, not chosen  76,153 98.3x34
+    89,160.3 72.3x19.3 Approvals 1
+one of several “Asks 3”, not chosen  181.3,153 66x34
+    194.3,160.3 40x19.3 Asks 3
+one of several “Notices”, not chosen  254.3,153 74x34
+    267.3,160.3 48x19.3 Notices
 text “Your account will be deleted”  30,210 240.7x25
     30,210 240.7x25 Your account will be deleted
 text “Deletion starts on Friday at 1:06 PM. Any device can cancel it.”  30,240 300x40

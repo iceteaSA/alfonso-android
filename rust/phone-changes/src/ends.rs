@@ -95,6 +95,8 @@ pub enum RunState {
     Scheduled,
     /// It works now.
     Started,
+    /// It was to stop things, and something may still be running.
+    StopIncomplete,
 }
 
 /// Why something wasn't done.
@@ -119,6 +121,8 @@ pub enum Why {
     Moving,
     /// The Fonso runs on a computer now that this phone isn't paired with.
     MovedAway,
+    /// The computer said that it no longer knows this phone.
+    NotPaired,
     /// The photos that belong to it couldn't be brought to the computer, and it never goes without them.
     Photos(NotBrought),
     /// The computer's code. For one that isn't known, the screens have a general sentence.
@@ -168,7 +172,12 @@ impl Refused {
     pub fn code(&self) -> Option<&str> {
         match &self.why {
             Why::Code(code) => Some(code),
-            Why::StorageFull | Why::Storage | Why::Moving | Why::MovedAway | Why::Photos(_) => None,
+            Why::StorageFull
+            | Why::Storage
+            | Why::Moving
+            | Why::MovedAway
+            | Why::NotPaired
+            | Why::Photos(_) => None,
         }
     }
 }

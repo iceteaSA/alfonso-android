@@ -118,7 +118,9 @@ fn any_order_of_the_same_messages_ends_the_same() {
         for (id, title) in expected {
             let there = phone.screen.get(id);
             match title {
-                Some(title) => assert_eq!(there.map(|show| &show.title), Some(&title), "{id}"),
+                Some(title) => {
+                    assert_eq!(there.map(|show| english(&show.title)), Some(title), "{id}")
+                }
                 // A broken alert that came after the end shows that there was something. Nobody can know better.
                 None => assert!(
                     there.is_none_or(|show| show.not_opened == Some(NotOpened::OtherEnvelope)),

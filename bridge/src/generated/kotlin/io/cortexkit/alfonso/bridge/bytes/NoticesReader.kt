@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge.bytes
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.flat.ComputerName as FlatComputerName
+import io.cortexkit.alfonso.bridge.flat.InCausesNoticeText as FlatInCausesNoticeText
 import io.cortexkit.alfonso.bridge.flat.InNoticesAttachment as FlatInNoticesAttachment
 import io.cortexkit.alfonso.bridge.flat.InNoticesCanMute as FlatInNoticesCanMute
 import io.cortexkit.alfonso.bridge.flat.InNoticesFull as FlatInNoticesFull
@@ -59,6 +60,7 @@ internal class NoticesReader(private val all: DownReader) {
     private val inNoticesPageUnreadFrom = FlatComputerName()
     private val inNoticesRowAttachments = FlatInNoticesAttachment()
     private val inNoticesRowKey = FlatInNoticesNoticeKey()
+    private val inNoticesRowRead = FlatInCausesNoticeText()
     private val inNoticesRowResolved = FlatInNoticesResolved()
     private val inNoticesRowWho = FlatInNoticesWho()
     private val inNoticesToldNotSentComputer = FlatComputerName()
@@ -80,6 +82,8 @@ internal class NoticesReader(private val all: DownReader) {
         who = inNoticesWho(from.who(inNoticesRowWho)),
         title = from.title(),
         text = from.text(),
+        read = if (from.readSame()) before(last).read else from.read(inNoticesRowRead)?.let { all.causes.inCausesNoticeText(it) },
+        filedInEnglish = from.filedInEnglish(),
         isSaid = from.isSaid(),
         isUrgent = from.isUrgent(),
         isUnread = from.isUnread(),

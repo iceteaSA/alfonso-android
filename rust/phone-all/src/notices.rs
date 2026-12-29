@@ -133,6 +133,7 @@ impl Notices {
         }
         self.rules
             .set_computers(facts.computers.iter().map(told_of).collect());
+        self.rules.set_language(facts.language);
         self.patience
             .retain(|key, _| facts.computer_with_key(key).is_some());
         let named = |its: &phone_feature::Fonso| Some((its.id.clone(), its.name.clone()?));

@@ -2,7 +2,7 @@
 //!
 //! These values are made once, when an answer comes, and are shared from then on. Making a page copies only pointers.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use phone_merge::{
     Approval, BoardState, Carried, ComputerKey, FonsoId, Millis, Place, PlaceStatus, Question,
@@ -254,10 +254,11 @@ pub(crate) struct QuestionFacts {
 }
 
 /// What the bell shows of an approval.
-#[derive(Clone, Debug, PartialEq)]
+#[derive(Debug, PartialEq)]
 pub(crate) struct ApprovalFacts {
     pub words: Words,
     pub glance: phone_approval::Glance,
+    pub display: ApprovalDisplay,
     /// The row may show whose it is. Of a signed approval that names nobody, only what stands outside of its signed text says it. That is
     /// good enough to count it at a Fonso, and not to show their face beside a permission.
     pub shows_fonso: bool,
@@ -266,6 +267,122 @@ pub(crate) struct ApprovalFacts {
     pub draft: Option<Arc<str>>,
     pub asked_at: Option<Millis>,
     pub ends_at: Option<Millis>,
+}
+
+/// A list can be drawn repeatedly while nothing about this card has changed.
+pub(crate) struct ApprovalDisplay {
+    raw: Option<phone_wire::Json>,
+    last: Mutex<Option<(DisplayNames, approval_words::GlanceWords)>>,
+}
+
+impl std::fmt::Debug for ApprovalDisplay {
+    fn fmt(&self, out: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        out.debug_struct("ApprovalDisplay").finish_non_exhaustive()
+    }
+}
+
+impl PartialEq for ApprovalDisplay {
+    fn eq(&self, other: &Self) -> bool {
+        self.raw.as_ref().map(|raw| raw.get()) == other.raw.as_ref().map(|raw| raw.get())
+    }
+}
+
+#[derive(PartialEq, Eq)]
+struct DisplayNames {
+    computer: String,
+    fonso: Option<(String, String)>,
+    language: phone_causes::Language,
+}
+
+impl ApprovalDisplay {
+    fn from_reading(raw: &phone_wire::Json, reading: &phone_approval::GlanceReading) -> Self {
+        Self {
+            raw: reading.served().is_some().then(|| raw.clone()),
+            last: Mutex::new(None),
+        }
+    }
+
+    pub(crate) fn words(
+        &self,
+        glance: &phone_approval::Glance,
+        computer: String,
+        fonso: Option<(String, String)>,
+        language: phone_causes::Language,
+    ) -> approval_words::GlanceWords {
+        let names = DisplayNames {
+            computer,
+            fonso,
+            language,
+        };
+        let mut last = self.last.lock().expect("approval display cache");
+        if let Some((before, words)) = &*last
+            && before == &names
+        {
+            return words.clone();
+        }
+        let name = |id: &str| {
+            names
+                .fonso
+                .as_ref()
+                .filter(|(known, _)| id == known)
+                .map(|(_, name)| name.clone())
+        };
+        let reading = if let Some(raw) = &self.raw {
+            let own_fonsos = names
+                .fonso
+                .iter()
+                .map(|(id, name)| phone_approval::phone_signed::OwnFonso {
+                    agent_id: id.clone(),
+                    name: name.clone(),
+                })
+                .collect();
+            phone_approval::glance(
+                raw,
+                &phone_approval::Names {
+                    computer: names.computer.clone(),
+                    computers: phone_approval::phone_signed::Place {
+                        own_fonsos,
+                        ..Default::default()
+                    },
+                    ..Default::default()
+                },
+            )
+        } else {
+            // Without a readable ordinary card, keep the original glance. Signed cards use only their signed facts.
+            let mut glance = glance.clone();
+            match &mut glance.place {
+                phone_approval::Place::On(computer)
+                | phone_approval::Place::EveryComputer { asked_on: computer } => {
+                    computer.clone_from(&names.computer)
+                }
+            }
+            if let phone_approval::GlanceAsker::Person {
+                person:
+                    phone_approval::Who::Fonso(who) | phone_approval::Who::Worker { of: who, .. },
+            } = &mut glance.asker
+                && let Some(known) = name(&who.id)
+            {
+                who.name = Some(known);
+            }
+            phone_approval::GlanceReading::without_served(glance)
+        };
+        let words = approval_words::glance(
+            &reading,
+            &approval_words::App {
+                language,
+                check: approval_words::CheckBy::ThenVerify,
+                device: approval_words::Device::AndroidPhone,
+                computer: &|_| None,
+                fonso: &name,
+                project: &|_| None,
+                workspace: &|_| None,
+                provider: &|_| None,
+                saved: &|_| None,
+            },
+        );
+        *last = Some((names, words.clone()));
+        words
+    }
 }
 
 /// The words of a row in the bell.
@@ -644,7 +761,9 @@ pub(crate) fn approval(row: &ApprovalRow, real: Millis) -> Option<Approval<Arc<A
     if row.state != ApprovalState::Pending {
         return None;
     }
-    let glance = phone_approval::glance(&row.raw, &phone_approval::Names::default());
+    let reading = phone_approval::glance(&row.raw, &phone_approval::Names::default());
+    let display = ApprovalDisplay::from_reading(&row.raw, &reading);
+    let glance = reading.into_glance();
     let protected = glance.protected || row.signed;
     let (glanced_fonso, worker) = match &glance.asker {
         phone_approval::GlanceAsker::Person {
@@ -661,6 +780,7 @@ pub(crate) fn approval(row: &ApprovalRow, real: Millis) -> Option<Approval<Arc<A
         shows_fonso,
         words: approval_words(&glance),
         glance,
+        display,
         by_worker: if protected { worker } else { row.by_worker },
         hard_to_undo: !protected && row.material_damage == Some(true),
         draft: row
@@ -701,7 +821,9 @@ pub(crate) fn has_ended(approval: &ApprovalFacts, real: Millis) -> bool {
 
 /// See [`unreadable_question`].
 pub(crate) fn unreadable_approval(row: &Unreadable, place: usize) -> Approval<Arc<ApprovalFacts>> {
-    let glance = phone_approval::glance(&row.raw, &phone_approval::Names::default());
+    let reading = phone_approval::glance(&row.raw, &phone_approval::Names::default());
+    let display = ApprovalDisplay::from_reading(&row.raw, &reading);
+    let glance = reading.into_glance();
     let shows_fonso = !glance.protected;
     let fonso = row.agent_id.as_deref().map(Into::into);
     Approval {
@@ -715,6 +837,7 @@ pub(crate) fn unreadable_approval(row: &Unreadable, place: usize) -> Approval<Ar
             shows_fonso,
             words: approval_words(&glance),
             glance,
+            display,
             by_worker: false,
             hard_to_undo: false,
             draft: None,

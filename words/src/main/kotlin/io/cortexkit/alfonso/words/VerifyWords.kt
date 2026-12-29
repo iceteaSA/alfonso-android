@@ -15,7 +15,7 @@ import io.cortexkit.alfonso.bridge.verify.Stage
 /**
  * The words around what a computer asks when it wants to know that it's really the person.
  *
- * What it asks for stands on the sheet word for word, because that is what is signed. Its title is `prompt_its_you`.
+ * What it asks for stands on the sheet word for word or in the shared translation, because that is what is signed. Its title is `prompt_its_you`.
  *
  * A function that has `steady` takes the clock that nobody can set, as `Core.steady()` gives it.
  */
@@ -26,7 +26,7 @@ object VerifyWords {
 
     /** What stands in place of the request when it can't be shown. Null when it can. */
     fun cannotShow(sheet: Sheet, computer: ComputerName?): Sentence? = when (sheet.asks) {
-        is Asks.Text, is Asks.Review -> null
+        is Asks.Text, is Asks.Words, is Asks.Review -> null
         Asks.CannotBeShown -> say(R.string.verify_cannot_show, computer.calledComputer())
     }
 

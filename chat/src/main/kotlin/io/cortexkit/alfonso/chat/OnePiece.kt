@@ -62,6 +62,7 @@ import kotlinx.coroutines.delay
 internal class InPieces(
     val around: AroundChat, val offered: OfferedInChat, val pictures: ChatPicturesFrom, val faces: FacesOf, val texts: WordsInList, val slide: TalkSlide, val posts: PostWords, val keeps: (String) -> Unit,
     val does: (OnChatPage) -> Unit, val goes: (ToChat) -> Unit, val programs: ChatPrograms? = null,
+    val approvals: Map<String, io.cortexkit.alfonso.bridge.approvalwords.GlanceWords> = emptyMap(),
 )
 
 @Composable

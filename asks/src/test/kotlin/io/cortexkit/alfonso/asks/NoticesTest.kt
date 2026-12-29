@@ -52,7 +52,8 @@ import io.cortexkit.alfonso.ui.Page as PagePart
 class NoticesTest : ScreenTest() {
     private fun fonso(name: String) = Who.Fonso(FonsoId(name.lowercase()), name)
     private fun notice(id: Long, who: Who, title: String?, text: String?, ago: Long) = Row(
-        NoticeKey(homePc, id), who, title, text, isSaid = title == null, isUrgent = false, isUnread = false, resolved = null, attachments = emptyList(), updatedAt = NOW - ago,
+        NoticeKey(homePc, id), who, title, text, read = null, filedInEnglish = false, isSaid = title == null, isUrgent = false, isUnread = false,
+        resolved = null, attachments = emptyList(), updatedAt = NOW - ago,
     )
 
     private val offer = Attachment("Offer from the printer", LeadsTo.File(homePc, FonsoId("moss"), "offer.pdf"), "application/pdf")

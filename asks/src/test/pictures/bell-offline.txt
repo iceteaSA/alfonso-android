@@ -3,13 +3,13 @@ button “Newest first”  252,96 44x44
 button “Close”  302,96 44x44
 heading “Needs you”  139.3,108 81.3x19.7
     139.3,108 81.3x19.7 Needs you
-one of several “All 0”, chosen  16,153 54x34
-    29,160.3 28x19.3 All 0
-one of several “Approvals 0”, not chosen  77,153 101.7x34
-    90,160.3 75.7x19.3 Approvals 0
-one of several “Asks 0”, not chosen  185.7,153 67.3x34
-    198.7,160.3 41.3x19.3 Asks 0
-one of several “Notices 0”, not chosen  260,153 86x34
-    273,160.3 60x19.3 Notices 0
+one of several “All”, chosen  16,153 48x34
+    32,160.3 16x19.3 All
+one of several “Approvals”, not chosen  71,153 89.7x34
+    84,160.3 63.7x19.3 Approvals
+one of several “Asks”, not chosen  167.7,153 55.3x34
+    180.7,160.3 29.3x19.3 Asks
+one of several “Notices”, not chosen  230,153 74x34
+    243,160.3 48x19.3 Notices
 text “Your phone is offline.”  16,198 328x50
     66,212.7 153.7x21 Your phone is offline.

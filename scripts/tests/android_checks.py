@@ -39,7 +39,7 @@ FORMATS = "alfonso-files: sent.db=001 cache.db=001 alerts.db=001;"
 CRATE = "/build/cargo-home/registry/src/index.crates.io-1/serde-1.0.1/src/lib.rs"
 
 MANIFEST = """<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="{name}">
-<application android:allowBackup="false" android:hasCode="true" android:dataExtractionRules="@xml/data_extraction_rules" android:fullBackupContent="@xml/full_backup_content" {more}>
+<application android:allowBackup="false" android:hasCode="true" android:dataExtractionRules="@xml/data_extraction_rules" android:fullBackupContent="@xml/full_backup_content" android:localeConfig="@xml/languages" {more}>
 {parts}
 </application>
 </manifest>"""
@@ -129,20 +129,23 @@ class SmallApp(unittest.TestCase):
         self.limits = self.folder / "limits.txt"
         self.limits.write_text("".join(f"{part} 1000000\n" for part in ["code", "resources", "licenses", "other", *(
             f"{kind} {processor}{name}" for processor in PROCESSORS for kind, name in (("phone", ""), ("library", " libphone_jni.so")))]))
-        for name, value in (("SIZES", self.limits), ("PAGE", self.folder / "licenses.json"), ("ROOT", self.folder)):
-            patch = mock.patch.object(release_checks, name, value)
+        for module, name, value in ((release_checks, "SIZES", self.limits), (release_checks, "PAGE", self.folder / "licenses.json"),
+                                    (release_checks, "ROOT", self.folder), (check_app, "SOURCES", self.folder)):
+            patch = mock.patch.object(module, name, value)
             patch.start()
             self.addCleanup(patch.stop)
 
     # Each tool runs once for the same input. A hundred starts of the compilers would make these tests slow.
 
-    def base(self, name="io.cortexkit.alfonso", number=1, more="", debuggable=False, parts=PARTS, language=None):
-        key = ("base", name, number, more, debuggable, parts, language)
+    def base(self, name="io.cortexkit.alfonso", number=1, more="", debuggable=False, parts=PARTS, language=None, listed=("en",)):
+        key = ("base", name, number, more, debuggable, parts, language, listed)
         if key not in self.kept:
             place = Path(tempfile.mkdtemp(dir=self.made))
             (place / "res/xml").mkdir(parents=True)
             for rules in ("data_extraction_rules.xml", "full_backup_content.xml"):
                 shutil.copy(ROOT / "app/src/main/res/xml" / rules, place / "res/xml")
+            locales = "".join(f'<locale android:name="{one}" />' for one in listed)
+            (place / "res/xml/languages.xml").write_text(f'<locale-config xmlns:android="http://schemas.android.com/apk/res/android">{locales}</locale-config>')
             (place / "res/drawable").mkdir()
             for picture in range(len(ICONS)):
                 (place / f"res/drawable/picture_{picture}.xml").write_text('<shape xmlns:android="http://schemas.android.com/apk/res/android" />')
@@ -247,17 +250,35 @@ class Checks(SmallApp):
         self.finds("made only for tests", package=self.app(self.base(more='android:testOnly="true"')))
 
     def test_a_language_that_the_app_does_not_speak(self):
-        self.finds("a language that isn't in", package=self.app(self.base(language="de-rAT")))
+        self.finds("a language that isn't in words/src/main/res: de", package=self.app(self.base(language="de-rAT")))
         self.assertEqual(self.problems(self.app(self.base(language="en-rGB"))), [])
         self.assertEqual(self.problems(self.app(self.base(language="car"))), [])
 
-    def test_a_language_of_ours_that_the_build_would_take_out(self):
-        package = check_app.Apk(self.app())
-        for folder in ("values-night", "values-v31", "values-en-rGB"):
-            (self.folder / "words/src/main/res" / folder).mkdir(parents=True)
-        self.assertEqual(check_app.languages(package, self.folder), [])
-        (self.folder / "words/src/main/res/values-b+sr+Latn").mkdir()
-        self.assertIn("so the app is without them: sr", check_app.languages(package, self.folder)[0])
+    def sources(self, *names):
+        for name in names:
+            (self.folder / name).mkdir(parents=True)
+
+    def test_a_language_for_people_is_in_the_package(self):
+        self.sources("words/src/main/res/values-night", "words/src/main/res/values-v31", "words/src/main/res/values-car", "page/src/main/res/values-night")
+        self.finds(package=self.app())
+        self.sources("words/src/main/res/values-b+sr+Latn")
+        self.finds(package=self.app(self.base(language="b+sr+Latn", listed=("en", "sr-Latn"))))
+        self.finds("without a language that is in words/src/main/res: sr-Latn", package=self.app(self.base(listed=("en", "sr-Latn"))))
+
+    def test_a_language_for_tests_is_not_in_the_package(self):
+        self.sources("words/src/debug/res/values-de")
+        self.finds(package=self.app())
+        self.finds("that only test builds may have, from words/src/debug/res: de", package=self.app(self.base(language="de")))
+
+    def test_android_lists_the_languages_of_the_package(self):
+        self.sources("words/src/main/res/values-de", "words/src/debug/res/values-fr")
+        self.finds('"App languages" has en and not de, en', package=self.app(self.base(language="de")))
+        self.finds('"App languages" has de, en, fr and not de, en', package=self.app(self.base(language="de", listed=("en", "de", "fr"))))
+        self.finds('"App languages" has nothing and not de, en', package=self.app(self.base(language="de", listed=())))
+
+    def test_a_module_with_a_language_that_the_app_does_not_have(self):
+        self.sources("page/src/main/res/values-de")
+        self.finds("page/src/main/res/values-de is in a language that isn't in words/src/main/res: de", package=self.app())
 
     def with_parts(self, old, new, count=1):
         """The package with one thing changed in the parts of its manifest."""

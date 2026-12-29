@@ -9,8 +9,8 @@ button “Scan the code”  16,279 328x52
     129,294.7 102x21 Scan the code
 button “Paste the code”  16,341 328x52
     126.3,356.7 107.3x21 Paste the code
-heading “Or confirm on another computer, OR CONFIRM ON ANOTHER COMPUTER”  22,419 271x18
-    22,419 271x18 OR CONFIRM ON ANOTHER COMPUTER
+heading “Or pair without a code, OR PAIR WITHOUT A CODE”  22,419 185x18
+    22,419 185x18 OR PAIR WITHOUT A CODE
 button “Juniper, Online”  16,445 328x63
     52,457 55x21 Juniper
     52,478 36.7x18 Online

@@ -24,18 +24,21 @@ tasks.withType<Test>().configureEach {
     val library: FileCollection = files(rustFolder)
     val list = layout.projectDirectory.file("from-the-iphone.json")
     val sentences = layout.projectDirectory.file("src/main/res/values/strings.xml")
+    // Those of page/, which takes only this folder.
+    val ofPages = layout.projectDirectory.file("src/page/res/values/strings.xml")
     val fixtures = layout.projectDirectory.file("src/debug/res/values/approval_fixture_words.xml")
     val written = layout.buildDirectory.dir("written")
     outputs.dir(written).withPropertyName("written")
     inputs.files(library).withPropertyName("rust").withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(list, sentences, fixtures).withPropertyName("sentences").withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(fileTree("src/main/res") { include("values*/**/*.xml") }).withPropertyName("resourceLanguages").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(list, sentences, ofPages, fixtures).withPropertyName("sentences").withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.files(fileTree("src") { include("*/res/values*/**/*.xml") }).withPropertyName("resourceLanguages").withPathSensitivity(PathSensitivity.RELATIVE)
     jvmArgs("--enable-native-access=ALL-UNNAMED")
     jvmArgumentProviders.add {
         listOf(
             "-Djava.library.path=${library.singleFile}",
             "-Dalfonso.list=${list.asFile}",
             "-Dalfonso.sentences=${sentences.asFile}",
+            "-Dalfonso.pageSentences=${ofPages.asFile}",
             "-Dalfonso.fixtureSentences=${fixtures.asFile}",
             "-Dalfonso.written=${written.get().asFile}",
         )

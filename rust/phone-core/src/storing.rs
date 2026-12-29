@@ -1238,8 +1238,16 @@ impl Storing {
                 return gone.err().map(|error| Stored::Written(Err(error)));
             }
             Job::OnlyThesePaired(paired) => {
-                let alerts = self.alerts();
-                let over = alerts.and_then(|its| its.forget_others(&paired));
+                let over = self.alerts().and_then(|its| its.forget_others(&paired));
+                // The roster is already on disk. A renamed computer doesn't have to send its keys again.
+                if let Ok(saved) = self.library().and_then(LibraryStore::computers) {
+                    let names = saved
+                        .into_iter()
+                        .map(|its| (phone_store::computer_key(its.key), its.pairing, its.name))
+                        .collect::<Vec<_>>();
+                    // A name failing to reach the file must not keep an old notification on the screen.
+                    let _ = self.alerts().and_then(|its| its.rename_senders(&names));
+                }
                 self.lets_old_phone_keys_go();
                 Stored::AlertsOver(over)
             }
@@ -1715,17 +1723,30 @@ impl Storing {
             takes_seal_key: *takes_seal_key,
             steady: self.clock.now().steady,
         };
+        let name = self
+            .library()
+            .and_then(LibraryStore::computers)
+            .ok()
+            .and_then(|saved| {
+                saved
+                    .into_iter()
+                    .find(|its| {
+                        its.pairing == from.pairing
+                            && phone_store::computer_key(its.key) == from.computer
+                    })?
+                    .name
+            });
         let put = self
             .alerts()
             .map_err(KeysRefused::File)?
-            .put_sender_keys(&answer);
+            .put_sender_keys_with_name(&answer, name.as_deref());
         if put == Err(KeysRefused::OldPairing) && self.is_paired_as(&from.computer, from.pairing) {
             // No pairing with this computer can be newer. So the file is from an earlier `sent.db`, and nobody has deleted it.
             self.alerts_must_go = true;
             return self
                 .alerts()
                 .map_err(KeysRefused::File)?
-                .put_sender_keys(&answer);
+                .put_sender_keys_with_name(&answer, name.as_deref());
         }
         put
     }

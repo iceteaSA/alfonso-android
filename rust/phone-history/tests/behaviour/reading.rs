@@ -14,7 +14,10 @@ fn answer(entry: Value) -> Answer {
 }
 
 fn line(text: &str) -> Option<CardText> {
-    Some(CardText(text.into()))
+    Some(CardText {
+        text: text.into(),
+        at: phone_approval::At::AsWritten,
+    })
 }
 
 fn named(id: &str, name: Option<&str>) -> Named {
@@ -126,7 +129,7 @@ fn a_fonso_has_the_name_that_the_phone_knows() {
     let quick = json!({"agentId": "", "headAgentId": "", "label": "Quick session"});
     assert_eq!(
         who(quick, json!({})),
-        Who::Other(CardText("Quick session".into()))
+        Who::Other(line("Quick session").unwrap())
     );
     assert_eq!(
         who(json!({"label": "reserved:aft"}), json!({})),
@@ -230,11 +233,11 @@ fn one_answer_is_there_in_full() {
         "May I run this?\n\nIt tidies the garden."
     );
     let target = shown.target.unwrap();
-    assert_eq!((target.label.0.as_str(), target.id), ("Terminal", None));
+    assert_eq!((target.label.text.as_str(), target.id), ("Terminal", None));
     let detail = |all: &[Detail]| {
         assert_eq!(all.len(), 1);
         (
-            all[0].label.clone().unwrap().0,
+            all[0].label.clone().unwrap().text,
             text(&all[0].text),
             all[0].is_command,
         )
@@ -294,7 +297,7 @@ fn a_row_says_for_whom_a_service_has_asked() {
     let vault =
         json!({"subject": {"label": "Credential Vault"}, "about": ["marble", "nobody", ""]});
     let one = row(with(entry("0-0", NOON), vault.clone()));
-    assert_eq!(one.who, Who::Other(CardText("Credential Vault".into())));
+    assert_eq!(one.who, Who::Other(line("Credential Vault").unwrap()));
     let marble = named("marble", Some("Marble"));
     assert_eq!(one.for_whom, [marble, named("nobody", None)]);
     let shown = answer(with(entry("0-0", NOON), vault));
@@ -336,7 +339,7 @@ fn a_summary_that_is_too_long_is_cut_where_one_sees_it() {
         entry("0-0", NOON),
         json!({"summary": "x".repeat(1_000)}),
     ));
-    let shown = long.asked.unwrap().0;
+    let shown = long.asked.unwrap().text;
     assert_eq!(shown.chars().count(), 301);
     assert!(shown.ends_with('…'));
 }

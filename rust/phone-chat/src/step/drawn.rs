@@ -6,7 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::sync::Arc;
 
-use alfonso_chat::call_record::{START_MISSING, Who};
+use alfonso_chat::call_record::{Who, start_missing};
 use alfonso_chat::clock::Zone;
 use alfonso_chat::list::thing;
 use alfonso_chat::rows::items::{CallCard, Item};
@@ -56,7 +56,7 @@ pub struct Conversation {
     /// When it was, how long, and whether the camera was on: "Today, 14:06 · 6 min · Camera on".
     pub heading: String,
     /// Stands above the first line if the beginning of the call isn't here.
-    pub missing: Option<&'static str>,
+    pub missing: Option<String>,
     /// What was said, in its order.
     pub lines: Vec<SpokenLine>,
     /// The title of what the call has passed on, if it has passed on anything: "Passed on to Juniper".
@@ -128,7 +128,12 @@ pub(crate) struct Around<'a> {
     pub zone: Zone,
 }
 
-fn conversation(card: &CallCard, heading: String, speaker: &str) -> Conversation {
+fn conversation(
+    card: &CallCard,
+    heading: String,
+    speaker: &str,
+    language: sentences::Language,
+) -> Conversation {
     let call = &card.call;
     let lines = call.lines.iter().map(|line| SpokenLine {
         is_person: line.who == Who::Person,
@@ -141,7 +146,7 @@ fn conversation(card: &CallCard, heading: String, speaker: &str) -> Conversation
     Conversation {
         title: format!("Call with {speaker}"),
         heading,
-        missing: (call.omitted_lines > 0).then_some(START_MISSING),
+        missing: (call.omitted_lines > 0).then(|| start_missing(language)),
         lines: lines.collect(),
         passed_on_title: (!card.passed_on.is_empty()).then(|| format!("Passed on to {speaker}")),
         passed_on: passed_on.collect(),
@@ -180,7 +185,7 @@ impl Source<'_> {
         };
         match &**item {
             Item::CallCard(card) if card.opens() => {
-                let heading = card.call.heading(self.now, self.zone);
+                let heading = card.call.heading(self.now, self.zone, self.language);
                 let row = line(&entry.id, card.title.clone(), card.under.clone());
                 Some((Other::VoiceCall(item.clone(), heading), row))
             }
@@ -294,7 +299,7 @@ impl Shown {
             Other::VoiceCall(item, heading) => {
                 if let Item::CallCard(card) = &**item {
                     source.speaker.clone_into(&mut self.speaker);
-                    let page = conversation(card, heading.clone(), source.speaker);
+                    let page = conversation(card, heading.clone(), source.speaker, source.language);
                     self.page = StepPage::VoiceCall(Box::new(page));
                 }
             }

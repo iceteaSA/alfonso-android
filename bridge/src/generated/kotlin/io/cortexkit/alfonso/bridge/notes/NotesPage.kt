@@ -230,6 +230,8 @@ sealed interface Way {
         val number: SetNumber,
         /** What the person can do instead. */
         val end: WayOut,
+        /** So much is in this set, and [Way.Waits.end] is about all of it and about nothing else. */
+        val holds: Count,
         /** It isn't the computer that it waits for: "Juniper is moving to another computer." */
         val isMoving: Boolean,
     ) : Way

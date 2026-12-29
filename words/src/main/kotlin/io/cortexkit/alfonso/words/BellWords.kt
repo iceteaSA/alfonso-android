@@ -126,13 +126,23 @@ object BellWords {
         return Heading(title, text, age?.changesAt)
     }
 
-    /** "Approvals 2". All together are as many as the badge says: a computer that doesn't answer is nothing that waits for the person. */
-    fun tab(tab: BellTab, facts: BellFacts): Sentence = when (tab) {
-        BellTab.All -> say(R.string.bell_tab_all, number(facts.account + facts.approvals + facts.questions + facts.features + facts.notices))
-        BellTab.Approvals -> say(R.string.bell_tab_approvals, number(facts.account + facts.approvals))
-        BellTab.Asks -> say(R.string.bell_tab_asks, number(facts.questions))
-        BellTab.Notices -> say(R.string.bell_tab_notices, number(facts.notices))
+    /**
+     * "Approvals 2", or only the word when there's none. All together are as many as the badge says: a computer that doesn't answer is nothing
+     * that waits for the person.
+     *
+     * @param isDeleted whether the deletion of the account is one of its requests.
+     */
+    fun tab(tab: BellTab, facts: BellFacts, isDeleted: Boolean): Sentence = when (tab) {
+        BellTab.All -> counted(facts.account + facts.approvals + facts.questions + facts.features + facts.notices, R.string.bell_tab_all, R.string.bell_tab_all_none)
+        BellTab.Approvals -> counted(approvals(facts, isDeleted), R.string.bell_tab_approvals, R.string.bell_tab_approvals_none)
+        BellTab.Asks -> counted(facts.questions, R.string.bell_tab_asks, R.string.bell_tab_asks_none)
+        BellTab.Notices -> counted(facts.notices, R.string.bell_tab_notices, R.string.bell_tab_notices_none)
     }
+
+    private fun counted(count: Long, some: Int, none: Int) = if (count == 0L) say(none) else say(some, number(count))
+
+    /** How many cards stand below "Approvals". The deletion of the account isn't there: its card stands above everything, under every tab. */
+    fun approvals(facts: BellFacts, isDeleted: Boolean): Long = facts.account + facts.approvals - if (isDeleted) 1 else 0
 
     /**
      * What stands on a part of the bell that has no row. It says that nothing waits only when the core is sure of it. The core knows

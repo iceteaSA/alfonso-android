@@ -10,7 +10,10 @@ pub(crate) fn one_line(text: &str, most: usize) -> Option<CardText> {
     if signs.next().is_some() {
         shown.push('…');
     }
-    (!shown.trim().is_empty()).then_some(CardText(shown))
+    (!shown.trim().is_empty()).then_some(CardText {
+        text: shown,
+        at: phone_approval::At::AsWritten,
+    })
 }
 
 /// A text of any length, whole. Empty if there's nothing to read.

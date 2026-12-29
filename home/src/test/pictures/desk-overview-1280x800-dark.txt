@@ -20,7 +20,7 @@ one of several “Needs you 2, Needs you”, not chosen  227.7,47 105x34
     240.7,54.3 66.3x19.3 Needs you
 one of several “Working 3, Working”, not chosen  339.7,47 91.7x34
     352.7,54.3 53x19.3 Working
-one of several “Idle 4, Idle”, not chosen  438.3,47 62.3x34
+one of several “Idle 5, Idle”, not chosen  438.3,47 62x34
     451.3,54.3 23x19.3 Idle
 button “Search Fonsos”  844,42 48x44
 button “Filter Fonsos”  892,42 48x44

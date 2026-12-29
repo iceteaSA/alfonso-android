@@ -36,6 +36,9 @@ internal class DownWriter(private val to: FlatBufferBuilder) {
     private var cachedCall: CallDownWriter? = null
     internal val call: CallDownWriter
         get() = cachedCall ?: CallDownWriter(this, to).also { cachedCall = it }
+    private var cachedCardwords: CardwordsDownWriter? = null
+    internal val cardwords: CardwordsDownWriter
+        get() = cachedCardwords ?: CardwordsDownWriter(this, to).also { cachedCardwords = it }
     private var cachedCatalog: CatalogDownWriter? = null
     internal val catalog: CatalogDownWriter
         get() = cachedCatalog ?: CatalogDownWriter(this, to).also { cachedCatalog = it }

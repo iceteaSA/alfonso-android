@@ -431,6 +431,37 @@ fn a_computers_goodbye_is_saved_until_it_accepts_the_phone_again() {
 }
 
 #[test]
+fn a_removal_while_the_app_was_off_is_reported_before_any_hello() {
+    let mut scene = Scene::real();
+    scene.hears_away = true;
+    let at = scene.connected();
+    scene.drop_driver();
+    at.computer.remembers_removing(scene.phone.key());
+    scene.starts_again();
+    assert!(!scene.phone.store.computers().unwrap()[0].removed_by_computer);
+    let before = at.computer.log().len();
+    let link = scene.connect(&at.key);
+    assert_eq!(
+        scene.next(),
+        Report::LinkAway(link, Some(Away::RemovedByComputer))
+    );
+    assert!(scene.phone.store.computers().unwrap()[0].removed_by_computer);
+    assert!(at.computer.log()[before..].contains(&Seen::Handshake));
+    assert!(
+        !at.computer.log()[before..]
+            .iter()
+            .any(|entry| matches!(entry, Seen::Session(_)))
+    );
+    scene.nothing();
+
+    at.computer.knows(scene.phone.key());
+    scene.order(Order::Check(link));
+    assert_eq!(scene.next(), Report::LinkAway(link, None));
+    scene.up(link);
+    assert!(!scene.phone.store.computers().unwrap()[0].removed_by_computer);
+}
+
+#[test]
 fn an_unreadable_store_isnt_an_absent_pairing() {
     let mut scene = Scene::still();
     scene.hears_away = true;

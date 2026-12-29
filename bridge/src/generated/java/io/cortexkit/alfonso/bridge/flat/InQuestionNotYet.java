@@ -13,12 +13,13 @@ public final class InQuestionNotYet {
   public static final int Moving = 5;
   public static final int Checking = 6;
   public static final int Unreachable = 7;
-  public static final int Nothing = 8;
-  public static final int HasProblems = 9;
-  public static final int PhotosNotTaken = 10;
-  public static final int TooManyPhotos = 11;
+  public static final int NotPaired = 8;
+  public static final int Nothing = 9;
+  public static final int HasProblems = 10;
+  public static final int PhotosNotTaken = 11;
+  public static final int TooManyPhotos = 12;
 
-  public static final String[] names = { "NotOpen", "ForAnotherFonso", "CannotAnswer", "NotOffered", "Busy", "Moving", "Checking", "Unreachable", "Nothing", "HasProblems", "PhotosNotTaken", "TooManyPhotos", };
+  public static final String[] names = { "NotOpen", "ForAnotherFonso", "CannotAnswer", "NotOffered", "Busy", "Moving", "Checking", "Unreachable", "NotPaired", "Nothing", "HasProblems", "PhotosNotTaken", "TooManyPhotos", };
 
   public static String name(int e) { return names[e]; }
 }

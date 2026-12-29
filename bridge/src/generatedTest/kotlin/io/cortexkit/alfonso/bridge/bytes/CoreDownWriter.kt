@@ -972,6 +972,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatContent.addWords(to, words)
             FlatContent.addFace(to, face)
             FlatContent.addText(to, text)
+            FlatContent.addComputerRefusesPhone(to, from.computerRefusesPhone)
             FlatContent.endContent(to)
         }
         is Content.Notes -> {
@@ -2008,12 +2009,14 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val field = writingField(from.field)
         val strip = from.strip?.let { all.voice.inVoiceStrip(it) } ?: 0
         val offers = from.offers?.let { all.voice.inVoiceOffers(it) } ?: 0
+        val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         val inRoom = from.inRoom?.let { fieldInRoom(it) } ?: 0
         FlatFieldFacts.startFieldFacts(to)
         FlatFieldFacts.addField(to, field)
         FlatFieldFacts.addEdition(to, from.edition)
         FlatFieldFacts.addStrip(to, strip)
         FlatFieldFacts.addOffers(to, offers)
+        FlatFieldFacts.addTrouble(to, trouble)
         FlatFieldFacts.addHasButton(to, from.hasButton)
         FlatFieldFacts.addInRoom(to, inRoom)
         from.left?.let { present { FlatFieldFacts.addLeft(to, it) } }
@@ -2071,6 +2074,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val name = from.name?.let { text(it) } ?: 0
         val computer = from.computer?.let { text(it.text) } ?: 0
         val card = from.card?.let { all.merge.approvalKey(it) } ?: 0
+        val trouble = from.trouble?.let { all.causes.inCausesTrouble(it) } ?: 0
         val state = all.call.inCallState(from.state)
         val face = all.views.face(from.face)
         val camera = all.call.inCallCameraPage(from.camera)
@@ -2081,6 +2085,7 @@ internal class CoreDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         FlatCallPage.addName(to, name)
         FlatCallPage.addComputer(to, computer)
         FlatCallPage.addCard(to, card)
+        FlatCallPage.addTrouble(to, trouble)
         FlatCallPage.addState(to, state)
         FlatCallPage.addFace(to, face)
         FlatCallPage.addIsMuted(to, from.isMuted)

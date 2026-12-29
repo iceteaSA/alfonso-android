@@ -27,8 +27,8 @@ public final class InChatNotice extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InChatNotice __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public io.cortexkit.alfonso.bridge.flat.PairOfFixedTextAndText delivery() { return delivery(new io.cortexkit.alfonso.bridge.flat.PairOfFixedTextAndText()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfFixedTextAndText delivery(io.cortexkit.alfonso.bridge.flat.PairOfFixedTextAndText obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndText delivery() { return delivery(new io.cortexkit.alfonso.bridge.flat.PairOfTextAndText()); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndText delivery(io.cortexkit.alfonso.bridge.flat.PairOfTextAndText obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InChatLetter letter() { return letter(new io.cortexkit.alfonso.bridge.flat.InChatLetter()); }
   public io.cortexkit.alfonso.bridge.flat.InChatLetter letter(io.cortexkit.alfonso.bridge.flat.InChatLetter obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDisplayForm form() { return form(new io.cortexkit.alfonso.bridge.flat.InDisplayForm()); }

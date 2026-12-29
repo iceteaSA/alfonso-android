@@ -1,0 +1,10 @@
+button “Juniper”  24,746 44x44
+text “OpenAI doesn’t accept the saved key. / Save a new key.”, is said when it changes  92,630 228x64
+    92,630 228x40 in 2 lines OpenAI doesn’t accept the saved key.
+    92,674 97x20 Save a new key.
+button “Discard”  148.3,708 67.7x20
+    158.3,708 47.7x20 Discard
+button “Open sign-ins”  216,701 114x34
+    229,710 88x16.3 Open sign-ins
+button “Try again”  245,749 85x34
+    258,758 59x16.3 Try again

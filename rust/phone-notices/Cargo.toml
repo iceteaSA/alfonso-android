@@ -6,6 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+phone-causes = { path = "../phone-causes" }
 # For what a computer is owed: a notice that was read, put away or muted.
 phone-changes = { path = "../phone-changes" }
 phone-views = { path = "../phone-views" }

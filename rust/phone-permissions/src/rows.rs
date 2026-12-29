@@ -152,6 +152,8 @@ pub struct Row {
     /// the place of [`sentence`](Self::sentence) when it's there,** because it says more. It isn't signed, and the sheet of "Allow
     /// again…" makes its own from what is.
     pub line: Option<TheirWords>,
+    /// Phrases read in the app's language. The filed row still decides what a tap does.
+    pub read: Option<PermissionText>,
     /// The service that watches over it.
     pub module: Arc<Module>,
     /// It allows as much as the broadest choice that there is.
@@ -182,6 +184,19 @@ pub struct Row {
     pub revoked: bool,
     /// What the person can do with it here.
     pub offer: Offer,
+}
+
+/// A replacement for each of the filed texts on a permission row.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct PermissionText {
+    /// What is allowed or refused.
+    pub subject: Option<phone_causes::filed::Paragraphs>,
+    /// How far the permission extends.
+    pub scope: Option<phone_causes::filed::Paragraphs>,
+    /// The statement made by a refusal.
+    pub line: Option<phone_causes::filed::Paragraphs>,
+    /// The reason given for removal.
+    pub removal_note: Option<phone_causes::filed::Paragraphs>,
 }
 
 /// Whether a permission permits.
@@ -285,6 +300,8 @@ pub struct Place {
     /// It's in force there, and something keeps it from working at the moment: the computer's own sentence, by its newest word. **It stands
     /// below the row as a warning,** and the row can be revoked as ever. Of several places, only one may have it.
     pub problem: Option<TheirWords>,
+    /// This computer's own warning read in the app's language.
+    pub read_problem: Option<phone_causes::filed::Paragraphs>,
 }
 
 /// Why something is on a computer and doesn't count there yet.

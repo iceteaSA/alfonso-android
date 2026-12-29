@@ -161,14 +161,23 @@ impl RunCommand {
             "applied" => RunState::Applied,
             "scheduled" => RunState::Scheduled,
             "started" => RunState::Started,
-            // With all of these nothing has run.
+            "stop_incomplete" => RunState::StopIncomplete,
+            // With all of these nothing has run, or it has changed nothing.
             "preview_stale"
+            | "not_applied"
             | "not_ready"
             | "approval_declined"
             | "approval_expired"
             | "approval_unavailable"
             | "approval_busy"
             | "device_proof_required" => return Read::settled(Refused::with_code(outcome)),
+            // The reply is still ending. Asked again, the service looks once more whether it has.
+            "stop_all_turn_not_ended" => {
+                let at_last = Read::settled(Refused::with_code(outcome));
+                return Read::AskAgain(Box::new(at_last));
+            }
+            // The service itself has lost an answer, and may find out what has happened. If it can't, nobody may say that it failed.
+            "outcome_unknown" => return Read::AskAgain(Box::new(Read::Unclear(Some(outcome)))),
             // This send did nothing. But the service knows the id, so an earlier one has arrived and may have run.
             "request_conflict" => return Read::refused(Refused::with_code(outcome)),
             // The list of words grows. A new one may mean that it ran or that it didn't.

@@ -188,9 +188,9 @@ class PartsTest : ScreenTest() {
         Page(own("Quotas"), {}, say(R.string.page_back)) {
             item("strip") {
                 MeterStrip {
-                    item("claude") { MeterTile(own("Claude"), own("week left"), own("12%"), 0.12, Tone.Amber, {}) }
-                    item("chatgpt") { MeterTile(own("ChatGPT"), own("5 hours left"), own("63%"), 0.63, Tone.Moss, {}) }
-                    item("gemini") { MeterTile(own("Gemini"), own("day left"), own("88%"), 0.88, Tone.Moss, {}) }
+                    item("claude") { MeterTile(own("Claude"), own("Weekly limit left"), own("12%"), 0.12, Tone.Amber, {}) }
+                    item("chatgpt") { MeterTile(own("ChatGPT"), own("5-hour limit left"), own("63%"), 0.63, Tone.Moss, {}) }
+                    item("gemini") { MeterTile(own("Gemini"), own("Daily limit left"), own("88%"), 0.88, Tone.Moss, {}) }
                     item("unknown") { MeterTile(own("Another provider"), own("No reading"), own("—"), null, Tone.Soft, {}) }
                 }
             }

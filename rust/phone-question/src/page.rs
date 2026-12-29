@@ -595,6 +595,9 @@ pub enum Way {
 pub struct Can {
     /// Send the answer. For a proposal, a yes and a no.
     pub send: Result<(), NotYet>,
+    /// Send what stands in the field of a plain question, whether an option is chosen or not. A form and a proposal have no such
+    /// field, and for them it's [`NotYet::NotOffered`].
+    pub send_words: Result<(), NotYet>,
     /// Ask back. With [`NotYet::NotOffered`] the page has no field for it.
     pub ask_back: Result<(), NotYet>,
     /// Put the question off, or take that back when [`Page::kept`] is there.
@@ -636,6 +639,8 @@ pub enum NotYet {
     Checking,
     /// Its computer doesn't answer.
     Unreachable,
+    /// Its computer said that it no longer knows this phone.
+    NotPaired,
     /// There is nothing to send.
     Nothing,
     /// Something in it has to be changed first. For a form, each question says what.
@@ -829,6 +834,8 @@ pub enum What {
 pub enum Why {
     /// The computer couldn't be reached.
     Unreachable,
+    /// The computer said that it no longer knows this phone.
+    NotPaired,
     /// The computer is being updated.
     Updating,
     /// The computer is being brought back from a backup and takes nothing until that's done, which can be hours.

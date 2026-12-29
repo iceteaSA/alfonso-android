@@ -30,44 +30,51 @@ public final class InChatRow extends Table {
   public String key() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer keyAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
   public ByteBuffer keyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
-  public boolean hasAt() { return 0 != __offset(6); }
-  public long at() { int o = __offset(6); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public int above() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String under() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer underAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer underInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public boolean isStopped() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String language() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer languageAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
+  public ByteBuffer languageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public boolean hasAt() { return 0 != __offset(8); }
+  public long at() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public int above() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String under() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer underAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer underInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public boolean isStopped() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InChatSays says() { return says(new io.cortexkit.alfonso.bridge.flat.InChatSays()); }
-  public io.cortexkit.alfonso.bridge.flat.InChatSays says(io.cortexkit.alfonso.bridge.flat.InChatSays obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InChatSays says(io.cortexkit.alfonso.bridge.flat.InChatSays obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInChatRow(FlatBufferBuilder builder,
       int keyOffset,
+      int languageOffset,
       long at,
       int above,
       int underOffset,
       boolean isStopped,
       int saysOffset) {
-    builder.startTable(6);
+    builder.startTable(7);
     InChatRow.addAt(builder, at);
     InChatRow.addSays(builder, saysOffset);
     InChatRow.addUnder(builder, underOffset);
+    InChatRow.addLanguage(builder, languageOffset);
     InChatRow.addKey(builder, keyOffset);
     InChatRow.addIsStopped(builder, isStopped);
     InChatRow.addAbove(builder, above);
     return InChatRow.endInChatRow(builder);
   }
 
-  public static void startInChatRow(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInChatRow(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
-  public static void addAt(FlatBufferBuilder builder, long at) { builder.addLong(1, at, 0L); }
-  public static void addAbove(FlatBufferBuilder builder, int above) { builder.addByte(2, (byte) above, (byte) 0); }
-  public static void addUnder(FlatBufferBuilder builder, int underOffset) { builder.addOffset(3, underOffset, 0); }
-  public static void addIsStopped(FlatBufferBuilder builder, boolean isStopped) { builder.addBoolean(4, isStopped, false); }
-  public static void addSays(FlatBufferBuilder builder, int saysOffset) { builder.addOffset(5, saysOffset, 0); }
+  public static void addLanguage(FlatBufferBuilder builder, int languageOffset) { builder.addOffset(1, languageOffset, 0); }
+  public static void addAt(FlatBufferBuilder builder, long at) { builder.addLong(2, at, 0L); }
+  public static void addAbove(FlatBufferBuilder builder, int above) { builder.addByte(3, (byte) above, (byte) 0); }
+  public static void addUnder(FlatBufferBuilder builder, int underOffset) { builder.addOffset(4, underOffset, 0); }
+  public static void addIsStopped(FlatBufferBuilder builder, boolean isStopped) { builder.addBoolean(5, isStopped, false); }
+  public static void addSays(FlatBufferBuilder builder, int saysOffset) { builder.addOffset(6, saysOffset, 0); }
   public static int endInChatRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key
-    builder.required(o, 14);  // says
+    builder.required(o, 6);  // language
+    builder.required(o, 16);  // says
     return o;
   }
 

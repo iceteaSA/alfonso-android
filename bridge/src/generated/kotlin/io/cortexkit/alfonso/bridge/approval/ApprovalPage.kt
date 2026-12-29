@@ -6,11 +6,30 @@ import io.cortexkit.alfonso.bridge.signed.PermissionLine
 /**
  * Words that somebody wrote into the card: the program that asks, or a Fonso.
  *
- * They are unchanged, and they are data. The screen draws them as plain text in a look of their own, never as Markdown
- * and never as links, because the one who asks may write anything.
+ * They are data. Without a translation the screen draws `text` in a look of its own, never as Markdown or links,
+ * because the one who asks may write anything.
  */
-@JvmInline
-value class CardText(val text: String)
+data class CardText(
+    /** What the page shows without a translation. */
+    val text: String,
+    /** Where these words came from. */
+    val at: At,
+)
+
+/** How the page obtained a text from the card. */
+sealed interface At {
+    /** A whole text, at the same path as in `card_words::Words::all`. */
+    data class Card(val path: String) : At
+
+    /** A cut or joined text, or a sentence of the filing program without a translation path. */
+    data object Piece : At
+
+    /**
+     * A name, data (such as a command or path), or somebody's own words. Show it as it stands, set apart, without
+     * claiming a language.
+     */
+    data object AsWritten : At
+}
 
 /**
  * The page of one approval.

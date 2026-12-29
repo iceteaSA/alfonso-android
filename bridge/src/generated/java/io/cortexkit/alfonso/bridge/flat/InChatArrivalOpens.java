@@ -37,31 +37,35 @@ public final class InChatArrivalOpens extends Table {
   public String message() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer messageAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
   public ByteBuffer messageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public String sentMessage() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer sentMessageAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer sentMessageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
-  public String room() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer roomAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
-  public ByteBuffer roomInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
-  public long seq() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String item() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer itemAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer itemInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
-  public String task() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer taskAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
-  public ByteBuffer taskInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
-  public String id() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
-  public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
-  public String commandTask() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer commandTaskAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
-  public ByteBuffer commandTaskInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public String sentTo() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer sentToAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer sentToInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public String sentMessage() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer sentMessageAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer sentMessageInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public String room() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer roomAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer roomInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public long seq() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String item() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer itemAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
+  public ByteBuffer itemInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  public String task() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer taskAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer taskInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public String id() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public String commandTask() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer commandTaskAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer commandTaskInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
 
   public static int createInChatArrivalOpens(FlatBufferBuilder builder,
       int variant,
       int fromOffset,
       int toOffset,
       int messageOffset,
+      int sentToOffset,
       int sentMessageOffset,
       int roomOffset,
       long seq,
@@ -69,7 +73,7 @@ public final class InChatArrivalOpens extends Table {
       int taskOffset,
       int idOffset,
       int commandTaskOffset) {
-    builder.startTable(11);
+    builder.startTable(12);
     InChatArrivalOpens.addSeq(builder, seq);
     InChatArrivalOpens.addCommandTask(builder, commandTaskOffset);
     InChatArrivalOpens.addId(builder, idOffset);
@@ -77,6 +81,7 @@ public final class InChatArrivalOpens extends Table {
     InChatArrivalOpens.addItem(builder, itemOffset);
     InChatArrivalOpens.addRoom(builder, roomOffset);
     InChatArrivalOpens.addSentMessage(builder, sentMessageOffset);
+    InChatArrivalOpens.addSentTo(builder, sentToOffset);
     InChatArrivalOpens.addMessage(builder, messageOffset);
     InChatArrivalOpens.addTo(builder, toOffset);
     InChatArrivalOpens.addFrom(builder, fromOffset);
@@ -84,18 +89,19 @@ public final class InChatArrivalOpens extends Table {
     return InChatArrivalOpens.endInChatArrivalOpens(builder);
   }
 
-  public static void startInChatArrivalOpens(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startInChatArrivalOpens(FlatBufferBuilder builder) { builder.startTable(12); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addFrom(FlatBufferBuilder builder, int fromOffset) { builder.addOffset(1, fromOffset, 0); }
   public static void addTo(FlatBufferBuilder builder, int toOffset) { builder.addOffset(2, toOffset, 0); }
   public static void addMessage(FlatBufferBuilder builder, int messageOffset) { builder.addOffset(3, messageOffset, 0); }
-  public static void addSentMessage(FlatBufferBuilder builder, int sentMessageOffset) { builder.addOffset(4, sentMessageOffset, 0); }
-  public static void addRoom(FlatBufferBuilder builder, int roomOffset) { builder.addOffset(5, roomOffset, 0); }
-  public static void addSeq(FlatBufferBuilder builder, long seq) { builder.addLong(6, seq, 0L); }
-  public static void addItem(FlatBufferBuilder builder, int itemOffset) { builder.addOffset(7, itemOffset, 0); }
-  public static void addTask(FlatBufferBuilder builder, int taskOffset) { builder.addOffset(8, taskOffset, 0); }
-  public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(9, idOffset, 0); }
-  public static void addCommandTask(FlatBufferBuilder builder, int commandTaskOffset) { builder.addOffset(10, commandTaskOffset, 0); }
+  public static void addSentTo(FlatBufferBuilder builder, int sentToOffset) { builder.addOffset(4, sentToOffset, 0); }
+  public static void addSentMessage(FlatBufferBuilder builder, int sentMessageOffset) { builder.addOffset(5, sentMessageOffset, 0); }
+  public static void addRoom(FlatBufferBuilder builder, int roomOffset) { builder.addOffset(6, roomOffset, 0); }
+  public static void addSeq(FlatBufferBuilder builder, long seq) { builder.addLong(7, seq, 0L); }
+  public static void addItem(FlatBufferBuilder builder, int itemOffset) { builder.addOffset(8, itemOffset, 0); }
+  public static void addTask(FlatBufferBuilder builder, int taskOffset) { builder.addOffset(9, taskOffset, 0); }
+  public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(10, idOffset, 0); }
+  public static void addCommandTask(FlatBufferBuilder builder, int commandTaskOffset) { builder.addOffset(11, commandTaskOffset, 0); }
   public static int endInChatArrivalOpens(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

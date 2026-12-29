@@ -131,7 +131,7 @@ impl From<Waiting> for State {
 
 impl Joining {
     /// What language the app uses for sign-ins begun from now on.
-    pub fn set_language(&mut self, language: Option<&'static str>) {
+    pub fn set_language(&mut self, language: Option<crate::Language>) {
         self.world.turn.language = language;
     }
 

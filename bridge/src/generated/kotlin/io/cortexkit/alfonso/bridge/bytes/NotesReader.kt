@@ -118,6 +118,7 @@ internal class NotesReader(private val all: DownReader) {
     private val inNotesVersionCopy = FlatInNotesCopy()
     private val inNotesVersionNotePlace = FlatInNotesWhere()
     private val inNotesVersionNotes = FlatInNotesVersionNote()
+    private val inNotesWayWaitsHolds = FlatInNotesCount()
 
     fun inNotesDocument(from: FlatInNotesDocument): DocumentOfNotes = when (val variant = from.variant()) {
         FlatInNotesDocumentVariant.File -> DocumentOfNotes.File(fonso = FonsoId(from.fonso()), path = from.path())
@@ -201,6 +202,7 @@ internal class NotesReader(private val all: DownReader) {
         FlatInNotesWayVariant.Waits -> WayOfNotes.Waits(
             number = SetNumberOfNotes(from.number()),
             end = inNotesWayOut(from.end()),
+            holds = inNotesCount(from.holds(inNotesWayWaitsHolds)),
             isMoving = from.isMoving(),
         )
         FlatInNotesWayVariant.NotChecked -> WayOfNotes.NotChecked(number = SetNumberOfNotes(from.number()))

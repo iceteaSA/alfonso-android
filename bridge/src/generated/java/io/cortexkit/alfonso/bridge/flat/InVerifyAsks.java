@@ -34,33 +34,47 @@ public final class InVerifyAsks extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector listVector() { return listVector(new io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector listVector(io.cortexkit.alfonso.bridge.flat.InApprovalParagraph.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean listSame() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InCardwordsParagraph wordsList(int j) { return wordsList(new io.cortexkit.alfonso.bridge.flat.InCardwordsParagraph(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InCardwordsParagraph wordsList(io.cortexkit.alfonso.bridge.flat.InCardwordsParagraph obj, int j) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int wordsListLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InCardwordsParagraph.Vector wordsListVector() { return wordsListVector(new io.cortexkit.alfonso.bridge.flat.InCardwordsParagraph.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InCardwordsParagraph.Vector wordsListVector(io.cortexkit.alfonso.bridge.flat.InCardwordsParagraph.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean wordsListSame() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InVerifyReview review() { return review(new io.cortexkit.alfonso.bridge.flat.InVerifyReview()); }
-  public io.cortexkit.alfonso.bridge.flat.InVerifyReview review(io.cortexkit.alfonso.bridge.flat.InVerifyReview obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean reviewSame() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InVerifyReview review(io.cortexkit.alfonso.bridge.flat.InVerifyReview obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean reviewSame() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInVerifyAsks(FlatBufferBuilder builder,
       int variant,
       int listOffset,
       boolean listSame,
+      int wordsListOffset,
+      boolean wordsListSame,
       int reviewOffset,
       boolean reviewSame) {
-    builder.startTable(5);
+    builder.startTable(7);
     InVerifyAsks.addReview(builder, reviewOffset);
+    InVerifyAsks.addWordsList(builder, wordsListOffset);
     InVerifyAsks.addList(builder, listOffset);
     InVerifyAsks.addReviewSame(builder, reviewSame);
+    InVerifyAsks.addWordsListSame(builder, wordsListSame);
     InVerifyAsks.addListSame(builder, listSame);
     InVerifyAsks.addVariant(builder, variant);
     return InVerifyAsks.endInVerifyAsks(builder);
   }
 
-  public static void startInVerifyAsks(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInVerifyAsks(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(1, listOffset, 0); }
   public static int createListVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startListVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addListSame(FlatBufferBuilder builder, boolean listSame) { builder.addBoolean(2, listSame, false); }
-  public static void addReview(FlatBufferBuilder builder, int reviewOffset) { builder.addOffset(3, reviewOffset, 0); }
-  public static void addReviewSame(FlatBufferBuilder builder, boolean reviewSame) { builder.addBoolean(4, reviewSame, false); }
+  public static void addWordsList(FlatBufferBuilder builder, int wordsListOffset) { builder.addOffset(3, wordsListOffset, 0); }
+  public static int createWordsListVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWordsListVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addWordsListSame(FlatBufferBuilder builder, boolean wordsListSame) { builder.addBoolean(4, wordsListSame, false); }
+  public static void addReview(FlatBufferBuilder builder, int reviewOffset) { builder.addOffset(5, reviewOffset, 0); }
+  public static void addReviewSame(FlatBufferBuilder builder, boolean reviewSame) { builder.addBoolean(6, reviewSame, false); }
   public static int endInVerifyAsks(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

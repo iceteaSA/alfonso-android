@@ -746,6 +746,7 @@ impl<T: Toy> World<T> {
             // `Toy::frame` has no way to say that everything open was sent, which a watch with marks waits for. The rules for that are tested
             // in `phone-verify`, in a random world of its own.
             marks_presence: false,
+            words_presence: false,
             signing: match its.session {
                 Some(_) => self.toy.may_sign(&its.key),
                 None => SigningHere::Not(NotHere::Preparing),

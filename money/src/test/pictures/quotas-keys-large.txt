@@ -1,25 +1,25 @@
 button “Back”  14,38 44x44
 heading “Quotas”  146.7,47.7 66.3x24.3
     146.7,47.7 66.3x24.3 Quotas
-button “18%, DeepSeek, 1 hour left”  16,92 150x191.7
+button “DeepSeek, 18%, 1-hour limit left”  16,92 150x226.3
     53,130.7 76x37 18%
-    22,199 138x37 DeepSeek
-    22,239 138x34.7 1 hour left
-text “DeepSeek”  32,305.7 126.3x37
-    32,305.7 126.3x37 DeepSeek
-text “2 keys”  166.3,307 70.7x34.7
-    166.3,307 70.7x34.7 2 keys
-button “DeepSeek”  16,352.7 328x54.3
-    52,364.7 117.7x30.3 DeepSeek
-text “1 hour”  32,407 70.3x35.3
-    32,407 70.3x35.3 1 hour
-text “10% · in 40m”  32,446.3 141.7x34.7
-    32,446.3 141.7x34.7 10% · in 40m
-button “DeepSeek · server”  16,499 328x54.3
-    52,511 211.7x30.3 DeepSeek · server
-text “1 hour”  32,553.3 70.3x35.3
-    32,553.3 70.3x35.3 1 hour
-text “82% · in 40m”  32,592.7 141.7x34.7
-    32,592.7 141.7x34.7 82% · in 40m
-button “For paid usage, see the Budgets page.”  24,663.3 312x74.7
-    24,663.3 312x74.7 in 2 lines For paid usage, see the Budgets page.
+    18,199 146x37 DeepSeek
+    18,239 146x69.3 in 2 lines 1-hour limit left
+text “DeepSeek”  32,340.3 126.3x37
+    32,340.3 126.3x37 DeepSeek
+text “2 keys”  166.3,341.7 70.7x34.7
+    166.3,341.7 70.7x34.7 2 keys
+button “DeepSeek”  16,387.3 328x54.3
+    52,399.3 117.7x30.3 DeepSeek
+text “1 hour”  32,441.7 70.3x35.3
+    32,441.7 70.3x35.3 1 hour
+text “10% used · in 40m”  32,481 202x34.7
+    32,481 202x34.7 10% used · in 40m
+button “DeepSeek · server”  16,533.7 328x54.3
+    52,545.7 211.7x30.3 DeepSeek · server
+text “1 hour”  32,588 70.3x35.3
+    32,588 70.3x35.3 1 hour
+text “82% used · in 40m”  32,627.3 202x34.7
+    32,627.3 202x34.7 82% used · in 40m
+button “For paid usage, see the Budgets page.”  24,698 312x74.7
+    24,698 312x74.7 in 2 lines For paid usage, see the Budgets page.

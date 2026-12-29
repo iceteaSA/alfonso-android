@@ -29,31 +29,36 @@ public final class InQuestionCan extends Table {
 
   public boolean hasSend() { return 0 != __offset(4); }
   public int send() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean hasAskBack() { return 0 != __offset(6); }
-  public int askBack() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean hasKeep() { return 0 != __offset(8); }
-  public int keep() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean hasDismiss() { return 0 != __offset(10); }
-  public int dismiss() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean hasSendWords() { return 0 != __offset(6); }
+  public int sendWords() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean hasAskBack() { return 0 != __offset(8); }
+  public int askBack() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean hasKeep() { return 0 != __offset(10); }
+  public int keep() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean hasDismiss() { return 0 != __offset(12); }
+  public int dismiss() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
 
   public static int createInQuestionCan(FlatBufferBuilder builder,
       int send,
+      int sendWords,
       int askBack,
       int keep,
       int dismiss) {
-    builder.startTable(4);
+    builder.startTable(5);
     InQuestionCan.addDismiss(builder, dismiss);
     InQuestionCan.addKeep(builder, keep);
     InQuestionCan.addAskBack(builder, askBack);
+    InQuestionCan.addSendWords(builder, sendWords);
     InQuestionCan.addSend(builder, send);
     return InQuestionCan.endInQuestionCan(builder);
   }
 
-  public static void startInQuestionCan(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInQuestionCan(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addSend(FlatBufferBuilder builder, int send) { builder.addByte(0, (byte) send, (byte) 0); }
-  public static void addAskBack(FlatBufferBuilder builder, int askBack) { builder.addByte(1, (byte) askBack, (byte) 0); }
-  public static void addKeep(FlatBufferBuilder builder, int keep) { builder.addByte(2, (byte) keep, (byte) 0); }
-  public static void addDismiss(FlatBufferBuilder builder, int dismiss) { builder.addByte(3, (byte) dismiss, (byte) 0); }
+  public static void addSendWords(FlatBufferBuilder builder, int sendWords) { builder.addByte(1, (byte) sendWords, (byte) 0); }
+  public static void addAskBack(FlatBufferBuilder builder, int askBack) { builder.addByte(2, (byte) askBack, (byte) 0); }
+  public static void addKeep(FlatBufferBuilder builder, int keep) { builder.addByte(3, (byte) keep, (byte) 0); }
+  public static void addDismiss(FlatBufferBuilder builder, int dismiss) { builder.addByte(4, (byte) dismiss, (byte) 0); }
   public static int endInQuestionCan(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

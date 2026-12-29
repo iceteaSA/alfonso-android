@@ -10,7 +10,7 @@ use phone_pictures::{Color, Drawing};
 use serde_json::{Value, json};
 
 /// The kinds that the library draws, each with the version that a new Fonso gets, and one from its future.
-const KINDS: [(&str, u32); 9] = [
+const KINDS: [(&str, u32); 10] = [
     ("creature.wild", 5),
     ("creature.wild-plus", 3),
     ("creature.sprouts", 3),
@@ -20,6 +20,7 @@ const KINDS: [(&str, u32); 9] = [
     ("creature.drawn-heads", 3),
     ("creature.classic", 2),
     ("creature.from-tomorrow", 1),
+    ("creature.folded-paper", 1),
 ];
 
 /// A picture that a Fonso can have, by its number. Everything about it follows from that.

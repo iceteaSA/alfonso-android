@@ -211,6 +211,7 @@ impl Question {
                     NotSent::MovedAway => Why::MovedAway,
                     NotSent::WithoutPhotos => Why::WithoutPhotos,
                     NotSent::Unreachable => Why::Unreachable,
+                    NotSent::NotPaired => Why::NotPaired,
                     NotSent::Updating => Why::Updating,
                     NotSent::Restoring => Why::Restoring,
                     NotSent::NotStored => Why::NotStored,

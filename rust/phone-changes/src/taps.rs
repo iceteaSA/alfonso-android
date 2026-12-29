@@ -12,8 +12,8 @@ use crate::events::{
 };
 use crate::lanes::Order;
 use crate::limits::{
-    FIRST_PAUSE, LEAST, LEAST_WAIT, LONGEST_PAUSE, LONGEST_PAUSE_IN_DOUBT, LOOK, REPORT, RUNNING,
-    WHILE_UPDATING, growing,
+    ASKED_AGAIN, ASKING_AGAIN, FIRST_PAUSE, LEAST, LEAST_WAIT, LONGEST_PAUSE,
+    LONGEST_PAUSE_IN_DOUBT, LOOK, REPORT, RUNNING, WHILE_UPDATING, growing,
 };
 use crate::owed::OwedLine;
 use crate::reading::{Read, Seen};
@@ -59,6 +59,8 @@ pub(crate) struct OpenTap {
     looked: bool,
     /// It was sent once more because of a look.
     once_more: bool,
+    /// See [`Read::AskAgain`].
+    asking: Option<Asking>,
     /// See [`End::MaybeArrived`].
     word: Option<String>,
     /// The computer has refused and named a wait. This is the end if the time is over before that.
@@ -67,6 +69,16 @@ pub(crate) struct OpenTap {
     uploads: Uploads,
     /// What was said last of how far it is.
     told: Progress,
+}
+
+/// The service can know more in a moment, and is asked again.
+#[derive(Debug)]
+struct Asking {
+    /// None of the repeats begins after this moment.
+    until: Millis,
+    times: u32,
+    /// Its answers come, so nothing is said of a doubt. That ends with the connection, or with an answer that is lost.
+    is_calm: bool,
 }
 
 /// Whether the line of the command is on the storage. A tap can only be sent while it is.
@@ -160,6 +172,7 @@ impl OpenTap {
             has_run: false,
             looked: false,
             once_more: false,
+            asking: None,
             word: None,
             refused: None,
             journey: None,
@@ -255,6 +268,26 @@ impl OpenTap {
         self.give_up();
     }
 
+    /// Don't try an answer after an explicit refusal. An answer already out can still have arrived.
+    fn phone_was_refused(&mut self, turn: &mut Turn) {
+        if !matches!(
+            self.tap.kind(),
+            Kind::Answer | Kind::Clarify | Kind::Dismiss | Kind::Approve
+        ) {
+            return;
+        }
+        match self.step {
+            Step::Over(_) | Step::Out(..) => return,
+            Step::Looking(look, _) => turn.act(Action::ForgetLook(look)),
+            _ => {}
+        }
+        if self.doubt {
+            self.give_up();
+        } else {
+            self.step = Step::Over(End::Refused(Why::NotPaired.into()));
+        }
+    }
+
     /// The person doesn't want it any more. If something of it is out or in doubt, nobody can promise that.
     pub fn taken_back(&mut self) {
         if self.can_be_taken_back() {
@@ -277,7 +310,9 @@ impl OpenTap {
             is_moving: (self.journey.as_ref()).is_some_and(|journey| journey.is_moving),
             brings_photos: matches!(self.step, Step::Brings { .. }),
             can_be_taken_back: self.can_be_taken_back(),
-            is_in_doubt: self.doubt && self.is_repeated(),
+            is_in_doubt: self.doubt
+                && self.is_repeated()
+                && !self.asking.as_ref().is_some_and(|asking| asking.is_calm),
         };
         if progress != self.told {
             self.told = progress;
@@ -315,12 +350,18 @@ impl OpenTap {
     }
 
     fn answered(&mut self, answer: &Answer, turn: &Turn) {
-        match self.tap.read(answer) {
+        let read = match self.tap.read(answer) {
+            Read::AskAgain(_) if self.asks_again(turn) => return,
+            Read::AskAgain(at_last) => *at_last,
+            read => read,
+        };
+        match read {
             Read::Done(done) => self.step = Step::Over(End::Done(done)),
             Read::DidNotRun => self.tries_again(None, turn),
             Read::OnAMove(word, refused) => self.meets_a_move(word, refused, Next::Send, turn),
             Read::WithoutPhotos(refused) => self.has_lost_its_photos(refused),
-            Read::Lost => self.doubts(turn),
+            // What such an answer means at last is never another `AskAgain`. If it ever were, the end would count as unknown.
+            Read::Lost | Read::AskAgain(_) => self.doubts(turn),
             Read::Unclear(word) => {
                 self.word = word;
                 if self.is_repeated() {
@@ -358,6 +399,39 @@ impl OpenTap {
                     self.step = Step::Over(End::Refused(refused));
                 }
             }
+        }
+    }
+
+    /// Asks for the same once more, under its id. False when that was done often enough, or for long enough.
+    fn asks_again(&mut self, turn: &Turn) -> bool {
+        let until = self.window.unwrap_or(self.until);
+        let asking = self.asking.get_or_insert(Asking {
+            until: turn.after(ASKING_AGAIN),
+            times: 0,
+            is_calm: true,
+        });
+        if asking.times == ASKED_AGAIN || turn.now.steady >= asking.until {
+            return false;
+        }
+        let pause = growing(FIRST_PAUSE, LONGEST_PAUSE, asking.times + 1);
+        let at = turn.after(pause).min(asking.until);
+        if at >= until {
+            return false;
+        }
+        asking.times += 1;
+        asking.is_calm = true;
+        // The first one has arrived, so whatever becomes of the others, it's never "not sent".
+        self.doubt = true;
+        self.vain = 0;
+        self.until = until;
+        self.step = Step::Pause(at, Next::Send);
+        true
+    }
+
+    /// The service doesn't answer any more, and what holds for every lost answer holds for this one.
+    fn is_calm_no_more(&mut self) {
+        if let Some(asking) = &mut self.asking {
+            asking.is_calm = false;
         }
     }
 
@@ -427,6 +501,7 @@ impl OpenTap {
 
     /// Sends it once more after a pause, or after the wait that the computer has named.
     fn tries_again(&mut self, wait: Option<Millis>, turn: &Turn) {
+        self.is_calm_no_more();
         self.vain += 1;
         // In doubt, "it did nothing" is no end. The first one can still wait for its approval, and then only a later repeat brings
         // its answer.
@@ -484,9 +559,22 @@ impl OpenTap {
     ///
     /// `is_here` says that there's a session, `is_updating` that the computer or one of its services is being updated, and
     /// `is_free` that it may go as soon as there's a session, see [`waits_for`](Self::waits_for).
-    pub fn go_on(&mut self, is_here: bool, is_updating: bool, is_free: bool, turn: &mut Turn) {
+    pub fn go_on(
+        &mut self,
+        is_here: bool,
+        is_updating: bool,
+        refuses_phone: bool,
+        is_free: bool,
+        turn: &mut Turn,
+    ) {
+        if refuses_phone {
+            self.phone_was_refused(turn);
+        }
         if is_updating {
             self.waits_for_an_update();
+        }
+        if !is_here {
+            self.is_calm_no_more();
         }
         if self.may_not_begin(turn) {
             return self.give_up();
@@ -545,6 +633,9 @@ impl OpenTap {
                         return;
                     }
                     self.ended(&Outcome::Unknown, turn);
+                    if refuses_phone {
+                        self.phone_was_refused(turn);
+                    }
                 }
                 Step::ReadyToLook if is_here => {
                     // Every kind that looks has a call for it.

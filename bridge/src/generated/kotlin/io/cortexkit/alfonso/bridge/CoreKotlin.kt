@@ -1462,6 +1462,8 @@ internal sealed interface Content {
          * clipboard.
          */
         val text: OpenedText?,
+        /** The computer said that it no longer knows this phone when the app tried to answer. */
+        val computerRefusesPhone: Boolean,
     ) : Content
 
     /** For [View.Notes]. The first one is whole, and later ones have only what is new. */

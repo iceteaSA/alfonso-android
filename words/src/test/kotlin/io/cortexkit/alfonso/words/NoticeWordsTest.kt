@@ -67,7 +67,8 @@ class NoticeWordsTest {
 
     @Test
     fun `what stands below an open notice`() {
-        val row = Row(NoticeKey(ComputerKey("k"), 1), moss, "A price", null, isSaid = false, isUrgent = false, isUnread = false, resolved = null, attachments = emptyList(), updatedAt = now - 2 * HOUR)
+        val row = Row(NoticeKey(ComputerKey("k"), 1), moss, "A price", null, read = null, filedInEnglish = false,
+            isSaid = false, isUrgent = false, isUnread = false, resolved = null, attachments = emptyList(), updatedAt = now - 2 * HOUR)
         val full = Full(row, null, now - 3 * HOUR, null)
         assertEquals("Created 3 hr ago · Updated 2 hr ago", text(NoticeWords.times(full, now)))
         assertEquals("the first of the two that changes", now + HOUR, NoticeWords.times(full, now).changesAt)

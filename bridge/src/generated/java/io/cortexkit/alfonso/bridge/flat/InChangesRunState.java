@@ -8,8 +8,9 @@ public final class InChangesRunState {
   public static final int Applied = 0;
   public static final int Scheduled = 1;
   public static final int Started = 2;
+  public static final int StopIncomplete = 3;
 
-  public static final String[] names = { "Applied", "Scheduled", "Started", };
+  public static final String[] names = { "Applied", "Scheduled", "Started", "StopIncomplete", };
 
   public static String name(int e) { return names[e]; }
 }

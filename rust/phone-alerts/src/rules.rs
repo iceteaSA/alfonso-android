@@ -12,8 +12,8 @@ use crate::inside::{Kind, Thing, event, expiry, thing};
 use crate::message::Message;
 use crate::open::{Text, open, who_agrees};
 use crate::target::{Target, Ticket};
-use crate::words::{APP, CONFIRMATION, SECURITY, from_inside, from_outside, words_for};
-use crate::{Action, Answer, Group, NotOpened, Now, Show, Tells, Why};
+use crate::words::{from_inside, from_outside, words_for};
+use crate::{Action, Answer, Fixed, Group, NotOpened, Now, Show, Tells, Why};
 
 /// The push service takes no confirmation that is good for longer. So one that couldn't be opened, and whose end nobody
 /// knows, is over by then.
@@ -30,6 +30,7 @@ pub(crate) struct Case<'a> {
     /// The approval that the person has on the screen.
     pub in_front: Option<&'a ApprovalKey>,
     pub now: Now,
+    pub language: phone_causes::Language,
 }
 
 pub(crate) fn decide(case: &Case<'_>) -> Answer {
@@ -48,20 +49,20 @@ pub(crate) fn decide(case: &Case<'_>) -> Answer {
 /// The fixed text for a message, when nothing is known but what stands outside, and the file can't be asked.
 pub(crate) fn fixed(message: &Message) -> Show {
     let words = if message.is_server_notice {
-        (SECURITY, Group::Approvals)
+        (Fixed::Security, Group::Approvals)
     } else {
         from_outside(message.kind.as_deref())
     };
     fixed_show(message.tag(), words)
 }
 
-fn fixed_show(tag: &str, (text, group): (&'static str, Group)) -> Show {
+fn fixed_show(tag: &str, (text, group): (Fixed, Group)) -> Show {
     Show {
         tag: tag.into(),
         group,
-        title: APP.into(),
-        text: text.into(),
-        public_text: text,
+        title: Fixed::App.into(),
+        text: text.clone().into(),
+        public_text: text.into(),
         fonso: None,
         face: None,
         ticket: None,
@@ -97,7 +98,7 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
             computer: None,
             target: Target::Account,
         };
-        return case.fixed((SECURITY, Group::Approvals), &about, None);
+        return case.fixed((Fixed::Security, Group::Approvals), &about, None);
     }
 
     // Only a paired computer's key opens it, and that key says which computer it was.
@@ -253,14 +254,18 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
     handled.tag = Some(tag.clone());
     handled.ticket = ticket.map(|ticket| ticket.0);
     let (public_text, group) = from_inside(kind);
-    let words = words_for(kind, &text);
+    let name = computer
+        .filter(|_| kind == Kind::Notice && text.contains_key("words"))
+        .and_then(|key| case.store.computer_name(key).ok().flatten());
+    let on = computer.map(|key| (key.as_str(), name.as_deref().unwrap_or_default()));
+    let words = words_for(kind, &text, case.language, on);
     Answer {
         action: Action::Show(Box::new(Show {
             tag,
             group,
             title: words.title,
             text: words.text,
-            public_text,
+            public_text: public_text.into(),
             fonso: words.fonso,
             face: None,
             ticket,
@@ -314,7 +319,7 @@ impl Case<'_> {
     /// Shows a text that is always the same.
     fn fixed(
         &self,
-        (text, group): (&'static str, Group),
+        (text, group): (Fixed, Group),
         about: &About<'_>,
         not_opened: Option<NotOpened>,
     ) -> Answer {
@@ -330,7 +335,7 @@ impl Case<'_> {
             action: Action::Show(Box::new(Show {
                 ticket,
                 target: Some(about.target.clone()),
-                timeout: (text == CONFIRMATION).then_some(LONGEST_CONFIRMATION),
+                timeout: (text == Fixed::Confirmation).then_some(LONGEST_CONFIRMATION),
                 not_opened,
                 ..fixed_show(tag, (text, group))
             })),
@@ -370,7 +375,7 @@ impl Case<'_> {
             return nothing(Why::UnknownKind);
         }
         let (public_text, _) = from_inside(kind);
-        let words = words_for(kind, text);
+        let words = words_for(kind, text, self.language, None);
         let (_, group) = from_outside(self.message.kind.as_deref());
         let tag = self.message.tag().to_owned();
         Answer {
@@ -389,7 +394,7 @@ impl Case<'_> {
                 group,
                 title: words.title,
                 text: words.text,
-                public_text,
+                public_text: public_text.into(),
                 fonso: None,
                 face: None,
                 ticket: None,

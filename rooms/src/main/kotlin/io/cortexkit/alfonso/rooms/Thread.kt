@@ -124,15 +124,18 @@ fun ThreadScreen(page: ThreadsPage?, known: Known, does: (OnThread) -> Unit, goe
     val faces = remember(page?.otherFace, page?.open, known) { mapOf(Side.Chat to page?.open?.fonso?.let(known.face), Side.Other to page?.otherFace?.shown()) }
     val people = remember(known) { PeopleOf { known.face(FonsoId(it)) } }
     val clock = clock()
+    // What stands here can come from the computer of the other Fonso, when that of the open message doesn't have the conversation. The page doesn't say
+    // which computer that is, so none is named then.
+    val computer = page?.takeUnless { it.fromAlternate }?.let { known.computers(it.open.computer) }
     // There's no field, and the page still has to end above Android's own bar.
     WithBar({ Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.navigationBars)) }) { covered ->
         TalkPage(
             page?.let { say(ThreadWords.title(it)) }, { goes(ToThread.Back) }, say(R.string.page_back), rows, { it.key }, { it::class }, covered, talk,
             second = page?.let { say(R.string.thread_second) }, opensAt = anchor?.let { "message $it" }, showsBelow = 220.dp, isWhole = thread?.moreNewer != true,
             actions = page?.let { { FaceButton(faces[Side.Other]!!, say(ThreadWords.open(it)), { goes(ToThread.Fonso(it.open.other)) }) } },
-            under = thread?.takeIf { rows.isNotEmpty() }?.let { its -> ThreadWords.trouble(its)?.let { { Trouble(say(it), its.phase, does) } } },
+            under = thread?.takeIf { rows.isNotEmpty() }?.let { its -> ThreadWords.trouble(its, computer)?.let { { Trouble(say(it), its.phase, does) } } },
             empty = {
-                val trouble = thread?.let(ThreadWords::trouble)
+                val trouble = thread?.let { ThreadWords.trouble(it, computer) }
                 if (trouble == null) Empty(say(R.string.thread_empty), Sign.Bubble)
                 else Empty(say(trouble), if (thread?.phase == Phase.Refused) Sign.Lock else Sign.Away, button = if (thread?.phase == Phase.Refused) null else ({ Again(does) }))
             },

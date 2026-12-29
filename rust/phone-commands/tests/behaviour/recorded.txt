@@ -573,3 +573,171 @@ a new one joins it: false
 == mc-app-read-samples-v42/watch-summarizer-change.json
 a hint for the same names
 
+== chat-commands-v1/describe
+list: Stop everything [prefrontal/stop_everything]
+list: Do not disturb [prefrontal/do_not_disturb]
+
+== chat-commands-v1/preview-dnd-already-off
+card: Do not disturb
+  value How long: Choice(Some("off") of One hour, Until 8:00 in the morning, Until you turn it off, Turn it off)
+  preview: IsThere
+  can't run: Some("already_off")
+  effect: What waited for this Fonso arrives now.
+  run: HowPressed { is_held: false, is_checked: false }, on: false
+
+== chat-commands-v1/preview-dnd-already-on
+card: Do not disturb
+  value How long: Choice(Some("until_off") of One hour, Until 8:00 in the morning, Until you turn it off, Turn it off)
+  preview: IsThere
+  can't run: Some("already_on")
+  effect: Only you get through to this Fonso until you turn it off. What others send arrives then.
+  run: HowPressed { is_held: false, is_checked: false }, on: false
+
+== chat-commands-v1/preview-dnd-default
+card: Do not disturb
+  value How long: Choice(Some("until_off") of One hour, Until 8:00 in the morning, Until you turn it off, Turn it off)
+  preview: IsThere
+  effect: Only you get through to this Fonso until you turn it off. What others send arrives then.
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== chat-commands-v1/preview-dnd-hour
+card: Do not disturb
+  value How long: Choice(Some("one_hour") of One hour, Until 8:00 in the morning, Until you turn it off, Turn it off)
+  preview: IsThere
+  effect: For one hour, only you get through to this Fonso. What others send arrives afterwards.
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== chat-commands-v1/preview-dnd-morning
+card: Do not disturb
+  value How long: Choice(Some("morning") of One hour, Until 8:00 in the morning, Until you turn it off, Turn it off)
+  preview: IsThere
+  effect: Until 8:00 in the morning, only you get through to this Fonso. What others send arrives then.
+  On now, ends in: about 1h 0m
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== chat-commands-v1/preview-dnd-off
+card: Do not disturb
+  value How long: Choice(Some("off") of One hour, Until 8:00 in the morning, Until you turn it off, Turn it off)
+  preview: IsThere
+  effect: What waited for this Fonso arrives now.
+  run: HowPressed { is_held: false, is_checked: false }, on: true
+
+== chat-commands-v1/preview-stop-idle
+card: Stop everything
+  preview: IsThere
+  can't run: Some("nothing_running")
+  effect: Ends the reply and stops everything this chat started. What is already done stays done.
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== chat-commands-v1/preview-stop-reply-paused
+card: Stop everything
+  preview: IsThere
+  effect: Ends the reply and stops everything this chat started. What is already done stays done.
+  The reply: Paused (Warning)
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== chat-commands-v1/preview-stop-reply-unavailable
+card: Stop everything
+  preview: IsThere
+  effect: Ends the reply and stops everything this chat started. What is already done stays done.
+  The reply: Unavailable
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== chat-commands-v1/preview-stop-runner-unreachable
+card: Stop everything
+  preview: IsThere
+  can't run: Some("program_not_answering")
+  effect: Ends the reply and stops everything this chat started. What is already done stays done.
+  Replies being written: 1
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== chat-commands-v1/preview-stop-running
+card: Stop everything
+  preview: IsThere
+  effect: Ends the reply and stops everything this chat started. What is already done stays done.
+  Replies being written: 1
+  run: HowPressed { is_held: true, is_checked: false }, on: true
+
+== chat-commands-v1/preview-stop-unsupported
+card: Stop everything
+  preview: IsThere
+  can't run: Some("not_supported_here")
+  effect: Ends the reply and stops everything this chat started. What is already done stays done.
+  Replies being written: 1
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== chat-commands-v1/refused-invalid-args
+card: Do not disturb
+  value How long: Choice(Some("one_hour") of One hour, Until 8:00 in the morning, Until you turn it off, Turn it off), not taken
+  preview: NeedsValues
+  run: HowPressed { is_held: false, is_checked: false }, on: false
+
+== chat-commands-v1/refused-unknown-command
+card: Stop everything
+  preview: Failed
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+
+== chat-commands-v1/refused-unknown-subject
+card: Do not disturb
+  value How long: Choice(Some("until_off") of One hour, Until 8:00 in the morning, Until you turn it off, Turn it off)
+  preview: Failed
+  run: HowPressed { is_held: false, is_checked: false }, on: false
+
+== chat-commands-v1/run-conflict
+end: NothingRan(Said("request_conflict")) of Do not disturb
+
+== chat-commands-v1/run-dnd-already-off
+end: NothingRan(Said("not_applied")) of Do not disturb
+
+== chat-commands-v1/run-dnd-already-on
+end: NothingRan(Said("not_applied")) of Do not disturb
+
+== chat-commands-v1/run-dnd-default
+end: Applied of Do not disturb
+
+== chat-commands-v1/run-dnd-hour
+end: Applied of Do not disturb
+
+== chat-commands-v1/run-dnd-morning
+end: Applied of Do not disturb
+
+== chat-commands-v1/run-dnd-off
+end: Applied of Do not disturb
+
+== chat-commands-v1/run-stale-preview
+card: Do not disturb
+  value How long: Choice(Some("until_off") of One hour, Until 8:00 in the morning, Until you turn it off, Turn it off)
+  preview: Reads
+  run: HowPressed { is_held: false, is_checked: false }, on: false
+  notice: NothingRan(Stale)
+
+== chat-commands-v1/run-stop
+end: StopIncomplete of Stop everything
+  Stopped: 1
+  Paused, can go on later: 1
+  May still be running: 1
+
+== chat-commands-v1/run-stop-lost-answer
+end: Open of Stop everything
+
+== chat-commands-v1/run-stop-recovered
+end: StopIncomplete of Stop everything
+  Stopped: 1
+  Paused, can go on later: 1
+  May still be running: 1
+
+== chat-commands-v1/run-stop-turn-not-ended
+card: Stop everything
+  preview: Reads
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+  notice: ReplyNotEnded
+
+== chat-commands-v1/run-stop-turn-not-ended-retry
+end: Applied of Stop everything
+
+== chat-commands-v1/run-stop-unsupported
+card: Stop everything
+  preview: Reads
+  run: HowPressed { is_held: true, is_checked: false }, on: false
+  notice: NothingRan(Stale)
+

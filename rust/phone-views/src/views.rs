@@ -3,6 +3,7 @@
 use std::{
     collections::{BTreeMap, BTreeSet, HashMap, HashSet},
     mem,
+    sync::Arc,
 };
 
 use phone_board::Parked;
@@ -36,10 +37,14 @@ use crate::{
     settled::Settled,
 };
 
+/// Approval questions already read for one computer, for a chat's wake rows.
+pub type ApprovalGlances = Arc<[(String, approval_words::GlanceWords)]>;
+
 /// What every paired computer said last, and the pages made of it.
 ///
 /// See the [crate] for how it's used.
 pub struct Views {
+    language: phone_causes::Language,
     /// The paired computers in the order of pairing.
     pub(crate) said: Vec<Said>,
     /// The same computers in the same order, as the merge reads them.
@@ -65,6 +70,7 @@ pub struct Views {
     begun: u64,
     home: Page<HomeRow, HomeFacts>,
     bell: Page<NeedsRow, BellFacts>,
+    approval_glances: BTreeMap<ComputerKey, ApprovalGlances>,
     boards: Boards,
     /// The page of the Fonso that is shown.
     fonso: Option<FonsoPage>,
@@ -103,6 +109,14 @@ pub struct ApprovalPlaces {
 }
 
 impl Views {
+    /// What an existing approval reading can add to a wake row, without asking the computer again.
+    pub fn approval_glances(&self, computer: &ComputerKey) -> ApprovalGlances {
+        self.approval_glances
+            .get(computer)
+            .cloned()
+            .unwrap_or_default()
+    }
+
     /// Display names already known from the lists; nothing needs to be read to look up a name.
     pub fn approval_places(&self) -> ApprovalPlaces {
         self.filter.approval_places()
@@ -182,6 +196,7 @@ impl Views {
         // is paired yet.
         let (merged, _) = merge(&known, &memory);
         Self {
+            language: Default::default(),
             said: Vec::new(),
             known,
             memory,
@@ -203,6 +218,7 @@ impl Views {
             begun: 0,
             home: Page::new(HomeFacts::default()),
             bell: Page::new(BellFacts::default()),
+            approval_glances: BTreeMap::new(),
             boards: Boards::default(),
             fonso: None,
             histories: Histories::default(),
@@ -1242,6 +1258,10 @@ impl Views {
                     }
                 }
             }
+            Input::Language(language) => {
+                effect.pages = self.language != language;
+                self.language = language;
+            }
             Input::Leaving | Input::Tick => {}
         }
         effect
@@ -1545,7 +1565,7 @@ impl Views {
             find,
             &computers,
             &self.faces,
-            self.bell_order,
+            (self.bell_order, self.language),
             real,
         );
         let facts = bell::beside(
@@ -1556,6 +1576,30 @@ impl Views {
             self.bell_order,
             self.offline,
         );
+        let mut glances = BTreeMap::<_, Vec<_>>::new();
+        for row in &rows {
+            if let NeedsKey::Approval(key) = &row.key
+                && let Some(words) = &row.approval_words
+                && row.readable
+                && (words.card.is_some()
+                    || matches!(&row.words, facts::Words::Approval { line, .. }
+                        if !matches!(line, phone_approval::GlanceLine::Question(_) | phone_approval::GlanceLine::Unreadable)))
+            {
+                glances
+                    .entry(key.computer.clone())
+                    .or_default()
+                    .push((key.id.as_str().to_owned(), words.clone()));
+            }
+        }
+        self.approval_glances
+            .retain(|key, _| glances.contains_key(key));
+        for (computer, mut rows) in glances {
+            rows.sort_unstable_by(|one, other| one.0.cmp(&other.0));
+            let kept = self.approval_glances.entry(computer).or_default();
+            if kept.as_ref() != rows.as_slice() {
+                *kept = rows.into();
+            }
+        }
         self.bell.set(rows, facts);
 
         let sleepy = self.merged.fonsos.iter().filter_map(home::gets_sleepy_at);

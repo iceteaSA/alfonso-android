@@ -14,7 +14,6 @@ use crate::errand::Errand;
 use crate::events::{Action, Answer, AskId, CallNumber, ComputerId, EndLine, How, Millis, Outcome};
 use crate::google::Last;
 use crate::limits::{END_LIFE, FIRST_END_PAUSE, LONGEST_END_PAUSE, SEND, growing};
-use crate::page::Why;
 use crate::turn::Turn;
 use crate::wire::{self, Refusal};
 
@@ -37,7 +36,7 @@ pub(crate) struct Owed {
 /// What an answer to the end means.
 pub(crate) enum Heard {
     /// The computer has ended the call, or had ended it before, perhaps for a reason that the phone hasn't heard yet.
-    Taken(Option<Why>),
+    Taken(Option<Refusal>),
     /// The computer will never take it.
     Refused,
     /// It's still owed.
@@ -162,7 +161,7 @@ impl Owed {
         match outcome {
             Outcome::Ran(Answer::Body(bytes)) => {
                 if let Some(failure) = wire::read_ended(bytes, &self.call.id()) {
-                    return Some(Heard::Taken(failure.and_then(|it| it.why_ended())));
+                    return Some(Heard::Taken(failure));
                 }
             }
             Outcome::LeftOut => return Some(Heard::Taken(None)),

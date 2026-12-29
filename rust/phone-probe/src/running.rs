@@ -347,7 +347,7 @@ fn has_a_preview<'a>(
 fn ended(end: &Ended) -> End {
     let nothing = |how: &str, message: &str| Refusal::new(how, message);
     Err(match &end.how {
-        How::Applied | How::Scheduled | How::Started => {
+        How::Applied | How::Scheduled | How::Started | How::StopIncomplete => {
             let opens = end.opens.as_ref();
             let opens = opens.map(|opens| json!({"kind": code(&opens.kind), "id": opens.id}));
             return Ok(json!({"how": code(&end.how), "facts": facts(&end.facts), "opens": opens}));
@@ -357,6 +357,7 @@ fn ended(end: &Ended) -> End {
             let message = "it has ended with a word that this version doesn't know";
             nothing("other_word", message).with("word", word.as_str())
         }
+        How::ReplyNotEnded => reply_not_ended(),
         How::Open => nothing("nobody_knows", "nobody can say whether it ran"),
     })
 }
@@ -371,8 +372,14 @@ fn why_nothing(why: &WhyNothing) -> Refusal {
         .with("word", word)
 }
 
+fn reply_not_ended() -> Refusal {
+    let message = "the Fonso's reply hasn't ended yet, and another run can end it";
+    Refusal::new("reply_not_ended", message)
+}
+
 fn nothing_ran(notice: &Notice) -> Refusal {
     match notice {
+        Notice::ReplyNotEnded => reply_not_ended(),
         Notice::NothingRan(why) => why_nothing(why),
         notice => Refusal::new("nothing_ran", "surely nothing has run").with("why", code(notice)),
     }

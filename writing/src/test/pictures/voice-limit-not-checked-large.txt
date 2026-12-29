@@ -1,0 +1,7 @@
+button “Juniper”  12,746 44x44
+text “Your spending limits couldn’t be checked.”, is said when it changes  80,667.3 252x74.7
+    80,667.3 252x74.7 in 2 lines Your spending limits couldn’t be checked.
+button “Discard”  99.3,747.3 107.7x37.3
+    109.3,747.3 87.7x37.3 Discard
+button “Try again”  207,744.7 135x42.3
+    220,750.7 109x30.3 Try again

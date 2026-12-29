@@ -138,6 +138,8 @@ fn every_recorded_answer_shows_its_page() {
     writeln!(pages, "== say-notice-app.json, the list").unwrap();
     write_page(&mut pages, &from_the_list(&said["list"]["reply"]));
 
+    writeln!(pages, "== app.json, notices that say their facts, too").unwrap();
+    write_page(&mut pages, &with_words(true));
     let path = root().join("tests/behaviour/pages.txt");
     if std::env::var("PHONE_NOTICES_PAGES").is_ok_and(|what| what == "write") {
         // On a build server the folder can only be read, and then this is the way to take it over.
@@ -152,6 +154,33 @@ fn every_recorded_answer_shows_its_page() {
         );
     }
     assert_eq!(pages.len(), expected.len());
+}
+
+/// The notices that have their facts beside the English, or the same ones without them.
+fn with_words(facts: bool) -> Phone {
+    let app = sample("notice-words-v1/app.json");
+    let rows = app.as_array().unwrap().iter().rev().map(|one| {
+        let mut row = one["row"].clone();
+        if !facts {
+            row.as_object_mut().unwrap().remove("words");
+        }
+        row
+    });
+    Phone::with_pages(&[page(&rows.collect::<Vec<_>>(), None)])
+}
+
+/// A notice whose words cannot be read still keeps its original title and body.
+#[test]
+fn the_recorded_notices_keep_the_english_as_filed() {
+    let (with, without) = (with_words(true).page(), with_words(false).page());
+    assert_eq!(with.rows.len(), 30);
+    assert!(with.rows.iter().any(|row| row.read.is_some()));
+    for (with, without) in with.rows.iter().zip(without.rows.iter()) {
+        assert_eq!(with.key, without.key);
+        assert_eq!(with.title, without.title);
+        assert_eq!(with.text, without.text);
+        assert!(without.read.is_none());
+    }
 }
 
 /// What the taps of the person come to is recorded, too. The app reads of these answers only whether they are refusals, and the codes of

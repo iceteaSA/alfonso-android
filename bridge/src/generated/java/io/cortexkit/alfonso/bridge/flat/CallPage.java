@@ -40,21 +40,23 @@ public final class CallPage extends Table {
   public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
   public io.cortexkit.alfonso.bridge.flat.ApprovalKey card() { return card(new io.cortexkit.alfonso.bridge.flat.ApprovalKey()); }
   public io.cortexkit.alfonso.bridge.flat.ApprovalKey card(io.cortexkit.alfonso.bridge.flat.ApprovalKey obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble() { return trouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InCallState state() { return state(new io.cortexkit.alfonso.bridge.flat.InCallState()); }
-  public io.cortexkit.alfonso.bridge.flat.InCallState state(io.cortexkit.alfonso.bridge.flat.InCallState obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InCallState state(io.cortexkit.alfonso.bridge.flat.InCallState obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.Face face() { return face(new io.cortexkit.alfonso.bridge.flat.Face()); }
-  public io.cortexkit.alfonso.bridge.flat.Face face(io.cortexkit.alfonso.bridge.flat.Face obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean isMuted() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean isOnHold() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.Face face(io.cortexkit.alfonso.bridge.flat.Face obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean isMuted() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean isOnHold() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InCallCameraPage camera() { return camera(new io.cortexkit.alfonso.bridge.flat.InCallCameraPage()); }
-  public io.cortexkit.alfonso.bridge.flat.InCallCameraPage camera(io.cortexkit.alfonso.bridge.flat.InCallCameraPage obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InCallCameraPage camera(io.cortexkit.alfonso.bridge.flat.InCallCameraPage obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InCallSaid said() { return said(new io.cortexkit.alfonso.bridge.flat.InCallSaid()); }
-  public io.cortexkit.alfonso.bridge.flat.InCallSaid said(io.cortexkit.alfonso.bridge.flat.InCallSaid obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasDoing() { return 0 != __offset(26); }
-  public int doing() { int o = __offset(26); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean isConnectingAgain() { int o = __offset(28); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean closesByItself() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean canTryAgain() { int o = __offset(32); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InCallSaid said(io.cortexkit.alfonso.bridge.flat.InCallSaid obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasDoing() { return 0 != __offset(28); }
+  public int doing() { int o = __offset(28); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean isConnectingAgain() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean closesByItself() { int o = __offset(32); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean canTryAgain() { int o = __offset(34); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createCallPage(FlatBufferBuilder builder,
       int callOffset,
@@ -62,6 +64,7 @@ public final class CallPage extends Table {
       int nameOffset,
       int computerOffset,
       int cardOffset,
+      int troubleOffset,
       int stateOffset,
       int faceOffset,
       boolean isMuted,
@@ -72,11 +75,12 @@ public final class CallPage extends Table {
       boolean isConnectingAgain,
       boolean closesByItself,
       boolean canTryAgain) {
-    builder.startTable(15);
+    builder.startTable(16);
     CallPage.addSaid(builder, saidOffset);
     CallPage.addCamera(builder, cameraOffset);
     CallPage.addFace(builder, faceOffset);
     CallPage.addState(builder, stateOffset);
+    CallPage.addTrouble(builder, troubleOffset);
     CallPage.addCard(builder, cardOffset);
     CallPage.addComputer(builder, computerOffset);
     CallPage.addName(builder, nameOffset);
@@ -91,29 +95,30 @@ public final class CallPage extends Table {
     return CallPage.endCallPage(builder);
   }
 
-  public static void startCallPage(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startCallPage(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addCall(FlatBufferBuilder builder, int callOffset) { builder.addOffset(0, callOffset, 0); }
   public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(1, fonsoOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(2, nameOffset, 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(3, computerOffset, 0); }
   public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(4, cardOffset, 0); }
-  public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(5, stateOffset, 0); }
-  public static void addFace(FlatBufferBuilder builder, int faceOffset) { builder.addOffset(6, faceOffset, 0); }
-  public static void addIsMuted(FlatBufferBuilder builder, boolean isMuted) { builder.addBoolean(7, isMuted, false); }
-  public static void addIsOnHold(FlatBufferBuilder builder, boolean isOnHold) { builder.addBoolean(8, isOnHold, false); }
-  public static void addCamera(FlatBufferBuilder builder, int cameraOffset) { builder.addOffset(9, cameraOffset, 0); }
-  public static void addSaid(FlatBufferBuilder builder, int saidOffset) { builder.addOffset(10, saidOffset, 0); }
-  public static void addDoing(FlatBufferBuilder builder, int doing) { builder.addByte(11, (byte) doing, (byte) 0); }
-  public static void addIsConnectingAgain(FlatBufferBuilder builder, boolean isConnectingAgain) { builder.addBoolean(12, isConnectingAgain, false); }
-  public static void addClosesByItself(FlatBufferBuilder builder, boolean closesByItself) { builder.addBoolean(13, closesByItself, false); }
-  public static void addCanTryAgain(FlatBufferBuilder builder, boolean canTryAgain) { builder.addBoolean(14, canTryAgain, false); }
+  public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(5, troubleOffset, 0); }
+  public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(6, stateOffset, 0); }
+  public static void addFace(FlatBufferBuilder builder, int faceOffset) { builder.addOffset(7, faceOffset, 0); }
+  public static void addIsMuted(FlatBufferBuilder builder, boolean isMuted) { builder.addBoolean(8, isMuted, false); }
+  public static void addIsOnHold(FlatBufferBuilder builder, boolean isOnHold) { builder.addBoolean(9, isOnHold, false); }
+  public static void addCamera(FlatBufferBuilder builder, int cameraOffset) { builder.addOffset(10, cameraOffset, 0); }
+  public static void addSaid(FlatBufferBuilder builder, int saidOffset) { builder.addOffset(11, saidOffset, 0); }
+  public static void addDoing(FlatBufferBuilder builder, int doing) { builder.addByte(12, (byte) doing, (byte) 0); }
+  public static void addIsConnectingAgain(FlatBufferBuilder builder, boolean isConnectingAgain) { builder.addBoolean(13, isConnectingAgain, false); }
+  public static void addClosesByItself(FlatBufferBuilder builder, boolean closesByItself) { builder.addBoolean(14, closesByItself, false); }
+  public static void addCanTryAgain(FlatBufferBuilder builder, boolean canTryAgain) { builder.addBoolean(15, canTryAgain, false); }
   public static int endCallPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // call
     builder.required(o, 6);  // fonso
-    builder.required(o, 14);  // state
-    builder.required(o, 16);  // face
-    builder.required(o, 22);  // camera
+    builder.required(o, 16);  // state
+    builder.required(o, 18);  // face
+    builder.required(o, 24);  // camera
     return o;
   }
 

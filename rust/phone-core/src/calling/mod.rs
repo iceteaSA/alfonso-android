@@ -36,6 +36,8 @@ use phone_call::{
 };
 use phone_changes::{Answer, Order as Sequence};
 use phone_devices::Private;
+use phone_feature::Facts;
+use phone_feature::causes::{KnownNames, Language};
 use phone_store::KeptCallEnd;
 use phone_views::{ApprovalKey, ComputerKey, FonsoId, Millis};
 use serde::Serialize;
@@ -210,10 +212,17 @@ impl Calling {
         open.map(|its| its.key.clone()).collect()
     }
 
-    pub fn page(&self) -> Option<CallPage> {
+    pub fn page(&self, facts: &Facts, language: Language) -> Option<CallPage> {
         let page = self.calls.page()?;
         let (_, fonso, name) = self.with.as_ref().filter(|(call, ..)| *call == page.call)?;
         let computer = self.key_of(page.computer);
+        let trouble = computer.as_ref().and_then(|computer| {
+            let names = KnownNames::new(facts, computer);
+            let mut view = names.view(phone_wire::services::COLLICULUS);
+            view.language = language;
+            view.fonso = Some(fonso.as_str());
+            page.trouble(&view)
+        });
         // A card about a spending limit can only be answered on the computer of the call, and there only while it is paired.
         let card = match &page.state {
             State::Over {
@@ -231,6 +240,7 @@ impl Calling {
             name: name.clone(),
             computer,
             card,
+            trouble,
             state: page.state,
             face: phone_views::Face::default(),
             is_muted: page.is_muted,
@@ -250,7 +260,9 @@ impl Calling {
         if !self.is_shown {
             return None;
         }
-        self.page().map(|page| page.fonso)
+        let page = self.calls.page()?;
+        let (_, fonso, _) = self.with.as_ref().filter(|(call, ..)| *call == page.call)?;
+        Some(fonso.clone())
     }
 
     /// `None` when it isn't paired any more.

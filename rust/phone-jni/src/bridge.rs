@@ -314,13 +314,18 @@ impl Bridge {
         key: Option<Zeroizing<Vec<u8>>>,
         real: Millis,
     ) -> Bytes {
-        let Arrived { what, on_screen } = phone_bytes::arrived(arrived).unwrap_or_else(|bad| {
+        let Arrived {
+            what,
+            on_screen,
+            language,
+        } = phone_bytes::arrived(arrived).unwrap_or_else(|bad| {
             self.complain(bad);
             // Something has come all the same.
             let what = Came::Message(Vec::new());
             Arrived {
                 what,
                 on_screen: Vec::new(),
+                language: String::new(),
             }
         });
         let message = match what {
@@ -337,7 +342,14 @@ impl Bridge {
                 Some(message) => {
                     let key = key.and_then(|key| OpenKey::from_unwrapped(key).ok());
                     let card = self.card_beside(folder);
-                    alerts.alert_beside(message, key.as_ref(), &on_screen, card.as_ref(), now)
+                    alerts.alert_beside_in(
+                        message,
+                        key.as_ref(),
+                        &on_screen,
+                        card.as_ref(),
+                        now,
+                        &language,
+                    )
                 }
                 None => alerts.were_dropped(&on_screen, now),
             };

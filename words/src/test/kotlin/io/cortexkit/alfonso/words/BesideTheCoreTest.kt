@@ -460,6 +460,7 @@ class BesideTheCoreTest {
         says("—", words.fact(fact(null)))
         says("61% (was 78%)", words.figure(Figure(fact("61%"), "78%")))
         says("Run Summarize history", words.run(card(Preview(PreviewState.Reads, null))))
+        says("Run", words.runShort(card(Preview(PreviewState.Reads, null))))
         says("Loading the preview…", words.preview(card(Preview(PreviewState.Reads, null))))
         says("Fill in the values first.", words.preview(card(Preview(PreviewState.NeedsValues, null))))
         part("Why it can't run now")
@@ -469,12 +470,18 @@ class BesideTheCoreTest {
         says("What is marked as no longer needed is all in Juniper’s recent work, so nothing can be taken out yet.", cannot("queued_in_recent_tail"))
         says("Juniper is in the middle of a thinking step. Try again when it finishes.", cannot("thinking_hold"))
         says("Context and Memory Manager doesn’t manage this chat.", cannot("not_managed"))
+        says("Nothing is running in this chat.", cannot("nothing_running"))
+        says("The program that runs this chat isn’t answering. Try again in a moment.", cannot("program_not_answering"))
+        says("The program that runs this chat can’t do this yet.", cannot("not_supported_here"))
+        says("This is already on.", cannot("already_on"))
+        says("This is already off.", cannot("already_off"))
         says("This command can’t run right now.", cannot("some_new_code"))
         part("What became of it")
         fun nothing(why: WhyNothing) = words.notice(Notice.NothingRan(why), command)
         val said = mapOf(
             "approval_declined" to "The approval was declined, so nothing ran.", "approval_expired" to "The approval wasn’t given in time, so nothing ran.",
-            "approval_unavailable" to "The computer couldn’t ask, or nobody answered. Nothing ran.", "some_new_word" to "The command was refused.",
+            "approval_unavailable" to "The computer couldn’t ask, or nobody answered. Nothing ran.", "not_applied" to "Nothing was changed.",
+            "some_new_word" to "The command was refused.",
         )
         for ((word, text) in said) says(text, nothing(WhyNothing.Said(word)))
         says("Couldn’t reach Context and Memory Manager on studio. Try again.", nothing(WhyNothing.NotReached))
@@ -482,6 +489,9 @@ class BesideTheCoreTest {
         says("This phone couldn’t store the command, so nothing ran.", nothing(WhyNothing.NotStored))
         fun end(how: RunEnd) = words.ended(Ended(command, "Summarize history", how, emptyList(), null))
         says("Takes effect on Juniper’s next request.", end(RunEnd.Scheduled))
+        says("Stopped, but something may still be running.", end(RunEnd.StopIncomplete))
+        says("The reply hasn’t ended yet. Run it again.", end(RunEnd.ReplyNotEnded))
+        says("The reply hasn’t ended yet. Run it again.", words.notice(Notice.ReplyNotEnded, command))
         says("Couldn’t confirm whether the command ran. Check Juniper before running it again.", end(RunEnd.Open))
         says("nobody says that it ran", "It ended with an answer this app doesn’t know.", end(RunEnd.OtherWord("some_new_word")))
         says("Checking whether “Summarize history” ran…", words.openRun(OpenRun(command, "Summarize history")))

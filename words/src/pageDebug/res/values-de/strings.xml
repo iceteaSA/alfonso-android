@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/app-texts.py import. A change belongs into the translation that it was made of. -->
+<!-- Lint's list of German misspellings has "seit dem", which is right before a noun. And French says "one" also of zero, but nothing happens every 0 hours. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity,Typos">
+    <string name="page_page">Seite</string>
+    <string name="page_source">Quelltext</string>
+    <string name="page_more">Mehr</string>
+    <string name="page_leave">Schließen</string>
+    <string name="page_share">Teilen</string>
+    <string name="page_save">Speichern</string>
+    <string name="page_preparing">Seite wird auf %1$s vorbereitet</string>
+    <string name="page_cannot_show">Diese Seite kann nicht angezeigt werden.</string>
+    <string name="page_not_prepared">Diese Seite konnte nicht vorbereitet werden.</string>
+    <string name="page_no_answer">Die Seite reagiert nicht.</string>
+    <string name="page_stop">Stoppen</string>
+    <string name="page_stopped">Die Seite wurde beendet.</string>
+    <string name="page_stopped_do">Wähle „Erneut versuchen“, um die Seite wieder anzuzeigen.</string>
+    <string name="page_try_again">Erneut versuchen</string>
+    <string name="page_lighter">3D und WebAssembly aus</string>
+    <string name="page_not_apart">Dieses Telefon kann Skripte verschiedener Seiten nicht voneinander trennen. Deshalb sind sie ausgeschaltet.</string>
+    <string name="page_old">Die Webansicht von Android ist auf diesem Telefon veraltet. Deshalb sind die Skripte der Seite ausgeschaltet. Aktualisiere „Android System WebView“ in Google Play.</string>
+    <string name="page_run_fully">Vollständig ausführen</string>
+    <string name="page_run_ask">Diese Seite vollständig ausführen?</string>
+    <string name="page_run_risk">Damit werden 3D-Grafik, WebAssembly und schnellere Skripte eingeschaltet. Über diese Teile des Browsers werden Telefone am häufigsten angegriffen. Führe deshalb nur Seiten vollständig aus, denen du vertraust.</string>
+    <string name="page_run_remembered">Das Telefon merkt sich deine Entscheidung für diese Seite. Ändert sich die Seite, fragt es erneut.</string>
+    <string name="page_address_ask">Diese Adresse in deinem Browser öffnen?</string>
+    <string name="page_address_note">Die Seite möchte diese Adresse öffnen. Dein Browser verwendet dabei deine üblichen Anmeldungen.</string>
+    <string name="page_cancel">Abbrechen</string>
+    <string name="page_open">Öffnen</string>
+</resources>

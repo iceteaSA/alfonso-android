@@ -34,27 +34,31 @@ public final class FieldFacts extends Table {
   public io.cortexkit.alfonso.bridge.flat.InVoiceStrip strip(io.cortexkit.alfonso.bridge.flat.InVoiceStrip obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InVoiceOffers offers() { return offers(new io.cortexkit.alfonso.bridge.flat.InVoiceOffers()); }
   public io.cortexkit.alfonso.bridge.flat.InVoiceOffers offers(io.cortexkit.alfonso.bridge.flat.InVoiceOffers obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasButton() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble() { return trouble(new io.cortexkit.alfonso.bridge.flat.InCausesTrouble()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesTrouble trouble(io.cortexkit.alfonso.bridge.flat.InCausesTrouble obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasButton() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.FieldInRoom inRoom() { return inRoom(new io.cortexkit.alfonso.bridge.flat.FieldInRoom()); }
-  public io.cortexkit.alfonso.bridge.flat.FieldInRoom inRoom(io.cortexkit.alfonso.bridge.flat.FieldInRoom obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasLeft() { return 0 != __offset(16); }
-  public long left() { int o = __offset(16); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public boolean hasTooManyBytes() { return 0 != __offset(18); }
-  public long tooManyBytes() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.FieldInRoom inRoom(io.cortexkit.alfonso.bridge.flat.FieldInRoom obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasLeft() { return 0 != __offset(18); }
+  public long left() { int o = __offset(18); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean hasTooManyBytes() { return 0 != __offset(20); }
+  public long tooManyBytes() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createFieldFacts(FlatBufferBuilder builder,
       int fieldOffset,
       long edition,
       int stripOffset,
       int offersOffset,
+      int troubleOffset,
       boolean hasButton,
       int inRoomOffset,
       long left,
       long tooManyBytes) {
-    builder.startTable(8);
+    builder.startTable(9);
     FieldFacts.addTooManyBytes(builder, tooManyBytes);
     FieldFacts.addLeft(builder, left);
     FieldFacts.addInRoom(builder, inRoomOffset);
+    FieldFacts.addTrouble(builder, troubleOffset);
     FieldFacts.addOffers(builder, offersOffset);
     FieldFacts.addStrip(builder, stripOffset);
     FieldFacts.addEdition(builder, edition);
@@ -63,15 +67,16 @@ public final class FieldFacts extends Table {
     return FieldFacts.endFieldFacts(builder);
   }
 
-  public static void startFieldFacts(FlatBufferBuilder builder) { builder.startTable(8); }
+  public static void startFieldFacts(FlatBufferBuilder builder) { builder.startTable(9); }
   public static void addField(FlatBufferBuilder builder, int fieldOffset) { builder.addOffset(0, fieldOffset, 0); }
   public static void addEdition(FlatBufferBuilder builder, long edition) { builder.addInt(1, (int) edition, (int) 0L); }
   public static void addStrip(FlatBufferBuilder builder, int stripOffset) { builder.addOffset(2, stripOffset, 0); }
   public static void addOffers(FlatBufferBuilder builder, int offersOffset) { builder.addOffset(3, offersOffset, 0); }
-  public static void addHasButton(FlatBufferBuilder builder, boolean hasButton) { builder.addBoolean(4, hasButton, false); }
-  public static void addInRoom(FlatBufferBuilder builder, int inRoomOffset) { builder.addOffset(5, inRoomOffset, 0); }
-  public static void addLeft(FlatBufferBuilder builder, long left) { builder.addLong(6, left, 0L); }
-  public static void addTooManyBytes(FlatBufferBuilder builder, long tooManyBytes) { builder.addLong(7, tooManyBytes, 0L); }
+  public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(4, troubleOffset, 0); }
+  public static void addHasButton(FlatBufferBuilder builder, boolean hasButton) { builder.addBoolean(5, hasButton, false); }
+  public static void addInRoom(FlatBufferBuilder builder, int inRoomOffset) { builder.addOffset(6, inRoomOffset, 0); }
+  public static void addLeft(FlatBufferBuilder builder, long left) { builder.addLong(7, left, 0L); }
+  public static void addTooManyBytes(FlatBufferBuilder builder, long tooManyBytes) { builder.addLong(8, tooManyBytes, 0L); }
   public static int endFieldFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // field

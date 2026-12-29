@@ -10,6 +10,7 @@ import android.content.Intent
 import android.graphics.drawable.Icon
 import android.net.Uri
 import android.os.Build
+import io.cortexkit.alfonso.words.R as WordsR
 
 /** The notification of a call: whom it's with, for how long, and "Hang up". */
 internal class CallNotice(private val context: Context, call: CallNumber, private val who: Who) {
@@ -26,7 +27,7 @@ internal class CallNotice(private val context: Context, call: CallNumber, privat
     fun isOurs(intent: Intent) = intent.data == address
 
     fun make(): Notification {
-        val channel = NotificationChannel(CHANNEL, context.getString(R.string.call_channel), NotificationManager.IMPORTANCE_DEFAULT)
+        val channel = NotificationChannel(CHANNEL, context.getString(WordsR.string.notif_calls), NotificationManager.IMPORTANCE_DEFAULT)
         // It stands high in the list, but a call that somebody has begun by hand needs no sound.
         channel.setSound(null, null)
         channel.setShowBadge(false)
@@ -36,7 +37,7 @@ internal class CallNotice(private val context: Context, call: CallNumber, privat
         val notice = Notification.Builder(context, CHANNEL)
             .setSmallIcon(R.drawable.call_phone)
             .setContentTitle(who.name)
-            .setContentText(context.getString(if (since == null) R.string.call_connecting else R.string.call_voice_call))
+            .setContentText(context.getString(if (since == null) WordsR.string.call_notice_connecting else WordsR.string.call_voice_call_label))
             .setContentIntent(who.open)
             .setCategory(Notification.CATEGORY_CALL)
             .setOngoing(true)
@@ -55,7 +56,7 @@ internal class CallNotice(private val context: Context, call: CallNumber, privat
             // Android 10 and 11 have no style for calls.
             val icon = Icon.createWithResource(context, R.drawable.call_phone)
             notice.setLargeIcon(who.picture)
-            notice.addAction(Notification.Action.Builder(icon, context.getString(R.string.call_hang_up), hangUp()).build())
+            notice.addAction(Notification.Action.Builder(icon, context.getString(WordsR.string.call_hang_up_label), hangUp()).build())
         }
         return notice.build()
     }

@@ -20,6 +20,12 @@ sealed interface Why {
         val card: String?,
     ) : Why
 
+    /** Spending limits couldn't be checked; no limit was known to have been reached. */
+    data class SpendingNotChecked(
+        /** Spending Tracker is still adding up earlier spending, rather than not answering. */
+        val unsettled: Boolean,
+    ) : Why
+
     /** CortexKit, which makes the list of models that the computers use, doesn't trust it any more. */
     data object ModelListWithdrawn : Why
 

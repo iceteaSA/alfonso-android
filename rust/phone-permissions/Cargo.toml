@@ -6,6 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+phone-causes = { path = "../phone-causes" }
 phone-merge = { path = "../phone-merge" }
 # Reads and checks what a computer has prepared for a signature, and makes the call with the signed records.
 phone-signed.workspace = true

@@ -15,25 +15,24 @@ button “Everything that can stand here”, 7 open · 1 overdue, unfolded  16,3
 text “Late by an hour, overdue 1h”, Overdue  26,360.3 308x43
     54,361.3 95.3x20 Late by an hour
     54,385.3 63.7x18 overdue 1h
-text “Due this evening, due in 3h, Then I’ll tell the harbour office.”, In progress  26,413.3 308x65
+button “Due this evening, due in 3h”, In progress, folded  26,413.3 308x43
     54,414.3 102x20 Due this evening
     54,438.3 52.7x18 due in 3h
-    54,460.3 178.3x18 Then I’ll tell the harbour office.
-button “Waits for Moss, Waiting on Moss · 2h, Your answer · 1h”, Waiting  26,488.3 308x73.3
-    54,489.3 94.7x20 Waits for Moss
-    77,513.3 119.7x18 Waiting on Moss · 2h
-    81,539.3 101.7x19.3 Your answer · 1h
-text “Waits for the printer, Waiting on “the printer’s price” · 1d”, Waiting  26,571.7 308x43
-    54,572.7 123x20 Waits for the printer
-    72,596.7 202.3x18 Waiting on “the printer’s price” · 1d
-text “Its answer has come, No longer waiting on you · 5m”, Not started  26,624.7 308x43
-    54,625.7 128.7x20 Its answer has come
-    72,649.7 173x18 No longer waiting on you · 5m
-text “Nobody knows how this one stands, 40m ago”, Not finished  26,677.7 308x43
-    54,678.7 221x20 Nobody knows how this one stands
-    54,702.7 52.3x18 40m ago
-text “1 item can’t be read by this version of Alfonso.”  54,744.7 266.7x18
-    54,744.7 266.7x18 1 item can’t be read by this version of Alfonso.
-text “2 workers on this thread”  72,772.7 140.3x18
-    72,772.7 140.3x18 2 workers on this thread
+button “Waits for Moss, Waiting on Moss · 2h, Your answer · 1h”, Waiting  26,466.3 308x73.3
+    54,467.3 94.7x20 Waits for Moss
+    77,491.3 119.7x18 Waiting on Moss · 2h
+    81,517.3 101.7x19.3 Your answer · 1h
+text “Waits for the printer, Waiting on “the printer’s price” · 1d”, Waiting  26,549.7 308x43
+    54,550.7 123x20 Waits for the printer
+    72,574.7 202.3x18 Waiting on “the printer’s price” · 1d
+text “Its answer has come, No longer waiting on you · 5m”, Not started  26,602.7 308x43
+    54,603.7 128.7x20 Its answer has come
+    72,627.7 173x18 No longer waiting on you · 5m
+text “Nobody knows how this one stands, 40m ago”, Not finished  26,655.7 308x43
+    54,656.7 221x20 Nobody knows how this one stands
+    54,680.7 52.3x18 40m ago
+text “1 item can’t be read by this version of Alfonso.”  54,722.7 266.7x18
+    54,722.7 266.7x18 1 item can’t be read by this version of Alfonso.
+text “2 workers on this thread”  72,750.7 140.3x18
+    72,750.7 140.3x18 2 workers on this thread
 text “Juniper”, Working  0,724 360x80

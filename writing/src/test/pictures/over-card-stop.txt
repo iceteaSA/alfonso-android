@@ -1,0 +1,13 @@
+sheet “Stop everything”  14,571 332x151
+heading “Stop everything  Agent Coordination”  30,585 232.7x21
+    30,585 232.7x21 Stop everything  Agent Coordination
+text “Ends the reply and stops everything this chat started. What is already done stays done.”  30,615 300x40
+    30,615 300x40 in 2 lines Ends the reply and stops everything this chat started. What is already done stays done.
+text “Replies being written, 1”  30,665 143x39
+    30,665 120.7x18 Replies being written
+    30,683 8.7x21 1
+button “Juniper”  24,746 44x44
+text “Stop everything”  94,759.7 5.3x16.3
+    94,759.7 5.3x16.3 /
+button “Remove command”  219,760.3 15x15
+button “Run Stop everything”  278,744 53x48

@@ -1,5 +1,10 @@
 package io.cortexkit.alfonso.sheets
 
+import android.text.SpannableString
+import android.text.Spanned
+import android.text.style.LocaleSpan
+import java.util.Locale
+
 import android.app.Activity
 import android.app.Application
 import android.content.Intent
@@ -150,7 +155,12 @@ private fun kindOf(sheet: PromptSheet) = when (sheet) {
 private fun wordsOf(sheet: PromptSheet, screen: Activity): FingerWords {
     val texts = textsOf(screen.resources)
     val page = PromptWords.page(sheet)
-    return FingerWords(texts.write(page.title), page.second?.let(texts::write), page.text?.let(texts::write), screen.getString(R.string.cancel))
+    val title = texts.write(page.title)
+    val language = page.titleLanguage?.takeUnless { it == screen.getString(R.string.app_language) }
+    val spoken = if (language == null || title.isEmpty()) title else SpannableString(title).apply {
+        setSpan(LocaleSpan(Locale.forLanguageTag(language)), 0, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+    }
+    return FingerWords(spoken, page.second?.let(texts::write), page.text?.let(texts::write), screen.getString(R.string.cancel))
 }
 
 private fun PromptSheet.forFinger() = object : FingerSheet {

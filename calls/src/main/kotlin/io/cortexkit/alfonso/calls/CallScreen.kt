@@ -39,6 +39,10 @@ import io.cortexkit.alfonso.ui.rememberMenuPlace
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.TroubleLines
+import io.cortexkit.alfonso.ui.things.TroubleLook
+import io.cortexkit.alfonso.ui.things.troubleStep
 import io.cortexkit.alfonso.words.CallWords
 import io.cortexkit.alfonso.words.R
 
@@ -74,6 +78,7 @@ data class SoundWays(val ways: List<SoundWay>, val present: SoundWay?) {
 data class AroundCall(
     val face: FaceOf, val computer: ComputerName? = null, val sound: SoundWays = SoundWays.None, val isSpeaking: Boolean = false, val hasHungUp: Boolean = false,
     val isLocked: Boolean = false,
+    val troubleActions: TroubleActions? = null,
 )
 
 /** Where the page of a call leads, and what it wants from Android. */
@@ -101,6 +106,7 @@ sealed interface ToCall {
 @Composable
 fun CallScreen(page: CallPage, around: AroundCall, does: (OnCall) -> Unit, goes: (ToCall) -> Unit, camera: @Composable () -> Unit) {
     val state = page.state
+    val trouble = CallWords.cause(page).takeUnless { around.isLocked }
     val isOver = around.hasHungUp || state is State.Over
     val showsCamera = !isOver && !around.isLocked && (page.camera is CameraPage.On || page.camera is CameraPage.Starting)
     val large = page.face.shown()
@@ -121,7 +127,9 @@ fun CallScreen(page: CallPage, around: AroundCall, does: (OnCall) -> Unit, goes:
         val color = around.face.color
         when {
             around.hasHungUp -> CallIsOver(say(R.string.call_ended))
-            state is State.Over -> CallIsOver(say(CallWords.why(state.why, state.wasRunning, page.name, around.computer)))
+            state is State.Over -> if (trouble != null) {
+                TroubleLines(trouble, around.troubleActions, look = TroubleLook.Call)
+            } else CallIsOver(say(CallWords.why(state.why, state.wasRunning, page.name, around.computer)))
             else -> {
                 val said = CallWords.said(page)
                 val who = CallWords.speakerLabel(page)
@@ -221,10 +229,12 @@ private fun signOf(way: SoundWay.Kind) = when (way) {
 private fun AfterCall(page: CallPage, around: AroundCall, does: (OnCall) -> Unit, goes: (ToCall) -> Unit) = Column {
     if (around.hasHungUp || page.closesByItself) return@Column
     val card = page.card
+    val step = if (card == null && !around.isLocked) troubleStep(CallWords.cause(page), around.troubleActions) else null
     val isMicrophone = (page.state as? State.Over)?.why == Why.MicrophoneDenied
     if (card != null) MainButton(say(R.string.open_card), { goes(ToCall.Card(card)) })
+    else step?.let { (label, open) -> MainButton(label, open) }
     // As long as nobody has answered the card, another call ends at the same limit, so that one comes second.
-    if (page.canTryAgain) MainButton(say(CallWords.tryAgainLabel()), { does(OnCall.Begin(page.fonso)) }, look = if (card == null) ButtonLook.Dark else ButtonLook.Plain)
+    if (page.canTryAgain) MainButton(say(CallWords.tryAgainLabel()), { does(OnCall.Begin(page.fonso)) }, look = if (card == null && step == null) ButtonLook.Dark else ButtonLook.Plain)
     else if (isMicrophone) MainButton(say(R.string.open_settings), { goes(ToCall.Settings) })
     MainButton(say(CallWords.closeLabel()), { does(OnCall.Close) }, look = ButtonLook.Plain)
 }

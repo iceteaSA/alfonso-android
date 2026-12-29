@@ -77,7 +77,7 @@ pub struct SignInAgain {
 
 impl SignInAgain {
     /// What language the app uses for sign-ins begun from now on.
-    pub fn set_language(&mut self, language: Option<&'static str>) {
+    pub fn set_language(&mut self, language: Option<crate::Language>) {
         self.turn.language = language;
     }
 

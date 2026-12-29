@@ -89,17 +89,19 @@ internal val options = listOf(
 
 internal val none = Count(0, 0, 0)
 
+private val nothing = Allowed.No(io.cortexkit.alfonso.bridge.question.NotYet.Nothing)
+
 internal fun page(answering: Answering? = Answering.Plain(options, field())) = Page(
     number = 7, QuestionId("a"), Who(asker("Juniper"), isWorker = false), recipient = null, ComputerName("home-pc", null), about(), kept = null, Silence.Waits, document = null,
     WaitingNotes(emptyList(), none), proposal = null, answering, answerPhotos = null, thread = emptyList(), back = field(), backPhotos = null, note = field(),
-    Can(Allowed.No(io.cortexkit.alfonso.bridge.question.NotYet.Nothing), Allowed.No(io.cortexkit.alfonso.bridge.question.NotYet.Nothing), Allowed.Yes, Allowed.Yes), Open,
+    Can(nothing, nothing, nothing, Allowed.Yes, Allowed.Yes), Open,
     sending = null, moving = false, armed = null, notice = null, ownWords = emptyList(),
 )
 
 /** What Birch has asked Ada, and what the person can only read. */
 internal fun toAda(answering: Answering? = Answering.Plain(options, field(locked = true)), name: String? = "Ada") = page(answering).run {
     val not = Allowed.No(io.cortexkit.alfonso.bridge.question.NotYet.ForAnotherFonso)
-    copy(who = Who(asker("Birch"), isWorker = false), recipient = Recipient(name?.let(::asker), name), silence = null, back = null, note = null, can = Can(not, not, not, not))
+    copy(who = Who(asker("Birch"), isWorker = false), recipient = Recipient(name?.let(::asker), name), silence = null, back = null, note = null, can = Can(not, not, not, not, not))
 }
 
 /** A blue photo, whatever it's called. */

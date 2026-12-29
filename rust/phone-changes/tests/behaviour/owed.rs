@@ -268,6 +268,17 @@ fn an_unpaired_computer_is_owed_nothing() {
     assert_eq!(phone.changes.wake_at(), None);
 }
 
+#[test]
+fn a_phone_refused_keeps_what_is_owed_until_the_pairing_is_removed() {
+    let mut phone = Phone::connected();
+    owe(&mut phone, read(1));
+    phone.event(Event::RefusesPhone(MAC));
+    assert!(gone(&phone.said).is_empty());
+    assert_eq!(phone.changes.owed(MAC).count(), 1);
+    phone.event(Event::Unpaired(MAC));
+    assert_eq!(gone(&phone.said), [Gone::Unpaired(read(1))]);
+}
+
 /// The room lists a refused post until it hears of it, and hearing it twice does no harm.
 #[test]
 fn a_room_hears_that_a_refused_post_is_settled() {

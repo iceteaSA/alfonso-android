@@ -89,7 +89,7 @@ import org.junit.Test
 
 class QuestionTest : ScreenTest() {
     private val can = page().can
-    private val canAll = can.copy(send = Allowed.Yes, askBack = Allowed.Yes)
+    private val canAll = can.copy(send = Allowed.Yes, sendWords = Allowed.Yes, askBack = Allowed.Yes)
 
     @Composable
     private fun Shown(page: Page?, coming: List<Coming> = emptyList(), does: (OnQuestion) -> Unit = {}, goes: (ToQuestion) -> Unit = {}, opening: Long = 1) =
@@ -143,7 +143,7 @@ class QuestionTest : ScreenTest() {
         val busy = Allowed.No(NotYet.Busy)
         Shown(
             page(Answering.Plain(options, field("The map.", locked = true))).copy(
-                state = State.Sending, sending = Sending(What.Answer, false, HowFar(1, 2, 40), canBeTakenBack = true), answerPhotos = photos, can = can.copy(busy, busy, busy, busy),
+                state = State.Sending, sending = Sending(What.Answer, false, HowFar(1, 2, 40), canBeTakenBack = true), answerPhotos = photos, can = can.copy(busy, busy, busy, busy, busy),
             ),
         )
     }
@@ -213,7 +213,7 @@ class QuestionTest : ScreenTest() {
     @Test
     fun `the Fonso is moving`() = looks("question-moving", before = { to("Juniper is moving to another computer. This goes out by itself once the move is done.") }) {
         val moving = Allowed.No(NotYet.Moving)
-        Shown(page(Answering.Plain(emptyList(), field("The map, please.", locked = true))).copy(moving = true, sending = Sending(What.Answer, true, null, true), state = State.Sending, can = can.copy(moving, moving, moving, moving)))
+        Shown(page(Answering.Plain(emptyList(), field("The map, please.", locked = true))).copy(moving = true, sending = Sending(What.Answer, true, null, true), state = State.Sending, can = can.copy(moving, moving, moving, moving, moving)))
     }
 
     @Test
@@ -314,7 +314,7 @@ class QuestionTest : ScreenTest() {
         val photos = Photos(listOf(PhotoRow("1", "ramp.jpg", "p1", null)), CanAdd.More(3), true)
         val page = page().copy(can = canAll, answerPhotos = photos, thread = talk)
         assertEquals(
-            listOf(OnQuestion.Send(7), ToQuestion.PickPhotos(PhotosOf.Answer, 3), ToQuestion.RemovePhoto(PhotosOf.Answer, "1"), OnQuestion.AskBack(7), OnQuestion.Dismiss(7), ToQuestion.Back),
+            listOf(OnQuestion.SendWords(7), ToQuestion.PickPhotos(PhotosOf.Answer, 3), ToQuestion.RemovePhoto(PhotosOf.Answer, "1"), OnQuestion.AskBack(7), OnQuestion.Dismiss(7), ToQuestion.Back),
             taps(page) {
                 to("Send answer")
                 press("Send answer")
@@ -405,6 +405,7 @@ class QuestionTest : ScreenTest() {
     @Test
     fun `a tap counts for the page that the finger went down on`() {
         assertEquals(OnQuestion.Send(3), OnQuestion.Send(9).seenOn(3))
+        assertEquals(OnQuestion.SendWords(3), OnQuestion.SendWords(9).seenOn(3))
         assertEquals(OnQuestion.Approve(3), OnQuestion.Approve(9).seenOn(3))
         assertEquals(OnQuestion.Typed(Field.Back, 2, "a"), OnQuestion.Typed(Field.Back, 2, "a").seenOn(3))
         assertEquals(QuestionId("a"), page().question)

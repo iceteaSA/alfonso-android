@@ -7,6 +7,9 @@ pub use alfonso_chat::list::shown::Edge;
 
 use crate::why::Why;
 
+/// List readings already available on the computer that supplied these rows.
+pub type ApprovalGlances = Arc<[(String, approval_words::GlanceWords)]>;
+
 /// The few things that the page shows beside its rows. They always come whole.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Facts {
@@ -67,6 +70,8 @@ pub struct Facts {
     /// who stands in the card of a tool. Each is drawn with its creature. A row that goes takes its Fonso along when no other row
     /// names it.
     pub fonsos: Arc<[NamedFonso]>,
+    /// The localized approval headlines that a wake row can refer to by id.
+    pub approvals: ApprovalGlances,
 }
 
 /// Whose chat a page shows.

@@ -79,6 +79,9 @@ Page {
         send: Err(
             NotOpen,
         ),
+        send_words: Err(
+            NotOpen,
+        ),
         ask_back: Err(
             NotOpen,
         ),
@@ -413,6 +416,9 @@ Page {
         send: Ok(
             (),
         ),
+        send_words: Err(
+            NotOffered,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -680,6 +686,9 @@ Page {
         send: Ok(
             (),
         ),
+        send_words: Err(
+            NotOffered,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -777,6 +786,9 @@ Page {
     note: None,
     can: Can {
         send: Err(
+            NotOpen,
+        ),
+        send_words: Err(
             NotOpen,
         ),
         ask_back: Err(
@@ -918,6 +930,9 @@ Page {
     note: None,
     can: Can {
         send: Err(
+            NotOpen,
+        ),
+        send_words: Err(
             NotOpen,
         ),
         ask_back: Err(
@@ -1203,6 +1218,9 @@ Page {
         send: Ok(
             (),
         ),
+        send_words: Err(
+            NotOffered,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -1300,6 +1318,9 @@ Page {
     note: None,
     can: Can {
         send: Err(
+            NotOpen,
+        ),
+        send_words: Err(
             NotOpen,
         ),
         ask_back: Err(
@@ -1498,6 +1519,9 @@ Page {
         send: Ok(
             (),
         ),
+        send_words: Err(
+            NotOffered,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -1597,6 +1621,9 @@ Page {
     note: None,
     can: Can {
         send: Err(
+            NotOpen,
+        ),
+        send_words: Err(
             NotOpen,
         ),
         ask_back: Err(
@@ -1758,6 +1785,9 @@ Page {
         send: Err(
             Nothing,
         ),
+        send_words: Err(
+            Nothing,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -1905,6 +1935,9 @@ Page {
     ),
     can: Can {
         send: Err(
+            Nothing,
+        ),
+        send_words: Err(
             Nothing,
         ),
         ask_back: Err(
@@ -2099,6 +2132,9 @@ Page {
         send: Err(
             NotOpen,
         ),
+        send_words: Err(
+            NotOpen,
+        ),
         ask_back: Err(
             NotOpen,
         ),
@@ -2265,6 +2301,9 @@ Page {
     ),
     can: Can {
         send: Err(
+            Nothing,
+        ),
+        send_words: Err(
             Nothing,
         ),
         ask_back: Err(
@@ -2450,6 +2489,9 @@ Page {
         send: Err(
             Nothing,
         ),
+        send_words: Err(
+            Nothing,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -2590,6 +2632,9 @@ Page {
     ),
     can: Can {
         send: Err(
+            Nothing,
+        ),
+        send_words: Err(
             Nothing,
         ),
         ask_back: Err(
@@ -2773,6 +2818,9 @@ Page {
         send: Err(
             Nothing,
         ),
+        send_words: Err(
+            Nothing,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -2927,6 +2975,9 @@ Page {
         send: Err(
             Nothing,
         ),
+        send_words: Err(
+            Nothing,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -3009,6 +3060,9 @@ Page {
     note: None,
     can: Can {
         send: Err(
+            NotOpen,
+        ),
+        send_words: Err(
             NotOpen,
         ),
         ask_back: Err(
@@ -3136,6 +3190,9 @@ Page {
         send: Err(
             NotOpen,
         ),
+        send_words: Err(
+            NotOpen,
+        ),
         ask_back: Err(
             NotOpen,
         ),
@@ -3230,6 +3287,9 @@ Page {
         send: Err(
             NotOpen,
         ),
+        send_words: Err(
+            NotOpen,
+        ),
         ask_back: Err(
             NotOpen,
         ),
@@ -3322,6 +3382,9 @@ Page {
     note: None,
     can: Can {
         send: Err(
+            NotOpen,
+        ),
+        send_words: Err(
             NotOpen,
         ),
         ask_back: Err(
@@ -3420,6 +3483,9 @@ Page {
         send: Err(
             NotOpen,
         ),
+        send_words: Err(
+            NotOpen,
+        ),
         ask_back: Err(
             NotOpen,
         ),
@@ -3506,6 +3572,9 @@ Page {
     note: None,
     can: Can {
         send: Err(
+            NotOpen,
+        ),
+        send_words: Err(
             NotOpen,
         ),
         ask_back: Err(
@@ -3596,6 +3665,9 @@ Page {
         send: Err(
             NotOpen,
         ),
+        send_words: Err(
+            NotOpen,
+        ),
         ask_back: Err(
             NotOpen,
         ),
@@ -3682,6 +3754,9 @@ Page {
     note: None,
     can: Can {
         send: Err(
+            NotOpen,
+        ),
+        send_words: Err(
             NotOpen,
         ),
         ask_back: Err(
@@ -3813,6 +3888,9 @@ Page {
         send: Err(
             Nothing,
         ),
+        send_words: Err(
+            Nothing,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -3934,6 +4012,9 @@ Page {
     ),
     can: Can {
         send: Err(
+            Nothing,
+        ),
+        send_words: Err(
             Nothing,
         ),
         ask_back: Err(
@@ -4058,6 +4139,9 @@ Page {
     note: None,
     can: Can {
         send: Err(
+            Nothing,
+        ),
+        send_words: Err(
             Nothing,
         ),
         ask_back: Err(
@@ -4232,6 +4316,9 @@ Page {
     ),
     can: Can {
         send: Err(
+            Nothing,
+        ),
+        send_words: Err(
             Nothing,
         ),
         ask_back: Err(
@@ -4434,6 +4521,9 @@ Page {
         send: Err(
             Nothing,
         ),
+        send_words: Err(
+            Nothing,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -4610,6 +4700,9 @@ Page {
         send: Err(
             Nothing,
         ),
+        send_words: Err(
+            Nothing,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -4752,6 +4845,9 @@ Page {
         send: Err(
             Nothing,
         ),
+        send_words: Err(
+            Nothing,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -4875,6 +4971,9 @@ Page {
         send: Err(
             Nothing,
         ),
+        send_words: Err(
+            Nothing,
+        ),
         ask_back: Err(
             Nothing,
         ),
@@ -4996,6 +5095,9 @@ Page {
     ),
     can: Can {
         send: Err(
+            Nothing,
+        ),
+        send_words: Err(
             Nothing,
         ),
         ask_back: Err(
@@ -5130,6 +5232,9 @@ Page {
         send: Err(
             ForAnotherFonso,
         ),
+        send_words: Err(
+            ForAnotherFonso,
+        ),
         ask_back: Err(
             ForAnotherFonso,
         ),
@@ -5234,6 +5339,9 @@ Page {
     note: None,
     can: Can {
         send: Err(
+            NotOpen,
+        ),
+        send_words: Err(
             NotOpen,
         ),
         ask_back: Err(
@@ -5352,6 +5460,9 @@ Page {
     note: None,
     can: Can {
         send: Err(
+            NotOpen,
+        ),
+        send_words: Err(
             NotOpen,
         ),
         ask_back: Err(
@@ -5520,6 +5631,9 @@ Page {
     ),
     can: Can {
         send: Err(
+            Nothing,
+        ),
+        send_words: Err(
             Nothing,
         ),
         ask_back: Err(

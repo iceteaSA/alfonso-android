@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -26,10 +27,13 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.requestFocus
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.Asker
@@ -89,12 +93,34 @@ class DeskTest : ScreenTest() {
         question("ramp", "May the ramp get its own picture?").copy(fonso = Asker(harbour.fonso, harbour.name, harbour.face)),
     )
 
-    @Test fun `a working Fonso can also need you and search preserves order`() {
+    @Test fun `a Fonso that works or is idle can also need you and search preserves order`() {
         assertEquals(listOf(harbour, tally), rows.shownInGrid(GridFilter.NeedsYou, ""))
         assertEquals(listOf(tally.fonso, juniper.fonso, ember.fonso), rows.shownInGrid(GridFilter.Working, "").map { it.fonso })
-        assertEquals(listOf(moss, wren, plum, fern), rows.shownInGrid(GridFilter.Idle, ""))
+        assertEquals(listOf(harbour, moss, wren, plum, fern), rows.shownInGrid(GridFilter.Idle, ""))
         assertEquals(listOf(harbour), rows.shownInGrid(GridFilter.NeedsYou, "  HARb "))
         assertEquals(waiting.drop(1), waiting.forGrid(setOf(harbour.fonso)))
+    }
+
+    @Test fun `each filter has the number of the cards that it leaves, also while somebody searches`() {
+        for (query in listOf("", "  HARb ", "r")) assertEquals(query, GridFilter.entries.associateWith { rows.shownInGrid(it, query).size }, rows.countsInGrid(query))
+        assertEquals(mapOf(GridFilter.All to 8, GridFilter.NeedsYou to 2, GridFilter.Working to 3, GridFilter.Idle to 5), rows.countsInGrid(""))
+        assertEquals("the cards that say so", rows.count { it.standing is Standing.Idle }, rows.countsInGrid("")[GridFilter.Idle])
+        assertEquals(mapOf(GridFilter.All to 1, GridFilter.NeedsYou to 1, GridFilter.Working to 0, GridFilter.Idle to 1), rows.countsInGrid("  HARb "))
+        screen({ Overview() }, Display.Desk840) {
+            onNodeWithContentDescription("Search Fonsos").performClick()
+            onNode(hasSetTextAction()).performTextInput("harb")
+            for (says in listOf("All 1", "Needs you 1", "Working 0", "Idle 1")) onNode(hasContentDescription(says, substring = true)).assertExists(says)
+        }
+    }
+
+    /** Whoever sees the number of a Fonso sees the Fonso, too. */
+    @Test fun `the number leaves the rail with its face`() = looks("desk-rail-scrolled", listOf(Display.Desk840)) {
+        val many = (0..3).flatMap { round -> rows.map { it.copy(fonso = FonsoId("${it.fonso.text} $round"), badge = harbour.badge) } }
+        val desk = LocalConfiguration.current.let { windowLayout(it.screenWidthDp.dp, it.screenHeightDp.dp) } as WindowLayout.Desk
+        CompositionLocalProvider(LocalWindowLayout provides desk) {
+            // The rail stands so that only the upper edge of the last Fonso is in sight, where its number is.
+            Box(Modifier.width(desk.railWidth).height(422.dp)) { DeskRail(homeOf(many, null), everything, true, 3L, {}, {}, {}, {}) }
+        }
     }
 
     @Test fun `only the first question of a Fonso names its group`() {

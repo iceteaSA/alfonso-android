@@ -1,6 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-bytes/src/shown.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge
 
+import io.cortexkit.alfonso.bridge.causes.Paragraph
 import io.cortexkit.alfonso.bridge.display.Piece
 import io.cortexkit.alfonso.bridge.question.NoPhoto
 import io.cortexkit.alfonso.bridge.secrets.At
@@ -99,3 +100,31 @@ data class ApprovalSentenceSlot(
     /** What an approval says at this place, when it has something to say. */
     val sentence: io.cortexkit.alfonso.bridge.sentences.Sentence?,
 )
+
+/** A card's wording, only when all the card sentences on this view can be read. */
+data class ApprovalCard(
+    /** What language a screen reader should use for the card's sentences. */
+    val language: String,
+    /** The wording by its path in the card, in path order. */
+    val lines: List<ApprovalCardLine>,
+)
+
+/** A displayed text and the place it came from in the card. */
+data class ApprovalCardLine(
+    /** Matches `At::Card` on the page or glance. */
+    val path: String,
+    /** How to draw this text without asking the card again. */
+    val wording: CardWording,
+)
+
+/** The two voices an approval's displayed card text can have. */
+sealed interface CardWording {
+    /** The app's paragraphs in the person's language. */
+    data class Ours(
+        /** Keep sentence pieces typed so names and values are still formatted by the screen. */
+        val paragraphs: List<Paragraph>,
+    ) : CardWording
+
+    /** The card's own words, with no known language. */
+    data object AsWritten : CardWording
+}

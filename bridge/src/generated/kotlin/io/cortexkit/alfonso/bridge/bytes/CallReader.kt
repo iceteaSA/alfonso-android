@@ -47,6 +47,7 @@ internal class CallReader(private val all: DownReader) {
         FlatInCallWhyVariant.PermissionOver -> WhyOfCall.PermissionOver
         FlatInCallWhyVariant.Unpaired -> WhyOfCall.Unpaired
         FlatInCallWhyVariant.SpendLimit -> WhyOfCall.SpendLimit(card = from.card())
+        FlatInCallWhyVariant.SpendingNotChecked -> WhyOfCall.SpendingNotChecked(unsettled = from.unsettled())
         FlatInCallWhyVariant.ModelsWithdrawn -> WhyOfCall.ModelsWithdrawn
         FlatInCallWhyVariant.ModelsUnchecked -> WhyOfCall.ModelsUnchecked
         FlatInCallWhyVariant.VoiceStaysHome -> WhyOfCall.VoiceStaysHome

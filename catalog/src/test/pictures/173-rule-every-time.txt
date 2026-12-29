@@ -1,0 +1,19 @@
+sheet “Rule”  0,326 360x494
+heading “Rule”  22,352 38x25
+    22,352 38x25 Rule
+text “Who, Juniper”  16,393 328x63
+    82,405 26x18 Who
+    82,423 55x21 Juniper
+text “What, Read mail”  16,456 328x63
+    32,468 30x18 What
+    32,486 72x21 Read mail
+text “Every time”  16,519 328x50
+    32,533.7 76x21 Every time
+text “Rule, Allowed, From your answer to a card”  16,569 328x81
+    32,581 25.3x18 Rule
+    32,599 57.7x21 Allowed
+    32,620 157.7x18 From your answer to a card
+button “Remove…”  16,662 328x52
+    144.7,677.7 70.7x21 Remove…
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

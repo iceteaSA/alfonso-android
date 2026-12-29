@@ -13,7 +13,7 @@ internal interface FingerPage<in S> {
 }
 
 /** Finished texts. */
-internal class FingerWords(val title: String, val second: String?, val text: String?, val cancel: String)
+internal class FingerWords(val title: CharSequence, val second: String?, val text: String?, val cancel: String)
 
 internal sealed interface FingerSays {
     /** It's the person, as Android's page says. The [signature] has to show it. */

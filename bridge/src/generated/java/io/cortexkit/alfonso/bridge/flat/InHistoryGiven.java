@@ -28,9 +28,8 @@ public final class InHistoryGiven extends Table {
   public InHistoryGiven __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int effect() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String answer() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer answerAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer answerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText answer() { return answer(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText answer(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInHistoryGiven(FlatBufferBuilder builder,
       int effect,

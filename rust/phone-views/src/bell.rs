@@ -204,7 +204,7 @@ pub(crate) fn rows(
     fonso: impl Fn(&FonsoId) -> Option<usize>,
     computers: &Computers<'_>,
     faces: &Faces,
-    order: BellOrder,
+    (order, language): (BellOrder, phone_causes::Language),
     real: Millis,
 ) -> Vec<NeedsRow> {
     let asker = |id: Option<&FonsoId>| {
@@ -222,7 +222,7 @@ pub(crate) fn rows(
     let mut approvals: Vec<NeedsRow> = (merged.approvals.iter())
         .map(|row| {
             let shown = row.fonso.as_ref().filter(|_| row.carry.shows_fonso);
-            approval(row, asker(shown), computers, real)
+            approval(row, asker(shown), computers, real, language)
         })
         .collect();
     approvals.sort_by_cached_key(|row| place_in_order(row, order));
@@ -302,50 +302,26 @@ fn approval(
     fonso: Option<Asker>,
     computers: &Computers<'_>,
     real: Millis,
+    language: phone_causes::Language,
 ) -> NeedsRow {
     let facts = &from.carry;
     let computer = computers.find(&from.key.computer);
-    let mut glance = facts.glance.clone();
-    if let Some(its) = computer {
+    let display = computer.map_or_else(String::new, |its| {
         let name = &its.name;
-        let display = match &name.mark {
+        match &name.mark {
             Some(mark) => format!("{} ({mark})", name.name),
             None => name.name.to_string(),
-        };
-        match &mut glance.place {
-            phone_approval::Place::On(name)
-            | phone_approval::Place::EveryComputer { asked_on: name } => *name = display,
         }
-    }
-    let name = |id: &str| {
-        fonso
-            .as_ref()
-            .filter(|it| it.fonso.as_str() == id)?
-            .name
-            .as_ref()
-            .map(ToString::to_string)
-    };
-    if let phone_approval::GlanceAsker::Person {
-        person: phone_approval::Who::Fonso(who) | phone_approval::Who::Worker { of: who, .. },
-    } = &mut glance.asker
-        && let Some(known) = name(&who.id)
-    {
-        who.name = Some(known);
-    }
-    let shown = approval_words::glance(
-        &glance,
-        &approval_words::App {
-            language: phone_causes::APP_LANGUAGE,
-            check: approval_words::CheckBy::ThenVerify,
-            device: approval_words::Device::AndroidPhone,
-            computer: &|_| None,
-            fonso: &name,
-            project: &|_| None,
-            workspace: &|_| None,
-            provider: &|_| None,
-            saved: &|_| None,
-        },
-    );
+    });
+    let named_fonso = fonso.as_ref().and_then(|asker| {
+        Some((
+            asker.fonso.as_str().to_owned(),
+            asker.name.as_ref()?.to_string(),
+        ))
+    });
+    let shown = facts
+        .display
+        .words(&facts.glance, display, named_fonso, language);
     NeedsRow {
         key: NeedsKey::Approval(from.key.clone()),
         computer: from.key.computer.clone(),

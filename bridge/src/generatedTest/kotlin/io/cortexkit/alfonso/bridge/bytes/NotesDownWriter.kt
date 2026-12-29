@@ -244,10 +244,12 @@ internal class NotesDownWriter(private val all: DownWriter, to: FlatBufferBuilde
         }
         is WayOfNotes.Waits -> {
             val number = text(from.number.text)
+            val holds = inNotesCount(from.holds)
             FlatInNotesWay.startInNotesWay(to)
             FlatInNotesWay.addVariant(to, FlatInNotesWayVariant.Waits)
             FlatInNotesWay.addNumber(to, number)
             FlatInNotesWay.addEnd(to, from.end.ordinal)
+            FlatInNotesWay.addHolds(to, holds)
             FlatInNotesWay.addIsMoving(to, from.isMoving)
             FlatInNotesWay.endInNotesWay(to)
         }

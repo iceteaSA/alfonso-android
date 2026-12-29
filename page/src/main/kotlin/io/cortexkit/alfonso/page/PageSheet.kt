@@ -85,16 +85,16 @@ internal class PageSheet private constructor(context: Context, yes: Int, title: 
         private val ADDRESS = TextLook(Face.CODE, 400, Design.dimen.text_tool_detail, Design.dimen.line_tool_detail)
 
         fun leave(context: Context, target: PageTarget, open: () -> Unit) =
-            PageSheet(context, R.string.page_open, R.string.page_leave_title, open).apply {
+            PageSheet(context, R.string.page_open, R.string.page_address_ask, open).apply {
                 add(TextLook.pageTitle, Design.color.ink, target.host, 18)
                 add(ADDRESS, Design.color.soft, target.address, 6)
-                add(TextLook.toolDetail, Design.color.soft, context.getString(R.string.page_leave_note), 14)
+                add(TextLook.toolDetail, Design.color.soft, context.getString(R.string.page_address_note), 14)
             }
 
         fun fully(context: Context, run: () -> Unit) =
-            PageSheet(context, R.string.page_fully, R.string.page_fully_title, run).apply {
-                add(TEXT, Design.color.ink, context.getString(R.string.page_fully_text), 14)
-                add(TextLook.toolDetail, Design.color.soft, context.getString(R.string.page_fully_note), 12)
+            PageSheet(context, R.string.page_run_fully, R.string.page_run_ask, run).apply {
+                add(TEXT, Design.color.ink, context.getString(R.string.page_run_risk), 14)
+                add(TextLook.toolDetail, Design.color.soft, context.getString(R.string.page_run_remembered), 12)
             }
     }
 }

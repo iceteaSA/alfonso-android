@@ -7,6 +7,7 @@ use base64::{Engine as _, engine::general_purpose::STANDARD};
 use phone_approval::phone_signed::PublicKey;
 use phone_approval::{Now, SignEnd};
 use phone_verify::{Approve, Asks, Body, Event, Said, Scope, Touch};
+use sentences::Language;
 use serde_json::{Value, json};
 
 use crate::support::{Phone, hex, refused, signs, taken};
@@ -121,7 +122,71 @@ fn the_samples_are_unchanged() {
             count += 1;
         }
     }
-    assert_eq!(count, 10);
+    assert_eq!(count, 12);
+}
+
+/// Two of the phrases are real questions and come in the language of the app. The others are invented, so no list of words has them, and
+/// the question stays as it was asked. Whatever is shown, the same bytes are signed.
+#[test]
+fn a_phrase_beside_the_question_changes_what_is_shown_and_nothing_that_is_signed() {
+    let file = folder("presence-words-v1-pretag");
+    let (with, without) = (&file["words_watch"], &file["plain_watch"]);
+    let notices = |watch: &Value| watch["notices"].as_array().expect("a list").clone();
+    let (with_words, plain) = (notices(with), notices(without));
+    assert_eq!(with_words.len(), plain.len());
+    let mut in_german = Vec::new();
+    for (notice, plain) in with_words.iter().zip(&plain) {
+        let facts = facts_in(notice);
+        let opens = |notice: &Value| {
+            let real = notice["expires_at_ms"].as_i64().expect("an end") - 290_000;
+            let mut phone = Phone::starts(Vec::new(), Now { steady: 5, real });
+            phone.session(&facts[0], &["presence-review-v1", "presence-words-v1"]);
+            let key = public(&folder("presence-v1"), "approval_public_key_sec1_hex");
+            phone.does(Event::Key(facts[0].clone(), signs(key, &facts)));
+            phone.watches(&facts[0]);
+            phone.hears(&facts[0], notice);
+            phone
+        };
+        let (mut phone, mut as_before) = (opens(notice), opens(plain));
+        assert_ne!(phone.sheet().asks, Asks::CannotBeShown);
+        assert_eq!(phone.sheet(), as_before.sheet());
+
+        let shown = |language| {
+            (phone.verify)
+                .sheet_with_words(language, |_| Some("Studio"))
+                .expect("a sheet")
+        };
+        match shown(Language::German).asks {
+            Asks::Words(paragraphs) => {
+                let lines = paragraphs.iter().flat_map(|paragraph| &paragraph.lines);
+                in_german.push(lines.map(sentences::text).collect::<String>());
+            }
+            _ => {
+                for language in Language::ALL {
+                    assert_eq!(shown(language), phone.sheet(), "{language:?}: {notice}");
+                }
+            }
+        }
+
+        let mut signed = Vec::new();
+        for phone in [&mut phone, &mut as_before] {
+            if notice.get("review").is_some() {
+                phone.does(Event::WasRead(phone.sheet().id));
+            }
+            phone.touches(Touch::Approve);
+            signed.push(phone.is_to_sign().bytes);
+        }
+        assert_eq!(signed[0], signed[1]);
+    }
+    assert_eq!(
+        in_german,
+        [
+            "Darf Alfonso auf diesem Computer Genehmigungsanfragen von „Studio“ beantworten?",
+            "Die Berechtigungen für alle deine Computer hier wieder nutzen? Berechtigungen, die du \
+             inzwischen auf einem anderen Computer widerrufen hast, würden hier wieder gelten, bis der \
+             andere Computer eingeschaltet ist.",
+        ]
+    );
 }
 
 /// The folder has one notice and answers to four ids. The others were asked with the same words.

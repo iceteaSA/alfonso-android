@@ -15,7 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class AtChatTest {
-    private fun row(says: Says) = Row("r", at = null, Above.Apart, under = null, isStopped = false, says)
+    private fun row(says: Says) = Row("r", language = "en", at = null, Above.Apart, under = null, isStopped = false, says)
     private fun own(state: State) =
         row(Says.Own(Own(MessageId("m"), "Hello", null, emptyList(), state, refusedBy = null, null, showsState = true, accountWait = null, Offers(false, false, true, true, false), offersModels = false, "14:05")))
     private val elsewhere = row(

@@ -61,7 +61,8 @@ pub enum OnPermissions {
     PressConfirmAll(HolderKey, ComputerKey),
     /// "Try again" in the place of a question that came to nothing.
     Again,
-    /// They have said yes to this question: on this one of its computers, or with `None` on all of them.
+    /// They have said yes to this question: on this one of its computers, or with `None` on
+    /// [several](phone_permissions::Question::on_several), as far as the question offers that.
     Confirm(QuestionId, Option<ComputerKey>),
     /// They have said yes to this [`Sheet`](phone_permissions::Sheet), and Android asks who they are. Nothing happens as long as
     /// [`PermissionsFacts::cannot_sign`] has a reason.

@@ -12,6 +12,8 @@ import androidx.core.app.NotificationCompat
 import io.cortexkit.alfonso.bridge.alerts.Group
 import io.cortexkit.alfonso.bridge.alerts.Show
 import io.cortexkit.alfonso.bridge.readFace
+import io.cortexkit.alfonso.words.R as WordsR
+import io.cortexkit.alfonso.words.alertText
 import java.io.File
 
 /** All of them have this number. The tag tells them apart, and Android's own one for a whole group has another number. */
@@ -52,11 +54,12 @@ internal class AndroidDisplay(private val context: Context, private val pictures
     }
 
     override fun show(show: Show, endsIn: Long?) {
-        val text = show.text
-        val public = begin(show.group).setContentTitle(context.getString(R.string.alerts_app)).setContentText(show.publicText).build()
+        val text = alertText(context, show.text)
+        val locked = alertText(context, show.publicText)
+        val public = begin(show.group).setContentTitle(context.getString(WordsR.string.alert_app)).setContentText(locked).build()
         val ticket = show.ticket?.text
         val shown = begin(show.group)
-            .setContentTitle(show.title)
+            .setContentTitle(alertText(context, show.title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text))
             .setLargeIcon(show.face?.let { readFace(picturesFolder, it) })
@@ -72,8 +75,8 @@ internal class AndroidDisplay(private val context: Context, private val pictures
 
     override fun showSomething() {
         val something = begin(Group.Notices)
-            .setContentTitle(context.getString(R.string.alerts_app))
-            .setContentText(context.getString(R.string.alerts_something))
+            .setContentTitle(context.getString(WordsR.string.alert_app))
+            .setContentText(context.getString(WordsR.string.alert_notice))
             .setContentIntent(tap(null))
         notify(SOMETHING, something.build())
     }
@@ -123,10 +126,10 @@ internal class AndroidDisplay(private val context: Context, private val pictures
         manager.createNotificationChannels(
             listOf(
                 // With a sound, and on top of whatever is on the screen.
-                group(Group.Asks, R.string.alerts_asks, NotificationManager.IMPORTANCE_HIGH),
-                group(Group.Approvals, R.string.alerts_approvals, NotificationManager.IMPORTANCE_HIGH),
+                group(Group.Asks, WordsR.string.notif_asks, NotificationManager.IMPORTANCE_HIGH),
+                group(Group.Approvals, WordsR.string.notif_approvals, NotificationManager.IMPORTANCE_HIGH),
                 // Only with a sound.
-                group(Group.Notices, R.string.alerts_notices, NotificationManager.IMPORTANCE_DEFAULT),
+                group(Group.Notices, WordsR.string.notif_notices, NotificationManager.IMPORTANCE_DEFAULT),
             ),
         )
         hasGroups = true

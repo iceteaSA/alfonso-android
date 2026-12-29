@@ -4,17 +4,17 @@ heading “Check a Fonso”  22,100 270x42.3
 button “Close”  302,92 44x44
 text “See which media rules apply to this Fonso on studio. This check runs no job and saves nothing.”  24,150.3 312x138.7
     24,150.3 312x138.7 in 4 lines See which media rules apply to this Fonso on studio. This check runs no job and saves nothing.
-button “Fonso, Choose a Fonso”  0,303 360x95.7
-    16,315 69x34.7 Fonso
-    16,349.7 201.7x37 Choose a Fonso
-button “Project, No project”  0,398.7 360x95.7
-    16,410.7 79x34.7 Project
-    16,445.3 130.7x37 No project
-heading “Images, IMAGES”  22,510.3 109.7x35.3
-    22,510.3 109.7x35.3 IMAGES
-text “Everyone · Images · Ask every time”  24,553.7 312x69.3
-    24,553.7 312x69.3 in 2 lines Everyone · Images · Ask every time
-heading “Video, VIDEO”  22,653 87.7x35.3
-    22,653 87.7x35.3 VIDEO
-text “No allowance set · Ask every time (default)”  24,696.3 312x69.3
-    24,696.3 312x69.3 in 2 lines No allowance set · Ask every time (default)
+button “Fonso, Choose a Fonso”  16,303 328x95.7
+    32,315 69x34.7 Fonso
+    32,349.7 201.7x37 Choose a Fonso
+button “Project, No project”  16,398.7 328x95.7
+    32,410.7 79x34.7 Project
+    32,445.3 130.7x37 No project
+heading “Images, IMAGES”  22,522.3 109.7x35.3
+    22,522.3 109.7x35.3 IMAGES
+text “Everyone · Images · Ask every time”  24,565.7 312x69.3
+    24,565.7 312x69.3 in 2 lines Everyone · Images · Ask every time
+heading “Video, VIDEO”  22,665 87.7x35.3
+    22,665 87.7x35.3 VIDEO
+text “No allowance set · Ask every time (default)”  24,708.3 312x69.3
+    24,708.3 312x69.3 in 2 lines No allowance set · Ask every time (default)

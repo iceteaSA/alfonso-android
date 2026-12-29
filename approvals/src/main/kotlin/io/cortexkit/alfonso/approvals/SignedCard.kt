@@ -50,7 +50,6 @@ import io.cortexkit.alfonso.ui.Wash
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
-import io.cortexkit.alfonso.ui.revealed
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.R
@@ -74,7 +73,7 @@ internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turn
     val words = shown.signed
     item("question") { Question(page, facts, shown) }
     when (facts) {
-        is Facts.SecretUse -> requests(page, signed, facts.secretUse, taps, words?.requests)
+        is Facts.SecretUse -> requests(signed, facts.secretUse, taps, words?.requests)
         is Facts.Permission -> permission("permission", facts.permission, signed, isAlone = true, words?.permissions?.singleOrNull())
         is Facts.Permissions -> facts.permissions.forEachIndexed { at, one -> permission("permission $at", one, signed, isAlone = false, words?.permissions?.getOrNull(at)) }
         is Facts.Install -> install(page, signed, facts.install, words)
@@ -101,20 +100,20 @@ private fun Question(page: Page, facts: Facts?, shown: Shown) = Wash(null) {
 
 // ---- What a Fonso wants to use ----
 
-private fun PageScope.requests(page: Page, signed: Signed, use: SecretUse, taps: Taps, words: List<RequestWords>?) {
+private fun PageScope.requests(signed: Signed, use: SecretUse, taps: Taps, words: List<RequestWords>?) {
     item("requests") {
-        RowsCard { use.requests.forEachIndexed { at, one -> ARequest(page, signed, one, at, use, taps, words?.getOrNull(at)) } }
+        RowsCard { use.requests.forEachIndexed { at, one -> ARequest(signed, one, at, taps, words?.getOrNull(at)) } }
     }
     use.requests.forEachIndexed { at, one ->
         val sudo = one.says?.wants as? Wants.Sudo ?: return@forEachIndexed
         val requestWords = words?.getOrNull(at)
-        if (sudo.purpose.isNotBlank()) item("why $at") { InTheirWords(requestWords?.why?.let { say(it) }, sudo.purpose) }
-        if (sudo.expects.isNotBlank()) item("expects $at") { InTheirWords(requestWords?.expects?.let { say(it) }, sudo.expects) }
+        if (sudo.purpose.isNotBlank()) item("why $at") { InTheirWords(requestWords?.why?.let { say(it) }, own(sudo.purpose)) }
+        if (sudo.expects.isNotBlank()) item("expects $at") { InTheirWords(requestWords?.expects?.let { say(it) }, own(sudo.expects)) }
     }
 }
 
 @Composable
-private fun ARequest(page: Page, signed: Signed, request: Request, at: Int, all: SecretUse, taps: Taps, words: RequestWords?) {
+private fun ARequest(signed: Signed, request: Request, at: Int, taps: Taps, words: RequestWords?) {
     val switch = signed.things.getOrNull(at)
     val says = request.says
     val note = words?.switch?.let { say(it) }
@@ -126,9 +125,8 @@ private fun ARequest(page: Page, signed: Signed, request: Request, at: Int, all:
     }
     val start = Start.ASign(Sign.Key, Tone.Amber)
     val id = switch?.id
-    val canSwitch = all.requests.size > 1 && id != null && switch.staysOff == null && switch.leftOut == null && page.state is State.Open
     Column {
-        if (canSwitch) ActionRow(title, Action.Switch(switch.isOn) { taps.switch(id, it) }, start = start, note = note)
+        if (id != null && switch.canChange) ActionRow(title, Action.Switch(switch.isOn) { taps.switch(id, it) }, start = start, note = note)
         else Row(title, start = start, note = note)
         if (says != null) Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { WhatFor(says, words) }
     }
@@ -306,14 +304,13 @@ private fun PageScope.saysItself(itself: SaysItself, words: InstallWords?) {
     val facts = itself.facts.filter { it.value.isSeen }
     if (title != null || facts.isNotEmpty() || itself.warnings.isNotEmpty()) item("itself") {
         RowsCard {
-            if (title != null) Row(own(title.text))
-            for (warning in itself.warnings) Row(own(warning.text), tone = Tone.Amber)
-            for (fact in facts) Line(own(fact.label.text), wordsOf(fact.value.text))
+            if (title != null) Row(title.cardWords())
+            for (warning in itself.warnings) Row(warning.cardWords(), tone = Tone.Amber)
+            for (fact in facts) Line(fact.label.cardWords(), fact.value.cardWords(::wordsOf))
         }
     }
-    for ((key, text) in listOf("explanation" to itself.explanation, "changes" to itself.changes, "preview" to itself.preview)) if (text != null && text.text.isSeen) {
-        section(own(text.label.text))
-        textCard("itself $key", revealed(text.text.text), Letters.Second)
+    for ((key, text) in listOf("explanation" to itself.explanation, "changes" to itself.changes, "preview" to itself.preview)) {
+        labeled("itself $key", text, null)
     }
     itself.comparison?.let { comparison(it, words?.comparison) }
     capabilities(itself.capabilities, words?.capabilities)

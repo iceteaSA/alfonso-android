@@ -76,7 +76,10 @@ sealed interface OnPermissions {
     /** "Try again" in the place of a question that came to nothing. */
     data object Again : OnPermissions
 
-    /** They have said yes to this question: on this one of its computers, or with `null` on all of them. */
+    /**
+     * They have said yes to this question: on this one of its computers, or with `null` on several, as far as the
+     * question offers that.
+     */
     data class Confirm(
         val question: io.cortexkit.alfonso.bridge.permissions.QuestionId,
         val computer: ComputerKey?,

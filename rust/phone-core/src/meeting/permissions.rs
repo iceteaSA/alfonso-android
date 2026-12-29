@@ -438,7 +438,10 @@ impl Meeting {
             OnPermissions::Again => self.presses(Permissions::again, now),
             OnPermissions::Confirm(question, on) => {
                 let choice = match on {
-                    None => Some(Choice::Everywhere),
+                    None => match self.allowed.rules.asking() {
+                        Some(phone_permissions::Asking::Ask(asked)) => asked.on_several().cloned(),
+                        _ => None,
+                    },
                     Some(computer) => self.name_of(&computer).map(Choice::Only),
                 };
                 let calls = choice.map(|choice| self.allowed.rules.confirm(question, &choice));
@@ -968,6 +971,10 @@ impl Meeting {
     }
 
     // The page
+
+    pub fn permissions_use_language(&mut self, language: phone_feature::causes::Language) {
+        self.allowed.is_old |= self.allowed.rules.set_language(language);
+    }
 
     /// Whether the page may be another one than the screen has. Never before the storage has spoken: otherwise it would say for a
     /// moment that nothing is known.

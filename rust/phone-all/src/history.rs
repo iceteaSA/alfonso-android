@@ -133,6 +133,7 @@ fn told_of(computer: &Computer) -> Told {
     Told {
         key: computer.key.clone(),
         name: computer.name.name.clone(),
+        machine: computer.machine.clone(),
         keeps_history: match computer.offers.of(CINGULATE, HISTORY) {
             Offer::Yes => Some(true),
             Offer::No => Some(false),
@@ -221,6 +222,7 @@ impl History {
         }
         self.facts = Some(facts.clone());
         let mut orders = self.loses_what_was_asked(facts, now);
+        self.is_news |= self.rules.set_language(facts.language);
         let computers: Vec<Told> = facts.computers.iter().map(told_of).collect();
         if computers != self.told {
             self.told.clone_from(&computers);

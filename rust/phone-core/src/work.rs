@@ -148,7 +148,7 @@ pub(crate) struct Work {
     decimal_mark: DecimalMark,
     /// What the phone is called: what the person has typed, or else what Android says.
     pub(crate) phone_name: String,
-    pub(crate) app_language: Option<&'static str>,
+    pub(crate) app_language: phone_feature::causes::Language,
     /// What the app says of its version.
     pub(crate) app_version: String,
     files_folder: PathBuf,
@@ -266,7 +266,7 @@ impl Work {
             computers: config.computers,
             decimal_mark: config.decimal_mark,
             phone_name: config.phone.name(),
-            app_language: None,
+            app_language: Default::default(),
             app_version: config.app_version,
             files_folder: config.files_folder,
             // The store says it.
@@ -1589,6 +1589,7 @@ impl Work {
         };
         let mut doing = Doing::start(beginning, now.now());
         doing.changes_phone_speech(self.phone_speech);
+        doing.changes_app_language(self.app_language);
         doing.has_news_of_all_messages();
         self.doing = Some(doing);
         self.commanding = Some(Commanding::start(runs, self.decimal_mark, now));
@@ -1659,6 +1660,8 @@ impl Work {
                 meeting.network(false, now.now());
             }
             meeting.metered(self.is_metered, now.now());
+            meeting.input(Input::Language(self.app_language), now.now());
+            meeting.permissions_use_language(self.app_language);
             let seen = start
                 .seen_failures
                 .into_iter()
@@ -1847,7 +1850,18 @@ impl Work {
                 }
             }
             Signal::AppLanguage { code } => {
-                self.app_language = phone_feature::causes::app_language(&code)
+                let language = phone_feature::causes::app_language(&code);
+                if self.app_language != language {
+                    self.app_language = language;
+                    self.chatting(|chatting| chatting.use_language(language, now));
+                    self.joining_uses_language();
+                    self.asking_uses_language();
+                    self.doing(|doing| doing.changes_app_language(language));
+                    if let Some(meeting) = &mut self.meeting {
+                        meeting.input(Input::Language(language), now.now());
+                        meeting.permissions_use_language(language);
+                    }
+                }
             }
             Signal::LocalNetwork(may) => self.may_use_the_home_network(may),
             Signal::Alerts(said) => self.alerts_are(said, now),
