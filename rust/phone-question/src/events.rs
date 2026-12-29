@@ -233,6 +233,12 @@ pub enum Event {
         /// The [number](crate::Page::number) of the page that was tapped.
         page: u64,
     },
+    /// The person sends what stands in [`Field::Words`], with the button beside it. An option that is chosen is taken back: the first
+    /// tap on it doesn't count for the words, so they need two of their own.
+    SendWords {
+        /// The [number](crate::Page::number) of the page that was tapped.
+        page: u64,
+    },
     /// The person says yes to a proposal. One press is enough, and for a retirement the screen makes it a long one.
     Approve {
         /// The [number](crate::Page::number) of the page that was pressed. If the proposal, a name in it or its computer has changed
@@ -308,6 +314,7 @@ impl Event {
             | Self::OwnWords { .. }
             | Self::Stepped { .. }
             | Self::Send { .. }
+            | Self::SendWords { .. }
             | Self::Approve { .. }
             | Self::Decline { .. }
             | Self::AskBack { .. }
@@ -472,6 +479,8 @@ pub struct AnswerError {
 pub enum NotSent {
     /// The computer couldn't be reached.
     Unreachable,
+    /// The computer said that it no longer knows this phone.
+    NotPaired,
     /// The computer is being updated.
     Updating,
     /// The computer is being brought back from a backup and takes nothing until that's done.

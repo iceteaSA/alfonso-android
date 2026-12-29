@@ -7,8 +7,10 @@ publish.workspace = true
 
 [dependencies]
 cortexkit-push-seal.workspace = true
+phone-causes = { path = "../phone-causes" }
 phone-merge = { path = "../phone-merge" }
 phone-store = { path = "../phone-store" }
+phone-wire = { path = "../phone-wire" }
 serde_json.workspace = true
 # The version that cortexkit-push-seal has, so that there is one.
 sha2 = "0.11"

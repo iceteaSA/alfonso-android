@@ -263,6 +263,8 @@ pub struct KeptBoard {
 /// One thing that has happened.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Input {
+    /// What language the app's chosen resources use.
+    Language(phone_causes::Language),
     /// The paired computers in the order of pairing: at the start, before everything else, and after each change. What
     /// is known from a computer that isn't in the list any more is gone at once.
     Computers(Vec<PairedComputer>),

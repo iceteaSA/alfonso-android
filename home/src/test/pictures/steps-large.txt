@@ -15,10 +15,10 @@ button “Everything that can stand here”, 7 open · 1 overdue, unfolded  16,4
 text “Late by an hour, overdue 1h”, Overdue  26,559.7 308x77.7
     54,560.7 176.7x37.3 Late by an hour
     54,602 126.3x35.3 overdue 1h
-text “Due this evening, due in 3h, Then I’ll tell the harbour office.”, In progress  26,647.3 308x149
+button “Due this evening, due in 3h”, In progress, folded  26,647.3 308x77.7
     54,648.3 190x37.3 Due this evening
     54,689.7 106x35.3 due in 3h
-    54,729 274x67.3 in 2 lines Then I’ll tell the harbour office.
-button “Waits for Moss, Waiting on Moss · 2h, Your answer · 1h”, Waiting  26,806.3 308x13.7
-    54,807.3 174x37.3 Waits for Moss
+button “Waits for Moss, Waiting on Moss · 2h, Your answer · 1h”, Waiting  26,735 308x85
+    54,736 174x37.3 Waits for Moss
+    77,777.3 239.7x35.3 Waiting on Moss · 2h
 text “Juniper”, Working  0,724 360x80

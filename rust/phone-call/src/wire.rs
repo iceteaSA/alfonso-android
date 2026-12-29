@@ -420,6 +420,7 @@ pub(crate) struct Refusal {
     card: Option<String>,
     /// The computer names a wait.
     pub wait: Option<Millis>,
+    pub causes: Option<phone_causes::Reasons>,
 }
 
 #[derive(Default, Deserialize)]
@@ -434,8 +435,10 @@ struct Detail {
 
 impl Refusal {
     pub fn read(code: String, detail: Option<&[u8]>) -> Self {
-        let detail = detail.and_then(|detail| serde_json::from_slice(detail).ok());
-        Self::with(code, detail.unwrap_or_default())
+        let fields = detail.and_then(|detail| serde_json::from_slice(detail).ok());
+        let mut refusal = Self::with(code, fields.unwrap_or_default());
+        refusal.causes = detail.and_then(phone_causes::Reasons::of);
+        refusal
     }
 
     fn with(code: String, detail: Detail) -> Self {
@@ -447,6 +450,7 @@ impl Refusal {
             kind: detail.protocol.as_deref().and_then(Kind::of_protocol),
             card: detail.card_id.filter(|id| is_a_card_id(id)),
             wait: (detail.retry_after_ms).map(|wait| Millis::try_from(wait).unwrap_or(Millis::MAX)),
+            causes: None,
         }
     }
 
@@ -485,6 +489,9 @@ impl Refusal {
         Some(match (&*self.code, self.reason.as_deref()) {
             ("spend_limit_reached", _) => Why::SpendLimit {
                 card: self.card.clone(),
+            },
+            ("spend_check_unavailable" | "spending_unsettled", _) => Why::SpendingNotChecked {
+                unsettled: self.code == "spending_unsettled",
             },
             ("engine_unavailable", Some("catalog_withdrawn")) => Why::ModelsWithdrawn,
             ("engine_unavailable", Some("catalog_unchecked")) => Why::ModelsUnchecked,
@@ -536,11 +543,12 @@ fn recorded_causes_leave_the_call_refusal_reader_unchanged() {
         .lines()
         .filter_map(|line| line.split_once("  ")?.1.strip_prefix("after/"))
     {
-        assert_eq!(
-            read(&dir.join("before").join(file)),
-            read(&dir.join("after").join(file)),
-            "{file}"
-        );
+        let before = read(&dir.join("before").join(file));
+        let mut after = read(&dir.join("after").join(file));
+        assert!(after.causes.take().is_some(), "{file}");
+        assert_eq!(before.why_not_started(), after.why_not_started(), "{file}");
+        assert_eq!(before.why_ended(), after.why_ended(), "{file}");
+        assert_eq!(before, after, "{file}");
     }
 }
 
@@ -552,8 +560,15 @@ struct Failure<'a> {
 }
 
 impl Failure<'_> {
-    fn refusal(self) -> Refusal {
-        Refusal::read(self.code, self.detail.map(|detail| detail.get().as_bytes()))
+    fn refusal(self, causes: Option<&RawValue>) -> Refusal {
+        let mut refusal =
+            Refusal::read(self.code, self.detail.map(|detail| detail.get().as_bytes()));
+        // A terminal answer has causes beside its failure. The failure detail remains unchanged.
+        refusal.causes = causes
+            .and_then(|causes| serde_json::from_str(causes.get()).ok())
+            .as_ref()
+            .and_then(phone_causes::Reasons::in_list);
+        refusal
     }
 }
 
@@ -565,9 +580,12 @@ pub(crate) fn read_ended(bytes: &[u8], call: &str) -> Option<Option<Refusal>> {
         status: String,
         #[serde(borrow)]
         failure: Option<Failure<'a>>,
+        #[serde(borrow)]
+        causes: Option<&'a RawValue>,
     }
     let ended: Ended<'_> = body(bytes).and_then(object)?;
-    (ended.call_id == call && ended.status == "ended").then(|| ended.failure.map(Failure::refusal))
+    (ended.call_id == call && ended.status == "ended")
+        .then(|| ended.failure.map(|failure| failure.refusal(ended.causes)))
 }
 
 /// What the watch of a call says.
@@ -594,6 +612,8 @@ pub(crate) fn read_watched(message: &Message, call: &str) -> Option<Watched> {
         text: Option<String>,
         #[serde(borrow)]
         failure: Option<Failure<'a>>,
+        #[serde(borrow)]
+        causes: Option<&'a RawValue>,
     }
     let wire: Wire<'_> = body(&message.0).and_then(object)?;
     if wire.call_id != call {
@@ -608,7 +628,7 @@ pub(crate) fn read_watched(message: &Message, call: &str) -> Option<Watched> {
             };
             Watched::Say(wire.say_id.filter(is_an_id), wire.text.unwrap_or_default())
         }
-        ("ended", _) => Watched::Ended(wire.failure.map(Failure::refusal)),
+        ("ended", _) => Watched::Ended(wire.failure.map(|failure| failure.refusal(wire.causes))),
         _ => Watched::Else,
     })
 }

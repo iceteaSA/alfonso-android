@@ -1,5 +1,7 @@
 //! From the tap on "Revoke" to what became of it.
 
+use std::sync::Arc;
+
 use crate::support::*;
 
 const LIST: &str = "v1";
@@ -49,16 +51,21 @@ fn everywhere(all: &mut Permissions, asked: &Question) -> Vec<Call> {
 }
 
 fn on_two() -> Permissions {
-    let mut all = paired(2);
-    for computer in 0..2 {
-        hears(
-            &mut all,
-            computer,
-            &vault(LIST, &[shared("a", &["applied", "applied"])]),
-            NOW,
-        );
+    on(2, &["applied", "applied"])
+}
+
+/// The first computers are paired, and each of them says that it's allowed on so many.
+fn on(paired_ones: usize, states: &[&str]) -> Permissions {
+    let mut all = paired(paired_ones);
+    for computer in 0..paired_ones {
+        let list = vault(LIST, &[shared("a", states)]);
+        hears(&mut all, computer, &list, NOW);
     }
     all
+}
+
+fn names(computers: &[Arc<ComputerName>]) -> Vec<&str> {
+    computers.iter().map(|one| &*one.name).collect()
 }
 
 #[test]
@@ -510,8 +517,8 @@ fn on_all_computers_or_only_on_one() {
         .choices
         .iter()
         .map(|choice| match choice {
-            Choice::Everywhere => None,
             Choice::Only(computer) => Some(&*computer.name),
+            _ => None,
         })
         .collect();
     assert_eq!(names, [None, Some("studio"), Some("mbp")]);
@@ -615,8 +622,9 @@ fn asking_again_goes_along_with_ending_it_where_it_still_counts() {
         (0..2).for_each(|index| _ = hears(&mut all, index, &of(index), NOW));
         let asked = press(&mut all);
         let names = asked.choices.iter().map(|choice| match choice {
-            Choice::Everywhere => "all",
             Choice::Only(name) => &*name.name,
+            Choice::Everywhere => "all",
+            Choice::These { .. } => "these",
         });
         assert_eq!(names.collect::<Vec<_>>(), ["all", "mbp"]);
         let calls = all.confirm(asked.id, &asked.choices[on]);
@@ -672,8 +680,11 @@ fn a_computer_that_was_silent_before_is_not_waited_for() {
             .collect::<Vec<_>>(),
         ["mbp"]
     );
-    assert_eq!(asked.choices.len(), 2);
-    let calls = everywhere(&mut all, &asked);
+    assert!(
+        matches!(&asked.choices[..], [Choice::Only(studio)] if *studio.name == *"studio"),
+        "with one that answers there's nothing to choose, and it isn't all of them"
+    );
+    let calls = all.confirm(asked.id, &asked.choices[0]);
     assert_eq!(calls.len(), 1);
     let _ = all.ended(
         calls[0].id,
@@ -682,12 +693,39 @@ fn a_computer_that_was_silent_before_is_not_waited_for() {
     let row = only(&all);
     assert_eq!(
         states(&row),
-        [
-            PlaceState::Revoked { stopping: false },
-            PlaceState::NotReached
-        ]
+        [PlaceState::Revoked { stopping: false }, PlaceState::Allowed]
     );
     assert!(!row.revoked, "it's still allowed there");
+}
+
+#[test]
+fn it_is_never_called_all_while_one_keeps_it() {
+    // One of three doesn't answer.
+    let mut all = on(3, &["applied", "applied", "applied"]);
+    is_silent(&mut all, 2);
+    let asks = all.press(&only(&all).key);
+    answer_all(&mut all, &asks[..2]);
+    let asked = question(&all);
+    let [
+        Choice::These { computers },
+        Choice::Only(_),
+        Choice::Only(_),
+    ] = &asked.choices[..]
+    else {
+        panic!("{:?}", asked.choices);
+    };
+    assert_eq!(names(computers), ["studio", "mbp"]);
+    assert_eq!(asked.on_several(), Some(&asked.choices[0]));
+    assert!(all.confirm(asked.id, &Choice::Everywhere).is_empty());
+    assert_eq!(all.confirm(asked.id, &asked.choices[0]).len(), 2);
+    assert_eq!(states(&only(&all))[2], PlaceState::NotReached);
+
+    // The third one isn't paired with this phone.
+    let mut all = on(2, &["applied", "applied", "applied"]);
+    let asked = press(&mut all);
+    assert_eq!((asked.silent.len(), asked.elsewhere.len()), (0, 1));
+    assert!(matches!(asked.choices[0], Choice::These { .. }));
+    assert_eq!(all.confirm(asked.id, &asked.choices[0]).len(), 2);
 }
 
 #[test]

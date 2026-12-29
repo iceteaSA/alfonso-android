@@ -3,7 +3,7 @@ text “Photo, one.jpg”  70,672 68x68
 button “Remove one.jpg”  120,668 24x24
 text “Photo, two.jpg”  160,672 68x68
 button “Remove two.jpg”  210,668 24x24
-text “harbour-walk-plan.pdf, 1.2 MB”  290,683 60x36
+text “harbour-walk-plan.pdf, 1.2 MB”  290,683 54x36
     290,683 130.7x18 harbour-walk-plan.pdf
     290,701 37.3x18 1.2 MB
 field “Message Juniper, The two signs, and the plan.”  62,745 246x43

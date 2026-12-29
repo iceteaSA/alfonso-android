@@ -235,6 +235,11 @@ impl Entrance {
 }
 
 impl Work {
+    pub(crate) fn joining_uses_language(&mut self) {
+        if let Some(machine) = &mut self.entrance.machine {
+            machine.set_language(Some(self.app_language));
+        }
+    }
     /// The driver has said how the phone stands. From here on the person can sign in and pair.
     pub(crate) fn joining_begins(&mut self, account: Account, now: Time) {
         let found = Found {
@@ -242,7 +247,8 @@ impl Work {
             account,
             phone_name: self.phone_name.clone(),
         };
-        let (machine, actions) = Joining::start(found, of_joining(now));
+        let (mut machine, actions) = Joining::start(found, of_joining(now));
+        machine.set_language(Some(self.app_language));
         self.entrance.machine = Some(machine);
         self.entrance.todo.extend(actions);
         self.do_what_joining_wants(now);
@@ -258,7 +264,7 @@ impl Work {
     /// An event for `phone_join`, whoever it comes from.
     pub(crate) fn tell_joining(&mut self, event: Event, now: Time) {
         if let Some(machine) = &mut self.entrance.machine {
-            machine.set_language(self.app_language);
+            machine.set_language(Some(self.app_language));
             let actions = machine.handle(event, of_joining(now));
             self.entrance.todo.extend(actions);
             self.do_what_joining_wants(now);

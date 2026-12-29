@@ -33,9 +33,12 @@ import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.text
 import io.cortexkit.alfonso.ui.things.rememberOffers
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.words.HistoryWords
+import io.cortexkit.alfonso.words.Line
+import io.cortexkit.alfonso.bridge.history.EntryWording
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.then
 import io.cortexkit.alfonso.bridge.approval.Paragraph as CardParagraph
@@ -47,33 +50,58 @@ internal fun AnswerPage(open: OpenAnswer, onClose: () -> Unit, goes: (ToHistory)
     val clock = clock()
     val words = remember(clock) { HistoryWords(clock) }
     val its = open.its
+    val wording = its.wording
+    val titlePath = if (its.title == null) "summary" else "title"
     val leadsToPermissions = rememberOffers().has(AppPart.Permissions, its.computer.key)
     Page(say(R.string.history_page), onClose, say(R.string.page_back), state = rememberPage(its.key.text)) {
         item("head") {
             Column(Modifier.padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 14.dp), Arrangement.spacedBy(8.dp)) {
-                Paragraph(say(words.asked(its)), Letters.Large)
+                val title = wording.read(titlePath) ?: when (val line = words.asked(its)) {
+                    is Line.Own -> wording.written(titlePath, line.text)
+                    is Line.Ours -> say(line)
+                }
+                Paragraph(title, Letters.Large)
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
                     open.face?.let { Face(it.shown(), FaceSize.Small) }
-                    Paragraph(say(words.head(its).then(words.forWhom(its))))
+                    val asker = wording.read("subject/label")?.let(::text)
+                    Paragraph(say(words.head(its, asker).then(words.forWhom(its))))
                 }
                 (its.who as? Who.Worker)?.title?.text?.takeIf { it.isNotBlank() }?.let { Paragraph(own(it)) }
             }
         }
-        if (its.prompt.isNotEmpty()) item("prompt") { Card { Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { for (one in its.prompt) Paragraph(one.shown(), Letters.Body) } } }
+        if (its.prompt.isNotEmpty()) item("prompt") {
+            Card {
+                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                    val read = wording.read("prompt")
+                    if (read != null && !its.prompt.hasTechnicalText()) Paragraph(read, Letters.Body)
+                    else for (one in its.prompt) Paragraph(one.shown(), Letters.Body)
+                }
+            }
+        }
         val target = its.target
         // The title names it nearly always, and then once is enough.
         if (target != null && its.title?.text?.contains(target.label.text) != true) item("target") {
-            RowsCard { RowPart(own(target.label.text), start = Start.ASign(if (target.kind == "site") Sign.Globe else Sign.Box, Tone.Soft)) }
+            RowsCard {
+                RowPart(wording.read("target/label") ?: wording.written("target/label", target.label.text),
+                    start = Start.ASign(if (target.kind == "site") Sign.Globe else Sign.Box, Tone.Soft))
+            }
         }
-        details("facts", its.facts)
-        details("details", its.details)
+        details("facts", its.facts, wording)
+        details("details", its.details, wording)
         if (its.refused.isNotEmpty()) section(say(R.string.history_not_allowed))
-        details("refused", its.refused)
+        details("refused", its.refused, wording)
         section(say(words.heading(its)))
         item("given") {
             RowsCard {
-                ValueLine(say(R.string.history_answer), say(words.answer(its.given)))
-                for (one in its.picked) RowPart(own(one.text), start = Start.ASign(Sign.Tick, Tone.Soft))
+                val answer = wording.read("choice/answer") ?: when (val line = words.answer(its.given)) {
+                    is Line.Own -> wording.written("choice/answer", line.text)
+                    is Line.Ours -> say(line)
+                }
+                ValueLine(say(R.string.history_answer), answer)
+                for ((index, one) in its.picked.withIndex()) {
+                    val path = "picked/$index"
+                    RowPart(wording.read(path) ?: wording.written(path, one.text), start = Start.ASign(Sign.Tick, Tone.Soft))
+                }
                 ValueLine(say(R.string.history_when), say(words.exactly(its)))
                 ValueLine(say(R.string.history_from), say(words.from(its)))
                 words.verified(its)?.let { ValueLine(say(R.string.history_verify), say(it)) }
@@ -86,26 +114,34 @@ internal fun AnswerPage(open: OpenAnswer, onClose: () -> Unit, goes: (ToHistory)
     }
 }
 
-private fun PageScope.details(key: String, details: List<Detail>) {
-    val (commands, facts) = details.partition { it.isCommand }
+private fun PageScope.details(key: String, details: List<Detail>, wording: EntryWording?) {
+    val (commands, facts) = details.withIndex().partition { it.value.isCommand }
     if (facts.isNotEmpty()) item(key) {
         RowsCard {
-            for (one in facts) {
+            for ((index, one) in facts) {
+                val labelPath = "$key/$index/label"
+                val valuePath = "$key/$index/value"
                 val label = one.label?.text?.takeIf { it.isNotBlank() }
-                if (one.text.any { it.parts.any { part -> part is Part.Code } }) Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-                    if (label != null) Paragraph(own(label), Letters.Small)
+                val heading = label?.let { wording.read(labelPath) ?: wording.written(labelPath, it) }
+                if (one.text.hasTechnicalText()) Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+                    if (heading != null) Paragraph(heading, Letters.Small)
                     for (line in one.text) Paragraph(line.shown(), Letters.Body)
-                } else if (label != null) ValueLine(own(label), own(one.text.plain())) else RowPart(own(one.text.plain()))
+                } else {
+                    val value = wording.read(valuePath) ?: wording.written(valuePath, one.text.plain())
+                    if (heading != null) ValueLine(heading, value) else RowPart(value)
+                }
             }
         }
     }
-    for ((at, one) in commands.withIndex()) item("$key command $at") {
+    for ((at, one) in commands) item("$key command $at") {
         Card {
             one.label?.text?.takeIf { it.isNotBlank() }?.let { Paragraph(own(it), Letters.Small) }
             CodeBox(one.text.plain(), isWhole = true)
         }
     }
 }
+
+private fun List<CardParagraph>.hasTechnicalText() = any { paragraph -> paragraph.parts.any { it is Part.Code || it is Part.Lookalike } }
 
 /** A fact in one line. The code of a character that nobody could see stands among the words. */
 private fun List<CardParagraph>.plain(): String = joinToString("\n") { one ->

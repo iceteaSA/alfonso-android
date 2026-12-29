@@ -51,10 +51,12 @@ android {
         buildConfig = true
     }
     androidResources {
-        // The app speaks English, and a library's sentence in another language would only be a break in the page. Android's table of
-        // sentences also keeps a place for each sentence in each language, and with the 84 of Google's libraries that was 750 kB of nothing.
-        // A second language of the app has to be named here, and in scripts/check-app.py.
+        // A library's sentence in a language that the app doesn't speak would only be a break in the page. Android's table of sentences also
+        // keeps a place for each sentence in each language, and with the 84 of Google's libraries that was 750 kB of nothing.
+        // The other languages of a package are added below, from the folders of `words`.
         localeFilters += "en"
+        // For Android's page "App languages". It's made of the same folders, and res/resources.properties says that `values` is English.
+        generateLocaleConfig = true
     }
     // PDFs and videos for trying out the page for them, also broken ones.
     sourceSets.getByName("debug").assets.directories.add("../viewer/samples/files")
@@ -97,6 +99,10 @@ android {
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"))
         }
     }
+}
+
+androidComponents {
+    onVariants { variant -> variant.androidResources.localeFilters.addAll(translatedInto(isForTests = variant.buildType == "debug")) }
 }
 
 // What goes into the released app is written down in gradle.lockfile, so a library that comes along unasked is seen in a

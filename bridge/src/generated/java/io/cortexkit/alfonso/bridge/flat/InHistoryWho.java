@@ -32,12 +32,10 @@ public final class InHistoryWho extends Table {
   public io.cortexkit.alfonso.bridge.flat.InHistoryNamed named(io.cortexkit.alfonso.bridge.flat.InHistoryNamed obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InHistoryNamed of() { return of(new io.cortexkit.alfonso.bridge.flat.InHistoryNamed()); }
   public io.cortexkit.alfonso.bridge.flat.InHistoryNamed of(io.cortexkit.alfonso.bridge.flat.InHistoryNamed obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String title() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer titleAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer titleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public String text() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText title() { return title(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText title(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText text() { return text(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText text(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInHistoryWho(FlatBufferBuilder builder,
       int variant,

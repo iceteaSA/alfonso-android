@@ -59,7 +59,7 @@ internal fun one(fonso: FonsoId, name: String, count: Long) = holder(HolderKey.F
 internal fun place(
     computer: ComputerName, state: PlaceState = PlaceState.Allowed, seen: Seen = Seen.WithTheList, waiting: Waiting? = null, canConfirm: Boolean = waiting == Waiting.NeedsCheck,
     stoppedBy: io.cortexkit.alfonso.bridge.permissions.StoppedBy? = null, problem: TheirWords? = null,
-) = Place(computer, seen, state, stoppedBy, waiting, canConfirm, problem)
+) = Place(computer, seen, state, stoppedBy, waiting, canConfirm, problem, readProblem = null)
 
 internal fun permission(
     id: String, subject: String, sentence: String?, vararg places: Place, effect: Effect = Effect.Allowed, broad: Boolean = false, ends: Ends = Ends(null, false, null),
@@ -67,7 +67,7 @@ internal fun permission(
     heldBy: String? = null, worker: Boolean = false, methods: List<String> = emptyList(), everywhere: Boolean = false, counts: Boolean = true, movedTo: ComputerName? = null,
     module: Module = vault, revoked: Boolean = false, holder: HolderKey = HolderKey.Fonso(juniper),
 ) = Row(
-    RowKey(id), holder, heldBy?.let(::TheirWords), worker, TheirWords(subject), sentence?.let(::TheirWords), line?.let(::TheirWords), module, broad, effect, everywhere,
+    RowKey(id), holder, heldBy?.let(::TheirWords), worker, TheirWords(subject), sentence?.let(::TheirWords), line?.let(::TheirWords), null, module, broad, effect, everywhere,
     counts, methods, mail, ends, movedTo, places.asList(), elsewhere, revoked, offer,
 )
 

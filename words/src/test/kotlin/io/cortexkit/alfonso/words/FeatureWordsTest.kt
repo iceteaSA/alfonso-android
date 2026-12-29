@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.automations.Card as FlowCard
+import io.cortexkit.alfonso.bridge.automations.AsksFor
 import io.cortexkit.alfonso.bridge.automations.AutomationKey
 import io.cortexkit.alfonso.bridge.automations.CameFrom
 import io.cortexkit.alfonso.bridge.automations.ComputerName as FlowComputer
@@ -18,6 +19,7 @@ import io.cortexkit.alfonso.bridge.automations.Name
 import io.cortexkit.alfonso.bridge.automations.NamePart
 import io.cortexkit.alfonso.bridge.automations.Offer
 import io.cortexkit.alfonso.bridge.automations.Outcome as FlowOutcome
+import io.cortexkit.alfonso.bridge.automations.ParamKind
 import io.cortexkit.alfonso.bridge.automations.PersonaName
 import io.cortexkit.alfonso.bridge.automations.Question as FlowQuestion
 import io.cortexkit.alfonso.bridge.automations.Reaches
@@ -256,6 +258,14 @@ class FeatureWordsTest {
     }
 
     @Test
+    fun `until when a moment that a template asks for may lie`() {
+        fun asks(seconds: Long?) = Finished.text(flows.asksFor(AsksFor(TheirWords("When"), ParamKind.Moment(seconds), true)).label)
+        assertEquals("A time within the next 4 weeks, 2 days", asks(30L * 24 * 3600))
+        assertEquals("A time within the next 3 hours, 20 minutes", asks(12_000))
+        assertEquals("A time", asks(null))
+    }
+
+    @Test
     fun `who may make a copy of a template`() {
         fun makers(vararg titles: String?) =
             Finished.text(flows.makers(Makers.Personas(titles.mapIndexed { place, title -> PersonaName("$place", title?.let(::TheirWords)) })))
@@ -272,13 +282,18 @@ class FeatureWordsTest {
     @Test
     fun `how much of a subscription is left`() {
         fun used(percent: Double, tone: Tone, resetsAt: Long?) = Finished.text(quotas.used(Limit("l", LimitName.Week, percent, tone, resetsAt), now))
-        assertEquals("37.5% · in 2h 13m", used(37.5, Tone.Plenty, now + 2 * HOUR + 13 * MINUTE))
-        assertEquals("88% · in 1d 6h", used(88.0, Tone.Tight, now + 30 * HOUR))
-        assertEquals("10% · in 6d", used(10.0, Tone.Plenty, now + 6 * DAY))
+        assertEquals("37.5% used · in 2h 13m", used(37.5, Tone.Plenty, now + 2 * HOUR + 13 * MINUTE))
+        assertEquals("88% used · in 1d 6h", used(88.0, Tone.Tight, now + 30 * HOUR))
+        assertEquals("10% used · in 6d", used(10.0, Tone.Plenty, now + 6 * DAY))
         assertEquals("Used up · back in 2h", used(100.0, Tone.UsedUp, now + 2 * HOUR))
-        assertEquals("no time stands beside a number that is old", "100%", used(100.0, Tone.Tight, now - 1))
+        assertEquals("no time stands beside a number that is old", "100% used", used(100.0, Tone.Tight, now - 1))
         fun below(name: LimitName) = Finished.text(quotas.below(Shows.Limit(name, 0.5, Tone.Plenty)))
-        assertEquals(listOf("week left", "5 hours left", "day left", "“Opus” left"), listOf(LimitName.Week, LimitName.Hours(5), LimitName.Day, LimitName.Named("Opus")).map(::below))
+        assertEquals(
+            listOf("Weekly limit left", "5-hour limit left", "1-hour limit left", "Daily limit left", "3-day limit left", "Monthly limit left", "90-minute limit left", "“Opus” left", "Limit left"),
+            listOf(
+                LimitName.Week, LimitName.Hours(5), LimitName.Hours(1), LimitName.Day, LimitName.Days(3), LimitName.Month, LimitName.Minutes(90), LimitName.Named("Opus"), LimitName.Unnamed,
+            ).map(::below),
+        )
         val together = Together(LimitName.Week, 2, 0.94, listOf(0.6, 0.46), Tone.Plenty)
         assertEquals("Week together", Finished.text(quotas.together(together)))
         assertEquals("0.9 of 2 left", Finished.text(quotas.left(together)))
@@ -379,7 +394,7 @@ class FeatureWordsTest {
     @Test
     fun `a permission that doesn't count on a computer yet`() {
         fun waits(waiting: Waiting?) =
-            PermissionWords.waiting(Place(PermissionComputer(ComputerKey("k"), "home-pc", null), Seen.WithTheList, PlaceState.Allowed, null, waiting, true, null))
+            PermissionWords.waiting(Place(PermissionComputer(ComputerKey("k"), "home-pc", null), Seen.WithTheList, PlaceState.Allowed, null, waiting, true, null, readProblem = null))
         assertEquals("Needs your confirmation on home-pc", Finished.text(waits(Waiting.NeedsCheck)!!))
         assertEquals("Doesn’t count on home-pc yet", Finished.text(waits(Waiting.Other)!!))
         assertNull(waits(null))

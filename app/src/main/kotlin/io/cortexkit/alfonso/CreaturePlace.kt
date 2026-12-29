@@ -93,6 +93,7 @@ internal fun WithBarOf(
                     },
                     note = note,
                     onCursor = onCursor,
+                    troubleActions = rememberCauseActions(navigator),
                     page = page,
                 )
             }

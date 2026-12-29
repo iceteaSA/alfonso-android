@@ -47,8 +47,8 @@ public final class InChatSays extends Table {
   public boolean dropped() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InChatNote note() { return note(new io.cortexkit.alfonso.bridge.flat.InChatNote()); }
   public io.cortexkit.alfonso.bridge.flat.InChatNote note(io.cortexkit.alfonso.bridge.flat.InChatNote obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.PairOfFixedTextAndText delivery() { return delivery(new io.cortexkit.alfonso.bridge.flat.PairOfFixedTextAndText()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfFixedTextAndText delivery(io.cortexkit.alfonso.bridge.flat.PairOfFixedTextAndText obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndText delivery() { return delivery(new io.cortexkit.alfonso.bridge.flat.PairOfTextAndText()); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndText delivery(io.cortexkit.alfonso.bridge.flat.PairOfTextAndText obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InChatLetter rows(int j) { return rows(new io.cortexkit.alfonso.bridge.flat.InChatLetter(), j); }
   public io.cortexkit.alfonso.bridge.flat.InChatLetter rows(io.cortexkit.alfonso.bridge.flat.InChatLetter obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int rowsLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }

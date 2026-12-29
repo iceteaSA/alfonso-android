@@ -177,6 +177,39 @@ fn an_alert_that_comes_after_an_update_and_before_the_first_start_shows_its_text
 }
 
 #[test]
+fn a_file_of_version_2_keeps_its_sender_keys_when_names_are_added() {
+    let mut phone = updated(2);
+    let first = from_mila("after-update");
+    let sent = envelope(
+        "delivery",
+        "after-update",
+        &base64(&FIRST.seal_to(PHONE, first.to_string().as_bytes())),
+    );
+    assert_eq!(shown(phone.get(&sent)).text, "Which?");
+    let connection = Connection::open(phone.folder.file("alerts.db")).unwrap();
+    let name = || {
+        connection
+            .query_row(
+                "SELECT name FROM computers WHERE computer = ?1",
+                [STUDIO],
+                |row| row.get::<_, Option<String>>(0),
+            )
+            .unwrap()
+    };
+    assert_eq!(name(), None);
+    phone
+        .alerts
+        .rename_senders(&[(computer(STUDIO), PAIRING, Some("Harbour".into()))])
+        .unwrap();
+    assert_eq!(name().as_deref(), Some("Harbour"));
+    phone
+        .alerts
+        .forget_computer(&computer(STUDIO), PAIRING)
+        .unwrap();
+    assert_eq!(name(), None);
+}
+
+#[test]
 fn a_file_of_version_1_opens_with_everything_in_it() {
     let phone = updated(1);
     let alerts = &phone.alerts;

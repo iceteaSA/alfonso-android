@@ -234,6 +234,30 @@ fn write_row(to: &mut String, row: &Row) {
 
 /// A notice of the watch is about one Fonso.
 #[test]
+fn service_connection_checks_record_the_new_wording() {
+    let check = |file: &str| {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
+        serde_json::from_slice::<Value>(&fs::read(root.join(file)).unwrap()).unwrap()
+    };
+    let details = "Connects to mcp.linear.app\nNeeds no sign-in\nIts tools are listed after you connect. Each one asks you first, unless the service says that it only reads.";
+    let one = check("shared-permissions-writing-v1/check-one-plugin.json");
+    assert_eq!(
+        one["reply"]["result"]["card_section"],
+        format!("Alpha\n{details}")
+    );
+    let two = check("shared-permissions-writing-v1/check-two-plugins.json");
+    assert_eq!(
+        two["reply"]["result"]["card_section"],
+        format!("Alpha\n{details}\n\nBeta\n{details}")
+    );
+    let check = check("plugin-access-v1/check.json");
+    assert_eq!(
+        check["two_candidates"]["result"]["card_section"],
+        format!("Linear\n{details}\n\nNotion\n{details}")
+    );
+}
+
+#[test]
 fn every_recorded_notice_leads_to_a_reading() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("fixtures");
     let mut count = 0;

@@ -20,6 +20,7 @@ import io.cortexkit.alfonso.bridge.connections.Facts
 import io.cortexkit.alfonso.bridge.connections.PartOfPolicies
 import io.cortexkit.alfonso.bridge.connections.PartOfSandbox
 import io.cortexkit.alfonso.bridge.connections.Policies
+import io.cortexkit.alfonso.bridge.connections.Reach
 import io.cortexkit.alfonso.bridge.connections.Refused
 import io.cortexkit.alfonso.bridge.connections.Removal
 import io.cortexkit.alfonso.bridge.connections.RuleEffect
@@ -283,7 +284,7 @@ private fun RuleSheet(rule: RuleRow, faces: List<FaceOf>, does: (OnConnections) 
         RowsCard {
             Row(say(ConnectionWords.whoLine(rule.who)), start = startOf(rule.who, faces), over = say(ConnectionWords.whoLabel()))
             Row(say(ConnectionWords.actionLine(rule.action)), over = say(ConnectionWords.whatLabel()))
-            Row(reachOf(rule.reach), over = say(ConnectionWords.toLabel()))
+            Row(reachOf(rule.reach), over = if (rule.reach == Reach.Everything) null else say(ConnectionWords.toLabel()))
             Row(say(ConnectionWords.ruleEffect(rule.effect)), tone = toneOf(rule.effect), over = say(ConnectionWords.ruleHeading()), note = lines(ConnectionWords.ruleNotes(rule).map { say(it) }), noteTone = Tone.Soft)
         }
         rule.stoppedBy?.rule?.let { by -> RowsCard { ARule(by, faces) {} } }

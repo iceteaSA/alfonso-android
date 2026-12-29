@@ -315,6 +315,18 @@ impl Question {
                     self.sends_the_answer();
                 }
             }
+            Event::SendWords { page } => {
+                if self.page_can(|can| can.send_words) {
+                    let is_of_now = page >= self.shown.1;
+                    if is_of_now && self.half.chosen.take().is_some() {
+                        self.armed = None;
+                        self.has_changed();
+                    }
+                    if self.second_tap(Armed::Answer, page) {
+                        self.sends_the_answer();
+                    }
+                }
+            }
             Event::Dismiss { page } => {
                 if self.page_can(|can| can.dismiss) && self.second_tap(Armed::Dismiss, page) {
                     self.dismisses();

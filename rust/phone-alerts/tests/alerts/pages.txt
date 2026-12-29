@@ -1,0 +1,37 @@
+ask-delivery | Ada | A decision needs you | A decision needs you | Asks
+ask-delivery-question | Alfonso | Should the operator approve the launch? | A decision needs you | Asks
+ask-delivery-question-cut | Alfonso | =question | A decision needs you | Asks
+ask-delivery-no-question | Alfonso | A decision needs you | A decision needs you | Asks
+ask-delivery-question-over-budget | Alfonso | A decision needs you | A decision needs you | Asks
+ask-delivery-unresolved | Alfonso | Should the operator approve the launch? | A decision needs you | Asks
+ask-thread-update | Ada | On “Should the operator approve the launch?”: The launch is ready. Checks passed. | An ask has an update | Asks
+elicitation-delivery | Grace | A decision needs you | A decision needs you | Approvals
+card-consent-delivery | Grace | Approve on this phone<br>Grace in project CortexKit | A decision needs you | Approvals
+card-secret-use-delivery | Grace | Approve secret use<br>Grace in project CortexKit | A decision needs you | Approvals
+card-quiet-delivery | Grace | Approve secret use<br>Grace in project CortexKit | A decision needs you | Approvals
+card-sandbox-escape-worker-delivery | Grace | A worker of Grace asks to run a command outside its sandbox | A decision needs you | Approvals
+card-sandbox-escape-head-delivery | Grace | Grace asks to run a command outside its sandbox | A decision needs you | Approvals
+card-round-0-delivery | Alfonso | Approve a settings change | A decision needs you | Approvals
+card-round-1-delivery | Alfonso | Approve a settings change | A decision needs you | Approvals
+review-reply-one-note | Ada | Replied to your note on plan.md | You have a new notice | Notices
+review-reply-multi-note | Ada | Replied to 3 notes on plan.md | You have a new notice | Notices
+room-mention | Host in Release planning | Deploy window moved @operator, please confirm | You were mentioned in a room | Notices
+room-mention-floor | Host in Release planning | You have the floor | You were mentioned in a room | Notices
+room-mention-unregistered | Host in Release planning | Deploy window moved @operator, please confirm | You were mentioned in a room | Notices
+scoped-delivery | Alfonso | Approve a settings change | A decision needs you | Approvals
+shared-a-delivery | Alfonso | Approve a settings change | A decision needs you | Approvals
+shared-b-delivery | Alfonso | Approve a settings change | A decision needs you | Approvals
+unscoped-delivery | Alfonso | Approve a settings change | A decision needs you | Approvals
+long-card-delivery | Alfonso | Approve a settings change | A decision needs you | Approvals
+notice_budget_2000_character_body | agent-a | =title and body | You have a new notice | Notices
+notice_summary_budget_180_notices | Alfonso | 180 notices from head-179, head-178 and others. | You have new notices | Notices
+urgent_agent_notice | Ada | Release validation failed<br>The checkout smoke test failed. Please review the release before publishing. | You have a new notice | Notices
+attention_summary_three_notices_two_senders | Alfonso | 3 notices from Ada and Grace. | You have new notices | Notices
+urgent_system_notice | Alfonso | Nightly backup failed<br>The backup disk is full. Free space before the next scheduled backup. | You have a new notice | Notices
+attention_with_key | head-a | Release is blocked | You have a new notice | Notices
+attention_without_key | head-a | Attention without a key | You have a new notice | Notices
+urgent | head-a | Urgent without a key | You have a new notice | Notices
+key_update_escalation | head-a | Needs approval now | You have a new notice | Notices
+key_update_coalesced | head-a | Build needs input | You have a new notice | Notices
+attention_summary | Alfonso | 2 notices from head-a. | You have new notices | Notices
+confirmation send | Alfonso | A confirmation is waiting | A confirmation is waiting | Approvals

@@ -23,7 +23,9 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -32,6 +34,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -77,12 +80,13 @@ fun DeskRail(
     ) {
         menuButton()
         RoundButton(Sign.Grid, say(R.string.history_all_fonsos), showsEveryone, isSelected = showsAll, isHeading = true)
+        val scroll = rememberLazyListState()
         LazyColumn(
-            Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally,
+            Modifier.weight(1f), scroll, horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(7.dp), contentPadding = PaddingValues(vertical = 6.dp, horizontal = 5.dp),
         ) {
             items(home?.rows.orEmpty(), key = { it.fonso.text }) { row ->
-                RailFonso(row, !showsAll && home?.facts?.chosen == row.fonso) { picks(row.fonso) }
+                RailFonso(row, scroll, !showsAll && home?.facts?.chosen == row.fonso) { picks(row.fonso) }
             }
         }
         RoundButton(Sign.Bell, say(R.string.bell_title), opensBell, count = waiting)
@@ -91,7 +95,7 @@ fun DeskRail(
 }
 
 @Composable
-private fun RailFonso(row: HomeRow, isChosen: Boolean, pick: () -> Unit) {
+private fun RailFonso(row: HomeRow, scroll: LazyListState, isChosen: Boolean, pick: () -> Unit) {
     val name = say(fonsoName(row.name))
     val stands = timed { now -> HomeWords.standing(row, now).let { it.copy(words = it.words.then(HomeWords.badge(row.badge))) } }
     val interaction = remember { MutableInteractionSource() }
@@ -110,7 +114,7 @@ private fun RailFonso(row: HomeRow, isChosen: Boolean, pick: () -> Unit) {
         // It also shows the finger and the focus of a keyboard. A round clip around everything would cut the number off.
         Box(Modifier.matchParentSize().then(ground).clip(CircleShape).indication(interaction, LocalIndication.current))
         Box(Modifier.alpha(if (row.quiet == Quiet.Asleep || row.quiet == Quiet.AsleepForRestart) 0.5f else 1f)) { Face(row.face.shown(), whose = row.fonso.text) }
-        Box(Modifier.align(Alignment.TopEnd).clearAndSetSemantics {}) {
+        Box(Modifier.align(Alignment.TopEnd).goesWithFace(scroll, row.fonso.text).clearAndSetSemantics {}) {
             when {
                 row.badge.waiting > 0L -> Number(row.badge.waiting, if (row.badge.stopping > 0L) Tone.Brick else Tone.Amber)
                 row.standing is Standing.Failed -> Dot(Stands.Wrong)
@@ -118,4 +122,19 @@ private fun RailFonso(row: HomeRow, isChosen: Boolean, pick: () -> Unit) {
             }
         }
     }
+}
+
+/** A [Face] in a row. */
+private val FACE = 38.dp
+
+/**
+ * For the small number that says how much waits at a Fonso, above the middle of its face. At the lower end of the rail it would stay in sight when
+ * the face has left. It fades while the second quarter of the face goes, and with less of the face than that it's gone. How far the rail is scrolled
+ * is read while drawing, so that scrolling composes nothing.
+ */
+private fun Modifier.goesWithFace(scroll: LazyListState, key: String) = graphicsLayer {
+    val item = scroll.layoutInfo.visibleItemsInfo.find { it.key == key } ?: return@graphicsLayer
+    val face = FACE.toPx()
+    val seen = scroll.layoutInfo.viewportEndOffset - (item.offset + (item.size - face) / 2)
+    alpha = (seen / (face / 4) - 1f).coerceIn(0f, 1f)
 }

@@ -256,9 +256,10 @@ private fun TitleAndButtons(title: Words, lines: Int, start: (@Composable () -> 
     ) { (words, first, last), constraints ->
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val one = first.measure(loose)
-        val other = last.measure(loose)
         val gap = 13.dp.roundToPx()
         val from = if (one.width == 0) 0 else one.width + gap
+        // Two buttons with long words and large letters don't fit beside each other. The second one then has two lines.
+        val other = last.measure(loose.copy(maxWidth = maxOf(0, constraints.maxWidth - from)))
         val room = constraints.maxWidth - from - if (other.width == 0) 0 else other.width + gap
         // A title that would break inside of a word stands below the buttons.
         val isBelow = words.minIntrinsicWidth(constraints.maxHeight) > room

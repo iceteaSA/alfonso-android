@@ -113,7 +113,10 @@ impl Written {
     /// How its row looks, without the name of its computer. Written by hand from the samples.
     fn expected(&self, computer: &ComputerKey) -> Row {
         let (cedar, marble) = (fonso(self.cedar), fonso(self.marble));
-        let text = |text: &str| CardText(text.to_owned());
+        let text = |text: &str| CardText {
+            text: text.to_owned(),
+            at: phone_approval::At::AsWritten,
+        };
         let worker = || Who::Worker {
             of: cedar.clone(),
             title: Some(text("Water the beds")),
@@ -191,6 +194,7 @@ impl Written {
             },
             by,
             computer: None,
+            wording: None,
         }
     }
 

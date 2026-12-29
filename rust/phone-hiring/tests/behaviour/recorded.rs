@@ -487,6 +487,7 @@ fn nothing_recorded_is_forgotten() {
         "configuration-titles-answered-phone",
         "configuration-titles-legacy-ask",
         "configuration-titles-pending-phone",
+        "configuration-new-persona-on-base-paired-desktop",
         "configuration-untitled-answered-phone",
         "configuration-untitled-pending-phone",
         "desktop-pending-compose",
@@ -495,7 +496,7 @@ fn nothing_recorded_is_forgotten() {
         "persona-choices-before-hire",
         "persona-choices-paired-desktop",
     ];
-    assert_eq!(samples(APP).len(), 98);
+    assert_eq!(samples(APP).len(), 99);
     for (name, case) in samples(APP).iter().chain(&samples(PERSONA)) {
         let is_known = case["request"]["method"] == "agent.hire"
             || elsewhere.contains(&name.as_str())

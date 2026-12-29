@@ -16,7 +16,7 @@ use crate::limits::{
     TOKEN_TRIES, TOKEN_TRY,
 };
 use crate::owed::Owed;
-use crate::page::{CameraPage, Doing, Page, State, Why};
+use crate::page::{CameraPage, Doing, Failure, Page, State, Why};
 use crate::permission::{GiveBack, Permission};
 use crate::provider::{self, Heard};
 use crate::turn::Turn;
@@ -100,6 +100,8 @@ pub(crate) struct Call {
     camera: Camera,
     words: Words,
     doing: Option<Doing>,
+    /// Set only when an answer from Voice and Media is ending this call.
+    causes: Option<phone_causes::Reasons>,
     /// When the minute without a word began.
     quiet_since: Millis,
 }
@@ -190,6 +192,7 @@ impl Call {
             words: Words::default(),
             doing: None,
             quiet_since: Millis::MIN,
+            causes: None,
         }
     }
 
@@ -440,8 +443,14 @@ impl Call {
             Watched::LookingUp => self.doing = Some(Doing::LookingUp),
             Watched::PassedOn => self.doing = Some(Doing::PassedOn),
             Watched::Ended(failure) => {
-                let why = failure.and_then(|failure| failure.why_ended());
-                return Some(why.unwrap_or(Why::ComputerEnded));
+                let Some(failure) = failure else {
+                    return Some(Why::ComputerEnded);
+                };
+                let why = failure.why_ended().unwrap_or(Why::ComputerEnded);
+                return Some(self.fails(Failure {
+                    why,
+                    causes: failure.causes,
+                }));
             }
             Watched::Say(id, text) => {
                 if let Some(google) = &mut self.google {
@@ -481,9 +490,14 @@ impl Call {
                 let news = self.google.as_mut()?.begins(turn);
                 self.has_news(news, turn)
             }
-            (Attached::Never(why), _) => Some(why),
+            (Attached::Never(failure), _) => Some(self.fails(failure)),
             _ => None,
         }
+    }
+
+    fn fails(&mut self, failure: Failure) -> Why {
+        self.causes = failure.causes;
+        failure.why
     }
 
     fn why_not_granted(&self, refusal: &Refusal) -> Why {
@@ -558,7 +572,10 @@ impl Call {
                     self.tries = 0;
                     return None;
                 }
-                return Some(refusal.why_not_started());
+                return Some(self.fails(Failure {
+                    why: refusal.why_not_started(),
+                    causes: refusal.causes,
+                }));
             }
             Outcome::LeftOut => return Some(Why::CouldNotStart),
             Outcome::DidNotRun => {
@@ -803,6 +820,7 @@ impl Call {
             is_connecting_again: self.is_running() && !self.is_connected(),
             closes_by_itself: false,
             can_try_again: false,
+            causes: None,
         }
     }
 
@@ -861,6 +879,7 @@ impl Call {
             is_connecting_again: false,
             closes_by_itself,
             can_try_again,
+            causes: self.causes.take(),
             ..self.page()
         };
         let give_back = if was_running {

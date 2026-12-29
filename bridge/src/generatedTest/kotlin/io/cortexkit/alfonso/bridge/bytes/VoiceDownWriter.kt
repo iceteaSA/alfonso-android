@@ -97,6 +97,12 @@ internal class VoiceDownWriter(private val all: DownWriter, to: FlatBufferBuilde
             FlatInVoiceWhy.addCard(to, card)
             FlatInVoiceWhy.endInVoiceWhy(to)
         }
+        is WhyOfVoice.SpendingNotChecked -> {
+            FlatInVoiceWhy.startInVoiceWhy(to)
+            FlatInVoiceWhy.addVariant(to, FlatInVoiceWhyVariant.SpendingNotChecked)
+            FlatInVoiceWhy.addUnsettled(to, from.unsettled)
+            FlatInVoiceWhy.endInVoiceWhy(to)
+        }
         WhyOfVoice.ModelListWithdrawn -> {
             FlatInVoiceWhy.startInVoiceWhy(to)
             FlatInVoiceWhy.addVariant(to, FlatInVoiceWhyVariant.ModelListWithdrawn)

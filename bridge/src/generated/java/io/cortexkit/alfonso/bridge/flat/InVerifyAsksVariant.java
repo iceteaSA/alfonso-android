@@ -6,10 +6,11 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InVerifyAsksVariant {
   private InVerifyAsksVariant() { }
   public static final int Text = 0;
-  public static final int Review = 1;
-  public static final int CannotBeShown = 2;
+  public static final int Words = 1;
+  public static final int Review = 2;
+  public static final int CannotBeShown = 3;
 
-  public static final String[] names = { "Text", "Review", "CannotBeShown", };
+  public static final String[] names = { "Text", "Words", "Review", "CannotBeShown", };
 
   public static String name(int e) { return names[e]; }
 }

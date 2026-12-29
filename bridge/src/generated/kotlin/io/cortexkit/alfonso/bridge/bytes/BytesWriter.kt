@@ -67,9 +67,11 @@ internal class BytesWriter(private val all: UpWriter, to: FlatBufferBuilder) : W
     fun arrived(from: Arrived): Int {
         val what = came(from.what)
         val onScreen = places(from.onScreen) { text(it) }
+        val language = text(from.language)
         FlatArrived.startArrived(to)
         FlatArrived.addWhat(to, what)
         FlatArrived.addOnScreen(to, onScreen)
+        FlatArrived.addLanguage(to, language)
         return FlatArrived.endArrived(to)
     }
 

@@ -694,6 +694,7 @@ impl Player {
             offers,
             reviews_presence: false,
             marks_presence: false,
+            words_presence: false,
             is_quantum_safe: false,
         };
         self.reply(Some(session), Report::Offers(session, announced), now);

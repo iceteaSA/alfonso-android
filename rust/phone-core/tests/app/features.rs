@@ -766,6 +766,7 @@ fn what_a_computer_offers_ends_with_its_session() {
             offers: Offers::new([("aft", "shells.watch")], true),
             reviews_presence: true,
             marks_presence: true,
+            words_presence: true,
             is_quantum_safe: false,
         },
     ));
@@ -773,13 +774,13 @@ fn what_a_computer_offers_ends_with_its_session() {
     let announces = |scene: &Scene| {
         let facts = scene.facts();
         let its = facts.computer_with_key(&key_of(0).into());
-        its.map(|its| (its.reviews_presence, its.marks_presence))
+        its.map(|its| (its.reviews_presence, its.marks_presence, its.words_presence))
     };
-    assert_eq!(announces(&scene), Some((true, true)));
+    assert_eq!(announces(&scene), Some((true, true, true)));
     scene.driver().has_a_session(&key_of(0).into());
     scene.settle();
     assert_eq!(offer(&scene), Offer::NotKnownYet);
-    assert_eq!(announces(&scene), Some((false, false)));
+    assert_eq!(announces(&scene), Some((false, false, false)));
 }
 
 #[test]

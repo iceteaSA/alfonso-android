@@ -151,6 +151,8 @@ data class Row(
      * same.
      */
     val computer: ComputerName?,
+    /** What is read instead of the filed text, without changing how this row is matched. */
+    val wording: EntryWording?,
 )
 
 /** A Fonso. Its picture is found by its id. */
@@ -340,6 +342,8 @@ data class Answer(
      * They are only there for an answer that was given to last. Whether it still counts is said by that page alone.
      */
     val permissionsOf: List<Named>,
+    /** The entry's words in the current language; its original text is still available. */
+    val wording: EntryWording?,
 )
 
 /** A text with its name. */

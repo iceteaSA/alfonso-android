@@ -167,9 +167,9 @@ object JoinWords {
         }
     }
 
-    private fun paired(page: Page.Paired): Heading = when (page.proof) {
+    private fun paired(page: Page.Paired): Heading = when (val proof = page.proof) {
         Proof.NotKnownYet, Proof.Accepted -> Heading(say(R.string.paired_title, called(page.name)), say(R.string.paired_text, called(page.name)))
-        is Proof.NotAccepted -> Heading(say(R.string.proof_title, called(page.name)), say(R.string.proof_text, called(page.name)))
+        is Proof.NotAccepted -> Heading(say(R.string.proof_title, called(page.name)), notConfirmed(proof.why, ComputerName(page.name, null)))
     }
 
     // ---- Pairing by comparing codes, which another computer confirms ----
@@ -292,8 +292,17 @@ object JoinWords {
         )
     }
 
-    /** What it means that a computer doesn't trust this phone, on the home page of somebody who has only that one. */
-    fun notConfirmed(computer: ComputerName?): Sentence = say(R.string.proof_text, computer.calledComputer())
+    /**
+     * What it means that a computer doesn't trust this phone, on the page after the pairing and on the home page of somebody who has only that one.
+     * Below some reasons the phone can still do something, or nobody knows yet that it can't, and [why] says so.
+     */
+    fun notConfirmed(reason: ProofReason, computer: ComputerName?): Sentence = say(
+        when (reason) {
+            ProofReason.RevokedLater, ProofReason.Invalid, ProofReason.ListTooOld -> R.string.proof_text_only
+            ProofReason.Unlocked, ProofReason.NotHardware, ProofReason.Revoked, ProofReason.OtherApp, ProofReason.Other -> R.string.proof_text
+        },
+        computer.calledComputer(),
+    )
 
     /** Why a computer doesn't trust this phone. */
     fun why(reason: ProofReason, computer: ComputerName?): Sentence = when (reason) {

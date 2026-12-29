@@ -53,6 +53,7 @@ internal class VoiceReader(private val all: DownReader) {
     fun inVoiceWhy(from: FlatInVoiceWhy): WhyOfVoice = when (val variant = from.variant()) {
         FlatInVoiceWhyVariant.NothingSaid -> WhyOfVoice.NothingSaid
         FlatInVoiceWhyVariant.SpendingLimit -> WhyOfVoice.SpendingLimit(card = from.card())
+        FlatInVoiceWhyVariant.SpendingNotChecked -> WhyOfVoice.SpendingNotChecked(unsettled = from.unsettled())
         FlatInVoiceWhyVariant.ModelListWithdrawn -> WhyOfVoice.ModelListWithdrawn
         FlatInVoiceWhyVariant.ModelListUnchecked -> WhyOfVoice.ModelListUnchecked
         FlatInVoiceWhyVariant.ModelListMissing -> WhyOfVoice.ModelListMissing

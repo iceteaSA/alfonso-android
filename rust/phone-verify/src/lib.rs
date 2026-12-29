@@ -12,8 +12,9 @@
 //!
 //! Three rules stand above everything else here:
 //!
-//! 1. **Nothing is signed that wasn't on the screen.** What is shown and what is signed come from the same reading of the same
-//!    notice, which nothing changes afterwards. Another text under the same id is another request with another sheet.
+//! 1. **Nothing is signed that wasn't on the screen.** What is signed is the original question. It's on the screen itself, or as a
+//!    translation whose English is the original, letter for letter. Another original text under the same id is another request with
+//!    another sheet.
 //! 2. **A yes never becomes a no, and a no never becomes a yes.** An answer that may have arrived is only ever repeated, with the same
 //!    bytes. That holds as long as the app runs, also when it was in the back meanwhile.
 //! 3. **There's always a way out of the sheet.** Whatever has failed, the person can leave without an answer.

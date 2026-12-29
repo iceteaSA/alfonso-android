@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/app-texts.py import. A change belongs into the translation that it was made of. -->
+<!-- Lint's list of German misspellings has "seit dem", which is right before a noun. And French says "one" also of zero, but nothing happens every 0 hours. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity,Typos">
+    <string name="page_page">Page</string>
+    <string name="page_source">Code source</string>
+    <string name="page_more">Plus</string>
+    <string name="page_leave">Fermer</string>
+    <string name="page_share">Partager</string>
+    <string name="page_save">Enregistrer</string>
+    <string name="page_preparing">Préparation de la page sur %1$s</string>
+    <string name="page_cannot_show">Cette page ne peut pas s’afficher.</string>
+    <string name="page_not_prepared">Impossible de préparer cette page.</string>
+    <string name="page_no_answer">La page ne répond pas.</string>
+    <string name="page_stop">Arrêter</string>
+    <string name="page_stopped">L’affichage de la page a été interrompu.</string>
+    <string name="page_stopped_do">Choisissez « Réessayer » pour afficher de nouveau la page.</string>
+    <string name="page_try_again">Réessayer</string>
+    <string name="page_lighter">3D et WebAssembly désactivés</string>
+    <string name="page_not_apart">Ce téléphone ne peut pas isoler les scripts d’une page de ceux des autres. Ils sont donc désactivés.</string>
+    <string name="page_old">Le composant d’Android qui affiche les pages web n’est pas à jour sur ce téléphone. Les scripts de la page sont donc désactivés. Mettez « Android System WebView » à jour dans Google Play.</string>
+    <string name="page_run_fully">Tout exécuter</string>
+    <string name="page_run_ask">Tout exécuter sur cette page ?</string>
+    <string name="page_run_risk">Ce choix active les graphismes 3D, WebAssembly et des scripts plus rapides. Ces fonctions du navigateur sont les plus exploitées dans les attaques contre les téléphones. Ne choisissez « Tout exécuter » que pour les pages de confiance.</string>
+    <string name="page_run_remembered">Votre choix sera enregistré pour cette page. Si elle change, le téléphone vous redemandera de choisir.</string>
+    <string name="page_address_ask">Ouvrir cette adresse dans votre navigateur ?</string>
+    <string name="page_address_note">La page a demandé à ouvrir cette adresse. Le navigateur utilisera vos sessions habituelles.</string>
+    <string name="page_cancel">Annuler</string>
+    <string name="page_open">Ouvrir</string>
+</resources>

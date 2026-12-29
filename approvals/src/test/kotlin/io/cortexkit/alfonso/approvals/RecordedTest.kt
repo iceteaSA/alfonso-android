@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.approval.ChoicesVersion
 import io.cortexkit.alfonso.bridge.approval.FieldState
 import io.cortexkit.alfonso.bridge.approval.Fonso
 import io.cortexkit.alfonso.bridge.approval.Kind
+import io.cortexkit.alfonso.bridge.approval.Offer
 import io.cortexkit.alfonso.bridge.approval.Page
 import io.cortexkit.alfonso.bridge.approval.TextIs
 import io.cortexkit.alfonso.bridge.approval.Version
@@ -78,6 +79,8 @@ class RecordedTest : AllowingTest() {
                 it.kind == Kind.SandboxEscape -> it.copy(title = null, prompt = null)
                 // The typed media question speaks for the request; the transport target isn't an additional fact.
                 it.media != null -> it.copy(target = null)
+                // What a lasting yes would cover. Where no yes lasts, it says nothing.
+                it.tool?.covers != null && page.options.count(Offer::allows) < 2 -> it.copy(tool = it.tool!!.copy(covers = null))
                 else -> it
             }
         }
@@ -156,6 +159,7 @@ class RecordedTest : AllowingTest() {
         val NOT_FOR_PEOPLE = setOf(
             // What a tap gives back, and what finds something.
             "approval.Page.id", "approval.Offer.id", "approval.Thing.id", "approval.Section.key", "approval.Switch.id", "approval.Yes.things", "approval.Signed.length",
+            "approval.At\$Card.path",
             "approval.Target.id", "signed.Choice.id", "signed.Choice.grantId", "signed.Request.id", "signed.InstallRequest.id", "signed.InstallPermission.requestId",
             "signed.VaultAccess.requestId", "signed.Install.vault",
             // Codes for which there is a sentence or a sign.

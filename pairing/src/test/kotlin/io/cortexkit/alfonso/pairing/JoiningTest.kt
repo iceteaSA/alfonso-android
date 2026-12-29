@@ -442,6 +442,7 @@ class JoiningTest : ScreenTest() {
     fun `each button of the other pages`() {
         taps(Page.Joining(Trouble.NoConnection), "Try again" to OnJoining.TryAgain, "Cancel" to OnJoining.Close)
         taps(Page.WaitingForApproval("4071 9385", now, Stopping.No), "Cancel request" to OnJoining.StopWaiting)
+        taps(Page.WaitingForApproval("4071 9385", now, Stopping.AlreadyIn), "Sign out" to ToJoining.SignOut)
         taps(noComputer, "Share the link" to ToJoining.ShareLink, "Copy the link" to ToJoining.CopyLink, "Sign out" to ToJoining.SignOut)
         taps(Page.NoComputer(true), "Remove this phone" to ToJoining.SignOut, "Add a computer" to OnJoining.Close)
         val pairing = Page.Pairing("home-pc", false, Phase.DidItAccept)

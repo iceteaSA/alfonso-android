@@ -26,6 +26,7 @@ pub(crate) struct Names {
     pub fonsos: Vec<Fonso>,
     /// The id of this phone, as the computers write it down.
     pub own_device: Option<Arc<str>>,
+    pub language: phone_causes::Language,
 }
 
 impl Names {
@@ -110,6 +111,7 @@ impl Names {
             given: entry.given(),
             by: self.by(&entry.by, lane),
             computer: None,
+            wording: self.wording(entry, lane, true),
         };
         let mut reads = DefaultHasher::new();
         (&row.who, &row.for_whom).hash(&mut reads);
@@ -174,7 +176,18 @@ impl Names {
             is_shortened: entry.is_shortened,
             is_incomplete: !entry.is_whole,
             permissions_of,
+            wording: self.wording(entry, lane, false),
         }
+    }
+
+    fn wording(&self, entry: &Entry, lane: &Lane, for_list: bool) -> Option<crate::EntryWording> {
+        crate::EntryWording::read(
+            &entry.filed.as_ref()?.0,
+            &lane.name,
+            lane.computer.machine.as_deref(),
+            self.language,
+            for_list,
+        )
     }
 
     /// Everybody that can be chosen, by name.

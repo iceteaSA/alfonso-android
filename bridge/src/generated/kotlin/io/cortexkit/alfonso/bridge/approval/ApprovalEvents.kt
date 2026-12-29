@@ -46,11 +46,11 @@ sealed interface CheckAbout {
     data object TheCard : CheckAbout
 
     /**
-     * Programs that may always run from now on. "Always allow these programs for this project?" The card's question is
-     * about one command, and would say too little here.
+     * Programs that may always run from now on. "Always let these programs run outside the sandbox in this project?"
+     * The card's question is about one command, and would say too little here.
      */
     data class Programs(
-        /** "Always allow these programs for this project and its other worktrees?" */
+        /** "Always let these programs run outside the sandbox in this project and its other worktrees?" */
         val withWorktrees: Boolean,
     ) : CheckAbout
 }

@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.ui.checks
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.ProgressBarRangeInfo
@@ -34,6 +35,20 @@ internal class Says(owner: SemanticsOwner) {
     /** The texts as they are drawn, each with its place. */
     private val written = ArrayList<Placed>()
     val wrong = ArrayList<String>()
+
+    /**
+     * One text as it's drawn, for [Misfits].
+     *
+     * @property at where it hangs in the page. The same text has the same place in every language, as long as the page has the same parts.
+     * @property cut why somebody can't read all of it, or null.
+     * @property fits how many of its letters can be read.
+     * @property broken a word that goes on in the next line without a hyphen, because it's longer than a whole line, or null.
+     * @property misplaced a mark at the beginning of a line that belongs to the end of the one before, or the other way round, or null.
+     * @property isInButton whether it's what a button says.
+     */
+    class Drawn(val at: List<Int>, val text: String, val lines: Int, val cut: String?, val fits: Int, val broken: String?, val misplaced: String?, val isInButton: Boolean, val place: String, val beyond: String?)
+
+    val drawn = ArrayList<Drawn>()
     val text get() = lines.joinToString("\n", postfix = "\n")
 
     /** Each element alone, without what TalkBack puts together. */
@@ -148,6 +163,7 @@ internal class Says(owner: SemanticsOwner) {
                     result.didOverflowHeight -> "a line has no room"
                     else -> (0 until result.lineCount).firstOrNull { width(it) > result.size.width + 1.5f }?.let { "${part(width(it))} in ${part(result.size.width.toFloat())}" }
                 }
+                keep(one, result, written, why)
                 if (why != null && !unfolds && !one.config.contains(SemanticsProperties.EditableText) && one.config.getOrNull(Beginning) != true) wrong += "“$written” is cut off: $why"
             }
         }
@@ -157,6 +173,51 @@ internal class Says(owner: SemanticsOwner) {
             for (child in one.children) if (!child.config.isMergingSemanticsOfDescendants) down(child)
         }
         single[node.id]?.let(::down)
+    }
+
+    /** @param why it's cut off by the size of its own place, or null. */
+    private fun keep(one: SemanticsNode, result: TextLayoutResult, written: String, why: String?) {
+        val visible = one.boundsInRoot
+        val top = one.positionInRoot
+        val above = generateSequence(one) { it.parent }.toList()
+        val page = above.last()
+        // What is scrolled out of sight is still there. What anything else hides is gone.
+        val scrolls = above.firstOrNull { it.config.contains(SemanticsProperties.VerticalScrollAxisRange) }
+        val scrollsAside = above.any { it.config.contains(SemanticsProperties.HorizontalScrollAxisRange) }
+        val window = (scrolls ?: page).boundsInRoot
+        val last = result.lineCount - 1
+        val shown = minOf(top.y + one.size.height, window.bottom) - maxOf(top.y, window.top)
+        val isAmong = generateSequence(one) { it.parent }.any { it.config.contains(SemanticsActions.Expand) }
+        val cut = when {
+            one.config.contains(SemanticsProperties.EditableText) -> null
+            why != null -> why
+            // A single line can end with "…" and say nothing of it.
+            result.lineCount == 1 && result.multiParagraph.maxIntrinsicWidth > result.size.width + 1.5f -> "it ends with “…”"
+            visible.height < shown - 3 -> "something hides ${part(shown - visible.height)} of its height"
+            else -> null
+        }
+        val right = top.x + result.size.width
+        val text = result.layoutInput.text.text
+        // Chinese may break between any two characters, so only the letters of an alphabet count.
+        fun isLetter(at: Int) = at in text.indices && text[at].isLetter() && !Character.isIdeographic(text[at].code)
+        val breaks = (0 until last).map(result::getLineEnd).firstOrNull { isLetter(it - 1) && isLetter(it) }
+        val broken = breaks?.let { at -> text.substring(0, at).takeLastWhile(Char::isLetter) + "|" + text.substring(at).takeWhile(Char::isLetter) }
+        val misplaced = (0 until last).map(result::getLineEnd).firstNotNullOfOrNull { at ->
+            text.getOrNull(at)?.takeIf { it in ENDS }?.let { "a line begins with $it" } ?: text.getOrNull(at - 1)?.takeIf { it in BEGINS }?.let { "a line ends with $it" }
+        }
+        drawn += Drawn(
+            at = above.zipWithNext { child, parent -> parent.children.indexOfFirst { it.id == child.id } },
+            text = written,
+            lines = result.lineCount,
+            cut = cut?.let { if (isAmong) "$it, and a tap shows the rest" else if (one.config.getOrNull(Beginning) == true) "$it, as it's meant to: only the beginning" else it },
+            // Without the sign at the end, which takes the room of a letter.
+            fits = if (cut == null) written.length else minOf(result.getLineEnd(last, visibleEnd = true), result.getOffsetForPosition(Offset(result.size.width.toFloat(), result.size.height - 1f)) - 1),
+            broken = broken,
+            misplaced = misplaced,
+            isInButton = above.any { it.config.getOrNull(SemanticsProperties.Role).let { role -> role == Role.Button || role == Role.Tab } },
+            place = place(visible),
+            beyond = if (!scrollsAside && (right > page.size.width + 2 || top.x < -2)) "it goes from ${part(top.x)} to ${part(right)}, and the page is ${part(page.size.width.toFloat())} wide" else null,
+        )
     }
 
     private fun wordsOf(node: SemanticsNode): String {
@@ -189,6 +250,10 @@ internal class Says(owner: SemanticsOwner) {
     private companion object {
         /** 48 dp in pixels, less a hair of rounding. */
         const val LEAST = 48f * Display.PIXELS - 1.5f
+
+        /** What no line begins with, and what none ends with. */
+        const val ENDS = "，。、；：？！）」』》〉】”’»,.;:?!)]…%"
+        const val BEGINS = "（「『《〈【“‘«([„"
     }
 }
 

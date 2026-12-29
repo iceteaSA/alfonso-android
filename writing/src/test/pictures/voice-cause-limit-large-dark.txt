@@ -1,0 +1,10 @@
+button “Juniper”  12,746 44x44
+text “The spending limit for this key is reached. / Raise the limit, wait until 6:06 PM, when it starts anew, or choose a model of another provider.”, is said when it changes  80,380.7 252x265.3
+    80,380.7 252x74.7 in 2 lines The spending limit for this key is reached.
+    80,459.3 252x186.7 in 5 lines Raise the limit, wait until 6:06 PM, when it starts anew, or choose a model of another provider.
+button “Discard”  234.3,651.3 107.7x37.3
+    244.3,651.3 87.7x37.3 Discard
+button “Open approval”  147.7,696.7 194.3x42.3
+    160.7,702.7 168.3x30.3 Open approval
+button “Try again”  207,744.7 135x42.3
+    220,750.7 109x30.3 Try again

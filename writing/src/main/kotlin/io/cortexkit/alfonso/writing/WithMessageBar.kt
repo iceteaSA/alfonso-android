@@ -91,7 +91,8 @@ data class InRoom(val names: List<NameInRoom>, val offersAll: Boolean, val answe
 @Composable
 fun WithMessageBar(
     core: Core, writings: Writings, exchange: Exchange, written: Written, goes: (ToWriting) -> Unit, onCreature: (OnCreature) -> Unit = {},
-    note: (@Composable () -> Unit)? = null, onCursor: (Boolean) -> Unit = {}, page: @Composable (Covered) -> Unit,
+    note: (@Composable () -> Unit)? = null, onCursor: (Boolean) -> Unit = {},
+    troubleActions: io.cortexkit.alfonso.ui.things.TroubleActions? = null, page: @Composable (Covered) -> Unit,
 ) {
     val place = remember(writings, written.field) { writings.of(written.field) }
     val writing = place.writing
@@ -231,6 +232,7 @@ fun WithMessageBar(
         // The core says it a moment after the finger, and the person mustn't wait for that.
         strip = facts?.strip ?: hold?.let { speaking.recording }?.let { Strip.Recording(it, since) },
         offers = facts?.offers,
+        trouble = facts?.trouble,
         held = when {
             hold != null -> Held(hold.letGoCancels, hold.hasButtons)
             // It has just been let go, and the core is about to say what comes of it.
@@ -288,6 +290,7 @@ fun WithMessageBar(
                     }
                 },
                 onPictures = if (takesFiles) ({ exchange.intoFields.add(FileField.Draft(written.field), written.computer, it) }) else null,
+                troubleActions = troubleActions,
             )
     }
     WithBar(

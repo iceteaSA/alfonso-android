@@ -28,10 +28,11 @@ public final class InApprovalLine extends Table {
   public InApprovalLine __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String names(int j) { int o = __offset(6); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText names(int j) { return names(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText names(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj, int j) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int namesLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
-  public StringVector namesVector() { return namesVector(new StringVector()); }
-  public StringVector namesVector(StringVector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector namesVector() { return namesVector(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector namesVector(io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public long more() { int o = __offset(8); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public String section() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer sectionAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }

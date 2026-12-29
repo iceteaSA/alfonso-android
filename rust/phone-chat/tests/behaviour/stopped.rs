@@ -9,7 +9,7 @@ use crate::phone::{line, settled, text};
 const CUT: &str = "The second part is";
 /// The last word comes when the next one begins, so it can be missing while the Fonso writes.
 const BEGINS: &str = "The second part";
-const SAYS: &str = "Stopped. The model doesn’t have this part.";
+const SAYS: &str = "Stopped. The model didn’t get this part of the reply.";
 
 fn recorded(member: &str) -> Value {
     let all = include_str!("../../fixtures/chat-list-stopped-v2/stopped.json");

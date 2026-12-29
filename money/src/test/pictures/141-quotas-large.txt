@@ -1,35 +1,35 @@
 button “Back”  14,38 44x44
 heading “Quotas”  146.7,47.7 66.3x24.3
     146.7,47.7 66.3x24.3 Quotas
-button “12%, Claude, week left”  16,92 150x191.7
+button “Claude, 12%, Weekly limit left”  16,92 150x226.3
     53,130.7 76x37 12%
-    22,199 138x37 Claude
-    22,239 138x34.7 week left
-button “63%, ChatGPT, 5 hours left”  176,92 150x191.7
+    18,199 146x37 Claude
+    18,239 146x69.3 in 2 lines Weekly limit left
+button “ChatGPT, 63%, 5-hour limit left”  176,92 150x226.3
     213,130.7 76x37 63%
-    182,199 138x37 ChatGPT
-    182,239 138x34.7 5 hours left
-button “88%, Gemini, day left”  336,92 24x191.7
-    342,199 138x37 Gemini
-    342,239 138x34.7 day left
-text “Claude”  32,305.7 87x37
-    32,305.7 87x37 Claude
-text “2 accounts”  127,307 123x34.7
-    127,307 123x34.7 2 accounts
-text “Week together”  32,348.7 174x35.3
-    32,348.7 174x35.3 Week together
-text “0.9 of 2 left”  32,390 127x34.7
-    32,390 127x34.7 0.9 of 2 left
-button “mila@harbour.example, Max”  16,444.7 328x126
-    52,456.7 251x60.7 in 2 lines mila@harbour.example
-    61,520.3 50.3x35.3 Max
-text “5 hours”  32,570.7 86.3x35.3
-    32,570.7 86.3x35.3 5 hours
-text “41% · in 2h 13m”  32,610 175.7x34.7
-    32,610 175.7x34.7 41% · in 2h 13m
-text “Week”  32,659.7 64.7x35.3
-    32,659.7 64.7x35.3 Week
-text “88% · in 1d 6h”  32,699 153.7x34.7
-    32,699 153.7x34.7 88% · in 1d 6h
-button “studio@harbour.example, Pro”  16,751.7 328x68.3
-    52,763.7 251x60.7 in 2 lines studio@harbour.example
+    178,199 146x37 ChatGPT
+    178,239 146x69.3 in 2 lines 5-hour limit left
+button “Gemini, 88%, Daily limit left”  336,92 24x226.3
+    338,199 146x37 Gemini
+    338,239 146x69.3 in 2 lines Daily limit left
+text “Claude”  32,340.3 87x37
+    32,340.3 87x37 Claude
+text “2 accounts”  127,341.7 123x34.7
+    127,341.7 123x34.7 2 accounts
+text “Week together”  32,383.3 174x35.3
+    32,383.3 174x35.3 Week together
+text “0.9 of 2 left”  32,424.7 127x34.7
+    32,424.7 127x34.7 0.9 of 2 left
+button “mila@harbour.example, Max”  16,479.3 328x126
+    52,491.3 251x60.7 in 2 lines mila@harbour.example
+    61,555 50.3x35.3 Max
+text “5 hours”  32,605.3 86.3x35.3
+    32,605.3 86.3x35.3 5 hours
+text “41% used · in 2h 13m”  32,644.7 236x34.7
+    32,644.7 236x34.7 41% used · in 2h 13m
+text “Week”  32,694.3 64.7x35.3
+    32,694.3 64.7x35.3 Week
+text “88% used · in 1d 6h”  32,733.7 214x34.7
+    32,733.7 214x34.7 88% used · in 1d 6h
+button “studio@harbour.example, Pro”  16,786.3 328x33.7
+    52,798.3 251x60.7 in 2 lines studio@harbour.example

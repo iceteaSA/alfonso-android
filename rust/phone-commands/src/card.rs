@@ -234,6 +234,10 @@ impl Card {
         match came {
             Came::Answer(body) => match read_preview(&body) {
                 Some(preview) => {
+                    if self.notice == Some(Notice::ReplyNotEnded) && !preview.look.is_possible {
+                        // It has ended by itself meanwhile, and the preview says why there's nothing to run.
+                        self.notice = None;
+                    }
                     if was_pressed
                         && let Some(shown) = &mut self.shown
                         && shown.args == args
@@ -409,6 +413,14 @@ impl Card {
             self.phase = Phase::Summarizes { since, before };
             return None;
         }
+        if reply.how == How::ReplyNotEnded && !self.is_of_before {
+            self.unseen = Some(press);
+            self.rests_with(Notice::ReplyNotEnded, turn);
+            // The next run is a new one, and it begins with what it would do now.
+            self.shown = None;
+            self.reads_at(turn.now.steady, turn);
+            return None;
+        }
         let again = match &reply.how {
             How::NothingRan(nothing) if !self.is_of_before => match nothing {
                 WhyNothing::Said(_) => None,
@@ -551,6 +563,8 @@ impl Card {
             let section = place.heard.and_then(|heard| heard.section.as_ref());
             section.is_some_and(Section::would_be_joined)
         };
+        // The preview says why there can be no run now, so nothing is said of what one would join.
+        let is_refused = (self.shown.as_ref()).is_some_and(|shown| !shown.preview.look.is_possible);
         page::Card {
             key: self.command.key.clone(),
             title: self.command.title.clone(),
@@ -566,7 +580,7 @@ impl Card {
             }),
             doing,
             notice: self.notice.clone(),
-            joins_summary: self.rests() && self.is_summary() && would_join(),
+            joins_summary: self.rests() && self.is_summary() && !is_refused && would_join(),
             can_be_dropped: self.run().is_none(),
         }
     }

@@ -7,6 +7,7 @@ handlers, and all names and texts in them are invented there. Don't edit a file 
 |---|---|---|---|
 | `notice-app-v1` | `prefrontal` | `47485f534cf817437a47a3aecf244e520b714914` | `test-vectors/notice-app-v1` |
 | `say-notice-app-v1` | `prefrontal` | `47485f534cf817437a47a3aecf244e520b714914` | `test-vectors/say-notice-app-v1` |
+| `notice-words-v1` | Agent Coordination (`prefrontal`) | After 0.1.2, before the next tag | `test-vectors/notice-words-v1` |
 
 The commit is the one that has changed both folders last, so whoever wants to know what is new there compares with it. Their `README.md` files are the contract, and the copies agree with the
 `SHA256SUMS` beside them: `shasum -a 256 -c SHA256SUMS` in each folder.

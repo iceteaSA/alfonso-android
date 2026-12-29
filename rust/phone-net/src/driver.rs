@@ -121,7 +121,7 @@ pub(crate) fn has_a_provider() {
 }
 
 /// The version of the app as the computers take it, from the text with which the app names it everywhere: `1.1 (553)`, what the person sees
-/// and then the number of the build. The error says what is wrong. **It never costs a connection:** only a page on a computer shows it.
+/// and then the number of the build. The error says what is wrong. Updating it does not start a connection.
 fn app_version(said: &str) -> Result<AppVersion, &'static str> {
     let parts = said
         .strip_suffix(')')
@@ -594,6 +594,9 @@ impl Desk {
                 if let Err(what) = version {
                     self.shared.note(Line::NoVersion(what));
                 }
+                self.shared
+                    .requests
+                    .app_version(version.as_ref().ok().map(AppVersion::version));
                 *lock(&self.shared.app_version) = version.ok();
             }
         }

@@ -135,6 +135,8 @@ pub struct Announced {
     /// Its hello says that it knows `marks` on the watch for these requests: how much time each has left, and when it has sent all that
     /// are open. One that doesn't say so takes that member for a mistake, and nothing comes over the watch that went to all devices.
     pub marks_presence: bool,
+    /// Its hello says that it can send display words beside a presence question.
+    pub words_presence: bool,
     /// The two have agreed on the keys of this session in a way that a quantum computer can't undo later. It's about this one session,
     /// and it stays the same as long as that lasts.
     pub is_quantum_safe: bool,

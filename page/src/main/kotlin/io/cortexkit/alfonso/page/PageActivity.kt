@@ -210,12 +210,12 @@ open class PageActivity : Activity() {
         if (isFinishing) return
         when (val now = state) {
             PageState.Preparing -> screen.showPreparing(intent.getStringExtra(COMPUTER).orEmpty())
-            is PageState.Refused -> screen.showMessage(R.string.page_refused, now.reason, null)
-            is PageState.Failed -> screen.showMessage(R.string.page_failed, now.reason) {
+            is PageState.Refused -> screen.showMessage(R.string.page_cannot_show, now.reason, null)
+            is PageState.Failed -> screen.showMessage(R.string.page_not_prepared, now.reason) {
                 host?.tell { wish(opening, nth, PageWish.TRY_AGAIN.ordinal) }
             }
             is PageState.Ready -> when {
-                stopped -> screen.showMessage(R.string.page_stopped, getString(R.string.page_stopped_detail)) {
+                stopped -> screen.showMessage(R.string.page_stopped, getString(R.string.page_stopped_do)) {
                     stopped = false
                     show()
                 }

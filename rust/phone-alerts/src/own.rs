@@ -5,8 +5,7 @@ use phone_store::{ALERTS_KEPT, AlertStore, Error, Handled, NewTicket};
 
 use crate::clean::{NAME, line, words};
 use crate::target::{Target, Ticket};
-use crate::words::{APP, NOTICE};
-use crate::{Action, Answer, Group, Now, Receipt, Show};
+use crate::{Action, Answer, Fixed, Group, Now, Receipt, Show};
 
 /// The messages to one Fonso that have stopped for good.
 #[derive(Clone, Copy)]
@@ -97,14 +96,14 @@ pub(crate) fn unsent(
         ticket: ticket.map(|ticket| ticket.0),
         ..handled(first, now)
     };
-    let name = line(&words(name), NAME).unwrap_or_else(|| APP.into());
+    let name = line(&words(name), NAME);
     Ok(Some(Answer {
         action: Action::Show(Box::new(Show {
             tag,
             group: Group::Notices,
-            title: APP.into(),
-            text: format!("Your message to {name} couldn't be sent"),
-            public_text: NOTICE,
+            title: Fixed::App.into(),
+            text: Fixed::UnsentTo { name }.into(),
+            public_text: Fixed::Notice.into(),
             fonso: Some(fonso.clone()),
             face: store.face(fonso).unwrap_or(None),
             ticket,

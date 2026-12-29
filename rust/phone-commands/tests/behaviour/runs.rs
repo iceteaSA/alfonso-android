@@ -260,6 +260,13 @@ fn each_word_of_a_service_is_told_as_what_it_is() {
         ("applied", How::Applied),
         ("scheduled", How::Scheduled),
         ("started", How::Started),
+        ("stop_incomplete", How::StopIncomplete),
+        // The rules for changes have asked for it again, and that has brought nothing better.
+        ("outcome_unknown", How::Open),
+        (
+            "not_applied",
+            How::NothingRan(WhyNothing::Said("not_applied".into())),
+        ),
         ("of_the_future", How::OtherWord("of_the_future".into())),
         (
             "approval_declined",
@@ -312,6 +319,12 @@ fn nobody_knows_is_said_when_nobody_knows() {
         (
             open(Some(r#"{"outcome":"new"}"#)),
             How::OtherWord("new".into()),
+        ),
+        (open(Some(r#"{"outcome":"outcome_unknown"}"#)), How::Open),
+        // The connection was lost while it was asked again, so the reply may have ended since.
+        (
+            open(Some(r#"{"outcome":"stop_all_turn_not_ended"}"#)),
+            How::Open,
         ),
         (RunEnd::Answered(b"nonsense".to_vec()), How::Open),
         (RunEnd::Answered(b"{}".to_vec()), How::Open),
@@ -376,6 +389,40 @@ fn after_a_word_that_passes_the_new_preview_stands_there_and_the_person_presses_
         let run = phone.run();
         assert_eq!((run.press, &run.preview[..]), (PressId(6), "v2"));
     }
+}
+
+/// "Stop everything", and the reply goes on. The next try is a new run, with a new preview and a number of its own.
+#[test]
+fn when_the_reply_has_not_ended_the_card_stays_for_another_run() {
+    let not_ended = || outcome("stop_all_turn_not_ended");
+    let mut phone = ready();
+    phone.presses(5);
+    phone.ends(5, not_ended());
+    let card = phone.card();
+    assert_eq!(card.notice, Some(Notice::ReplyNotEnded));
+    assert_eq!((card.preview.shown, phone.page().end), (None, None));
+    phone.answers(&beds("v2", 1));
+    assert_eq!(phone.said, [], "it never runs by itself");
+    assert_eq!(phone.card().notice, Some(Notice::ReplyNotEnded));
+    phone.presses(6);
+    let run = phone.run();
+    assert_eq!((run.press, &run.preview[..]), (PressId(6), "v2"));
+
+    // It has ended by itself meanwhile. "Run it again" beside "Nothing is running" would only confuse.
+    phone.ends(6, not_ended());
+    phone.answers(&json!({"version": "v3", "available": false, "reason": "nothing_running"}));
+    let card = phone.card();
+    assert_eq!((card.notice, phone.is_on()), (None, false));
+
+    // The person has left the chat, and the card with it.
+    let mut phone = ready();
+    phone.presses(5);
+    phone.event(Event::Close);
+    phone.ends(5, not_ended());
+    phone.event(Event::Open(chat("ses_1")));
+    let page = phone.page();
+    assert_eq!(page.card, None);
+    assert_eq!(page.end.expect("an end").how, How::ReplyNotEnded);
 }
 
 #[test]

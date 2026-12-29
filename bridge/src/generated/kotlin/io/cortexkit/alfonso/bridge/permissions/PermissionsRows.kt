@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.permissions
 
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.causes.Paragraph
 
 /**
  * Something that a program on a computer wrote: what a permission covers, or what has changed with a revoke.
@@ -191,6 +192,8 @@ data class Row(
      * signed, and the sheet of "Allow again…" makes its own from what is.
      */
     val line: TheirWords?,
+    /** Phrases read in the app's language. The filed row still decides what a tap does. */
+    val read: PermissionText?,
     /** The service that watches over it. */
     val module: Module,
     /** It allows as much as the broadest choice that there is. */
@@ -231,6 +234,24 @@ data class Row(
     val offer: Offer,
 ) {
     override fun toString() = "Row(..)"
+}
+
+/**
+ * A replacement for each of the filed texts on a permission row.
+ *
+ * Its text says nothing about what it holds, because that belongs into no record.
+ */
+data class PermissionText(
+    /** What is allowed or refused. */
+    val subject: List<Paragraph>?,
+    /** How far the permission extends. */
+    val scope: List<Paragraph>?,
+    /** The statement made by a refusal. */
+    val line: List<Paragraph>?,
+    /** The reason given for removal. */
+    val removalNote: List<Paragraph>?,
+) {
+    override fun toString() = "PermissionText(..)"
 }
 
 /**
@@ -378,6 +399,8 @@ data class Place(
      * only one may have it.
      */
     val problem: TheirWords?,
+    /** This computer's own warning read in the app's language. */
+    val readProblem: List<Paragraph>?,
 ) {
     override fun toString() = "Place(..)"
 }

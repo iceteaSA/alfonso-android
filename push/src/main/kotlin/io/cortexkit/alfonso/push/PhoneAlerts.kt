@@ -150,7 +150,8 @@ class PhoneAlerts(
 
     /** On a thread that may wait. Returns when the alert is on the screen. */
     internal fun arrived(came: Came) {
-        desk.arrived(came)?.let { core?.hears(it) }
+        val language = application.getString(io.cortexkit.alfonso.words.R.string.app_language)
+        desk.arrived(came, language)?.let { core?.hears(it) }
     }
 
     internal fun isAt(address: String) {

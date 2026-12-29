@@ -23,6 +23,8 @@ pub type Key = Arc<str>;
 pub struct Row {
     /// Its name.
     pub key: Key,
+    /// Language of the finished app text. Drawing caches also use their stable name for this row.
+    pub language: &'static str,
     /// When it happened, in Unix milliseconds. A stretch takes its first part's moment.
     pub at: Option<Millis>,
     /// What stands between it and the row before it.
@@ -82,7 +84,7 @@ pub enum Says {
     /// What reached the Fonso from elsewhere: posts in rooms, work that was delivered, notices.
     Arrivals {
         /// How they came together, such as "Woken" and the time, when they did.
-        delivery: Option<(&'static str, String)>,
+        delivery: Option<(String, String)>,
         /// Each of them.
         rows: Vec<Letter>,
     },
@@ -384,7 +386,7 @@ pub struct Call {
 #[derive(Clone, Debug, PartialEq)]
 pub struct Notice {
     /// How it came, such as "Woken" and the time, when that is said.
-    pub delivery: Option<(&'static str, String)>,
+    pub delivery: Option<(String, String)>,
     /// The message in its plain form.
     pub letter: Letter,
     /// How high the row is, as for a [`Call`].
@@ -516,7 +518,7 @@ pub enum Who {
     /// A worker, by its kind.
     Worker(String),
     /// Something else: what it is, and its name.
-    Other(&'static str, Option<String>),
+    Other(String, Option<String>),
 }
 
 /// A question of the Fonso, to the person or to the Fonso that it reports to.

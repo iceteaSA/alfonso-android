@@ -14,8 +14,9 @@ fn bytes(random: &mut Random) -> Vec<u8> {
 
 fn look_at(action: Action) {
     if let Action::Show(show) = action {
-        assert!(!show.title.is_empty() && !show.text.is_empty() && !show.tag.is_empty());
-        assert!(!show.title.contains('\n') && show.tag.len() <= 64);
+        let title = english(&show.title);
+        assert!(!title.is_empty() && !english(&show.text).is_empty() && !show.tag.is_empty());
+        assert!(!title.contains('\n') && show.tag.len() <= 64);
     }
 }
 

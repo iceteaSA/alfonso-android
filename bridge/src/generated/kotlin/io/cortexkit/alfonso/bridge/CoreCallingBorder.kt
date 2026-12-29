@@ -14,6 +14,7 @@ import io.cortexkit.alfonso.bridge.call.SayId
 import io.cortexkit.alfonso.bridge.call.Sdp
 import io.cortexkit.alfonso.bridge.call.Side
 import io.cortexkit.alfonso.bridge.call.State
+import io.cortexkit.alfonso.bridge.causes.Trouble
 
 /**
  * The number of a call: 128 random bits in two halves. **The app draws it anew for each tap on the phone,** "Try again"
@@ -257,6 +258,8 @@ data class CallPage(
      * still paired, because a card is asked for at the computer of the call and only that computer can take its answer.
      */
     val card: ApprovalKey?,
+    /** What Voice and Media says about the failure in the app's current language. */
+    val trouble: Trouble?,
     /** How far it is. */
     val state: State,
     /**

@@ -1,7 +1,8 @@
-//! From what is held to what the screen shows, at one moment. Nothing is read again here, and no text is copied.
+//! From what is held to what the screen shows, in the app's current language.
 
 use std::sync::Arc;
 
+use phone_causes::filed::{self, RowWords};
 use phone_merge::{FonsoId, Millis};
 
 use crate::{
@@ -13,8 +14,8 @@ use crate::{
     permissions::{Ids, Lane, Permissions, Trouble},
     rows::{
         AllowedOn, AllowedState, ComputerName, Effect, Elsewhere, Ends, EndsWith, Found, HolderKey,
-        HolderPage, HolderRow, Kept, Mail, MailRule, NotHere, Note, OtherRow, Page, Place,
-        PlaceState, RemovalOn, Row, Seen, StoppedBy, WentBackNotice, WhichComputer,
+        HolderPage, HolderRow, Kept, Mail, MailRule, NotHere, Note, OtherRow, Page, PermissionText,
+        Place, PlaceState, RemovalOn, Row, Seen, StoppedBy, WentBackNotice, WhichComputer,
     },
     tap::TapState,
     words::folded,
@@ -96,6 +97,16 @@ impl Permissions {
                 .collect();
             let is_found = |group: &&Group| {
                 self.work.count(|work| work.searched += 1);
+                if group.copies.iter().any(|copy| copy.row.phrases.is_some()) {
+                    let shown = self.localized_search(group);
+                    return left.iter().all(|word| {
+                        shown.contains(word)
+                            || group.copies.iter().any(|copy| {
+                                computers[copy.lane].contains(word)
+                                    || copy.module_search.contains(word)
+                            })
+                    });
+                }
                 left.iter().all(|word| {
                     group.first().search.contains(word)
                         || (group.copies.iter()).any(|copy| {
@@ -239,6 +250,7 @@ impl Permissions {
             subject: text.subject.clone(),
             sentence: text.sentence.clone(),
             line: line(group).cloned(),
+            read: self.read_group(group),
             module: group.copies[0].module.clone(),
             broad: text.broad,
             effect: text.effect,
@@ -263,6 +275,76 @@ impl Permissions {
             elsewhere,
             offer: self.offer(group),
         }
+    }
+
+    fn read_copy(&self, copy: &Copy) -> Option<RowWords> {
+        let computer = &self.lanes[copy.lane].computer;
+        filed::row(
+            copy.row.phrases.as_deref()?,
+            &copy.module.id,
+            &computer.name,
+            computer.key.as_str(),
+            self.language,
+        )
+    }
+
+    fn read_group(&self, group: &Group) -> Option<PermissionText> {
+        let first = &group.copies[0];
+        let words = self.read_copy(first);
+        let has_line = group.copies.iter().find(|copy| copy.row.line.is_some());
+        let read_line = |words: &RowWords| words.forbids().and_then(filed::paragraphs);
+        let line = match has_line {
+            Some(copy) if std::ptr::eq(copy, first) => words.as_ref().and_then(read_line),
+            Some(copy) => self.read_copy(copy).as_ref().and_then(read_line),
+            None => None,
+        };
+        if words.is_none() && line.is_none() {
+            return None;
+        }
+        Some(PermissionText {
+            subject: words
+                .as_ref()
+                .and_then(|words| filed::paragraphs(words.subject()?)),
+            scope: words
+                .as_ref()
+                .and_then(|words| filed::paragraphs(words.scope()?)),
+            removal_note: words
+                .as_ref()
+                .and_then(|words| filed::paragraphs(words.removal_note()?)),
+            line,
+        })
+    }
+
+    fn localized_search(&self, group: &Group) -> String {
+        let first = group.first();
+        let text = &first.text;
+        let read = self.read_group(group).unwrap_or_default();
+        let mut shown = String::new();
+        let mut add = |read: Option<&filed::Paragraphs>, written: Option<&crate::TheirWords>| {
+            shown.push('\n');
+            if let Some(read) = read {
+                shown.push_str(&folded(&filed::plain(read)));
+            } else if let Some(written) = written {
+                shown.push_str(&folded(written.as_str()));
+            }
+        };
+        add(read.subject.as_ref(), Some(&text.subject));
+        if let Some(line) = line(group) {
+            add(read.line.as_ref(), Some(line));
+        } else if !matches!(text.kind, Kind::Mail(Some(_))) {
+            add(read.scope.as_ref(), text.sentence.as_ref());
+        }
+        add(None, text.held_by.as_ref());
+        for copy in &group.copies {
+            if let Some(problem) = copy.problem() {
+                let replacement = self
+                    .read_copy(copy)
+                    .and_then(|words| filed::paragraphs(words.problem()?));
+                add(replacement.as_ref(), Some(problem));
+            }
+        }
+        first.add_search_names(&mut shown);
+        shown
     }
 
     /// Whether it may count anywhere. What is known only from others, or not at all, may count.
@@ -391,6 +473,10 @@ impl Permissions {
             waiting: copy.waiting(),
             can_confirm: self.can_confirm(copy),
             problem: copy.problem().cloned(),
+            read_problem: copy
+                .problem()
+                .and_then(|_| self.read_copy(copy))
+                .and_then(|words| filed::paragraphs(words.problem()?)),
         }
     }
 

@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.flat.InApprovalNotHere as FlatInApprovalNotHere
 import io.cortexkit.alfonso.bridge.flat.InApprovalParagraph as FlatInApprovalParagraph
+import io.cortexkit.alfonso.bridge.flat.InCardwordsParagraph as FlatInCardwordsParagraph
 import io.cortexkit.alfonso.bridge.flat.InVerifyApprove as FlatInVerifyApprove
 import io.cortexkit.alfonso.bridge.flat.InVerifyApproveVariant as FlatInVerifyApproveVariant
 import io.cortexkit.alfonso.bridge.flat.InVerifyAsks as FlatInVerifyAsks
@@ -36,6 +37,7 @@ internal class VerifyReader(private val all: DownReader) {
     private val inVerifyApproveNotHereWhy = FlatInApprovalNotHere()
     private val inVerifyAsksReviewReview = FlatInVerifyReview()
     private val inVerifyAsksTextList = FlatInApprovalParagraph()
+    private val inVerifyAsksWordsWordsList = FlatInCardwordsParagraph()
     private val inVerifyReviewSections = FlatInVerifySection()
     private val inVerifySectionEntries = FlatInVerifyEntry()
     private val inVerifySheetApprove = FlatInVerifyApprove()
@@ -61,6 +63,9 @@ internal class VerifyReader(private val all: DownReader) {
     fun inVerifyAsks(from: FlatInVerifyAsks, last: AsksOfVerify? = null): AsksOfVerify = when (val variant = from.variant()) {
         FlatInVerifyAsksVariant.Text -> AsksOfVerify.Text(
             list = if (from.listSame()) before((last as? AsksOfVerify.Text)).list else list(from.listLength()) { all.approval.inApprovalParagraph(from.list(inVerifyAsksTextList, it)) },
+        )
+        FlatInVerifyAsksVariant.Words -> AsksOfVerify.Words(
+            list = if (from.wordsListSame()) before((last as? AsksOfVerify.Words)).list else list(from.wordsListLength()) { all.cardwords.inCardwordsParagraph(from.wordsList(inVerifyAsksWordsWordsList, it)) },
         )
         FlatInVerifyAsksVariant.Review -> AsksOfVerify.Review(
             review = if (from.reviewSame()) before((last as? AsksOfVerify.Review)).review else inVerifyReview(from.review(inVerifyAsksReviewReview)),

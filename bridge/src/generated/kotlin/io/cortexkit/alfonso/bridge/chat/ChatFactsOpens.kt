@@ -11,7 +11,7 @@ sealed interface ArrivalOpens {
      * Alfonso by that id first when the card is pressed. `message` is the sent message's id when the send's reply or
      * its record named one; without it the conversation opens at its newest message.
      */
-    data class Sent(val to: String, val message: String?) : ArrivalOpens
+    data class Sent(val to: String?, val message: String?) : ArrivalOpens
     data class Room(val room: String, val seq: Long) : ArrivalOpens
     data class Work(val item: String?, val task: String?) : ArrivalOpens
     data class Sidekick(val id: String) : ArrivalOpens

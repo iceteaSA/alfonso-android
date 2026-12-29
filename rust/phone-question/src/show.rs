@@ -44,6 +44,7 @@ impl Page {
             note: None,
             can: Can {
                 send: not_open,
+                send_words: not_open,
                 ask_back: not_open,
                 keep: not_open,
                 dismiss: not_open,
@@ -383,6 +384,7 @@ impl Question {
             let not_open = Err(NotYet::NotOpen);
             return Can {
                 send: not_open,
+                send_words: not_open,
                 ask_back: not_open,
                 keep: not_open,
                 dismiss: not_open,
@@ -392,6 +394,7 @@ impl Question {
             let for_another = Err(NotYet::ForAnotherFonso);
             return Can {
                 send: for_another,
+                send_words: for_another,
                 ask_back: for_another,
                 keep: for_another,
                 dismiss: for_another,
@@ -441,6 +444,16 @@ impl Question {
                     .and_then(|()| has_answer())
                     .and_then(|()| self.photos_may_go(PhotosOf::Answer)),
             },
+            send_words: match record.asks {
+                Asks::Plain(_) if self.half.words.trim().is_empty() => {
+                    (has_revision.and(now)).and(Err(NotYet::Nothing))
+                }
+                Asks::Plain(_) => {
+                    (has_revision.and(now)).and_then(|()| self.photos_may_go(PhotosOf::Answer))
+                }
+                Asks::Cannot(_) => Err(NotYet::CannotAnswer),
+                Asks::Form(_) | Asks::Proposal(_) => Err(NotYet::NotOffered),
+            },
             ask_back: (if_offered(offers.ask_back).and_then(|()| has_words()))
                 .and_then(|()| self.photos_may_go(PhotosOf::Back)),
             keep: if_offered(offers.keep).and_then(|()| note_fits()),
@@ -458,13 +471,8 @@ impl Question {
         let mut computers = self.around.computers.iter();
         let computer = computers.find(|computer| self.place.as_ref() == Some(&computer.key));
         match computer.map(|computer| computer.reach) {
-            None
-            | Some(
-                Reach::Silent { .. }
-                | Reach::Refused { .. }
-                | Reach::NotPaired { .. }
-                | Reach::TooOld { .. },
-            ) => {
+            Some(Reach::NotPaired { .. }) => return Err(NotYet::NotPaired),
+            None | Some(Reach::Silent { .. } | Reach::Refused { .. } | Reach::TooOld { .. }) => {
                 return Err(NotYet::Unreachable);
             }
             // It's there in a moment, and what is sent waits for it.

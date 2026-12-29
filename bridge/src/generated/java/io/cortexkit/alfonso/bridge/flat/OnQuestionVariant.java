@@ -11,18 +11,19 @@ public final class OnQuestionVariant {
   public static final int OwnWords = 3;
   public static final int Stepped = 4;
   public static final int Send = 5;
-  public static final int Approve = 6;
-  public static final int Decline = 7;
-  public static final int AskBack = 8;
-  public static final int Keep = 9;
-  public static final int TakeBack = 10;
-  public static final int Dismiss = 11;
-  public static final int Recall = 12;
-  public static final int DeleteWords = 13;
-  public static final int WithoutNotes = 14;
-  public static final int TryNow = 15;
+  public static final int SendWords = 6;
+  public static final int Approve = 7;
+  public static final int Decline = 8;
+  public static final int AskBack = 9;
+  public static final int Keep = 10;
+  public static final int TakeBack = 11;
+  public static final int Dismiss = 12;
+  public static final int Recall = 13;
+  public static final int DeleteWords = 14;
+  public static final int WithoutNotes = 15;
+  public static final int TryNow = 16;
 
-  public static final String[] names = { "Typed", "Chose", "Ticked", "OwnWords", "Stepped", "Send", "Approve", "Decline", "AskBack", "Keep", "TakeBack", "Dismiss", "Recall", "DeleteWords", "WithoutNotes", "TryNow", };
+  public static final String[] names = { "Typed", "Chose", "Ticked", "OwnWords", "Stepped", "Send", "SendWords", "Approve", "Decline", "AskBack", "Keep", "TakeBack", "Dismiss", "Recall", "DeleteWords", "WithoutNotes", "TryNow", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -151,6 +151,8 @@
 //! them: what an answer means, and what comes next. `wire` makes the parameters and reads the answers. `limits` has every span and size,
 //! and `clock` says when somebody has to wake us.
 
+#[cfg(test)]
+mod cause_tests;
 mod clock;
 mod events;
 mod failure;

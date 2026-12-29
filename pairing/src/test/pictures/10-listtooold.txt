@@ -1,9 +1,9 @@
 heading “home-pc can’t confirm this phone”  22,68 316x60
     22,68 316x60 in 2 lines home-pc can’t confirm this phone
-text “The phone is paired, but home-pc couldn’t confirm that this is the real Alfonso app. So you can’t use your Fonsos from here.”  22,142 316x69
-    22,142 316x69 in 3 lines The phone is paired, but home-pc couldn’t confirm that this is the real Alfonso app. So you can’t use your Fonsos from here.
-text “Why, home-pc couldn’t ask Google yet whether this phone’s key is still valid. It checks again by itself as soon as it’s online.”  16,227 328x99
-    32,239 31x21 Why
-    32,260 296x54 in 3 lines home-pc couldn’t ask Google yet whether this phone’s key is still valid. It checks again by itself as soon as it’s online.
+text “The phone is paired, but home-pc couldn’t confirm that this is the real Alfonso app.”  22,142 316x46
+    22,142 316x46 in 2 lines The phone is paired, but home-pc couldn’t confirm that this is the real Alfonso app.
+text “Why, home-pc couldn’t ask Google yet whether this phone’s key is still valid. It checks again by itself as soon as it’s online.”  16,204 328x99
+    32,216 31x21 Why
+    32,237 296x54 in 3 lines home-pc couldn’t ask Google yet whether this phone’s key is still valid. It checks again by itself as soon as it’s online.
 button “Done”  16,728 328x52
     161.7,743.7 37x21 Done

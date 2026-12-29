@@ -145,15 +145,15 @@ enum ToDo {
     Reply(CommandId, End),
 }
 
-/// What is known of a computer.
-type Seen = Vec<(ComputerKey, Option<SessionId>)>;
+/// A paired computer, its session, and whether it has said it doesn't know this phone.
+type Seen = Vec<(ComputerKey, Option<SessionId>, bool)>;
 
 pub(crate) struct Voicing {
     voice: Voice,
     /// Where the files lie.
     folder: PathBuf,
-    /// The paired computers with their sessions, as they were told last.
-    computers: BTreeMap<ComputerId, Option<SessionId>>,
+    /// The paired computers with their sessions and refusals, as they were told last.
+    computers: BTreeMap<ComputerId, (Option<SessionId>, bool)>,
     /// Those that something here is still about and that aren't paired, as they were told.
     unpaired: BTreeSet<ComputerId>,
     /// The recording of each piece that is out.
@@ -308,29 +308,33 @@ impl Voicing {
 
     // The computers
 
-    /// These computers are paired, each with its session.
+    /// A remote refusal stops delivery without removing the drafts for that computer.
     fn sees(&mut self, seen: Seen) {
         let seen = seen.into_iter();
         let seen: BTreeMap<_, _> = seen
-            .map(|(key, session)| (ComputerId::new(key.as_str()), session))
+            .map(|(key, session, refuses_phone)| {
+                (ComputerId::new(key.as_str()), (session, refuses_phone))
+            })
             .collect();
         let mut gone = self.voice.computers();
         gone.extend(self.computers.keys().cloned());
         gone.retain(|its| !seen.contains_key(its));
         let before = std::mem::replace(&mut self.unpaired, gone.clone());
         gone.retain(|its| !before.contains(its));
-        let is_new = |(its, session): &(&ComputerId, &Option<SessionId>)| {
-            self.computers.get(*its) != Some(*session)
-        };
-        let new: Vec<_> = (seen.iter().filter(is_new))
-            .map(|(its, session)| (its.clone(), session.is_some()))
+        let new: Vec<_> = seen
+            .iter()
+            .filter(|(its, state)| self.computers.get(*its) != Some(*state))
+            .map(|(its, (session, refuses_phone))| {
+                let standing = match (refuses_phone, session) {
+                    (true, _) => Standing::NotPaired,
+                    (false, Some(_)) => Standing::Here,
+                    (false, None) => Standing::Away,
+                };
+                (its.clone(), standing)
+            })
             .collect();
         self.computers = seen;
-        for (computer, is_here) in new {
-            let standing = match is_here {
-                true => Standing::Here,
-                false => Standing::Away,
-            };
+        for (computer, standing) in new {
             self.tell(Event::Computer(computer, standing));
         }
         for computer in gone {

@@ -678,7 +678,10 @@ impl World {
             }
             if let Some(end) = &page.end {
                 let (claim, word) = match &end.how {
-                    How::Applied | How::Scheduled | How::Started => (Claim::HasRun, "it has run"),
+                    How::Applied | How::Scheduled | How::Started | How::StopIncomplete => {
+                        (Claim::HasRun, "it has run")
+                    }
+                    How::ReplyNotEnded => (Claim::NobodyKnows, "the reply hasn't ended"),
                     How::NothingRan(why) => (Claim::HasNotRun, word_of(why)),
                     How::OtherWord(_) => (Claim::NobodyKnows, "another word"),
                     How::Open => (Claim::NobodyKnows, "nobody knows"),

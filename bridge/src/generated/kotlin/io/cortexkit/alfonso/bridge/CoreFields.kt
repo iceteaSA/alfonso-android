@@ -1,6 +1,7 @@
 // Made by rust/phone-mirror from rust/phone-core/src/fields.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge
 
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.rooms.Addresses
 import io.cortexkit.alfonso.bridge.voice.Strip
 
@@ -27,6 +28,8 @@ data class FieldFacts(
     val strip: Strip?,
     /** For a strip that has failed: what the person can do beside "Discard". */
     val offers: io.cortexkit.alfonso.bridge.voice.Offers?,
+    /** The current words for a known cause in a failed strip, in place of its general explanation. */
+    val trouble: Trouble?,
     /**
      * There's a button to say something into this field. Without one there's no Fonso whose computer could turn it into
      * text, that computer doesn't do it, or the words of the field are just on their way. There's none while a call

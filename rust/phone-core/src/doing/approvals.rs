@@ -68,6 +68,8 @@ struct OpenCard {
     names: Names,
     /// The card has a page of its own, and that is being opened.
     is_elsewhere: bool,
+    /// The last answer was stopped because its computer said it no longer knows the phone.
+    computer_refuses_phone: bool,
 }
 
 struct SentAnswer {
@@ -125,9 +127,20 @@ impl Approvals {
         Some((self.number()?, self.page.as_ref()?))
     }
 
+    /// The original page and the card it came from. The card supplies display words only.
+    pub(super) fn reading(&self) -> Option<phone_approval::PageReading<'_>> {
+        self.machine.reading()
+    }
+
     /// The card with which the open page was opened. It's known before anything has been read, and whatever becomes of the card.
     pub fn opened(&self) -> Option<&ApprovalKey> {
         self.open.as_ref().map(|open| &open.opened)
+    }
+
+    pub fn computer_refuses_phone(&self) -> bool {
+        self.open
+            .as_ref()
+            .is_some_and(|open| open.computer_refuses_phone)
     }
 
     /// The text of the open page, for a screen that doesn't have it. The page only names it, so that it doesn't cross to the
@@ -225,6 +238,12 @@ pub(super) fn mark_in(id: u64) -> u32 {
 }
 
 impl Doing {
+    pub fn changes_app_language(&mut self, language: phone_feature::causes::Language) {
+        if self.language != language {
+            self.language = language;
+            self.approvals.has_news |= self.approvals.page.is_some();
+        }
+    }
     /// Once for this card, and only for the lists its unnamed spending subjects need.
     pub fn asks_for_spending_names(&mut self, facts: &phone_feature::Facts) -> bool {
         let Some(open) = &self.approvals.open else {
@@ -357,7 +376,11 @@ impl Doing {
                 .as_ref()
                 .is_some_and(|what| what.spending.is_some())
         });
-        let provider = |id: &str| names_spending.then(|| provider_name(id)).flatten();
+        let provider = |id: &str| {
+            names_spending
+                .then(|| provider_name(id, self.language))
+                .flatten()
+        };
         let workspace = |id: &str| {
             self.seen
                 .approval_places
@@ -372,7 +395,7 @@ impl Doing {
             None => approval_words::CheckBy::ThenVerify,
         };
         show(&approval_words::App {
-            language: phone_feature::causes::APP_LANGUAGE,
+            language: self.language,
             check,
             device: approval_words::Device::AndroidPhone,
             computer: &computer,
@@ -432,6 +455,7 @@ impl Doing {
             seen: None,
             names: names.clone(),
             is_elsewhere: false,
+            computer_refuses_phone: false,
         });
         self.approvals.has_news = true;
         let opening = Opening {
@@ -560,12 +584,8 @@ impl Doing {
                 Action::Check(check) => {
                     self.approvals.check = Some(check.number);
                     let words = self.with_approval_words(|app| {
-                        let about = self.approvals.machine.page();
-                        approval_words::check(
-                            &check,
-                            about.as_ref().and_then(|page| page.what.as_deref()),
-                            app,
-                        )
+                        let about = self.approvals.reading();
+                        approval_words::check(&check, about.as_ref(), app)
                     });
                     self.act(Do::Ask(Ask::Check {
                         check: Box::new(check),
@@ -633,9 +653,10 @@ impl Doing {
         is_sealed: bool,
         now: Now,
     ) {
-        let Some(open) = &self.approvals.open else {
+        let Some(open) = &mut self.approvals.open else {
             return;
         };
+        open.computer_refuses_phone = false;
         let (key, round) = (open.key.clone(), open.round);
         self.approvals.answers.push(SentAnswer {
             number,
@@ -706,8 +727,28 @@ impl Doing {
         sent_at: Millis,
         now: Now,
     ) {
+        if matches!(&end, phone_changes::End::Refused(refused) if refused.why == phone_changes::Why::NotPaired)
+            && let Some(open) = &mut self.approvals.open
+            && self
+                .approvals
+                .answers
+                .iter()
+                .any(|answer| answer.number == number && answer.key == open.key)
+        {
+            open.computer_refuses_phone = true;
+            self.approvals.has_news = true;
+        }
         let end = end_for_an_approval(end, answer, sent_at);
         self.approval_ended(number, end, now);
+    }
+
+    pub(super) fn approval_phone_was_accepted(&mut self, computer: &ComputerKey) {
+        if let Some(open) = &mut self.approvals.open
+            && open.key.computer == *computer
+            && std::mem::take(&mut open.computer_refuses_phone)
+        {
+            self.approvals.has_news = true;
+        }
     }
 
     /// Tells the machine the one end of an answer, and then what has waited for it.
@@ -928,9 +969,9 @@ pub(super) fn name_of(its: &SeenComputer) -> String {
     }
 }
 
-fn provider_name(id: &str) -> Option<String> {
-    use phone_feature::causes::{APP_LANGUAGE, Of, known_name};
-    known_name(Of::Provider, id, APP_LANGUAGE)
+fn provider_name(id: &str, language: phone_feature::causes::Language) -> Option<String> {
+    use phone_feature::causes::{Of, known_name};
+    known_name(Of::Provider, id, language)
 }
 
 fn call_of(call: phone_approval::Call) -> Call {

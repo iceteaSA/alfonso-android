@@ -12,8 +12,8 @@ button “Scan the code”  16,344 328x52
     129,359.7 102x21 Scan the code
 button “Paste the code”  16,406 328x52
     126.3,421.7 107.3x21 Paste the code
-heading “Or confirm on another computer, OR CONFIRM ON ANOTHER COMPUTER”  22,484 271x18
-    22,484 271x18 OR CONFIRM ON ANOTHER COMPUTER
+heading “Or pair without a code, OR PAIR WITHOUT A CODE”  22,484 185x18
+    22,484 185x18 OR PAIR WITHOUT A CODE
 button “home-pc, Online”  16,510 328x63
     52,522 64.3x21 home-pc
     52,543 36.7x18 Online

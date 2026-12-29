@@ -64,7 +64,8 @@ class OverMessageBarTest : ScreenTest() {
         stands("over-card-reads", card.copy(preview = Preview(PreviewState.Reads, null), run = card.run!!.copy(isOn = false)))
         stands("over-card-not-read", card.copy(preview = Preview(PreviewState.Failed, null), run = card.run!!.copy(isOn = false)))
         stands("over-card-needs-values", card.copy(rows = listOf(card.rows[0].copy(field = Field.Number("0"), isNotTaken = true)), preview = Preview(PreviewState.NeedsValues, null), run = null))
-        stands("over-card-cannot", card.copy(preview = Preview(PreviewState.IsThere, shown.copy(isPossible = false, reason = "summary_running")), run = card.run!!.copy(isOn = false), joinsSummary = true))
+        stands("over-card-cannot", card.copy(preview = Preview(PreviewState.IsThere, shown.copy(isPossible = false, reason = "summary_running")), run = card.run!!.copy(isOn = false)))
+        stands("over-card-joins", card.copy(joinsSummary = true))
         stands("over-card-held", card.copy(run = RunButton(HowPressed(isHeld = true, isChecked = true), isOn = true), notice = Notice.Hold))
         stands("over-card-approval", runs.copy(doing = Doing.WaitsForApproval))
         stands("over-card-nothing-ran", card.copy(notice = Notice.NothingRan(WhyNothing.NotReached)), most)
@@ -79,6 +80,12 @@ class OverMessageBarTest : ScreenTest() {
             ),
             most,
         )
+        val stops = card.copy(
+            key = stopAll, title = "Stop everything", rows = emptyList(), run = RunButton(HowPressed(isHeld = true, isChecked = false), isOn = true),
+            preview = Preview(PreviewState.IsThere, shown.copy(effect = "Ends the reply and stops everything this chat started. What is already done stays done.", facts = listOf(fact("Replies being written", "1")))),
+        )
+        stands("over-card-stop", stops)
+        stands("over-card-reply-not-ended", stops.copy(notice = Notice.ReplyNotEnded))
         val summary = Summary(SummaryStep.Runs, 1_199, 340, 1, now - 120_000, 859)
         stands("over-summary", runs.copy(canBeDropped = true, run = null, doing = Doing.Summarizes(summary)), Display.all)
         stands("over-summary-done", runs.copy(canBeDropped = true, run = null, doing = Doing.Summarizes(summary.copy(step = SummaryStep.Finished(now), done = 1_199, runs = 4, started = now - 240_000))))
@@ -106,6 +113,8 @@ class OverMessageBarTest : ScreenTest() {
         ended("over-end-open", How.Open)
         ended("over-end-nothing", How.NothingRan(WhyNothing.Said("approval_declined")))
         ended("over-end-other-word", How.OtherWord("parked"))
+        val left = listOf(fact("Stopped", "3"), fact("Paused, can go on later", "1"), fact("May still be running", "1"))
+        looks("over-end-stop-incomplete", most) { Stand(rest, over = OverPage.AnEnd(Ended(stopAll, "Stop everything", How.StopIncomplete, left, null))) }
     }
 
     @Test
@@ -150,7 +159,9 @@ class OverMessageBarTest : ScreenTest() {
             waitForIdle()
             assertEquals(listOf(OnOver.Sets("keep", Given.Text("30"))), heard)
             heard.clear()
-            onNodeWithText("Run Summarize history").performTouchInput { click() }
+            // The name stands beside the button, and TalkBack hears it with the button.
+            onNodeWithText("Summarize history", substring = true, useUnmergedTree = true).assertExists()
+            onNodeWithContentDescription("Run Summarize history").performTouchInput { click() }
             onNodeWithContentDescription("Remove command").performTouchInput { click() }
             waitForIdle()
             assertEquals(listOf(OnBar.Runs(shown.id, wasHeld = false), OnBar.DropsCommand), heard)

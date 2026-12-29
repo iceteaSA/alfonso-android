@@ -11,10 +11,14 @@ const LOST: DeletionError = DeletionError::Transport;
 #[test]
 fn sign_in_for_deletion_sends_the_current_app_language() {
     let mut phone = Phone::new();
-    phone.asking.set_language(Some("en"));
+    phone
+        .asking
+        .set_language(Some(phone_join::Language::English));
     phone.opens();
     phone.does(Event::Continue);
-    phone.asking.set_language(Some("fr"));
+    phone
+        .asking
+        .set_language(Some(phone_join::Language::French));
     let actions = phone.does(Event::SignIn(mail()));
     let [Action::Send(request)] = &actions[..] else {
         panic!("a sign-in start: {actions:?}")

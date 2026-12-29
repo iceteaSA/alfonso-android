@@ -6,13 +6,13 @@ field “Check your email, 4071 9385”  16,174 328x62
     16,174 212x34 4071 9385
 button “Sign in”, can't be pressed, under way  16,252 328x52
     155.3,267.7 49.7x21 Sign in
-text “No email yet?”  32,328.3 87.3x43
-    32,340.3 87.3x19 No email yet?
+text “No email yet?”  32,335 87.3x43
+    32,347 87.3x19 No email yet?
 button “Send a new code, No email yet?, Send a new code”, can't be pressed  195,321 133x34
     208,330 107x16.3 Send a new code
 text “Checking the code…”  195,368 115.3x18
     195,368 115.3x18 Checking the code…
-text “Wrong address?”  32,389.3 104x43
-    32,401.3 104x19 Wrong address?
-button “Change it, Wrong address?, Change it”  241.7,394 86.3x34
-    254.7,403 60.3x16.3 Change it
+text “Wrong address?”  32,402.3 104x43
+    32,414.3 104x19 Wrong address?
+button “Change it, Wrong address?, Change it”  241.7,407 86.3x34
+    254.7,416 60.3x16.3 Change it

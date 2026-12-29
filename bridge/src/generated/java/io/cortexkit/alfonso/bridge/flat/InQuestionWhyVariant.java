@@ -6,22 +6,23 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InQuestionWhyVariant {
   private InQuestionWhyVariant() { }
   public static final int Unreachable = 0;
-  public static final int Updating = 1;
-  public static final int Restoring = 2;
-  public static final int NotStored = 3;
-  public static final int Moving = 4;
-  public static final int MovedAway = 5;
-  public static final int WithoutPhotos = 6;
-  public static final int OnlyPhotos = 7;
-  public static final int TakesNoPhotos = 8;
-  public static final int Unknown = 9;
-  public static final int NeedsChanges = 10;
-  public static final int Ended = 11;
-  public static final int Notes = 12;
-  public static final int NewNotes = 13;
-  public static final int Refused = 14;
+  public static final int NotPaired = 1;
+  public static final int Updating = 2;
+  public static final int Restoring = 3;
+  public static final int NotStored = 4;
+  public static final int Moving = 5;
+  public static final int MovedAway = 6;
+  public static final int WithoutPhotos = 7;
+  public static final int OnlyPhotos = 8;
+  public static final int TakesNoPhotos = 9;
+  public static final int Unknown = 10;
+  public static final int NeedsChanges = 11;
+  public static final int Ended = 12;
+  public static final int Notes = 13;
+  public static final int NewNotes = 14;
+  public static final int Refused = 15;
 
-  public static final String[] names = { "Unreachable", "Updating", "Restoring", "NotStored", "Moving", "MovedAway", "WithoutPhotos", "OnlyPhotos", "TakesNoPhotos", "Unknown", "NeedsChanges", "Ended", "Notes", "NewNotes", "Refused", };
+  public static final String[] names = { "Unreachable", "NotPaired", "Updating", "Restoring", "NotStored", "Moving", "MovedAway", "WithoutPhotos", "OnlyPhotos", "TakesNoPhotos", "Unknown", "NeedsChanges", "Ended", "Notes", "NewNotes", "Refused", };
 
   public static String name(int e) { return names[e]; }
 }

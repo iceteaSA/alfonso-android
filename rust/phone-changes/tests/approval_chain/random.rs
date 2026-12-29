@@ -308,7 +308,7 @@ fn is_everywhere(page: &Page) -> bool {
     let what = page.what.as_ref().expect("the card is shown");
     what.title
         .as_ref()
-        .is_some_and(|title| title.0.contains("everywhere"))
+        .is_some_and(|title| title.text.contains("everywhere"))
 }
 
 impl World {
@@ -1593,7 +1593,7 @@ impl World {
             }
             Action::Check(Check { number, option, .. }) => {
                 let page = before.expect("a page was there").clone();
-                self.checks.insert(number, (page, option.0));
+                self.checks.insert(number, (page, option.text));
                 let end = match self.random.below(6) {
                     0 => Checked::Cancelled,
                     1 => Checked::NotPossible(NoCheck::KeyGone),
@@ -1770,7 +1770,7 @@ impl World {
                 assert!(
                     page.options
                         .iter()
-                        .any(|offer| offer.id == option && offer.label.0 == label)
+                        .any(|offer| offer.id == option && offer.label.text == label)
                 );
                 (page, true)
             }
@@ -1834,7 +1834,7 @@ impl World {
             };
             assert_eq!(
                 params["picksDigest"],
-                json!(section.section.label.0),
+                json!(section.section.label.text),
                 "{}",
                 self.story()
             );

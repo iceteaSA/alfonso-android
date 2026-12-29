@@ -18,7 +18,7 @@
 //!
 //! let studio = ComputerKey::from("the key of studio");
 //! let mut history = History::new();
-//! let computer = Computer { key: studio.clone(), name: "studio".into(), keeps_history: Some(true) };
+//! let computer = Computer { key: studio.clone(), name: "studio".into(), machine: None, keeps_history: Some(true) };
 //! history.set_computers(vec![computer], 0);
 //! history.set_own_device(Some("this phone".into()));
 //!
@@ -96,6 +96,7 @@
 //! is taken from outside and how long is waited.
 
 mod delete;
+mod display;
 mod entry;
 mod history;
 mod json;
@@ -113,6 +114,7 @@ pub use rows::*;
 #[doc(hidden)]
 pub use work::Work;
 
+pub use display::EntryWording;
 /// The words of a request and the look of a text from outside, as on the page of an approval.
 pub use phone_approval::{CardText, Kind, Paragraph, Part, Target};
 /// The end of a check of the person, as on the page of an approval.

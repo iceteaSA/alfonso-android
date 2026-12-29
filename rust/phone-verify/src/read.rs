@@ -60,10 +60,36 @@ pub(crate) struct Asked {
     pub is_review: bool,
     pub asked_by: Option<String>,
     pub asks: Asks,
+    pub wording: Option<Wording>,
     pub expires_at_ms: Option<Millis>,
     pub remaining_ms: Option<Millis>,
     /// What a yes needs. `None` if the request can only be declined.
     pub signs: Option<Signs>,
+}
+
+/// Kept only in memory so that an open sheet can follow a change of language.
+pub(crate) struct Wording {
+    pub summary: String,
+    pub filed_by: String,
+    pub words: Value,
+}
+
+#[derive(Deserialize)]
+struct Beside {
+    words: Value,
+}
+
+fn wording(raw: &Raw, body: &[u8]) -> Option<Wording> {
+    // Missing, oversized or malformed display metadata must not change whether the original can be shown and answered.
+    if body.len() > 262_144 {
+        return None;
+    }
+    let beside: Beside = serde_json::from_slice(body).ok()?;
+    Some(Wording {
+        summary: text(&raw.summary)?.to_owned(),
+        filed_by: text(&raw.asked_by)?.to_owned(),
+        words: beside.words,
+    })
 }
 
 /// What a yes to a request names.
@@ -169,10 +195,10 @@ pub(crate) fn read(computer: &str, body: &[u8]) -> Notice {
         };
         return Notice::Ended(id.to_owned(), end);
     }
-    Notice::Asked(Box::new(asked(computer, id, &raw)))
+    Notice::Asked(Box::new(asked(computer, id, &raw, body)))
 }
 
-fn asked(computer: &str, id: &str, raw: &Raw) -> Asked {
+fn asked(computer: &str, id: &str, raw: &Raw, body: &[u8]) -> Asked {
     let scope = scope(raw);
     let read = (scope.is_sound.then_some(())).and_then(|()| match &raw.review {
         Some(_) => review(id, raw),
@@ -207,6 +233,9 @@ fn asked(computer: &str, id: &str, raw: &Raw) -> Asked {
         Some((asks, signs)) => (asks, Some(signs)),
         None => (Asks::CannotBeShown, None),
     };
+    let wording = matches!(asks, Asks::Text(_))
+        .then(|| wording(raw, body))
+        .flatten();
     Asked {
         id: id.to_owned(),
         mark: mark(&parts),
@@ -217,6 +246,7 @@ fn asked(computer: &str, id: &str, raw: &Raw) -> Asked {
         is_review: raw.review.is_some(),
         asked_by: asked_by.filter(|name| !name.trim().is_empty()),
         asks,
+        wording,
         expires_at_ms: expires_at_ms.map(millis),
         remaining_ms: whole(&raw.remaining_ms).map(millis),
         signs,

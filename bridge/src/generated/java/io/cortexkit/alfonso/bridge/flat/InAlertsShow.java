@@ -31,15 +31,12 @@ public final class InAlertsShow extends Table {
   public ByteBuffer tagAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
   public ByteBuffer tagInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
   public int group() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String title() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer titleAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer titleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
-  public String text() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public String publicText() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer publicTextAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer publicTextInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InAlertsAlertText title() { return title(new io.cortexkit.alfonso.bridge.flat.InAlertsAlertText()); }
+  public io.cortexkit.alfonso.bridge.flat.InAlertsAlertText title(io.cortexkit.alfonso.bridge.flat.InAlertsAlertText obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InAlertsAlertText text() { return text(new io.cortexkit.alfonso.bridge.flat.InAlertsAlertText()); }
+  public io.cortexkit.alfonso.bridge.flat.InAlertsAlertText text(io.cortexkit.alfonso.bridge.flat.InAlertsAlertText obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InAlertsAlertText publicText() { return publicText(new io.cortexkit.alfonso.bridge.flat.InAlertsAlertText()); }
+  public io.cortexkit.alfonso.bridge.flat.InAlertsAlertText publicText(io.cortexkit.alfonso.bridge.flat.InAlertsAlertText obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public String face() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer faceAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
   public ByteBuffer faceInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }

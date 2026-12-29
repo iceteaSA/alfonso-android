@@ -28,21 +28,31 @@ public final class InPermissionsChoice extends Table {
   public InPermissionsChoice __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName computers(int j) { return computers(new io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName computers(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName obj, int j) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int computersLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName.Vector computersVector() { return computersVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName.Vector computersVector(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName computer() { return computer(new io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName computer(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName computer(io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInPermissionsChoice(FlatBufferBuilder builder,
       int variant,
+      int computersOffset,
       int computerOffset) {
-    builder.startTable(2);
+    builder.startTable(3);
     InPermissionsChoice.addComputer(builder, computerOffset);
+    InPermissionsChoice.addComputers(builder, computersOffset);
     InPermissionsChoice.addVariant(builder, variant);
     return InPermissionsChoice.endInPermissionsChoice(builder);
   }
 
-  public static void startInPermissionsChoice(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInPermissionsChoice(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
+  public static void addComputers(FlatBufferBuilder builder, int computersOffset) { builder.addOffset(1, computersOffset, 0); }
+  public static int createComputersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startComputersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(2, computerOffset, 0); }
   public static int endInPermissionsChoice(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

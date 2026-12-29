@@ -294,6 +294,12 @@ object QuestionWords {
         }
     }
 
+    /** Why the person's own words can't be sent now, whether an option is chosen or not. Null when they can. */
+    fun cantSendWords(page: Page): Sentence? = when (val allowed = page.can.sendWords) {
+        Allowed.Yes -> null
+        is Allowed.No -> notYet(allowed.why, What.Answer, page)
+    }
+
     private fun notYet(why: NotYet, what: What, page: Page): Sentence? = when (why) {
         NotYet.NotOpen -> say(R.string.cant_not_open)
         NotYet.CannotAnswer -> page.answering?.let(::cannot)
@@ -307,6 +313,7 @@ object QuestionWords {
         NotYet.Moving -> moving(page)
         NotYet.Checking -> say(R.string.cant_checking)
         NotYet.Unreachable -> page.computer?.let { say(R.string.cant_reach, it.calledComputer()) } ?: say(R.string.cant_reach_unknown)
+        NotYet.NotPaired -> say(R.string.refused_not_paired)
         NotYet.Nothing -> say(
             if (what == What.AskBack) R.string.cant_nothing_back
             else if ((page.answering as? Answering.Plain)?.options?.isEmpty() == true) R.string.cant_nothing_typed
@@ -355,6 +362,7 @@ object QuestionWords {
     }
 
     private fun notDone(what: What, why: Why, computer: ComputerName?, fonso: String?): Sentence = when (why) {
+        Why.NotPaired -> notDone(what, say(R.string.refused_not_paired))
         Why.Unreachable -> when (what) {
             What.Answer -> say(R.string.not_done_answer_unreachable)
             What.Dismiss -> say(R.string.not_done_dismiss_unreachable)

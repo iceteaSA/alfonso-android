@@ -19,8 +19,8 @@ button “Note 3 · Suggest change · Open”  5.3,483 19x19
     12,484.7 6x16 3
 button “Note on the whole document”  76.3,590 207.3x34
     89.3,599 181.3x16.3 Note on the whole document
-button “Notes, 3 open notes, Juniper is moving to another computer.”  14,711 245.7x75
-    59,720 86.3x21 3 open notes
-    59,741 188.7x36 in 2 lines Juniper is moving to another computer.
-button “Delete”  269.7,731.3 66.3x34
-    282.7,740.3 40.3x16.3 Delete
+button “Notes, 3 open notes, Your last note may have arrived. Juniper is moving to another computer.”  14,693 214x93
+    59,702 86.3x21 3 open notes
+    59,723 157x54 in 3 lines Your last note may have arrived. Juniper is moving to another computer.
+button “Delete note”  238,722.3 98x34
+    251,731.3 72x16.3 Delete note

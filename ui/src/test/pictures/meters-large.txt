@@ -1,16 +1,16 @@
 button “Back”  14,38 44x44
 heading “Quotas”  146.7,47.7 66.3x24.3
     146.7,47.7 66.3x24.3 Quotas
-button “12%, Claude, week left”  16,92 150x191.7
+button “Claude, 12%, Weekly limit left”  16,92 150x226.3
     53,130.7 76x37 12%
-    22,199 138x37 Claude
-    22,239 138x34.7 week left
-button “63%, ChatGPT, 5 hours left”  176,92 150x191.7
+    18,199 146x37 Claude
+    18,239 146x69.3 in 2 lines Weekly limit left
+button “ChatGPT, 63%, 5-hour limit left”  176,92 150x226.3
     213,130.7 76x37 63%
-    182,199 138x37 ChatGPT
-    182,239 138x34.7 5 hours left
-button “88%, Gemini, day left”  336,92 24x191.7
-    342,199 138x37 Gemini
-    342,239 138x34.7 day left
-text “Week together · 0.9 of 2 left”  32,309.7 296x74.7
-    32,309.7 296x74.7 in 2 lines Week together · 0.9 of 2 left
+    178,199 146x37 ChatGPT
+    178,239 146x69.3 in 2 lines 5-hour limit left
+button “Gemini, 88%, Daily limit left”  336,92 24x226.3
+    338,199 146x37 Gemini
+    338,239 146x69.3 in 2 lines Daily limit left
+text “Week together · 0.9 of 2 left”  32,344.3 296x74.7
+    32,344.3 296x74.7 in 2 lines Week together · 0.9 of 2 left

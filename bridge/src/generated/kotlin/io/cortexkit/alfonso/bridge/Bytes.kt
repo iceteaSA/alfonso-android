@@ -32,6 +32,8 @@ internal data class Arrived(
     val what: Came,
     /** The tags of this app's notifications that are on the screen. */
     val onScreen: List<String>,
+    /** The language of the app's resources, also when the app is not running. */
+    val language: String,
 )
 
 /**

@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.approvals
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
@@ -13,6 +14,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
@@ -48,7 +50,6 @@ import io.cortexkit.alfonso.ui.PageState
 import io.cortexkit.alfonso.ui.Press
 import io.cortexkit.alfonso.ui.SecretEditor
 import io.cortexkit.alfonso.ui.SecretField
-import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.Seen
 import io.cortexkit.alfonso.ui.Watched
 import io.cortexkit.alfonso.ui.endOf
@@ -96,6 +97,7 @@ sealed interface ToApproval {
 fun ApprovalScreen(
     page: Page, text: OpenedText?, face: Face, means: Means, faces: (String) -> Face?, does: (OnApproval) -> Unit, goes: (ToApproval) -> Unit,
     words: Shown,
+    computerRefusesPhone: Boolean = false,
 ) {
     OnlyThisWindow()
     // From the moment on in which such a text could come, and not only when it's there: Android draws its picture for the list of apps at any time.
@@ -103,7 +105,9 @@ fun ApprovalScreen(
     Seen(page) { seen ->
         val now by rememberUpdatedState(does)
         val taps = remember(seen) { Taps(seen) { now(it) } }
-        Approval(page, words, text, face, faces, taps, goes)
+        CompositionLocalProvider(LocalApprovalCard provides words.card) {
+            Approval(page, words, text, face, faces, taps, goes, computerRefusesPhone)
+        }
     }
 }
 
@@ -159,11 +163,12 @@ internal val Page.computer: ComputerName
     )
 
 @Composable
-private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit) {
-    // A change of settings can become a newer one while it's open. That's another list, so it's read from the top.
-    val state = rememberPage(page.id)
+private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit, computerRefusesPhone: Boolean) {
+    // A newer settings request or a different language needs another look from the top.
+    val language = LocalResources.current.getString(R.string.app_language) to words.head.title.language
+    val state = rememberPage(page.id to language)
     val scope = rememberCoroutineScope()
-    var sheet by rememberSaveable(page.id) { mutableStateOf<String?>(null) }
+    var sheet by rememberSaveable(page.id, language) { mutableStateOf<String?>(null) }
     var isExact by rememberSaveable(page.id) { mutableStateOf(false) }
     var expanded by rememberSaveable(page.id) { mutableStateOf<List<String>>(emptyList()) }
     val lines = text?.let { rememberLines(it, state) }
@@ -171,7 +176,7 @@ private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, fa
     val field = page.what?.field
     val editor = remember(page.id, field?.version) { field?.let { SecretEditor() } }
     val end = endOfAsked(page)
-    val foot = Foot(page, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) }, words)
+    val foot = Foot(page, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) }, words, computerRefusesPhone)
     io.cortexkit.alfonso.ui.Page(
         title = null, onBack = { goes(ToApproval.Close) }, back = say(R.string.page_close), asks = asking(page, words, face, faces),
         foot = if (hasCard && foot.hasFoot) ({ foot.Answers() }) else null,
@@ -192,7 +197,7 @@ private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, fa
                 val note = fieldWords?.sealed?.let { say(it) }
                 // After Android recreates the screen, tell the approval page that the new, unsaved editor is empty.
                 LaunchedEffect(editor) { if (field.state != FieldState.Empty && editor.isEmpty) taps.fieldChanged(field.version, 0) }
-                SecretField(own(field.label.text), { taps.fieldChanged(field.version, it.size) }, note, wrong,
+                SecretField(field.label.cardWords(), { taps.fieldChanged(field.version, it.size) }, note, wrong,
                     if (page.state is State.Open) Press.Yes else Press.UnderWay, editor = editor, hint = fieldWords?.hint?.let { say(it) } ?: say(R.string.approval_type_here))
                 if (wrong == null) fieldWords?.note?.let { ApprovalNote(it) }
                 if (field.cleared && page.line == Line.NotSent) SealedNotSent()

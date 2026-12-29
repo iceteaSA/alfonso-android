@@ -396,6 +396,7 @@ mod tests {
             above: Above::Apart,
             under: None,
             is_stopped: false,
+            language: Default::default(),
             says: Says::Words(Words {
                 words: Growing::stored(text, Tags::None, &Alone).into_written(),
                 bubble: true,

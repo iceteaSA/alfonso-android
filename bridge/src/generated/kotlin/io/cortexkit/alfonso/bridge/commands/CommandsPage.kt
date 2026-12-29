@@ -53,7 +53,10 @@ data class Card(
     val doing: Doing?,
     /** A line about the last press. It goes with the next change or press. */
     val notice: Notice?,
-    /** Magic Context is already summarizing this chat by itself, and a run now would join that. */
+    /**
+     * Magic Context is already summarizing this chat by itself, and a run now would join that. Not when the command
+     * can't run now.
+     */
     val joinsSummary: Boolean,
     /** The person can take the command out of the field. */
     val canBeDropped: Boolean,
@@ -213,6 +216,9 @@ sealed interface Notice {
     /** This phone can't check anybody, so nothing has run. */
     data object CheckNotPossible : Notice
 
+    /** The run was to stop everything, and the Fonso's reply hasn't ended yet. Another run can end it. */
+    data object ReplyNotEnded : Notice
+
     /** The preview was old, and what it says now is something else. It stands there now, and nothing has run. */
     data object HasChanged : Notice
 }
@@ -271,6 +277,17 @@ sealed interface How {
 
     /** It works now. */
     data object Started : How
+
+    /**
+     * It was to stop things, and has stopped what it could. Something may still be running, and the facts say how much.
+     */
+    data object StopIncomplete : How
+
+    /**
+     * It was to stop everything, and the Fonso's reply hasn't ended yet. Another run can end it. The open card says it
+     * as a [Notice.ReplyNotEnded], and here it only stands when that card is gone.
+     */
+    data object ReplyNotEnded : How
 
     /** Nothing has run. */
     data class NothingRan(val why: WhyNothing) : How

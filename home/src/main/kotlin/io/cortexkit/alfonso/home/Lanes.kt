@@ -84,9 +84,10 @@ internal fun piecesOf(lane: BoardLane, showsFinished: Boolean): List<LanePart> =
     if (lane.running.isNotEmpty()) add(LanePart.Running)
 }
 
-/** Under which names [Hand] keeps that a lane is unfolded, and that its finished steps are. */
+/** Under which names [Hand] keeps that a lane is unfolded, that its finished steps are, and the note of one step. */
 internal fun laneKey(whose: FonsoId, lane: String) = "lane ${whose.text} $lane"
 internal fun finishedKey(whose: FonsoId, lane: String) = "finished ${whose.text} $lane"
+private fun noteKey(whose: FonsoId, lane: String, step: String) = "note ${whose.text} $lane $step"
 
 /** A lane as one card, folded or with few steps. */
 @Composable
@@ -146,20 +147,30 @@ private fun LanePiece(
     val isLastStep = isLast || piece is LanePart.AStep && piece.item === lane.items.lastOrNull() || piece == LanePart.Finished && !showsFinished && lane.finished.toInt() == lane.items.size
     when (piece) {
         LanePart.Finished -> FinishedSteps(if (showsFinished) say(R.string.board_hide_finished) else say(BoardWords.finished(lane)), showsFinished, isLastStep) { hand.turns(finishedKey(whose, lane.id), !showsFinished) }
-        is LanePart.AStep -> OneStep(piece.item, whose, piece.isFinished && showsFinished, isLastStep, hand, goes)
+        is LanePart.AStep -> OneStep(piece.item, whose, lane.id, piece.isFinished && showsFinished, isLastStep, hand, goes)
         LanePart.Unreadable -> BoardWords.unreadableItems(lane)?.let { ThreadNote(say(it), isLast) }
         LanePart.Running -> BoardWords.running(lane)?.let { ThreadNote(say(it), isLast, Sign.People) }
     }
 }
 
 @Composable
-private fun OneStep(item: Item, whose: FonsoId, isFinished: Boolean, isLast: Boolean, hand: Hand, goes: (ToHome) -> Unit) {
+private fun OneStep(item: Item, whose: FonsoId, lane: String, isFinished: Boolean, isLast: Boolean, hand: Hand, goes: (ToHome) -> Unit) {
     val asks = item.question
     val text = rememberTold(item.text)
-    val next = item.followUp?.let { rememberTold(it) }
+    // The Fonso's note to itself, which often has ids in it. It stands there only after a tap. A tap on a step with a question leads to the
+    // question instead, and that says more than the note.
+    val note = item.followUp.takeIf { asks == null }
+    val key = noteKey(whose, lane, item.id)
+    val showsNote = note?.let { hand.isOpen(key) }
+    val next = if (showsNote == true) note.let { rememberTold(it) } else null
+    val taps: (() -> Unit)? = when {
+        asks != null -> ({ goes(ToHome.Question(asks)) })
+        showsNote != null -> ({ hand.turns(key, !showsNote) })
+        else -> null
+    }
     Step(
-        item.bead.look, say(BoardWords.bead(item.bead)), text.told, isLast, isFinished, if (asks == null) null else ({ goes(ToHome.Question(asks)) }),
-        { goes(ToHome.Linked(whose, text.targets[it])) }, next?.told, { at -> next?.let { goes(ToHome.Linked(whose, it.targets[at])) } },
+        item.bead.look, say(BoardWords.bead(item.bead)), text.told, isLast, isFinished, taps,
+        { goes(ToHome.Linked(whose, text.targets[it])) }, next?.told, { at -> next?.let { goes(ToHome.Linked(whose, it.targets[at])) } }, showsNote,
     ) {
         MetaLine(item.meta, hand)
         item.chainEnd?.let { end ->

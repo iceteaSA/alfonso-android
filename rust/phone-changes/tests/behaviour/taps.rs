@@ -15,6 +15,49 @@ use crate::support::{
     refused_for, sends,
 };
 
+#[test]
+fn a_phone_refused_stops_only_unsent_answers_and_decisions() {
+    let mut phone = Phone::new();
+    phone.event(Event::Paired(MAC));
+    let work = Tap::Stop(stop());
+    phone.tap(work);
+    for (tap, _) in each().into_iter().filter(|(tap, _)| {
+        matches!(
+            tap.kind(),
+            Kind::Answer | Kind::Clarify | Kind::Dismiss | Kind::Approve
+        )
+    }) {
+        let id = phone.tap(tap);
+        assert_eq!(phone.reply(), None);
+        let said = phone.event(Event::RefusesPhone(MAC));
+        assert!(said.iter().any(|action| matches!(action, Action::Reply(reply) if reply.id == id && reply.end == End::Refused(Why::NotPaired.into()))));
+        assert!(sends(said).is_empty());
+        phone.event(Event::SessionUp(MAC));
+        assert!(phone.reply().is_none());
+        phone.event(Event::SessionDown(MAC));
+    }
+}
+
+#[test]
+fn a_phone_refused_does_not_send_an_answer_in_doubt_again() {
+    for (tap, _) in each()
+        .into_iter()
+        .filter(|(tap, _)| matches!(tap.kind(), Kind::Answer | Kind::Approve))
+    {
+        let mut phone = Phone::connected();
+        phone.tap(tap.clone());
+        let (change, ..) = phone.sent();
+        phone.event(Event::RefusesPhone(MAC));
+        assert!(phone.reply().is_none());
+        phone.event(Event::SessionDown(MAC));
+        phone.ends(change, LOST);
+        assert_eq!(phone.replied(), MAYBE);
+        assert!(sends(phone.event(Event::SessionUp(MAC))).is_empty());
+        phone.tap(tap);
+        phone.sent();
+    }
+}
+
 /// One tap of each kind, with a good answer to it.
 pub fn each() -> Vec<(Tap, &'static str)> {
     let question = || "ask-1".to_owned();
@@ -833,11 +876,12 @@ fn the_words_of_a_command_that_has_run_or_not() {
         phone.ends(change, ran(&json!({ "outcome": outcome }).to_string()));
         phone.replied()
     };
-    for outcome in ["applied", "scheduled", "started"] {
+    for outcome in ["applied", "scheduled", "started", "stop_incomplete"] {
         assert!(is_done(&after(outcome)), "{outcome}");
     }
     for outcome in [
         "preview_stale",
+        "not_applied",
         "not_ready",
         "approval_declined",
         "approval_expired",

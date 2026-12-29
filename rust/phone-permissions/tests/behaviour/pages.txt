@@ -42,7 +42,7 @@ Installed("key-guard") None: 1
     on studio:  Allowed
       doesn't work now: "The module key-guard runs, but its description of what it does in chats is faulty. Another version of the module can change that. New chats wait until that changes, or until you turn the module off or revoke its permission on the Permissions page. Chats that already run go on as they are."
 Installed("word-counter") None: 1
-  * Your chats | word-counter may not work in your chats
+  * Your chats | word-counter isn’t allowed to work in your chats.
     AllowAgain by prefrontal, Refused
     on studio:  Allowed
 
@@ -53,7 +53,7 @@ Installed("key-guard") None: 1
     Revoke by prefrontal
     on studio:  Allowed
 Installed("word-counter") None: 1
-  * Your chats | word-counter may not work in your chats
+  * Your chats | word-counter isn’t allowed to work in your chats.
     AllowAgain by prefrontal, Refused
     on studio:  Allowed
 

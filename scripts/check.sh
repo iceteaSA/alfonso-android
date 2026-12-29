@@ -21,6 +21,14 @@ esac
 
 scripts/check-cortexkit-layout.sh
 
+# Build servers receive untracked scripts too. Those scripts and their output
+# belong only to the local run and must not enter the repository.
+scratch=$(git ls-files -- ':(glob)**/zz-*' ':(glob)**/target/**')
+if [ -n "$scratch" ]; then
+  printf 'Local build files are tracked:\n%s\n' "$scratch" >&2
+  exit 1
+fi
+
 # These recorded tool calls are unchanged copies, so the checksums cover exactly the files that came with them.
 for folder in rust/phone-display/fixtures/occipital-call-view; do
   (

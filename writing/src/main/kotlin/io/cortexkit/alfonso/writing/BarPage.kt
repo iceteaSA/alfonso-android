@@ -78,6 +78,7 @@ data class BarPage(
     val above: List<Above> = emptyList(),
     val strip: Strip? = null,
     val offers: Offers? = null,
+    val trouble: io.cortexkit.alfonso.bridge.causes.Trouble? = null,
     val held: Held? = null,
     val isMicrophoneOff: Boolean = false,
     val hasButton: Boolean = false,

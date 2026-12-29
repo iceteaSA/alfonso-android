@@ -1,0 +1,10 @@
+button “Back”  14,38 44x44
+heading “Juniper, Voice call”  0,88 360x86.3
+    120.3,88 119.7x44.7 Juniper
+    122,134.7 116x39.7 Voice call
+text “Couldn’t start the call: your spending limits couldn’t be checked. Try again in a moment.”, is said when it changes  34,443 292x205
+    34,443 292x205 in 5 lines Couldn’t start the call: your spending limits couldn’t be checked. Try again in a moment.
+button “Try again”  16,672 328x52
+    121.3,679.7 117.3x37 Try again
+button “Close”  16,734 328x52
+    144.7,741.7 71x37 Close

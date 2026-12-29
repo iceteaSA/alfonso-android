@@ -22,5 +22,4 @@ text “Summarizer, Ready”  187,665 143x39
 button “Juniper”  24,746 44x44
 text “Summarize history”  94,759.7 5.3x16.3
     94,759.7 5.3x16.3 /
-button “Run Summarize history”, can't be pressed  156,750 175x36
-    170,760 147x16.3 Run Summarize history
+button “Run Summarize history”, can't be pressed  278,750 53x36

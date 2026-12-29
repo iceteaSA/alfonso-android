@@ -82,7 +82,7 @@
 //! | when the card opens | there is none |
 //! | 400 ms after the last change of a value | there is none, because the last one was about other values |
 //! | when the person or the connection comes back | the last one stays, and can't be run |
-//! | after "things have changed" and "not ready yet" | there is none |
+//! | after "things have changed", "not ready yet" and "the reply hasn't ended yet" | there is none |
 //! | after a press, when the last one is older than a minute | the last one stays |
 //!
 //! Only the last one that was asked for counts. An answer to an earlier one is thrown away, whenever it comes. After a press on an old
@@ -97,7 +97,8 @@
 //! ```
 //!
 //! From [`Order::Run`] on, the rules for changes have it: `phone-changes` writes it down, sends it, and sends the same again under its
-//! number when that can't do harm. Its reply becomes one [`Event::Ended`]:
+//! number when that can't do harm. They also ask again for a few seconds when the service says that the reply is still ending, or that it
+//! doesn't know yet what has happened. Until then the card only says that the command runs. Its reply becomes one [`Event::Ended`]:
 //!
 //! | `phone_changes::End` | [`RunEnd`] |
 //! |---|---|

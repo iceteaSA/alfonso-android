@@ -132,6 +132,8 @@ pub struct Row {
     pub by: By,
     /// The computer that it happened on. It's only there if another row of this Fonso from another computer reads the same.
     pub computer: Option<Arc<ComputerName>>,
+    /// What is read instead of the filed text, without changing how this row is matched.
+    pub wording: Option<crate::EntryWording>,
 }
 
 /// A Fonso. Its picture is found by its id.
@@ -298,6 +300,8 @@ pub struct Answer {
     /// The buttons "Cedar's permissions" lead to these Fonsos: the one that asked, and then those of [`for_whom`](Self::for_whom).
     /// They are only there for an answer that was given to last. Whether it still counts is said by that page alone.
     pub permissions_of: Vec<Named>,
+    /// The entry's words in the current language; its original text is still available.
+    pub wording: Option<crate::EntryWording>,
 }
 
 /// A text with its name.
@@ -368,6 +372,8 @@ pub enum Deleting {
 /// A paired computer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Computer {
+    /// The machine id, if it is known and belongs to only this paired computer. For display names only.
+    pub machine: Option<Arc<str>>,
     /// What it is.
     pub key: ComputerKey,
     /// What the person calls it.

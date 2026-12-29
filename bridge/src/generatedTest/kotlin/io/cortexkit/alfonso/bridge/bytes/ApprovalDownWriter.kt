@@ -2,7 +2,9 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import com.google.flatbuffers.FlatBufferBuilder
+import io.cortexkit.alfonso.bridge.approval.At as AtOfApproval
 import io.cortexkit.alfonso.bridge.approval.Author as AuthorOfApproval
+import io.cortexkit.alfonso.bridge.approval.CardText as CardTextOfApproval
 import io.cortexkit.alfonso.bridge.approval.Change as ChangeOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChangeRow as ChangeRowOfApproval
 import io.cortexkit.alfonso.bridge.approval.ChangeWords as ChangeWordsOfApproval
@@ -68,7 +70,10 @@ import io.cortexkit.alfonso.bridge.approval.What as WhatOfApproval
 import io.cortexkit.alfonso.bridge.approval.Who as WhoOfApproval
 import io.cortexkit.alfonso.bridge.approval.Worktrees as WorktreesOfApproval
 import io.cortexkit.alfonso.bridge.approval.Yes as YesOfApproval
+import io.cortexkit.alfonso.bridge.flat.InApprovalAt as FlatInApprovalAt
+import io.cortexkit.alfonso.bridge.flat.InApprovalAtVariant as FlatInApprovalAtVariant
 import io.cortexkit.alfonso.bridge.flat.InApprovalAuthor as FlatInApprovalAuthor
+import io.cortexkit.alfonso.bridge.flat.InApprovalCardText as FlatInApprovalCardText
 import io.cortexkit.alfonso.bridge.flat.InApprovalChange as FlatInApprovalChange
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeRow as FlatInApprovalChangeRow
 import io.cortexkit.alfonso.bridge.flat.InApprovalChangeVariant as FlatInApprovalChangeVariant
@@ -160,10 +165,10 @@ import io.cortexkit.alfonso.bridge.flat.InApprovalYes as FlatInApprovalYes
 /** Each function puts one value into the buffer and returns its place there. */
 internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBuilder) : Writing(to) {
     fun inApprovalCheck(from: CheckOfApproval): Int {
-        val question = text(from.question.text)
+        val question = inApprovalCardText(from.question)
         val who = inApprovalWho(from.who)
         val place = inApprovalPlace(from.place)
-        val option = text(from.option.text)
+        val option = inApprovalCardText(from.option)
         val about = inApprovalCheckAbout(from.about)
         FlatInApprovalCheck.startInApprovalCheck(to)
         FlatInApprovalCheck.addQuestion(to, question)
@@ -172,6 +177,35 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInApprovalCheck.addOption(to, option)
         FlatInApprovalCheck.addAbout(to, about)
         return FlatInApprovalCheck.endInApprovalCheck(to)
+    }
+
+    fun inApprovalCardText(from: CardTextOfApproval): Int {
+        val text = text(from.text)
+        val at = inApprovalAt(from.at)
+        FlatInApprovalCardText.startInApprovalCardText(to)
+        FlatInApprovalCardText.addText(to, text)
+        FlatInApprovalCardText.addAt(to, at)
+        return FlatInApprovalCardText.endInApprovalCardText(to)
+    }
+
+    fun inApprovalAt(from: AtOfApproval): Int = when (from) {
+        is AtOfApproval.Card -> {
+            val path = text(from.path)
+            FlatInApprovalAt.startInApprovalAt(to)
+            FlatInApprovalAt.addVariant(to, FlatInApprovalAtVariant.Card)
+            FlatInApprovalAt.addPath(to, path)
+            FlatInApprovalAt.endInApprovalAt(to)
+        }
+        AtOfApproval.Piece -> {
+            FlatInApprovalAt.startInApprovalAt(to)
+            FlatInApprovalAt.addVariant(to, FlatInApprovalAtVariant.Piece)
+            FlatInApprovalAt.endInApprovalAt(to)
+        }
+        AtOfApproval.AsWritten -> {
+            FlatInApprovalAt.startInApprovalAt(to)
+            FlatInApprovalAt.addVariant(to, FlatInApprovalAtVariant.AsWritten)
+            FlatInApprovalAt.endInApprovalAt(to)
+        }
     }
 
     fun inApprovalWho(from: WhoOfApproval): Int = when (from) {
@@ -184,7 +218,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         }
         is WhoOfApproval.Worker -> {
             val of = inApprovalFonso(from.of)
-            val title = from.title?.let { text(it.text) } ?: 0
+            val title = from.title?.let { inApprovalCardText(it) } ?: 0
             FlatInApprovalWho.startInApprovalWho(to)
             FlatInApprovalWho.addVariant(to, FlatInApprovalWhoVariant.Worker)
             FlatInApprovalWho.addOf(to, of)
@@ -192,14 +226,14 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInApprovalWho.endInApprovalWho(to)
         }
         is WhoOfApproval.QuickSession -> {
-            val project = from.project?.let { text(it.text) } ?: 0
+            val project = from.project?.let { inApprovalCardText(it) } ?: 0
             FlatInApprovalWho.startInApprovalWho(to)
             FlatInApprovalWho.addVariant(to, FlatInApprovalWhoVariant.QuickSession)
             FlatInApprovalWho.addProject(to, project)
             FlatInApprovalWho.endInApprovalWho(to)
         }
         is WhoOfApproval.Program -> {
-            val text = text(from.text.text)
+            val text = inApprovalCardText(from.text)
             FlatInApprovalWho.startInApprovalWho(to)
             FlatInApprovalWho.addVariant(to, FlatInApprovalWhoVariant.Program)
             FlatInApprovalWho.addText(to, text)
@@ -255,7 +289,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inApprovalGlanceLine(from: GlanceLineOfApproval): Int = when (from) {
         is GlanceLineOfApproval.Question -> {
-            val question = text(from.question.text)
+            val question = inApprovalCardText(from.question)
             FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
             FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.Question)
             FlatInApprovalGlanceLine.addQuestion(to, question)
@@ -272,7 +306,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInApprovalGlanceLine.endInApprovalGlanceLine(to)
         }
         is GlanceLineOfApproval.Media -> {
-            val output = text(from.output.text)
+            val output = inApprovalCardText(from.output)
             FlatInApprovalGlanceLine.startInApprovalGlanceLine(to)
             FlatInApprovalGlanceLine.addVariant(to, FlatInApprovalGlanceLineVariant.Media)
             FlatInApprovalGlanceLine.addKind(to, from.kind.ordinal)
@@ -391,8 +425,8 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         val state = inApprovalState(from.state)
         val place = inApprovalPlace(from.place)
         val who = from.who?.let { inApprovalWho(it) } ?: 0
-        val requestCallsItself = from.requestCallsItself?.let { text(it.text) } ?: 0
-        val filedBy = from.filedBy?.let { text(it.text) } ?: 0
+        val requestCallsItself = from.requestCallsItself?.let { inApprovalCardText(it) } ?: 0
+        val filedBy = from.filedBy?.let { inApprovalCardText(it) } ?: 0
         val what = from.what?.let { inApprovalWhat(it) } ?: 0
         val end = inApprovalEnd(from.end)
         val silence = inApprovalSilence(from.silence)
@@ -534,21 +568,21 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inApprovalEnding(from: EndingOfApproval): Int = when (from) {
         is EndingOfApproval.Allowed -> {
-            val text = from.text?.let { text(it.text) } ?: 0
+            val text = from.text?.let { inApprovalCardText(it) } ?: 0
             FlatInApprovalEnding.startInApprovalEnding(to)
             FlatInApprovalEnding.addVariant(to, FlatInApprovalEndingVariant.Allowed)
             FlatInApprovalEnding.addText(to, text)
             FlatInApprovalEnding.endInApprovalEnding(to)
         }
         is EndingOfApproval.Declined -> {
-            val text = from.text?.let { text(it.text) } ?: 0
+            val text = from.text?.let { inApprovalCardText(it) } ?: 0
             FlatInApprovalEnding.startInApprovalEnding(to)
             FlatInApprovalEnding.addVariant(to, FlatInApprovalEndingVariant.Declined)
             FlatInApprovalEnding.addText(to, text)
             FlatInApprovalEnding.endInApprovalEnding(to)
         }
         is EndingOfApproval.Unclear -> {
-            val text = from.text?.let { text(it.text) } ?: 0
+            val text = from.text?.let { inApprovalCardText(it) } ?: 0
             FlatInApprovalEnding.startInApprovalEnding(to)
             FlatInApprovalEnding.addVariant(to, FlatInApprovalEndingVariant.Unclear)
             FlatInApprovalEnding.addText(to, text)
@@ -602,16 +636,16 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         val kind = inApprovalKind(from.kind)
         val media = from.media?.let { inApprovalMedia(it) } ?: 0
         val spending = from.spending?.let { inApprovalSpendingFor(it) } ?: 0
-        val title = from.title?.let { text(it.text) } ?: 0
-        val prompt = from.prompt?.let { text(it.text) } ?: 0
+        val title = from.title?.let { inApprovalCardText(it) } ?: 0
+        val prompt = from.prompt?.let { inApprovalCardText(it) } ?: 0
         val target = from.target?.let { inApprovalTarget(it) } ?: 0
         val command = from.command?.let { inApprovalCommand(it) } ?: 0
         val tool = from.tool?.let { inApprovalTool(it) } ?: 0
-        val note = from.note?.let { text(it.text) } ?: 0
+        val note = from.note?.let { inApprovalCardText(it) } ?: 0
         val facts = places(from.facts) { inApprovalFact(it) }
         val explanation = from.explanation?.let { inApprovalLabeled(it) } ?: 0
         val changes = from.changes?.let { inApprovalLabeled(it) } ?: 0
-        val warnings = places(from.warnings) { text(it.text) }
+        val warnings = places(from.warnings) { inApprovalCardText(it) }
         val comparison = from.comparison?.let { inApprovalComparison(it) } ?: 0
         val capabilities = places(from.capabilities) { inApprovalFact(it) }
         val preview = from.preview?.let { inApprovalLabeled(it) } ?: 0
@@ -712,9 +746,9 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         val projectId = from.projectId?.let { text(it) } ?: 0
         val workspaceId = from.workspaceId?.let { text(it) } ?: 0
         val requestId = from.requestId?.let { text(it) } ?: 0
-        val output = text(from.output.text)
-        val provider = text(from.provider.text)
-        val model = text(from.model.text)
+        val output = inApprovalCardText(from.output)
+        val provider = inApprovalCardText(from.provider)
+        val model = inApprovalCardText(from.model)
         val rule = from.rule?.let { inApprovalMediaRule(it) } ?: 0
         val allowances = places(from.allowances) { inApprovalMediaRule(it) }
         val limits = places(from.limits) { inApprovalMediaLimit(it) }
@@ -786,7 +820,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inApprovalTarget(from: TargetOfApproval): Int {
         val kind = text(from.kind)
-        val label = text(from.label.text)
+        val label = inApprovalCardText(from.label)
         val id = from.id?.let { text(it) } ?: 0
         FlatInApprovalTarget.startInApprovalTarget(to)
         FlatInApprovalTarget.addKind(to, kind)
@@ -796,13 +830,13 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalCommand(from: CommandOfApproval): Int {
-        val text = text(from.text.text)
-        val folder = text(from.folder.text)
-        val shell = text(from.shell.text)
+        val text = inApprovalCardText(from.text)
+        val folder = inApprovalCardText(from.folder)
+        val shell = inApprovalCardText(from.shell)
         val marked = inApprovalCommandParts(from.marked)
         val level = text(from.level)
-        val reason = text(from.reason.text)
-        val note = from.note?.let { text(it.text) } ?: 0
+        val reason = inApprovalCardText(from.reason)
+        val note = from.note?.let { inApprovalCardText(it) } ?: 0
         FlatInApprovalCommand.startInApprovalCommand(to)
         FlatInApprovalCommand.addText(to, text)
         FlatInApprovalCommand.addFolder(to, folder)
@@ -858,9 +892,9 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalTool(from: ToolOfApproval): Int {
-        val command = from.command?.let { text(it.text) } ?: 0
-        val paths = places(from.paths) { text(it.text) }
-        val covers = from.covers?.let { text(it.text) } ?: 0
+        val command = from.command?.let { inApprovalCardText(it) } ?: 0
+        val paths = places(from.paths) { inApprovalCardText(it) }
+        val covers = from.covers?.let { inApprovalCardText(it) } ?: 0
         FlatInApprovalTool.startInApprovalTool(to)
         FlatInApprovalTool.addCommand(to, command)
         FlatInApprovalTool.addPaths(to, paths)
@@ -869,8 +903,8 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalFact(from: FactOfApproval): Int {
-        val label = text(from.label.text)
-        val value = text(from.value.text)
+        val label = inApprovalCardText(from.label)
+        val value = inApprovalCardText(from.value)
         FlatInApprovalFact.startInApprovalFact(to)
         FlatInApprovalFact.addLabel(to, label)
         FlatInApprovalFact.addValue(to, value)
@@ -878,8 +912,8 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalLabeled(from: LabeledOfApproval): Int {
-        val label = text(from.label.text)
-        val text = text(from.text.text)
+        val label = inApprovalCardText(from.label)
+        val text = inApprovalCardText(from.text)
         FlatInApprovalLabeled.startInApprovalLabeled(to)
         FlatInApprovalLabeled.addLabel(to, label)
         FlatInApprovalLabeled.addText(to, text)
@@ -887,8 +921,8 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalComparison(from: ComparisonOfApproval): Int {
-        val against = text(from.against.text)
-        val note = from.note?.let { text(it.text) } ?: 0
+        val against = inApprovalCardText(from.against)
+        val note = from.note?.let { inApprovalCardText(it) } ?: 0
         val rows = places(from.rows) { inApprovalDifference(it) }
         FlatInApprovalComparison.startInApprovalComparison(to)
         FlatInApprovalComparison.addAgainst(to, against)
@@ -898,7 +932,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalDifference(from: DifferenceOfApproval): Int {
-        val label = text(from.label.text)
+        val label = inApprovalCardText(from.label)
         val change = inApprovalChange(from.change)
         FlatInApprovalDifference.startInApprovalDifference(to)
         FlatInApprovalDifference.addLabel(to, label)
@@ -908,8 +942,8 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inApprovalChange(from: ChangeOfApproval): Int = when (from) {
         is ChangeOfApproval.Changed -> {
-            val before = from.before?.let { text(it.text) } ?: 0
-            val after = text(from.after.text)
+            val before = from.before?.let { inApprovalCardText(it) } ?: 0
+            val after = inApprovalCardText(from.after)
             FlatInApprovalChange.startInApprovalChange(to)
             FlatInApprovalChange.addVariant(to, FlatInApprovalChangeVariant.Changed)
             FlatInApprovalChange.addBefore(to, before)
@@ -917,21 +951,21 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInApprovalChange.endInApprovalChange(to)
         }
         is ChangeOfApproval.Added -> {
-            val text = text(from.text.text)
+            val text = inApprovalCardText(from.text)
             FlatInApprovalChange.startInApprovalChange(to)
             FlatInApprovalChange.addVariant(to, FlatInApprovalChangeVariant.Added)
             FlatInApprovalChange.addText(to, text)
             FlatInApprovalChange.endInApprovalChange(to)
         }
         is ChangeOfApproval.Removed -> {
-            val text = text(from.text.text)
+            val text = inApprovalCardText(from.text)
             FlatInApprovalChange.startInApprovalChange(to)
             FlatInApprovalChange.addVariant(to, FlatInApprovalChangeVariant.Removed)
             FlatInApprovalChange.addText(to, text)
             FlatInApprovalChange.endInApprovalChange(to)
         }
         is ChangeOfApproval.Other -> {
-            val list = places(from.list) { text(it.text) }
+            val list = places(from.list) { inApprovalCardText(it) }
             FlatInApprovalChange.startInApprovalChange(to)
             FlatInApprovalChange.addVariant(to, FlatInApprovalChangeVariant.Other)
             FlatInApprovalChange.addList(to, list)
@@ -941,7 +975,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inApprovalSource(from: SourceOfApproval): Int {
         val language = text(from.language)
-        val text = text(from.text.text)
+        val text = inApprovalCardText(from.text)
         FlatInApprovalSource.startInApprovalSource(to)
         FlatInApprovalSource.addLanguage(to, language)
         FlatInApprovalSource.addText(to, text)
@@ -949,9 +983,9 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalDryRun(from: DryRunOfApproval): Int {
-        val summary = text(from.summary.text)
-        val would = places(from.would) { text(it.text) }
-        val problems = places(from.problems) { text(it.text) }
+        val summary = inApprovalCardText(from.summary)
+        val would = places(from.would) { inApprovalCardText(it) }
+        val problems = places(from.problems) { inApprovalCardText(it) }
         FlatInApprovalDryRun.startInApprovalDryRun(to)
         FlatInApprovalDryRun.addSummary(to, summary)
         FlatInApprovalDryRun.addWould(to, would)
@@ -960,8 +994,8 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalField(from: FieldOfApproval): Int {
-        val label = text(from.label.text)
-        val requester = from.requester?.let { text(it.text) } ?: 0
+        val label = inApprovalCardText(from.label)
+        val requester = from.requester?.let { inApprovalCardText(it) } ?: 0
         FlatInApprovalField.startInApprovalField(to)
         FlatInApprovalField.addVersion(to, from.version.number)
         FlatInApprovalField.addLabel(to, label)
@@ -993,14 +1027,14 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inApprovalSilence(from: SilenceOfApproval): Int = when (from) {
         is SilenceOfApproval.Words -> {
-            val text = text(from.text.text)
+            val text = inApprovalCardText(from.text)
             FlatInApprovalSilence.startInApprovalSilence(to)
             FlatInApprovalSilence.addVariant(to, FlatInApprovalSilenceVariant.Words)
             FlatInApprovalSilence.addText(to, text)
             FlatInApprovalSilence.endInApprovalSilence(to)
         }
         is SilenceOfApproval.Option -> {
-            val text = text(from.text.text)
+            val text = inApprovalCardText(from.text)
             FlatInApprovalSilence.startInApprovalSilence(to)
             FlatInApprovalSilence.addVariant(to, FlatInApprovalSilenceVariant.Option)
             FlatInApprovalSilence.addText(to, text)
@@ -1027,7 +1061,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inApprovalSection(from: SectionOfApproval): Int {
         val key = text(from.key)
-        val label = text(from.label.text)
+        val label = inApprovalCardText(from.label)
         val itemNoun = from.itemNoun?.let { text(it) } ?: 0
         val options = places(from.options) { inApprovalThing(it) }
         FlatInApprovalSection.startInApprovalSection(to)
@@ -1043,9 +1077,9 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inApprovalThing(from: ThingOfApproval): Int {
         val id = text(from.id)
-        val label = text(from.label.text)
-        val title = text(from.title.text)
-        val detail = from.detail?.let { text(it.text) } ?: 0
+        val label = inApprovalCardText(from.label)
+        val title = inApprovalCardText(from.title)
+        val detail = from.detail?.let { inApprovalCardText(it) } ?: 0
         val within = from.within?.let { text(it) } ?: 0
         FlatInApprovalThing.startInApprovalThing(to)
         FlatInApprovalThing.addId(to, id)
@@ -1107,7 +1141,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalToRead(from: ToReadOfApproval): Int {
-        val label = text(from.label.text)
+        val label = inApprovalCardText(from.label)
         val isIt = inApprovalTextIs(from.`is`)
         FlatInApprovalToRead.startInApprovalToRead(to)
         FlatInApprovalToRead.addLabel(to, label)
@@ -1141,9 +1175,9 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalPrograms(from: ProgramsOfApproval): Int {
-        val project = text(from.project.text)
+        val project = inApprovalCardText(from.project)
         val markedProject = inApprovalParagraph(from.markedProject)
-        val programs = places(from.programs) { text(it.text) }
+        val programs = places(from.programs) { inApprovalCardText(it) }
         val markedPrograms = places(from.markedPrograms) { inApprovalParagraph(it) }
         val worktrees = from.worktrees?.let { inApprovalWorktrees(it) } ?: 0
         FlatInApprovalPrograms.startInApprovalPrograms(to)
@@ -1157,7 +1191,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalWorktrees(from: WorktreesOfApproval): Int {
-        val folders = places(from.folders) { text(it.text) }
+        val folders = places(from.folders) { inApprovalCardText(it) }
         val markedFolders = places(from.markedFolders) { inApprovalParagraph(it) }
         FlatInApprovalWorktrees.startInApprovalWorktrees(to)
         FlatInApprovalWorktrees.addFolders(to, folders)
@@ -1168,8 +1202,8 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inApprovalOffer(from: OfferOfApproval): Int {
         val id = text(from.id)
-        val label = text(from.label.text)
-        val detail = from.detail?.let { text(it.text) } ?: 0
+        val label = inApprovalCardText(from.label)
+        val detail = from.detail?.let { inApprovalCardText(it) } ?: 0
         val signs = from.signs?.let { inApprovalSigns(it) } ?: 0
         val pale = from.pale?.let { inApprovalPale(it) } ?: 0
         FlatInApprovalOffer.startInApprovalOffer(to)
@@ -1320,10 +1354,10 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
     }
 
     fun inApprovalSaysItself(from: SaysItselfOfApproval): Int {
-        val title = from.title?.let { text(it.text) } ?: 0
+        val title = from.title?.let { inApprovalCardText(it) } ?: 0
         val explanation = from.explanation?.let { inApprovalLabeled(it) } ?: 0
         val changes = from.changes?.let { inApprovalLabeled(it) } ?: 0
-        val warnings = places(from.warnings) { text(it.text) }
+        val warnings = places(from.warnings) { inApprovalCardText(it) }
         val comparison = from.comparison?.let { inApprovalComparison(it) } ?: 0
         val capabilities = places(from.capabilities) { inApprovalFact(it) }
         val preview = from.preview?.let { inApprovalLabeled(it) } ?: 0
@@ -1378,7 +1412,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
 
     fun inApprovalAuthor(from: AuthorOfApproval): Int {
         val who = inApprovalWho(from.who)
-        val wrote = from.wrote?.let { text(it.text) } ?: 0
+        val wrote = from.wrote?.let { inApprovalCardText(it) } ?: 0
         FlatInApprovalAuthor.startInApprovalAuthor(to)
         FlatInApprovalAuthor.addWho(to, who)
         FlatInApprovalAuthor.addByCommand(to, from.byCommand)
@@ -1393,6 +1427,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInApprovalSwitch.startInApprovalSwitch(to)
         FlatInApprovalSwitch.addId(to, id)
         FlatInApprovalSwitch.addIsOn(to, from.isOn)
+        FlatInApprovalSwitch.addCanChange(to, from.canChange)
         FlatInApprovalSwitch.addStaysOff(to, staysOff)
         FlatInApprovalSwitch.addLeftOut(to, leftOut)
         return FlatInApprovalSwitch.endInApprovalSwitch(to)
@@ -1492,7 +1527,7 @@ internal class ApprovalDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInApprovalLine.endInApprovalLine(to)
         }
         is LineOfApproval.ChoicesGone -> {
-            val names = places(from.names) { text(it.text) }
+            val names = places(from.names) { inApprovalCardText(it) }
             FlatInApprovalLine.startInApprovalLine(to)
             FlatInApprovalLine.addVariant(to, FlatInApprovalLineVariant.ChoicesGone)
             FlatInApprovalLine.addNames(to, names)

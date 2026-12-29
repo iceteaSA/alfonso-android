@@ -124,7 +124,7 @@ internal class ChatList(
 /** What stands around a row and changes how it looks. @property day its moment, when a day begins with it. */
 private data class Beside(val isFirst: Boolean, val isLast: Boolean, val endsStopped: Boolean, val day: Long?)
 
-private class MadeRow(val name: String, val row: Row, val beside: Beside, val pictures: List<PictureShows>?, val pieces: List<Piece>, val text: InList?) {
+private class MadeRow(val drawingKey: String, val row: Row, val beside: Beside, val pictures: List<PictureShows>?, val pieces: List<Piece>, val text: InList?) {
     val height = pieces.sumOf { if (it.height < 0) GUESS else it.height }
 
     companion object {
@@ -145,8 +145,8 @@ private class MadeRow(val name: String, val row: Row, val beside: Beside, val pi
 internal class Pieces(private val setting: Setting, private val diagrams: () -> Diagrams?) {
     private var shown: ChatShown? = null
 
-    /** All rows that were made for this chat, by their keys, also those that aren't in the stretch any more. */
-    private var made = HashMap<String, MadeRow>()
+    /** Rows made for this chat, by language and stable name, including those outside the current stretch. */
+    private val made = HashMap<String, HashMap<String, MadeRow>>()
 
     /** What a row is called in the list. That's the first key that the core has given it. */
     private val names = HashMap<String, String>()
@@ -167,7 +167,7 @@ internal class Pieces(private val setting: Setting, private val diagrams: () -> 
         val wasAtEnd = last == (before?.rows?.lastIndex ?: -1)
         val edges = if (changes == null) null else edges(before, page, changes, wasAtEnd)
         if (changes == null) {
-            made = HashMap()
+            made.clear()
             names.clear()
             used.clear()
         } else for (change in changes) if (change is Change.Put) change.was?.let { was -> names.remove(was)?.let { names[change.row.key] = it } }
@@ -227,7 +227,7 @@ internal class Pieces(private val setting: Setting, private val diagrams: () -> 
         for (at in first..last) {
             val row = make(page, at)
             pieces += row.pieces
-            row.text?.let { texts[row.name] = it }
+            row.text?.let { texts[row.drawingKey] = it }
         }
         // Its key names the row below it. With one key for all, the list would hold this line in its place when older rows come in, and move the words that
         // somebody reads.
@@ -248,10 +248,12 @@ internal class Pieces(private val setting: Setting, private val diagrams: () -> 
             endsStopped = row.isStopped && rows.getOrNull(at + 1)?.isStopped != true, day = days[at],
         )
         val pictures = page.pictures[row.key]
-        val before = made[row.key] ?: made[nameOf(row.key)]
+        val name = nameOf(row.key)
+        val inLanguage = made.getOrPut(row.language) { HashMap() }
+        val before = inLanguage[name]
         if (before != null && before.row === row && before.beside == beside && before.pictures === pictures) return before
         Counts.now?.rows?.incrementAndGet()
-        return of(nameOf(row.key), row, beside, pictures, before).also { made[row.key] = it }
+        return of(name, row, beside, pictures, before).also { inLanguage[name] = it }
     }
 
     private fun nameOf(key: String): String = names.getOrPut(key) {
@@ -264,6 +266,8 @@ internal class Pieces(private val setting: Setting, private val diagrams: () -> 
     // ---- One row ----
 
     private fun of(name: String, row: Row, beside: Beside, pictures: List<PictureShows>?, before: MadeRow?): MadeRow {
+        // The text cache has one string key, but the list keeps its language-independent piece keys for scrolling.
+        val drawingKey = "${row.language}:$name"
         val pieces = ArrayList<Piece>()
         fun add(part: String, what: What, height: Int = -1, hasTime: Boolean = false) {
             pieces += Piece(if (part.isEmpty()) name else "$name#$part", row, what, height, hasTime)
@@ -279,7 +283,7 @@ internal class Pieces(private val setting: Setting, private val diagrams: () -> 
                 asMessage.about?.let { add("about", What.About(it)) }
                 if (asMessage.hasFiles) add("files", What.Files(pictures, isFirst = asMessage.about == null), hasTime = !hasGround)
                 val above = setting.px(if (asMessage.hasFiles) 6f else if (asMessage.ground == TalkGround.Own) 14f else 12f)
-                if (hasGround) inPieces(name, row, text?.laid, quote, asMessage.ground, above, beside, pieces)
+                if (hasGround) inPieces(name, drawingKey, row, text?.laid, quote, asMessage.ground, above, beside, pieces)
                 if (saysHowItStands(row.says)) add("stands", What.Standing)
             }
             row.says is Says.Aside || row.says is Says.Thinking -> {
@@ -291,13 +295,13 @@ internal class Pieces(private val setting: Setting, private val diagrams: () -> 
                 // What it thinks belongs to its work, and what it writes to nobody stands on the page.
                 val ground = if (row.says is Says.Thinking) TalkGround.Work else TalkGround.Paper
                 text = measured(words, ground, lookOf(row), flow, before)
-                inPieces(name, row, text.laid, null, ground, aboveOf(row, beside), beside, pieces)
+                inPieces(name, drawingKey, row, text.laid, null, ground, aboveOf(row, beside), beside, pieces)
             }
             row.says is Says.Pictures -> add("", What.Files(pictures, isFirst = true))
             else -> add("", What.Whole(beside.isFirst, beside.isLast))
         }
         if (beside.endsStopped) add("stopped", What.Stopped)
-        return MadeRow(name, row, beside, pictures, pieces.sameAs(before?.pieces.orEmpty()), text)
+        return MadeRow(drawingKey, row, beside, pictures, pieces.sameAs(before?.pieces.orEmpty()), text)
     }
 
     private fun aboveOf(row: Row, beside: Beside) = setting.px(
@@ -308,7 +312,7 @@ internal class Pieces(private val setting: Setting, private val diagrams: () -> 
         },
     )
 
-    private fun inPieces(name: String, row: Row, laid: Laid?, quote: String?, ground: TalkGround, above: Int, beside: Beside, into: ArrayList<Piece>) {
+    private fun inPieces(name: String, drawingKey: String, row: Row, laid: Laid?, quote: String?, ground: TalkGround, above: Int, beside: Beside, into: ArrayList<Piece>) {
         val isWork = ground == TalkGround.Work
         val ends = setting.px(ground.aboveAndBelow.value)
         val inRow = if (isWork) setting.px(IN_WORK) else 0
@@ -324,7 +328,7 @@ internal class Pieces(private val setting: Setting, private val diagrams: () -> 
             val isLast = at == all.lastIndex
             val on = OnGround(ground, isFirst = begins && quote == null && opensGround, isLast = isLast && closesGround, width, above)
             into += Piece(
-                "$name#${one.key}", row, What.Text(laid!!.part(name, one), on, one.above, begins, isLast),
+                "$name#${one.key}", row, What.Text(laid!!.part(drawingKey, one), on, one.above, begins, isLast),
                 one.height + one.above + (if (on.isFirst) above + ends else 0) + (if (on.isLast) ends else 0) + (if (begins) inRow else 0) + if (isLast) inRow else 0,
                 hasTime = isLast,
             )

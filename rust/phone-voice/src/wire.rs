@@ -350,16 +350,22 @@ pub(crate) enum JobIs {
 }
 
 pub(crate) fn read_job_status(body: &str) -> Read<JobIs> {
-    let object = object(body)?;
-    Ok(match &text(&object, "status")?[..] {
+    let status = Value::Object(object(body)?);
+    let state = status
+        .get("status")
+        .and_then(Value::as_str)
+        .ok_or(Unreadable)?;
+    Ok(match state {
         "queued" | "running" => JobIs::Running,
         "done" => JobIs::Done,
         "cancelled" | "canceled" => JobIs::Cancelled,
         "failed" => {
-            let failure = object.get("failure").and_then(Value::as_object);
+            let failure = status.get("failure");
             let member = |name| failure?.get(name);
             let code = member("code").and_then(Value::as_str).unwrap_or("failed");
-            let mut refusal = Refusal::new(code, member("detail").and_then(Value::as_object));
+            let mut refusal = Refusal::new(code, member("detail"));
+            // Terminal answers carry causes beside the unchanged failure object.
+            refusal.causes = causes(&status);
             let class = member("class").and_then(Value::as_str);
             refusal.is_transient |= class == Some("transient");
             JobIs::Failed(refusal)
@@ -392,6 +398,7 @@ pub(crate) struct Refusal {
     pub route_retry_delay: Option<i64>,
     /// The approval that would lift a spending limit.
     pub card: Option<String>,
+    pub causes: Option<Box<Value>>,
 }
 
 impl Refusal {
@@ -400,8 +407,9 @@ impl Refusal {
         Self::new(code, detail.as_ref())
     }
 
-    fn new(code: &str, detail: Option<&Map<String, Value>>) -> Self {
-        let its = |name| detail.and_then(|detail| text(detail, name).ok());
+    fn new(code: &str, detail: Option<&Value>) -> Self {
+        let fields = detail.and_then(Value::as_object);
+        let its = |name| fields.and_then(|detail| text(detail, name).ok());
         let class = its("class");
         Self {
             code: code.to_owned(),
@@ -415,10 +423,16 @@ impl Refusal {
                     })
             }),
             routing_code: its("routing_code"),
-            route_retry_delay: phone_wire::route_retry_delay(code, detail),
+            route_retry_delay: phone_wire::route_retry_delay(code, fields),
             card: its("card_id"),
+            causes: detail.and_then(causes),
         }
     }
+}
+
+fn causes(entry: &Value) -> Option<Box<Value>> {
+    phone_causes::Reasons::in_value(entry)?;
+    entry.get("causes").cloned().map(Box::new)
 }
 
 #[cfg(test)]
@@ -435,9 +449,9 @@ fn recorded_causes_leave_the_voice_refusal_reader_unchanged() {
     };
     for file in std::fs::read_dir(dir.join("after").join(subdir)).unwrap() {
         let file = file.unwrap();
-        assert_eq!(
-            read(&dir.join("before").join(subdir).join(file.file_name())),
-            read(&file.path())
-        );
+        let before = read(&dir.join("before").join(subdir).join(file.file_name()));
+        let mut after = read(&file.path());
+        assert!(after.causes.take().is_some());
+        assert_eq!(before, after);
     }
 }

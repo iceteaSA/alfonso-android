@@ -42,6 +42,14 @@ SMALL = f"""<?xml version="1.0" encoding="utf-8"?>
 </resources>
 """
 
+# The small file of the module that shows a web page.
+PAGE = f"""<resources {NAMES}>
+    <!-- [garden] Around a web page. -->
+    <!-- Button. A command. -->
+    <string name="page_open">Open</string>
+</resources>
+"""
+
 
 class Small(unittest.TestCase):
     def setUp(self):
@@ -49,13 +57,15 @@ class Small(unittest.TestCase):
         self.addCleanup(shutil.rmtree, self.root)
         self.folder = self.root / "texts"
         self.write(SMALL)
+        self.write("<resources />", texts.OF_PAGES)
         patch = mock.patch.object(texts, "ROOT", self.root)
         patch.start()
         self.addCleanup(patch.stop)
 
-    def write(self, xml):
-        (self.root / texts.ENGLISH).parent.mkdir(parents=True, exist_ok=True)
-        (self.root / texts.ENGLISH).write_text(xml)
+    def write(self, xml, resources=texts.RESOURCES):
+        file = self.root / resources / "values/strings.xml"
+        file.parent.mkdir(parents=True, exist_ok=True)
+        file.write_text(xml)
 
     def run_it(self, *words):
         said = io.StringIO()
@@ -72,8 +82,8 @@ class Small(unittest.TestCase):
         for area, entries in files.items():
             (place / f"{area.replace('_', '-')}.json").write_text(json.dumps(entries))
 
-    def result(self, folder):
-        return (self.root / "words/src/main/res" / folder / "strings.xml").read_text()
+    def result(self, folder, place="debug"):
+        return (self.root / "words/src" / place / "res" / folder / "strings.xml").read_text()
 
     def test_what_goes_out(self):
         said = self.run_it("export", self.folder)
@@ -115,9 +125,28 @@ class Small(unittest.TestCase):
         if "ANDROID_HOME" not in os.environ:
             self.skipTest("Android's compiler needs scripts/android-env.sh")
         newest = max(Path(os.environ["ANDROID_HOME"], "build-tools").iterdir(), key=lambda version: [int(part) for part in version.name.split(".") if part.isdigit()])
-        file = self.root / "words/src/main/res" / folder / "strings.xml"
+        file = self.root / "words/src/debug/res" / folder / "strings.xml"
         done = subprocess.run([newest / "aapt2", "compile", "-o", self.root, file], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
         self.assertEqual((0, ""), (done.returncode, done.stdout))
+
+    def test_the_sentences_around_a_web_page_go_the_same_way_and_come_back_into_their_own_file(self):
+        self.write(PAGE, texts.OF_PAGES)
+        self.run_it("export", self.folder)
+        self.assertEqual({"en": "Open", "note": "Around a web page. Button. A command."}, self.english("garden")["page_open"])
+        self.translate("de", garden={"open": {"en": "Open", "is": "Öffnen"}, "page_open": {"en": "Open", "is": "Aufmachen"}})
+        self.run_it("import", self.folder, "de")
+        its = self.result("values-de", "pageDebug")
+        self.assertIn('<string name="page_open">Aufmachen</string>', its)
+        self.assertNotIn('name="open"', its)
+        # Two marks for the language in one app would be one too many.
+        self.assertNotIn("app_language", its)
+        self.assertNotIn("page_open", self.result("values-de"))
+        self.run_it("import", self.folder, "de", "--for-people")
+        self.assertEqual(its, self.result("values-de", "page"))
+        self.assertFalse((self.root / "words/src/pageDebug/res/values-de").exists())
+        self.write(PAGE.replace("page_open", "open"), texts.OF_PAGES)
+        with self.assertRaisesRegex(SystemExit, "open is there twice"):
+            self.run_it("export", self.folder)
 
     def test_chinese_has_a_folder_and_one_form_of_its_own(self):
         self.run_it("export", self.folder)
@@ -154,9 +183,43 @@ class Small(unittest.TestCase):
         self.assertIn("no such sentence", reason("gone", {"en": "x", "is": "y"}))
         self.assertIn("left out: twice: nobody has translated it", self.run_it("import", self.folder, "de"))
 
+    def test_a_language_is_for_tests_until_somebody_says_that_it_is_for_people(self):
+        def places():
+            return [place for place in ("main", "debug") if (self.root / "words/src" / place / "res/values-tr").exists()]
+
+        def says(text, *more):
+            self.translate("tr", garden={"open": {"en": "Open", "is": text}})
+            said = self.run_it("import", self.folder, "tr", *more)
+            self.assertIn(f">{text}<", self.result("values-tr", *places()))
+            self.assertIn(f"words/src/{places()[0]}/res/values-tr/strings.xml", said)
+
+        says("Aç")
+        self.assertEqual(["debug"], places())
+        says("Açın")
+        self.assertEqual(["debug"], places())
+        # Written by hand beside the sentences, for a language from the right.
+        direction = self.root / "words/src/debug/res/values-tr/direction.xml"
+        direction.write_text("<resources/>")
+        says("Açar", "--for-people")
+        self.assertEqual(["main"], places())
+        self.assertEqual("<resources/>", (self.root / "words/src/main/res/values-tr/direction.xml").read_text())
+        says("Açıl")
+        self.assertEqual(["main"], places())
+        with self.assertRaises(SystemExit):
+            self.run_it("import", self.folder, "tr", "--for-all")
+
+    def test_a_number_can_stand_where_the_english_has_none(self):
+        self.write(SMALL.replace('<item quantity="one"><xliff:g id="count" example="1">%1$d</xliff:g> file in', '<item quantity="one">A file in'))
+        self.run_it("export", self.folder)
+        english = self.english("files")["files"]["en"]
+        self.assertEqual("A file in {path}", english["one"])
+        self.translate("fr", files={"files": {"en": english, "is": {"one": "{count} fichier dans {path}", "many": "{count} de {path}", "other": "{count} {path}"}}})
+        self.run_it("import", self.folder, "fr")
+        self.assertIn('<item quantity="one">%1$d fichier dans %2$s</item>', self.result("values-fr"))
+
     def test_a_sentence_of_both_apps_can_stand_in_an_area_of_the_iphone(self):
-        self.translate("tr", iphone_garden={"open": {"en": "Open", "is": "Aç"}, "tap": {"en": "Tap", "is": "Dokun"}})
-        self.assertIn("1 are the iPhone's alone", self.run_it("import", self.folder, "tr"))
+        self.translate("tr", iphone_garden={"open": {"en": "Open", "is": "Aç"}, "tap": {"en": "Tap", "is": "Dokun"}, "both": {"en": "Both", "is": "İkisi"}})
+        self.assertIn("3 left out, 2 are the iPhone's alone", self.run_it("import", self.folder, "tr"))
         self.assertIn(">Aç<", self.result("values-tr"))
         # Our own area goes first, and an old translation there doesn't hide a good one.
         self.translate("tr", garden={"open": {"en": "Open", "is": "Açın"}})
@@ -187,10 +250,12 @@ class Small(unittest.TestCase):
         self.write("""<resources><string name="app_language">en</string><!-- Moves --><string name="move">Send %1$s to %2$s</string>
             <string name="twice">%2$s is %3$s, says %1$s</string><string name="gone">Gone</string><string name="open">Open</string></resources>""")
         git("init", "-q")
-        git("add", ".")
+        git("add", "words/src/main")
         git("commit", "-qm", "before")
         self.write(SMALL)
+        self.write(PAGE, texts.OF_PAGES)
         self.assertEqual({
+            "page_open": {"was": None, "now": "Open"},
             "move": {"was": "Send %1$s to %2$s", "now": "Move %1$s to %2$s & don\\'t wait\\nHere"},
             "gone": {"was": "Gone", "now": None},
             "both": {"was": None, "now": "%1$s · %2$s"},
@@ -205,6 +270,7 @@ class TheRealOne(unittest.TestCase):
             areas = {file.stem: json.loads(file.read_text()) for file in Path(folder, "en").iterdir()}
         going = {key: sentence for key, sentence in texts.ours().items() if sentence.is_translated}
         self.assertEqual(sorted(going), sorted(key for area in areas.values() for key in area))
+        self.assertIn("page_run_ask", areas["documents"])
         # The English is its own translation here, so each place has to land where it was.
         for area in areas.values():
             for key, entry in area.items():

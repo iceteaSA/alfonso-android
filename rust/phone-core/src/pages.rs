@@ -292,6 +292,10 @@ pub enum OnQuestion {
     Send {
         page: u64,
     },
+    /// What stands in the field of a plain question, also when an option is chosen.
+    SendWords {
+        page: u64,
+    },
     Approve {
         page: u64,
     },

@@ -4,6 +4,7 @@ package io.cortexkit.alfonso.bridge.notices
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
+import io.cortexkit.alfonso.bridge.causes.NoticeText
 import io.cortexkit.alfonso.bridge.changes.MuteScope
 import io.cortexkit.alfonso.bridge.changes.MuteTime
 
@@ -61,6 +62,10 @@ data class Row(
     val title: String?,
     /** The beginning of its body as one paragraph. */
     val text: String?,
+    /** The title and body made from the service's phrases, if they could be read. */
+    val read: NoticeText?,
+    /** The plain text falls back to English, not to the app's chosen language. */
+    val filedInEnglish: Boolean,
     /**
      * It's a sentence that the Fonso has said in its chat. It has three lines in bold type, and everything else two.
      */

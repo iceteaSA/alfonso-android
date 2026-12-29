@@ -1,54 +1,58 @@
 button “Back”  14,38 44x44
 heading “Quotas”  152.7,50 54.3x19.7
     152.7,50 54.3x19.7 Quotas
-button “Claude, Quota unknown”  16,92 102x143
-    22,165 90x21 Claude
-    22,189 90x36 in 2 lines Quota unknown
-text “Claude”  32,257 50x21
-    32,257 50x21 Claude
-text “2 accounts”  90,258.7 64x18
-    90,258.7 64x18 2 accounts
-text “Week together”  32,284 87.7x18
-    32,284 87.7x18 Week together
-text “0.9 of 2 left”  261.7,284 66.3x18
-    261.7,284 66.3x18 0.9 of 2 left
-button “mila@harbour.example, Max”  16,322 328x50
-    52,339 146x16.3 mila@harbour.example
-    215,338 25x18 Max
-text “5 hours”  32,372 43.3x18
-    32,372 43.3x18 5 hours
-text “41% · in 2h 13m”  236.3,372 91.7x18
-    236.3,372 91.7x18 41% · in 2h 13m
-text “Week”  32,405 33x18
-    32,405 33x18 Week
-text “88% · in 1d 6h”  247.7,405 80.3x18
-    247.7,405 80.3x18 88% · in 1d 6h
-button “studio@harbour.example, Pro”  16,441 328x50
-    52,458 158.7x16.3 studio@harbour.example
-    227.7,457 20.7x18 Pro
-text “5 hours”  32,491 43.3x18
-    32,491 43.3x18 5 hours
-text “7% · in 4h 2m”  251,491 77x18
-    251,491 77x18 7% · in 4h 2m
-text “Week”  32,524 33x18
-    32,524 33x18 Week
-text “22% · in 5d”  265.3,524 62.7x18
-    265.3,524 62.7x18 22% · in 5d
-text “ChatGPT”  32,582 64.7x21
-    32,582 64.7x21 ChatGPT
-button “mila@harbour.example, Pro, +2 resets”  16,613 328x50
-    52,630 146x16.3 mila@harbour.example
-    215,629 20.7x18 Pro
-text “5 hours”  32,663 43.3x18
-    32,663 43.3x18 5 hours
-text “37.5% · in 2h 13m”  225.7,663 102.3x18
-    225.7,663 102.3x18 37.5% · in 2h 13m
-text “Week”  32,696 33x18
-    32,696 33x18 Week
-text “10% · in 6d”  265.3,696 62.7x18
-    265.3,696 62.7x18 10% · in 6d
-text “Gemini”  32,754 51.3x21
-    32,754 51.3x21 Gemini
-button “wren@harbour.example, Pro”  16,785 328x35
-    52,802 150x16.3 wren@harbour.example
-    219,801 20.7x18 Pro
+button “Claude, Quota unknown”  16,92 102x125
+    18,165 98x21 Claude
+    18,189 98x18 Quota unknown
+text “Claude”  32,239 50x21
+    32,239 50x21 Claude
+text “2 accounts”  90,240.7 64x18
+    90,240.7 64x18 2 accounts
+text “Week together”  32,266 87.7x18
+    32,266 87.7x18 Week together
+text “0.9 of 2 left”  261.7,266 66.3x18
+    261.7,266 66.3x18 0.9 of 2 left
+button “mila@harbour.example, Max”  16,304 328x50
+    52,321 146x16.3 mila@harbour.example
+    215,320 25x18 Max
+text “5 hours”  32,354 43.3x18
+    32,354 43.3x18 5 hours
+text “41% used · in 2h 13m”  204.7,354 123.3x18
+    204.7,354 123.3x18 41% used · in 2h 13m
+text “Week”  32,387 33x18
+    32,387 33x18 Week
+text “88% used · in 1d 6h”  216,387 112x18
+    216,387 112x18 88% used · in 1d 6h
+button “studio@harbour.example, Pro”  16,423 328x50
+    52,440 158.7x16.3 studio@harbour.example
+    227.7,439 20.7x18 Pro
+text “5 hours”  32,473 43.3x18
+    32,473 43.3x18 5 hours
+text “7% used · in 4h 2m”  219.3,473 108.7x18
+    219.3,473 108.7x18 7% used · in 4h 2m
+text “Week”  32,506 33x18
+    32,506 33x18 Week
+text “22% used · in 5d”  233.7,506 94.3x18
+    233.7,506 94.3x18 22% used · in 5d
+text “ChatGPT”  32,564 64.7x21
+    32,564 64.7x21 ChatGPT
+button “mila@harbour.example, Pro, +2 resets”  16,595 328x50
+    52,612 146x16.3 mila@harbour.example
+    215,611 20.7x18 Pro
+text “5 hours”  32,645 43.3x18
+    32,645 43.3x18 5 hours
+text “37.5% used · in 2h 13m”  194,645 134x18
+    194,645 134x18 37.5% used · in 2h 13m
+text “Week”  32,678 33x18
+    32,678 33x18 Week
+text “10% used · in 6d”  233.7,678 94.3x18
+    233.7,678 94.3x18 10% used · in 6d
+text “Gemini”  32,736 51.3x21
+    32,736 51.3x21 Gemini
+button “wren@harbour.example, Pro”  16,767 328x50
+    52,784 150x16.3 wren@harbour.example
+    219,783 20.7x18 Pro
+text “Day”  32,817 22.7x3
+    32,817 22.7x18 Day
+text “12% used · in 11h 7m”  204.7,817 123.3x3
+    204.7,817 123.3x18 12% used · in 11h 7m

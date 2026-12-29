@@ -12,7 +12,7 @@ phone-budgets = { path = "../phone-budgets" }
 phone-signins = { path = "../phone-signins" }
 # Draws the Fonsos' pictures. A picture is kept under a name that says nothing of the library's version, so this one is
 # exact: a new version comes in on purpose.
-avatar = { package = "cortexkit-avatar", version = "=0.4.1" }
+avatar = { package = "cortexkit-avatar", version = "=0.4.2" }
 chat-outbox.workspace = true
 phone-alerts = { path = "../phone-alerts" }
 phone-approval.workspace = true
@@ -57,6 +57,7 @@ rustix = { version = "1.1", default-features = false, features = ["fs", "process
 
 # The tests compare a page with what the board says at that moment.
 [dev-dependencies]
+card-words.workspace = true
 phone-feature = { path = "../phone-feature", features = ["world"] }
 hpke = { version = "0.14.1", default-features = false, features = ["alloc", "chacha", "x25519"] }
 # The computer that prepares and takes signed permissions, and the recorded cards.

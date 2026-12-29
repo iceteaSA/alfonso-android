@@ -10,6 +10,9 @@ phone-causes = { path = "../phone-causes" }
 alfonso-chat = { workspace = true }
 # Only for its types: a message that the chat doesn't show yet is shown as the outbox has it.
 chat-outbox.workspace = true
+chat-words.workspace = true
+approval-words.workspace = true
+sentences.workspace = true
 # For long texts in windows, and the names by which pictures are loaded.
 phone-documents = { path = "../phone-documents" }
 # The cards that the makers of the tools have drawn for their calls.

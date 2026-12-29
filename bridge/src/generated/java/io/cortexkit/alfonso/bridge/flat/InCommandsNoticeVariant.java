@@ -9,9 +9,10 @@ public final class InCommandsNoticeVariant {
   public static final int Hold = 1;
   public static final int NotChecked = 2;
   public static final int CheckNotPossible = 3;
-  public static final int HasChanged = 4;
+  public static final int ReplyNotEnded = 4;
+  public static final int HasChanged = 5;
 
-  public static final String[] names = { "NothingRan", "Hold", "NotChecked", "CheckNotPossible", "HasChanged", };
+  public static final String[] names = { "NothingRan", "Hold", "NotChecked", "CheckNotPossible", "ReplyNotEnded", "HasChanged", };
 
   public static String name(int e) { return names[e]; }
 }

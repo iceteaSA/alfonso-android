@@ -894,6 +894,7 @@ impl World {
                 assert_eq!(words, summary);
             }
             Asks::Review(review) => assert_eq!(review.title, summary),
+            Asks::Words(_) => panic!("the test reads the original question, not display words"),
             Asks::CannotBeShown => assert!(!truth.is_sound, "{}", self.story()),
         }
         // The way out.

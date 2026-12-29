@@ -6,7 +6,7 @@
 use crate::errand::Errand;
 use crate::events::{Address, Answer, AskId, ComputerId, How, Millis, Outcome, Request};
 use crate::limits::{PASS, PASS_AGAIN};
-use crate::page::Why;
+use crate::page::{Failure, Why};
 use crate::turn::Turn;
 use crate::wire::{self, Refusal};
 
@@ -96,7 +96,7 @@ impl Pass {
         model: &str,
         interaction: &str,
         turn: &Turn,
-    ) -> Option<Option<Why>> {
+    ) -> Option<Option<Failure>> {
         let sent = self.errand.ended(ask)?;
         self.errand.rests_until(sent.saturating_add(PASS_AGAIN));
         match outcome {
@@ -119,7 +119,10 @@ impl Pass {
                 let is_over = matches!(&**code, "admission_lapsed" | "call_id_reuse");
                 let why = (refusal.why_ended()).or(is_over.then_some(Why::PermissionOver));
                 // Any other refusal leaves the pass that there is, and the next try may work.
-                return Some(why);
+                return Some(why.map(|why| Failure {
+                    why,
+                    causes: refusal.causes,
+                }));
             }
             Outcome::DidNotRun | Outcome::Unknown | Outcome::LeftOut => {}
         }

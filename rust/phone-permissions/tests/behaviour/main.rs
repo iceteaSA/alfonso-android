@@ -5,6 +5,7 @@ mod confirming;
 mod costs;
 mod disk;
 mod holders;
+mod localized;
 mod mail;
 mod notes;
 mod ordered;

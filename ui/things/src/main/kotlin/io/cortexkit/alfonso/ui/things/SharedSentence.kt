@@ -2,15 +2,34 @@ package io.cortexkit.alfonso.ui.things
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.ui.res.stringResource
 import io.cortexkit.alfonso.bridge.sentences.Piece
 import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.clock
+import io.cortexkit.alfonso.ui.below
+import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.spokenIn
+import io.cortexkit.alfonso.ui.together
 import io.cortexkit.alfonso.ui.timedAll
 import io.cortexkit.alfonso.words.Timed
+import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.applicationSentence
 import io.cortexkit.alfonso.words.words
+
+/** Draw a service's paragraphs where its original text used to stand. */
+@Composable
+fun filed(read: List<List<Sentence>>?, written: String?, englishFallback: Boolean = true, excerpt: Boolean = false): Words? {
+    if (read == null) {
+        val text = written ?: return null
+        val marksEnglish = englishFallback && stringResource(R.string.app_language) != "en"
+        return own(text).let { if (marksEnglish) it.spokenIn("en") else it }
+    }
+    val paragraphs = if (excerpt) read.take(1) else read
+    return paragraphs.mapNotNull { lines -> lines.takeIf { it.isNotEmpty() }?.let { together(it.map { sentence -> say(sentence) }) } }
+        .reduceOrNull { before, after -> before.below(after) }
+}
 
 /** Puts the shared sentence together while each kind of moment refreshes from its own clock. */
 @Composable

@@ -111,6 +111,9 @@ class RoomTest : ScreenTest() {
     fun `can't be read, and nothing is on the phone`() = looks("37-cant-read", emptyList(), harbourFacts.copy(trouble = BoardTrouble.CantBeRead))
 
     @Test
+    fun `nothing new comes, and what was read before is there`() = looks("37-no-news", facts = harbourFacts.copy(trouble = BoardTrouble.Fails))
+
+    @Test
     fun `the computer is away`() = looks("37-away", facts = harbourFacts.copy(reach = Reach.Silent(at(12, 6), SilentReason.NoAnswer)))
 
     @Test

@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.words
 
+import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.features.ThreadsPage
 import io.cortexkit.alfonso.bridge.threads.Phase
 import io.cortexkit.alfonso.bridge.threads.Side
@@ -21,11 +22,16 @@ object ThreadWords {
         Urgency.Low -> say(R.string.thread_low)
     }
 
-    /** Why nothing comes. Null when it could be read, and as long as nobody knows. */
-    fun trouble(page: ThreadPage): Sentence? = when (page.phase) {
+    /**
+     * Why nothing comes. Null when it could be read, and as long as nobody knows. With messages on the page it's only said that no new ones come, and
+     * never that the conversation can't be read.
+     *
+     * @param computer the one that is asked. Null when nobody knows its name.
+     */
+    fun trouble(page: ThreadPage, computer: ComputerName?): Sentence? = when (page.phase) {
         Phase.Loading, Phase.Read -> null
-        Phase.Failed -> say(R.string.thread_failed)
-        Phase.Refused -> say(R.string.thread_refused)
+        Phase.Failed -> if (page.groups.isEmpty()) say(R.string.thread_failed) else ChatWords.noNews(computer)
+        Phase.Refused -> say(if (page.groups.isEmpty()) R.string.thread_refused else R.string.thread_refused_new)
     }
 
     private fun name(name: String?): Filling = calledFonso(name)

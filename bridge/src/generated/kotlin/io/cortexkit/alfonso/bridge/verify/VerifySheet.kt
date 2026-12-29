@@ -5,8 +5,8 @@ import io.cortexkit.alfonso.bridge.approval.NoCheck
 import io.cortexkit.alfonso.bridge.approval.Paragraph
 
 /**
- * One sheet. What it asks for never changes: another text is another sheet, with another number. A screen only gives it
- * back, and never makes one up.
+ * One sheet. The original question never changes: another question is another sheet, with another number. A screen only
+ * gives it back, and never makes one up.
  */
 @JvmInline
 value class SheetId internal constructor(val number: Long)
@@ -54,6 +54,11 @@ sealed interface Asks {
     /** A text, word for word. It's to be shown whole, however long it is. */
     data class Text(val list: List<Paragraph>) : Asks {
         override fun toString() = "Text(..)"
+    }
+
+    /** The same question reworded for the person, with the language and pieces for display only. */
+    data class Words(val list: List<io.cortexkit.alfonso.bridge.cardwords.Paragraph>) : Asks {
+        override fun toString() = "Words(..)"
     }
 
     /** A review. */

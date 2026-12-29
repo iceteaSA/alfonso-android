@@ -26,6 +26,7 @@ import io.cortexkit.alfonso.bridge.question.AnsweredBy
 import io.cortexkit.alfonso.bridge.question.Answering
 import io.cortexkit.alfonso.bridge.question.Armed
 import io.cortexkit.alfonso.bridge.question.Leaves
+import io.cortexkit.alfonso.bridge.question.NotYet
 import io.cortexkit.alfonso.bridge.question.Notice
 import io.cortexkit.alfonso.bridge.question.OwnWords
 import io.cortexkit.alfonso.bridge.question.OwnWordsFor
@@ -50,7 +51,7 @@ class LeavesTest : ScreenTest() {
         val leaves = Leaves(text.isNotBlank(), count)
         return page(Answering.Plain(options.mapIndexed { at, it -> if (at == 0) it.copy(isChosen = true, leaves = leaves) else it }, field(text))).run {
             copy(
-                armed = Armed.Answer, can = can.copy(send = Allowed.Yes),
+                armed = Armed.Answer, can = can.copy(send = Allowed.Yes, sendWords = if (text.isBlank()) Allowed.No(NotYet.Nothing) else Allowed.Yes),
                 document = if (going == Count(0, 0, 0)) null else ReviewedDocument(ReviewId("r"), going, 0, 0, Along.Go(going)),
             )
         }
@@ -86,21 +87,23 @@ class LeavesTest : ScreenTest() {
         notice = Notice.AnswerSent, ownWords = listOf(OwnWords(OwnWordsFor.Answer, mine)),
     )
 
-    /** The button below the text sends the armed option, too. If it said only "Tap again to send", somebody would take it for their text. */
+    /** What another tap on the option leaves out stands on the option alone: the button beside the text sends the text, and its words say no other thing. */
     @Test
-    fun `both the option and the button say what the second tap leaves out`() {
-        for ((page, says) in listOf(
-            armed("") to "Tap again to send this answer", armed(mine) to "Tap again to answer without your text", armed(mine, 1) to "Tap again to send it with 1 note, without your text",
-            armed(mine, 2) to "Tap again to send it with 2 notes, without your text", armed(" ", 2) to "Tap again to send it with 2 notes",
-            armed(mine, Count(2, 1, 3)) to "Tap again to send it with 2 notes, 1 reply and 3 marks, without your text",
+    fun `the option says what its second tap leaves out, and the button beside the text sends the text`() {
+        for ((page, says, button) in listOf(
+            Triple(armed(""), "Tap again to send this answer", "Send answer"), Triple(armed(mine), "Tap again to answer without your text", "Send answer"),
+            Triple(armed(mine, 1), "Tap again to send it with 1 note, without your text", "Send answer with 1 note"),
+            Triple(armed(mine, 2), "Tap again to send it with 2 notes, without your text", "Send answer with 2 notes"), Triple(armed(" ", 2), "Tap again to send it with 2 notes", "Send answer with 2 notes"),
+            Triple(armed(mine, Count(2, 1, 3)), "Tap again to send it with 2 notes, 1 reply and 3 marks, without your text", "Send answer with 2 notes, 1 reply and 3 marks"),
         )) {
             val heard = ArrayList<Any>()
             screen({ QuestionScreen(page, 1, emptyList(), BluePhotos, { heard += it }, { heard += it }) }, Display.Long) {
-                val button = if (says == "Tap again to send this answer") "Tap again to send" else says
-                assertEquals(says, if (button == says) 2 else 1, onAllNodesWithText(says).fetchSemanticsNodes().size)
-                onAllNodesWithText(says).onFirst().performTouchInput { click() }
-                onAllNodesWithText(button)[if (button == says) 1 else 0].performTouchInput { click() }
-                assertEquals(listOf<Any>(OnQuestion.Send(7), OnQuestion.Send(7)), heard)
+                assertEquals(says, 1, onAllNodesWithText(says).fetchSemanticsNodes().size)
+                onNodeWithText(says).performTouchInput { click() }
+                assertEquals(listOf<Any>(OnQuestion.Send(7)), heard)
+                onNodeWithText(button).performTouchInput { click() }
+                val hasText = page.can.sendWords == Allowed.Yes
+                assertEquals(says, if (hasText) listOf<Any>(OnQuestion.Send(7), OnQuestion.SendWords(7)) else listOf<Any>(OnQuestion.Send(7)), heard)
             }
         }
     }
@@ -134,7 +137,8 @@ class LeavesTest : ScreenTest() {
 
     @Test
     fun `the words follow the text, the option stays armed, and the field stays where it is`() {
-        for (display in listOf(Display.Light, Display.Small)) for (notes in listOf(0L, 2L)) {
+        // On the long one the option is in sight together with the field, and only it says what stays behind.
+        for (display in listOf(Display.Light, Display.Small, Display.Long)) for (notes in listOf(0L, 2L)) {
             var page by mutableStateOf(armed("", notes))
             screen({ QuestionScreen(page, 1, emptyList(), BluePhotos, {}, {}) }, display) {
                 to("Or answer in your own words")
@@ -144,7 +148,7 @@ class LeavesTest : ScreenTest() {
                 assertEquals(0, onAllNodesWithText(with).fetchSemanticsNodes().size)
                 page = armed("The", notes)
                 waitForIdle()
-                assertEquals(true, onAllNodesWithText(with).fetchSemanticsNodes().isNotEmpty())
+                if (display == Display.Long) assertEquals(1, onAllNodesWithText(with).fetchSemanticsNodes().size)
                 assertEquals("$display, $notes notes", before, onNode(field).fetchSemanticsNode().boundsInRoot.top)
                 page = armed(" ", notes)
                 waitForIdle()

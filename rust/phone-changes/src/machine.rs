@@ -41,6 +41,7 @@ pub struct FoundLine {
 struct Computer {
     /// There is a session.
     is_here: bool,
+    refuses_phone: bool,
     is_updating: bool,
     /// The oldest first.
     taps: Vec<OpenTap>,
@@ -186,10 +187,12 @@ impl Changes {
                 let computer = of(computers, id);
                 computer.session_down(turn);
                 computer.is_here = true;
+                computer.refuses_phone = false;
                 computer.debts.session_up();
                 self.hires.session_up(id, turn);
             }
             Event::SessionDown(id) => of(computers, id).session_down(turn),
+            Event::RefusesPhone(id) => of(computers, id).refuses_phone = true,
             Event::Updating(id, is_updating) => of(computers, id).is_updating = is_updating,
             Event::Unpaired(id) => {
                 self.hires.unpaired(id, turn);
@@ -381,6 +384,7 @@ impl Computer {
     fn new(id: ComputerId) -> Self {
         Self {
             is_here: false,
+            refuses_phone: false,
             is_updating: false,
             taps: Vec::new(),
             debts: Debts::new(id),
@@ -414,7 +418,13 @@ impl Computer {
         for place in 0..self.taps.len() {
             let tap = &self.taps[place];
             let is_free = !self.taps.iter().any(|other| tap.waits_for(other));
-            self.taps[place].go_on(self.is_here, self.is_updating, is_free, turn);
+            self.taps[place].go_on(
+                self.is_here,
+                self.is_updating,
+                self.refuses_phone,
+                is_free,
+                turn,
+            );
         }
         self.reply(turn);
         for effect in signed {

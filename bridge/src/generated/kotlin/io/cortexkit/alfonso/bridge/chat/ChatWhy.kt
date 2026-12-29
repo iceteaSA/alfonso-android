@@ -63,6 +63,12 @@ sealed interface Why {
     /** Chat Views can't be reached, or it says nothing. */
     data object Unreachable : Why
 
+    /**
+     * The computer is there and doesn't know this phone any more. Nothing comes until the person has paired the two
+     * again.
+     */
+    data object RefusesPhone : Why
+
     /** Anything else. The code is in the record. */
     data object Failed : Why
 }

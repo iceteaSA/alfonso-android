@@ -8,8 +8,8 @@ use phone_core::phone_notes::{Document, Draft, Field as NoteField, Writes};
 use phone_core::phone_question::{Answering, Field as Words};
 use phone_core::phone_voice::{Stopped, Strip, Why};
 use phone_core::{
-    Kind, NotRun, OnLeaving, OnNotes, OnQuestion, OnVoice, Selected, Sequence, View, WhySignedOut,
-    WritingField,
+    Away, Kind, NotRun, OnLeaving, OnNotes, OnQuestion, OnVoice, Report, Selected, Sequence, View,
+    WhySignedOut, WritingField,
 };
 
 use crate::asked::How;
@@ -66,6 +66,24 @@ fn what_was_said_stands_in_the_field_and_goes_with_the_message() {
     assert!(world.recordings_on_the_disk().is_empty());
     assert_eq!(world.jobs(), 2);
     world.nothing_is_lost();
+}
+
+#[test]
+fn a_phone_refused_live_keeps_its_voice_recording_with_the_failure() {
+    let (mut world, ada) = speaking(1);
+    world.speaker.studios.get_mut(&0).unwrap().takes = MINUTE;
+    let id = says(&mut world);
+    goes_on(&mut world, 10);
+    assert_eq!(world.strip(&ada), Some(Strip::Working(id.clone())));
+    let link = world.last_numbers_of_links().unwrap();
+    world.refuses_phone.insert(0, Away::RemovedByComputer);
+    world.report(Report::LinkAway(link, Some(Away::RemovedByComputer)));
+    world.break_session(0, 0);
+    goes_on(&mut world, 2);
+    assert!(
+        matches!(world.strip(&ada), Some(Strip::Failed { id: its, failure }) if its == id && failure.why == Why::NotPaired)
+    );
+    assert_eq!(world.recordings_on_the_disk().len(), 1);
 }
 
 #[test]

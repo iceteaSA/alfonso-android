@@ -23,6 +23,8 @@ data class ChangedFile(val what: String, val path: String, val added: Long, val 
 data class Row(
     /** Its name. */
     val key: String,
+    /** Language of the finished app text. Drawing caches also use their stable name for this row. */
+    val language: String,
     /** When it happened, in Unix milliseconds. A stretch takes its first part's moment. */
     val at: Long?,
     /** What stands between it and the row before it. */

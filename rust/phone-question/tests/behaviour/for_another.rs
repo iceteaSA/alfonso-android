@@ -75,6 +75,8 @@ fn all_taps(page: u64) -> Vec<Event> {
         stepped,
         Event::Send { page },
         Event::Send { page },
+        Event::SendWords { page },
+        Event::SendWords { page },
         Event::Approve { page },
         Event::Decline { page },
         Event::AskBack { page },

@@ -55,6 +55,10 @@ pub(crate) const ALERTS: Shape = Shape {
             version: 2,
             statements: include_str!("alerts-2.sql"),
         },
+        Migration {
+            version: 3,
+            statements: include_str!("alerts-3.sql"),
+        },
     ],
     commit: Commit::WithSystem,
     // Looking through the whole file would take time that an alert doesn't have. Damage shows when a row is read.
@@ -516,6 +520,15 @@ impl AlertStore {
     /// `false` when the pairing is over or there is a newer one. Then nothing was changed. The first answer in a newer
     /// pairing throws the keys of the older one away at once.
     pub fn put_sender_keys(&self, named: &NamedKeys<'_>) -> Result<bool, Error> {
+        self.put_sender_keys_with_name(named, None)
+    }
+
+    /// Keep the phone's name for a computer with the keys of that same pairing.
+    pub fn put_sender_keys_with_name(
+        &self,
+        named: &NamedKeys<'_>,
+        name: Option<&str>,
+    ) -> Result<bool, Error> {
         let computer = named.computer.as_str();
         self.write(|transaction| {
             let query = "SELECT pairing, is_over FROM computers WHERE computer = ?1";
@@ -537,9 +550,9 @@ impl AlertStore {
                 delete_all_of(transaction, computer, &tables)?;
             }
             transaction.execute(
-                "INSERT INTO computers (computer, machine, pairing, is_over) VALUES (?1, ?2, ?3, 0)
-                 ON CONFLICT DO UPDATE SET machine = coalesce(excluded.machine, machine)",
-                params![computer, named.machine, named.pairing],
+                "INSERT INTO computers (computer, machine, pairing, is_over, name) VALUES (?1, ?2, ?3, 0, ?4)
+                 ON CONFLICT DO UPDATE SET machine = coalesce(excluded.machine, machine), name = coalesce(excluded.name, name)",
+                params![computer, named.machine, named.pairing, name],
             )?;
             transaction.execute("DELETE FROM removed_senders WHERE computer = ?1", [computer])?;
             count_the_time(transaction, named.steady)?;
@@ -567,6 +580,34 @@ impl AlertStore {
                 transaction.execute("DELETE FROM removed_senders WHERE key_id = ?1", [id])?;
             }
             Ok(true)
+        })
+    }
+
+    /// Bring the names up to date without reviving an old pairing or introducing a sender's keys.
+    pub fn rename_senders(
+        &self,
+        names: &[(ComputerKey, i64, Option<String>)],
+    ) -> Result<(), Error> {
+        self.write(|transaction| {
+            let query = "UPDATE computers SET name = ?3 WHERE computer = ?1 AND pairing = ?2 AND is_over = 0 AND name IS NOT ?3";
+            let mut statement = transaction.prepare_cached(query)?;
+            for (computer, pairing, name) in names {
+                statement.execute(params![computer.as_str(), pairing, name])?;
+            }
+            Ok(())
+        })
+    }
+
+    /// The phone's own name of a sender after its signing key has been checked.
+    pub fn computer_name(&self, computer: &ComputerKey) -> Result<Option<String>, Error> {
+        self.read(|connection| {
+            let query = "SELECT name FROM computers WHERE computer = ?1 AND is_over = 0";
+            Ok(connection
+                .query_row(query, [computer.as_str()], |row| {
+                    row.get::<_, Option<String>>(0)
+                })
+                .optional()?
+                .flatten())
         })
     }
 
@@ -1166,7 +1207,7 @@ impl fmt::Debug for AlertStore {
 const EVERY_COLUMN: [&str; 14] = [
     "SELECT wrapped FROM wrapped_key",
     "SELECT name, public, sealed FROM phone_keys",
-    "SELECT computer, machine, pairing, is_over FROM computers",
+    "SELECT computer, machine, pairing, is_over, name FROM computers",
     "SELECT computer, key, key_id, unnamed_for FROM sender_keys",
     "SELECT number, key_id, computer FROM removed_senders",
     "SELECT until FROM counted",

@@ -786,6 +786,25 @@ fn on_all_computers_is_a_call_to_each_and_the_row_waits_for_all() {
     assert_eq!((world.ran(), world.tally.changes), (3, 3));
 }
 
+#[test]
+fn a_yes_for_several_goes_to_those_that_answer_while_one_is_away() {
+    let (mut world, id) = with_one(3);
+    world.vanish(2, 0);
+    world.run(MINUTE);
+    world.press(&id);
+    world.run(31 * SECOND);
+    let question = world.question_of_the_revoke().expect("it's asked");
+    assert_eq!(question.silent.len(), 1);
+    assert!(
+        matches!(&question.choices[0], Choice::These { computers } if computers.len() == 2),
+        "{:?}",
+        question.choices
+    );
+    world.say_yes(None);
+    world.run(10 * SECOND);
+    assert_eq!((world.ran(), world.tally.changes), (2, 2));
+}
+
 /// The computer asks who is there, and the person has nearly five minutes for that.
 #[test]
 fn the_answer_may_take_five_minutes() {
@@ -1399,7 +1418,7 @@ fn does_something_there(world: &mut World) {
         }
         let choice = world.random.one_of(&question.choices);
         let on = match choice {
-            Choice::Everywhere => None,
+            Choice::Everywhere | Choice::These { .. } => None,
             Choice::Only(name) => Some(at_of(name.key.as_str())),
         };
         return world.say_yes(on);

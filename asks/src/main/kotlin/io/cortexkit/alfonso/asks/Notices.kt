@@ -51,9 +51,9 @@ import io.cortexkit.alfonso.ui.Waiting
 import io.cortexkit.alfonso.ui.WholeNotice
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.clock
-import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.shown
+import io.cortexkit.alfonso.ui.things.filed
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.Ages
 import io.cortexkit.alfonso.words.NoticeWords
@@ -116,8 +116,14 @@ private fun PageScope.told(on: OnNotices) = item("told") { Failure(on.its.told?.
 /** A notice in a list. */
 @Composable
 internal fun ANotice(on: OnNotices, row: Row, opens: () -> Unit) = NoticeCard(
-    sentBy(on.page, row, isWhole = false), row.title?.let(::own), row.text?.let(::own), opens, row.resolved?.let { say(NoticeWords.resolved(it)) }, along(on, row.attachments),
+    sentBy(on.page, row, isWhole = false), noticeTitle(row), noticeBody(row, row.text, excerpt = true), opens, row.resolved?.let { say(NoticeWords.resolved(it)) }, along(on, row.attachments),
 )
+
+@Composable
+private fun noticeTitle(row: Row) = filed(row.read?.title?.map { it.lines }, row.title, row.filedInEnglish)
+
+@Composable
+private fun noticeBody(row: Row, body: String?, excerpt: Boolean) = filed(row.read?.body?.map { it.lines }, body, row.filedInEnglish, excerpt)
 
 @Composable
 private fun sentBy(page: NoticesPage, row: Row, isWhole: Boolean) = SentBy(
@@ -162,7 +168,7 @@ private fun PageScope.opened(on: OnNotices, open: Opened) {
 private fun Whole(on: OnNotices, full: Full) {
     val row = full.row
     WholeNotice(
-        sentBy(on.page, row, isWhole = true), row.title?.let(::own), (full.body ?: row.text)?.let(::own), row.resolved?.let { say(NoticeWords.resolved(it)) },
+        sentBy(on.page, row, isWhole = true), noticeTitle(row), noticeBody(row, full.body ?: row.text, excerpt = false), row.resolved?.let { say(NoticeWords.resolved(it)) },
         timed { NoticeWords.times(full, it) }, along(on, row.attachments),
     ) {
         MainButton(say(R.string.notices_dismiss), { on.taps { on.does(Does.Dismiss(row.key)) } }, look = ButtonLook.Plain)

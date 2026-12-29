@@ -198,6 +198,23 @@ class CalmTest : ScreenTest() {
         }
     }
 
+    @Test
+    fun `chat language makes new layouts without moving the reader`() {
+        val rows = many(60)
+        var page by mutableStateOf(Shown(rows, opens = Opens(Place.Row("r20", 300), false)))
+        val counts = Counts().also { Counts.now = it }
+        screen({ Chat(page) }) {
+            val before = checkNotNull(top("Answer 20."))
+            counts.reset()
+            // The chat catalog is English-only. Change the drawing key while leaving every word the same.
+            page = Shown(rows.map { it.copy(language = "de") })
+            waitForIdle()
+            assertTrue("unchanged text gets a new layout", counts.blocks.get() > 0)
+            assertEquals(before, checkNotNull(top("Answer 20.")), 1f)
+            assertEquals(null, top("Answer 59."))
+        }
+    }
+
     /** Older ones of the same day take its line along, and those of the day before leave it where it is. The person sees neither. */
     @Test
     fun `the line of a day goes up with older messages, and what somebody reads stays`() {

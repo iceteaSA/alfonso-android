@@ -31,19 +31,23 @@ public final class InCallWhy extends Table {
   public String card() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer cardAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
   public ByteBuffer cardInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public boolean unsettled() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInCallWhy(FlatBufferBuilder builder,
       int variant,
-      int cardOffset) {
-    builder.startTable(2);
+      int cardOffset,
+      boolean unsettled) {
+    builder.startTable(3);
     InCallWhy.addCard(builder, cardOffset);
+    InCallWhy.addUnsettled(builder, unsettled);
     InCallWhy.addVariant(builder, variant);
     return InCallWhy.endInCallWhy(builder);
   }
 
-  public static void startInCallWhy(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInCallWhy(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(1, cardOffset, 0); }
+  public static void addUnsettled(FlatBufferBuilder builder, boolean unsettled) { builder.addBoolean(2, unsettled, false); }
   public static int endInCallWhy(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

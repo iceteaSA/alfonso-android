@@ -6,7 +6,7 @@ use std::sync::Arc;
 
 use phone_approval::{Millis, NoCheck, NotHere, Paragraph};
 
-/// One sheet. What it asks for never changes: another text is another sheet, with another number.
+/// One sheet. The original question never changes: another question is another sheet, with another number.
 /// A screen only gives it back, and never makes one up.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SheetId(pub u64);
@@ -47,6 +47,8 @@ pub struct Sheet {
 pub enum Asks {
     /// A text, word for word. It's to be shown whole, however long it is.
     Text(Arc<Vec<Paragraph>>),
+    /// The same question reworded for the person, with the language and pieces for display only.
+    Words(Arc<Vec<card_words::Paragraph>>),
     /// A review.
     Review(Arc<Review>),
     /// "This phone can't show this request. Approve it on studio."
@@ -58,6 +60,7 @@ impl fmt::Debug for Asks {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(match self {
             Self::Text(_) => "Text(..)",
+            Self::Words(_) => "Words(..)",
             Self::Review(_) => "Review(..)",
             Self::CannotBeShown => "CannotBeShown",
         })

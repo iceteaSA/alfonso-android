@@ -71,6 +71,10 @@ pub struct Row {
     pub title: Option<Arc<str>>,
     /// The beginning of its body as one paragraph.
     pub text: Option<Arc<str>>,
+    /// The title and body made from the service's phrases, if they could be read.
+    pub read: Option<Arc<phone_causes::filed::NoticeText>>,
+    /// The plain text falls back to English, not to the app's chosen language.
+    pub filed_in_english: bool,
     /// It's a sentence that the Fonso has said in its chat. It has three lines in bold type, and everything else two.
     pub is_said: bool,
     /// It's urgent.

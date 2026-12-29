@@ -210,6 +210,7 @@ impl World {
             offers: Offers::new(known.copied(), true),
             reviews_presence: false,
             marks_presence: false,
+            words_presence: false,
             is_quantum_safe: false,
         };
         self.report(Report::Offers(session, announced));

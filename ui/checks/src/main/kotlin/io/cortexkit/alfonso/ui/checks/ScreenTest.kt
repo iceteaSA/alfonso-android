@@ -5,6 +5,7 @@ package io.cortexkit.alfonso.ui.checks
 import android.app.Application
 import android.content.pm.ActivityInfo
 import android.content.pm.ApplicationInfo
+import android.content.res.Configuration
 import android.graphics.Canvas
 import android.graphics.Insets
 import android.os.Build
@@ -31,10 +32,12 @@ import androidx.core.graphics.createBitmap
 import io.cortexkit.alfonso.ui.AlfonsoLook
 import io.cortexkit.alfonso.ui.Moments
 import java.io.File
+import java.util.Locale
 import kotlin.coroutines.EmptyCoroutineContext
 import kotlin.time.Duration.Companion.minutes
 import org.junit.Assert.assertEquals
 import org.junit.Assert.fail
+import org.junit.Assume.assumeTrue
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
@@ -47,6 +50,9 @@ import org.robolectric.Shadows.shadowOf
  * [screen] opens one to press something on it.
  *
  * `scripts/pictures.sh` makes the pictures anew. Whoever does that looks at each of them.
+ *
+ * `scripts/pictures.sh --language de` draws them in another language and compares each with the English one, see [Misfits]. Then [looks] never
+ * fails, and everything else is done in English as always.
  */
 @RunWith(RobolectricTestRunner::class)
 abstract class ScreenTest {
@@ -56,8 +62,9 @@ abstract class ScreenTest {
      * @param before what is done on it first, such as scrolling down or opening a menu.
      */
     protected fun looks(
-        name: String, on: List<Display> = listOf(Display.Light), before: AndroidComposeUiTest<ComponentActivity>.() -> Unit = {}, content: @Composable () -> Unit,
+        name: String, on: List<Display> = listOf(Display.Light), before: AndroidComposeUiTest<ComponentActivity>.() -> Unit = NOTHING, content: @Composable () -> Unit,
     ) {
+        Kept.language?.let { language -> return on.forEach { display -> looksIn(language, name + display.suffix, display, before, content) } }
         val wrong = on.mapNotNull { display -> look(name + display.suffix, display, before, content) }
         if (wrong.isNotEmpty()) fail(wrong.joinToString("\n\n"))
     }
@@ -127,6 +134,45 @@ abstract class ScreenTest {
         }
     }
 
+    /**
+     * Draws a page in English and in another language, and writes the second one and what doesn't fit there into the folder of the run.
+     *
+     * [before] looks for English words. So where a page needs it, the page is opened in English, and the phone then changes its language.
+     */
+    private fun looksIn(language: String, name: String, display: Display, before: AndroidComposeUiTest<ComponentActivity>.() -> Unit, content: @Composable () -> Unit) {
+        val moments = Moments({ NOW }, { STEADY })
+        val qualifier = Locale.forLanguageTag(language).let { if (it.script == "Hans") "zh-rCN" else it.language }
+        lateinit var english: Says
+        fun AndroidComposeUiTest<ComponentActivity>.says(): Pair<Picture, Says> {
+            mainClock.advanceTimeBy(1_000)
+            waitForIdle()
+            val owner = checkNotNull(onRoot().fetchSemanticsNode().root).semanticsOwner
+            return runOnUiThread { drawn(checkNotNull(activity)).smaller(Display.PIXELS) to Says(owner) }
+        }
+        fun AndroidComposeUiTest<ComponentActivity>.keep() {
+            val (picture, its) = says()
+            Kept.inLanguage(name, picture, its.text, Misfits(english, its))
+        }
+        opensScreen(content, display, moments, isMoving = false, restores = false) {
+            before()
+            english = says().second
+            if (before !== NOTHING) {
+                runOnUiThread { changesLanguage(checkNotNull(activity), qualifier) }
+                waitForIdle()
+                keep()
+            }
+        }
+        if (before === NOTHING) opensScreen(content, display, moments, isMoving = false, restores = false, "$qualifier-") { keep() }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun changesLanguage(activity: ComponentActivity, qualifier: String) {
+        RuntimeEnvironment.setQualifiers("+$qualifier")
+        val now = Configuration(activity.application.resources.configuration)
+        activity.resources.updateConfiguration(now, activity.resources.displayMetrics)
+        activity.window.decorView.dispatchConfigurationChanged(now)
+    }
+
     private object Goes : InfiniteAnimationPolicy {
         override suspend fun <R> onInfiniteOperation(block: suspend () -> R): R = block()
     }
@@ -141,6 +187,7 @@ abstract class ScreenTest {
      * @param name what the picture of one is called.
      */
     protected fun <T> lookAt(all: List<T>, name: (T) -> String, display: Display = Display.Long, content: @Composable (T) -> Unit): List<Found> {
+        assumeTrue("whoever asks compares these with the English words", Kept.language == null)
         val found = ArrayList<Found>()
         if (all.isEmpty()) return found
         var at by mutableIntStateOf(0)
@@ -212,6 +259,8 @@ abstract class ScreenTest {
             packageName = application.packageName
             name = ComponentActivity::class.java.name
             theme = android.R.style.Theme_Material_Light_NoActionBar
+            // The page then changes its language where it stands. Otherwise Android would open it anew, without what was done on it.
+            if (Kept.language != null) configChanges = -1
         }
         shadowOf(application.packageManager).addOrUpdateActivity(activity)
         // The app has this one in its manifest, for OnlyThisWindow.
@@ -265,6 +314,9 @@ abstract class ScreenTest {
 /** Hebrew in the form in which Android names resources for a language, with the direction from the right. */
 private const val HEBREW = "iw-ldrtl-"
 
+/** For a page that is looked at as it opens. */
+private val NOTHING: AndroidComposeUiTest<ComponentActivity>.() -> Unit = {}
+
 private const val NOW = 1_798_034_760_000L
 private const val STEADY = 86_400_000L
 
@@ -272,9 +324,21 @@ private const val STEADY = 86_400_000L
 internal object Kept {
     private val kept = File(System.getProperty("alfonso.pictures")!!)
     private val written = File(System.getProperty("alfonso.written")!!)
+
+    /** In which language the pages are drawn, such as "de" or "zh-Hans". Null in English, and only then they are compared with the pictures. */
+    val language = System.getProperty("alfonso.language").orEmpty().ifEmpty { null }
     private val makesNew = System.getProperty("alfonso.pictures.new") == "true"
 
     fun lookedAt(name: String) = File(written, "looked-at/$name.png")
+
+    fun inLanguage(name: String, picture: Picture, says: String, misfits: Misfits) {
+        picture.write(File(written, "new/$name.png"))
+        File(written, "new/$name.txt").writeText(says)
+        for ((kind, lines) in listOf("misfits" to misfits.lines, "stayed" to misfits.stayed)) {
+            File(written, kind).mkdirs()
+            File(written, "$kind/$name.txt").writeText(lines.joinToString("") { "$it\n" })
+        }
+    }
 
     /** Null when both are the same. */
     fun compare(name: String, text: String): String? {

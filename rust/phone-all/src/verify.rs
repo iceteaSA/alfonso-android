@@ -18,9 +18,10 @@ use phone_wire::services::CALLOSUM;
 
 const WATCH: &str = "callosum.presence_watch";
 
-/// The words for reviews and for marks in what a computer announces, as [`phone_verify`] knows them.
+/// The presence watch capabilities that a computer announces, as [`phone_verify`] knows them.
 const REVIEWS: &str = "presence-review-v1";
 const MARKS: &str = "presence-marks-v1";
+const WORDS: &str = "presence-words-v1";
 
 /// So long the service may take. The rules give up at the same moment.
 const PATIENCE: Millis = 10_000;
@@ -407,7 +408,13 @@ impl Verify {
 
     /// The page behind everything else: what it shows, whether it's over, and whether it has to open.
     fn shows(&mut self, facts: &Facts, orders: &mut Orders) {
-        let sheet = self.rules.as_ref().and_then(Rules::sheet);
+        let sheet = self.rules.as_ref().and_then(|rules| {
+            rules.sheet_with_words(facts.language, |key| {
+                facts
+                    .computer_with_key(&key.into())
+                    .map(|its| its.name.name.as_ref())
+            })
+        });
         let is_looking = match &self.rules {
             Some(rules) => rules.looks_for_an_alert() || self.alert.is_some(),
             None => true,
@@ -494,6 +501,7 @@ fn announced(computer: &phone_feature::Computer) -> Vec<String> {
     let words = [
         (computer.reviews_presence, REVIEWS),
         (computer.marks_presence, MARKS),
+        (computer.words_presence, WORDS),
     ];
     let its = words.into_iter().filter(|(is_there, _)| *is_there);
     its.map(|(_, word)| word.to_owned()).collect()

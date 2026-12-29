@@ -190,12 +190,12 @@ class HistoryWords(private val clock: Clock) {
     // ---- One answer ----
 
     /** "Juniper asked, on studio". */
-    fun head(answer: Answer): Sentence {
+    fun head(answer: Answer, askerLabel: String? = null): Sentence {
         val on = answer.computer.calledComputer()
         return when (val who = answer.who) {
             is Who.Fonso -> say(R.string.history_asked_on, called(who.named), on)
             is Who.Worker -> say(R.string.history_worker_asked_on, calledFonso(who.of.name), on)
-            is Who.Other -> nameOf(who.text.text)?.let { say(R.string.history_asked_on, it, on) }
+            is Who.Other -> nameOf(askerLabel ?: who.text.text)?.let { say(R.string.history_asked_on, it, on) }
             Who.NotNamed -> null
         } ?: say(R.string.history_on, on)
     }

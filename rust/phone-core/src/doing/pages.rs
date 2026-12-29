@@ -191,10 +191,14 @@ impl Doing {
             }
             View::Approval => {
                 self.approvals.has_news = false;
-                let (number, page) = self.approvals.page()?;
+                let number = self.approvals.number()?;
+                let reading = self.approvals.reading()?;
                 let words =
-                    Box::new(self.with_approval_words(|app| approval_words::page(page, app)));
-                let (page, face) = (Box::new(page.clone()), self.approvals.face.clone());
+                    Box::new(self.with_approval_words(|app| approval_words::page(&reading, app)));
+                let (page, face) = (
+                    Box::new(reading.page().clone()),
+                    self.approvals.face.clone(),
+                );
                 Content::Approval {
                     number,
                     opened: self.approvals.opened()?.clone(),
@@ -202,6 +206,7 @@ impl Doing {
                     words,
                     face,
                     text: self.approvals.take_text(),
+                    computer_refuses_phone: self.approvals.computer_refuses_phone(),
                 }
             }
             View::Notes => Content::Notes(Box::new(self.takes_notes()?)),
@@ -277,6 +282,7 @@ fn event_of(input: OnQuestion) -> Event {
         OnQuestion::OwnWords { question, on } => Event::OwnWords { question, on },
         OnQuestion::Stepped { question, up } => Event::Stepped { question, up },
         OnQuestion::Send { page } => Event::Send { page },
+        OnQuestion::SendWords { page } => Event::SendWords { page },
         OnQuestion::Approve { page } => Event::Approve { page },
         OnQuestion::Decline { page } => Event::Decline { page },
         OnQuestion::AskBack { page } => Event::AskBack { page },

@@ -19,9 +19,10 @@ public final class InChatWhyVariant {
   public static final int Busy = 11;
   public static final int NotRunning = 12;
   public static final int Unreachable = 13;
-  public static final int Failed = 14;
+  public static final int RefusesPhone = 14;
+  public static final int Failed = 15;
 
-  public static final String[] names = { "NotPaired", "Private", "Archived", "LivesElsewhere", "TooOld", "Unlocking", "Restoring", "NotBackedUp", "NoLongerKept", "NotAllowed", "ProgramIsOff", "Busy", "NotRunning", "Unreachable", "Failed", };
+  public static final String[] names = { "NotPaired", "Private", "Archived", "LivesElsewhere", "TooOld", "Unlocking", "Restoring", "NotBackedUp", "NoLongerKept", "NotAllowed", "ProgramIsOff", "Busy", "NotRunning", "Unreachable", "RefusesPhone", "Failed", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -133,7 +133,7 @@ impl Confirming {
         }
     }
 
-    pub fn page(&self, language: Option<&str>) -> Page {
+    pub fn page(&self, language: Option<crate::Language>) -> Page {
         match self {
             Self::Running { target, step, .. } => Page::Confirming {
                 computer: target.computer.clone(),

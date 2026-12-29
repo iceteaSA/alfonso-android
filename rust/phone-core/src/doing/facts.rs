@@ -27,6 +27,8 @@ pub(crate) enum Fact {
     SessionUp(Number),
     /// The session is gone.
     SessionDown(Number),
+    /// The computer has explicitly said that it no longer knows this phone.
+    RefusesPhone(Number),
     /// The app is in the back, and this computer has said in this session where the Fonsos are. With `false` it hasn't, or only in part, and
     /// it won't.
     WereFound(Number, bool),

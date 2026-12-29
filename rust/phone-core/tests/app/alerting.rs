@@ -9,7 +9,7 @@ use std::sync::Arc;
 
 use cortexkit_fed_client::enrollment::PushSealProvider as _;
 use cortexkit_push_seal::{PresharedSecret, seal_auth, seal_auth_psk, sender_key_id};
-use phone_core::phone_alerts::{Action, Alerts, Message, Now, OpenKey, Ticket};
+use phone_core::phone_alerts::{Action, AlertText, Alerts, Fixed, Message, Now, OpenKey, Ticket};
 use phone_core::phone_approval::State;
 use phone_core::phone_changes::Answer;
 use phone_core::phone_devices::Private;
@@ -198,7 +198,7 @@ pub struct Alerting {
     pub route_ends: VecDeque<RouteEnd>,
     last_alert: u64,
     /// The texts of all alerts that the app itself has made and shown.
-    own: Vec<String>,
+    own: Vec<AlertText>,
     /// How far the person has read each room on this phone, whether or not the core has made something of it.
     read: BTreeMap<String, u64>,
 }
@@ -1008,7 +1008,7 @@ fn with_a_message_that_stops(looks: bool) -> (World, String) {
         world.opens_the_chat(&fonso);
     }
     world.run(MINUTE);
-    assert_eq!(world.alerting.own, [""; 0], "it only waits");
+    assert!(world.alerting.own.is_empty(), "it only waits");
     (world, fonso)
 }
 
@@ -1020,9 +1020,9 @@ fn a_message_that_stops_is_told_once_and_goes_when_its_chat_is_shown() {
     world.go_back();
     world.run(WEEK);
     assert_eq!(world.alerting.own.len(), 1);
-    let text = &world.alerting.own[0];
-    let name = text.strip_prefix("Your message to ").expect("the sentence");
-    let name = name.strip_suffix(" couldn't be sent").expect("its end");
+    let AlertText::Fixed(Fixed::UnsentTo { name: Some(name) }) = &world.alerting.own[0] else {
+        panic!("the alert names the intended recipient");
+    };
     assert!(!name.is_empty() && name != "Alfonso", "{name}");
 
     // Neither a return nor another start tells it again.
@@ -1048,7 +1048,7 @@ fn whoever_looks_at_the_chat_needs_no_alert_about_it() {
     world.end_core();
     world.open();
     world.run(MINUTE);
-    assert_eq!(world.alerting.own, [""; 0]);
+    assert!(world.alerting.own.is_empty());
 }
 
 /// What becomes of it at the computer is said in the chat alone.
@@ -1069,7 +1069,7 @@ fn a_message_that_its_computer_had_taken_stops_without_an_alert() {
         state,
         phone_core::chat_outbox::State::Stopped { .. }
     ));
-    assert_eq!(world.alerting.own, [""; 0]);
+    assert!(world.alerting.own.is_empty());
 }
 
 #[test]
@@ -1091,7 +1091,7 @@ fn an_alert_that_the_end_of_the_app_has_swallowed_comes_with_the_next_start() {
     world.run(WEEK);
     world.end_core();
     world.screens.ends_before_showing = false;
-    assert_eq!(world.alerting.own, [""; 0]);
+    assert!(world.alerting.own.is_empty());
     world.open();
     world.run(MINUTE);
     assert_eq!(world.alerting.own.len(), 1);

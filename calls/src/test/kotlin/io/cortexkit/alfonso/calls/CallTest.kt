@@ -115,6 +115,14 @@ class CallTest : ScreenTest() {
     @Test
     fun `it couldn't begin, and no card helps`() = looksLike("164-spend-limit-no-card", over(Why.SpendLimit(card = null)))
 
+    /** Nobody knows whether a limit was reached, so there's no card, and trying again helps. */
+    @Test
+    fun `it couldn't begin, because the limits couldn't be checked`() =
+        looksLike("164e-spend-not-checked", over(Why.SpendingNotChecked(unsettled = false)), on = listOf(Display.Light, Display.Large))
+
+    @Test
+    fun `it ended, because the limits couldn't be checked`() = looksLike("164f-spend-unsettled", over(Why.SpendingNotChecked(unsettled = true), wasRunning = true))
+
     @Test
     fun `the microphone isn't allowed`() = looksLike("164b-microphone-denied", over(Why.MicrophoneDenied, canTryAgain = false))
 

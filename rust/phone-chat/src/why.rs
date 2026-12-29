@@ -85,12 +85,14 @@ pub enum Why {
     NotRunning,
     /// Chat Views can't be reached, or it says nothing.
     Unreachable,
+    /// The computer is there and doesn't know this phone any more. Nothing comes until the person has paired the two again.
+    RefusesPhone,
     /// Anything else. The code is in the record.
     Failed,
 }
 
 impl Why {
-    pub(crate) fn of(failure: &Failure) -> Self {
+    pub(crate) fn of(failure: &Failure, language: sentences::Language) -> Self {
         let Failure::Refused {
             code,
             message,
@@ -118,9 +120,9 @@ impl Why {
             return Self::Unlocking;
         }
         if let Some(restoring) = Restoring::from_refusal(&refusal) {
-            return Self::Restoring(restoring.words().into());
+            return Self::Restoring(restoring.words(language).into());
         }
-        if let Some(program) = program_that_is_off(&refusal) {
+        if let Some(program) = program_that_is_off(&refusal, language) {
             return Self::ProgramIsOff(program);
         }
         if moved_away(&Refusal::Module(refusal)) {
@@ -156,31 +158,32 @@ impl Why {
 
     /// Why nothing comes from the program that runs an open chat, by the chat's own entry. `None` when the entry says no reason, or one
     /// that this version doesn't know: that nothing comes is then all that is known, and it can be over in a moment.
-    pub(crate) fn said_by(chat: &Entry) -> Option<Self> {
+    pub(crate) fn said_by(chat: &Entry, language: sentences::Language) -> Option<Self> {
         let refusal = trouble(chat)?;
         if Unlocking::from_refusal(&refusal).is_some() {
             return Some(Self::Unlocking);
         }
         if let Some(restoring) = Restoring::from_refusal(&refusal) {
-            return Some(Self::Restoring(restoring.words().into()));
+            return Some(Self::Restoring(restoring.words(language).into()));
         }
-        program_that_is_off(&refusal).map(Self::ProgramIsOff)
+        program_that_is_off(&refusal, language).map(Self::ProgramIsOff)
     }
 }
 
 /// The program that runs the chat, by its name for a person, where Chat Views says that it is off.
-fn program_that_is_off(refusal: &ErrorBody) -> Option<Arc<str>> {
+fn program_that_is_off(refusal: &ErrorBody, language: sentences::Language) -> Option<Arc<str>> {
     let detail = refusal.detail.as_ref()?;
     if detail.get("cause")?.as_str()? != "runner_away" {
         return None;
     }
     let runner = detail.get("runner")?.as_str()?;
-    Some(plain(runner).map_or_else(|| made_of_id(runner).into(), Into::into))
+    Some(plain(runner, language).map_or_else(|| made_of_id(runner).into(), Into::into))
 }
 
 #[cfg(test)]
 mod tests {
     use alfonso_chat::list::words::{Names, words};
+    use sentences::Language::English;
     use serde_json::json;
 
     use super::*;
@@ -211,7 +214,7 @@ mod tests {
         ] {
             let body: ErrorBody = serde_json::from_slice(bytes).expect("a recorded refusal");
             let failure = refused(body.code, body.message, body.detail);
-            assert_eq!(Why::of(&failure), Why::Private);
+            assert_eq!(Why::of(&failure, English), Why::Private);
             let trouble = Explanation::from_failure(&failure)
                 .unwrap()
                 .show(&view)
@@ -314,8 +317,8 @@ mod tests {
         for one in &failures {
             for other in &failures {
                 assert_eq!(
-                    Why::of(one) == Why::of(other),
-                    words(one, names) == words(other, names),
+                    Why::of(one, English) == Why::of(other, English),
+                    words(one, names, English) == words(other, names, English),
                     "{one:?} and {other:?}"
                 );
             }
@@ -326,20 +329,20 @@ mod tests {
         };
         let off = failures
             .iter()
-            .filter_map(|its| Some((named(&Why::of(its))?, its)));
+            .filter_map(|its| Some((named(&Why::of(its, English))?, its)));
         let off: Vec<_> = off.collect();
         assert_eq!(off.len(), 3);
         for (program, failure) in off {
             // The program is called as the shared sentence calls it.
-            let sentence = words(failure, names);
+            let sentence = words(failure, names, English);
             assert!(
                 sentence.starts_with(&format!("{program} isn\u{2019}t running right now.")),
                 "{sentence}"
             );
         }
         let old = refused("unknown_method", "no", None);
-        assert_eq!(Why::of(&old), Why::TooOld);
+        assert_eq!(Why::of(&old, English), Why::TooOld);
         let sentence = "Update CortexKit on studio to read this chat.";
-        assert_eq!(words(&old, names), sentence);
+        assert_eq!(words(&old, names, English), sentence);
     }
 }

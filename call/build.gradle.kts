@@ -18,6 +18,8 @@ android {
 }
 
 dependencies {
+    // Only for the sentences in the notification of a call. Without what words/ brings along, because a call knows nothing of the core's types.
+    implementation(project(":words")) { isTransitive = false }
     implementation(libs.androidx.core.telecom)
     // core-telecom is made of these and brings them along, but doesn't pass them on to whoever compiles against it.
     implementation(libs.kotlinx.coroutines.core)

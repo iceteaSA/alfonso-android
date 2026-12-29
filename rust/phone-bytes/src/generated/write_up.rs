@@ -953,6 +953,10 @@ pub(crate) fn on_question<'a>(
             args.variant = flat::OnQuestionVariant::Send;
             args.page = *its_page;
         }
+        phone_core::OnQuestion::SendWords { page: its_page } => {
+            args.variant = flat::OnQuestionVariant::SendWords;
+            args.page = *its_page;
+        }
         phone_core::OnQuestion::Approve { page: its_page } => {
             args.variant = flat::OnQuestionVariant::Approve;
             args.page = *its_page;
@@ -4904,6 +4908,7 @@ pub(crate) fn arrived<'a>(to: &mut To<'a>, from: &crate::Arrived) -> WIPOffset<f
     let crate::Arrived {
         what: its_what,
         on_screen: its_on_screen,
+        language: its_language,
     } = from;
     let args = flat::ArrivedArgs {
         what: Some(came(to, its_what)),
@@ -4914,6 +4919,7 @@ pub(crate) fn arrived<'a>(to: &mut To<'a>, from: &crate::Arrived) -> WIPOffset<f
                 to.create_string(it)
             }))
         },
+        language: Some(to.create_string(its_language)),
     };
     flat::Arrived::create(to, &args)
 }

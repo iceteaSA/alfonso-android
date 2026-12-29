@@ -5,7 +5,7 @@ use std::fs;
 use std::path::{Path, PathBuf};
 
 use chat_outbox::{Outcome, Standing};
-use phone_voice::{Event, Why};
+use phone_voice::{Event, Strip, Why};
 use phone_wire::operations::{Kind, OPERATIONS, kind_of};
 use phone_wire::services::{COLLICULUS, STRIATUM};
 use serde_json::{Value, json};
@@ -245,7 +245,16 @@ fn recorded_causes_do_not_change_a_refused_voice_message() {
         assert!(after["answer"]["detail"]["causes"].is_array(), "{file}");
         let before = refused_job(&before["answer"]);
         let after = refused_job(&after["answer"]);
-        assert_eq!(before.strip(), after.strip(), "{file}");
+        let Some(Strip::Failed { id, mut failure }) = after.strip() else {
+            panic!("the recorded refusal should fail: {file}");
+        };
+        assert!(failure.causes.take().is_some(), "{file}");
+        assert_eq!(failure.answered_on.take(), Some(studio()), "{file}");
+        assert_eq!(
+            before.strip(),
+            Some(Strip::Failed { id, failure }),
+            "{file}"
+        );
         assert_eq!(end_of(before), end_of(after), "{file}");
     }
 }
@@ -265,6 +274,8 @@ fn end_of(bench: Bench) -> (Why, Option<String>) {
     assert!(failure.offers().try_again);
     if let Why::SpendingLimit { card } = &failure.why {
         assert_eq!(failure.offers().card, *card);
+    } else {
+        assert_eq!(failure.offers().card, None);
     }
     (failure.why, failure.code)
 }
@@ -320,6 +331,36 @@ fn every_refusal_and_every_failure_of_voice_and_media_has_a_meaning() {
             "spend_limit_reached",
         ),
         (
+            MONEY,
+            "voice-message-refused-unsynced",
+            limit(None),
+            "spend_limit_reached",
+        ),
+        (
+            MONEY,
+            "voice-message-not-checked",
+            Why::SpendingNotChecked { unsettled: false },
+            "spend_check_unavailable",
+        ),
+        (
+            MONEY,
+            "voice-message-unsettled",
+            Why::SpendingNotChecked { unsettled: true },
+            "spending_unsettled",
+        ),
+        (
+            MONEY,
+            "call-key-not-checked",
+            Why::SpendingNotChecked { unsettled: false },
+            "spend_check_unavailable",
+        ),
+        (
+            MONEY,
+            "call-key-unsettled",
+            Why::SpendingNotChecked { unsettled: true },
+            "spending_unsettled",
+        ),
+        (
             TRUST,
             "voice-message-withdrawn",
             Why::ModelListWithdrawn,
@@ -358,6 +399,30 @@ fn every_refusal_and_every_failure_of_voice_and_media_has_a_meaning() {
             "spend_limit_reached",
         ),
         (MONEY, "dictation-ended", limit(None), "spend_limit_reached"),
+        (
+            MONEY,
+            "dictation-ended-unsynced",
+            limit(None),
+            "spend_limit_reached",
+        ),
+        (
+            MONEY,
+            "voice-message-key-limit",
+            limit(None),
+            "spend_limit_reached",
+        ),
+        (
+            MONEY,
+            "call-ended-not-checked",
+            Why::SpendingNotChecked { unsettled: false },
+            "spend_check_unavailable",
+        ),
+        (
+            MONEY,
+            "call-ended-unsettled",
+            Why::SpendingNotChecked { unsettled: true },
+            "spending_unsettled",
+        ),
         (
             TRUST,
             "voice-message-failed",

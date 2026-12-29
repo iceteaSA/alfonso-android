@@ -1,6 +1,6 @@
 # Words
 
-Every sentence of the app, in `src/main/res/values/strings.xml`, and a function for each kind of code of the core that says which one it is. `Ages` says how long ago something was and when that changes next, and `Sizes.kt` how large something is, in bytes, tokens, percent or money. A screen turns a `Sentence` into a text with `textsOf(resources).write(..)`.
+Every sentence of the app, in `src/main/res/values/strings.xml` (those around a web page in `src/page`, see below), and a function for each kind of code of the core that says which one it is. `Ages` says how long ago something was and when that changes next, and `Sizes.kt` how large something is, in bytes, tokens, percent or money. A screen turns a `Sentence` into a text with `textsOf(resources).write(..)`.
 
 | Object | What it has words for |
 |---|---|
@@ -51,11 +51,26 @@ A translator reads the sentences without the app and without its code. So `strin
 - **A comment that begins with `[home]`** opens an area. Everything below it belongs there, up to the next one. A new sentence needs no more than to stand in the right group.
 - **`translatable="false"`** is for names of products and for sentences of places and signs that are the same in every language. Quotation marks, brackets, and the space before a colon aren't.
 
-`NotesTest` holds this. `scripts/app-texts.py export <folder>` writes the areas as JSON, `import <folder> <language>` makes `values-<language>/strings.xml` of what came back, and `changed <commit>` says whose English is another one since then.
+**The sentences of `page/`** stand in a small file of their own, `src/page/res/values/strings.xml`. That module shows a web page in a process that loads as little as possible, so its build takes only this folder and doesn't depend on `words/`. For translators and for the tests both files are one: a key is only in one of them, and a language is written into both.
+
+`NotesTest` holds this. `scripts/app-texts.py export <folder>` writes the areas as JSON, `import <folder> <language>` makes `values-<language>/strings.xml` for each of the two English files of what came back, and `changed <commit>` says whose English is another one since then.
+
+## The languages
+
+| Folder | Who gets the language |
+|---|---|
+| `src/debug/res/values-<language>`, `src/pageDebug/res/values-<language>` | only the test builds |
+| `src/main/res/values-<language>`, `src/page/res/values-<language>` | everybody |
+
+- **A new language goes to the first.** Some sentences protect somebody: what a yes allows, what can't be undone, whom a key belongs to. A person who speaks the language reads those before anybody relies on them.
+- **`import <folder> <language> --for-people` moves it to the second.** From then on every import goes there.
+- **The folders are the only list.** The build takes the languages of a package from them, and so do Android's page "App languages" and `scripts/check-app.py`.
+- **A language that people have has every sentence.** `AppLanguageTest` names one that is missing. A language of the test builds may lag behind, and says the new sentence in English until the next import. So whoever adds an English sentence needs no translator.
+- **`AppLanguageTest` also names,** for both, a sentence that the English hasn't (delete it in each language, too) and a form for a count that the language needs.
 
 ## from-the-iphone.json
 
-The apps for Android and for the iPhone say the same thing in the same words. This file says for each sentence where the iPhone has it. One line for each, in the order of `strings.xml`:
+The apps for Android and for the iPhone say the same thing in the same words. This file says for each sentence where the iPhone has it. One line for each, in the order of `strings.xml`, and those of `page/` at the end:
 
 | Member | Meaning |
 |---|---|
@@ -73,7 +88,7 @@ The tests write the sentences of the pages beside the core into `target/gradle/w
 - **Installing a package** uses `InstallWords` with `Page.sheet` and `text` of `CatalogPage` (and `PackagePage.review` or `approvals` with `InstallWords.title(asked)`). `state` gives the lines of the sheet while it stands; `Reviewing` gives none because the review itself is on the page. `noYes` returns `null` for `NoYes.ReadingTicks` (the core says `ticksAllow` already says it, and the button needs no reason) and for `NoYes.AllowMoreAccess`, because the empty boxes say it: `accessTitle`, `moreLine` with `moreName` below it, and `accessAllow` for each of `Page.access`. The review of a package that a Fonso proposes is bound to its approval: where the design offers "This is part of a request" to go there, the label is `pkg_part_of_request`. `NoYes.FlowUpdate` and `NoYes.Incomplete` and the other counts carry numbers; package names, labels and the author's `Prose` stand as `Line.Own` or `“…”`, and `prose` is plain text, never Markdown, and `verbatim` keeps every line including empty ones so source code lines stay one for one. For ticks and what they allow, the sentences are those of an approval card (`ApprovalWords.ticks`, `ApprovalWords.forGood`, `ApprovalWords.computers`), and `cannotSign` sentences of `noYes` come from the same `Pale` and `OnlyNo` words.
 - **A connection's title** comes in parts (`ConnectionWords.titleParts(title)`), which the screen puts together with `" · "` as the bridge's `Title` says. The same holds for `useTitleLines` and `useSubtitleLines`: their segments stand in one line separated by `" · "`. `preview` of a draft's `RuleSentence` starts with who may or may not do it and never puts a raw address, domain or action title outside `“…”`. `LacksAccess` has no name of its service inside it: the screen gives the service it has (such as `"Google"` and `"Gmail"`) or `null`, and the words never invent one. `waitsForCardLabel` and `openCardLabel` stand there only while `NeedsAccess.card` names one.
 - **Voice messages:** `stripText` is what stands in the strip, `stripSpoken` what TalkBack says (with the time while it records), `primaryButton` and `secondaryButton` take the field (or the strip and its `offers`) and `openCard` gives the way to a spending-limit approval. `TapWords.end` already sends `Refused.Voice` to `VoiceWords.notBegun`, and `AppWords.lostRecordings` says how many voice messages would be lost on the leaving screen.
-- **Calls:** `noticeText`, `noticeTitle` and `hangUpLabel` give the notification the same words as `call/` (`"Connecting…"`, `"Voice call"`, `"Hang up"`); the notification's timer is Android's own chronometer. `durationLine` and `bar` carry when they change next. A card of an ended call and its whole conversation ("Call · 6 min", "Call with Juniper", "Passed on to Juniper", "What was said on this call wasn’t kept.") already come as finished strings from `phone-chat`, so `words/` does not repeat them.
+- **Calls:** `noticeText`, `noticeTitle` and `hangUpLabel` give the words of the phone's own notification, which `call/` takes from the same resources (`"Connecting…"`, `"Voice call"`, `"Hang up"`); the notification's timer is Android's own chronometer. `durationLine` and `bar` carry when they change next. A card of an ended call and its whole conversation ("Call · 6 min", "Call with Juniper", "Passed on to Juniper", "What was said on this call wasn’t kept.") already come as finished strings from `phone-chat`, so `words/` does not repeat them.
 - **Sizes, money and percentages** go through `Sizes.kt` (`size`, `loaded`, `dollars`, `amount`, `percentUsed`, `wholePercent`, all already there). These pages only bring byte sizes (the bytes of a text, a file or what ticks sign, which go through `size`/`loaded`); money that a flow may spend stands in `Flow.more` as the computer's own words and is never rounded again.
 
 `ListTest` holds the file and `strings.xml` together. **Whoever changes a sentence here changes its line there.** The iPhone's repository can test its own sentences against `file` and `iphone`: when one with `same: true` has changed there, it has to change here, too.

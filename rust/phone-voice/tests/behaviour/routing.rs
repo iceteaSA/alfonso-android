@@ -367,6 +367,24 @@ fn a_limit_a_catalog_problem_and_a_setting_leave_the_model_available() {
     }
 }
 
+#[test]
+fn an_unchecked_spending_limit_retries_the_same_engine_only_on_a_tap() {
+    for (code, unsettled) in [
+        ("spend_check_unavailable", false),
+        ("spending_unsettled", true),
+    ] {
+        let mut bench = Bench::ready();
+        first_job(&mut bench, true);
+        let first = bench.refuses(SUBMIT, code, json!({"class": "transient"}));
+        bench.has_failed(Why::SpendingNotChecked { unsettled });
+        assert!(!bench.is_out(SELECT) && !bench.is_out(SUBMIT), "{code}");
+        bench.does(Event::Use(id("r1")));
+        assert!(!bench.is_out(SELECT), "{code}");
+        let second = bench.answers(SUBMIT, json!({"job_id": "j1"}));
+        assert_eq!(second, first, "{code}");
+    }
+}
+
 /// Voice and Media has two words for a model that was removed after it was chosen.
 #[test]
 fn a_model_that_is_gone_is_replaced_whichever_word_says_so() {

@@ -1,60 +1,11 @@
 //! What the person reads.
 
-use phone_alerts::{Action, Group, Ticket};
+use phone_alerts::{Action, Ticket};
 use serde_json::{Value, json};
 
 use crate::support::*;
 use crate::system::runs_faster;
 
-const ASK: &str = "Should the operator approve the launch?";
-
-/// Name, title, text, public text and group of each recorded alert. The texts were written down from the iPhone's rules
-/// and not from the output of this crate.
-#[rustfmt::skip]
-const EXPECTED: [(&str, &str, &str, &str, Group); 35] = [
-    ("ask-delivery", "Ada", "A decision needs you", DECISION, Group::Asks),
-    ("ask-delivery-question", "Alfonso", ASK, DECISION, Group::Asks),
-    ("ask-delivery-question-cut", "Alfonso", "=question", DECISION, Group::Asks),
-    ("ask-delivery-no-question", "Alfonso", "A decision needs you", DECISION, Group::Asks),
-    ("ask-delivery-question-over-budget", "Alfonso", "A decision needs you", DECISION, Group::Asks),
-    ("ask-delivery-unresolved", "Alfonso", ASK, DECISION, Group::Asks),
-    ("ask-thread-update", "Ada", "On “Should the operator approve the launch?”: The launch is ready. Checks passed.", "An ask has an update", Group::Asks),
-    ("elicitation-delivery", "Grace", "A decision needs you", DECISION, Group::Approvals),
-    ("card-consent-delivery", "Grace", "Approve on this phone\nGrace in project CortexKit", DECISION, Group::Approvals),
-    ("card-secret-use-delivery", "Grace", "Approve secret use\nGrace in project CortexKit", DECISION, Group::Approvals),
-    ("card-quiet-delivery", "Grace", "Approve secret use\nGrace in project CortexKit", DECISION, Group::Approvals),
-    ("card-sandbox-escape-worker-delivery", "Grace", "A worker of Grace asks to run a command outside its sandbox", DECISION, Group::Approvals),
-    ("card-sandbox-escape-head-delivery", "Grace", "Grace asks to run a command outside its sandbox", DECISION, Group::Approvals),
-    ("card-round-0-delivery", "Alfonso", SETTINGS, DECISION, Group::Approvals),
-    ("card-round-1-delivery", "Alfonso", SETTINGS, DECISION, Group::Approvals),
-    ("review-reply-one-note", "Ada", "Replied to your note on plan.md", NOTICE, Group::Notices),
-    ("review-reply-multi-note", "Ada", "Replied to 3 notes on plan.md", NOTICE, Group::Notices),
-    ("room-mention", "Host in Release planning", "Deploy window moved @operator, please confirm", MENTION, Group::Notices),
-    ("room-mention-floor", "Host in Release planning", "You have the floor", MENTION, Group::Notices),
-    ("room-mention-unregistered", "Host in Release planning", "Deploy window moved @operator, please confirm", MENTION, Group::Notices),
-    ("scoped-delivery", "Alfonso", SETTINGS, DECISION, Group::Approvals),
-    ("shared-a-delivery", "Alfonso", SETTINGS, DECISION, Group::Approvals),
-    ("shared-b-delivery", "Alfonso", SETTINGS, DECISION, Group::Approvals),
-    ("unscoped-delivery", "Alfonso", SETTINGS, DECISION, Group::Approvals),
-    ("long-card-delivery", "Alfonso", SETTINGS, DECISION, Group::Approvals),
-    ("notice_budget_2000_character_body", "agent-a", "=title and body", NOTICE, Group::Notices),
-    ("notice_summary_budget_180_notices", "Alfonso", "180 notices from head-179, head-178 and others.", "You have new notices", Group::Notices),
-    ("urgent_agent_notice", "Ada", "Release validation failed\nThe checkout smoke test failed. Please review the release before publishing.", NOTICE, Group::Notices),
-    ("attention_summary_three_notices_two_senders", "Alfonso", "3 notices from Ada and Grace.", "You have new notices", Group::Notices),
-    ("urgent_system_notice", "Alfonso", "Nightly backup failed\nThe backup disk is full. Free space before the next scheduled backup.", NOTICE, Group::Notices),
-    ("attention_with_key", "head-a", "Release is blocked", NOTICE, Group::Notices),
-    ("attention_without_key", "head-a", "Attention without a key", NOTICE, Group::Notices),
-    ("urgent", "head-a", "Urgent without a key", NOTICE, Group::Notices),
-    ("key_update_escalation", "head-a", "Needs approval now", NOTICE, Group::Notices),
-    ("key_update_coalesced", "head-a", "Build needs input", NOTICE, Group::Notices),
-];
-/// Two more that aren't in the order of the others.
-#[rustfmt::skip]
-const MORE: [(&str, &str, &str, &str, Group); 2] = [
-    ("attention_summary", "Alfonso", "2 notices from head-a.", "You have new notices", Group::Notices),
-    ("confirmation send", "Alfonso", "A confirmation is waiting", "A confirmation is waiting", Group::Approvals),
-];
-const SETTINGS: &str = "Approve a settings change";
 const DECISION: &str = "A decision needs you";
 const NOTICE: &str = "You have a new notice";
 const MENTION: &str = "You were mentioned in a room";
@@ -76,7 +27,11 @@ fn every_recorded_alert_reads_as_on_the_iphone() {
     if runs_faster("words::every_recorded_alert_reads_as_on_the_iphone") {
         return;
     }
-    let mut seen = 0;
+    // The page file records the iPhone's wording, not the output of this crate.
+    let mut pages: std::collections::BTreeMap<_, _> = include_str!("pages.txt")
+        .lines()
+        .map(|line| line.split_once(" | ").unwrap())
+        .collect();
     for sample in samples() {
         let mut phone = phone_for_samples();
         let action = phone.hear(&sample.outer, &sample.id, &sample.text);
@@ -90,23 +45,30 @@ fn every_recorded_alert_reads_as_on_the_iphone() {
             continue;
         }
         let show = shown(action);
-        let known = EXPECTED
-            .iter()
-            .chain(&MORE)
-            .find(|known| known.0 == sample.name);
-        let (_, title, text, public_text, group) =
-            known.unwrap_or_else(|| panic!("{}", sample.name));
+        let expected = pages
+            .remove(sample.name.as_str())
+            .unwrap_or_else(|| panic!("{}", sample.name));
         let part = |name: &str| sample.text[name].as_str().unwrap();
-        let text = match *text {
-            "=question" => part("question").to_owned(),
-            "=title and body" => format!("{}\n{}", part("title"), part("body")),
-            text => text.to_owned(),
+        let expected = if expected.contains("=question") {
+            expected.replace("=question", part("question"))
+        } else if expected.contains("=title and body") {
+            expected.replace(
+                "=title and body",
+                &format!("{}<br>{}", part("title"), part("body")),
+            )
+        } else {
+            expected.to_owned()
         };
         assert_eq!(show.not_opened, None, "{}", sample.name);
-        assert_eq!((&*show.title, show.text), (*title, text), "{}", sample.name);
         assert_eq!(
-            (show.public_text, show.group),
-            (*public_text, *group),
+            format!(
+                "{} | {} | {} | {:?}",
+                show.title,
+                show.text.replace('\n', "<br>"),
+                show.public_text,
+                show.group
+            ),
+            expected,
             "{}",
             sample.name
         );
@@ -119,9 +81,8 @@ fn every_recorded_alert_reads_as_on_the_iphone() {
             sample.name
         );
         assert_eq!(show.timeout.is_some(), sample.name == "confirmation send");
-        seen += 1;
     }
-    assert_eq!(seen, EXPECTED.len() + MORE.len());
+    assert!(pages.is_empty(), "missing recorded pages: {pages:?}");
 }
 
 /// `cargo test -p phone-alerts -- --ignored --nocapture print_the_table`
@@ -133,17 +94,18 @@ fn print_the_table() {
         if let Action::Show(show) =
             phone_for_samples().hear(&sample.outer, &sample.id, &sample.text)
         {
-            let mut text = show.text.replace('\n', "<br>");
+            let shown = english(&show.text);
+            let mut text = shown.replace('\n', "<br>");
             if text.chars().count() > 300 {
                 let kept: String = text.chars().take(120).collect();
-                text = format!(
-                    "{kept} [and so on, {} characters]",
-                    show.text.chars().count()
-                );
+                text = format!("{kept} [and so on, {} characters]", shown.chars().count());
             }
             println!(
                 "| `{}` | {} | {text} | {} | {:?} |",
-                sample.name, show.title, show.public_text, show.group
+                sample.name,
+                english(&show.title),
+                public_english(&show.public_text),
+                show.group
             );
         }
     }
@@ -212,6 +174,7 @@ fn with_a_strange_member_a_missing_one_or_one_of_another_type_an_alert_still_sho
             let action = phone.ask(&message(&sample.outer, &sample.id, text)).action;
             match action {
                 Action::Show(show) => {
+                    let show = shown(Action::Show(show));
                     assert!(!is_withdrawal(&sample.text));
                     assert!(!show.title.is_empty() && !show.text.is_empty());
                     assert!(!show.title.contains(char::is_control));
@@ -267,6 +230,10 @@ fn a_locked_phone_never_says_what_a_card_would_do() {
             "Ada asks to run a command outside its sandbox",
         ),
     ] {
+        let text = json!({"kind": "elicitation", "elicitationId": "el_1", "eventAtMs": 5,
+            "agentName": "Ada", "cardKind": kind, "subject": secret});
+        let public = shown(phone_for_samples().hear("delivery", "el_1", &text)).public_text;
+        assert_eq!(public, "A decision needs you", "{kind}");
         assert_eq!(
             card(json!({"cardKind": kind, "subject": secret})).1,
             expected
@@ -274,7 +241,7 @@ fn a_locked_phone_never_says_what_a_card_would_do() {
     }
     for (kind, first) in [
         ("secret_use", "Approve secret use"),
-        ("flow_install", "Approve a flow install"),
+        ("flow_install", "Approve an automation install"),
         ("consent", "Approve on this phone"),
         ("rich_ui", "Approve a view"),
         ("something_new", "Approval needed"),
@@ -288,6 +255,57 @@ fn a_locked_phone_never_says_what_a_card_would_do() {
     }
     // Without a kind, not even the subject shows: nobody knows what it's about.
     assert_eq!(card(json!({"subject": secret})).1, DECISION);
+}
+
+#[test]
+fn a_sealed_notice_reads_the_recorded_phrases_in_the_background_language() {
+    let rows: Value =
+        serde_json::from_str(include_str!("../../fixtures/notice-words-v1/push.json")).unwrap();
+    let phone = phone_for_samples();
+    let sealed = &rows[0]["plaintext"];
+    let read = |sealed: &Value, language: &str| {
+        let sent = message("notice", "notice-1", sealed);
+        let answer = phone.alerts.alert_beside_in(
+            &sent,
+            Some(&known_key()),
+            &[] as &[&str],
+            None,
+            phone.time(),
+            language,
+        );
+        let Action::Show(show) = answer.action else {
+            panic!("a sealed notice")
+        };
+        assert_eq!(show.not_opened, None);
+        assert!(matches!(
+            show.public_text,
+            phone_alerts::AlertText::Fixed(phone_alerts::Fixed::Notice)
+        ));
+        assert!(matches!(show.text, phone_alerts::AlertText::Read { .. }));
+        english(&show.text)
+    };
+    assert!(
+        read(sealed, "de")
+            .starts_with("Die Aufzeichnungen von CortexKit sind auf einem älteren Stand")
+    );
+    assert!(read(sealed, "en").starts_with("CortexKit"));
+    let notice = with(
+        sealed,
+        json!({"body": null, "words": {"title": {"code": "chat_module_gone", "values": {
+            "how": "stopped", "module": {"id": "key-guard", "name": "Key Guard"}
+        }}}}),
+    );
+    assert!(read(&notice, "en").contains("on a computer"));
+    phone
+        .alerts
+        .rename_senders(&[(computer(STUDIO), PAIRING, Some("Harbour".into()))])
+        .unwrap();
+    assert!(read(&notice, "en").contains("on Harbour"));
+    phone
+        .alerts
+        .rename_senders(&[(computer(STUDIO), PAIRING, Some("Studio".into()))])
+        .unwrap();
+    assert!(read(&notice, "de").contains("auf Studio ausgeschaltet"));
 }
 
 #[test]

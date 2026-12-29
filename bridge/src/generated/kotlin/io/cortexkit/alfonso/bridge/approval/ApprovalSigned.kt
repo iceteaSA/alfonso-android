@@ -82,6 +82,11 @@ data class Switch(
     val id: String?,
     /** It's on. */
     val isOn: Boolean,
+    /**
+     * A box or a switch belongs beside it. There's none with only one request, on a card that can only be declined, and
+     * once the answer is on its way: an empty box would say that a yes to it could still follow.
+     */
+    val canChange: Boolean,
     /** Why it stays off for good. */
     val staysOff: StaysOff?,
     /** The vault has allowed the others and not this one. "Left out. The computer won't allow this one." */

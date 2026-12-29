@@ -1,0 +1,28 @@
+sheet “Revoke this permission?”  0,154 360x666
+heading “Revoke this permission?”  22,180 208x25
+    22,180 208x25 Revoke this permission?
+text “For: Juniper”  22,212 79.3x22
+    22,212 79.3x22 For: Juniper
+text “The key for the printer’s website”  32,264 231.3x21
+    32,264 231.3x21 The key for the printer’s website
+text “Use it to order prints”  32,285 126x20
+    32,285 126x20 Use it to order prints
+text “Juniper will have to ask again.”  22,331 185.7x20
+    22,331 185.7x20 Juniper will have to ask again.
+text “Still allowed on attic, which can’t be reached.”  22,357 275.7x20
+    22,357 275.7x20 Still allowed on attic, which can’t be reached.
+text “Also allowed on work-mac · 5c0e91ab, which this phone isn’t paired with. Revoke it there.”  22,383 316x40
+    22,383 316x40 in 2 lines Also allowed on work-mac · 5c0e91ab, which this phone isn’t paired with. Revoke it there.
+one of several “On these computers, home-pc and studio”, chosen  16,437 328x66
+    30,449 134.7x21 On these computers
+    30,471 123.7x20 home-pc and studio
+one of several “Only on home-pc, studio keeps this permission.”, not chosen  16,512 328x66
+    30,524 113.7x21 Only on home-pc
+    30,546 182x20 studio keeps this permission.
+one of several “Only on studio, home-pc keeps this permission.”, not chosen  16,587 328x66
+    30,599 96x21 Only on studio
+    30,621 197.7x20 home-pc keeps this permission.
+button “Revoke on these computers”  16,662 328x52
+    79.7,677.7 200.7x21 Revoke on these computers
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

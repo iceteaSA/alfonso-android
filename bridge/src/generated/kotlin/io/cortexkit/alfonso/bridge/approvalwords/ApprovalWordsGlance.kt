@@ -1,11 +1,14 @@
 // Made by rust/phone-mirror from alfonso-rules/crates/approval-words/src/glance.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.approvalwords
 
+import io.cortexkit.alfonso.bridge.ApprovalCard
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** The words of one row in a list. */
 data class GlanceWords(
+    /** The card's question in the person's language, if it can be read from the whole card. */
+    val card: ApprovalCard?,
     /** What stands above the line: who asks, or which computer. */
     val above: Sentence,
     /** What the card is about. */

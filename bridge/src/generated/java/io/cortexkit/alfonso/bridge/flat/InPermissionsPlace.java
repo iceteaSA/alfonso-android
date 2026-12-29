@@ -41,6 +41,11 @@ public final class InPermissionsPlace extends Table {
   public String problem() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer problemAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
   public ByteBuffer problemInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesParagraph readProblem(int j) { return readProblem(new io.cortexkit.alfonso.bridge.flat.InCausesParagraph(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesParagraph readProblem(io.cortexkit.alfonso.bridge.flat.InCausesParagraph obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int readProblemLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesParagraph.Vector readProblemVector() { return readProblemVector(new io.cortexkit.alfonso.bridge.flat.InCausesParagraph.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesParagraph.Vector readProblemVector(io.cortexkit.alfonso.bridge.flat.InCausesParagraph.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInPermissionsPlace(FlatBufferBuilder builder,
       int computerOffset,
@@ -49,8 +54,10 @@ public final class InPermissionsPlace extends Table {
       int stoppedByOffset,
       int waiting,
       boolean canConfirm,
-      int problemOffset) {
-    builder.startTable(7);
+      int problemOffset,
+      int readProblemOffset) {
+    builder.startTable(8);
+    InPermissionsPlace.addReadProblem(builder, readProblemOffset);
     InPermissionsPlace.addProblem(builder, problemOffset);
     InPermissionsPlace.addStoppedBy(builder, stoppedByOffset);
     InPermissionsPlace.addState(builder, stateOffset);
@@ -61,7 +68,7 @@ public final class InPermissionsPlace extends Table {
     return InPermissionsPlace.endInPermissionsPlace(builder);
   }
 
-  public static void startInPermissionsPlace(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInPermissionsPlace(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(0, computerOffset, 0); }
   public static void addSeen(FlatBufferBuilder builder, int seenOffset) { builder.addOffset(1, seenOffset, 0); }
   public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(2, stateOffset, 0); }
@@ -69,6 +76,9 @@ public final class InPermissionsPlace extends Table {
   public static void addWaiting(FlatBufferBuilder builder, int waiting) { builder.addByte(4, (byte) waiting, (byte) 0); }
   public static void addCanConfirm(FlatBufferBuilder builder, boolean canConfirm) { builder.addBoolean(5, canConfirm, false); }
   public static void addProblem(FlatBufferBuilder builder, int problemOffset) { builder.addOffset(6, problemOffset, 0); }
+  public static void addReadProblem(FlatBufferBuilder builder, int readProblemOffset) { builder.addOffset(7, readProblemOffset, 0); }
+  public static int createReadProblemVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startReadProblemVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInPermissionsPlace(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // computer

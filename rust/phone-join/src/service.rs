@@ -367,14 +367,11 @@ impl Reply {
     }
 }
 
-/// A language the account service can use for a sign-in page or email.
-pub fn supported_language(code: &str) -> Option<&'static str> {
-    ["en", "tr", "es", "de", "fr", "zh-Hans"]
-        .into_iter()
-        .find(|lang| *lang == code)
-}
-
-pub(crate) fn email_start(address: &Address, purpose: Purpose, lang: Option<&str>) -> Secret {
+pub(crate) fn email_start(
+    address: &Address,
+    purpose: Purpose,
+    lang: Option<crate::Language>,
+) -> Secret {
     #[derive(Serialize)]
     struct Body<'a> {
         email: &'a str,
@@ -386,12 +383,12 @@ pub(crate) fn email_start(address: &Address, purpose: Purpose, lang: Option<&str
     secret_body(&Body {
         email: address.as_str(),
         intent: purpose.intent(),
-        lang: lang.and_then(supported_language),
+        lang: lang.map(crate::Language::tag),
     })
 }
 
 /// The first request for a passkey or Google.
-pub(crate) fn start(purpose: Purpose, lang: Option<&str>) -> Secret {
+pub(crate) fn start(purpose: Purpose, lang: Option<crate::Language>) -> Secret {
     #[derive(Serialize)]
     struct Body<'a> {
         #[serde(skip_serializing_if = "Option::is_none")]
@@ -401,12 +398,16 @@ pub(crate) fn start(purpose: Purpose, lang: Option<&str>) -> Secret {
     }
     secret_body(&Body {
         intent: purpose.intent(),
-        lang: lang.and_then(supported_language),
+        lang: lang.map(crate::Language::tag),
     })
 }
 
 /// The first request for GitHub's or Apple's page.
-pub(crate) fn browser_start(verifier: &Secret, purpose: Purpose, lang: Option<&str>) -> Secret {
+pub(crate) fn browser_start(
+    verifier: &Secret,
+    purpose: Purpose,
+    lang: Option<crate::Language>,
+) -> Secret {
     #[derive(Serialize)]
     struct Body<'a> {
         code_challenge: &'a str,
@@ -418,7 +419,7 @@ pub(crate) fn browser_start(verifier: &Secret, purpose: Purpose, lang: Option<&s
     secret_body(&Body {
         code_challenge: &challenge(verifier),
         intent: purpose.intent(),
-        lang: lang.and_then(supported_language),
+        lang: lang.map(crate::Language::tag),
     })
 }
 

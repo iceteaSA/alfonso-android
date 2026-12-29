@@ -38,8 +38,9 @@ PLATFORM = "android-37.2"
 # Said here a second time on purpose: when the build drops one of them, this must notice.
 PROCESSORS = ("arm64-v8a", "armeabi-v7a", "x86_64")
 
-# Said a second time, too. app/build.gradle.kts leaves every other language out of the app.
-LANGUAGES = {"en"}
+# Where the languages of the app are looked up. The tests have a small one of their own.
+SOURCES = ROOT
+FOR_PEOPLE, FOR_TESTS = "words/src/main/res", "words/src/debug/res"
 
 PERMISSION_TAGS = ("uses-permission", "uses-permission-sdk-23", "uses-permission-sdk-m", "permission", "permission-group", "permission-tree")
 COMPONENT_TAGS = ("activity", "activity-alias", "service", "receiver", "provider")
@@ -211,15 +212,32 @@ def language_of(configuration):
     return found.group(1) if found and found.group(1) != "car" else None
 
 
-def languages(apk, root=ROOT):
-    """A language that a library brings along costs a place for each of our sentences. And one of ours must not get lost, because the
-    build takes out what it isn't told to keep and says nothing. That can only be seen in the sources."""
+def folders(where):
+    """The languages that have a folder there, each with the name that Android's page "App languages" gives it: "de", or "zh-Hans"."""
+    names = [folder.name[len("values-"):] for folder in (SOURCES / where).glob("values-*")]
+    return {re.sub(r"^b-|(?<=-)r(?=[A-Z]{2}$)", "", name.replace("+", "-")): language_of(name) for name in names if language_of(name)}
+
+
+def languages(apk, manifest):
+    """A release speaks English and what lies in FOR_PEOPLE, and nothing else. A language that a library brings along costs a place for each
+    of our sentences, one that is only in test builds hasn't been read by anybody who speaks it, and one of ours can get lost, because the
+    build takes out what it isn't told to keep and says nothing."""
+    ours, tests = {"en": "en", **folders(FOR_PEOPLE)}, folders(FOR_TESTS)
     there = {language_of(line.strip()) for line in apk.dump("configurations").splitlines()} - {None}
-    ours = {language_of(folder.name[len("values-"):]) for folder in root.glob("*/src/*/res/values-*")} - {None}
-    where = "app/build.gradle.kts and LANGUAGES in scripts/check-app.py"
-    return [f"it has sentences in a language that isn't in {where}: {name}" for name in sorted(there - LANGUAGES)] + [
-        f"we have sentences in a language that isn't in {where}, so the app is without them: {name}" for name in sorted(ours - LANGUAGES)
-    ]
+    problems = []
+    for name in sorted(there - set(ours.values())):
+        problems.append(f"it has a language that only test builds may have, from {FOR_TESTS}: {name}" if name in tests.values() else f"it has sentences in a language that isn't in {FOR_PEOPLE}: {name}")
+    # A package without a second language doesn't say that it has English.
+    problems += [f"it is without a language that is in {FOR_PEOPLE}: {name}" for name, language in sorted(ours.items()) if language not in there | {"en"}]
+    # Another module can bring a language only along with all the others.
+    for folder in sorted(SOURCES.glob("*/src/main/res/values-*")):
+        if (language := language_of(folder.name[len("values-"):])) and language not in ours.values():
+            problems.append(f"{folder.relative_to(SOURCES)} is in a language that isn't in {FOR_PEOPLE}: {language}")
+    reference = next(manifest.all("application")).attributes.get("localeConfig")
+    listed = {locale.attributes.get("name") for file in apk.files_of(reference) for locale in apk.xml(file).all("locale")}
+    if listed != set(ours):
+        problems.append(f"Android's page \"App languages\" has {', '.join(sorted(listed)) or 'nothing'} and not {', '.join(sorted(ours))}")
+    return problems
 
 
 def firebase(manifest):
@@ -352,7 +370,7 @@ def look_deeper(path, name_map, bundle_file, release):
     manifest = next(Apk(path).xml("AndroidManifest.xml").all("manifest"))
     checks = [
         lambda: icons(manifest),
-        lambda: languages(Apk(path)),
+        lambda: languages(Apk(path), manifest),
         lambda: firebase(manifest),
         lambda: release_checks.kind_of_build(manifest, 1 if release is None else release),
         lambda: release_checks.page_without_network(manifest),

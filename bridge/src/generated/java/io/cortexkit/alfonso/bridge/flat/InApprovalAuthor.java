@@ -30,9 +30,8 @@ public final class InApprovalAuthor extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalWho who() { return who(new io.cortexkit.alfonso.bridge.flat.InApprovalWho()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalWho who(io.cortexkit.alfonso.bridge.flat.InApprovalWho obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean byCommand() { int o = __offset(6); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String wrote() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer wroteAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer wroteInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText wrote() { return wrote(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText wrote(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalAuthor(FlatBufferBuilder builder,
       int whoOffset,

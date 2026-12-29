@@ -6,6 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+phone-causes = { path = "../phone-causes" }
 # For the look of texts from outside, and the kinds of requests.
 phone-approval.workspace = true
 phone-merge = { path = "../phone-merge" }

@@ -227,7 +227,10 @@ fun ActionRow(
             words = { Box(Modifier.semantics(mergeDescendants = true) {}.padding(vertical = 12.dp)) { RowWords(title, second, tone, null, note, noteTone, reason, titleLetters = if (action is Action.Button) Letters.BesideButton else Letters.Title, third = third) } },
             end = {
                 when (action) {
-                    is Action.Button -> SmallButton(action.name, action.onPress, action.press, action.look, action.sign, about = title)
+                    // As much room below the reason as between it and the button, so that it doesn't touch the next row.
+                    is Action.Button -> Box(if (action.press.reason == null) Modifier else Modifier.padding(bottom = 13.dp)) {
+                        SmallButton(action.name, action.onPress, action.press, action.look, action.sign, about = title)
+                    }
                     is Action.Switch -> Switch(action.on, title, action.onChange, action.press)
                 }
             },

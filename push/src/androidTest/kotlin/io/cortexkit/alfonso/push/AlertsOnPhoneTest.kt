@@ -8,6 +8,8 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.alerts.Group
+import io.cortexkit.alfonso.bridge.alerts.AlertText
+import io.cortexkit.alfonso.bridge.alerts.Fixed
 import io.cortexkit.alfonso.bridge.alerts.Show
 import io.cortexkit.alfonso.bridge.alerts.Target
 import org.junit.After
@@ -59,7 +61,7 @@ class AlertsOnPhoneTest {
     }
 
     private fun show(tag: String, text: String = "Which one?", face: String? = null, timeout: Long? = null, quiet: Boolean = false) =
-        app.alerts.show(Show(tag, Group.Asks, "Mila", text, "A decision needs you", face, null, Target.Chat(FonsoId("m")), timeout, quiet), 0)
+        app.alerts.show(Show(tag, Group.Asks, AlertText.Written("Mila"), AlertText.Written(text), AlertText.Fixed(Fixed.Decision), face, null, Target.Chat(FonsoId("m")), timeout, quiet), 0)
 
     @Test
     fun theThreeGroups() {

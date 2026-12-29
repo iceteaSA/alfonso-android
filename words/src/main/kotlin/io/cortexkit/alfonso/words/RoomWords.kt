@@ -137,18 +137,22 @@ object RoomWords {
 
     // ---- One room ----
 
-    /** One line above the rows: why nothing comes or nothing can be sent. The most important one. Null when all is well. */
-    fun note(facts: RoomPageFacts): Sentence? = when {
+    /**
+     * One line above the rows: why nothing comes or nothing can be sent. The most important one. Null when all is well.
+     *
+     * @param hasRows some of the room is there to be read. Then it's only said that nothing new comes, and never that it can't be read.
+     */
+    fun note(facts: RoomPageFacts, hasRows: Boolean): Sentence? = when {
         facts.fault != null -> say(R.string.room_stopped_syncing)
-        facts.trouble != null -> trouble(facts.trouble!!, facts.computerName)
+        facts.trouble != null -> trouble(facts.trouble!!, facts.computerName, hasRows)
         facts.hub != null -> hub(facts.hub!!, facts.computerName)
         facts.isBehind -> say(R.string.room_behind)
         else -> null
     }
 
-    private fun trouble(trouble: BoardTrouble, computer: ComputerName?): Sentence = when (trouble) {
-        BoardTrouble.Fails -> say(R.string.room_unavailable)
-        BoardTrouble.CantBeRead -> say(R.string.room_cant_read)
+    private fun trouble(trouble: BoardTrouble, computer: ComputerName?, hasRows: Boolean): Sentence = when (trouble) {
+        BoardTrouble.Fails -> if (hasRows) ChatWords.noNews(computer) else say(R.string.room_unavailable)
+        BoardTrouble.CantBeRead -> say(if (hasRows) R.string.room_cant_read_new else R.string.room_cant_read)
         BoardTrouble.NotOffered -> say(R.string.room_not_offered, computer.calledComputer())
     }
 
@@ -156,13 +160,13 @@ object RoomWords {
      * The same, also when it's the computer that doesn't answer: "studio · Not answering · last seen 2h ago". That a computer isn't connected yet says
      * nothing, because it's so after each start.
      */
-    fun above(facts: RoomPageFacts, now: Long): Timed? {
-        return HomeWords.away(facts.reach.takeIf { facts.fault == null }, facts.computerName, now) ?: note(facts)?.always()
+    fun above(facts: RoomPageFacts, now: Long, hasRows: Boolean): Timed? {
+        return HomeWords.away(facts.reach.takeIf { facts.fault == null }, facts.computerName, now) ?: note(facts, hasRows)?.always()
     }
 
     /** What stands in place of the members while nobody knows them, in the words of the room's own page. Null while they are on their way. */
     fun noMembers(reach: Reach?, trouble: BoardTrouble?, computer: ComputerName?, now: Long): Timed? =
-        HomeWords.away(reach, computer, now) ?: trouble?.let { trouble(it, computer).always() }
+        HomeWords.away(reach, computer, now) ?: trouble?.let { trouble(it, computer, hasRows = false).always() }
 
     /** "Meeting · Not started yet", for one that hasn't begun or is over. Null when it goes on. */
     fun stands(facts: RoomPageFacts): Sentence? = state(facts.state)?.let { kind(facts.kind).then(it) }

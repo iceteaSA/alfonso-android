@@ -102,3 +102,93 @@
   1 at 1700000000000 said: release-head (the Fonso release-head)
     text: Review is ready again
     resolved: Some("Review is complete")
+== app.json, notices that say their facts, too
+  29 at 1798365600028 unread: Alfonso
+    title: Work waits for room on Example Model.
+    text: 2 tasks have waited since 09:50. The next try is at 10:10, and the work goes on by itself.
+  28 at 1798365600027 unread: Alfonso
+    title: Work waits for room on a model.
+    text: One task has waited since 09:50, because every model that this work may use is used up or busy. The next try is at 10:10, and the work goes on by itself.
+  27 at 1798365600026 unread: Alfonso
+    title: A worker of Mara is stuck.
+    text: It made no progress for a minute, and Mara didn’t fix it after two alerts. Ask Mara about it.
+  26 at 1798365600025 unread: Alfonso
+    title: Your spend limit of $5.00 a month is used up.
+    text: It counts what the Fonso Mara spends. $5.00 is used or held for running work. Paid work is refused until 2026-12-27 10:10 UTC, or until you raise the limit.
+  25 at 1798365600024 unread: Alfonso
+    title: The next step can cost more than your spend limit of $5.00 a day has left.
+    text: It counts all paid work. $1.10 is left, and $3.90 is used or held for running work. It goes on by itself when other work has finished, when you raise the limit, or at 2026-12-27 10:10 UTC.
+  24 at 1798365600023 unread: Alfonso
+    title: CortexKit’s records were set back.
+    text: What happened between 09:50 and 10:10 is missing: messages may be lost or arrive twice, finished work may look open, and questions that you answered are open again. Mara, Sable, Wren and 4 more can’t answer, because they joined after that time. Retire them and hire them again.
+  23 at 1798365600022 unread urgent: Alfonso
+    title: Messages aren’t reaching Key Guard.
+    text: Mara, Sable got none for 10 minutes. They wait and arrive once it works again.
+  22 at 1798365600021 unread: Alfonso
+    title: Mara’s move to another computer hasn’t finished.
+    text: It runs there, but that computer hasn’t confirmed yet that it has all the data. The copy here stays as it is.
+  21 at 1798365600020 unread: Alfonso
+    title: The chat is here, but not everything came along.
+    text: The memories and notes of one project couldn’t be brought over. See in the import why, and try again there. A long chat can take a few minutes to show all its messages.
+  20 at 1798365600019 unread: Alfonso
+    title: The memories and notes of 1 of 3 projects came over.
+    text: See in the import why.
+  19 at 1798365600018 unread: Alfonso
+    title: 1 of 3 chats came over.
+    text: See in the import what stopped the others. A long chat can take a few minutes to show all its messages.
+  18 at 1798365600017 unread: Alfonso
+    title: All 3 chats are here.
+    text: A long chat can take a few minutes to show all its messages.
+  17 at 1798365600016 unread: Alfonso
+    title: None of the 3 chats came over.
+    text: The memories and notes of one project couldn’t be brought over. See in the import what stopped it, and try again.
+  16 at 1798365600015 unread: Alfonso
+    title: Several Fonsos of this computer were reported on another one at once.
+    text: That’s no normal move, so none of their chats was ended. Look at each one’s page to see where it runs. If one really moved, restart Agent Coordination after its move has finished.
+  15 at 1798365600014 unread: Alfonso
+    title: Mara can’t run, because no account for its model is free.
+    text: Its messages are kept and go out as soon as an account is free, or when you give it another model.
+  14 at 1798365600013 unread: Alfonso
+    title: Mara waits for Key Guard, which you haven’t allowed in its chats.
+    text: Allow it there, or give Mara another persona.
+  13 at 1798365600012 unread: Alfonso
+    title: Mara has waited a minute for your answer.
+    text: Can I ship {this}?
+  12 at 1798365600011 unread: Alfonso
+    title: Mara can’t answer: its last 3 turns ended with an error.
+    text: This began at 09:50. Its messages wait until a turn works again. The provider did not answer.
+  11 at 1798365600010 unread: Alfonso
+    title: Mara runs again, and its waiting messages are going out.
+  10 at 1798365600009 unread: Alfonso
+    title: Mara waits for a new check of the cost.
+    text: The approval from before doesn’t fit this work any more, so nothing was sent. Write to Mara to go on. The cost is checked again then.
+  9 at 1798365600008 unread: Alfonso
+    title: Mara needs a sign-in.
+    text: It works with OpenAI, and nobody is signed in there on this computer. Sign in, or give it another model. Its messages wait until then.
+  8 at 1798365600007 unread: Alfonso
+    title: Mara’s messages are on hold.
+    text: The program that runs its chat refused them, and trying again doesn’t help. All 2 waiting messages are kept. Everything goes out once the chat is set up anew, for example when Mara changes to another program. The runner is shutting down.
+  7 at 1798365600006 unread: Alfonso
+    title: Mara isn’t receiving messages.
+    text: The program that runs its chat keeps refusing them. All 2 waiting messages are kept and tried again. The runner is shutting down.
+  6 at 1798365600005 unread: Alfonso
+    title: Mara waits until you approve its folder.
+    text: All 2 waiting messages are kept. As soon as you approve the folder in its project, everything goes out.
+  5 at 1798365600004 unread: Alfonso
+    title: Mara’s own files stayed on this computer.
+    text: They are in /workspace/example. Copy the ones that it needs to its new computer, and ask Mara there which folder it works in.
+  4 at 1798365600003 unread: Alfonso
+    title: Mara’s chat refuses its messages.
+    text: All 2 waiting messages are kept. The next try comes when the program that runs the chat restarts, or when you change Mara’s setup. The runner is shutting down.
+  3 at 1798365600002 unread: Alfonso
+    title: Mara’s chat didn’t start.
+    text: Its waiting messages are kept. The next try is within an hour, or at once when you change its model or its project folder. The runner is shutting down.
+  2 at 1798365600001 unread: Alfonso
+    title: Key Guard was removed from this computer.
+    text: These Fonsos need it, and can’t use the tools that it checks until it’s back: Mara, Sable, Wren and 4 more Fonsos. Your other chats go on without it.
+  1 at 1798365600000 unread: Alfonso
+    title: Key Guard was turned off on this computer.
+    text: Your chats go on without it. What it would have checked or changed now goes to the model as it is.
+  30 at 1798365599999 unread: Alfonso
+    title: An older notice
+    text: Existing English

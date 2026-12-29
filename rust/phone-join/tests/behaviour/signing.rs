@@ -29,16 +29,16 @@ fn each_sign_in_start_sends_only_supported_app_languages() {
             (crate::support::apple(), Route::AppleStart),
         ]
     };
-    for language in ["en", "tr", "es", "de", "fr", "zh-Hans"] {
+    for language in phone_join::Language::ALL {
         phone.joining.set_language(Some(language));
         for (way, route) in cases() {
             let request = phone.begins(way);
             assert_eq!(request.route, route);
             let body: serde_json::Value = serde_json::from_str(request.body.expose()).unwrap();
-            assert_eq!(body["lang"], language, "{route:?}");
+            assert_eq!(body["lang"], language.tag(), "{route:?}");
         }
     }
-    phone.joining.set_language(Some("nl"));
+    phone.joining.set_language(None);
     for (way, route) in cases() {
         let body: serde_json::Value =
             serde_json::from_str(phone.begins(way).body.expose()).unwrap();
@@ -89,10 +89,14 @@ fn another_mail_can_be_asked_for_after_a_minute_and_its_code_replaces_the_old_on
 #[test]
 fn a_new_mail_uses_the_language_the_app_has_now() {
     let mut phone = Phone::new();
-    phone.joining.set_language(Some("en"));
+    phone
+        .joining
+        .set_language(Some(phone_join::Language::English));
     phone.has_mail();
     phone.waits(MINUTE);
-    phone.joining.set_language(Some("es"));
+    phone
+        .joining
+        .set_language(Some(phone_join::Language::Spanish));
     let request = sent(&phone.does(Event::SendAgain));
     let body: serde_json::Value = serde_json::from_str(request.body.expose()).unwrap();
     assert_eq!(body["lang"], "es");

@@ -98,6 +98,133 @@ fn approval_phone_speech_changes_only_the_wording() {
 }
 
 #[test]
+fn an_open_approval_reads_its_words_again_after_a_language_change() {
+    use crate::kotlin::{Content, View};
+
+    let (mut bench, _) = on_a_card(true);
+    let shown = |bench: &mut Bench| {
+        let Content::Approval { page, words, .. } =
+            bench.doing.take_page(View::Approval, 1).unwrap().content
+        else {
+            panic!("the approval page");
+        };
+        (page, words)
+    };
+    let (before, english) = shown(&mut bench);
+    let language = phone_feature::causes::app_language("de");
+    assert_eq!(language, sentences::Language::German);
+    bench.doing.changes_app_language(language);
+    assert!(bench.doing.has_news(&View::Approval));
+    let (after, german) = shown(&mut bench);
+    assert_eq!(before, after);
+    assert_ne!(english, german);
+    bench
+        .doing
+        .changes_app_language(phone_feature::causes::app_language("unknown"));
+    assert_eq!(shown(&mut bench).1, english);
+}
+
+#[test]
+fn recorded_approval_card_words_change_as_a_whole_not_the_page() {
+    use crate::kotlin::{Content, View};
+    use sentences::Language::{English, German};
+
+    let opened = |card: &Value| {
+        let mut bench = Bench::new();
+        bench.lists_cards(std::slice::from_ref(card));
+        bench.opens_card(card["elicitationId"].as_str().unwrap());
+        while !bench.looks.is_empty() {
+            bench.look_ends(Some(card));
+        }
+        bench
+    };
+    let shown = |bench: &mut Bench, language| {
+        bench.doing.changes_app_language(language);
+        let Content::Approval { page, words, .. } =
+            bench.doing.take_page(View::Approval, 1).unwrap().content
+        else {
+            panic!("the approval page");
+        };
+        (page, words)
+    };
+    let note = |words: &approval_words::Shown| {
+        let card = words.card.as_ref().unwrap();
+        let card_words::Text::Ours(paragraphs) = card.get("command_note").unwrap() else {
+            panic!("the card's command note")
+        };
+        (
+            card.language,
+            paragraphs
+                .iter()
+                .flat_map(|paragraph| &paragraph.lines)
+                .map(sentences::text)
+                .collect::<Vec<_>>()
+                .join("\n"),
+        )
+    };
+    let recording: Value = serde_json::from_str(include_str!(
+        "../../../fixtures/approval-card-words/sandbox-escape-v1.6/partly-read.json"
+    ))
+    .unwrap();
+    let mut card = recording["desktop-get"]["reply"]["result"].clone();
+    let mut bench = opened(&card);
+    let (page, english) = shown(&mut bench, English);
+    assert!(
+        english.card.is_none(),
+        "English uses the filed words directly"
+    );
+    assert!(
+        page.what
+            .as_ref()
+            .unwrap()
+            .command
+            .as_ref()
+            .unwrap()
+            .note
+            .as_ref()
+            .unwrap()
+            .text
+            .contains("couldn't read every part of this command")
+    );
+    let (still, german) = shown(&mut bench, German);
+    assert_eq!(
+        page, still,
+        "display words don't change choices, versions, or permission to answer"
+    );
+    assert_eq!(note(&german).0, German);
+    assert!(
+        note(&german)
+            .1
+            .contains("konnte nicht jeden Teil dieses Befehls lesen")
+    );
+
+    card["words"]["title"]["code"] = json!("an_unknown_phrase");
+    let (_, fallback) = shown(&mut opened(&card), German);
+    assert!(
+        fallback.card.is_none(),
+        "even the independently readable note stays as filed"
+    );
+
+    let mut plugin: Value = serde_json::from_str(include_str!(
+        "../../../fixtures/approval-card-words/plugin-cards/short.json"
+    ))
+    .unwrap();
+    plugin["elicitationId"] = json!("plugin");
+    plugin["state"] = json!("pending");
+    plugin["createdAtMs"] = card["createdAtMs"].clone();
+    plugin["requesterLabel"] = json!("reserved:plexus");
+    let mut bench = opened(&plugin);
+    for language in [English, German] {
+        let (page, displayed) = shown(&mut bench, language);
+        assert!(displayed.card.is_none());
+        assert_eq!(
+            page.what.as_ref().unwrap().title.as_ref().unwrap().text,
+            "Post a message on Mock Chat"
+        );
+    }
+}
+
+#[test]
 fn a_spending_card_reads_only_its_missing_names_once() {
     use crate::kotlin::{Content, View};
     use phone_feature::{Facts, world::computer};
@@ -414,6 +541,32 @@ fn without_its_line_no_answer_leaves() {
     bench.storage_says(&Err(phone_store::Error::Full));
     assert!(bench.changes.is_empty());
     assert_eq!(bench.card_page().line, Some(Line::NotSent));
+}
+
+#[test]
+fn a_phone_refused_marks_the_unsent_approval_until_the_computer_accepts_it() {
+    use crate::kotlin::{Content, View};
+
+    let (mut bench, number) = on_a_card(false);
+    bench.stores = false;
+    bench.taps_option(number, "allow");
+    bench.hear(Fact::RefusesPhone(1));
+    assert!(bench.changes.is_empty());
+    assert_eq!(bench.card_page().line, Some(Line::NotSent));
+    let flag = |bench: &mut Bench| {
+        let Content::Approval {
+            computer_refuses_phone,
+            ..
+        } = bench.doing.take_page(View::Approval, 1).unwrap().content
+        else {
+            panic!("the approval page");
+        };
+        computer_refuses_phone
+    };
+    assert!(flag(&mut bench));
+    bench.hear(Fact::SessionUp(1));
+    assert!(!flag(&mut bench));
+    assert!(bench.changes.is_empty());
 }
 
 /// After nobody knows, the card itself is read. The answer never goes a second time.

@@ -60,13 +60,16 @@ if (path != ":ui:checks") dependencies { "testImplementation"(project(":ui:check
 tasks.withType<Test>().configureEach {
     val android: FileCollection = files(android4TestsFiles)
     val pictures = layout.projectDirectory.dir("src/test/pictures")
-    val written = layout.buildDirectory.dir("pictures/$name")
+    // -Palfonso.language=de draws the pages in this language and compares them with nothing, see scripts/pictures.sh.
+    val language = providers.gradleProperty("alfonso.language").getOrElse("")
+    val written = layout.buildDirectory.dir("pictures/$name" + if (language.isEmpty()) "" else "-$language")
     val report = compilerSays.get().asFile
     // -Palfonso.pictures=new writes the pictures and texts of the repository anew instead of comparing them.
     val makesNew = providers.gradleProperty("alfonso.pictures").getOrElse("") == "new"
     inputs.files(android).withPropertyName("android").withNormalizer(ClasspathNormalizer::class)
     inputs.files(fileTree(pictures)).withPropertyName("pictures").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.property("makesNew", makesNew)
+    inputs.property("language", language)
     outputs.dir(written).withPropertyName("written")
     maxHeapSize = "3g"
     jvmArgs("--enable-native-access=ALL-UNNAMED")
@@ -76,6 +79,7 @@ tasks.withType<Test>().configureEach {
             "-Drobolectric.dependency.dir=${android.singleFile.parentFile}",
             "-Dalfonso.pictures=$pictures",
             "-Dalfonso.pictures.new=$makesNew",
+            "-Dalfonso.language=$language",
             "-Dalfonso.written=${written.get().asFile}",
             "-Dalfonso.report=$report",
         )

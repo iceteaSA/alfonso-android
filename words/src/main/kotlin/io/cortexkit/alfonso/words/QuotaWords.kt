@@ -61,7 +61,7 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
         Shows.QuotaUnknown, Shows.PayAsYouGo, Shows.Credit -> null
     }
 
-    /** Below the name of a provider in the strip: "5 hours left". */
+    /** Below the name of a provider in the strip: "5-hour limit left". The number above it is what is left, and the one beside a [limit] what is used. */
     fun below(shows: Shows): Sentence = when (shows) {
         is Shows.Limit -> left(shows.name)
         Shows.QuotaUnknown -> say(R.string.quota_unknown)
@@ -169,10 +169,10 @@ class QuotaWords(private val computer: (ComputerKey) -> ComputerName?, private v
         is WhyNoReading.Other -> null
     }
 
-    /** Beside a limit: "37.5% · in 2h 13m", "Used up · back in 2h". */
+    /** Beside a limit: "37.5% used · in 2h 13m", "Used up · back in 2h". */
     fun used(limit: Limit, now: Long): Timed {
         val isUsedUp = limit.tone == Tone.UsedUp
-        val words = if (isUsedUp) say(R.string.quota_used_up) else percentUsed(limit.usedPercent)
+        val words = if (isUsedUp) say(R.string.quota_used_up) else say(R.string.quota_used, Filling.Words(percentUsed(limit.usedPercent)))
         val left = limit.resetsAt?.let { Spans.ahead(it, now) } ?: return words.always()
         return Timed(words.then(if (isUsedUp) say(R.string.quota_back, Filling.Span(left.words)) else left.words), left.changesAt)
     }

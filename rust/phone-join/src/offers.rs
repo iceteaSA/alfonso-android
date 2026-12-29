@@ -82,7 +82,7 @@ impl Offers {
     }
 
     /// The sheet, if there is one now.
-    pub fn sheet(&self, stage: Stage, language: Option<&str>) -> Option<OfferSheet> {
+    pub fn sheet(&self, stage: Stage, language: Option<crate::Language>) -> Option<OfferSheet> {
         let one = self.shown(stage)?;
         let row = |(at, (computer, name)): (usize, &(ComputerKey, String))| {
             let state = match &one.step {

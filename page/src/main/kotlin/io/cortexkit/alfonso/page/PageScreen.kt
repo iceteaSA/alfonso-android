@@ -68,7 +68,7 @@ internal class PageScreen(context: Context, title: String, detail: String, priva
         addView(words, LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = look.dp(10); marginEnd = look.dp(12) })
         val round = look.size(Design.dimen.round_button)
         addView(look.roundButton(R.drawable.page_more, R.string.page_more, actions::more), LayoutParams(round, round))
-        addView(look.roundButton(R.drawable.page_close, R.string.page_close) { actions.close() }, LayoutParams(round, round).apply { marginStart = look.dp(12) })
+        addView(look.roundButton(R.drawable.page_close, R.string.page_leave) { actions.close() }, LayoutParams(round, round).apply { marginStart = look.dp(12) })
     }
 
     private fun TextView.oneLine() = apply {
@@ -132,7 +132,7 @@ internal class PageScreen(context: Context, title: String, detail: String, priva
         for (note in list) {
             when (note) {
                 PageNote.NoAnswer -> note(context.getString(R.string.page_no_answer), R.string.page_stop, actions::stop)
-                PageNote.Lighter -> note(context.getString(R.string.page_lighter), R.string.page_fully, actions::fully)
+                PageNote.Lighter -> note(context.getString(R.string.page_lighter), R.string.page_run_fully, actions::fully)
                 PageNote.OldWebView -> note(context.getString(R.string.page_old))
                 PageNote.NotKeptApart -> note(context.getString(R.string.page_not_apart))
                 is PageNote.Said -> note(note.sentence)

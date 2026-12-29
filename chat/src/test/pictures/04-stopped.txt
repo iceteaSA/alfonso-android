@@ -7,8 +7,8 @@ button “Juniper, Voice call, Juniper”  77.3,38 109x44
 text “Which path should we recommend? Some visitors have a pram.”, You · 14:01  82.7,539 247.3x69
 text “The upper path. It’s level apart from”, Juniper · 14:02  16,630 328x23
 text “bullet, Length: 1.9 km”  16,665 328x23
-text “Stopped. The model doesn’t have this part.”  18,696 324x18
-    18,696 324x18 Stopped. The model doesn’t have this part.
+text “Stopped. The model didn’t get this part of the reply.”  18,696 324x18
+    18,696 324x18 Stopped. The model didn’t get this part of the reply.
 button “More for Juniper”  24,746 44x44
 field “Message Juniper, ”  76,746.7 260x43
     76,746.7 113.3x23 

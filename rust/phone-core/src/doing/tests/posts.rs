@@ -1,6 +1,8 @@
 //! Posts, owed things, and leaving the front with something under way.
 
-use chat_outbox::{MessageId, PostState, RoomShows, State as Stands, WaitingPost, WaitingPosts};
+use chat_outbox::{
+    MessageId, PostState, RoomShows, State as Stands, WaitingPost, WaitingPosts, Why,
+};
 use phone_changes::{AgreeToPost, Owed, Stop, Tap};
 use phone_rooms::MarkRead;
 
@@ -99,6 +101,34 @@ fn a_post_waits_for_its_computer_and_goes_with_the_next_session() {
     bench.hear(Fact::SessionUp(1));
     bench.waits(60 * SECOND);
     assert_eq!(bench.changes.len(), 1);
+}
+
+#[test]
+fn a_phone_refused_stops_a_room_reply_and_can_send_it_again_without_changing_its_id() {
+    let mut bench = Bench::new();
+    bench.hear(Fact::SessionDown(1));
+    let post = Post {
+        edition: 0,
+        room: ROOM.into(),
+        text: "Hello all".into(),
+        urgent: false,
+        answers: Some(12),
+    };
+    bench.does(|doing, now| doing.posts(1, &STUDIO.into(), post, now));
+    bench.hear(Fact::RefusesPhone(1));
+    assert!(matches!(
+        messages(&bench).as_slice(),
+        [Stands::Stopped {
+            why: Why::NotPaired,
+            ..
+        }]
+    ));
+    assert!(bench.changes.is_empty());
+    bench.hear(Fact::SessionUp(1));
+    assert!(bench.changes.is_empty());
+    does_with(&mut bench, 2, 1, OnMessage::SendAgain);
+    assert_eq!(bench.changes.len(), 1);
+    assert_eq!(bench.changes[0].2["sendId"], text_of(1));
 }
 
 /// What was at the library when the session ended surely didn't leave. The outbox hears that, and nothing is lost.

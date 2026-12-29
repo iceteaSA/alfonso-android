@@ -38,7 +38,8 @@ internal class Steady {
         bell = new
         if (old == null || new == null) return
         val from = moves(old, new).let { if (it < new.rows.size) it else NOTHING }
-        val notices = noticesMove(old.notices?.its, new.notices?.its)
+        // The cards of the account stand above the notices, too.
+        val notices = if (from == ABOVE) ABOVE else noticesMove(old.notices?.its, new.notices?.its)
         val unread = if (from == NOTHING && old.rows.size == new.rows.size) firstOther(old.notices?.its?.firstUnread.orEmpty(), new.notices?.its?.firstUnread.orEmpty()) else ABOVE
         if (from == NOTHING && notices == NOTHING && unread == NOTHING) return
         movedFrom = minOf(movedFrom, from)

@@ -261,14 +261,19 @@ private fun DrawScope.bead(bead: Bead, at: Offset, look: Colors) {
  * @param isLast the line ends here, and the card has its lower edge below it.
  * @param onTap where the step leads. The whole step is pressed, because what says so in it is too small for a finger.
  * @param onLink a tap on a link in the [words], by its place among their links.
- * @param next what comes after it, in small letters below everything else.
+ * @param next a small text below everything else.
+ * @param showsNext whether a tap has unfolded [next], for a step that has one behind it. Null when nothing is folded in this step.
  * @param below the smaller lines: [StepNote] and [AnswerPill].
  */
 @Composable
 fun Step(
     bead: Bead, beadSays: Words, words: Told, isLast: Boolean, isFinished: Boolean = false, onTap: (() -> Unit)? = null, onLink: (Int) -> Unit = {},
-    next: Told? = null, onNextLink: (Int) -> Unit = {}, below: @Composable ColumnScope.() -> Unit = {},
-) = OnThread(bead, beadSays, isLast, onTap, if (next == null) Modifier.offers(words to onLink) else Modifier.offers(words to onLink, next to onNextLink)) {
+    next: Told? = null, onNextLink: (Int) -> Unit = {}, showsNext: Boolean? = null, below: @Composable ColumnScope.() -> Unit = {},
+) = OnThread(
+    bead, beadSays, isLast, onTap,
+    (if (next == null) Modifier.offers(words to onLink) else Modifier.offers(words to onLink, next to onNextLink))
+        .then(if (showsNext == null || onTap == null) Modifier else Modifier.folds(showsNext, onTap)),
+) {
     val style = LocalLook.current.style(TextLook.second)
     Text(words, onLink, style.merge(color = if (isFinished) colors.soft else colors.ink))
     below()

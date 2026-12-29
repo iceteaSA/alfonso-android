@@ -136,11 +136,11 @@ pub struct Show {
     /// Which of the groups it belongs to.
     pub group: Group,
     /// The title.
-    pub title: String,
+    pub title: AlertText,
     /// The text. It can have several lines.
-    pub text: String,
+    pub text: AlertText,
     /// The text for a locked screen on which the person hides content. The title is "Alfonso" there.
-    pub public_text: &'static str,
+    pub public_text: AlertText,
     /// The Fonso whose picture it gets. It's a text from a computer, so never make the path of a file from it as it is.
     pub fonso: Option<FonsoId>,
     /// The file with the finished picture of that Fonso, by its name in the folder of the pictures. It can be gone or broken by now.
@@ -156,6 +156,161 @@ pub struct Show {
     pub quiet: bool,
     /// Set when this is a fixed text because the message couldn't be used. For the app's own record.
     pub not_opened: Option<NotOpened>,
+}
+
+/// An alert can carry somebody's own words, a service's read phrases, or a sentence that Android writes.
+#[derive(Clone, PartialEq, Eq)]
+pub enum AlertText {
+    /// A sentence supplied by the app's resources.
+    Fixed(Fixed),
+    /// A question, message or excerpt kept in the words of its author.
+    Written {
+        /// The words with nothing added.
+        text: String,
+    },
+    /// Phrases read in the app's language, with the original where a phrase did not replace it.
+    Read {
+        /// The rendered service phrases.
+        text: phone_causes::filed::NoticeText,
+        /// The title to use if the reader did not replace it.
+        written_title: String,
+        /// The body to use if the reader did not replace it.
+        written_body: Option<String>,
+    },
+}
+
+/// The values that can go into a notification's fixed sentence. Android supplies the sentence and its grammar.
+#[derive(Clone, PartialEq, Eq)]
+pub enum Fixed {
+    /// The app's name, used as the default alert title.
+    App,
+    /// The account has a security action to review.
+    Security,
+    /// A question or approval needs the person to decide.
+    Decision,
+    /// A question has changed.
+    Update,
+    /// The person was mentioned in a room.
+    Mention,
+    /// A new notice, without identifying its sender or content.
+    Notice,
+    /// New notices, without identifying their senders or content.
+    Notices,
+    /// The computer is waiting for a confirmation.
+    Confirmation,
+    /// Something from a later version that this app does not know.
+    Something,
+    /// Who mentioned the person and in which room.
+    InRoom {
+        /// The Fonso's name.
+        name: String,
+        /// The room's name.
+        room: String,
+    },
+    /// How many questions a form has in its first or a later round.
+    AForm {
+        /// The title the author wrote.
+        title: String,
+        /// The number of questions in this round.
+        questions: u64,
+        /// The person has seen an earlier round.
+        is_later: bool,
+    },
+    /// An update, with the question that it is about.
+    OnQuestion {
+        /// The original question.
+        question: String,
+        /// A short passage of the update.
+        excerpt: String,
+    },
+    /// The repository approval, without the repository's details.
+    Repository {
+        /// The Fonso that needs it, if known.
+        name: Option<String>,
+    },
+    /// The settings approval, without the settings being changed.
+    Settings,
+    /// Who wants their command to run outside its sandbox, never the command itself.
+    EscapeBy {
+        /// Who asks, with no command details.
+        asker: Asker,
+    },
+    /// A kind of approval that may show a second line about the request.
+    Approve {
+        /// The kind of request.
+        kind: ApprovalKind,
+        /// The optional subject on its own line.
+        subject: Option<String>,
+    },
+    /// A reply about one or more review notes on a file.
+    Replied {
+        /// The file the notes are on.
+        file: String,
+        /// The number of notes replied to.
+        notes: u64,
+    },
+    /// The count and first two known senders of notices.
+    NoticesFrom {
+        /// How many notices there are.
+        count: u64,
+        /// The first two senders, when known.
+        names: Vec<String>,
+        /// There are more senders than the two named.
+        has_more: bool,
+    },
+    /// A message to a Fonso that could not be sent.
+    UnsentTo {
+        /// The intended recipient, if named.
+        name: Option<String>,
+    },
+}
+
+/// Types of approval whose alert can include the request's subject.
+#[derive(Clone, PartialEq, Eq)]
+pub enum ApprovalKind {
+    /// Use a secret.
+    Secret,
+    /// Install an automation.
+    Automation,
+    /// Open a view.
+    View,
+    /// Give consent on this phone.
+    OnThisPhone,
+    /// The phone does not know the kind.
+    Other,
+}
+
+/// Who wants a command to run outside its sandbox.
+#[derive(Clone, PartialEq, Eq)]
+pub enum Asker {
+    /// A worker, sometimes with its Fonso's name.
+    Worker {
+        /// The Fonso whose worker asks.
+        of: Option<String>,
+    },
+    /// A Fonso acting directly.
+    Fonso {
+        /// The Fonso that asks.
+        name: Option<String>,
+    },
+}
+
+impl From<Fixed> for AlertText {
+    fn from(text: Fixed) -> Self {
+        Self::Fixed(text)
+    }
+}
+
+impl AlertText {
+    fn written(text: String) -> Self {
+        Self::Written { text }
+    }
+}
+
+impl fmt::Debug for AlertText {
+    fn fmt(&self, out: &mut fmt::Formatter<'_>) -> fmt::Result {
+        out.write_str("AlertText(..)")
+    }
 }
 
 /// The groups of notifications, which the person can switch off one by one.
@@ -346,6 +501,19 @@ impl Alerts {
         in_front: Option<&ApprovalKey>,
         now: Now,
     ) -> Answer {
+        self.alert_beside_in(message, key, on_screen, in_front, now, "en")
+    }
+
+    /// The app's resources choose the language, even when only the notification service is running.
+    pub fn alert_beside_in<T: AsRef<str>>(
+        &self,
+        message: &Message,
+        key: Option<&OpenKey>,
+        on_screen: &[T],
+        in_front: Option<&ApprovalKey>,
+        now: Now,
+        language: &str,
+    ) -> Answer {
         rules::decide(&rules::Case {
             store: &self.store,
             message,
@@ -354,6 +522,7 @@ impl Alerts {
             has_tag: &|name| on_screen.iter().any(|tag| tag.as_ref() == name),
             in_front,
             now,
+            language: phone_causes::app_language(language),
         })
     }
 
@@ -485,6 +654,15 @@ impl Alerts {
         &self,
         answer: &SenderKeys<'_>,
     ) -> Result<Option<Acknowledgement>, KeysRefused> {
+        self.put_sender_keys_with_name(answer, None)
+    }
+
+    /// The new keys and the name belong to the same pairing.
+    pub fn put_sender_keys_with_name(
+        &self,
+        answer: &SenderKeys<'_>,
+        name: Option<&str>,
+    ) -> Result<Option<Acknowledgement>, KeysRefused> {
         if answer.keys.is_empty() {
             return Err(KeysRefused::NoKeys);
         }
@@ -504,10 +682,32 @@ impl Alerts {
             lists_seal_key: answer.takes_seal_key,
             steady: answer.steady,
         };
-        if !(self.store.put_sender_keys(&named)).map_err(KeysRefused::File)? {
+        let name = name.and_then(|name| clean::line(&clean::words(name), clean::NAME));
+        if !(self
+            .store
+            .put_sender_keys_with_name(&named, name.as_deref()))
+        .map_err(KeysRefused::File)?
+        {
             return Err(KeysRefused::OldPairing);
         }
         (self.acknowledgement(answer.computer, answer.pairing, None)).map_err(KeysRefused::File)
+    }
+
+    /// The paired names can change even when the keys stay the same.
+    pub fn rename_senders(
+        &self,
+        names: &[(ComputerKey, i64, Option<String>)],
+    ) -> Result<(), Error> {
+        let clean = names
+            .iter()
+            .map(|(key, pairing, name)| {
+                let name = name
+                    .as_deref()
+                    .and_then(|name| clean::line(&clean::words(name), clean::NAME));
+                (key.clone(), *pairing, name)
+            })
+            .collect::<Vec<_>>();
+        self.store.rename_senders(&clean)
     }
 
     /// Takes the secrets that a computer has named in its answer to `push.secrets_read`, in the pairing with this number. After a refusal,

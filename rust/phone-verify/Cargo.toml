@@ -7,12 +7,14 @@ publish.workspace = true
 
 [dependencies]
 base64 = "0.22"
+card-words.workspace = true
 # Its canonical JSON (RFC 8785) is what everything else that this phone signs is written with.
 cingulate-grant = "0.6.5"
 phone-approval.workspace = true
 phone-wire = { path = "../phone-wire" }
 serde.workspace = true
 serde_json.workspace = true
+sentences.workspace = true
 sha2 = "0.10"
 
 [dev-dependencies]

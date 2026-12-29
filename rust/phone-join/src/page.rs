@@ -241,7 +241,7 @@ pub(crate) fn explained(
     reasons: &Reasons,
     computer: &ComputerKey,
     name: &str,
-    language: Option<&str>,
+    language: Option<Language>,
 ) -> Option<Explained> {
     let view = View {
         module: CALLOSUM,
@@ -250,7 +250,7 @@ pub(crate) fn explained(
         clock_ahead: None,
         // It stands only in the details of a cause without a sentence, and such a one isn't shown.
         app_version: "",
-        language: Language::choose(language),
+        language: language.unwrap_or_default(),
         names: &(),
         fonso: None,
         may_unlock: false,

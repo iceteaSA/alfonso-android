@@ -684,7 +684,10 @@ impl Doing {
         meant.extend(self.messages.computers().cloned());
         meant.extend(self.computers.iter().map(|(_, key)| key.clone()));
         for key in meant {
-            if self.number_of(&key).is_none() {
+            if self
+                .number_of(&key)
+                .is_none_or(|number| self.refusing_phone.contains(&number))
+            {
                 self.stands(&key, Standing::NotPaired, now);
             } else if !self.has_session(&key) {
                 self.stands(&key, Standing::Away, now);

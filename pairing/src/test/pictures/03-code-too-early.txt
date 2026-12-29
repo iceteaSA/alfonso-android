@@ -14,7 +14,7 @@ button “Send a new code, No email yet?, Send a new code”, can't be pressed  
     45,401 107x16.3 Send a new code
 text “You can ask for a new code in 42 s.”  32,439 204x18
     32,439 204x18 You can ask for a new code in 42 s.
-text “Wrong address?”  32,460.3 104x43
-    32,472.3 104x19 Wrong address?
-button “Change it, Wrong address?, Change it”  241.7,465 86.3x34
-    254.7,474 60.3x16.3 Change it
+text “Wrong address?”  32,473.3 104x43
+    32,485.3 104x19 Wrong address?
+button “Change it, Wrong address?, Change it”  241.7,478 86.3x34
+    254.7,487 60.3x16.3 Change it

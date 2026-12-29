@@ -13,6 +13,7 @@ import io.cortexkit.alfonso.bridge.OmissionReason
 import io.cortexkit.alfonso.bridge.PageOmission
 import io.cortexkit.alfonso.bridge.Prompt
 import io.cortexkit.alfonso.bridge.Refused
+import io.cortexkit.alfonso.bridge.approval.At as CardAt
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.approval.Check
 import io.cortexkit.alfonso.bridge.approval.CheckAbout
@@ -208,7 +209,7 @@ class PagesTest {
     @Test
     fun `what Android asks before a yes says what the person has just read and tapped`() {
         fun check(question: String, about: CheckAbout): List<String?> {
-            val check = Check(CardText(question), Asker.NotNamed, CardPlace.On("workshop"), CardText("Allow once"), about)
+            val check = Check(CardText(question, CardAt.Piece), Asker.NotNamed, CardPlace.On("workshop"), CardText("Allow once", CardAt.Piece), about)
             return page(PromptPage(ApprovalWords.checkTitle(check), Line.Ours(ApprovalWords.checkLine(check))))
         }
         val second = "“Allow once” · on workshop"
@@ -244,16 +245,21 @@ class PagesTest {
         assertEquals("Only on home-pc | studio keeps this permission.", Finished.text(PermissionWords.choice(revoke.choices[1], revoke)))
         assertEquals("Revoke on all computers", Finished.text(PermissionWords.yes(revoke.choices[0], revoke)))
         assertEquals(listOf("Juniper will have to ask again."), PermissionWords.afterwards(revoke).map(Finished::text))
+        for ((change, words) in listOf(Change.Revoke to "Revoke on these computers", Change.AllowAgain to "Allow again on these computers")) {
+            val some = question(change, "home-pc", "studio").run { copy(choices = listOf(Choice.These(choices.drop(1).map { (it as Choice.Only).computer })) + choices.drop(1)) }
+            assertEquals("On these computers | home-pc and studio", Finished.text(PermissionWords.choice(some.choices[0], some)))
+            assertEquals(words, Finished.text(PermissionWords.yes(some.choices[0], some)))
+        }
         val again = question(Change.AllowAgain, "home-pc")
         assertEquals("Allow again on home-pc", Finished.text(PermissionWords.yes(again.choices.single(), again)))
         assertEquals("the other way round, more is allowed", listOf("Juniper will ask you the next time."), PermissionWords.afterwards(again).map(Finished::text))
     }
 
     private fun place(name: String, state: PlaceState = PlaceState.Allowed, waiting: Waiting? = null) =
-        Place(PermissionComputer(ComputerKey(name), name, null), Seen.WithTheList, state, null, waiting, waiting != null, null)
+        Place(PermissionComputer(ComputerKey(name), name, null), Seen.WithTheList, state, null, waiting, waiting != null, null, readProblem = null)
 
     private fun permission(vararg places: Place, effect: Effect = Effect.Allowed) = PermissionRow(
-        RowKey("r"), HolderKey.AnyFonso, null, false, TheirWords("The key"), null, null, Module("vault", "Vault"), false, effect, false, true, emptyList(), null,
+        RowKey("r"), HolderKey.AnyFonso, null, false, TheirWords("The key"), null, null, null, Module("vault", "Vault"), false, effect, false, true, emptyList(), null,
         Ends(null, false, null), null, places.asList(), emptyList(), false, Offer.Revoke,
     )
 

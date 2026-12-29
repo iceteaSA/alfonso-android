@@ -1,0 +1,17 @@
+sheet “Verify it’s you”  0,344 360x476
+heading “Verify it’s you”  22,370 114.3x25
+    22,370 114.3x25 Verify it’s you
+text “Approvals on home-pc asks:”  22,402 187.3x22
+    22,402 187.3x22 Approvals on home-pc asks:
+text “Darf das Projekt „Garden“ den Ordner „/Users/mila/garden“ nutzen?”  32,454 296x46
+    32,454 296x46 in 2 lines Darf das Projekt „Garden“ den Ordner „/Users/mila/garden“ nutzen?
+text “Expires in 4:41.”  22,526 87.3x18
+    22,526 87.3x18 Expires in 4:41.
+button “Approve with your fingerprint”  16,554 328x52
+    89,569.7 210x21 Approve with your fingerprint
+button “Decline”  16,616 328x52
+    153.3,631.7 53.7x21 Decline
+button “Close without answering”  16,678 328x52
+    91.7,693.7 177x21 Close without answering
+text “Declining ends the request on all devices. Closing it here leaves it open on the others.”  22,740 316x36
+    22,740 316x36 in 2 lines Declining ends the request on all devices. Closing it here leaves it open on the others.

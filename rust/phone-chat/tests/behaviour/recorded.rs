@@ -49,9 +49,43 @@ fn play_on(mut desk: Desk, answers: &[Value]) -> Desk {
 }
 
 #[test]
+fn chat_redraws_with_the_new_catalog_without_changing_row_ids() {
+    let answer = recorded!("spend-check-wait-v1/paused");
+    let mut desk = Desk::before_the_opening("broca", "one");
+    desk.now.real = answer["atMs"].as_i64().unwrap();
+    let (watch, _) = desk.take("session.chat_watch");
+    desk.notice(watch, &json!({"result": answer}));
+    desk.wait(250);
+    let before = desk.chats.rows();
+    assert!(
+        before
+            .iter()
+            .map(crate::phone::text)
+            .any(|line| line == "Waiting: your spending can’t be checked right now.")
+    );
+    assert!(before.iter().all(|row| row.language == "en"));
+    desk.give(Event::Language(sentences::Language::German));
+    desk.wait(250);
+    let after = desk.chats.rows();
+    assert!(
+        before
+            .iter()
+            .map(|row| &row.key)
+            .eq(after.iter().map(|row| &row.key))
+    );
+    assert!(after.iter().all(|row| row.language == "de"));
+    assert!(
+        after
+            .iter()
+            .map(crate::phone::text)
+            .any(|line| line == "Wartet: Deine Ausgaben können gerade nicht geprüft werden.")
+    );
+}
+
+#[test]
 fn spend_check_chat_words_follow_the_clock_without_network_news() {
     const SHORT: &str = "Waiting: your spending can’t be checked right now.";
-    const LONG: &str = "Waiting: your spending can’t be checked right now. The Spending Tracker may need attention. While it’s switched off, work goes on without limits.";
+    const LONG: &str = "Waiting: your spending can’t be checked right now. The Spending Tracker may need attention. If it’s switched off, work goes on without spending limits.";
     const BOUNDED: &str =
         "Waiting: your spending can’t be checked right now. It gives up at 12:01.";
     let has = |desk: &Desk, expected: &str| {
@@ -102,6 +136,15 @@ fn spend_check_chat_words_follow_the_clock_without_network_news() {
     assert_eq!(waiting(&queued).as_deref(), Some(BOUNDED));
     queued.wait(59_750);
     assert_eq!(waiting(&queued).as_deref(), Some(SHORT));
+
+    let mut unsettled: Value = serde_json::from_str(bounded).unwrap();
+    let run = &mut unsettled["entries"][3]["content"]["lastRun"];
+    run["reason"] = json!("spending_unsettled");
+    run["awaits"]["reason"] = json!("spending_unsettled");
+    has(
+        &play(&unsettled.to_string(), 0),
+        "Waiting: earlier spending is still being added up.",
+    );
 
     let mut ended: Value = serde_json::from_str(bounded).unwrap();
     let at = ended["atMs"].as_i64().unwrap();

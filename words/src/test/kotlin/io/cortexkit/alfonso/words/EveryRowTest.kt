@@ -265,7 +265,7 @@ class EveryRowTest : RowChecks(seed = 1) {
                 ours { now -> BellWords.silent(silent, now).let { Timed(it.text!!, it.changesAt) } }
             }
             BellTab.entries.forEach {
-                ours(BellWords.tab(it, facts))
+                ours(BellWords.tab(it, facts, isDeleted = false))
                 ours(BellWords.empty(it, facts))
             }
             ours(BellWords.order(facts.order))
@@ -342,7 +342,7 @@ class EveryRowTest : RowChecks(seed = 1) {
         }
 
         override fun room(rows: List<RoomPageRow>, facts: RoomPageFacts) {
-            ours(RoomWords.note(facts))
+            for (hasRows in listOf(true, false)) ours(RoomWords.note(facts, hasRows))
             ours(RoomWords.noRows(facts))
             ours(RoomWords.cantPost(facts))
             facts.goal?.let { ours(RoomWords.way(it.way)) }
@@ -412,7 +412,7 @@ class EveryRowTest : RowChecks(seed = 1) {
 
         override fun chat(batch: Batch) {
             for (name in listOf("Juniper", null)) {
-                ours(ChatWords.shows(batch.facts.shows, name, null))
+                for (hasRows in listOf(true, false)) ours(ChatWords.shows(batch.facts.shows, name, null, hasRows))
                 ours(ChatWords.note(batch.facts, name, null))
             }
             ours(ChatWords.looking(batch.facts.looking))
@@ -474,7 +474,7 @@ class EveryRowTest : RowChecks(seed = 1) {
         }
 
         override fun search(news: SearchNews) {
-            for (hasHits in listOf(true, false)) ours(ChatWords.finding(news.state, hasHits))
+            for (hasHits in listOf(true, false)) ours(ChatWords.finding(news.state, hasHits, null))
             for (hit in news.hits) {
                 ours(ChatWords.speaker(hit.from, "Juniper"))
                 ours { ChatWords.time(hit, it, utc) }
@@ -512,7 +512,7 @@ class EveryRowTest : RowChecks(seed = 1) {
             news.about.notBegun?.let { ours(NoteWords.notBegun(it.second)) }
             ours(NoteWords.bar(news.bar))
             ours(NoteWords.unfinished(news.bar))
-            (news.bar.way as? Way.Waits)?.let { ours(NoteWords.wayOut(it.end)) }
+            (news.bar.way as? Way.Waits)?.let { ours(NoteWords.wayOut(it)) }
             ours(NoteWords.send(null))
             ours(NoteWords.goesAlong(null))
             for (note in news.rows.map { it.row }) {
@@ -984,6 +984,7 @@ class EveryRowTest : RowChecks(seed = 1) {
             }
             page.card?.let { card ->
                 ours(words.run(card))
+                ours(words.runShort(card))
                 ours(words.preview(card))
                 ours(words.joins(card))
                 card.rows.forEach { ours(words.value(it)) }

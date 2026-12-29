@@ -58,6 +58,10 @@ fn the_watch_asks_only_for_what_this_session_lists() {
         (vec![], r#"{"any_device":true}"#),
         (vec!["something-v9"], r#"{"any_device":true}"#),
         (
+            vec!["presence-words-v1"],
+            r#"{"any_device":true,"words":true}"#,
+        ),
+        (
             vec!["presence-review-v1"],
             r#"{"any_device":true,"reviews":true}"#,
         ),

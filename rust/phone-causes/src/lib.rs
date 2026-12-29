@@ -2,6 +2,12 @@
 
 #[cfg(feature = "fakes")]
 pub mod fakes;
+pub mod filed;
+
+/// The application resource language, shared by pages and by notifications from a background process.
+pub fn app_language(code: &str) -> Language {
+    Language::choose([code])
+}
 mod pieces;
 #[cfg(test)]
 mod tests;
@@ -12,9 +18,6 @@ use serde_json::{Value, json};
 
 pub use cause_words::{Names, known_name};
 pub use sentences::{Language, Of, Piece, Sentence};
-
-/// The language of the Android app's own words.
-pub const APP_LANGUAGE: Language = Language::English;
 
 /// A service's causes, in order and without any rendered words.
 #[derive(Clone, Debug, PartialEq)]
@@ -48,6 +51,11 @@ impl Reasons {
         let causes = Causes::from_object(entry)?;
         // The shared reader can recover individual entries; a page doesn't guess at a partial list.
         (count != 0 && causes.len() == count).then_some(Self(causes))
+    }
+
+    /// Reads a list saved on its own rather than in the service's answer.
+    pub fn in_list(causes: &Value) -> Option<Self> {
+        Self::in_value(&json!({"causes": causes}))
     }
 
     /// Reads the optional causes of a refusal that stands inside of an answer: in its detail, or beside its code if it has none.
@@ -123,6 +131,17 @@ impl Reasons {
             details,
             computer: view.computer_id.map(str::to_owned),
         })
+    }
+
+    /// For a page that already has a fallback sentence and decides itself whether to offer another try.
+    pub fn show_known(&self, view: &View<'_>) -> Option<Trouble> {
+        let mut trouble = self.show(view, None)?;
+        if trouble.code.is_some() {
+            return None;
+        }
+        trouble.doubt = None;
+        trouble.can_try_again = false;
+        Some(trouble)
     }
 
     /// A page that knows a change may have happened must not borrow a retry promise from a cause.

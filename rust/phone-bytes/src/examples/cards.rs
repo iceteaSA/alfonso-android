@@ -143,9 +143,9 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
     }
     let page = approval.page()?;
     let words = approval_words::page(
-        &page,
+        &phone_approval::PageReading::without_served(page.clone()),
         &approval_words::App {
-            language: phone_causes::APP_LANGUAGE,
+            language: phone_causes::Language::English,
             check: approval_words::CheckBy::Fingerprint,
             device: approval_words::Device::AndroidPhone,
             computer: &|_| None,
@@ -163,6 +163,7 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
         words: Box::new(words),
         face: phone_core::Face::default(),
         text: shown,
+        computer_refuses_phone: false,
     };
     let batch = Batch {
         view: View::Approval,

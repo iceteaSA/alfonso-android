@@ -21,8 +21,8 @@ heading “Or answer in your own words, OR ANSWER IN YOUR OWN WORDS”  22,584 2
     22,584 242.7x18 OR ANSWER IN YOUR OWN WORDS
 field “Or answer in your own words, The map, but please turn it so that the harbour is at the bottom.”  16,610 328x61
     16,610 296x42 in 2 lines The map, but please turn it so that the harbour is at the bottom.
-button “Tap again to answer without your text”  70,678 262x34
-    83,687 236x16.3 Tap again to answer without your text
+button “Send answer”  224.3,678 107.7x34
+    237.3,687 81.7x16.3 Send answer
 heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,755 182.7x18
     22,755 182.7x18 ASK JUNIPER A QUESTION
 field “Ask Juniper a question, Ask for clarification, ”  16,781 328x39

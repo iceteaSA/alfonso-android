@@ -164,6 +164,7 @@ const CURSOR_INVALID: &str = "notice.cursor_invalid";
 /// There's one for the whole life of the app. See the [crate](crate) for how it's used.
 #[derive(Debug, Default)]
 pub struct Notices {
+    language: phone_causes::Language,
     lanes: Vec<Lane>,
     names: BTreeMap<FonsoId, Arc<str>>,
     is_open: bool,
@@ -204,6 +205,13 @@ enum Unmuting {
 }
 
 impl Notices {
+    /// Rebuild the words without asking the computer again or moving an open notice.
+    pub fn set_language(&mut self, language: phone_causes::Language) {
+        if self.language != language {
+            self.language = language;
+            self.has_news = true;
+        }
+    }
     /// One without computers.
     pub fn new() -> Self {
         Self::default()
@@ -926,6 +934,20 @@ impl Notices {
     }
 
     fn row(&self, lane: &Lane, held: &Held) -> Row {
+        let filed_by = match held.sender.kind {
+            SenderKind::App => Some(crate::SERVICE),
+            SenderKind::Module => held.sender.id.as_deref(),
+            _ => None,
+        };
+        let read = held.phrases.as_deref().and_then(|value| {
+            phone_causes::filed::notice(
+                value,
+                filed_by,
+                &lane.name().name,
+                lane.computer.key.as_str(),
+                self.language,
+            )
+        });
         Row {
             key: NoticeKey {
                 computer: lane.computer.key.clone(),
@@ -934,6 +956,9 @@ impl Notices {
             who: self.who(&held.sender, held.about.as_ref()),
             title: held.title.clone(),
             text: held.excerpt.clone(),
+            read: read.map(Arc::new),
+            filed_in_english: filed_by.is_some()
+                && self.language != phone_causes::Language::English,
             is_said: held.is_said,
             is_urgent: held.is_urgent,
             is_unread: lane.is_unread(held),

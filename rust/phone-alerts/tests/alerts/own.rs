@@ -1,7 +1,7 @@
 //! What Android's side gets beside the words: the picture, what the core has to hear, a number for the receipt, and the alert that the app
 //! makes itself.
 
-use phone_alerts::{Action, Alerts, Gone, Group, Message, Now, Show, Target, Tells, Unsent, Why};
+use phone_alerts::{Action, Alerts, Gone, Group, Message, Now, Target, Tells, Unsent, Why};
 use phone_merge::FonsoId;
 use serde_json::json;
 
@@ -10,7 +10,7 @@ use crate::support::*;
 const DAY: i64 = 24 * HOUR;
 
 impl Phone {
-    fn time(&self) -> Now {
+    pub(crate) fn time(&self) -> Now {
         Now {
             steady: self.steady,
             real: self.now,
@@ -18,7 +18,7 @@ impl Phone {
     }
 
     /// These messages to Mila have stopped, and what is to be shown is shown.
-    fn stops(&mut self, messages: &[(&str, i64)]) -> Option<Show> {
+    fn stops(&mut self, messages: &[(&str, i64)]) -> Option<Shown> {
         let messages: Vec<_> = (messages.iter())
             .map(|(id, at)| ((*id).to_owned(), *at))
             .collect();
@@ -222,7 +222,7 @@ fn the_fixed_text_needs_no_file() {
     let text = |message: &Message| {
         let show = Alerts::fixed(message);
         assert!(show.ticket.is_none() && show.target.is_none());
-        (show.text, show.group, show.tag)
+        (english(&show.text), show.group, show.tag)
     };
     let question = envelope("delivery", "a", "");
     assert_eq!(

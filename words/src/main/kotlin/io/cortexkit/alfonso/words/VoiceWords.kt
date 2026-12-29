@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.words
 
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FieldFacts
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.voice.Failure
 import io.cortexkit.alfonso.bridge.voice.NotBegun
 import io.cortexkit.alfonso.bridge.voice.Offers
@@ -17,6 +18,11 @@ import java.util.Locale
  * `stripSpoken` is what somebody hears from TalkBack. Moments of `Strip.Recording` are on the steady clock, as `steady` is.
  */
 object VoiceWords {
+    sealed interface FailureText {
+        data class Cause(val trouble: Trouble) : FailureText
+        data class Fallback(val says: Sentence, val spoken: Sentence) : FailureText
+    }
+
     /** The time on the strip, such as "0:14". */
     fun time(strip: Strip, steady: Long): Timed? {
         val recording = strip as? Strip.Recording ?: return null
@@ -81,6 +87,11 @@ object VoiceWords {
     fun failureSpoken(failure: Failure, computer: ComputerName? = null): Sentence =
         routingFailure(failure) ?: spokenFailure(failure.why, computer)
 
+    /** A shared cause replaces both versions of the fallback, so TalkBack reads the same advice that is drawn. */
+    fun failure(failure: Failure, computer: ComputerName?, trouble: Trouble?): FailureText =
+        if (trouble == null) FailureText.Fallback(failure(failure, computer), failureSpoken(failure, computer))
+        else FailureText.Cause(trouble)
+
     private fun routingFailure(failure: Failure): Sentence? =
         if (failure.code == "routing_not_ready") say(R.string.voice_routing_not_ready) else null
 
@@ -96,6 +107,7 @@ object VoiceWords {
     private fun stripFailure(why: Why, computer: ComputerName?): Sentence = when (why) {
         Why.NothingSaid, Why.Damaged, Why.Ended, Why.Unreadable, Why.Refused -> say(R.string.voice_generic)
         is Why.SpendingLimit -> say(R.string.voice_spending_limit)
+        is Why.SpendingNotChecked -> say(if (why.unsettled) R.string.voice_spend_unsettled else R.string.voice_spend_not_checked)
         Why.ModelListWithdrawn -> say(R.string.voice_model_list_withdrawn)
         Why.ModelListUnchecked, Why.ModelListMissing -> say(R.string.voice_model_list_unchecked)
         Why.StaysOnDevices -> say(R.string.voice_stays_on_devices)
@@ -122,7 +134,7 @@ object VoiceWords {
         Why.StaysOnDevices -> say(R.string.voice_spoken_stays, computer.calledComputer())
         Why.NothingSaid, Why.Damaged, Why.Ended, Why.Unreadable, Why.Refused, Why.NoEngineForThis,
         Why.TakesLong, Why.TooLarge, Why.FileGone, Why.WordListRefused, Why.NoEngine, Why.NotAnswering,
-        Why.NotPaired, Why.NotOffered, is Why.LanguageNotSupported,
+        Why.NotPaired, Why.NotOffered, is Why.LanguageNotSupported, is Why.SpendingNotChecked,
         -> stripFailure(why, computer)
     }
 

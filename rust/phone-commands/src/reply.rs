@@ -71,9 +71,14 @@ impl Reply {
             "applied" => How::Applied,
             "scheduled" => How::Scheduled,
             "started" => How::Started,
+            "stop_incomplete" => How::StopIncomplete,
+            "stop_all_turn_not_ended" => How::ReplyNotEnded,
+            // The service was asked again already, and still can't tell.
+            "outcome_unknown" => How::Open,
             "preview_stale" => How::NothingRan(WhyNothing::Stale),
             "not_ready" => How::NothingRan(WhyNothing::NotReady),
-            "approval_declined"
+            "not_applied"
+            | "approval_declined"
             | "approval_expired"
             | "approval_unavailable"
             | "approval_busy"

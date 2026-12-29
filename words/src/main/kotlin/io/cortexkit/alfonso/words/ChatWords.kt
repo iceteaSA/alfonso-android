@@ -27,38 +27,44 @@ object ChatWords {
     /**
      * What stands in place of the chat, or above the rows that are there. Null when the chat is simply shown.
      *
+     * @param hasRows some of the chat is there to be read. Then it's only said that nothing new comes, and never that it can't be read.
      * @param fonso the name of the Fonso whose chat it is.
      */
-    fun shows(shows: Shows, fonso: String?, computer: ComputerName?): Sentence? = when (shows) {
+    fun shows(shows: Shows, fonso: String?, computer: ComputerName?, hasRows: Boolean): Sentence? = when (shows) {
         Shows.Nothing -> say(R.string.chat_reading)
         Shows.Chat -> null
         Shows.NoMessages -> say(R.string.chat_empty)
-        is Shows.Trouble -> why(shows.why, fonso, computer)
+        is Shows.Trouble -> why(shows.why, fonso, computer, hasRows)
         // Nothing is tried again here, so a sentence that promises it would be wrong.
         is Shows.Closed -> when (shows.why) {
-            Why.Unlocking, Why.Busy, Why.NotRunning, Why.Unreachable, Why.Failed -> say(R.string.chat_cant_read, computer.calledComputer())
-            Why.NotPaired, Why.NotBackedUp, is Why.Restoring -> why(shows.why, fonso, computer)
-            Why.Private, Why.Archived, Why.LivesElsewhere, Why.TooOld, Why.NoLongerKept, Why.NotAllowed, is Why.ProgramIsOff -> why(shows.why, fonso, computer)
+            Why.Unlocking, Why.Busy, Why.NotRunning, Why.Unreachable, Why.Failed -> say(if (hasRows) R.string.news_cant_read else R.string.chat_cant_read, computer.calledComputer())
+            Why.NotPaired, Why.RefusesPhone, Why.NotBackedUp, is Why.Restoring -> why(shows.why, fonso, computer, hasRows)
+            Why.Private, Why.Archived, Why.LivesElsewhere, Why.TooOld, Why.NoLongerKept, Why.NotAllowed, is Why.ProgramIsOff -> why(shows.why, fonso, computer, hasRows)
         }
     }
 
-    private fun why(why: Why, fonso: String?, computer: ComputerName?): Sentence = when (why) {
+    private fun why(why: Why, fonso: String?, computer: ComputerName?, hasRows: Boolean): Sentence = when (why) {
         Why.NotPaired -> say(R.string.chat_transcript_not_paired)
+        Why.RefusesPhone -> say(if (hasRows) R.string.news_refuses_phone else R.string.chat_refuses_phone, computer.calledComputer())
         is Why.Restoring -> reported(why.text) ?: say(R.string.chat_restore_underway)
         Why.NotBackedUp -> notBackedUp(computer)
-        Why.Private -> say(R.string.chat_private)
-        Why.Archived -> say(R.string.chat_archived)
+        Why.Private -> say(if (hasRows) R.string.news_private else R.string.chat_private)
+        Why.Archived -> say(if (hasRows) R.string.news_archived else R.string.chat_archived)
         Why.LivesElsewhere -> say(R.string.stop_moved, calledFonso(fonso))
-        Why.TooOld -> say(R.string.chat_too_old, computer.calledComputer())
+        Why.TooOld -> say(if (hasRows) R.string.news_too_old else R.string.chat_too_old, computer.calledComputer())
         Why.Unlocking -> say(R.string.chat_unlocking)
         Why.NoLongerKept -> say(R.string.chat_not_kept, computer.calledComputer())
-        Why.NotAllowed -> say(R.string.chat_not_allowed, computer.calledComputer())
-        Why.Busy -> say(R.string.chat_busy, computer.calledComputer())
+        Why.NotAllowed -> say(if (hasRows) R.string.news_not_allowed else R.string.chat_not_allowed, computer.calledComputer())
+        Why.Busy -> say(if (hasRows) R.string.news_busy else R.string.chat_busy, computer.calledComputer())
         Why.NotRunning -> say(R.string.chat_not_running, computer.calledComputer())
-        Why.Unreachable -> say(R.string.chat_unreachable, computer.calledComputer())
-        Why.Failed -> say(R.string.chat_failed, computer.calledComputer())
+        Why.Unreachable -> if (hasRows) noNews(computer) else say(R.string.chat_unreachable, computer.calledComputer())
+        Why.Failed -> say(if (hasRows) R.string.news_failed else R.string.chat_failed, computer.calledComputer())
         is Why.ProgramIsOff -> nameOf(why.name)?.let { say(R.string.chat_program_off, it) } ?: say(R.string.chat_program_off_unknown)
     }
+
+    /** Above messages that are there: only the new ones don't come. The same in a chat, a room and a conversation of two Fonsos. */
+    internal fun noNews(computer: ComputerName?): Sentence =
+        if (computer == null) say(R.string.news_unreachable_unknown) else say(R.string.news_unreachable, computer.calledComputer())
 
     fun notBackedUp(computer: ComputerName?): Sentence = say(R.string.chat_not_backed_up, computer.calledComputer())
 
@@ -165,13 +171,17 @@ object ChatWords {
     /**
      * What stands below the field of the search in place of hits. Null when there are some.
      *
-     * @param hasHits whether any are on the page, also those of before.
+     * @param hasHits whether any are on the page, also those of before. The search goes from the newest message to the oldest.
      */
-    fun finding(finding: Finding, hasHits: Boolean): Sentence? = when (finding) {
+    fun finding(finding: Finding, hasHits: Boolean, computer: ComputerName?): Sentence? = when (finding) {
         Finding.Nothing -> say(R.string.search_empty)
         Finding.Looking -> if (hasHits) null else say(R.string.search_looking)
         Finding.Found -> if (hasHits) null else say(R.string.search_nothing)
-        Finding.Failed -> say(R.string.search_failed)
+        Finding.Failed -> when {
+            !hasHits -> say(R.string.search_failed)
+            computer == null -> say(R.string.search_unreachable_unknown)
+            else -> say(R.string.search_unreachable, computer.calledComputer())
+        }
         Finding.NotAvailable -> say(R.string.search_not_there)
     }
 

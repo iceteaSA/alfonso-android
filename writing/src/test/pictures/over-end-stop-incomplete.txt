@@ -1,0 +1,19 @@
+sheet “Stop everything”  14,448 332x274
+heading “Stop everything  Agent Coordination”  30,462 232.7x21
+    30,462 232.7x21 Stop everything  Agent Coordination
+text “Stopped, but something may still be running.”, is said when it changes  30,492 300x64
+    68,503 250x42 in 2 lines Stopped, but something may still be running.
+text “Stopped, 3”  30,568 143x39
+    30,568 48.3x18 Stopped
+    30,586 8.7x21 3
+text “Paused, can go on later, 1”  187,568 143x39
+    187,568 135.7x18 Paused, can go on later
+    187,586 8.7x21 1
+text “May still be running, 1”  30,617 143x39
+    30,617 112.7x18 May still be running
+    30,635 8.7x21 1
+button “Dismiss”  253.7,667 76.3x34
+    266.7,676 50.3x16.3 Dismiss
+button “Juniper”  24,746 44x44
+field “Message Juniper, ”  76,746.7 260x43
+    76,746.7 113.3x23 

@@ -1,0 +1,7 @@
+button “Juniper”  24,746 44x44
+text “Earlier spending wasn’t added up in time.”, is said when it changes  92,702 228x40
+    92,702 228x40 in 2 lines Earlier spending wasn’t added up in time.
+button “Discard”  177.3,756 67.7x20
+    187.3,756 47.7x20 Discard
+button “Try again”  245,749 85x34
+    258,758 59x16.3 Try again

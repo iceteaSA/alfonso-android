@@ -205,6 +205,7 @@ pub(super) fn end_for_a_question(end: End, answer: Option<&Answer>, is_updating:
             Why::StorageFull | Why::Storage => TapEnd::NotSent(NotSent::NotStored),
             Why::Moving => TapEnd::NotSent(NotSent::Moving),
             Why::MovedAway => TapEnd::NotSent(NotSent::MovedAway),
+            Why::NotPaired => TapEnd::NotSent(NotSent::NotPaired),
             Why::Photos(_) => TapEnd::NotSent(NotSent::WithoutPhotos),
             Why::Code(code) => TapEnd::Refused {
                 code,
@@ -252,7 +253,12 @@ pub(super) fn version_and_round(record: &str) -> Option<(u64, u64)> {
 /// The end of an answer as the page of its approval takes it. It reads the computer's word itself.
 pub(super) fn end_for_an_approval(end: End, answer: Option<&Answer>, sent_at: Millis) -> Answered {
     match end {
-        End::Refused(refused) if matches!(refused.why, Why::Storage | Why::StorageFull) => {
+        End::Refused(refused)
+            if matches!(
+                refused.why,
+                Why::Storage | Why::StorageFull | Why::NotPaired
+            ) =>
+        {
             return Answered::NotSent;
         }
         End::NotSent | End::Restoring | End::TakenBack => return Answered::NotSent,

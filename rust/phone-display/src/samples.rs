@@ -8,6 +8,7 @@ use std::fmt::Write as _;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use alfonso_chat::Language;
 use alfonso_chat::rows::tools::{AskTo, row};
 use occipital_call_view::{Shown, Text};
 use serde_json::{Value, json};
@@ -99,7 +100,13 @@ fn call_of(sample: &Value) -> PageCall {
     let input = arguments
         .as_deref()
         .and_then(|text| serde_json::from_str(text).ok());
-    let row = row(tool, &input.unwrap_or_default(), &AskTo::Person, &|_| None);
+    let row = row(
+        tool,
+        &input.unwrap_or_default(),
+        &AskTo::Person,
+        &|_| None,
+        Language::English,
+    );
     let its = Arc::make_mut(made.tool.as_mut().unwrap());
     its.head = (row.title, row.subtitle);
     its.arguments = arguments.map(Arc::from);

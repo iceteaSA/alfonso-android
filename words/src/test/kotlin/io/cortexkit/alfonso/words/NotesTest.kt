@@ -17,8 +17,10 @@ import org.w3c.dom.NodeList
 class NotesTest {
     @Test
     fun `a translator learns everything from the sentences and their notes`() {
-        val document = factory.newDocumentBuilder().parse(File(System.getProperty("alfonso.sentences")!!))
-        assertEquals("", missing(document).joinToString("\n"))
+        for (file in listOf("alfonso.sentences", "alfonso.pageSentences")) {
+            val document = factory.newDocumentBuilder().parse(File(System.getProperty(file)!!))
+            assertEquals("", missing(document).joinToString("\n"))
+        }
     }
 
     @Test

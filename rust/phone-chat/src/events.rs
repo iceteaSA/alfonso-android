@@ -171,6 +171,8 @@ impl fmt::Debug for OfAWork {
 /// Something that has happened.
 #[derive(Debug)]
 pub enum Event {
+    /// The app's language changed without closing the chat.
+    Language(sentences::Language),
     /// The person opens a page. Another one that is open is left.
     Open {
         /// Whose page.
@@ -231,6 +233,13 @@ pub enum Event {
         computer: ComputerId,
         /// Whether it answers.
         answers: bool,
+    },
+    /// Whether a computer has said that it doesn't know this phone any more.
+    RefusesPhone {
+        /// The computer.
+        computer: ComputerId,
+        /// Whether it has said so. It's over when it lets the phone in again.
+        refuses: bool,
     },
     /// A call was answered.
     Answer {

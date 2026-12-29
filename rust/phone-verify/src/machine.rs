@@ -91,6 +91,38 @@ impl Verify {
         request.sheet(computer, self.is_checked_elsewhere, self.now())
     }
 
+    /// The open sheet reworded for the current language, using the phone's name for the paired computer.
+    /// With no usable `words`, the original text stands as written.
+    pub fn sheet_with_words<'a>(
+        &self,
+        language: sentences::Language,
+        name: impl FnOnce(&str) -> Option<&'a str>,
+    ) -> Option<Sheet> {
+        let mut sheet = self.sheet()?;
+        let asked = self.requests[self.current_place()?].asked.as_ref()?;
+        if let Some(wording) = &asked.wording {
+            let on = card_words::on_computer(
+                name(&sheet.computer).unwrap_or_default(),
+                Some(&sheet.computer),
+                language,
+            );
+            let reader = card_words::Reader {
+                language,
+                names: &(),
+            };
+            if let Some(words) = card_words::read_beside(
+                &wording.summary,
+                &wording.words,
+                &wording.filed_by,
+                &on,
+                &reader,
+            ) {
+                sheet.asks = crate::Asks::Words(words.into());
+            }
+        }
+        Some(sheet)
+    }
+
     /// The computers of which a request waits for the person just now, by their public keys. One that they have answered or closed doesn't
     /// wait for them any more.
     pub fn asking(&self) -> BTreeSet<&str> {

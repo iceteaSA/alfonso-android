@@ -27,9 +27,8 @@ public final class InApprovalToRead extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalToRead __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public String label() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer labelAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
-  public ByteBuffer labelInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText label() { return label(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText label(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalTextIs isIt() { return isIt(new io.cortexkit.alfonso.bridge.flat.InApprovalTextIs()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalTextIs isIt(io.cortexkit.alfonso.bridge.flat.InApprovalTextIs obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 

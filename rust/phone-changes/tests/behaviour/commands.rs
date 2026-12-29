@@ -171,6 +171,120 @@ fn what_a_repeat_hears_about_the_run_itself_settles_it() {
     assert_eq!(after_a_doubt(refused_for("busy", 5)), maybe("busy"));
 }
 
+const NOT_ENDED: &str = r#"{"outcome":"stop_all_turn_not_ended"}"#;
+const NOT_KNOWN: &str = r#"{"outcome":"outcome_unknown"}"#;
+
+/// Lets the phone ask once more, after exactly this pause and with the very same request, and says that nothing was heard of it before.
+#[track_caller]
+fn asks_again(
+    phone: &mut Phone,
+    pause: i64,
+    first: &phone_changes::Call,
+) -> phone_changes::ChangeId {
+    assert_eq!(phone.reply(), None);
+    assert_eq!(phone.wait(pause - 1), []);
+    assert!(!phone.progress.is_in_doubt, "the page says nothing yet");
+    phone.wait(1);
+    let (change, call, _) = phone.sent();
+    assert_eq!(&call, first, "with the same id, so that nothing runs twice");
+    change
+}
+
+#[test]
+fn a_service_that_can_know_more_in_a_moment_is_asked_three_times_in_seven_seconds() {
+    let not_ended = End::Refused(Refused::with_code("stop_all_turn_not_ended"));
+    let not_known = End::MaybeArrived {
+        looked: false,
+        word: Some("outcome_unknown".into()),
+    };
+    // The last answer counts, whatever the ones before have said.
+    for (before, last, end) in [
+        (NOT_ENDED, NOT_ENDED, not_ended.clone()),
+        (NOT_KNOWN, NOT_KNOWN, not_known.clone()),
+        (NOT_KNOWN, NOT_ENDED, not_ended.clone()),
+        (NOT_ENDED, NOT_KNOWN, not_known),
+    ] {
+        let mut phone = pressed();
+        let (mut change, first, _) = phone.sent();
+        // The time counts from the first of these answers, however long that has taken.
+        phone.wait(MINUTE);
+        for pause in [1, 2, 4] {
+            phone.ends(change, ran(before));
+            change = asks_again(&mut phone, pause * SECOND, &first);
+        }
+        phone.ends(change, ran(last));
+        assert_eq!(phone.replied(), end);
+        assert_eq!(phone.wait(10 * MINUTE), []);
+    }
+
+    // With slow answers there are fewer, and none begins after the seven seconds.
+    let mut phone = pressed();
+    let (change, first, _) = phone.sent();
+    phone.ends(change, ran(NOT_ENDED));
+    let change = asks_again(&mut phone, SECOND, &first);
+    phone.wait(3 * SECOND);
+    phone.ends(change, ran(NOT_ENDED));
+    let change = asks_again(&mut phone, 2 * SECOND, &first);
+    phone.wait(SECOND / 2);
+    phone.ends(change, ran(NOT_ENDED));
+    let change = asks_again(&mut phone, SECOND / 2, &first);
+    phone.ends(change, ran(NOT_ENDED));
+    assert_eq!(phone.replied(), not_ended);
+    let mut phone = pressed();
+    let (change, first, _) = phone.sent();
+    phone.ends(change, ran(NOT_ENDED));
+    let change = asks_again(&mut phone, SECOND, &first);
+    phone.wait(6 * SECOND);
+    phone.ends(change, ran(NOT_ENDED));
+    assert_eq!(phone.replied(), not_ended);
+}
+
+#[test]
+fn what_is_asked_again_can_still_end_well() {
+    for (before, after) in [(NOT_ENDED, "applied"), (NOT_KNOWN, "stop_incomplete")] {
+        let mut phone = pressed();
+        let (change, first, _) = phone.sent();
+        phone.ends(change, ran(before));
+        let change = asks_again(&mut phone, SECOND, &first);
+        phone.ends(change, ran(&json!({ "outcome": after }).to_string()));
+        has_run(&phone);
+        assert_eq!(phone.changes.wake_at(), None);
+    }
+}
+
+/// From then on it's a doubt like any other: it waits for the connection, and nobody says that it was never sent.
+#[test]
+fn a_connection_that_is_lost_while_it_is_asked_again_makes_a_doubt() {
+    let mut phone = pressed();
+    let (change, first, _) = phone.sent();
+    phone.ends(change, ran(NOT_ENDED));
+    phone.event(Event::SessionDown(MAC));
+    assert!(phone.progress.is_in_doubt);
+    assert_eq!(phone.wait(MINUTE), []);
+    phone.event(Event::SessionUp(MAC));
+    let (change, call, _) = phone.sent();
+    assert_eq!(call, first);
+    // The seven seconds are over, so this answer is the last one.
+    phone.ends(change, ran(NOT_ENDED));
+    assert_eq!(
+        phone.replied(),
+        End::Refused(Refused::with_code("stop_all_turn_not_ended"))
+    );
+
+    for lost in [LOST, DID_NOT_RUN] {
+        let mut phone = pressed();
+        let (change, first, _) = phone.sent();
+        phone.ends(change, ran(NOT_ENDED));
+        let change = asks_again(&mut phone, SECOND, &first);
+        phone.ends(change, lost);
+        assert_eq!(phone.reply(), None);
+        assert!(phone.progress.is_in_doubt);
+        phone.event(Event::SessionDown(MAC));
+        phone.wait(RUNNING);
+        assert_eq!(phone.replied(), MAYBE);
+    }
+}
+
 #[test]
 fn one_that_has_run_and_whose_answer_is_too_long_is_not_asked_for_again() {
     let mut phone = pressed();
@@ -260,6 +374,13 @@ fn after_a_start_the_sends_say_what_became_of_a_run() {
     let odd = Answer::Body(br#"{"outcome":"of the future"}"#.to_vec());
     let sends = [Some(LOST), Some(Outcome::Ran(odd.clone()))];
     assert_eq!(LastRun::of(&sends), Some(LastRun::Open(Some(odd))));
+
+    // The app has ended while the service was asked again, and nobody asks any more.
+    let (not_ended, not_known) = (&ran(NOT_ENDED), &ran(NOT_KNOWN));
+    for sends in [&[not_ended][..], &[not_known], &[not_ended, none]] {
+        assert_eq!(last(sends), open, "{sends:?}");
+    }
+    assert_eq!(last(&[not_ended, applied]), is(applied));
 
     // As long as nobody knows one of them, only a run is certain.
     for send in [DID_NOT_RUN, LOST, stale.clone(), unavailable.clone()] {

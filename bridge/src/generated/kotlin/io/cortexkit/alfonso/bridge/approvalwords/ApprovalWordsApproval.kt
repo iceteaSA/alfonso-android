@@ -1,12 +1,15 @@
 // Made by rust/phone-mirror from alfonso-rules/crates/approval-words/src/approval.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.approvalwords
 
+import io.cortexkit.alfonso.bridge.ApprovalCard
 import io.cortexkit.alfonso.bridge.ApprovalSentenceSlot
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** The words that go beside the facts and card text in an approval page. */
 data class Shown(
+    /** The card's own displayed texts. `null` leaves them as filed, with English for the screen reader. */
+    val card: ApprovalCard?,
     /** The requester and the scope of the answer. */
     val head: Head,
     /** How the request stands, when there's something to say. */
@@ -242,9 +245,12 @@ data class CheckWords(
 
 /** Where the title of a check came from. */
 sealed interface CheckTitle {
-    /** The card's own question, unchanged. */
+    /** The card's own question as it came, in English. */
     data class Card(val title: CardText) : CheckTitle
 
-    /** The app's explanation of what is being confirmed. */
+    /**
+     * What is being confirmed, in the person's language: the app's explanation, or the card's question if it can be
+     * read in that language.
+     */
     data class App(val sentence: Sentence) : CheckTitle
 }

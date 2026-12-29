@@ -98,7 +98,7 @@ pub fn address(computer: ComputerId, key: &(String, String)) -> Address {
 impl Phone {
     pub fn new() -> Self {
         Self {
-            chats: Chats::new(Zone::Utc),
+            chats: Chats::new(Zone::Utc, sentences::Language::English),
             now: Now {
                 display: 1_000,
                 // The phone has slept before.

@@ -47,6 +47,7 @@ import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberSheet
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.filed
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.Means
@@ -57,7 +58,8 @@ import kotlinx.coroutines.launch
 /**
  * "Verify it's you", when a computer wants to know that it's really the person. It lies over whatever is open and leaves it as it is.
  *
- * What it asks stands there word for word, because exactly that is signed. The page below knows nothing of it, and what going back or a tap beside
+ * What it asks stands there word for word, because exactly that is signed, or as a translation of which the core has checked that its English is
+ * that text. The page below knows nothing of it, and what going back or a tap beside
  * the sheet means, the core says: for a request that only this phone has got, going back declines it.
  *
  * @param lockSettings opens Android's page on which a screen lock is set up.
@@ -93,6 +95,7 @@ private fun Asked(sheet: Sheet, computer: ComputerName?, means: Means, touches: 
         VerifyWords.cannotShow(sheet, computer)?.let { Card { Fact(Sign.Warning, say(it), Tone.Ink) } }
         when (val asks = sheet.asks) {
             is Asks.Text -> Card { for (line in asks.list) Paragraph(line.shown(), Letters.Body) }
+            is Asks.Words -> filed(asks.list.map { it.lines }, written = null)?.let { Card { Paragraph(it, Letters.Body) } }
             is Asks.Review -> Reviewed(asks.review)
             Asks.CannotBeShown -> Unit
         }

@@ -72,7 +72,7 @@ impl Doing {
                 Why::StorageFull => TapEnd::NotStored { is_full: true },
                 Why::Storage => TapEnd::NotStored { is_full: false },
                 // It has waited for its Fonso or for a photo, and nothing of it has gone out.
-                Why::Moving | Why::MovedAway | Why::Photos(_) => TapEnd::NotSent,
+                Why::Moving | Why::MovedAway | Why::NotPaired | Why::Photos(_) => TapEnd::NotSent,
             },
         };
         self.act(Do::FeatureTapped(number, end));

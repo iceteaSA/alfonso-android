@@ -61,6 +61,7 @@ private class FixtureWords(private val texts: Texts, private val clock: Clock) {
         val signed = page.signed
         val name = when (val who = page.who) { is Who.Fonso -> who.fonso.name; is Who.Worker -> who.of.name; else -> null }
         return Shown(
+            card = null,
             head = Head(ApprovalWords.title(page.who).shared(), ApprovalWords.work(page.who)?.shared(),
                 ApprovalWords.place(page.place).shared(), ApprovalWords.askedOn(page.place)?.shared(), ApprovalWords.requestName(page)?.shared(), filedBy = null),
             state = heading(state),

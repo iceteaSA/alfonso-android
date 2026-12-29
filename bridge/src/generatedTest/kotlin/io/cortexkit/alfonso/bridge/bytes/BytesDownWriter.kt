@@ -3,10 +3,13 @@ package io.cortexkit.alfonso.bridge.bytes
 
 import com.google.flatbuffers.FlatBufferBuilder
 import io.cortexkit.alfonso.bridge.AlertSays
+import io.cortexkit.alfonso.bridge.ApprovalCard
+import io.cortexkit.alfonso.bridge.ApprovalCardLine
 import io.cortexkit.alfonso.bridge.ApprovalSentenceSlot
 import io.cortexkit.alfonso.bridge.CanAdd
 import io.cortexkit.alfonso.bridge.CardCell
 import io.cortexkit.alfonso.bridge.CardRow
+import io.cortexkit.alfonso.bridge.CardWording
 import io.cortexkit.alfonso.bridge.Does
 import io.cortexkit.alfonso.bridge.Down
 import io.cortexkit.alfonso.bridge.LastKind
@@ -14,11 +17,15 @@ import io.cortexkit.alfonso.bridge.LineColors
 import io.cortexkit.alfonso.bridge.OfFeature
 import io.cortexkit.alfonso.bridge.WaitingOn
 import io.cortexkit.alfonso.bridge.flat.AlertSays as FlatAlertSays
+import io.cortexkit.alfonso.bridge.flat.ApprovalCard as FlatApprovalCard
+import io.cortexkit.alfonso.bridge.flat.ApprovalCardLine as FlatApprovalCardLine
 import io.cortexkit.alfonso.bridge.flat.ApprovalSentenceSlot as FlatApprovalSentenceSlot
 import io.cortexkit.alfonso.bridge.flat.CanAdd as FlatCanAdd
 import io.cortexkit.alfonso.bridge.flat.CanAddVariant as FlatCanAddVariant
 import io.cortexkit.alfonso.bridge.flat.CardCell as FlatCardCell
 import io.cortexkit.alfonso.bridge.flat.CardRow as FlatCardRow
+import io.cortexkit.alfonso.bridge.flat.CardWording as FlatCardWording
+import io.cortexkit.alfonso.bridge.flat.CardWordingVariant as FlatCardWordingVariant
 import io.cortexkit.alfonso.bridge.flat.Does as FlatDoes
 import io.cortexkit.alfonso.bridge.flat.DoesVariant as FlatDoesVariant
 import io.cortexkit.alfonso.bridge.flat.Down as FlatDown
@@ -40,6 +47,39 @@ internal class BytesDownWriter(private val all: DownWriter, to: FlatBufferBuilde
         FlatDown.addAhead(to, from.ahead)
         FlatDown.addFeature(to, feature)
         return FlatDown.endDown(to)
+    }
+
+    fun approvalCard(from: ApprovalCard): Int {
+        val language = text(from.language)
+        val lines = places(from.lines) { approvalCardLine(it) }
+        FlatApprovalCard.startApprovalCard(to)
+        FlatApprovalCard.addLanguage(to, language)
+        FlatApprovalCard.addLines(to, lines)
+        return FlatApprovalCard.endApprovalCard(to)
+    }
+
+    fun approvalCardLine(from: ApprovalCardLine): Int {
+        val path = text(from.path)
+        val wording = cardWording(from.wording)
+        FlatApprovalCardLine.startApprovalCardLine(to)
+        FlatApprovalCardLine.addPath(to, path)
+        FlatApprovalCardLine.addWording(to, wording)
+        return FlatApprovalCardLine.endApprovalCardLine(to)
+    }
+
+    fun cardWording(from: CardWording): Int = when (from) {
+        is CardWording.Ours -> {
+            val paragraphs = places(from.paragraphs) { all.causes.inCausesParagraph(it) }
+            FlatCardWording.startCardWording(to)
+            FlatCardWording.addVariant(to, FlatCardWordingVariant.Ours)
+            FlatCardWording.addParagraphs(to, paragraphs)
+            FlatCardWording.endCardWording(to)
+        }
+        CardWording.AsWritten -> {
+            FlatCardWording.startCardWording(to)
+            FlatCardWording.addVariant(to, FlatCardWordingVariant.AsWritten)
+            FlatCardWording.endCardWording(to)
+        }
     }
 
     fun canAdd(from: CanAdd): Int = when (from) {

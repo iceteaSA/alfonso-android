@@ -478,7 +478,7 @@ fn approval(page: &phone_approval::Page) -> Value {
     let options = page.options.iter().map(|its| {
         json!({
             "id": its.id,
-            "label": its.label.0,
+            "label": its.label.text,
             "allows": its.allows,
             "dangerous": its.is_dangerous,
             "two_taps": its.takes_two_taps,
@@ -491,7 +491,7 @@ fn approval(page: &phone_approval::Page) -> Value {
         "id": page.id,
         "state": code(&page.state),
         "end": end,
-        "title": page.what.as_ref().and_then(|its| its.title.as_ref()).map(|its| &its.0),
+        "title": page.what.as_ref().and_then(|its| its.title.as_ref()).map(|its| &its.text),
         "options": options.collect::<Vec<_>>(),
         "text": page.text.as_ref().map(|text| match text.is {
             phone_approval::TextIs::Here { was_read: true, .. } => "read",

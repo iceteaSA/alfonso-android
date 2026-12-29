@@ -383,6 +383,11 @@ internal class CommandsDownWriter(private val all: DownWriter, to: FlatBufferBui
             FlatInCommandsNotice.addVariant(to, FlatInCommandsNoticeVariant.CheckNotPossible)
             FlatInCommandsNotice.endInCommandsNotice(to)
         }
+        NoticeOfCommands.ReplyNotEnded -> {
+            FlatInCommandsNotice.startInCommandsNotice(to)
+            FlatInCommandsNotice.addVariant(to, FlatInCommandsNoticeVariant.ReplyNotEnded)
+            FlatInCommandsNotice.endInCommandsNotice(to)
+        }
         NoticeOfCommands.HasChanged -> {
             FlatInCommandsNotice.startInCommandsNotice(to)
             FlatInCommandsNotice.addVariant(to, FlatInCommandsNoticeVariant.HasChanged)
@@ -466,6 +471,16 @@ internal class CommandsDownWriter(private val all: DownWriter, to: FlatBufferBui
         HowOfCommands.Started -> {
             FlatInCommandsHow.startInCommandsHow(to)
             FlatInCommandsHow.addVariant(to, FlatInCommandsHowVariant.Started)
+            FlatInCommandsHow.endInCommandsHow(to)
+        }
+        HowOfCommands.StopIncomplete -> {
+            FlatInCommandsHow.startInCommandsHow(to)
+            FlatInCommandsHow.addVariant(to, FlatInCommandsHowVariant.StopIncomplete)
+            FlatInCommandsHow.endInCommandsHow(to)
+        }
+        HowOfCommands.ReplyNotEnded -> {
+            FlatInCommandsHow.startInCommandsHow(to)
+            FlatInCommandsHow.addVariant(to, FlatInCommandsHowVariant.ReplyNotEnded)
             FlatInCommandsHow.endInCommandsHow(to)
         }
         is HowOfCommands.NothingRan -> {

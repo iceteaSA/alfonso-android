@@ -190,3 +190,50 @@ pub(crate) fn approval_sentence_slots(
         })
         .collect()
 }
+
+/// A card's wording, only when all the card sentences on this view can be read.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ApprovalCard {
+    /// What language a screen reader should use for the card's sentences.
+    pub language: &'static str,
+    /// The wording by its path in the card, in path order.
+    pub lines: Vec<ApprovalCardLine>,
+}
+
+/// A displayed text and the place it came from in the card.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ApprovalCardLine {
+    /// Matches `At::Card` on the page or glance.
+    pub path: String,
+    /// How to draw this text without asking the card again.
+    pub wording: CardWording,
+}
+
+/// The two voices an approval's displayed card text can have.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum CardWording {
+    /// The app's paragraphs in the person's language.
+    Ours {
+        /// Keep sentence pieces typed so names and values are still formatted by the screen.
+        paragraphs: phone_causes::filed::Paragraphs,
+    },
+    /// The card's own words, with no known language.
+    AsWritten,
+}
+
+pub(crate) fn approval_card(from: &Option<approval_words::CardSays>) -> Option<ApprovalCard> {
+    let card = from.as_ref()?;
+    Some(ApprovalCard {
+        language: card.language.tag(),
+        lines: card
+            .all()
+            .map(|(path, text)| ApprovalCardLine {
+                path: path.into(),
+                wording: phone_causes::filed::paragraphs(text)
+                    .map_or(CardWording::AsWritten, |paragraphs| CardWording::Ours {
+                        paragraphs,
+                    }),
+            })
+            .collect(),
+    })
+}

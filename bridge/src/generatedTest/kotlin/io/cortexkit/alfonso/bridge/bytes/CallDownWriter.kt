@@ -96,6 +96,12 @@ internal class CallDownWriter(private val all: DownWriter, to: FlatBufferBuilder
             FlatInCallWhy.addCard(to, card)
             FlatInCallWhy.endInCallWhy(to)
         }
+        is WhyOfCall.SpendingNotChecked -> {
+            FlatInCallWhy.startInCallWhy(to)
+            FlatInCallWhy.addVariant(to, FlatInCallWhyVariant.SpendingNotChecked)
+            FlatInCallWhy.addUnsettled(to, from.unsettled)
+            FlatInCallWhy.endInCallWhy(to)
+        }
         WhyOfCall.ModelsWithdrawn -> {
             FlatInCallWhy.startInCallWhy(to)
             FlatInCallWhy.addVariant(to, FlatInCallWhyVariant.ModelsWithdrawn)

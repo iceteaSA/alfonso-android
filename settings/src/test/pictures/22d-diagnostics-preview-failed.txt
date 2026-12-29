@@ -11,5 +11,5 @@ text “14:02:10 Computer 1: connected over the relay after 2.9 s.”  22,227 31
     22,227 316x38 in 2 lines 14:02:10 Computer 1: connected over the relay after 2.9 s.
 text “14:02:11 Computer 1: 4 lists read in 0.6 s.”  22,271 315.3x19
     22,271 315.3x19 14:02:11 Computer 1: 4 lists read in 0.6 s.
-text “Couldn’t prepare the connection log”  22,296 219.3x20
-    22,296 219.3x20 Couldn’t prepare the connection log
+text “Some lines of the connection log are missing here.”  22,296 312.3x20
+    22,296 312.3x20 Some lines of the connection log are missing here.

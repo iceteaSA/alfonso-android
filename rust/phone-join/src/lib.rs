@@ -113,6 +113,7 @@ pub use page::{
     Page, PairingEnd, Phase, PhoneClock, Proof, ProofReason, ProxyTrouble, Refusal, Stopping,
     Trouble, Way,
 };
+pub use phone_causes::Language;
 pub use record::Record;
 pub use secret::{Address, RandomBytes, Secret};
-pub use service::{Answer, Request, Route, supported_language};
+pub use service::{Answer, Request, Route};

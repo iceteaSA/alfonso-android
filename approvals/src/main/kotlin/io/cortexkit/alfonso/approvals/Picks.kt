@@ -20,7 +20,6 @@ import io.cortexkit.alfonso.ui.PageScope
 import io.cortexkit.alfonso.ui.Row
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
-import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.things.shown
@@ -31,7 +30,7 @@ internal fun PageScope.choosing(
     choosing: Choosing, words: SectionWords?, faces: (String) -> Face?, taps: Taps, expanded: List<String>, unfolds: (String) -> Unit,
 ) {
     val section = choosing.section
-    section(own(section.label.text))
+    cardSection("pick ${section.key}", section.label)
     val parents = section.options.mapNotNull { it.within }.toSet()
     val opened = expanded.toSet()
     val hasFaces = section.options.any { faces(it.id) != null }
@@ -40,8 +39,8 @@ internal fun PageScope.choosing(
     rowsCard(visible, { at -> "pick ${keyOf(section.options[at].id)}" }) { at ->
         val thing = section.options[at]
         val row = choosing.rows[at]
-        val title = own(thing.title.text)
-        val detail = thing.detail?.let { own(it.text) }
+        val title = thing.title.cardWords()
+        val detail = thing.detail?.cardWords()
         val on = row.mark == Mark.On || row.mark == Mark.Through
         val change: (() -> Unit)? = if (row.canChange) ({ taps.pick(section.key, thing.id, !on) }) else null
         val more = words?.rows?.getOrNull(at)?.let { listOfNotNull(it.more, it.staysOut, it.noLongerFollows) }.orEmpty().map { Marked(say(it), Tone.Soft) }

@@ -109,12 +109,30 @@ class BellTest : ScreenTest() {
         }
     }
 
+    /** The number of a tab is that of the cards below its heading, and what is about the account itself is under every tab. */
+    @Test
+    fun `the account's own cards are under every tab and count only among all`() {
+        val file = ask("f", null, "", HOUR).copy(key = NeedsKey.Feature(WaitsKey("recovery", "file-unsaved", studio, NOW - HOUR)), words = Words.Missing, computerName = ComputerName("studio", null))
+        val rows = listOf(file) + waiting.take(1)
+        val heard = ArrayList<ToBell>()
+        screen({ Shown(Bell(rows, facts(rows, account = 1), deleted, deletion), goes = { heard += it }) }) {
+            mainClock.advanceTimeBy(1_000)
+            for (tab in listOf("All 3", "Approvals 1", "Asks", "Notices")) {
+                onNodeWithText(tab).performTouchInput { click() }
+                waitForIdle()
+                onNodeWithText("Cancel deletion").assertExists(tab)
+                onNodeWithText("Your recovery file isn’t saved yet").assertExists(tab)
+            }
+        }
+    }
+
     @Test
     fun `each state of a row`() = looks("bell-rows") {
         val rows = listOf(
             approval("1", "Tally", Words.Approval(GlanceLine.Permission(Decision.Use, 1), GlanceAsker.Issuer("claustrum")), 9 * MINUTE).copy(
                 byWorker = true,
                 approvalWords = io.cortexkit.alfonso.bridge.approvalwords.GlanceWords(
+                    card = null,
                     bellSentence("Claustrum asks"),
                     io.cortexkit.alfonso.bridge.approvalwords.Headline.App(bellSentence("Allow this permission?")),
                     bellSentence("On home-pc"), null,

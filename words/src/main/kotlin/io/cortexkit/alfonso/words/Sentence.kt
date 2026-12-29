@@ -225,7 +225,8 @@ abstract class Texts {
         }
     }
 
-    protected open val languageLocale: Locale get() = Locale.ENGLISH
+    /** The language of these texts. */
+    open val languageLocale: Locale get() = Locale.ENGLISH
 
     /** The finished text. */
     fun write(sentence: Sentence): String {

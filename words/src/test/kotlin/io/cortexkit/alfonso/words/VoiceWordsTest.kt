@@ -94,6 +94,8 @@ class VoiceWordsTest {
             Why.NothingSaid,
             Why.SpendingLimit("approval-1"),
             Why.SpendingLimit(null),
+            Why.SpendingNotChecked(unsettled = false),
+            Why.SpendingNotChecked(unsettled = true),
             Why.ModelListWithdrawn,
             Why.ModelListUnchecked,
             Why.ModelListMissing,

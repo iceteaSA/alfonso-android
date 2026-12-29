@@ -17,7 +17,8 @@ use alfonso_chat::transcript::{Key as ChatKey, NoFacts, moving_words};
 
 use crate::cards::{Near, Seen};
 use crate::events::{
-    Address, Aim, Detail, Level, Millis, Now, Number, OfAWork, Opens, PageId, Place, Window,
+    Address, Aim, ComputerId, Detail, Level, Millis, Now, Number, OfAWork, Opens, PageId, Place,
+    Window,
 };
 use crate::facts::{Edge, Facts, Looking, Shows, Whose};
 use crate::known::Known;
@@ -32,6 +33,7 @@ impl Sheet {
         Self {
             // No harness has an empty name.
             key: (String::new(), page.to_string()),
+            computer: None,
             view,
             screen,
             part: Part::End,
@@ -97,6 +99,8 @@ impl Draft<'_> {
 #[derive(Clone, Debug)]
 pub(crate) struct Sheet {
     pub key: ChatKey,
+    /// Whose entries the page is drawing, independently of where the chat is going next.
+    pub computer: Option<ComputerId>,
     pub view: Entries,
     pub screen: Screen,
     pub part: Part,
@@ -143,6 +147,7 @@ pub(crate) struct Page {
     last_then: Option<Key>,
 
     view: View,
+    language: sentences::Language,
     /// The level has changed while nothing was drawn.
     takes_level: bool,
     pub list: List,
@@ -187,6 +192,7 @@ impl Page {
         level: Level,
         aim: Aim,
         was_left: Option<LeftAs>,
+        language: sentences::Language,
     ) -> Self {
         let whose = match &work {
             Some(work) => Whose::Work {
@@ -200,7 +206,8 @@ impl Page {
             id,
             work,
             known_works: Arc::default(),
-            view: View::new(detail.clone()),
+            view: View::new(detail.clone(), language),
+            language,
             takes_level: false,
             detail,
             at: None,
@@ -319,9 +326,15 @@ impl Page {
 
     /// Brings the rows up to what is drawn now. `anew` says that it's from something else than before: another part of the chat,
     /// another view or another chat. Rows that both have stay as they are.
-    pub fn draw(&mut self, draft: Draft, anew: bool, now: Now) {
+    pub fn draw(&mut self, draft: Draft, anew: bool, now: Now, language: sentences::Language) {
         let drawn = draft.drawn;
         let parts = drawn.shown().making().parts();
+        let changed_language = self.language != language;
+        if changed_language {
+            // The chat has already remade these parts in the new language. Keep the existing view's fold choices.
+            self.language = language;
+            self.change(ViewChange::Language(language), draft, now);
+        }
         self.list.take_moments(draft.held);
         if !anew && !self.takes_level && self.number == drawn.number() {
             // A text can end without a word more, and no row changes by that.
@@ -337,12 +350,12 @@ impl Page {
         {
             self.list.work.entries += touched.messages as u64;
         }
-        let changes = if anew {
-            self.view.set(parts, ViewChange::Level(self.detail.clone()))
-        } else {
-            self.view.update(parts, &touched)
-        };
-        self.take(changes, draft, now);
+        if anew {
+            self.change(ViewChange::Level(self.detail.clone()), draft, now);
+        } else if !changed_language {
+            let changes = self.view.update(parts, &touched);
+            self.take(changes, draft, now);
+        }
         self.list
             .takes_what_is_behind(draft.sources(&self.view), now.display);
     }
@@ -413,8 +426,13 @@ impl Page {
             self.works = works;
             self.change(ViewChange::Working(works), draft, now);
         }
-        let doing =
-            stands.map(|stands| moving_words(stands.running(), &stands.call_facts(&NoFacts)));
+        let doing = stands.map(|stands| {
+            moving_words(
+                stands.running(),
+                &stands.call_facts(&NoFacts),
+                self.language,
+            )
+        });
         self.list.set_doing(doing.unwrap_or_default());
         self.facts = Facts {
             whose: self.facts.whose.clone(),
@@ -769,7 +787,7 @@ impl Page {
         zone: crate::Zone,
     ) -> Vec<crate::rows::Row> {
         let parts = draft.parts();
-        let mut view = View::new(self.detail.clone());
+        let mut view = View::new(self.detail.clone(), self.language);
         let mut list = List::like(&self.list);
         let changes = std::iter::once(ViewChange::Working(self.works)).chain(
             self.folds()
@@ -781,7 +799,7 @@ impl Page {
             list.take(changes.changes, draft.sources(&view), 0);
         }
         if let Some(now) = self.list.account_clock {
-            list.account_waits(draft.held, whose, now, zone);
+            list.account_waits(draft.held, whose, now, zone, self.language);
         }
         list.whole()
     }

@@ -78,6 +78,8 @@ const FOLLOWED: usize = 2;
 /// Under this name the storage keeps how much all transcripts together show. The ids of Fonsos begin with `agent_`.
 const OF_ALL_WORKS: &str = "work";
 
+// Keep the chat's wording together in English until the shared rules can translate its rows and steps.
+
 /// What a chat has to know of a paired computer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct SeenComputer {
@@ -85,6 +87,7 @@ pub(crate) struct SeenComputer {
     pub key: ComputerKey,
     pub session: Option<SessionId>,
     pub answers: bool,
+    pub refuses_phone: bool,
 }
 
 /// Whose chat a page is.
@@ -297,12 +300,13 @@ impl Chatting {
     /// No chat is open yet. `kept` are those in the storage.
     pub fn new(
         zone: Zone,
+        language: sentences::Language,
         kept: Vec<KeptChat>,
         levels: Vec<(String, String)>,
         technical: Option<Technical>,
     ) -> Self {
         Self {
-            chats: Chats::new(zone),
+            chats: Chats::new(zone, language),
             refusal_names: None,
             open: None,
             behind: behind::Behind::default(),
@@ -616,6 +620,10 @@ impl Chatting {
             if known.is_some_and(|known| known.answers) != its.answers {
                 let (computer, answers) = (its.id, its.answers);
                 self.tell(Event::Answers { computer, answers }, now);
+            }
+            if known.is_some_and(|known| known.refuses_phone) != its.refuses_phone {
+                let (computer, refuses) = (its.id, its.refuses_phone);
+                self.tell(Event::RefusesPhone { computer, refuses }, now);
             }
         }
         if !names.is_empty() {
@@ -948,10 +956,24 @@ impl Chatting {
         self.chats.time_changed(now_of(now));
     }
 
+    pub fn use_language(&mut self, language: sentences::Language, now: Time) {
+        self.tell(Event::Language(language), now);
+    }
+
     // The page
 
     pub fn has_news(&self) -> bool {
         self.open.is_some() && self.chats.has_news().is_some()
+    }
+
+    pub fn approval_glances(&mut self, meeting: Option<&crate::meeting::Meeting>) {
+        let glances = self
+            .chats
+            .approval_computer()
+            .zip(meeting)
+            .map(|(computer, meeting)| meeting.approval_glances(computer))
+            .unwrap_or_default();
+        self.chats.approval_glances(glances);
     }
 
     pub fn check_refusal_names(&mut self, facts: &phone_feature::Facts) {
@@ -964,7 +986,7 @@ impl Chatting {
                 fonsos: facts.fonsos.clone(),
                 projects: facts.projects.clone(),
                 saved: facts.saved.clone(),
-                language: facts.language,
+                language: self.chats.language(),
                 version: facts.app_version.clone(),
             });
         if self.refusal_names != names {
@@ -981,6 +1003,7 @@ impl Chatting {
         let key = &facts.computer(self.chats.refusal_at()?)?.key;
         let names = phone_feature::causes::KnownNames::new(facts, key);
         let mut view = names.view("occipital");
+        view.language = self.chats.language();
         view.fonso = self
             .whose_is_open()
             .and_then(Whose::fonso)
@@ -1042,7 +1065,13 @@ mod tests {
     #[test]
     fn a_profile_changes_inherited_levels_but_not_explicit_picks() {
         let now = Time::unanchored(0, 0, 0);
-        let mut chats = Chatting::new(Zone::Local, Vec::new(), Vec::new(), None);
+        let mut chats = Chatting::new(
+            Zone::Local,
+            sentences::Language::English,
+            Vec::new(),
+            Vec::new(),
+            None,
+        );
         let open = |chats: &mut Chatting, fonso: &str, number| {
             chats.opens(
                 OpenChat {

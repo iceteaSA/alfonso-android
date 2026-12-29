@@ -40,7 +40,7 @@ fn child() {
     let key = alerts.key().ok().flatten().map(|_| known_key());
     let answer = alerts.alert(&sent(), key.as_ref(), &[] as &[&str], THEN);
     match &answer.action {
-        Action::Show(show) => println!("shown: {} {:?}", show.text, show.not_opened),
+        Action::Show(show) => println!("shown: {} {:?}", english(&show.text), show.not_opened),
         other => println!("other: {other:?}"),
     }
     println!("done: {:?}", alerts.done(answer.receipt));
@@ -129,7 +129,10 @@ fn on_a_full_phone_the_alert_shows_anyway() {
         let alerts = Alerts::new(folder.path(), APP);
         let answer = alerts.alert(&sent(), Some(&known_key()), &["b"], THEN);
         match answer.action {
-            Action::Show(show) => assert_eq!((&*show.text, show.not_opened), ("And now?", None)),
+            Action::Show(show) => assert_eq!(
+                (english(&show.text).as_str(), show.not_opened),
+                ("And now?", None)
+            ),
             other => {
                 assert_eq!(other, Action::Nothing(Why::NotNewer));
                 assert!(
@@ -151,7 +154,10 @@ fn an_alert_that_nobody_has_seen_shows_again_whenever_the_process_ends() {
         let answer = alerts.alert(&sent(), Some(&known_key()), &["b"], THEN);
         match answer.action {
             Action::Show(show) => {
-                assert_eq!((&*show.text, show.not_opened), ("And now?", None));
+                assert_eq!(
+                    (english(&show.text).as_str(), show.not_opened),
+                    ("And now?", None)
+                );
                 assert!(alerts.tap(&show.ticket.unwrap().to_hex()).is_some());
             }
             other => {
@@ -187,7 +193,7 @@ fn between_two_steps_nothing_is_lost_and_at_worst_something_shows_twice() {
     phone.restart();
     // It's on the screen, but nobody has remembered it. The same tag takes its own place.
     phone.get(&sent());
-    assert_eq!(phone.texts(), [("a", "And now?")]);
+    assert_eq!(phone.texts(), [("a", "And now?".to_owned())]);
     phone.restart();
     assert_eq!(nothing(phone.get(&sent())), Why::NotNewer);
 

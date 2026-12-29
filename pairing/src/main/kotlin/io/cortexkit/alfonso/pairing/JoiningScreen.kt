@@ -93,7 +93,7 @@ fun JoiningScreen(
         is Page.SignIn -> SignInPage(page, signedOut, lost, isAtAddress, { isAtAddress = it }, does, goes)
         is Page.EmailCode -> EmailCodePage(page, does = does)
         is Page.Joining -> JoiningPage(page, does)
-        is Page.WaitingForApproval -> WaitingPage(page, does)
+        is Page.WaitingForApproval -> WaitingPage(page, does, goes)
         is Page.NoComputer -> NoComputerPage(page, phone, account, unfinished, does, goes, trouble, noComputer, camera)
         is Page.Pairing -> PairingPage(page, does)
         is Page.Paired -> PairedPage(page, does, goes)

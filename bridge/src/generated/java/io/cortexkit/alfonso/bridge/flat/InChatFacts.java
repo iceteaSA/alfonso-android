@@ -51,6 +51,11 @@ public final class InChatFacts extends Table {
   public int fonsosLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InChatNamedFonso.Vector fonsosVector() { return fonsosVector(new io.cortexkit.alfonso.bridge.flat.InChatNamedFonso.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InChatNamedFonso.Vector fonsosVector(io.cortexkit.alfonso.bridge.flat.InChatNamedFonso.Vector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords approvals(int j) { return approvals(new io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords(), j); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords approvals(io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords obj, int j) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int approvalsLength() { int o = __offset(36); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords.Vector approvalsVector() { return approvalsVector(new io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords.Vector approvalsVector(io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords.Vector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInChatFacts(FlatBufferBuilder builder,
       int whoseOffset,
@@ -68,8 +73,10 @@ public final class InChatFacts extends Table {
       int stopsOffset,
       boolean isCurrent,
       int looking,
-      int fonsosOffset) {
-    builder.startTable(16);
+      int fonsosOffset,
+      int approvalsOffset) {
+    builder.startTable(17);
+    InChatFacts.addApprovals(builder, approvalsOffset);
     InChatFacts.addFonsos(builder, fonsosOffset);
     InChatFacts.addStops(builder, stopsOffset);
     InChatFacts.addTrouble(builder, troubleOffset);
@@ -89,7 +96,7 @@ public final class InChatFacts extends Table {
     return InChatFacts.endInChatFacts(builder);
   }
 
-  public static void startInChatFacts(FlatBufferBuilder builder) { builder.startTable(16); }
+  public static void startInChatFacts(FlatBufferBuilder builder) { builder.startTable(17); }
   public static void addWhose(FlatBufferBuilder builder, int whoseOffset) { builder.addOffset(0, whoseOffset, 0); }
   public static void addLevel(FlatBufferBuilder builder, int level) { builder.addByte(1, (byte) level, (byte) 0); }
   public static void addShows(FlatBufferBuilder builder, int showsOffset) { builder.addOffset(2, showsOffset, 0); }
@@ -108,6 +115,9 @@ public final class InChatFacts extends Table {
   public static void addFonsos(FlatBufferBuilder builder, int fonsosOffset) { builder.addOffset(15, fonsosOffset, 0); }
   public static int createFonsosVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFonsosVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addApprovals(FlatBufferBuilder builder, int approvalsOffset) { builder.addOffset(16, approvalsOffset, 0); }
+  public static int createApprovalsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startApprovalsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInChatFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // whose

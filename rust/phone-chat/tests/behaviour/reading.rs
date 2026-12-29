@@ -808,6 +808,37 @@ fn a_chat_that_is_in_no_backup_is_asked_for_again_only_when_it_is_opened() {
 }
 
 /// A kept copy looks like a finished page, and the Fonso may be in the middle of something.
+/// Nothing is tried again by the phone, so the person has to know what to do. What was read stays, and it's all there again once the
+/// two are paired anew.
+#[test]
+fn a_chat_says_that_its_computer_does_not_know_this_phone_any_more() {
+    let mut world = with(6);
+    world.open(Aim::Usual);
+    world.run(5_000);
+    let shows = |world: &World| world.phone.screen.facts.shows.clone();
+    assert_eq!(shows(&world), Shows::Chat);
+    let text = world.phone.text();
+    let refuses = |refuses| Event::RefusesPhone {
+        computer: STUDIO,
+        refuses,
+    };
+    world.disconnect(STUDIO);
+    world.give(refuses(true));
+    world.phone.fetch();
+    assert_eq!(shows(&world), Shows::Closed(Why::RefusesPhone));
+    assert_eq!(world.phone.text(), text);
+
+    // Another computer that does so says nothing about this chat.
+    world.give(refuses(false));
+    world.connect(STUDIO);
+    world.give(Event::RefusesPhone {
+        computer: WORKSHOP,
+        refuses: true,
+    });
+    world.run(5_000);
+    assert_eq!(shows(&world), Shows::Chat);
+}
+
 #[test]
 fn a_kept_copy_is_not_current_until_its_computer_has_said_everything() {
     let mut world = with(40);

@@ -1,7 +1,7 @@
 //! Makes the facts that pages already have available to the shared cause words.
 
 pub use phone_causes::{
-    APP_LANGUAGE, Command, Language, Leads, Names, Of, Quoted, Reasons, Trouble, View, known_name,
+    Command, Language, Leads, Names, Of, Quoted, Reasons, Trouble, View, app_language, known_name,
 };
 
 use std::sync::Arc;
@@ -111,9 +111,4 @@ impl Names for KnownNames<'_> {
         }
         .map(str::to_owned)
     }
-}
-
-/// The application resource language is shared by causes, approvals and the start of sign-in.
-pub fn app_language(code: &str) -> Option<&'static str> {
-    (Language::from_tag(code) == Some(APP_LANGUAGE)).then_some(APP_LANGUAGE.tag())
 }

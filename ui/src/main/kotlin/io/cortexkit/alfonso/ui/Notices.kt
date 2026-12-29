@@ -68,7 +68,7 @@ fun NoticeCard(by: SentBy, title: Words?, text: Words?, onTap: () -> Unit, end: 
             if (text != null) {
                 val look = if (title == null) TextLook.cardTitle else TextLook.second
                 BasicText(
-                    text.shown, Modifier.padding(top = if (title == null) 8.dp else 3.dp).across(text).says(text),
+                    remember(text) { text.annotated() }, Modifier.padding(top = if (title == null) 8.dp else 3.dp).across(text).says(text),
                     LocalLook.current.style(look).merge(color = if (title == null) colors.ink else colors.soft, textDirection = text.direction),
                     onTextLayout = { isCut = it.hasVisualOverflow }, maxLines = if (title == null) 3 else 2, overflow = TextOverflow.Ellipsis,
                 )

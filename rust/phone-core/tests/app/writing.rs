@@ -3,8 +3,8 @@
 use std::collections::BTreeMap;
 use std::sync::Mutex;
 
-use phone_core::chat_outbox::{ComputerId, State, WaitsFor};
-use phone_core::{Error, Kind, NotRun, OnMessage, Refusal, View};
+use phone_core::chat_outbox::{ComputerId, State, WaitsFor, Why};
+use phone_core::{Away, Error, Kind, NotRun, OnMessage, Refusal, Report, View};
 
 use crate::changing::Manner;
 use crate::computer::Service;
@@ -449,6 +449,98 @@ fn a_message_waits_for_a_move_even_when_the_phone_restarts_offline() {
     let arrived = &world.writer.views.arrived;
     assert_eq!(arrived.len(), 1);
     assert_eq!(arrived[0].id, message.as_str());
+}
+
+#[test]
+fn a_phone_refused_live_stops_the_message_but_keeps_its_id_for_a_retry() {
+    let mut world = writing(1, 1, 1);
+    world
+        .manners
+        .insert(0, Manner::DoesNotRun(NotRun::NotReady));
+    let message = world.sends(0, "Hello".into(), Vec::new());
+    world.run(10 * SECOND);
+    assert!(matches!(
+        world.unarrived()[0].message.state,
+        State::Waiting { .. }
+    ));
+    let link = world.last_numbers_of_links().unwrap();
+    world.refuses_phone.insert(0, Away::RemovedByComputer);
+    world.report(Report::LinkAway(link, Some(Away::RemovedByComputer)));
+    world.break_session(0, 0);
+    world.run(SECOND);
+    let pending = world.unarrived();
+    assert!(
+        matches!(
+            pending[0].message.state,
+            State::Stopped {
+                why: Why::NotPaired,
+                ..
+            }
+        ),
+        "{pending:?}"
+    );
+    world.refuses_phone.clear();
+    world.manners.clear();
+    world.change_network(0);
+    world.run(10 * SECOND);
+    assert!(world.writer.views.arrived.is_empty());
+    world.does_with_own(&message, OnMessage::SendAgain);
+    world.run(MINUTE);
+    assert_eq!(world.writer.views.arrived.len(), 1);
+    assert_eq!(world.writer.views.arrived[0].id, message.as_str());
+}
+
+#[test]
+fn a_phone_refused_at_the_handshake_stops_the_message_that_waited_offline() {
+    let mut world = writing(1, 1, 1);
+    world.lose_network();
+    let message = world.sends(0, "Hello".into(), Vec::new());
+    world.run(10 * SECOND);
+    assert!(matches!(
+        world.unarrived()[0].message.state,
+        State::Waiting { .. }
+    ));
+    world.refuses_phone.insert(0, Away::NotPaired);
+    world.change_network(0);
+    world.run(10 * SECOND);
+    let pending = world.unarrived();
+    assert_eq!(pending[0].message.id, message);
+    assert!(
+        matches!(
+            pending[0].message.state,
+            State::Stopped {
+                why: Why::NotPaired,
+                ..
+            }
+        ),
+        "{pending:?}"
+    );
+}
+
+#[test]
+fn a_phone_refused_after_a_start_still_says_the_message_may_have_arrived() {
+    let mut world = writing(1, 1, 1);
+    world.manners.insert(0, Manner::LosesTheAnswer);
+    let message = world.sends(0, "Hello".into(), Vec::new());
+    world.run(3 * SECOND);
+    assert!(!world.writer.enqueue_handoffs.is_empty());
+    world.end_core();
+    world.refuses_phone.insert(0, Away::RemovedByComputer);
+    world.go_front_unopened();
+    world.open();
+    world.run(10 * SECOND);
+    let pending = world.unarrived();
+    assert_eq!(pending[0].message.id, message);
+    assert!(
+        matches!(
+            pending[0].message.state,
+            State::Stopped {
+                why: Why::MayHaveArrived,
+                ..
+            }
+        ),
+        "{pending:?}"
+    );
 }
 
 #[test]

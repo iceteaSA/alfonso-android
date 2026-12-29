@@ -502,6 +502,7 @@ object PermissionWords {
         val computers = question.choices.filterIsInstance<Choice.Only>().map { it.computer }
         return when (choice) {
             Choice.Everywhere -> Heading(say(R.string.perm_all_computers), atTheBeginning(computers)?.let { say(R.string.name_alone, it) })
+            is Choice.These -> Heading(say(R.string.perm_these_computers), atTheBeginning(choice.computers)?.let { say(R.string.name_alone, it) })
             is Choice.Only -> {
                 val others = computers.filter { it.key != choice.computer.key }
                 Heading(
@@ -518,6 +519,7 @@ object PermissionWords {
     /** What stands on the button. It always says where. */
     fun yes(choice: Choice, question: Question): Sentence = when (choice) {
         Choice.Everywhere -> say(if (question.change == Change.Revoke) R.string.perm_yes_all else R.string.perm_yes_again_all)
+        is Choice.These -> say(if (question.change == Change.Revoke) R.string.perm_yes_these else R.string.perm_yes_again_these)
         is Choice.Only -> say(if (question.change == Change.Revoke) R.string.perm_yes_on else R.string.perm_yes_again_on, inside(choice.computer))
     }
 

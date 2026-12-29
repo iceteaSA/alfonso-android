@@ -78,8 +78,8 @@ button “Decline”
 == phone-approval basal-flow-install-cards-served-v1.2 flow-secrets-phone-get 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “sample-vault”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “sample-vault”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 1 min”
 text “Runs on studio”
 text “Version 1”
@@ -143,6 +143,753 @@ text “return 1;”
 button “Approve”
 button “Decline”
 
+== phone-approval bot-grants-served-v1.3 issue-label-cards 0
+heading “A Fonso asks, On studio, agent_example_one”
+button “Close”
+heading “Allow this access?”
+text “Expires in 21 h 59 min”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, example-org/alpha”
+text “github:example-org/alpha”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “On another computer · 00000000”
+text “Until you revoke it”
+button “Allow until revoked”
+button “Decline”
+
+== phone-approval bot-grants-served-v1.3 issue-label-cards 1
+heading “A Fonso asks, On studio, agent_example_one”
+button “Close”
+heading “Allow this access?”
+text “Expires in 21 h 59 min”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0000”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0000”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0001”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0001”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0002”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0002”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0003”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0003”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0004”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0004”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0005”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0005”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0006”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0006”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0007”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0007”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+button “Allow until revoked”
+button “Decline”
+heading “A Fonso asks, On studio, agent_example_one”
+button “Close”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0006”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0006”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0007”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0007”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0008”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0008”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0009”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0009”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0010”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0010”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0011”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0011”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0012”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0012”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0013”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0013”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Scroll to the end to see what you allow.”
+button “Scroll down to allow”
+button “Decline”
+heading “A Fonso asks, On studio, agent_example_one”
+button “Close”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0012”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0012”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0013”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0013”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0014”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0014”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0015”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0015”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0016”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0016”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0017”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0017”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0018”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0018”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0019”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0019”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “Scroll to the end to see what you allow.”
+button “Scroll down to allow”
+button “Decline”
+heading “A Fonso asks, On studio, agent_example_one”
+button “Close”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0019”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0019”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0020”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0020”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0021”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0021”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0022”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0022”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0023”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0023”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0024”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0024”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0025”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0025”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0026”
+text “Scroll to the end to see what you allow.”
+button “Scroll down to allow”
+button “Decline”
+heading “A Fonso asks, On studio, agent_example_one”
+button “Close”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0025”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0025”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0026”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0026”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0027”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0027”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0028”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0028”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0029”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0029”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0030”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0030”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0031”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0031”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0032”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0032”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Scroll to the end to see what you allow.”
+button “Scroll down to allow”
+button “Decline”
+heading “A Fonso asks, On studio, agent_example_one”
+button “Close”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0031”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0031”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0032”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0032”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0033”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0033”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0034”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0034”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0035”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0035”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0036”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0036”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0037”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0037”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0038”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0038”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Scroll to the end to see what you allow.”
+button “Scroll down to allow”
+button “Decline”
+heading “A Fonso asks, On studio, agent_example_one”
+button “Close”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0034”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0035”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0035”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0036”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0036”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0037”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0037”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0038”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0038”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0039”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0039”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0040”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0040”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr…rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0041”
+text “github:ooooooooooooooooooooooooooooooooooooooo/rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr0041”
+text “Change, Change”
+text “Change, Delete harmful comments from strangers”
+text “Change, Set labels on other people's issues”
+text “Read, Read”
+text “Send, Send”
+text “Send, Start test runs and releases”
+text “Send, Cancel and repeat test runs”
+text “On another computer · 00000000”
+text “Until you revoke it”
+text “Scroll to the end to see what you allow.”
+button “Scroll down to allow”
+button “Decline”
+
+== phone-approval bot-grants-served-v1.3 issue-label-cards 2
+heading “A Fonso asks, On studio, agent_example_one”
+button “Close”
+heading “Allow this access?”
+text “Expires in 23 h 59 min”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, example-org/alpha”
+text “github:example-org/alpha”
+text “Change, Set labels on other people's issues”
+text “agent_example_one, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20418”
+text “Repository, example-org/beta”
+text “github:example-org/beta”
+text “Change, Set labels on other people's issues”
+text “agent_example_two, A Fonso this phone doesn’t know”
+text “Bot, It has no name that this phone can check.”
+text “github_app:20419”
+text “Repository, example-org/gamma”
+text “github:example-org/gamma”
+text “Change, Set labels on other people's issues”
+text “On another computer · 00000000”
+text “Until you revoke it”
+button “Allow until revoked”
+button “Decline”
+
 == phone-approval bot-grants-served-v1 cases 0
 heading “A Fonso asks, On studio, agent_4444444444444444”
 button “Close”
@@ -194,7 +941,7 @@ button “Decline”
 == phone-approval bot-grants-served-v1 cases 9
 heading “A Fonso asks, On studio, agent-example”
 button “Close”
-heading “Keep these permissions?”
+heading “Keep this permission?”
 text “agent-example, A Fonso this phone doesn’t know”
 text “Bot, It has no name that this phone can check.”
 text “github_app:20418”
@@ -559,7 +1306,7 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 == phone-approval bot-grants-served-v1 cases 10
 heading “A Fonso asks, On studio, agent-example”
 button “Close”
-heading “Keep these permissions?”
+heading “Keep this permission?”
 text “Expires in 9 min”
 text “agent-example, A Fonso this phone doesn’t know”
 text “Bot, It has no name that this phone can check.”
@@ -941,7 +1688,7 @@ button “Decline”
 == phone-approval bot-grants-served-v1 named-cards 0
 heading “Cedar asks, On studio, agent_example_a”
 button “Close”
-heading “Keep these permissions?”
+heading “Keep this permission?”
 text “Expires in 23 h 59 min”
 text “agent_example_a, Cedar”
 text “Bot, example-one-alfonso”
@@ -1005,7 +1752,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On another computer · 00000000”
 text “Until you revoke it”
-text “install-example-0, The flow “example-flow-0”, version 1”
+text “install-example-0, The automation “example-flow-0”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET requests”
@@ -1013,7 +1760,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On another computer · 00000000”
 text “Until you revoke it”
-text “install-example-1, The flow “example-flow-1”, version 1”
+text “install-example-1, The automation “example-flow-1”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET requests”
@@ -1021,7 +1768,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On another computer · 00000000”
 text “Until you revoke it”
-text “install-example-2, The flow “example-flow-2”, version 1”
+text “install-example-2, The automation “example-flow-2”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -1029,7 +1776,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On another computer · 00000000”
 text “Until you revoke it”
-text “install-example-3, The flow “example-flow-3”, version 1”
+text “install-example-3, The automation “example-flow-3”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only POST requests”
@@ -1037,7 +1784,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On another computer · 00000000”
 text “Until you revoke it”
-text “install-example-4, The flow “example-flow-4”, version 1”
+text “install-example-4, The automation “example-flow-4”, version 1”
 text “Saved key, OpenAI (example-team)”
 text “Send, Use this secret”
 text “Only POST requests”
@@ -1240,6 +1987,25 @@ heading “Projects, PROJECTS”
 text “garden”
 text “Declined, Jan 1, 12:00 AM”
 
+== phone-approval config-plan-authors-v1 project-decline-does 0
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+text “It doesn’t count until you approve it.”
+heading “Unnamed service, UNNAMED SERVICE”
+text “example-tools /wait”
+text “1800, 8100”
+text “Default, Project setting”
+text “Applies right away”
+text “garden”
+text “Changed while a command of one of a Fonso’s workers ran., agent_fedcba9876543210, The worker wrote: “Raise the wait for the long build””
+text “A person or another program changed it, too.”
+heading “Projects, PROJECTS”
+text “garden”
+text “If you keep the approved ones, the file stays as it is and its new values have no effect.”
+button “Use the new settings with your fingerprint”
+button “Keep the approved ones”
+
 == phone-approval config-plan-authors-v1 two-changes 0
 heading “Approval needed, On studio”
 button “Close”
@@ -1262,6 +2028,246 @@ heading “Projects, PROJECTS”
 text “garden”
 button “Approve with your fingerprint”
 button “Undo the changes”
+
+== phone-approval config-plan-filed-v1 own-file 0
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “a, A”
+text “Lines”
+text “100, 200”
+text “Changed by a Fonso, agent_11111111111111111111111111111111”
+text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
+button “Exact values”
+heading “When it takes effect, WHEN IT TAKES EFFECT”
+text “Unnamed service”
+text “Applies right away”
+text “All new settings of Unnamed service take effect together.”
+text “The complete generation activates only after every required transition and readiness check finishes.”
+text “Allowed, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 own-file 1
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “a, A”
+text “Lines”
+text “100, 200”
+text “Changed by a Fonso, agent_11111111111111111111111111111111”
+text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
+button “Exact values”
+heading “When it takes effect, WHEN IT TAKES EFFECT”
+text “Unnamed service”
+text “Applies right away”
+text “All new settings of Unnamed service take effect together.”
+text “The complete generation activates only after every required transition and readiness check finishes.”
+text “Declined, Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 own-file 4
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “a, A”
+text “Lines”
+text “100, 200”
+text “Changed by a Fonso, agent_11111111111111111111111111111111”
+text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
+button “Exact values”
+heading “When it takes effect, WHEN IT TAKES EFFECT”
+text “Unnamed service”
+text “Applies right away”
+text “All new settings of Unnamed service take effect together.”
+text “The complete generation activates only after every required transition and readiness check finishes.”
+text “Allowed on another device, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 own-file 5
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “a, A”
+text “Lines”
+text “100, 200”
+text “Changed by a Fonso, agent_11111111111111111111111111111111”
+text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
+button “Exact values”
+heading “When it takes effect, WHEN IT TAKES EFFECT”
+text “Unnamed service”
+text “Applies right away”
+text “All new settings of Unnamed service take effect together.”
+text “The complete generation activates only after every required transition and readiness check finishes.”
+text “Declined on another device, Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 own-file 6
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+text “It doesn’t count until you approve it.”
+heading “a, A”
+text “Lines”
+text “100, 200”
+text “Changed by a Fonso, agent_11111111111111111111111111111111”
+text “Changed while a command of one of a Fonso’s workers ran., agent_22222222222222222222222222222222, The worker wrote: “Tidy the settings””
+button “Exact values”
+heading “When it takes effect, WHEN IT TAKES EFFECT”
+text “Unnamed service”
+text “Applies right away”
+text “All new settings of Unnamed service take effect together.”
+text “The complete generation activates only after every required transition and readiness check finishes.”
+button “Approve with your fingerprint”
+button “Undo the change”
+
+== phone-approval config-plan-filed-v1 project-file-with-decline-does 0
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “a, A”
+text “Lines”
+text “100, 200”
+text “Changed by a Fonso, agent_11111111111111111111111111111111”
+button “Exact values”
+heading “Settings files, SETTINGS FILES”
+text “/home/example/repos/project/.cortexkit/a.jsonc, Project, Accepts this file as it is now”
+heading “Projects, PROJECTS”
+text “A”
+text “Allowed, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 project-file-with-decline-does 1
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “a, A”
+text “Lines”
+text “100, 200”
+text “Changed by a Fonso, agent_11111111111111111111111111111111”
+button “Exact values”
+heading “Settings files, SETTINGS FILES”
+text “/home/example/repos/project/.cortexkit/a.jsonc, Project, Accepts this file as it is now”
+heading “Projects, PROJECTS”
+text “A”
+text “Declined, Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 project-file-with-decline-does 4
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “a, A”
+text “Lines”
+text “100, 200”
+text “Changed by a Fonso, agent_11111111111111111111111111111111”
+button “Exact values”
+heading “Settings files, SETTINGS FILES”
+text “/home/example/repos/project/.cortexkit/a.jsonc, Project, Accepts this file as it is now”
+heading “Projects, PROJECTS”
+text “A”
+text “Allowed on another device, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 project-file-with-decline-does 5
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “a, A”
+text “Lines”
+text “100, 200”
+text “Changed by a Fonso, agent_11111111111111111111111111111111”
+button “Exact values”
+heading “Settings files, SETTINGS FILES”
+text “/home/example/repos/project/.cortexkit/a.jsonc, Project, Accepts this file as it is now”
+heading “Projects, PROJECTS”
+text “A”
+text “Declined on another device, Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 project-file-with-decline-does 6
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+text “It doesn’t count until you approve it.”
+heading “a, A”
+text “Lines”
+text “100, 200”
+text “Changed by a Fonso, agent_11111111111111111111111111111111”
+button “Exact values”
+heading “Projects, PROJECTS”
+text “A”
+heading “Parts this app can’t show, PARTS THIS APP CAN’T SHOW”
+text “files”
+text “If you keep the approved ones, the file stays as it is and its new values have no effect.”
+text “There’s more in this request than this version of Alfonso can show, so it can’t be allowed here.”
+button “Keep the approved ones”
+
+== phone-approval config-plan-filed-v1 project-file-with-decline-does 7
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+text “It doesn’t count until you approve it.”
+heading “a, A”
+text “Lines”
+text “100, 200”
+text “Changed by a Fonso, agent_11111111111111111111111111111111”
+button “Exact values”
+heading “Settings files, SETTINGS FILES”
+text “/home/example/repos/project/.cortexkit/a.jsonc, Project, Accepts this file as it is now”
+heading “Projects, PROJECTS”
+text “A”
+text “If you keep the approved ones, the file stays as it is and its new values have no effect.”
+button “Use the new settings with your fingerprint”
+button “Keep the approved ones”
+
+== phone-approval config-plan-filed-v1 service-settings 0
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “CortexKit service, CORTEXKIT SERVICE”
+text “Ask before restarting or stopping modules”
+text “Off, On”
+text “It isn’t known who changed it.”
+button “Exact values”
+text “Allowed, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 service-settings 1
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “CortexKit service, CORTEXKIT SERVICE”
+text “Ask before restarting or stopping modules”
+text “Off, On”
+text “It isn’t known who changed it.”
+button “Exact values”
+text “Declined, Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 service-settings 4
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “CortexKit service, CORTEXKIT SERVICE”
+text “Ask before restarting or stopping modules”
+text “Off, On”
+text “It isn’t known who changed it.”
+button “Exact values”
+text “Allowed on another device, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 service-settings 5
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+heading “CortexKit service, CORTEXKIT SERVICE”
+text “Ask before restarting or stopping modules”
+text “Off, On”
+text “It isn’t known who changed it.”
+button “Exact values”
+text “Declined on another device, Jan 1, 12:00 AM”
+
+== phone-approval config-plan-filed-v1 service-settings 6
+heading “Approval needed, On studio”
+button “Close”
+heading “A setting was changed in CortexKit’s files”
+text “It doesn’t count until you approve it.”
+heading “CortexKit service, CORTEXKIT SERVICE”
+text “Ask before restarting or stopping modules”
+text “Off, On”
+text “It isn’t known who changed it.”
+button “Exact values”
+button “Approve with your fingerprint”
+button “Undo the change”
 
 == phone-approval config-plan-local-v1.1 local-approve 0
 heading “Approval needed, On studio”
@@ -1466,6 +2472,7 @@ text “off, on”
 text “Default, Project setting”
 text “Applies right away”
 text “example-project”
+text “The approval couldn’t be verified. Nothing was changed.”
 button “Approve with your fingerprint”
 button “Undo the change”
 
@@ -2700,7 +3707,7 @@ text “From Service Connections”
 button “Send”
 button “Don't send”
 
-== phone-approval phone-ordinary-cards-v1 consent 0
+== phone-approval phone-ordinary-cards-v1.7 consent 0
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the orchard notes in Cedar Browser?”
@@ -2713,7 +3720,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1 consent 2
+== phone-approval phone-ordinary-cards-v1.7 consent 2
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the orchard notes in Cedar Browser?”
@@ -2723,7 +3730,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1 consent 3
+== phone-approval phone-ordinary-cards-v1.7 consent 3
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Share the orchard list with Cedar?”
@@ -2733,7 +3740,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1 consent 4
+== phone-approval phone-ordinary-cards-v1.7 consent 4
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Change the orchard watering schedule?”
@@ -2746,7 +3753,7 @@ text “From Browser and Computer Use”
 button “Allow once, Verify it’s you to approve”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1 consent 6
+== phone-approval phone-ordinary-cards-v1.7 consent 6
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Change the orchard watering schedule?”
@@ -2756,7 +3763,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1 consent 7
+== phone-approval phone-ordinary-cards-v1.7 consent 7
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Change the orchard watering schedule?”
@@ -2766,7 +3773,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1 consent 8
+== phone-approval phone-ordinary-cards-v1.7 consent 8
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Read the orchard weather log?”
@@ -2776,7 +3783,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1 consent 11
+== phone-approval phone-ordinary-cards-v1.7 consent 11
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Download the orchard soil report?”
@@ -2786,7 +3793,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1 consent 13
+== phone-approval phone-ordinary-cards-v1.7 consent 13
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Rename the orchard notes file?”
@@ -2796,7 +3803,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1 consent 14
+== phone-approval phone-ordinary-cards-v1.7 consent 14
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Export the orchard calendar?”
@@ -2806,7 +3813,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Expired without an answer, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1 consent 16
+== phone-approval phone-ordinary-cards-v1.7 consent 16
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the spring orchard notes”
@@ -2816,7 +3823,7 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1 consent 17
+== phone-approval phone-ordinary-cards-v1.7 consent 17
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the updated spring orchard notes”
@@ -2829,7 +3836,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1 consent 20
+== phone-approval phone-ordinary-cards-v1.7 consent 20
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Export the autumn orchard list”
@@ -2842,7 +3849,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1 consent 21
+== phone-approval phone-ordinary-cards-v1.7 consent 21
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Export the autumn orchard list”
@@ -2855,7 +3862,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1 consent 22
+== phone-approval phone-ordinary-cards-v1.7 consent 22
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Keep the orchard dashboard open?”
@@ -2868,7 +3875,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1 consent 23
+== phone-approval phone-ordinary-cards-v1.7 consent 23
 heading “Cedar asks, On every computer, Asked on studio, agent-cedar”
 button “Close”
 heading “Sync orchard settings on every computer?”
@@ -2881,7 +3888,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1 consent 28
+== phone-approval phone-ordinary-cards-v1.7 consent 28
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Allow Cedar to ring the orchard bell?”
@@ -2894,7 +3901,7 @@ text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
 
-== phone-approval phone-ordinary-cards-v1 macos-permission 0
+== phone-approval phone-ordinary-cards-v1.7 macos-permission 0
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “macOS permission”
@@ -2904,7 +3911,7 @@ text “Reason, Open System Settings, Privacy & Security, Files and Folders, the
 text “From Agent Foundational Toolkit”
 text “Nothing to answer here. The details below say what to do.”
 
-== phone-approval phone-ordinary-cards-v1 macos-permission 3
+== phone-approval phone-ordinary-cards-v1.7 macos-permission 3
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “macOS permission”
@@ -2914,7 +3921,7 @@ text “Reason, Open System Settings, Privacy & Security, Files and Folders, the
 text “From Agent Foundational Toolkit”
 text “Withdrawn before you answered, Jan 15, 8:00 AM”
 
-== phone-approval phone-ordinary-cards-v1 refusals 0
+== phone-approval phone-ordinary-cards-v1.7 refusals 0
 heading “Cedar asks, On studio, agent-cedar”
 button “Close”
 heading “Open the orchard ledger?”
@@ -2926,6 +3933,352 @@ text “orchard.example, Site”
 text “From Browser and Computer Use”
 button “Allow once”
 button “Don't allow”
+
+== phone-approval phone-ordinary-cards-v1.7 refusals 1
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Fonso permission”
+text “Cedar wants to read /example/orchard/ledger.csv”
+text “If you don’t answer: “Don't allow””
+text “Action, Reads files”
+text “/example/orchard/ledger.csv, Files and folders”
+text “Reason, Read the orchard ledger”
+text “From Agent Foundational Toolkit”
+button “Allow once”
+button “Always allow reading ledger.csv”
+button “Don't allow”
+
+== phone-approval phone-ordinary-cards-v1.7 refusals 2
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Open the winter orchard ledger?”
+text “Allow Cedar to open the winter orchard ledger?”
+text “Expires in 1 s”
+text “If you don’t answer: “Don't allow””
+text “Cedar Browser”
+text “orchard.example, Site”
+text “From Browser and Computer Use”
+button “Allow once”
+button “Don't allow”
+
+== phone-approval phone-ordinary-cards-v1.7 sandbox-escape 0
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 4 min”
+text “If you don’t answer: “Don't run””
+text “ls -la /example/cedar-orchard”
+text “/example/cedar-orchard”
+text “/example/bin/sh”
+text “Shell command”
+text “Why, in Cedar’s words”
+text “List the orchard folder outside the sandbox”
+button “Run once”
+button “Don't run”
+
+== phone-approval phone-ordinary-cards-v1.7 sandbox-escape 1
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “ls -la /example/cedar-orchard”
+text “/example/cedar-orchard”
+text “/example/bin/sh”
+text “Shell command”
+text “Why, in Cedar’s words”
+text “List the orchard folder outside the sandbox”
+text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 sandbox-escape 2
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “ls -la /example/cedar-orchard”
+text “/example/cedar-orchard”
+text “/example/bin/sh”
+text “Shell command”
+text “Why, in Cedar’s words”
+text “List the orchard folder outside the sandbox”
+text “Already answered: “Don't run”, Jan 15, 8:00 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 sandbox-escape 3
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 4 min”
+text “If you don’t answer: “Don't run””
+text “ls -la /example/cedar-orchard”
+text “/example/cedar-orchard”
+text “/example/bin/sh”
+text “Shell command”
+text “Why, in Cedar’s words”
+text “List the orchard folder outside the sandbox”
+heading “From now on, FROM NOW ON”
+text “/example/cedar-orchard, Project”
+text “/example/bin/cedar-inventory, /example/bin/cedar-report, Programs”
+button “Always allow these programs for this project”
+text “The Fonso can make these programs run any code, through their options or the project’s build files, with your full access.”
+button “Run once”
+button “Don't run”
+
+== phone-approval phone-ordinary-cards-v1.7 sandbox-escape 5
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “ls -la /example/cedar-orchard”
+text “/example/cedar-orchard”
+text “/example/bin/sh”
+text “Shell command”
+text “Why, in Cedar’s words”
+text “List the orchard folder outside the sandbox”
+heading “From now on, FROM NOW ON”
+text “/example/cedar-orchard, Project”
+text “/example/bin/cedar-inventory, /example/bin/cedar-report, Programs”
+text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 sandbox-escape 6
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 4 min”
+text “If you don’t answer: “Don't run””
+text “ls -la /example/cedar-orchard”
+text “/example/cedar-orchard”
+text “/example/bin/sh”
+text “Shell command”
+text “Why, in Cedar’s words”
+text “List the orchard folder outside the sandbox”
+button “Run once, Verify it’s you to approve”
+button “Don't run”
+
+== phone-approval phone-ordinary-cards-v1.7 sandbox-escape 11
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “ls -la /example/cedar-orchard”
+text “/example/cedar-orchard”
+text “/example/bin/sh”
+text “Shell command”
+text “Why, in Cedar’s words”
+text “List the orchard folder outside the sandbox”
+text “Expired without an answer, Jan 15, 8:01 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 sandbox-escape 12
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “ls -la /example/cedar-orchard”
+text “/example/cedar-orchard”
+text “/example/bin/sh”
+text “Shell command”
+text “Why, in Cedar’s words”
+text “List the orchard folder outside the sandbox”
+text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:01 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 target-id 0
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Send an email”
+text “Cedar wants to send the harvest list to the orchard club.”
+text “Expires in 1 s”
+text “If you don’t answer: “Don't allow””
+text “Mail”
+text “Subject, Harvest list”
+text “From Service Connections”
+button “Allow once”
+button “Don't allow”
+
+== phone-approval phone-ordinary-cards-v1.7 target-id 1
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Send an email”
+text “Cedar wants to send the harvest list to the orchard club.”
+text “Expires in 1 s”
+text “If you don’t answer: “Don't allow””
+text “Mail”
+text “Subject, Harvest list”
+text “From Service Connections”
+button “Allow once”
+button “Don't allow”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 0
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Fonso permission”
+text “Cedar wants to read /example/orchard/plan.md”
+text “If you don’t answer: “Don't allow””
+text “Action, Reads files”
+text “/example/orchard/plan.md, Files and folders”
+text “Reason, Read the watering plan”
+text “From Agent Foundational Toolkit”
+button “Allow once”
+button “Always allow reading plan.md”
+button “Don't allow”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 1
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Fonso permission”
+text “Cedar wants to read /example/orchard/plan.md”
+text “Action, Reads files”
+text “/example/orchard/plan.md, Files and folders”
+text “Reason, Read the watering plan”
+text “From Agent Foundational Toolkit”
+text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 2
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Fonso permission”
+text “Cedar wants to change /example/orchard/notes.md”
+text “If you don’t answer: “Don't allow””
+text “Action, Changes files”
+text “/example/orchard/notes.md, Files and folders”
+text “Reason, Update the harvest notes”
+text “From Agent Foundational Toolkit”
+button “Allow once”
+button “Always allow changes to notes.md”
+button “Don't allow”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 3
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Fonso permission”
+text “Cedar wants to change /example/orchard/notes.md”
+text “Action, Changes files”
+text “/example/orchard/notes.md, Files and folders”
+text “Reason, Update the harvest notes”
+text “From Agent Foundational Toolkit”
+text “Already answered: “Always allow changes to notes.md”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 4
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Fonso permission”
+text “Cedar wants to run: ls -la /example/cedar-orchard”
+text “If you don’t answer: “Don't allow””
+text “Action, Runs a command”
+text “Command, ls -la /example/cedar-orchard”
+text “Reason, Prune the orchard branches”
+text “From Agent Foundational Toolkit”
+button “Allow once”
+button “Don't allow”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 5
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Fonso permission”
+text “Cedar wants to run: ls -la /example/cedar-orchard”
+text “Action, Runs a command”
+text “Command, ls -la /example/cedar-orchard”
+text “Reason, Prune the orchard branches”
+text “From Agent Foundational Toolkit”
+text “Already answered: “Don't allow”, Jan 15, 8:00 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 6
+heading “One of Cedar’s workers asks, On studio, agent-cedar”
+button “Close”
+heading “Worker permission”
+text “River wants to read /example/orchard/seeds.csv”
+text “If you don’t answer: “Don't allow””
+text “Action, Reads files”
+text “/example/orchard/seeds.csv, Files and folders”
+text “Reason, Read the seed inventory”
+text “Fonso's note, River needs the seed inventory for the spring plan”
+text “From Agent Foundational Toolkit”
+button “Allow once”
+button “Until this worker ends, allow reading seeds.csv”
+button “Don't allow”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 7
+heading “One of Cedar’s workers asks, On studio, agent-cedar”
+button “Close”
+heading “Worker permission”
+text “River wants to read /example/orchard/seeds.csv”
+text “Action, Reads files”
+text “/example/orchard/seeds.csv, Files and folders”
+text “Reason, Read the seed inventory”
+text “Fonso's note, River needs the seed inventory for the spring plan”
+text “From Agent Foundational Toolkit”
+text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 8
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Fonso permission”
+text “Cedar wants to read /example/orchard/repeat.md”
+text “Action, Reads files”
+text “/example/orchard/repeat.md, Files and folders”
+text “Reason, Read the pruning notes”
+text “From Agent Foundational Toolkit”
+text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 10
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Fonso permission”
+text “Cedar wants to read /example/orchard/withdrawn.md”
+text “Action, Reads files”
+text “/example/orchard/withdrawn.md, Files and folders”
+text “Reason, Read the compost log”
+text “From Agent Foundational Toolkit”
+text “Withdrawn before you answered, Jan 15, 8:00 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 11
+heading “A quick session asks, On studio”
+button “Close”
+heading “Session permission”
+text “A quick session wants to read /example/orchard/summary.txt”
+text “If you don’t answer: “Don't allow””
+text “Action, Reads files”
+text “/example/orchard/summary.txt, Files and folders”
+text “Reason, Read today's orchard summary”
+text “From Agent Foundational Toolkit”
+button “Allow once”
+button “Don't allow”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 13
+heading “A quick session asks, On studio”
+button “Close”
+heading “Session permission”
+text “A quick session wants to read /example/orchard/summary.txt”
+text “Action, Reads files”
+text “/example/orchard/summary.txt, Files and folders”
+text “Reason, Read today's orchard summary”
+text “From Agent Foundational Toolkit”
+text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 14
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Fonso permission”
+text “Cedar wants to change /example/orchard/irrigation.conf”
+text “If you don’t answer: “Don't allow””
+text “Action, Changes files”
+text “/example/orchard/irrigation.conf, Files and folders”
+text “Reason, Change the irrigation configuration”
+text “From Agent Foundational Toolkit”
+button “Allow once, Verify it’s you to approve”
+button “Always allow changes to irrigation.conf, Verify it’s you to approve”
+button “Don't allow”
+
+== phone-approval phone-ordinary-cards-v1.7 tool-permission 16
+heading “Cedar asks, On studio, agent-cedar”
+button “Close”
+heading “Fonso permission”
+text “Cedar wants to change /example/orchard/irrigation.conf”
+text “Action, Changes files”
+text “/example/orchard/irrigation.conf, Files and folders”
+text “Reason, Change the irrigation configuration”
+text “From Agent Foundational Toolkit”
+text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
 == phone-approval phone-ordinary-cards-v1 refusals 1
 heading “Cedar asks, On studio, agent-cedar”
@@ -2939,19 +4292,6 @@ text “Reason, Read the orchard ledger”
 text “From Agent Foundational Toolkit”
 button “Allow once”
 button “Allow for this task”
-button “Don't allow”
-
-== phone-approval phone-ordinary-cards-v1 refusals 2
-heading “Cedar asks, On studio, agent-cedar”
-button “Close”
-heading “Open the winter orchard ledger?”
-text “Allow Cedar to open the winter orchard ledger?”
-text “Expires in 1 s”
-text “If you don’t answer: “Don't allow””
-text “Cedar Browser”
-text “orchard.example, Site”
-text “From Browser and Computer Use”
-button “Allow once”
 button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 sandbox-escape 0
@@ -3074,32 +4414,6 @@ text “Shell command”
 text “Why, in Cedar’s words”
 text “List the orchard folder outside the sandbox”
 text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:01 AM”
-
-== phone-approval phone-ordinary-cards-v1 target-id 0
-heading “Cedar asks, On studio, agent-cedar”
-button “Close”
-heading “Send an email”
-text “Cedar wants to send the harvest list to the orchard club.”
-text “Expires in 1 s”
-text “If you don’t answer: “Don't allow””
-text “Mail”
-text “Subject, Harvest list”
-text “From Service Connections”
-button “Allow once”
-button “Don't allow”
-
-== phone-approval phone-ordinary-cards-v1 target-id 1
-heading “Cedar asks, On studio, agent-cedar”
-button “Close”
-heading “Send an email”
-text “Cedar wants to send the harvest list to the orchard club.”
-text “Expires in 1 s”
-text “If you don’t answer: “Don't allow””
-text “Mail”
-text “Subject, Harvest list”
-text “From Service Connections”
-button “Allow once”
-button “Don't allow”
 
 == phone-approval phone-ordinary-cards-v1 tool-permission 0
 heading “Cedar asks, On studio, agent-cedar”
@@ -3276,6 +4590,210 @@ text “Reason, Change the irrigation configuration”
 text “From Agent Foundational Toolkit”
 text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 
+== phone-approval sandbox-escape-v1.6 always 0
+heading “Lark asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+heading “From now on, FROM NOW ON”
+text “/example/orchard, Project”
+text “/example/bin/inventory, /example/bin/report, Programs”
+text “/example/orchard-spring / /example/orchard-autumn, Also in this project’s other worktrees”
+text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval sandbox-escape-v1.6 always 1
+heading “Lark asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+heading “From now on, FROM NOW ON”
+text “/example/orchard, Project”
+text “/example/bin/inventory, /example/bin/report, Programs”
+text “Already answered: “Always allow these programs for this project”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval sandbox-escape-v1.6 always 2
+heading “Lark asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+heading “From now on, FROM NOW ON”
+text “/example/orchard, Project”
+text “/example/bin/inventory, /example/bin/report, Programs”
+box “/example/orchard-spring / /example/orchard-autumn, Also in this project’s other worktrees”, off
+button “Always allow these programs for this project”
+text “The Fonso can make these programs run any code, through their options or the project’s build files, with your full access.”
+button “Run once”
+button “Don't run”
+
+== phone-approval sandbox-escape-v1.6 always 3
+heading “Lark asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+button “Run once”
+button “Don't run”
+
+== phone-approval sandbox-escape-v1.6 cases 0
+heading “Lark asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+text “Already answered: “Don't run”, Jan 15, 8:00 AM”
+
+== phone-approval sandbox-escape-v1.6 cases 1
+heading “One of Lark’s workers asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+button “Run once, Verify it’s you to approve”
+button “Don't run”
+
+== phone-approval sandbox-escape-v1.6 cases 2
+heading “One of Lark’s workers asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+button “Run once”
+button “Don't run”
+
+== phone-approval sandbox-escape-v1.6 cases 3
+heading “One of Lark’s workers asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval sandbox-escape-v1.6 development 0
+heading “Lark asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+button “Run once, Verify it’s you to approve”
+button “Don't run”
+
+== phone-approval sandbox-escape-v1.6 development 1
+heading “Lark asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
+
+== phone-approval sandbox-escape-v1.6 partly-read 0
+heading “Lark asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “AFT couldn't read every part of this command, so it may use files that aren't shown here.”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+button “Run once, Verify it’s you to approve”
+button “Don't run”
+
+== phone-approval sandbox-escape-v1.6 partly-read 1
+heading “Lark asks, On studio, agent-lark”
+button “Close”
+heading “Run one command outside the sandbox?”
+text “Runs outside the sandbox, with full access to your logins and files.”
+text “Expires in 9 min”
+text “If you don’t answer: “Don't run””
+text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
+text “AFT couldn't read every part of this command, so it may use files that aren't shown here.”
+text “/example/orchard”
+text “/example/bin/sh”
+text “If allowed, it keeps running in the background.”
+text “Shell command”
+text “Why, in Lark’s words”
+text “Show the inventory report in the example folder.”
+button “Run once”
+button “Don't run”
+
 == phone-approval sandbox-escape-v1 always 0
 heading “Lark asks, On studio, agent-lark”
 button “Close”
@@ -3284,7 +4802,7 @@ text “Runs outside the sandbox, with full access to your logins and files.”
 text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
@@ -3302,7 +4820,7 @@ text “Runs outside the sandbox, with full access to your logins and files.”
 text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
@@ -3321,7 +4839,7 @@ text “If you don’t answer: “Don't run””
 text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
@@ -3344,7 +4862,7 @@ text “If you don’t answer: “Don't run””
 text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
@@ -3359,7 +4877,7 @@ text “Runs outside the sandbox, with full access to your logins and files.”
 text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
@@ -3375,7 +4893,7 @@ text “If you don’t answer: “Don't run””
 text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
@@ -3392,7 +4910,7 @@ text “If you don’t answer: “Don't run””
 text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
@@ -3407,38 +4925,7 @@ text “Runs outside the sandbox, with full access to your logins and files.”
 text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
-text “Shell command”
-text “Why, in Lark’s words”
-text “Show the inventory report in the example folder.”
-text “Already answered: “Run once”, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
-
-== phone-approval sandbox-escape-v1 development 0
-heading “Lark asks, On studio, agent-lark”
-button “Close”
-heading “Run one command outside the sandbox?”
-text “Runs outside the sandbox, with full access to your logins and files.”
-text “Expires in 9 min”
-text “If you don’t answer: “Don't run””
-text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
-text “/example/orchard”
-text “/example/bin/sh”
-text “Keeps running after you answer.”
-text “Shell command”
-text “Why, in Lark’s words”
-text “Show the inventory report in the example folder.”
-button “Run once, Verify it’s you to approve”
-button “Don't run”
-
-== phone-approval sandbox-escape-v1 development 1
-heading “Lark asks, On studio, agent-lark”
-button “Close”
-heading “Run one command outside the sandbox?”
-text “Runs outside the sandbox, with full access to your logins and files.”
-text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
-text “/example/orchard”
-text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
@@ -3455,7 +4942,7 @@ text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  �
 text “AFT couldn't read every part of this command, so it may use files that aren't shown here.”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
@@ -3473,7 +4960,7 @@ text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  �
 text “AFT couldn't read every part of this command, so it may use files that aren't shown here.”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
@@ -3490,7 +4977,7 @@ text “If you don’t answer: “Don't run””
 text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in Lark’s words”
 text “Show the inventory report in the example folder.”
@@ -3643,7 +5130,7 @@ text “Runs outside the sandbox, with full access to your logins and files.”
 text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in the Fonso’s words”
 text “Show the inventory report in the example folder.”
@@ -3659,7 +5146,7 @@ text “If you don’t answer: “Don't run””
 text “  printf '%s\n' 'Garden inventory' / 	printf '%s\n' 'End of example'  ”
 text “/example/orchard”
 text “/example/bin/sh”
-text “Keeps running after you answer.”
+text “If allowed, it keeps running in the background.”
 text “Shell command”
 text “Why, in the Fonso’s words”
 text “Show the inventory report in the example folder.”
@@ -3762,6 +5249,95 @@ text “/tmp/file, Paths”
 text “Reason, Inspect file”
 text “Fonso's note, Please decide”
 text “From Agent Foundational Toolkit”
+text “Already answered: “Allow for this task”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
+
+== phone-approval tool-permission-v1.5 access-escalated-phone-get-after-answer-reply 0
+heading “A worker asks, On studio, agent”
+button “Close”
+heading “Worker permission”
+text “An AFT worker wants to read 1 path: /x/y”
+text “Operation, read”
+text “/x/y, Paths”
+text “Reason, Inspect the requested path”
+text “/x/y, Pattern”
+text “Lead agent's note, Please approve this read”
+text “From AFT”
+text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
+
+== phone-approval tool-permission-v1.5 access-escalated-phone-get-after-head-deny-reply 0
+heading “A worker asks, On studio, agent”
+button “Close”
+heading “Worker permission”
+text “An AFT worker wants to read 1 path: /tmp/alternative”
+text “Operation, read”
+text “/tmp/alternative, Paths”
+text “Reason, Inspect file”
+text “/tmp/alternative, Pattern”
+text “Lead agent's note, Please decide”
+text “From AFT”
+text “A Fonso declined it, Jan 1, 12:00 AM”
+
+== phone-approval tool-permission-v1.5 access-escalated-phone-get-after-worker-withdraw-reply 0
+heading “A worker asks, On studio, agent”
+button “Close”
+heading “Worker permission”
+text “An AFT worker wants to read 1 path: /x/y”
+text “Operation, read”
+text “/x/y, Paths”
+text “Reason, Inspect the requested path”
+text “/x/y, Pattern”
+text “From AFT”
+text “Withdrawn before you answered, Jan 1, 12:00 AM”
+
+== phone-approval tool-permission-v1.5 operator-app-answer-reply 0
+heading “A Fonso asks, On studio, agent”
+button “Close”
+heading “Worker permission”
+text “An AFT agent wants to run: pwd”
+text “Operation, exec”
+text “Command, pwd”
+text “Reason, Inspect directory”
+text “Pattern, pwd”
+text “From AFT”
+text “Already answered: “Allow once”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
+
+== phone-approval tool-permission-v1.5 phone-get-escalated-reply 0
+heading “A worker asks, On studio, agent”
+button “Close”
+heading “Worker permission”
+text “An AFT worker wants to read 1 path: /tmp/file”
+text “If you don’t answer: “Don't allow””
+text “Operation, read”
+text “/tmp/file, Paths”
+text “Reason, Inspect file”
+text “/tmp/file, Pattern”
+text “Lead agent's note, Please decide”
+text “From AFT”
+button “Allow once”
+button “Allow for this task”
+button “Don't allow”
+
+== phone-approval tool-permission-v1.5 phone-macos-reply 0
+heading “A Fonso asks, On studio, agent”
+button “Close”
+heading “macOS permission”
+text “Terminal needs macOS permission to access /protected”
+text “/protected, Paths”
+text “Reason, Open System Settings, Privacy & Security, Files and Folders”
+text “From AFT”
+text “Nothing to answer here. The details below say what to do.”
+
+== phone-approval tool-permission-v1.5 phone-settled-reply 0
+heading “A worker asks, On studio, agent”
+button “Close”
+heading “Worker permission”
+text “An AFT worker wants to read 1 path: /tmp/file”
+text “Operation, read”
+text “/tmp/file, Paths”
+text “Reason, Inspect file”
+text “/tmp/file, Pattern”
+text “Lead agent's note, Please decide”
+text “From AFT”
 text “Already answered: “Allow for this task”, Waiting for the Fonso to act on it., Jan 1, 12:00 AM”
 
 == phone-approval transient-preview-once-v1 decline 0
@@ -4160,8 +5736,8 @@ button “Close”
 heading “Settings on studio”
 text “Expires in 4 min”
 heading “Settings files, SETTINGS FILES”
-text “/home/example/repos/project/.cortexkit/example-module.jsonc, Project, Accepts that this file is gone”
-text “/home/example/repos/project-second-checkout/.cortexkit/example-module.jsonc, Project, Accepts this file as it was changed by hand”
+text “/home/example/repos/project/.cortexkit/example-module.jsonc, Project, Accepts that this file was already removed”
+text “/home/example/repos/project-second-checkout/.cortexkit/example-module.jsonc, Project, Accepts this file as it is now”
 button “Approve with your fingerprint”
 button “Decline”
 
@@ -4183,8 +5759,8 @@ heading “Settings on studio”
 text “Expires in 4 min”
 heading “Settings files, SETTINGS FILES”
 text “/home/example/repos/project/.cortexkit/example-module.jsonc, Project, Changes this file”
-text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it was changed by hand”
-text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file is gone”
+text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it is now”
+text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file was already removed”
 button “Approve with your fingerprint”
 button “Decline”
 
@@ -4206,8 +5782,8 @@ text “/home/example/.config/example/settings.jsonc”
 text “The settings file isn't valid JSON: expected a comma on line 3.”
 heading “Settings files, SETTINGS FILES”
 text “/home/example/repos/project/.cortexkit/example-module.jsonc, Project, Changes this file”
-text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it was changed by hand”
-text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file is gone”
+text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it is now”
+text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file was already removed”
 text “Allowed, The computer checks the approval before it changes anything., Jan 1, 12:00 AM”
 
 == phone-signed config-plan-files-v1 phone-approve 2
@@ -4230,8 +5806,8 @@ text “/home/example/.config/example/settings.jsonc”
 text “The settings file isn't valid JSON: expected a comma on line 3.”
 heading “Settings files, SETTINGS FILES”
 text “/home/example/repos/project/.cortexkit/example-module.jsonc, Project, Changes this file”
-text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it was changed by hand”
-text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file is gone”
+text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it is now”
+text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file was already removed”
 button “Approve with your fingerprint”
 button “Undo the change”
 
@@ -4253,8 +5829,8 @@ text “/home/example/.config/example/settings.jsonc”
 text “The settings file isn't valid JSON: expected a comma on line 3.”
 heading “Settings files, SETTINGS FILES”
 text “/home/example/repos/project/.cortexkit/example-module.jsonc, Project, Changes this file”
-text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it was changed by hand”
-text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file is gone”
+text “/home/example/repos/.cortexkit/example-module.jsonc, Workspace, Accepts this file as it is now”
+text “/home/example/repos/project/.cortexkit/another-module.jsonc, Project, Accepts that this file was already removed”
 text “Declined, Jan 1, 12:00 AM”
 
 == phone-signed config-plan-files-v1 phone-without-feature 0
@@ -4378,6 +5954,7 @@ text “off, on”
 text “Default, Project setting”
 text “Applies right away”
 text “example-project”
+text “The approval couldn’t be verified. Nothing was changed.”
 button “Approve with your fingerprint”
 button “Undo the change”
 
@@ -4399,8 +5976,8 @@ button “Undo the change”
 == phone-signed flow-install-entry-statements-v1 connect-phone 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “crash "watcher"”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “crash "watcher"”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -4419,8 +5996,8 @@ text “Declined, Nov 14, 10:13 PM”
 == phone-signed flow-install-entry-statements-v1 connect-phone 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “crash "watcher"”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “crash "watcher"”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 23 h 59 min”
 text “Runs on studio”
 text “Version 7”
@@ -4441,8 +6018,8 @@ button “Decline”
 == phone-signed flow-install-entry-statements-v1 credential-phone 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “crash "watcher"”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “crash "watcher"”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -4460,8 +6037,8 @@ text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 == phone-signed flow-install-entry-statements-v1 credential-phone 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “crash "watcher"”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “crash "watcher"”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 23 h 59 min”
 text “Runs on studio”
 text “Version 7”
@@ -4481,8 +6058,8 @@ button “Decline”
 == phone-signed flow-install-entry-statements-v1 mixed-paired-desktop 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “crash "watcher"”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “crash "watcher"”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -4511,8 +6088,8 @@ text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 == phone-signed flow-install-entry-statements-v1 mixed-paired-desktop 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “crash "watcher"”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “crash "watcher"”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 9 min”
 text “Runs on studio”
 text “Version 7”
@@ -4543,8 +6120,8 @@ button “Decline”
 == phone-signed flow-install-grants-v1 fleet-bound-credential 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -4579,8 +6156,8 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 == phone-signed flow-install-grants-v1 fleet-bound-credential 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -4615,8 +6192,8 @@ text “Declined on another device, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 fleet-bound-credential 2
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 23 h 59 min”
 text “Runs on studio”
 text “Version 7”
@@ -4653,8 +6230,8 @@ button “Decline”
 == phone-signed flow-install-grants-v1 fleet-bound-credential 5
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -4689,8 +6266,8 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 fleet-bound-credential 6
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -4725,8 +6302,8 @@ text “Declined, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 fleet-connect-only 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -4762,8 +6339,8 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 == phone-signed flow-install-grants-v1 fleet-connect-only 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -4799,8 +6376,8 @@ text “Declined on another device, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 fleet-connect-only 2
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 23 h 59 min”
 text “Runs on studio”
 text “Version 7”
@@ -4838,8 +6415,8 @@ button “Decline”
 == phone-signed flow-install-grants-v1 fleet-connect-only 5
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -4875,8 +6452,8 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 fleet-connect-only 6
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -4912,12 +6489,12 @@ text “Declined, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 fleet-mixed-flow-and-connection-batch 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -4956,12 +6533,12 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 == phone-signed flow-install-grants-v1 fleet-mixed-flow-and-connection-batch 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5000,13 +6577,13 @@ text “Declined on another device, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 fleet-mixed-flow-and-connection-batch 2
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 23 h 59 min”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5046,12 +6623,12 @@ button “Decline”
 == phone-signed flow-install-grants-v1 fleet-mixed-flow-and-connection-batch 5
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5090,12 +6667,12 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 fleet-mixed-flow-and-connection-batch 6
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5134,12 +6711,12 @@ text “Declined, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 one-key 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5154,12 +6731,12 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 == phone-signed flow-install-grants-v1 one-key 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5174,13 +6751,13 @@ text “Declined on another device, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 one-key 2
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 9 min”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5196,12 +6773,12 @@ button “Decline”
 == phone-signed flow-install-grants-v1 one-key 5
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5216,12 +6793,12 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 one-key 6
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5236,12 +6813,12 @@ text “Declined, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 two-keys 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5249,7 +6826,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -5262,12 +6839,12 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 == phone-signed flow-install-grants-v1 two-keys 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5275,7 +6852,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -5288,13 +6865,13 @@ text “Declined on another device, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 two-keys 2
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 9 min”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5302,7 +6879,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -5316,12 +6893,12 @@ button “Decline”
 == phone-signed flow-install-grants-v1 two-keys 5
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5329,7 +6906,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -5342,12 +6919,12 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 two-keys 6
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5355,7 +6932,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -5368,12 +6945,12 @@ text “Declined, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 vault-declared 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5406,12 +6983,12 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 == phone-signed flow-install-grants-v1 vault-declared 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5444,13 +7021,13 @@ text “Declined on another device, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 vault-declared 2
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 23 h 59 min”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5484,12 +7061,12 @@ button “Decline”
 == phone-signed flow-install-grants-v1 vault-declared 5
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5522,12 +7099,12 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v1 vault-declared 6
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5560,13 +7137,13 @@ text “Declined, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v2 one-key-and-connection 4
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 23 h 59 min”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5606,12 +7183,12 @@ button “Decline”
 == phone-signed flow-install-grants-v2 real-two-keys 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5620,7 +7197,7 @@ text “Sent only to api.openai.com/v1”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai:example-team”
 text “Send, Use this secret”
@@ -5653,12 +7230,12 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 == phone-signed flow-install-grants-v2 real-two-keys 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5667,7 +7244,7 @@ text “Sent only to api.openai.com/v1”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai:example-team”
 text “Send, Use this secret”
@@ -5700,12 +7277,12 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v2 real-two-keys 3
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5714,7 +7291,7 @@ text “Sent only to api.openai.com/v1”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai:example-team”
 text “Send, Use this secret”
@@ -5747,13 +7324,13 @@ text “Declined, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v2 real-two-keys 4
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 23 h 59 min”
 text “Runs on Study computer · 00000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai”
 text “Send, Use this secret”
@@ -5762,7 +7339,7 @@ text “Sent only to api.openai.com/v1”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “Saved key, It has no name that this phone can check.”
 text “credential:apikey:openai:example-team”
 text “Send, Use this secret”
@@ -5796,12 +7373,12 @@ button “Decline”
 == phone-signed flow-install-grants-v2 rsa-answer 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5809,7 +7386,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -5828,13 +7405,13 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v2 signature-list-member 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 9 min”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5842,7 +7419,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -5862,13 +7439,13 @@ button “Decline”
 == phone-signed flow-install-grants-v2 signature-list-member 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 9 min”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5876,7 +7453,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -5896,12 +7473,12 @@ button “Decline”
 == phone-signed flow-install-grants-v2 two-keys-and-connection 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5909,7 +7486,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -5928,12 +7505,12 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 == phone-signed flow-install-grants-v2 two-keys-and-connection 3
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5941,7 +7518,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -5960,13 +7537,13 @@ text “Declined, Jan 15, 8:00 AM”
 == phone-signed flow-install-grants-v2 two-keys 4
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 9 min”
 text “Runs on Study computer · 10000000”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -5974,7 +7551,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -5988,8 +7565,8 @@ button “Decline”
 == phone-signed flow-install-secrets-v1 allow 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -6012,8 +7589,8 @@ text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 == phone-signed flow-install-secrets-v1 decline 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -6036,8 +7613,8 @@ text “Declined, Nov 14, 10:13 PM”
 == phone-signed flow-install-secrets-v1 phone-get 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 9 min”
 text “Runs on studio”
 text “Version 7”
@@ -6062,8 +7639,8 @@ button “Decline”
 == phone-signed flow-install-secrets-v2 allow 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on another computer”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -6084,8 +7661,8 @@ text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 == phone-signed flow-install-secrets-v2 phone-get 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 9 min”
 text “Runs on another computer”
 text “Version 7”
@@ -6210,7 +7787,7 @@ button “Decline”
 == phone-signed grant-card-alternatives-v1 cases 19
 heading “Approval needed, On studio”
 button “Close”
-heading “Answer this on another device.”
+heading “This request can only be declined.”
 text “Expires in 9 min”
 text “This request contradicts itself, so it can’t be allowed. Decline it.”
 button “Decline”
@@ -6448,7 +8025,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6471,7 +8048,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6495,7 +8072,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6510,7 +8087,7 @@ button “Decline”
 == phone-signed grant-card-batch-v2 signature-list-member 3
 heading “Cedar asks, On studio, agent-A”
 button “Close”
-heading “Keep these permissions?”
+heading “Keep this permission?”
 text “Expires in 9 min”
 text “agent-A, Cedar only”
 text “github-token, Secret”
@@ -6533,7 +8110,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-0, The flow “example-flow-0”, version 1”
+text “install-example-0, The automation “example-flow-0”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET requests”
@@ -6541,7 +8118,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-1, The flow “example-flow-1”, version 1”
+text “install-example-1, The automation “example-flow-1”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET requests”
@@ -6549,7 +8126,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-2, The flow “example-flow-2”, version 1”
+text “install-example-2, The automation “example-flow-2”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6557,7 +8134,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-3, The flow “example-flow-3”, version 1”
+text “install-example-3, The automation “example-flow-3”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only POST requests”
@@ -6565,7 +8142,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-4, The flow “example-flow-4”, version 1”
+text “install-example-4, The automation “example-flow-4”, version 1”
 text “Saved key, OpenAI (example-team)”
 text “Send, Use this secret”
 text “Only POST requests”
@@ -6587,7 +8164,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-0, The flow “example-flow-0”, version 1”
+text “install-example-0, The automation “example-flow-0”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET requests”
@@ -6595,7 +8172,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-1, The flow “example-flow-1”, version 1”
+text “install-example-1, The automation “example-flow-1”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET requests”
@@ -6603,7 +8180,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-2, The flow “example-flow-2”, version 1”
+text “install-example-2, The automation “example-flow-2”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6611,7 +8188,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-3, The flow “example-flow-3”, version 1”
+text “install-example-3, The automation “example-flow-3”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only POST requests”
@@ -6619,7 +8196,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-4, The flow “example-flow-4”, version 1”
+text “install-example-4, The automation “example-flow-4”, version 1”
 text “Saved key, OpenAI (example-team)”
 text “Send, Use this secret”
 text “Only POST requests”
@@ -6641,7 +8218,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-0, The flow “example-flow-0”, version 1”
+text “install-example-0, The automation “example-flow-0”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET requests”
@@ -6649,7 +8226,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-1, The flow “example-flow-1”, version 1”
+text “install-example-1, The automation “example-flow-1”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET requests”
@@ -6657,7 +8234,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-2, The flow “example-flow-2”, version 1”
+text “install-example-2, The automation “example-flow-2”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6665,7 +8242,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-3, The flow “example-flow-3”, version 1”
+text “install-example-3, The automation “example-flow-3”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only POST requests”
@@ -6673,7 +8250,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-4, The flow “example-flow-4”, version 1”
+text “install-example-4, The automation “example-flow-4”, version 1”
 text “Saved key, OpenAI (example-team)”
 text “Send, Use this secret”
 text “Only POST requests”
@@ -6696,7 +8273,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-0, The flow “example-flow-0”, version 1”
+text “install-example-0, The automation “example-flow-0”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET requests”
@@ -6704,7 +8281,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-1, The flow “example-flow-1”, version 1”
+text “install-example-1, The automation “example-flow-1”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET requests”
@@ -6712,7 +8289,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-2, The flow “example-flow-2”, version 1”
+text “install-example-2, The automation “example-flow-2”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6720,7 +8297,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-3, The flow “example-flow-3”, version 1”
+text “install-example-3, The automation “example-flow-3”, version 1”
 text “review-key, Secret”
 text “Send, Use this secret”
 text “Only POST requests”
@@ -6728,7 +8305,7 @@ text “Sent only to x.test/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 00000000”
 text “Until you revoke it”
-text “install-example-4, The flow “example-flow-4”, version 1”
+text “install-example-4, The automation “example-flow-4”, version 1”
 text “Saved key, OpenAI (example-team)”
 text “Send, Use this secret”
 text “Only POST requests”
@@ -6751,7 +8328,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6773,7 +8350,7 @@ text “Sent only to api.github.com/repos”
 text “Key goes in the Authorization header, as a bearer token”
 text “On Study computer · 10000000”
 text “Until you revoke it”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6788,7 +8365,7 @@ text “Declined, Jan 15, 8:00 AM”
 heading “Approval needed, On studio”
 button “Close”
 heading “Allow this access?”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6802,7 +8379,7 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 heading “Approval needed, On studio”
 button “Close”
 heading “Allow this access?”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6817,7 +8394,7 @@ heading “Approval needed, On studio”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6832,7 +8409,7 @@ button “Decline”
 heading “Approval needed, On studio”
 button “Close”
 heading “Allow this access?”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6846,7 +8423,7 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 heading “Approval needed, On studio”
 button “Close”
 heading “Allow this access?”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -6860,7 +8437,7 @@ text “Declined on another device, Jan 15, 8:00 AM”
 heading “Approval needed, On studio”
 button “Close”
 heading “Sign in to accounts.example.com with the saved login “site-password”?”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -6872,7 +8449,7 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 heading “Approval needed, On studio”
 button “Close”
 heading “Sign in to accounts.example.com with the saved login “site-password”?”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -6885,7 +8462,7 @@ heading “Approval needed, On studio”
 button “Close”
 heading “Sign in to accounts.example.com with the saved login “site-password”?”
 text “Expires in 9 min”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -6898,7 +8475,7 @@ button “Decline”
 heading “Approval needed, On studio”
 button “Close”
 heading “Sign in to accounts.example.com with the saved login “site-password”?”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -6910,7 +8487,7 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 heading “Approval needed, On studio”
 button “Close”
 heading “Sign in to accounts.example.com with the saved login “site-password”?”
-text “install-A, The flow “daily-fetch”, version 7”
+text “install-A, The automation “daily-fetch”, version 7”
 text “site-password, Secret”
 text “Send, Use this secret”
 text “Signs in at https://accounts.example.com”
@@ -7261,7 +8838,7 @@ text “Declined on another device, Jan 15, 8:00 AM”
 heading “Approval needed, On studio”
 button “Close”
 heading “Allow this access?”
-text “install-A, The flow “daily-fetch”, version 8”
+text “install-A, The automation “daily-fetch”, version 8”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -7276,7 +8853,7 @@ text “Allowed, Waiting for the Fonso to act on it., Jan 15, 8:00 AM”
 heading “Approval needed, On studio”
 button “Close”
 heading “Allow this access?”
-text “install-A, The flow “daily-fetch”, version 8”
+text “install-A, The automation “daily-fetch”, version 8”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -7292,7 +8869,7 @@ heading “Approval needed, On studio”
 button “Close”
 heading “Allow this access?”
 text “Expires in 9 min”
-text “install-A, The flow “daily-fetch”, version 8”
+text “install-A, The automation “daily-fetch”, version 8”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -7308,7 +8885,7 @@ button “Decline”
 heading “Approval needed, On studio”
 button “Close”
 heading “Allow this access?”
-text “install-A, The flow “daily-fetch”, version 8”
+text “install-A, The automation “daily-fetch”, version 8”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -7323,7 +8900,7 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Jan 15, 
 heading “Approval needed, On studio”
 button “Close”
 heading “Allow this access?”
-text “install-A, The flow “daily-fetch”, version 8”
+text “install-A, The automation “daily-fetch”, version 8”
 text “github-token, Secret”
 text “Send, Use this secret”
 text “Only GET and POST requests”
@@ -7543,6 +9120,274 @@ text “On another computer · 10000000”
 text “Until you revoke it”
 button “Allow until revoked”
 button “Decline”
+
+== phone-signed grant-hour-v1-pretag app-without-the-feature 0
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Declined on another device, Nov 14, 10:13 PM”
+
+== phone-signed grant-hour-v1-pretag app-without-the-feature 1
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “Expires in 24 h”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-signed grant-hour-v1-pretag app-without-the-feature 2
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Declined, Nov 14, 10:13 PM”
+
+== phone-signed grant-hour-v1-pretag key-card-other-choices 0
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Declined on another device, Nov 14, 10:18 PM”
+
+== phone-signed grant-hour-v1-pretag key-card-other-choices 1
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:18 PM”
+
+== phone-signed grant-hour-v1-pretag key-card-other-choices 5
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Declined, Nov 14, 10:18 PM”
+
+== phone-signed grant-hour-v1-pretag key-card-other-choices 6
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:18 PM”
+
+== phone-signed grant-hour-v1-pretag key-card 2
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “Expires in 23 h 55 min”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-signed grant-hour-v1-pretag login-card-in-its-last-hour 0
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Sign in to login.example.test with the saved login “example-login”?”
+text “agent-A, Cedar”
+text “example-login, Secret”
+text “Send, Sign in with this login”
+text “Signs in at https://login.example.test”
+text “The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed on another device, Waiting for the Fonso to act on it., Nov 15, 9:43 PM”
+
+== phone-signed grant-hour-v1-pretag login-card-in-its-last-hour 2
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Sign in to login.example.test with the saved login “example-login”?”
+text “Expires in 30 min”
+text “agent-A, Cedar”
+text “example-login, Secret”
+text “Send, Sign in with this login”
+text “Signs in at https://login.example.test”
+text “The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-signed grant-hour-v1-pretag login-card-in-its-last-hour 4
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Sign in to login.example.test with the saved login “example-login”?”
+text “agent-A, Cedar”
+text “example-login, Secret”
+text “Send, Sign in with this login”
+text “Signs in at https://login.example.test”
+text “The Fonso never sees the password. The computer types it into the sign-in form and presses the sign-in button.”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed, Waiting for the Fonso to act on it., Nov 15, 9:43 PM”
+
+== phone-signed grant-hour-v1-pretag time-refusals 0
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “Expires in 22 h”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+button “Allow once with your fingerprint”
+button “Decline”
+
+== phone-signed grant-hour-v1-pretag time-refusals 1
+heading “Cedar asks, On studio, agent-A”
+button “Close”
+heading “Allow this access?”
+text “agent-A, Cedar”
+text “Secret, key”
+text “Send, Use this secret”
+text “Sent only to api.example.test”
+text “Key goes in the Authorization header, as a bearer token”
+text “On Study computer · 22222222”
+heading “How long, HOW LONG”
+one of several “Once”, chosen
+one of several “For an hour after you allow it”, not chosen
+one of several “For a day”, not chosen
+one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
+one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
+text “Covers only this Fonso, not its workers.”
+text “Only on studio”
+text “Allowed, Waiting for the Fonso to act on it., Nov 15, 12:13 AM”
 
 == phone-signed local-secret-cards-served-v1.3 ssh-vault-get-pending 0
 heading “Approval needed, On studio”
@@ -7975,65 +9820,23 @@ button “Install”
 button “Don't install”
 
 == phone-signed secret-hour-v1 main-agent-card 0
-heading “Cedar asks, On studio, agent-A”
+heading “Approval needed, On studio”
 button “Close”
-heading “Allow this access?”
-text “agent-A, Cedar”
-text “Secret, key”
-text “Send, Use this secret”
-text “Sent only to api.example.test”
-text “Key goes in the Authorization header, as a bearer token”
-text “On Study computer · 22222222”
-heading “How long, HOW LONG”
-one of several “Once”, chosen
-one of several “For an hour after you allow it”, not chosen
-one of several “For a day”, not chosen
-one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
-one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
-text “Covers only this Fonso, not its workers.”
-text “Only on studio”
+heading “Answer this on another device.”
 text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-hour-v1 main-agent-card 1
-heading “Cedar asks, On studio, agent-A”
+heading “Approval needed, On studio”
 button “Close”
-heading “Allow this access?”
+heading “Answer this on another device.”
 text “Expires in 9 min”
-text “agent-A, Cedar”
-text “Secret, key”
-text “Send, Use this secret”
-text “Sent only to api.example.test”
-text “Key goes in the Authorization header, as a bearer token”
-text “On Study computer · 22222222”
-heading “How long, HOW LONG”
-one of several “Once”, chosen
-one of several “For an hour after you allow it”, not chosen
-one of several “For a day”, not chosen
-one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
-one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
-text “Covers only this Fonso, not its workers.”
-text “Only on studio”
-button “Allow once with your fingerprint”
+text “This request can’t be read here, so it can’t be allowed.”
 button “Decline”
 
 == phone-signed secret-hour-v1 main-agent-card 2
-heading “Cedar asks, On studio, agent-A”
+heading “Approval needed, On studio”
 button “Close”
-heading “Allow this access?”
-text “agent-A, Cedar”
-text “Secret, key”
-text “Send, Use this secret”
-text “Sent only to api.example.test”
-text “Key goes in the Authorization header, as a bearer token”
-text “On Study computer · 22222222”
-heading “How long, HOW LONG”
-one of several “Once”, chosen
-one of several “For an hour after you allow it”, not chosen
-one of several “For a day”, not chosen
-one of several “Until you revoke it · Covers only this Fonso, not its workers.”, not chosen
-one of several “Until you revoke it · Covers the Fonso and all its workers.”, not chosen
-text “Covers only this Fonso, not its workers.”
-text “Only on studio”
+heading “Answer this on another device.”
 text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 
 == phone-signed secret-hour-v1 worker-card 0
@@ -8089,8 +9892,8 @@ text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 == phone-signed secret-rule-port-v1 install-card 0
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -8113,8 +9916,8 @@ text “Allowed on another device, Waiting for the Fonso to act on it., Nov 14, 
 == phone-signed secret-rule-port-v1 install-card 1
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -8137,8 +9940,8 @@ text “Declined on another device, Nov 14, 10:13 PM”
 == phone-signed secret-rule-port-v1 install-card 2
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Expires in 9 min”
 text “Runs on studio”
 text “Version 7”
@@ -8163,8 +9966,8 @@ button “Decline”
 == phone-signed secret-rule-port-v1 install-card 3
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”
@@ -8187,8 +9990,8 @@ text “Allowed, Waiting for the Fonso to act on it., Nov 14, 10:13 PM”
 == phone-signed secret-rule-port-v1 install-card 4
 heading “Approval needed, On studio”
 button “Close”
-heading “Install the flow “daily-fetch”?”
-text “Allowing installs this version of the flow and lets it use everything listed, until it’s uninstalled or its version changes.”
+heading “Install the automation “daily-fetch”?”
+text “Allowing installs this version of the automation and lets it use everything listed, until it’s uninstalled or its version changes.”
 text “Runs on studio”
 text “Version 7”
 heading “What you allow, WHAT YOU ALLOW”

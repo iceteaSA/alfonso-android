@@ -27,16 +27,14 @@ public final class InApprovalCheck extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalCheck __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public String question() { int o = __offset(4); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer questionAsByteBuffer() { return __vector_as_bytebuffer(4, 1); }
-  public ByteBuffer questionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 4, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText question() { return question(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText question(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalWho who() { return who(new io.cortexkit.alfonso.bridge.flat.InApprovalWho()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalWho who(io.cortexkit.alfonso.bridge.flat.InApprovalWho obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalPlace place() { return place(new io.cortexkit.alfonso.bridge.flat.InApprovalPlace()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalPlace place(io.cortexkit.alfonso.bridge.flat.InApprovalPlace obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String option() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer optionAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer optionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText option() { return option(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalCardText option(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalCheckAbout about() { return about(new io.cortexkit.alfonso.bridge.flat.InApprovalCheckAbout()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalCheckAbout about(io.cortexkit.alfonso.bridge.flat.InApprovalCheckAbout obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 

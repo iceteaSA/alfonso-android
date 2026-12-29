@@ -149,7 +149,7 @@ fn only_an_envelope_with_a_paired_computers_key_opens() {
     assert_eq!(phone.get(&envelope("delivery", "a", &base64(&good))), {
         Action::Show(Box::new(phone.screen["a"].clone()))
     });
-    assert_eq!(phone.texts(), [("a", "Which?")]);
+    assert_eq!(phone.texts(), [("a", "Which?".to_owned())]);
 }
 
 #[test]
@@ -203,7 +203,7 @@ fn two_computers_with_one_key_are_told_apart_by_their_name() {
     assert!(at(&mut phone, "b", json!(OTHER_MACHINE)) == Some(of(LAPTOP, "b")));
     // The text doesn't say which one it was. It shows, and the bell has the things of both.
     assert!(at(&mut phone, "c", Value::Null) == Some(Target::Bell));
-    assert_eq!(phone.screen["c"].text, "Which?");
+    assert_eq!(english(&phone.screen["c"].text), "Which?");
     let refused = phone.hear(
         "delivery",
         "d",
@@ -294,7 +294,7 @@ fn what_cant_be_opened_never_hides_what_is_there() {
         nothing(phone.get(&other)),
         Why::IsThere(Some(NotOpened::OtherId))
     );
-    assert_eq!(phone.texts(), [("a", "Which?")]);
+    assert_eq!(phone.texts(), [("a", "Which?".to_owned())]);
     // A text about something else mustn't silence that either.
     assert_eq!(
         shown(phone.hear("delivery", "b", &question("b", 6, "Right?"))).text,
@@ -326,7 +326,7 @@ fn a_withdrawal_that_cant_be_used_does_nothing() {
             "{outer}"
         );
     }
-    assert_eq!(phone.texts(), [("a", "Which?")]);
+    assert_eq!(phone.texts(), [("a", "Which?".to_owned())]);
 }
 
 #[test]
@@ -369,7 +369,7 @@ fn only_something_newer_counts() {
     let old = json!({"kind": "retraction", "askId": "a", "eventAtMs": 4});
     assert_eq!(nothing(phone.hear("retraction", "a", &old)), Why::NotNewer);
     phone.hear("delivery", "a", &ask(6));
-    assert_eq!(phone.texts(), [("a", "At 6?")]);
+    assert_eq!(phone.texts(), [("a", "At 6?".to_owned())]);
     // Swiped away, it stays away.
     phone.screen.clear();
     assert_eq!(nothing(phone.hear("delivery", "a", &ask(6))), Why::NotNewer);
@@ -594,7 +594,7 @@ fn a_kind_from_the_future_shows_that_there_is_something() {
             assert_eq!(nothing(phone.hear(outer, id, &text(70))), Why::UnknownKind);
         }
     }
-    assert_eq!(phone.texts(), [("a", "Which?")]);
+    assert_eq!(phone.texts(), [("a", "Which?".to_owned())]);
 }
 
 #[test]
@@ -717,5 +717,5 @@ fn a_withdrawal_of_one_thing_never_takes_away_another() {
         Why::OfAnother
     );
     let _: Option<Ticket> = phone.screen["a"].ticket;
-    assert_eq!(phone.texts(), [("a", "Which?")]);
+    assert_eq!(phone.texts(), [("a", "Which?".to_owned())]);
 }

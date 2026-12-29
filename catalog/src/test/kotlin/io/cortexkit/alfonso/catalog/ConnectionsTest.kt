@@ -127,6 +127,7 @@ class ConnectionsTest : ScreenTest() {
     fun `small sheets of a connection`() {
         looks("173-setting", before = { taps("Write drafts") }, content = area(connections(gmail)))
         looks("173-rule", before = { taps("Juniper · Send mail") }, content = area(connections(gmail)))
+        looks("173-rule-every-time", before = { taps("Juniper · Read mail") }, content = area(connections(readsEveryTime)))
         val use = UsePage(uses[0], listOf(UseTarget(TargetKind.Address, words("orders@harbour-print.example"), ByRule("rule-1", mayMail))), null, Ending.Completed, null)
         looks("173-use", content = area(connections(gmail).copy(oneUse = use)))
     }

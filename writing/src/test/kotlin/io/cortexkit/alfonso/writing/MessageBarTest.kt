@@ -118,6 +118,8 @@ class MessageBarTest : ScreenTest() {
         looks("voice-stopped", Display.all) { Stand(rest.copy(strip = Strip.Stopped(id, Stopped.CutOff))) }
         looks("voice-nothing-said") { Stand(failed(Why.NothingSaid)) }
         looks("voice-limit", listOf(Display.Light, Display.Large)) { Stand(failed(Why.SpendingLimit("card"), card = "card")) }
+        looks("voice-limit-not-checked", listOf(Display.Light, Display.Large)) { Stand(failed(Why.SpendingNotChecked(unsettled = false))) }
+        looks("voice-limit-unsettled", listOf(Display.Light, Display.Large)) { Stand(failed(Why.SpendingNotChecked(unsettled = true))) }
         looks("voice-not-answering") { Stand(failed(Why.NotAnswering)) }
         looks("voice-language-not-supported", Display.all + Display.LargeDark) { Stand(failed(Why.LanguageNotSupported("zgh"))) }
         looks("voice-routing-not-ready", Display.all + Display.LargeDark) {

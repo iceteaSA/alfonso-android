@@ -32,7 +32,7 @@ use crate::events::{
     PostId, Request, SayId, Sdp,
 };
 use crate::limits::{ATTACH_TRIES, ATTACH_TRY, LAST_COUNT, SOON};
-use crate::page::Why;
+use crate::page::{Failure, Why};
 use crate::turn::Turn;
 use crate::wire::{self, Refusal};
 use crate::words::Said;
@@ -69,7 +69,7 @@ pub(crate) struct Google {
 pub(crate) enum Attached {
     NotYet,
     Yes,
-    Never(Why),
+    Never(Failure),
 }
 
 /// What a message of Google was about, for the call itself.
@@ -195,7 +195,7 @@ impl Google {
             return Attached::NotYet;
         }
         if self.attach_tries >= ATTACH_TRIES {
-            return Attached::Never(Why::CouldNotStart);
+            return Attached::Never(Why::CouldNotStart.into());
         }
         if is_here && self.attach.is_due(turn) {
             self.attach_tries += 1;
@@ -210,7 +210,7 @@ impl Google {
         match outcome {
             Outcome::Ran(Answer::Body(bytes)) => {
                 if !wire::is_started(bytes, &self.id, &self.interaction) {
-                    return Attached::Never(Why::CouldNotStart);
+                    return Attached::Never(Why::CouldNotStart.into());
                 }
                 self.is_attached = true;
                 return Attached::Yes;
@@ -218,7 +218,10 @@ impl Google {
             Outcome::Ran(Answer::Refused { code, detail }) => {
                 let refusal = Refusal::read(code.clone(), detail.as_deref());
                 if !refusal.passes() {
-                    return Attached::Never(refusal.why_not_started());
+                    return Attached::Never(Failure {
+                        why: refusal.why_not_started(),
+                        causes: refusal.causes,
+                    });
                 }
             }
             Outcome::DidNotRun => self.attach_tries -= 1,
@@ -339,7 +342,7 @@ impl Google {
 
     /// Takes the end of a question or a change. `None` if it isn't one of these.
     pub fn ended(&mut self, ask: AskId, outcome: &Outcome, turn: &mut Turn) -> Option<Attached> {
-        let after = |why: Option<Why>| why.map_or(Attached::NotYet, Attached::Never);
+        let after = |failure: Option<Failure>| failure.map_or(Attached::NotYet, Attached::Never);
         let pass = (self.pass).ended(ask, outcome, &self.model, &self.interaction, turn);
         if let Some(why) = pass {
             return Some(after(why));
@@ -352,7 +355,7 @@ impl Google {
         }
         // Without reports nobody would count what the call costs.
         let report = self.reports.ended(ask, outcome)?;
-        Some(after(report.is_err().then_some(Why::ComputerForgot)))
+        Some(after(report.is_err().then(|| Why::ComputerForgot.into())))
     }
 
     // ---- What is due ----

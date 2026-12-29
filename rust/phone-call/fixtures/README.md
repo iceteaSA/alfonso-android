@@ -1,6 +1,6 @@
 # Recorded exchanges about calls
 
-Unchanged copies, except for `made-up`, which nobody has recorded: see the README there. Each other folder has the name that it has at its source, and its own README there is part of the contract. The files
+Unchanged copies, except for `made-up`, which nobody has recorded: see the README there. Each other folder has the name that it has at its source. For `spend-limit-v1.3`, only the call exchanges and their checksums are copied. The files
 were made by the real programs with invented callers, Fonsos, models and keys; the network addresses in them are reserved for
 documentation.
 
@@ -9,6 +9,8 @@ documentation.
 | `phone-gpt-live-v1` | `colliculus`, `samples/phone-gpt-live-v1` | the token, the watch and the end of a call of the kind `openai_live` |
 | `phone-gemini-live-v1` | `colliculus`, `samples/phone-gemini-live-v1` at the tag `phone-gemini-live-v1.4` | the token, the beginning, the voice's questions, the reports, the watch and the end of a call of the kind `gemini_live`, with both of Google's models |
 | `head-reader-v3` | `prefrontal`, `test-vectors/head-reader-v3` | the permission for a call, its renewal and its end |
+| `spend-limit-v1.3` | `colliculus`, `samples/spend-limit-v1.3` | paid calls when a spending limit is reached or can't be checked |
+| `causes-v1-failures-pretag` | `colliculus`, `causes-v1-failures-pretag` | a call with each provider ends before and after the service adds causes |
 
 `SHA256SUMS` in each of these folders has the checksums as they stand at the source, and a test compares them. When the owners record new
 ones, copy the whole folder anew.

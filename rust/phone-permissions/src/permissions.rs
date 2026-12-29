@@ -211,6 +211,7 @@ impl Tap {
 /// There's one for the whole life of the app. See the [crate](crate) for how it's used.
 #[derive(Debug, Default)]
 pub struct Permissions {
+    pub(crate) language: phone_causes::Language,
     pub(crate) lanes: Vec<Lane>,
     pub(crate) fonsos: Vec<Fonso>,
     /// The rows in their order. It's made anew after each change of a list or a name.
@@ -242,6 +243,10 @@ struct Params<'a> {
 }
 
 impl Permissions {
+    /// What language a page asked for next will read its rows in.
+    pub fn set_language(&mut self, language: phone_causes::Language) -> bool {
+        std::mem::replace(&mut self.language, language) != language
+    }
     /// One without computers.
     pub fn new() -> Self {
         Self::default()

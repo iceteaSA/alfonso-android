@@ -8,14 +8,14 @@ heading “Limits, LIMITS”  22,158 47.7x18
     22,158 47.7x18 LIMITS
 text “5 hours”  32,198 43.3x18
     32,198 43.3x18 5 hours
-text “37.5% · in 2h 13m”  185.7,198 102.3x18
-    185.7,198 102.3x18 37.5% · in 2h 13m
+text “37.5% used · in 2h 13m”  154,198 134x18
+    154,198 134x18 37.5% used · in 2h 13m
 text “Starts over 4:19 PM”  32,228 114.3x18
     32,228 114.3x18 Starts over 4:19 PM
 text “Week”  32,256 33x18
     32,256 33x18 Week
-text “10% · in 6d”  225.3,256 62.7x18
-    225.3,256 62.7x18 10% · in 6d
+text “10% used · in 6d”  193.7,256 94.3x18
+    193.7,256 94.3x18 10% used · in 6d
 text “Starts over Dec 29, 2:06 PM”  32,286 160.7x18
     32,286 160.7x18 Starts over Dec 29, 2:06 PM
 heading “Saved resets, SAVED RESETS”  22,346 101.3x18

@@ -150,16 +150,25 @@ object NoteWords {
 
     private fun way(way: Way, fonso: String?, computer: ComputerName?): Sentence = when (way) {
         Way.Sending -> say(R.string.post_sending)
-        is Way.Waits -> if (way.isMoving) say(R.string.moves_elsewhere, calledFonso(fonso)) else say(R.string.notes_wait, computer.calledComputer())
+        is Way.Waits -> {
+            val waits = if (way.isMoving) say(R.string.moves_elsewhere, calledFonso(fonso)) else say(R.string.notes_wait, computer.calledComputer())
+            // The button deletes only this one, and the bar counts others above it.
+            if (way.end == WayOut.Delete) say(R.string.not_done, Filling.Words(mayHaveArrived(way.holds)), Filling.Words(waits)) else waits
+        }
         is Way.NotChecked -> say(R.string.notes_not_checked)
         is Way.Unsure -> say(R.string.notes_unsure)
     }
 
+    private fun mayHaveArrived(holds: Count): Sentence =
+        counted(holds)?.takeUnless { holds.isOneNote }?.let { say(R.string.notes_last_unsure_several, it) } ?: say(R.string.notes_last_unsure)
+
     /** The button with which a set that waits can be ended. */
-    fun wayOut(end: WayOut): Sentence = when (end) {
+    fun wayOut(waits: Way.Waits): Sentence = when (waits.end) {
         WayOut.TakeBack -> say(R.string.offer_edit)
-        WayOut.Delete -> say(R.string.delete)
+        WayOut.Delete -> say(if (waits.holds.isOneNote) R.string.notes_delete_last else R.string.notes_delete_last_several)
     }
+
+    private val Count.isOneNote get() = notes == 1L && answers == 0L && marks == 0L
 
     /** "Send to Juniper". */
     fun send(fonso: String?): Sentence = say(R.string.notes_send_to, calledFonso(fonso))

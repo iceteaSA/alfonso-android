@@ -6,9 +6,10 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InPermissionsChoiceVariant {
   private InPermissionsChoiceVariant() { }
   public static final int Everywhere = 0;
-  public static final int Only = 1;
+  public static final int These = 1;
+  public static final int Only = 2;
 
-  public static final String[] names = { "Everywhere", "Only", };
+  public static final String[] names = { "Everywhere", "These", "Only", };
 
   public static String name(int e) { return names[e]; }
 }

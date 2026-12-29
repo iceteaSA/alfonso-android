@@ -382,6 +382,15 @@ sealed interface OnQuestion {
         override fun toString() = "Send(..)"
     }
 
+    /**
+     * The person sends what stands in [Field.Words][io.cortexkit.alfonso.bridge.question.Field.Words], with the button
+     * beside it. An option that is chosen is taken back: the first tap on it doesn't count for the words, so they need
+     * two of their own.
+     */
+    data class SendWords(val page: Long) : OnQuestion {
+        override fun toString() = "SendWords(..)"
+    }
+
     /** The person says yes to a proposal. One press is enough, and for a retirement the screen makes it a long one. */
     data class Approve(val page: Long) : OnQuestion {
         override fun toString() = "Approve(..)"

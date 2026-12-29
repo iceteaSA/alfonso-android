@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/app-texts.py import. A change belongs into the translation that it was made of. -->
+<!-- Lint's list of German misspellings has "seit dem", which is right before a noun. And French says "one" also of zero, but nothing happens every 0 hours. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity,Typos">
+    <string name="page_page">网页</string>
+    <string name="page_source">源代码</string>
+    <string name="page_more">更多</string>
+    <string name="page_leave">关闭</string>
+    <string name="page_share">分享</string>
+    <string name="page_save">保存</string>
+    <string name="page_preparing">正在 %1$s 上准备网页</string>
+    <string name="page_cannot_show">无法显示这个网页。</string>
+    <string name="page_not_prepared">无法准备这个网页。</string>
+    <string name="page_no_answer">网页没有响应。</string>
+    <string name="page_stop">停止</string>
+    <string name="page_stopped">网页已停止运行。</string>
+    <string name="page_stopped_do">请轻点“再试一次”重新显示网页。</string>
+    <string name="page_try_again">再试一次</string>
+    <string name="page_lighter">3D 和 WebAssembly 已关闭</string>
+    <string name="page_not_apart">这部手机无法将不同网页的脚本隔离开来，因此已关闭脚本。</string>
+    <string name="page_old">这部手机上的 Android 网页显示组件版本较旧，因此已关闭网页脚本。请在 Google Play 中更新“Android System WebView”。</string>
+    <string name="page_run_fully">完整运行</string>
+    <string name="page_run_ask">完整运行这个网页吗？</string>
+    <string name="page_run_risk">这会开启 3D 图形和 WebAssembly，并让脚本运行得更快。这些浏览器功能最常被用来攻击手机。请只对你信任的网页使用“完整运行”。</string>
+    <string name="page_run_remembered">手机会记住对这个网页的选择。如果网页发生变化，会再次询问。</string>
+    <string name="page_address_ask">在浏览器中打开这个地址吗？</string>
+    <string name="page_address_note">这个网页请求打开上述地址。浏览器会沿用你平时的登录状态打开该地址。</string>
+    <string name="page_cancel">取消</string>
+    <string name="page_open">打开</string>
+</resources>

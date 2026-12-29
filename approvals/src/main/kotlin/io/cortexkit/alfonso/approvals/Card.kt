@@ -12,6 +12,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.cortexkit.alfonso.bridge.ApprovalCard
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.approval.CardText
 import io.cortexkit.alfonso.bridge.approval.Change
@@ -52,7 +53,6 @@ import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
-import io.cortexkit.alfonso.ui.revealed
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.things.shown
@@ -89,10 +89,10 @@ internal fun PageScope.approval(
     if (page.onlyDecline == OnlyDecline.NotReadable && unreadable != null) {
         item("unreadable request") { ApprovalNote(unreadable) }
         val title = what.title?.takeIf { it.isSeen }
-        val prompt = what.prompt?.takeIf { it.isSeen && it != title }
+        val prompt = what.prompt?.takeIf { it.isSeen && it.text != title?.text }
         if (title != null || prompt != null) item("question") { GivenQuestion(title, prompt) }
         val facts = facts(what)
-        if (facts.isNotEmpty()) item("about") { RowsCard { for (fact in facts) Line(own(fact.label.text), own(fact.value.text)) } }
+        if (facts.isNotEmpty()) item("about") { RowsCard { for (fact in facts) Line(fact.label.cardWords(), fact.value.cardWords()) } }
         filedBy(words)
         endsHere(end)
         return
@@ -104,18 +104,18 @@ internal fun PageScope.approval(
         what.command?.let { item("command") { ACommand(it, words) } }
         val facts = facts(what)
         if (what.target != null || what.tool != null || facts.isNotEmpty()) item("about") { About(what, facts) }
-        what.command?.reason?.takeIf { it.isSeen }?.let { reason -> item("reason") { InTheirWords(words.details.inTheirWords?.let { say(it) }, reason.text) } }
-        what.note?.takeIf { note -> facts.none { it.value == note } }?.let { note -> item("note") { InTheirWords(words.details.inTheirWords?.let { say(it) }, note.text) } }
+        what.command?.reason?.takeIf { it.isSeen }?.let { reason -> item("reason") { InTheirWords(words.details.inTheirWords?.let { say(it) }, reason.cardWords()) } }
+        what.note?.takeIf { note -> facts.none { it.value.text == note.text } }?.let { note -> item("note") { InTheirWords(words.details.inTheirWords?.let { say(it) }, note.cardWords()) } }
         toRead(page, text, lines, taps, words)
         page.sections.forEachIndexed { at, choosing -> choosing(choosing, words?.sections?.getOrNull(at), faces, taps, expanded, unfolds) }
         ticksAllow(page, taps, words)
-        labeled("explanation", what.explanation)
-        labeled("changes", what.changes)
-        what.comparison?.let { comparison(it, words?.details?.comparison) }
+        labeled("explanation", what.explanation, words.card)
+        labeled("changes", what.changes, words.card)
+        what.comparison?.let { comparison(it, words.details.comparison, words.card) }
         capabilities(what.capabilities, words?.details?.capabilities)
-        labeled("preview", what.preview)
+        labeled("preview", what.preview, words.card)
         what.dryRun?.let { trial(it, words?.details?.trial) }
-        what.source?.let { source(it, words?.details?.source) }
+        what.source?.let { source(it, words.details.source, words.card) }
         filedBy(words)
         endsHere(end)
         page.programs?.let { programs(it, page, foot, taps, words) }
@@ -143,13 +143,13 @@ private fun facts(what: What) = what.facts.filter { it.value.isSeen || it.label.
 private fun Question(page: Page, what: What, words: Shown, faces: (String) -> Face?) {
     if (page.saysNothing && words.question == null) return Unreadable(page, words)
     Wash(null) {
-        val title = words.question?.title?.let { say(it) } ?: what.title?.takeIf { it.isSeen }?.let { own(it.text) }
-        val meaning = words.question?.line?.let { say(it) } ?: what.prompt?.takeIf { it.isSeen && it != what.title }?.let { own(it.text) }
+        val title = words.question?.title?.let { say(it) } ?: what.title?.takeIf { it.isSeen }?.cardWords()
+        val meaning = words.question?.line?.let { say(it) } ?: what.prompt?.takeIf { it.isSeen && it.text != what.title?.text }?.cardWords()
         if (title != null) Box(Modifier.semantics(mergeDescendants = true) { heading() }) { Paragraph(title, Letters.Large) }
         if (meaning != null) Paragraph(meaning, if (title == null) Letters.Body else Letters.Second, if (title == null) Tone.Ink else Tone.Soft)
         // The card itself says only “This Fonso” or “This sign-in”.
         for (one in words.spendsFor) SpendsFor(one, faces)
-        for (warning in what.warnings) Paragraph(own(warning.text), Letters.Second, Tone.Amber)
+        for (warning in what.warnings) Paragraph(warning.cardWords(), Letters.Second, Tone.Amber)
         Times(page, words)
     }
 }
@@ -166,30 +166,30 @@ private fun SpendsFor(one: SpendsFor, faces: (String) -> Face?) = when (val cove
 
 @Composable
 private fun GivenQuestion(title: CardText?, prompt: CardText?) = Wash(null) {
-    if (title != null) Box(Modifier.semantics(mergeDescendants = true) { heading() }) { Paragraph(own(title.text), Letters.Large) }
-    if (prompt != null) Paragraph(own(prompt.text), if (title == null) Letters.Body else Letters.Second, if (title == null) Tone.Ink else Tone.Soft)
+    if (title != null) Box(Modifier.semantics(mergeDescendants = true) { heading() }) { Paragraph(title.cardWords(), Letters.Large) }
+    if (prompt != null) Paragraph(prompt.cardWords(), if (title == null) Letters.Body else Letters.Second, if (title == null) Tone.Ink else Tone.Soft)
 }
 
 internal fun PageScope.capabilities(facts: List<Fact>, title: Sentence? = null) {
     if (facts.isEmpty()) return
     section(title?.let { say(it.applicationSentence()) } ?: say(R.string.approval_capabilities))
-    item("capabilities") { RowsCard { for (fact in facts) Line(own(fact.label.text), own(fact.value.text)) } }
+    item("capabilities") { RowsCard { for (fact in facts) Line(fact.label.cardWords(), fact.value.cardWords()) } }
 }
 
-internal fun PageScope.comparison(comparison: Comparison, words: ComparisonWords? = null) {
+internal fun PageScope.comparison(comparison: Comparison, words: ComparisonWords? = null, card: ApprovalCard? = null) {
     section(words?.title?.let { say(it.applicationSentence()) } ?: say(R.string.flow_what_changed))
-    comparison.note?.let { note -> textCard("comparison note", revealed(note.text), Letters.Second) }
+    comparison.note?.let { cardText("comparison note", it, card) }
     item("comparison") {
         RowsCard {
             for ((at, row) in comparison.rows.withIndex()) {
                 val said = words?.rows?.getOrNull(at)?.sentence
                 val texts = when (val change = row.change) {
-                    is Change.Changed -> listOfNotNull(change.before?.let { say(R.string.pkg_before) + own(it.text) }, say(R.string.pkg_after) + own(change.after.text))
-                    is Change.Added -> listOf((said?.let { say(it) } ?: say(R.string.pkg_change_added)) + own(change.text.text))
-                    is Change.Removed -> listOf((said?.let { say(it) } ?: say(R.string.pkg_change_removed)) + own(change.text.text))
-                    is Change.Other -> change.list.map { own(it.text) }
+                    is Change.Changed -> listOfNotNull(change.before?.let { say(R.string.pkg_before) + it.cardWords() }, say(R.string.pkg_after) + change.after.cardWords())
+                    is Change.Added -> listOf((said?.let { say(it) } ?: say(R.string.pkg_change_added)) + change.text.cardWords())
+                    is Change.Removed -> listOf((said?.let { say(it) } ?: say(R.string.pkg_change_removed)) + change.text.cardWords())
+                    is Change.Other -> change.list.map { it.cardWords() }
                 }
-                Line(own(row.label.text), io.cortexkit.alfonso.ui.dotted(texts))
+                Line(row.label.cardWords(), io.cortexkit.alfonso.ui.dotted(texts))
             }
         }
     }
@@ -215,7 +215,7 @@ internal fun Times(page: Page, words: Shown) {
     words.end?.let { FactLine(Sign.Clock, say(it), Tone.Amber) }
     words.continueUntil?.let { FactLine(Sign.Timer, say(it), Tone.Amber) }
     val silence = page.silence as? io.cortexkit.alfonso.bridge.approval.Silence.Words
-    if (silence != null) Paragraph(own(silence.text.text), Letters.Small)
+    if (silence != null) Paragraph(silence.text.cardWords(), Letters.Small)
     else words.silence?.let { Paragraph(say(it), Letters.Small) }
 }
 
@@ -224,7 +224,7 @@ private fun ACommand(command: Command, words: Shown) = Card {
     // All of it at once, because the end of a command that somebody allows mustn't stand out of sight.
     CodeBox(command.marked.lines.map { it.shown(markLookalikes = true) })
     words.lookalikes?.let { Paragraph(say(it), Letters.Second, Tone.Soft) }
-    command.note?.let { Paragraph(own(it.text), Letters.Second, Tone.Soft) }
+    command.note?.let { Paragraph(it.cardWords(), Letters.Second, Tone.Soft) }
     if (command.folder.isSeen) Box(Modifier.padding(top = 6.dp)) { FactLine(Sign.Folder, exact(listOf(command.marked.folder.shown(markLookalikes = true)))) }
     if (command.shell.isSeen) FactLine(Sign.Terminal, exact(listOf(command.marked.shell.shown(markLookalikes = true))))
     words.details.keepsRunning?.let { FactLine(Sign.Again, say(it)) }
@@ -232,9 +232,9 @@ private fun ACommand(command: Command, words: Shown) = Card {
 
 /** What somebody gives as their reason. It stands apart from what is known, in the letters in which a Fonso speaks. */
 @Composable
-internal fun InTheirWords(whose: Words?, text: String) = Card {
+internal fun InTheirWords(whose: Words?, text: Words) = Card {
     if (whose != null) Paragraph(whose, Letters.Small)
-    Box(Modifier.padding(top = 4.dp)) { Paragraph(own(text), Letters.Voice) }
+    Box(Modifier.padding(top = 4.dp)) { Paragraph(text, Letters.Voice) }
 }
 
 /** What a request is about, with every fact of the card. */
@@ -242,10 +242,10 @@ internal fun InTheirWords(whose: Words?, text: String) = Card {
 private fun About(what: What, facts: List<Fact>) = RowsCard {
     val said = facts.map { it.value.text }.toSet()
     what.target?.takeIf { it.label.isSeen }?.let { target ->
-        Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { FactLine(signOf(target.kind), wordsOf(target.label.text), Tone.Ink) }
+        Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { FactLine(signOf(target.kind), target.label.cardWords(::wordsOf), Tone.Ink) }
     }
     what.tool?.let { AboutTool(it, said) }
-    for (fact in facts) Line(own(fact.label.text), wordsOf(fact.value.text))
+    for (fact in facts) Line(fact.label.cardWords(), fact.value.cardWords(::wordsOf))
 }
 
 /** The facts nearly always name it, too. Only what they leave out stands here. */
@@ -292,26 +292,26 @@ private fun PageScope.toRead(page: Page, text: OpenedText?, lines: List<Revealed
     }
 }
 
-private fun PageScope.labeled(key: String, text: Labeled?) {
+internal fun PageScope.labeled(key: String, text: Labeled?, card: ApprovalCard?) {
     if (text == null || !text.text.isSeen) return
-    section(own(text.label.text))
-    textCard(key, revealed(text.text.text), Letters.Second)
+    cardSection(key, text.label)
+    cardText(key, text.text, card)
 }
 
 internal fun PageScope.trial(run: DryRun, title: Sentence? = null) {
     section(title?.let { say(it.applicationSentence()) } ?: say(R.string.approval_trial))
     item("trial") {
         Card {
-            Paragraph(own(run.summary.text), Letters.Body)
-            for (one in run.would) FactLine(Sign.Arrow, own(one.text))
-            for (one in run.problems) FactLine(Sign.Warning, own(one.text), Tone.Amber)
+            Paragraph(run.summary.cardWords(), Letters.Body)
+            for (one in run.would) FactLine(Sign.Arrow, one.cardWords())
+            for (one in run.problems) FactLine(Sign.Warning, one.cardWords(), Tone.Amber)
         }
     }
 }
 
-internal fun PageScope.source(source: Source, title: Sentence? = null) {
+internal fun PageScope.source(source: Source, title: Sentence? = null, card: ApprovalCard? = null) {
     title?.let { section(say(it.applicationSentence())) }
-    textCard("source", revealed(source.text.text))
+    cardText("source", source.text, card, Letters.Code)
 }
 
 // ---- What there is to choose ----

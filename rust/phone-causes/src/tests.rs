@@ -106,6 +106,30 @@ fn unreadable_causes_dont_become_reasons() {
 }
 
 #[test]
+fn agent_coordination_explains_why_a_task_could_not_start() {
+    let at = View {
+        module: "prefrontal",
+        ..view()
+    };
+    for (code, expected) in [
+        (
+            "spending_not_checked",
+            "CortexKit can’t check your spending limits right now, so nothing was started.",
+        ),
+        (
+            "task_program_too_old",
+            "The program that runs this task can’t do what the task needs.",
+        ),
+    ] {
+        let reasons =
+            Reasons::in_value(&json!({"causes": [{"code": code, "group": "other"}]})).unwrap();
+        let trouble = reasons.show(&at, None).unwrap();
+        assert_eq!(trouble.code, None, "{code} is a known cause");
+        assert_eq!(text(&trouble.says), expected);
+    }
+}
+
+#[test]
 fn every_shared_step_has_a_phone_destination_or_none() {
     use Step::*;
     let cases = [

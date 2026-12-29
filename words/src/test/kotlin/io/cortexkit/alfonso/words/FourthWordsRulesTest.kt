@@ -75,7 +75,7 @@ class FourthWordsRulesTest {
         }
         assertTrue(Finished.text(CatalogWords.button(Button.Update(catComputer("studio"), "4.8.0", "5.0.0"))!!).length <= 24)
         val running = CallPage(
-            CallNumber(1, 2), FonsoId("fonso-1"), "Juniper", ComputerKey("k"), card = null,
+            CallNumber(1, 2), FonsoId("fonso-1"), "Juniper", ComputerKey("k"), card = null, trouble = null,
             io.cortexkit.alfonso.bridge.call.State.Running(now - 84_000L), Face(null, null), false, false,
             CameraPage.NotOffered, null, null, false, false, true,
         )

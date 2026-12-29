@@ -18,6 +18,156 @@ fn steps(file: &str) -> Vec<Value> {
     sample["steps"].as_array().expect("steps").clone()
 }
 
+fn recorded_in(set: &str, file: &str, story: &str) -> Value {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("fixtures")
+        .join(set)
+        .join(file);
+    let recording: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
+    recording["steps"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|step| step["story"] == story)
+        .unwrap()["reply"]
+        .clone()
+}
+
+fn displayed(wording: &EntryWording, path: &str) -> Option<String> {
+    let paragraphs = wording
+        .texts
+        .iter()
+        .find(|(key, _)| key == path)?
+        .1
+        .as_ref()?;
+    Some(phone_causes::filed::plain(paragraphs))
+}
+
+#[test]
+fn recorded_history_words_show_the_computer_and_change_language_without_changing_the_answer() {
+    use phone_causes::Language::{English, German};
+
+    let reply = recorded_in(
+        "answer-history-words-v1-rules-0.33",
+        "saved-answers.json",
+        "saved answers",
+    );
+    let mut phone = Phone::paired(1);
+    let mut keeper = computer(0, Some(true));
+    keeper.machine = Some("10000000000000000000000000000000".into());
+    phone.history.set_computers(vec![keeper], 0);
+    phone.history.open(None, 0);
+    let ask = phone.asks().remove(0);
+    phone.hears(&ask, &reply);
+    let before = phone.ids();
+    let original = phone
+        .page()
+        .rows
+        .iter()
+        .find(|row| id_of(row) == "el_orchard_15")
+        .unwrap()
+        .clone();
+    assert!(phone.history.open_answer(&original.key));
+    let english = phone.history.answer().unwrap();
+    assert_eq!(
+        english.details[4].label.as_ref().unwrap().text,
+        "This computer"
+    );
+    let shown = english.wording.as_ref().unwrap();
+    assert_eq!(shown.language, "en");
+    assert_eq!(
+        displayed(shown, "details/4/label").as_deref(),
+        Some("studio")
+    );
+    assert!(phone.history.set_language(German));
+    assert_eq!(phone.ids(), before);
+    let mut german = phone.history.answer().unwrap();
+    let shown = german.wording.take().unwrap();
+    assert_eq!(shown.language, "de");
+    assert_eq!(
+        displayed(&shown, "details/4/label").as_deref(),
+        Some("studio")
+    );
+    assert_eq!(
+        displayed(&shown, "choice/answer").as_deref(),
+        Some("Erlaubt")
+    );
+    let mut filed_answer = english;
+    filed_answer.wording = None;
+    assert_eq!(
+        german, filed_answer,
+        "the meaning, identifiers and technical details did not change"
+    );
+    assert!(phone.history.set_language(English));
+    assert_eq!(
+        phone.history.answer().unwrap().wording.unwrap().language,
+        "en"
+    );
+
+    let mut phone = only(json!({
+        "id": "example", "kind": "permission_given", "answeredAtMs": 600,
+        "summary": "Messages in shared rooms don’t leave this computer.",
+        "choice": {"answer": "Allowed", "effect": "grant"},
+        "words": {
+            "summary": {"module": "prefrontal", "code": "rooms_stuck"},
+            "choice": {"answer": {"module": "cingulate", "code": "answer_allowed"}},
+        },
+    }));
+    let row = phone.page().rows[0].clone();
+    let english = row.wording.as_ref().unwrap();
+    assert_eq!(
+        displayed(english, "summary").as_deref(),
+        Some("Messages in shared rooms don’t leave studio.")
+    );
+    assert!(phone.history.open_answer(&row.key));
+    phone.history.set_language(German);
+    let german = phone.history.answer().unwrap().wording.unwrap();
+    assert!(displayed(&german, "summary").unwrap().contains("studio"));
+}
+
+#[test]
+fn recorded_history_without_words_or_with_an_unknown_phrase_keeps_each_entry_as_filed() {
+    let legacy = recorded_in("answer-history-v1.5", "pages.json", "first page");
+    let mut phone = answered(legacy);
+    phone.history.set_language(phone_causes::Language::German);
+    let rows = phone.page().rows;
+    let without = rows.iter().find(|row| id_of(row) == "acc_10").unwrap();
+    assert!(without.wording.is_none());
+    assert_eq!(without.asked.as_ref().unwrap().text, "Run: rm -r old-plans");
+    let with = rows.iter().find(|row| id_of(row) == "el_11").unwrap();
+    assert_eq!(
+        displayed(with.wording.as_ref().unwrap(), "choice/answer").as_deref(),
+        Some("Nicht erlaubt")
+    );
+
+    let mut named = recorded_in(
+        "answer-history-words-v1",
+        "saved-answers.json",
+        "saved answers",
+    );
+    let entries = named["result"]["entries"].as_array_mut().unwrap();
+    let broken = entries
+        .iter_mut()
+        .find(|entry| entry["id"] == "el_orchard_14")
+        .unwrap();
+    broken["words"]["choice"]["answer"]["code"] = json!("a_phrase_nobody_knows");
+    let mut phone = answered(named);
+    phone.history.set_language(phone_causes::Language::German);
+    let rows = phone.page().rows;
+    let row = rows
+        .iter()
+        .find(|row| id_of(row) == "el_orchard_14")
+        .unwrap();
+    assert!(row.wording.is_none());
+    assert_eq!(
+        row.asked.as_ref().unwrap().text,
+        "5 permissions, on Studio."
+    );
+    assert!(rows.iter().any(|row| row.wording.is_some()));
+    assert!(phone.history.open_answer(&row.key));
+    assert!(phone.history.answer().unwrap().wording.is_none());
+}
+
 fn step(file: &str, story: &str) -> Value {
     let mut steps = steps(file).into_iter();
     steps
@@ -55,8 +205,8 @@ fn who(who: &Who) -> String {
         Who::Worker {
             of,
             title: Some(title),
-        } => format!("{}'s worker \"{}\"", fonso(of), title.0),
-        Who::Other(words) => format!("\"{}\"", words.0),
+        } => format!("{}'s worker \"{}\"", fonso(of), title.text),
+        Who::Other(words) => format!("\"{}\"", words.text),
         Who::NotNamed => "(nobody that is named)".to_owned(),
     }
 }
@@ -78,7 +228,8 @@ fn by(by: &By) -> String {
 
 /// A row as a person reads it: who, what, the answer and from where.
 fn line(row: &Row) -> [String; 4] {
-    let words = |text: &Option<CardText>| text.as_ref().map_or("(none)", |text| &text.0).to_owned();
+    let words =
+        |text: &Option<CardText>| text.as_ref().map_or("(none)", |text| &text.text).to_owned();
     let mut asked = who(&row.who);
     if !row.for_whom.is_empty() {
         let names: Vec<String> = row.for_whom.iter().map(fonso).collect();
@@ -110,14 +261,14 @@ fn shown(phone: &mut Phone) -> String {
         writeln!(out, "    {:?}, {:?}", one.what, one.given.effect).unwrap();
         for (name, text) in [("title", &one.title), ("summary", &one.summary)] {
             if let Some(text) = text {
-                writeln!(out, "    {name}: {}", text.0).unwrap();
+                writeln!(out, "    {name}: {}", text.text).unwrap();
             }
         }
         if !one.prompt.is_empty() {
             writeln!(out, "    prompt: {}", text(&one.prompt)).unwrap();
         }
         if let Some(target) = &one.target {
-            writeln!(out, "    about: {} \"{}\"", target.kind, target.label.0).unwrap();
+            writeln!(out, "    about: {} \"{}\"", target.kind, target.label.text).unwrap();
         }
         if let Some(id) = one.target.as_ref().and_then(|target| target.id.as_ref()) {
             writeln!(out, "    in the catalog: {id}").unwrap();
@@ -128,13 +279,13 @@ fn shown(phone: &mut Phone) -> String {
             ("not allowed", &one.refused),
         ] {
             for detail in details {
-                let label = detail.label.as_ref().map_or("(none)", |label| &label.0);
+                let label = detail.label.as_ref().map_or("(none)", |label| &label.text);
                 let kind = if detail.is_command { ", one width" } else { "" };
                 writeln!(out, "    {name}{kind}: {label}: {}", text(&detail.text)).unwrap();
             }
         }
         for picked in &one.picked {
-            writeln!(out, "    picked: {}", picked.0).unwrap();
+            writeln!(out, "    picked: {}", picked.text).unwrap();
         }
         for (is_so, words) in [
             (one.is_verified, "verified"),
@@ -363,7 +514,10 @@ fn the_rarer_members_are_read() {
     assert_eq!(open(0).for_whom, rows[0].for_whom);
     let plugin = open(1).target.expect("it's about a plugin");
     assert_eq!(plugin.id.as_deref(), Some("@example/plugin-mail"));
-    let picked = ["Garden beds", "Garden Club"].map(|text| CardText(text.to_owned()));
+    let picked = ["Garden beds", "Garden Club"].map(|text| CardText {
+        text: text.to_owned(),
+        at: phone_approval::At::AsWritten,
+    });
     assert_eq!(open(2).picked, picked);
     let shortened: Vec<bool> = (0..5).map(|at| open(at).is_shortened).collect();
     assert_eq!(shortened, [false, false, false, true, false]);

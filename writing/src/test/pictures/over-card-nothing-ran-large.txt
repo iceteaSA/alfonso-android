@@ -1,4 +1,4 @@
-sheet “Summarize history”  14,40 332x625
+sheet “Summarize history”  14,40 332x682
 heading “Summarize history  Context and Memory Manager”  30,54 300x111
     30,54 300x111 in 3 lines Summarize history  Context and Memory Manager
 field “Keep the newest N messages, 20”  244,205.3 86x48
@@ -11,13 +11,14 @@ text “To summarize, 1,199 messages”  30,487.7 143x145.3
 text “Whole history, about 1.2M tokens”  187,487.7 143x145.3
     187,487.7 143x69.3 in 2 lines Whole history
     187,557 143x76 in 2 lines about 1.2M tokens
-text “Stay as they are, 20 messages”  30,643 143x16
+text “Stay as they are, 20 messages”  30,643 143x73
     30,643 143x69.3 in 2 lines Stay as they are
-text “Summarizer, Ready”  187,643 143x16
+    30,712.3 143x76 in 2 lines 20 messages
+text “Summarizer, Ready”  187,643 143x72.7
     187,643 134.7x34.7 Summarizer
+    187,677.7 75.3x38 Ready
 button “Juniper”  12,746 44x44
-text “Summarize history”  82,724.3 9.7x30.3
-    82,724.3 9.7x30.3 /
-button “Remove command”  108,731.7 15x15
-button “Run Summarize history”  147.7,687 195.3x105
-    161.7,694 167.3x91 in 3 lines Run Summarize history
+text “Summarize history”  82,752.7 9.7x30.3
+    82,752.7 9.7x30.3 /
+button “Remove command”  229.3,760.3 15x15
+button “Run Summarize history”  269,745.7 74x44.3

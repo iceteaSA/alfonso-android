@@ -264,8 +264,9 @@ internal fun AtSearch(page: Destination.SearchInChat, core: Core, navigator: Nav
     // Typed before the core had opened it.
     LaunchedEffect(its?.number) { if (its != null && text.isNotEmpty() && its.hits.isEmpty()) core.command(Kind.OnPage(its.number, PageInput.Search(OnSearch.Types(text)))) }
     fun tells(what: OnSearch) = core.pages.search.value?.takeIf { app.screens.isSearchOf(page, it) }?.let { core.command(Kind.OnPage(it.number, PageInput.Search(what))) }
+    val row = home?.rows?.find { it.fonso == page.fonso }
     SearchScreen(
-        remember(its) { its?.shown() }, home?.rows?.find { it.fonso == page.fonso }?.name, text,
+        remember(its) { its?.shown() }, row?.name, row?.computer, text,
         does = {
             if (it is OnSearch.Types) text = it.text
             tells(it)

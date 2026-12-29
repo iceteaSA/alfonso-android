@@ -37,24 +37,31 @@ public final class InNoticesRow extends Table {
   public String text() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
   public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public boolean isSaid() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean isUrgent() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean isUnread() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InCausesNoticeText read() { return read(new io.cortexkit.alfonso.bridge.flat.InCausesNoticeText()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesNoticeText read(io.cortexkit.alfonso.bridge.flat.InCausesNoticeText obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean readSame() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean filedInEnglish() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean isSaid() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean isUrgent() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean isUnread() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InNoticesResolved resolved() { return resolved(new io.cortexkit.alfonso.bridge.flat.InNoticesResolved()); }
-  public io.cortexkit.alfonso.bridge.flat.InNoticesResolved resolved(io.cortexkit.alfonso.bridge.flat.InNoticesResolved obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesResolved resolved(io.cortexkit.alfonso.bridge.flat.InNoticesResolved obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InNoticesAttachment attachments(int j) { return attachments(new io.cortexkit.alfonso.bridge.flat.InNoticesAttachment(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InNoticesAttachment attachments(io.cortexkit.alfonso.bridge.flat.InNoticesAttachment obj, int j) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int attachmentsLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesAttachment attachments(io.cortexkit.alfonso.bridge.flat.InNoticesAttachment obj, int j) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int attachmentsLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InNoticesAttachment.Vector attachmentsVector() { return attachmentsVector(new io.cortexkit.alfonso.bridge.flat.InNoticesAttachment.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InNoticesAttachment.Vector attachmentsVector(io.cortexkit.alfonso.bridge.flat.InNoticesAttachment.Vector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean attachmentsSame() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public long updatedAt() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InNoticesAttachment.Vector attachmentsVector(io.cortexkit.alfonso.bridge.flat.InNoticesAttachment.Vector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean attachmentsSame() { int o = __offset(28); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public long updatedAt() { int o = __offset(30); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createInNoticesRow(FlatBufferBuilder builder,
       int keyOffset,
       int whoOffset,
       int titleOffset,
       int textOffset,
+      int readOffset,
+      boolean readSame,
+      boolean filedInEnglish,
       boolean isSaid,
       boolean isUrgent,
       boolean isUnread,
@@ -62,10 +69,11 @@ public final class InNoticesRow extends Table {
       int attachmentsOffset,
       boolean attachmentsSame,
       long updatedAt) {
-    builder.startTable(11);
+    builder.startTable(14);
     InNoticesRow.addUpdatedAt(builder, updatedAt);
     InNoticesRow.addAttachments(builder, attachmentsOffset);
     InNoticesRow.addResolved(builder, resolvedOffset);
+    InNoticesRow.addRead(builder, readOffset);
     InNoticesRow.addText(builder, textOffset);
     InNoticesRow.addTitle(builder, titleOffset);
     InNoticesRow.addWho(builder, whoOffset);
@@ -74,23 +82,28 @@ public final class InNoticesRow extends Table {
     InNoticesRow.addIsUnread(builder, isUnread);
     InNoticesRow.addIsUrgent(builder, isUrgent);
     InNoticesRow.addIsSaid(builder, isSaid);
+    InNoticesRow.addFiledInEnglish(builder, filedInEnglish);
+    InNoticesRow.addReadSame(builder, readSame);
     return InNoticesRow.endInNoticesRow(builder);
   }
 
-  public static void startInNoticesRow(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startInNoticesRow(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
   public static void addWho(FlatBufferBuilder builder, int whoOffset) { builder.addOffset(1, whoOffset, 0); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(2, titleOffset, 0); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(3, textOffset, 0); }
-  public static void addIsSaid(FlatBufferBuilder builder, boolean isSaid) { builder.addBoolean(4, isSaid, false); }
-  public static void addIsUrgent(FlatBufferBuilder builder, boolean isUrgent) { builder.addBoolean(5, isUrgent, false); }
-  public static void addIsUnread(FlatBufferBuilder builder, boolean isUnread) { builder.addBoolean(6, isUnread, false); }
-  public static void addResolved(FlatBufferBuilder builder, int resolvedOffset) { builder.addOffset(7, resolvedOffset, 0); }
-  public static void addAttachments(FlatBufferBuilder builder, int attachmentsOffset) { builder.addOffset(8, attachmentsOffset, 0); }
+  public static void addRead(FlatBufferBuilder builder, int readOffset) { builder.addOffset(4, readOffset, 0); }
+  public static void addReadSame(FlatBufferBuilder builder, boolean readSame) { builder.addBoolean(5, readSame, false); }
+  public static void addFiledInEnglish(FlatBufferBuilder builder, boolean filedInEnglish) { builder.addBoolean(6, filedInEnglish, false); }
+  public static void addIsSaid(FlatBufferBuilder builder, boolean isSaid) { builder.addBoolean(7, isSaid, false); }
+  public static void addIsUrgent(FlatBufferBuilder builder, boolean isUrgent) { builder.addBoolean(8, isUrgent, false); }
+  public static void addIsUnread(FlatBufferBuilder builder, boolean isUnread) { builder.addBoolean(9, isUnread, false); }
+  public static void addResolved(FlatBufferBuilder builder, int resolvedOffset) { builder.addOffset(10, resolvedOffset, 0); }
+  public static void addAttachments(FlatBufferBuilder builder, int attachmentsOffset) { builder.addOffset(11, attachmentsOffset, 0); }
   public static int createAttachmentsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAttachmentsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addAttachmentsSame(FlatBufferBuilder builder, boolean attachmentsSame) { builder.addBoolean(9, attachmentsSame, false); }
-  public static void addUpdatedAt(FlatBufferBuilder builder, long updatedAt) { builder.addLong(10, updatedAt, 0L); }
+  public static void addAttachmentsSame(FlatBufferBuilder builder, boolean attachmentsSame) { builder.addBoolean(12, attachmentsSame, false); }
+  public static void addUpdatedAt(FlatBufferBuilder builder, long updatedAt) { builder.addLong(13, updatedAt, 0L); }
   public static int endInNoticesRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key

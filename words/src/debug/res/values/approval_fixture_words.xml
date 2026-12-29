@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Reference wording for the hand-built approval fixtures. This is not included in the release app. -->
-<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="PluralsCandidate">
+<!-- Reference wording for the hand-built approval fixtures. This is not included in the release app, and no language has it. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation,PluralsCandidate">
     <string name="approval_worker_title">A worker asked: ‹%1$s›.</string>
     <string name="approval_everywhere">On every computer</string>
     <string name="approval_asked_on">Asked on %1$s</string>
@@ -226,7 +226,7 @@
     <string name="starts_changed_target">Its program changed since that version. It restarts on the program now on disk.</string>
     <string name="starts_changed_active">It is running an older program. It restarts on this plan’s program.</string>
     <string name="file_writes">Changes this file</string>
-    <string name="file_adopts">Accepts this file as it was changed by hand</string>
+    <string name="file_adopts">Accepts this file as it is now</string>
     <string name="file_gone">Accepts that this file is gone</string>
     <string name="safety_from_to">%1$s → %2$s</string>
     <string name="safety_open">Open</string>
