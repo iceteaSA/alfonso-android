@@ -124,7 +124,22 @@ def pairs(kind, group, words_of, limit=100):
             words = ()
     said = clean(terminal.raw)
     say(f"pairing a {kind}: exit {terminal.code}\n" + said[-1500:])
+    if kind == "phone":
+        # With the code as it's drawn, to see how large it is and whether a camera could read it. It has expired long before.
+        (PAIR / "pairing-terminal.raw").write_bytes(terminal.raw.replace(WORD.encode(), b"********"))
     return terminal.code == 0
+
+
+def answers(question, answer, *arguments, limit=60):
+    """A command that asks something, with the answer that a person types."""
+    terminal, end, asked = Terminal(*arguments), time.monotonic() + limit, False
+    while time.monotonic() < end and terminal.reads(0.2):
+        if not asked and question.encode() in terminal.raw:
+            terminal.types(answer)
+            asked = True
+    said = clean(terminal.raw)
+    say("ck", " ".join(arguments), f"→ {terminal.code}, asked: {asked}\n" + said[-1500:])
+    return terminal.code, said
 
 
 class App:

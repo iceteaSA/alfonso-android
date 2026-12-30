@@ -210,7 +210,7 @@ jobs:
         continue-on-error: true
         run: |
           python3 scripts/walk/computer.py enroll
-          python3 scripts/walk/computer.py group walk scripts/walk/group-small.txt
+          python3 scripts/walk/computer.py group phone scripts/walk/group-small.txt
           mkdir -p "$RUNNER_TEMP/garden" && cd "$RUNNER_TEMP/garden" && git init -q -b main && echo '# Garden' > README.md && git add . && git -c user.name=me -c user.email=me@example.com commit -qm Start
           cd "$GITHUB_WORKSPACE"
           python3 scripts/walk/computer.py key || true
@@ -241,6 +241,7 @@ jobs:
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back emulated -camera-front emulated
           script: |
             scripts/walk/phone.sh nothing first-plain
+            adb shell locksettings set-pin 2580
             WALK_PHONE=first-plain python3 -u scripts/walk/pair.py target/walk/pair/phone
       - name: What is left to know
         if: always()

@@ -16,6 +16,8 @@ import computer
 from phone import APP, Phone, adb, shell
 
 FOLDER = Path(sys.argv[1])
+# The screen lock of this phone, set by the workflow.
+PIN = "2580"
 FONSO = "Mina"
 FAN = "Fan"
 MODEL = Path(os.environ["PAIR"]) / "model/requests.jsonl"
@@ -190,7 +192,7 @@ def words_on_the_phone(code):
 
 
 def pairs():
-    confirmed = computer.pairs("phone", None, words_on_the_phone)
+    confirmed = computer.pairs("phone", "phone", words_on_the_phone)
     steps[0]["result"] = signed
     asks = waits("Yes, it accepted them", 25)
     picture("did-it-accept")
@@ -219,8 +221,7 @@ def after_plain_pairing():
 
 
 def with_the_group():
-    code, said = computer.ck("callosum", "peer", "set-profile", "--peer", os.environ.get("PHONE_NAME") or phone_name(), "--profile", "walk")
-    # A question of the app can lie over the page.
+    # The phone got the group in the pairing itself, so nobody types anything here. A question of the app can lie over the page.
     time.sleep(6)
     puts_off()
     found = waits([FONSO, FAN], 60)
@@ -402,6 +403,13 @@ def allows():
     before, pressed = len(rows()), []
     for _ in range(8):
         look = phone.rests()
+        if not look.isOurs:
+            # Android asks for the screen lock.
+            pressed.append(f"the screen lock, asked by {seen(look)[:4]}")
+            picture("asks-for-the-screen-lock")
+            shell(f"input text {PIN}; input keyevent KEYCODE_ENTER")
+            time.sleep(3)
+            continue
         # A long request first wants to be read to its end.
         button = phone.finds("Scroll down to allow", look, exact=True) or yes_of(look)
         if not button or button.off:
@@ -628,7 +636,12 @@ def is_removed():
     to_the_chat()
     name = phone_name()
     print(computer.ck("module", "status", "callosum", shows=False)[1][:400])
-    computer.ck("callosum", "unpair", name, "--yes")
+    # By its number of 32 characters from the list, as on the page for a phone that is lost.
+    listed = computer.ck("callosum", "devices", "list")[1]
+    number = re.search(rf"^\s*{re.escape(name)} \(android\) ([0-9a-f]{{32}})$", listed, re.M)[1]
+    code, said = computer.answers("Type yes to unpair", "yes", "callosum", "unpair", number)
+    if code:
+        raise RuntimeError(f"unpair by number ended with {code}: {said[-300:]}")
     time.sleep(2)
     told_at_once = seen(picture("removed-two-seconds-ago"))
     time.sleep(6)
