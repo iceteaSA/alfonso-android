@@ -9,6 +9,7 @@
     computer.py opencode               install OpenCode and set its model address before the service starts again
     computer.py fan PROJECT            hire Fan on OpenCode and start its chat
     computer.py says NAME TEXT         a message to that agent, by the same kind of app
+    computer.py update VERSION         all parts of the list as it is now; Connected Devices has to have this version then
     computer.py ck ARGUMENTS           any command of ck
 
 The folder PAIR (an environment variable) has the files of the stand-in, and WORD names a file with the password of this throwaway
@@ -315,6 +316,22 @@ def operations():
     return [(names[service], name) for service, name in re.findall(r'\(\s*([A-Z_]+),\s*"([^"]+)",', table) if service not in NOT_LENT]
 
 
+def update(wanted):
+    ck("upgrade", "--no-backup", limit=580)
+    for _ in range(60):
+        if "listen_addr: 0" in ck("module", "status", "callosum", limit=30, shows=False)[1]:
+            break
+        time.sleep(2)
+    programs = Path(CK).parent.parent / "bin"
+    versions = {}
+    for name in ("ck-callosum", "ck-prefrontal", "ck-broca", "ck-claustrum", "ck-account"):
+        versions[name] = subprocess.run([programs / name, "--version"], capture_output=True, text=True).stdout.split("\n")[0]
+        say(versions[name])
+    for command in (["--version"], ["module", "list"], ["config", "show", "callosum"], ["callosum", "devices", "list"]):
+        ck(*command)
+    return f" {wanted} " in versions["ck-callosum"]
+
+
 def main():
     what, *given = sys.argv[1:]
     good = True
@@ -342,6 +359,8 @@ def main():
         # `ck config apply` needs a paired phone or the app for a changed file. Without protection the file counts at once.
         if ck("config", "show", "callosum", shows=False)[1].count("127.0.0.1:4700") != 2:
             ck("config", "protect", "off")
+    elif what == "update":
+        good = update(*given)
     elif what == "says":
         says(*given)
     else:

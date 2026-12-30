@@ -710,6 +710,7 @@ def main():
         if not is_paired():
             print("nothing is paired, so the other steps have nothing to show")
             return
+        proof()
         step("2b what this build has after a plain pairing", after_plain_pairing)
         step("3 the list of real agents (with the permission group of the test)", with_the_group)
         step("4 open a chat", opens_chat)
@@ -733,6 +734,7 @@ def main():
         step("13 notices", notices)
         home_again()
         step("10 the phone is removed on the computer while it's connected", is_removed)
+        proof()
     finally:
         (FOLDER / "logcat.txt").write_text(adb("logcat", "-d", limit=120))
 
