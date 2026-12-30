@@ -665,6 +665,26 @@ def is_removed():
     return f"the phone said, page after page: {told}"
 
 
+def proof():
+    """What the check for "is a phone paired?" says."""
+    done = subprocess.run(["bash", "scripts/walk/phone-paired.sh"], env={**os.environ, "CK": computer.CK}, capture_output=True, text=True)
+    print("PROOF", done.returncode, done.stdout.strip(), done.stderr.strip()[-300:], flush=True)
+    return done.returncode
+
+
+def only_proof():
+    """The check has to say no before the pairing, yes after it, and no again when the phone is removed."""
+    said = [proof()]
+    pairs()
+    said.append(proof())
+    print(computer.ck("callosum", "expose", "show", shows=False)[1][:300])
+    print(computer.ck("callosum", "peer", "access", phone_name(), shows=False)[1][:200])
+    computer.answers("Type yes to unpair", "yes", "callosum", "unpair", phone_name())
+    said.append(proof())
+    print(computer.ck("callosum", "devices", "list", shows=False)[1])
+    return f"no, yes, no: {said == [1, 0, 1]} {said}"
+
+
 def main():
     global phone, signed
     signed = "never got there"
@@ -677,6 +697,10 @@ def main():
             step("13 notices", notices)
         finally:
             (FOLDER / "logcat.txt").write_text(adb("logcat", "-d", limit=120))
+        return
+    if os.environ.get("ONLY") == "proof":
+        steps.append({"step": "1 sign in", "pictures": []})
+        step("14 the check for a paired phone", only_proof)
         return
     steps.append({"step": "1 sign in", "utc": time.strftime("%H:%M:%SZ", time.gmtime()), "pictures": [], "result": "see step 2"})
     try:
