@@ -229,17 +229,6 @@ jobs:
             tail -15 "$PAIR/fan.txt" || true
             echo '::warning::Fan was not ready. See computer/fan.txt. The walk continues with Mina.'
           fi
-      # The makers' signed list of 30 December 2026, 08:25 UTC. The computer has its account, its permission group and its agents by now,
-      # so this is an update of everything before the phone comes. It joined with the parts of before, because newer ones let only the
-      # real service of the accounts in.
-      - name: Update everything
-        run: |
-          systemctl --user stop pair-parts
-          cp scripts/walk/parts-1230/* scripts/walk/parts/
-          systemd-run --user --quiet --unit=pair-parts-new python3 "$PWD/scripts/walk/parts.py" 8765
-          sleep 1
-          python3 scripts/walk/computer.py update 0.1.12 > "$PAIR/upgrade.txt" 2>&1 || { tail -90 "$PAIR/upgrade.txt"; exit 1; }
-          tail -90 "$PAIR/upgrade.txt"
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 36

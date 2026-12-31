@@ -6,6 +6,7 @@ down, and the next one is tried all the same. What the person at the computer do
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import time
@@ -310,16 +311,16 @@ def opens_chat():
     return f"the chat has {seen(look)}"
 
 
-def says_hello():
+def says_hello(mark="friend"):
     to_the_chat()
     # The mark tells the invented model to answer in the chat with these words.
-    sends("hello DAY-NOTE friend")
+    sends(f"hello DAY-NOTE {mark}")
     before = time.monotonic()
     picture("hello-sent")
-    came = waits("Noted friend", 60)
+    came = waits(f"Noted {mark}", 60)
     took = time.monotonic() - before
     look = picture("hello-answered", phone.rests())
-    return f"the answer {'came' if came else 'did NOT come'} within {took:.0f} s, the model got it: {model_got('DAY-NOTE friend') > 0}; {seen(look)}"
+    return f"the answer {'came' if came else 'did NOT come'} within {took:.0f} s, the model got it: {model_got(f'DAY-NOTE {mark}') > 0}; {seen(look)}"
 
 
 def answers_a_question(name=FONSO):
@@ -450,6 +451,27 @@ def home_again():
     time.sleep(2)
 
 
+def updates_everything():
+    """The computer gets every newer part while the phone is paired and its chat is open, as on the day of a real update."""
+    to_the_chat()
+    walk = Path(__file__).parent
+    subprocess.run(["systemctl", "--user", "stop", "pair-parts"], check=True)
+    for one in (walk / "parts-1231").iterdir():
+        shutil.copy(one, walk / "parts" / one.name)
+    subprocess.run(["systemd-run", "--user", "--quiet", "--unit=pair-parts-new", "python3", str(walk / "parts.py"), "8765"], check=True)
+    time.sleep(1)
+    began = time.monotonic()
+    good = computer.update("0.1.13")
+    took = time.monotonic() - began
+    told = [seen(picture("updated-just-now"))]
+    end = time.monotonic() + 120
+    while time.monotonic() < end and not waits(f"Message {FONSO}", 5):
+        time.sleep(5)
+    told.append(seen(picture("updated-and-waited", phone.rests())))
+    print(computer.ck("callosum", "devices", "list", shows=False)[1])
+    return f"Connected Devices is the newest: {good}, {took:.0f} s; the check for a paired phone says {proof()} (0 is yes); the phone, not touched: {told}"
+
+
 def comes_back():
     to_the_chat()
     before = {text for text in seen(phone.look()) if len(text) > 3}
@@ -484,6 +506,13 @@ def restart_while_writing():
     look = picture("after-the-restart", phone.rests())
     on_page = sum(words in text for text in seen(look))
     return f"the model got it {model_got(words)} time(s), {took:.0f} s after the restart began; the page shows it {on_page} time(s); {seen(look)}"
+
+
+def fan_first():
+    to_the_chat(FAN)
+    look = picture("fan-before-the-update", phone.rests())
+    to_the_chat()
+    return f"Fan's chat has {seen(look)}"
 
 
 def fan_in_list():
@@ -716,6 +745,11 @@ def main():
         step("4 open a chat", opens_chat)
         step("5 say hello", says_hello)
         step("6 answer a question", answers_a_question)
+        if os.environ.get("PAIR_FAN") == "1":
+            step("6a say hello to Fan before the update", fan_first)
+        step("U the computer updates everything, the phone stays paired", updates_everything)
+        step("U5 say hello after the update", lambda: says_hello("neighbour"))
+        step("U6 answer a question after the update", answers_a_question)
         step("7 allow a permission", allows)
         step("8 close and open the app", comes_back)
         step("9 write while the service restarts", restart_while_writing)
