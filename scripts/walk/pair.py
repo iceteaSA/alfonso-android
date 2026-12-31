@@ -323,19 +323,20 @@ def says_hello(mark="friend"):
     return f"the answer {'came' if came else 'did NOT come'} within {took:.0f} s, the model got it: {model_got(f'DAY-NOTE {mark}') > 0}; {seen(look)}"
 
 
-def answers_a_question(name=FONSO):
+def answers_a_question(name=FONSO, answer="Use green"):
     to_the_chat(name)
     sends("DAY-ASK style=plain")
-    asks = waits(["Which color should", "Use green"], 60)
+    # Words of an earlier question stay in the chat, so only the state of the open one counts.
+    asks = waits(["Waiting for your answer", "Waits for", f"{name} asks"], 60)
     look = picture("question", phone.rests())
     if not asks:
         return f"no question came: {seen(look)}"
-    if not waits("Use green", 2):
+    if not waits(f"{name} asks", 2):
         taps("Which color should", 10)
     if not waits(f"{name} asks", 10):
         raise RuntimeError(f"no question from {name}: {seen(phone.look())}")
     before = len(MODEL.read_text().splitlines()) if MODEL.exists() else 0
-    taps("Use green", 20)
+    taps(answer, 20)
     picture("question-chosen", phone.rests())
     # The first tap only arms the answer, for some seconds.
     for words in ("Tap again", "Send answer", "Tap again"):
@@ -345,11 +346,11 @@ def answers_a_question(name=FONSO):
             time.sleep(0.8)
     confirmed = waits(["Answered", "Answer sent."], 10)
     look = picture("question-answered", phone.rests())
-    # The options in the question also contain 'Use green'. Only a new message with the answer counts.
+    # The options in the question contain the answer too. Only a new message with it counts.
     end = time.monotonic() + 15
     while time.monotonic() < end:
         rows = (json.loads(line) for line in MODEL.read_text().splitlines()[before:])
-        heard = any(row["who"] == name and role == "user" and "Answer: Use green" in text
+        heard = any(row["who"] == name and role == "user" and f"Answer: {answer}" in text
                     for row in rows for role, parts in row["tail"] for text in parts)
         if heard:
             break
@@ -749,7 +750,7 @@ def main():
             step("6a say hello to Fan before the update", fan_first)
         step("U the computer updates everything, the phone stays paired", updates_everything)
         step("U5 say hello after the update", lambda: says_hello("neighbour"))
-        step("U6 answer a question after the update", answers_a_question)
+        step("U6 answer a question after the update", lambda: answers_a_question(answer="Use blue"))
         step("7 allow a permission", allows)
         step("8 close and open the app", comes_back)
         step("9 write while the service restarts", restart_while_writing)
