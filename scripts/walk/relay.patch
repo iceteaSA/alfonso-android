@@ -1,8 +1,8 @@
 diff --git a/rust/phone-net/src/fakes/service.rs b/rust/phone-net/src/fakes/service.rs
-index e68116ee..596b7d21 100644
+index 79ff0f8e..6b3eaf4b 100644
 --- a/rust/phone-net/src/fakes/service.rs
 +++ b/rust/phone-net/src/fakes/service.rs
-@@ -17,7 +17,8 @@ use serde_json::{Value, json};
+@@ -18,7 +18,8 @@ use serde_json::{Value, json};
  use tokio::io::{AsyncRead, AsyncReadExt as _, AsyncWriteExt as _, duplex};
  use tokio::net::{TcpListener, TcpStream};
  use tokio::runtime::Handle;
@@ -12,7 +12,7 @@ index e68116ee..596b7d21 100644
  use tokio::task::AbortHandle;
  use tokio_tungstenite::WebSocketStream;
  use tokio_tungstenite::tungstenite::Message;
-@@ -204,6 +205,28 @@ pub(super) struct State {
+@@ -244,6 +245,28 @@ pub(super) struct State {
      pipes: HashMap<String, PublicKey>,
      /// The addresses that real computers have told, each by its key.
      at_home: HashMap<String, Vec<String>>,
@@ -41,7 +41,7 @@ index e68116ee..596b7d21 100644
  }
  
  enum Out {
-@@ -564,7 +587,7 @@ impl Inside {
+@@ -625,7 +648,7 @@ impl Inside {
              let _ = self.answer(&mut stream).await;
              return;
          }
@@ -50,15 +50,15 @@ index e68116ee..596b7d21 100644
          let refused = {
              let state = lock(&self.state);
              let others = (state.speaks.as_ref()).filter(|speaks| !speaks.contains(&"rdv-v1"));
-@@ -584,6 +607,7 @@ impl Inside {
+@@ -645,6 +668,7 @@ impl Inside {
              path = request.uri().path().to_owned();
              let token = request.headers().get("authorization");
              let token = token.and_then(|token| token.to_str().ok()?.strip_prefix("Bearer "));
 +            is_second = token == Some(URL_SAFE_NO_PAD.encode(b"b token").as_str());
              phone = token.and_then(phone_of);
-             let run_out = || lock(&self.state).refuses(token?);
-             if let (Some((status, body)), true) = (refused.or_else(run_out), path == "/v1/ws") {
-@@ -602,7 +626,15 @@ impl Inside {
+             if path == "/v1/ws" {
+                 let features = request.headers().get("ck-device-features").map(|value| {
+@@ -672,7 +696,15 @@ impl Inside {
              return;
          };
          match path.strip_prefix("/v1/pipe/") {
@@ -75,7 +75,7 @@ index e68116ee..596b7d21 100644
              None => self.control(socket, phone.unwrap_or_default()).await,
          }
      }
-@@ -717,6 +749,28 @@ impl Inside {
+@@ -787,6 +819,28 @@ impl Inside {
                  };
                  self.log.push(ServiceSeen::WantsRelay(peer));
                  let mut state = lock(&self.state);
@@ -104,7 +104,7 @@ index e68116ee..596b7d21 100644
                  if !state.on_relay.contains_key(&peer) {
                      let _ = out.send(Out::Plain(json!({
                          "type": "refusal", "of_type": "relay_open", "of_seq": open.seq,
-@@ -747,6 +801,56 @@ impl Inside {
+@@ -817,6 +871,56 @@ impl Inside {
          }
      }
  
