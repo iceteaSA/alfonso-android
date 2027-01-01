@@ -37,8 +37,10 @@
 mod joined;
 mod kept;
 mod places;
+mod presence;
 mod said;
 mod seals;
+mod speech;
 mod web;
 
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
@@ -50,7 +52,7 @@ use phone_feature::{
     AllTold, AndroidEnd, AndroidKind, AskAndroid, Boxed, Call as Its, Change, CheckFor, ComputerId,
     DepositSecret, Event, Facts, Failure, Fetched, Found, GoTo, HireRequest, Key, MessageWords,
     Number, Offer, Order, Owed, PageNumber, Parcel, Place, Portrait, RoomId, SavedReset,
-    SawNotices, Sentence, Session, Tap, TapEnd, Waits, may_be_ordered,
+    SawNotices, Sentence, Session, SpokenField, Tap, TapEnd, TapGrant, Waits, may_be_ordered,
 };
 use phone_store::{KeptOfFeature, SealedOfFeature, Zeroizing};
 use phone_views::{ApprovalKey, ComputerKey, Millis, Now, WaitsKey};
@@ -77,6 +79,8 @@ const AGAIN: Millis = 1_000;
 
 /// Something for the rest of the core.
 pub(super) enum Does {
+    AskApprovalKeyAgain(ComputerKey),
+    ReadVaultHold(ComputerKey),
     Order(ForDriver),
     /// Whether a computer has said something, for the keeper of the connections.
     Life(Life),
@@ -89,10 +93,13 @@ pub(super) enum Does {
     SawNotices(SawNotices),
     ReadsRoom(RoomId, u64),
     ReadsWork(phone_feature::FonsoId, phone_feature::WorkKey),
+    ReviewSeen(Arc<phone_views::ReviewSeen>),
     Job(FeatureJob),
     /// With a number that is never used twice.
-    Tap(u64, &'static str, Tap),
+    Tap(u64, &'static str, Tap, bool),
+    WithdrawTap(u64),
     Sign(u64, Vec<u8>, Sentence),
+    SignByTap(u64, ComputerId, Session, TapGrant),
     /// Whether it's the person, for a feature.
     Check(u64, CheckFor),
     /// One of Android's own pages, for a feature. **Its end has to come in any case,** with [`Features::has_ended`].
@@ -111,6 +118,7 @@ pub(super) enum Does {
     Note(&'static str, String),
     /// What waits of this feature's page isn't needed any more.
     ForgetPage(&'static str),
+    DropSpeech(Vec<crate::voicing::Place>),
 }
 
 fn ordered(order: crate::chatting::ChatOrder) -> Does {
@@ -156,8 +164,10 @@ struct Page {
     newest: Option<Parcel>,
     /// The pictures that it shows.
     portraits: Vec<Portrait>,
+    speech: Vec<SpokenField>,
     /// It shows how far the rules of this computer are.
     rules_of: Option<ComputerKey>,
+    approval_key_front: Option<(ComputerKey, approval_standing::Front)>,
     /// It has ended by itself, and the screens have to hear of it.
     is_over: bool,
     is_news: bool,
@@ -181,6 +191,24 @@ struct One {
     woken: Option<Millis>,
 }
 
+fn outbox_computer(
+    it: &phone_feature::Computer,
+) -> (
+    phone_feature::ComputerId,
+    &ComputerKey,
+    &str,
+    Option<&str>,
+    Option<&str>,
+) {
+    (
+        it.id,
+        &it.key,
+        &it.name.name,
+        it.machine.as_deref(),
+        it.vault.as_deref(),
+    )
+}
+
 /// See the head of this module.
 pub(crate) struct Features {
     make: MakeFeatures,
@@ -188,7 +216,10 @@ pub(crate) struct Features {
     /// The storage is open. Nobody hears anything before that.
     has_begun: bool,
     facts: Arc<Facts>,
+    outbox_facts: Option<Arc<Facts>>,
+    outbox_words: phone_feature::causes::outbox::Words,
     on_top: Option<PageNumber>,
+    forms_restored: bool,
     /// What the open pages show, the uppermost one first.
     portraits: Vec<Portrait>,
     /// What the computers let the phone do, by their sessions.
@@ -206,6 +237,8 @@ pub(crate) struct Features {
     events: VecDeque<places::For>,
     /// Whose tap or prompt each of these numbers is.
     taps: BTreeMap<u64, (usize, Number)>,
+    one_attempt_taps: BTreeSet<u64>,
+    presence: presence::Presence,
     prompts: BTreeMap<u64, Prompted>,
     seals: Seals,
     /// The store's key is open, and with it what is sealed.
@@ -225,7 +258,10 @@ impl Features {
             all: Vec::new(),
             has_begun: false,
             facts: Arc::default(),
+            outbox_facts: None,
+            outbox_words: Default::default(),
             on_top: None,
+            forms_restored: false,
             portraits: Vec::new(),
             offers: BTreeMap::new(),
             wakes_sleeping: BTreeSet::new(),
@@ -237,6 +273,8 @@ impl Features {
             web: Web::default(),
             events: VecDeque::new(),
             taps: BTreeMap::new(),
+            one_attempt_taps: BTreeSet::new(),
+            presence: presence::Presence::default(),
             prompts: BTreeMap::new(),
             seals: Seals::default(),
             is_unsealed: false,
@@ -316,6 +354,7 @@ impl Features {
             one.page = page.map(|page| Page {
                 newest: None,
                 portraits: Vec::new(),
+                speech: Vec::new(),
                 rules_of: None,
                 is_over: true,
                 is_news: true,
@@ -325,12 +364,20 @@ impl Features {
         self.events.clear();
         // A tap that is out goes on. Nobody waits for its end any more.
         self.taps.clear();
+        self.one_attempt_taps.clear();
+        self.presence = presence::Presence::after_store_replacement();
         self.prompts.clear();
         self.seals = Seals::default();
         self.is_unsealed = false;
         (self.in_the_bell, self.waits_may_differ) = (None, true);
         self.on_top = None;
-        Arc::make_mut(&mut self.facts).told = AllTold::default();
+        self.does
+            .retain(|order| !matches!(order, Does::ReviewSeen(_)));
+        let facts = Arc::make_mut(&mut self.facts);
+        facts.told = AllTold::default();
+        facts.open_review = None;
+        facts.question_review = None;
+        facts.open_question_document = None;
         self.shows_other_portraits();
         self.tells_all_of_the_facts();
     }
@@ -354,9 +401,55 @@ impl Features {
         &self.facts
     }
 
+    pub fn outbox_words(
+        &mut self,
+        language: phone_feature::causes::Language,
+        is_offline: bool,
+    ) -> phone_feature::causes::outbox::Words {
+        let names_changed = self.outbox_facts.as_ref().is_none_or(|old| {
+            !Arc::ptr_eq(old, &self.facts)
+                && (!Arc::ptr_eq(&old.fonsos, &self.facts.fonsos)
+                    || !old.computers.iter().map(outbox_computer).eq(self
+                        .facts
+                        .computers
+                        .iter()
+                        .map(outbox_computer)))
+        });
+        let models = self
+            .all
+            .iter()
+            .find_map(|feature| feature.its.outbox_model_names());
+        if names_changed {
+            self.outbox_words = phone_feature::causes::outbox_words(
+                &self.facts,
+                models.cloned().unwrap_or_default(),
+                is_offline,
+            );
+        } else if let Some(models) = models {
+            self.outbox_words.models = models.clone();
+        } else if !self.outbox_words.models.is_empty() {
+            self.outbox_words.models = Arc::default();
+        }
+        self.outbox_facts = Some(self.facts.clone());
+        self.outbox_words.language = language;
+        self.outbox_words.is_offline = is_offline;
+        self.outbox_words.clone()
+    }
+
     /// The page of a feature that lies uppermost.
     pub fn on_top(&self) -> Option<PageNumber> {
         self.on_top
+    }
+
+    pub(super) fn approval_key_front(&self) -> Option<(ComputerKey, approval_standing::Front)> {
+        use approval_standing::Front;
+        let fronts = self.all.iter().filter_map(|one| {
+            let page = one.page.as_ref().filter(|page| !page.is_over)?;
+            page.approval_key_front.as_ref()
+        });
+        fronts
+            .min_by_key(|(_, front)| !matches!(front, Front::Verify { .. }))
+            .cloned()
     }
 
     /// Whether a page of a feature hides what lies below it. One that [covers only a part of the
@@ -396,6 +489,9 @@ impl Features {
 
     /// While the person signs out, nothing goes out.
     pub fn are_held(&mut self, is_held: bool) {
+        if is_held && !self.is_held {
+            self.hold_presence();
+        }
         self.is_held = is_held;
     }
 
@@ -416,8 +512,12 @@ impl Features {
     }
 
     pub fn offered_in(&self, session: Option<Session>) -> Announced {
-        let its = session.and_then(|session| self.offers.get(&session));
+        let its = session.and_then(|session| self.announced_in(session));
         its.cloned().unwrap_or_default()
+    }
+
+    pub fn announced_in(&self, session: Session) -> Option<&Announced> {
+        self.offers.get(&session)
     }
 
     pub fn service_words(
@@ -506,7 +606,9 @@ impl Features {
             number,
             newest: None,
             portraits: Vec::new(),
+            speech: Vec::new(),
             rules_of: None,
+            approval_key_front: None,
             is_over: false,
             is_news: false,
         });
@@ -544,6 +646,7 @@ impl Features {
         let page = one.page.take();
         self.shows_other_portraits();
         if let Some(page) = page.filter(|page| !page.is_over) {
+            self.drops_speech(at, page.speech);
             self.has_left(at, page.number);
         }
     }
@@ -652,10 +755,24 @@ impl Features {
         self.events.extend(self.web.hears(number, end));
     }
 
+    pub fn begin_dispatch(&mut self, number: u64, now: Now) -> phone_feature::Dispatch {
+        self.taps
+            .get(&number)
+            .map_or(phone_feature::Dispatch::Refuse, |&(at, its)| {
+                self.all[at].its.begin_dispatch(its, now)
+            })
+    }
+
     pub fn tapped(&mut self, number: u64, end: TapEnd) {
+        self.withdraw_presence(number);
+        self.one_attempt_taps.remove(&number);
         if let Some((at, its)) = self.taps.remove(&number) {
             self.events.push_back((at, Event::Tapped(its, end)));
         }
+    }
+
+    pub fn take_one_attempt_taps(&mut self) -> BTreeSet<u64> {
+        std::mem::take(&mut self.one_attempt_taps)
     }
 
     pub fn signed(&mut self, number: u64, end: SignEnd) {
@@ -857,11 +974,18 @@ impl Features {
             }
             Order::Forget(number) => self.forgets(at, number),
             Order::TakeBack(number) => {
+                if let Some((&global, _)) = self.taps.iter().find(|(global, its)| {
+                    **its == (at, number) && self.one_attempt_taps.contains(global)
+                }) {
+                    self.does.push(Does::WithdrawTap(global));
+                    return;
+                }
                 let (order, end) = self.places.takes_back(at, number);
                 self.does.extend(order.map(ordered));
                 self.events.extend(end);
             }
-            Order::Tap(tap) => self.taps(at, tap, *is_unwritten),
+            Order::Tap(tap) => self.taps(at, tap, *is_unwritten, false),
+            Order::TapOnce(tap) => self.taps(at, tap, *is_unwritten, true),
             Order::Sign {
                 number,
                 bytes,
@@ -869,6 +993,17 @@ impl Features {
             } => {
                 if let Some(prompt) = self.prompts_for(at, number, PromptKind::Sign) {
                     self.does.push(Does::Sign(prompt, bytes, sentence));
+                }
+            }
+            Order::SignByTap {
+                number,
+                computer,
+                session,
+                grant,
+            } => {
+                if let Some(prompt) = self.prompts_for(at, number, PromptKind::Sign) {
+                    self.does
+                        .push(Does::SignByTap(prompt, computer, session, grant));
                 }
             }
             Order::Check { number, what } => {
@@ -917,6 +1052,7 @@ impl Features {
                     self.shows_other_portraits();
                 }
             }
+            Order::Dictates(number, fields) => self.dictates(at, number, fields),
             Order::Ends(number, last) => {
                 let page = self.all[at].page.as_mut();
                 let page = page.filter(|page| page.number == number && !page.is_over);
@@ -925,6 +1061,8 @@ impl Features {
                     // The last word can still show them, and what is drawn already stays in its file.
                     page.portraits.clear();
                     (page.is_over, page.is_news) = (true, true);
+                    let speech = std::mem::take(&mut page.speech);
+                    self.drops_speech(at, speech);
                     self.shows_other_portraits();
                     self.has_left(at, number);
                 }
@@ -960,6 +1098,7 @@ impl Features {
             }
             Order::ReadsRoom(room, mark) => self.does.push(Does::ReadsRoom(room, mark)),
             Order::ReadsWork(fonso, work) => self.does.push(Does::ReadsWork(fonso, work)),
+            Order::ReviewSeen(seen) => self.does.push(Does::ReviewSeen(seen)),
             Order::Tells(told) => {
                 if !self.all[at].its.tells.contains(&told.kind()) {
                     return self.is_wrong(at, "it tells something that isn't its own");
@@ -967,6 +1106,29 @@ impl Features {
                 let mut facts = Facts::clone(&self.facts);
                 facts.told.hears(told);
                 self.knows(facts);
+            }
+            Order::ApprovalKeyFront(number, front) => {
+                if let Some(page) = self.all[at]
+                    .page
+                    .as_mut()
+                    .filter(|page| page.number == number && !page.is_over)
+                {
+                    page.approval_key_front = front;
+                }
+            }
+            Order::AskApprovalKeyAgain(number, computer) => {
+                let page = self.all[at].page.as_ref();
+                if !self.is_held && page.is_some_and(|page| page.number == number && !page.is_over)
+                {
+                    self.does.push(Does::AskApprovalKeyAgain(computer));
+                }
+            }
+            Order::ReadVaultHold(number, computer) => {
+                let page = self.all[at].page.as_ref();
+                if !self.is_held && page.is_some_and(|page| page.number == number && !page.is_over)
+                {
+                    self.does.push(Does::ReadVaultHold(computer));
+                }
             }
             Order::ServiceRules(number, computer) => {
                 let page = self.all[at].page.as_mut();
@@ -1066,9 +1228,9 @@ impl Features {
             .retain(|(whose, event)| *whose != at || about(event) != Some(number));
     }
 
-    fn taps(&mut self, at: usize, tap: Tap, is_unwritten: bool) {
+    fn taps(&mut self, at: usize, tap: Tap, is_unwritten: bool, once: bool) {
         let is_listed = match &tap.change {
-            Change::Known(_) => true,
+            Change::Known(_) => !once,
             Change::Call { call, .. } => {
                 let is_change = kind_of(call.service, call.operation) == Some(Kind::Change);
                 let its = &self.all[at].its;
@@ -1086,8 +1248,16 @@ impl Features {
         }
         let number = self.next();
         self.taps.insert(number, (at, tap.number));
+        if let Change::Call { expects, .. } = &tap.change
+            && !expects.is_empty()
+        {
+            self.presence.waiting.insert(number, (expects, false));
+        }
+        if once {
+            self.one_attempt_taps.insert(number);
+        }
         self.does
-            .push(Does::Tap(number, self.all[at].its.name, tap));
+            .push(Does::Tap(number, self.all[at].its.name, tap, once));
     }
 
     /// `false` when it was refused.

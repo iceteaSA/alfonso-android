@@ -10,10 +10,13 @@ commit isn't known here; its checksums are the ones that came with it.
 `occipital-call-view` are recorded sample calls from the shared crate that says what the page of a tool shows. `pages-of-the-tools.txt`
 isn't a recording: it's what this crate makes of them, written by a test for a person to read.
 
-`tool-views-ask-v1` is from `prefrontal`, taken on 26 December 2026 before it was under a tag there: a draft of the tool `ask`
-of Agent Coordination, and the two records of a question that went to another Fonso. It's a sample of a row that is refused: its
-title reads the call's record without a `<Slot>` around it, the box that keeps the place for what comes later. Its checksums were
-made here, and it has no `README.md`.
+`tool-views-ask-v1` holds `tp2-95fbf787.json` from `prefrontal` commit `ad91e4f6b282aeece27a7ea4992757eea6ea8ffc`,
+and two records of a question that went to another Fonso from the same owner's `ask-recipient-v1`. The current row puts the facts that can
+change in a `<Slot>`, so the title stays in place. `tool-views-ask-v1-2026-12-26` keeps the draft that reads the record in its
+title, outside the slot. The phone display reader rejects that draft and displays the plain row. The two subsets have checksums made here.
+
+`file-pages-v1` came with its own checksums from the makers of Agent Foundational Toolkit. `file-pages-invented` is made by
+hand in the same form, for what isn't recorded yet.
 
 Each other folder has its own `README.md`, which is a part of the contract, and `SHA256SUMS`, which covers every other file.
 `SHA256SUMS` here covers the `README.md` of the first eight. A test looks at all of them.
@@ -31,3 +34,5 @@ Each other folder has its own `README.md`, which is a part of the contract, and 
 | `occipital-call-view` | A call and its answer for each of the 49 tools that have a page in the shared crate, and 19 special cases |
 | `tool-views-ask-v1` | A row that fails the check of the makers' library, with the records of its call |
 | `call-card-v1` | What Voice and Media writes when a voice call ends, and the view for apps without a card of their own |
+| `file-pages-v1` | Pages that name files: where the call ran, the file of each row and each found line, and the templates that make them |
+| `file-pages-invented` | A search of which some lines are cut |

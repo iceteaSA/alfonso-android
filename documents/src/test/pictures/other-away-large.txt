@@ -2,9 +2,9 @@ heading “handout.docx, home-pc”  50,38 127x48.3
     50,38 127x24.3 handout.docx
     50,62.3 66.3x24 home-pc
 button “Close”  302,40.3 44x44
-heading “handout.docx”  73.7,368 212.7x47.3
-    73.7,368 212.7x47.3 handout.docx
-text “home-pc isn’t answering. This opens by itself when it’s back.”  32,423.3 296x119
-    32,423.3 296x119 in 3 lines home-pc isn’t answering. This opens by itself when it’s back.
-button “Try again”  16,728 328x52
-    121.3,735.7 117.3x37 Try again
+heading “handout.docx”  73.7,360.7 212.7x47.3
+    73.7,360.7 212.7x47.3 handout.docx
+text “home-pc isn’t answering. This opens by itself when it’s back.”  32,416 296x119
+    32,416 296x119 in 3 lines home-pc isn’t answering. This opens by itself when it’s back.
+button “Try again”  16,713 328x67
+    121.3,728 117.3x37 Try again

@@ -3,15 +3,11 @@ package io.cortexkit.alfonso.words
 import io.cortexkit.alfonso.bridge.Became
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.ShareTo
-import io.cortexkit.alfonso.bridge.outbox.Room
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.To
-import io.cortexkit.alfonso.bridge.outbox.Why
 
 /** The words for sharing something from another app. */
 object ShareWords {
     /**
-     * What has become of the message to one Fonso or into one room. For one that was refused, [why] says the reason.
+     * What has become of the message to one Fonso or into one room. For a refusal the core supplies the reason separately.
      *
      * @param name the name of the Fonso or the room.
      */
@@ -37,28 +33,16 @@ object ShareWords {
     }
 
     /** The same below its name, when something went to several at once. */
-    fun row(became: Became, to: ShareTo, name: String?, computer: ComputerName?, now: Long, clock: Clock): Timed = when (became) {
-        Became.Sending -> say(R.string.post_sending).always()
-        Became.Sent -> say(R.string.talk_sent).always()
-        is Became.Later -> (became.computer.named()?.let { say(R.string.share_later_row, it) } ?: say(R.string.share_later_row_somewhere)).always()
-        is Became.Refused -> why(became, to, name, computer, now, clock).inside { say(R.string.share_not_sent, it) }
-        Became.MayHaveArrived, Became.Gone -> became(became, name).always()
+    fun row(became: Became, name: String?): Sentence? = when (became) {
+        Became.Sending -> say(R.string.post_sending)
+        Became.Sent -> say(R.string.talk_sent)
+        is Became.Later -> became.computer.named()?.let { say(R.string.share_later_row, it) } ?: say(R.string.share_later_row_somewhere)
+        is Became.Refused -> null
+        Became.MayHaveArrived, Became.Gone -> became(became, name)
     }
 
-    /**
-     * Why it was refused, in the sentence that its chat has for it.
-     *
-     * @param computer the one of a room.
-     */
-    fun why(became: Became.Refused, to: ShareTo, name: String?, computer: ComputerName?, now: Long, clock: Clock): Timed {
-        val address = when (to) {
-            is ShareTo.Fonso -> To.Fonso(to.fonso, mode = null)
-            is ShareTo.Room -> To.Room(Room(to.on, to.room.text), urgent = false, answers = null)
-        }
-        val words = PostWords({ computer }, { name }, isOffline = false, clock)
-        val heading = checkNotNull(words.state(State.Stopped(became.why, code = null, since = now), address, now)) { "a stopped message always has words" }
-        return Timed(heading.text ?: heading.title, heading.changesAt)
-    }
+    /** The label before the core's reason in a list of targets. */
+    fun notSent(why: Sentence): Sentence = say(R.string.share_not_sent, Filling.Words(why))
 
     /**
      * Where what was refused is now. The reasons are those of the chat and speak of changing it or sending it again, which nobody can do in the
@@ -66,8 +50,8 @@ object ShareWords {
      * has closed takes nothing more, so there it's only said where the words are.
      */
     fun whereItIs(sent: List<Pair<ShareTo, Became>>): Sentence? {
-        val refused = sent.mapNotNull { (to, became) -> (became as? Became.Refused)?.let { to to it.why } }
-        val open = refused.filter { (_, why) -> why != Why.RoomEnded }
+        val refused = sent.mapNotNull { (to, became) -> (became as? Became.Refused)?.let { to to it.roomHasEnded } }
+        val open = refused.filterNot { (_, roomHasEnded) -> roomHasEnded }
         return when {
             refused.isEmpty() -> null
             open.isEmpty() -> say(R.string.share_stays_in_room)

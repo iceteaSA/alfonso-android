@@ -1,0 +1,19 @@
+sheet “Searched for “tide_level””  0,64 360x756
+button “Close”  18,92 44x44
+heading “Searched for “tide_level””  77,101.3 210.7x25
+    77,101.3 210.7x25 Searched for “tide_level”
+text “2:05 PM · Took 41 ms”  22,146 126x18
+    22,146 126x18 2:05 PM · Took 41 ms
+text “gauge.rs, crates/harbor/src · 1 line”  16,189 328x58.3
+    32,201 55.7x16.3 gauge.rs
+    32,217.3 142.3x18 crates/harbor/src · 1 line
+text “Line 12, use crate::tides::{tide_level, Station};”  16,253 328x30
+text “report.rs, crates/harbor/src”  16,295 328x58.3
+    32,307 55x16.3 report.rs
+    32,323.3 101.3x18 crates/harbor/src
+button “Details”  16,365.3 328x50
+    32,380 50x21 Details
+button “Previous call”  16,740 44x44
+text “82 of 139”  70,753 220x18
+    70,753 220x18 82 of 139
+button “Next call”  300,740 44x44

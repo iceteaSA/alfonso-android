@@ -99,7 +99,8 @@ impl Budgets {
         what_happens(&mut rows, status);
         Shown {
             computer: lane.name.clone(),
-            read_at: reply.read_at,
+            read_at: reply.read_at.real,
+            read_at_steady: reply.read_at.steady,
             synced_at: status.synced_at,
             answers: lane.trouble.is_none(),
             rows: rows.all,
@@ -158,7 +159,7 @@ impl Budgets {
             let has_part = day.is_some() || month.is_some();
             let written_at = report.and_then(|report| report.written_at);
             // The computer whose reply it is needn't have published its own totals to have counted them.
-            let at = written_at.or_else(|| (is_this && has_part).then_some(reply.read_at));
+            let at = written_at.or_else(|| (is_this && has_part).then_some(reply.read_at.real));
             let is_old = report.is_some_and(|report| report.is_stale)
                 || at.is_some_and(|at| now.saturating_sub(at) > OUT_OF_DATE);
             let waits_for_the_others =

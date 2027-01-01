@@ -292,6 +292,11 @@ fn each_word_of_a_service_is_told_as_what_it_is() {
             "request_conflict",
             How::NothingRan(WhyNothing::Said("request_conflict".into())),
         ),
+        // Summarize history in a chat that is still too short, as Magic Context records it.
+        (
+            "no_safe_boundary",
+            How::NothingRan(WhyNothing::Said("no_safe_boundary".into())),
+        ),
     ] {
         let mut phone = ready();
         phone.presses(5);

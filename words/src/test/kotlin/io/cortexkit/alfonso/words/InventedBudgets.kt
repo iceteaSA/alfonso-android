@@ -54,7 +54,7 @@ object InventedBudgets {
     fun dollars(whole: Long) = whole * 1_000_000_000
 
     fun shown(vararg rows: What) =
-        Shown(studio, now, now, true, rows.mapIndexed { place, what -> Row(RowKey("$place"), Section.Overall, what, null, emptyList()) }, null)
+        Shown(studio, now, now, now, true, rows.mapIndexed { place, what -> Row(RowKey("$place"), Section.Overall, what, null, emptyList()) }, null)
 
     private fun whats(): List<What> = buildList {
         for (isSo in listOf(true, false)) {
@@ -68,6 +68,7 @@ object InventedBudgets {
             add(What.AboutMedia(isSo, if (isSo) 1 else 2, false))
             add(What.WhenUnreachable(if (isSo) WhenUnreachable.KeepsGoing else WhenUnreachable.StopsPaidWork, true))
         }
+        add(What.About("", false, emptyList()))
         add(What.AboutMedia(null, 0, true))
         for (calls in listOf(0L, 1L, 214L)) {
             add(What.Uncounted("a", openRouter, calls))
@@ -127,7 +128,7 @@ object InventedBudgets {
             val mark = AtLimit.entries.getOrNull(place % 3)
             Row(RowKey("$place"), Section.Overall, what, Amounts(amounts[place % amounts.size], amounts[(place + 3) % amounts.size], mark), notes())
         }
-        val shown = Shown(studio, now, now, true, rows, null)
+        val shown = Shown(studio, now, now, now, true, rows, null)
         val troubles = listOf(null) + Why.entries.flatMap { why -> listOf(1L, 3L).map { CannotRead(why, studio, it) } }
         val checks = checks()
         return List(maxOf(troubles.size, checks.size)) { place ->

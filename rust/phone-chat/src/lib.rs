@@ -163,18 +163,22 @@ mod turn;
 mod why;
 
 pub use alfonso_chat::clock::Zone;
+pub use alfonso_chat::list::words::held_for_restore;
 pub use alfonso_chat::transcript::{FallbackRound, NextModel};
 pub use cards::CardJob;
 pub use chats::Chats;
 pub use events::*;
-pub use facts::{ApprovalGlances, Edge, Facts, Looking, NamedFonso, Shows, Stops, Whose};
+pub use facts::{
+    Admission, AdmissionPage, ApprovalGlances, Edge, Facts, Looking, NamedFonso, Shows, Stops,
+    Whose,
+};
 pub use names::NOT_ANSWERING;
 pub use open::{Ready, Recipe};
 pub use page::Batch;
 pub use phone_display;
 pub use phone_words;
 pub use rows::*;
-pub use search::{Finding, Hit, Search, SearchAct, Speaker};
+pub use search::{Finding, Hit, Search, SearchAct, SearchGap, Speaker};
 pub use step::{
     Conversation, Copied, DetailState, End, Field, FileChange, First, Head, How, Origin, PassedOn,
     Printing, SpokenLine, Step, StepAct, StepLine, StepLines, StepPage, Text, TextId, What, Whole,

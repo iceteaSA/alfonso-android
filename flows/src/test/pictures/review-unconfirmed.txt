@@ -1,0 +1,34 @@
+button “Back”  14,38 44x44
+heading “Automations”  131,50 98x19.7
+    131,50 98x19.7 Automations
+field “Search, ”  16,92 272x48
+    16,92 113.3x21 
+    60,104.7 49x23 Search
+button “Filter”  298,94 44x44
+heading “studio was brought back”  32,164 208.7x25
+    32,164 208.7x25 studio was brought back
+text “Couldn’t confirm which choice was recorded.”  46,213 268x32.7
+    46,213 268x32.7 in 2 lines Couldn’t confirm which choice was recorded.
+button “Check again”  46,257.7 104x34
+    59,266.7 78x16.3 Check again
+button “Automations that can go on, 5”, can't be pressed  16,322.7 328x50
+    32,337.3 199x21 Automations that can go on
+    295,338.3 8x19 5
+button “Reminders to check, 3”, can't be pressed  16,372.7 328x50
+    32,387.3 143.7x21 Reminders to check
+    295,388.3 8x19 3
+button “Switch 5 back on”, can't be pressed  32,438.7 296x52
+    118.7,454.3 122.7x21 Switch 5 back on
+button “Keep all off”, can't be pressed  32,500.7 296x52
+    139,516.3 82.3x21 Keep all off
+text “If you switch them back on, they resume from now. Missed runs aren’t repeated. You can also switch them on one at a time later.”  40,562.7 280x54
+    40,562.7 280x54 in 3 lines If you switch them back on, they resume from now. Missed runs aren’t repeated. You can also switch them on one at a time later.
+heading “RUNNING”  22,658.7 65.7x18
+    22,658.7 65.7x18 RUNNING
+button “Morning note, Writes what’s on today and which letters wait”  16,684.7 328x57
+    76,693.7 96.3x21 Morning note
+    76,714.7 227x18 Writes what’s on today and which letters wait
+button “Tide table every morning, Fetches the tides for the harbour walk and tells Harbour when they change.”  16,741.7 328x57
+    76,750.7 179.7x21 Tide table every morning
+    76,771.7 227x18 Fetches the tides for the harbour walk and tells Harbour when they change.
+button “What Fonsos can set up”  16,810.7 328x9.3

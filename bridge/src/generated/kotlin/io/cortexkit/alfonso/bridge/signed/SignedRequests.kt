@@ -111,6 +111,30 @@ sealed interface Wants {
         val undoable: Undoable,
     ) : Wants
 
+    /** A program would read the saved password itself. These are display facts, not a command line. */
+    data class Program(
+        /** The name of the password, never its value. */
+        val name: String,
+        /** The version of the saved password. */
+        val secretVersion: String,
+        /** The program name taken from the requested path. */
+        val program: String,
+        /** The full path as requested. */
+        val path: String,
+        /** The resolved file when different from the requested path. */
+        val file: String?,
+        /** One finished line per argument. No arguments and one empty argument are different. */
+        val argumentLines: List<String>,
+        /** The folder where the program would run. */
+        val folder: String,
+        /** The Fonso's own explanation. */
+        val purpose: String,
+        /** The result the Fonso expects, if given. */
+        val expects: String,
+        /** Whether the Fonso says this can be undone. */
+        val undoable: Undoable,
+    ) : Wants
+
     /** A login on another computer over SSH, signed with a saved key. */
     data class Ssh(
         /** The vault's id of the key. */

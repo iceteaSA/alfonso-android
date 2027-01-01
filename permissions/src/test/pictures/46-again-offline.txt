@@ -1,0 +1,17 @@
+sheet “Allow this again?”  0,339 360x481
+heading “Allow this again?”  22,365 145x25
+    22,365 145x25 Allow this again?
+text “Juniper may not send email with Gmail to press@harbour.example.”  32,420 296x40
+    32,420 296x40 in 2 lines Juniper may not send email with Gmail to press@harbour.example.
+text “On studio and home-pc”  32,466 137.3x18
+    32,466 137.3x18 On studio and home-pc
+text “This “no” goes away on studio and home-pc.”  22,510 274.3x20
+    22,510 274.3x20 This “no” goes away on studio and home-pc.
+text “What you allowed before counts again, unless another “Don’t allow” covers it.”  22,536 316x40
+    22,536 316x40 in 2 lines What you allowed before counts again, unless another “Don’t allow” covers it.
+heading “studio isn’t answering, so its permissions aren’t listed here.”  30,602 300x36
+    30,602 300x36 in 2 lines studio isn’t answering, so its permissions aren’t listed here.
+button “Allow again, with your fingerprint, Allow again”  16,662 328x52
+    152.3,677.7 83.7x21 Allow again
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

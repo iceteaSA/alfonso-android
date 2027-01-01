@@ -1,0 +1,32 @@
+sheet “Needs you”  0,64 360x756
+button “Newest first”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  130.7,105.7 98.3x24.3
+    130.7,105.7 98.3x24.3 Needs you
+one of several “All 6”, chosen  16,146 77x50.7
+    29,153 51x36.7 All 6
+one of several “Approvals 1”, not chosen  100,146 164x50.7
+    113,153 138x36.7 Approvals 1
+one of several “Asks 3”, not chosen  271,146 89x50.7
+    284,153 76.7x36.7 Asks 3
+button “What should the first page of the handout show?, Blocking, 12m”  16,196.7 328x6
+button “May the ramp get its own picture?, 1h”  16,214.7 328x144.3
+    30,227.7 300x79 in 2 lines May the ramp get its own picture?
+    282.7,311.7 24.3x35.3 1h
+heading “1”  18,374 127x37
+    135.3,376.7 9.7x32 1
+text “Moss”  18,374 110.3x37
+    59,374 69.3x37 Moss
+button “Which paper should the sign be printed on?, Hard to undo, 3h”  16,418 328x150.3
+    30,431 300x79 in 2 lines Which paper should the sign be printed on?
+    39,518 157.7x35.3 Hard to undo
+    278.7,518 28.3x35.3 3h
+heading “Unread notices, UNREAD NOTICES, 2”  22,596.3 266.3x35.3
+    22,596.3 247x35.3 UNREAD NOTICES
+    275,596.3 13.3x32 2
+button “Mark all notices read, Mark all read”  22,639.7 152.7x48
+    22,644.3 152.7x37.3 Mark all read
+button “Unread, Moss, 2 hr ago, The price for the wider sign has arrived., 148 euros for one, 270 for two. The offer ends on Friday.”, folded  16,687.7 328x98.3
+    72,702 64x30.3 Moss
+    234.3,699.7 94.7x35.3 2 hr ago
+    31,743 298x74 in 2 lines The price for the wider sign has arrived.

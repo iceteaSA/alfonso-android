@@ -1,0 +1,26 @@
+button “Kapat”  14,38 44x44
+heading “Yeni Fonso”  128.7,47.7 102.3x24.3
+    128.7,47.7 102.3x24.3 Yeni Fonso
+button “Görünümü değiştir”  31,139 46x46
+field “Ad, Juniper”  90,102 240x71.7
+    90,102 200x37 Juniper
+button “Başka görünüm”  90,179 184x37.3
+    90,179 184x37.3 Başka görünüm
+button “Proje, Projesiz”  16,243.7 328x61
+    32,255.7 66.3x37 Proje
+    210.7,256.3 92.3x35.3 Projesiz
+button “Çalışma alanı, Home”  16,304.7 328x61
+    32,316.7 169.7x37 Çalışma alanı
+    233.3,317.3 69.7x35.3 Home
+button “Bilgisayar, Studio”  16,365.7 328x61
+    32,377.7 124.3x37 Bilgisayar
+    229,378.3 74x35.3 Studio
+text “Hiçbir şey gönderilmedi. Studio bilgisayarına ulaşılamadı.”  24,438.7 312x104
+    24,438.7 312x104 in 3 lines Hiçbir şey gönderilmedi. Studio bilgisayarına ulaşılamadı.
+text “Studio bilgisayarında yalnızca kendisinin kullandığı bir klasörü olur.”  24,556.7 312x104
+    24,556.7 312x104 in 3 lines Studio bilgisayarında yalnızca kendisinin kullandığı bir klasörü olur.
+field “Hangi işlerden sorumlu?, ”  16,674.7 328x36.3
+    16,674.7 200x37 
+    22,674.7 274x34.7 Hangi işlerden sorumlu?
+button “İşe al: Juniper, parmak iziyle, İşe al: Juniper”  16,713 328x67
+    105.3,728 177.3x37 İşe al: Juniper

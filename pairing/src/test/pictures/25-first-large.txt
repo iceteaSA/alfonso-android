@@ -5,4 +5,3 @@ text “First, on a computer you’re at, open Computers and choose Add a phone 
 text “ck callosum remote-pair add 7f3a19c2d4e8b06155aa90cf31e27d84 0b9d6e21f7c348a5921d3ce04f8ab716”  16,551 328x244
     16,551 308x224 in 6 lines ck callosum remote-pair add 7f3a19c2d4e8b06155aa90cf31e27d84 0b9d6e21f7c348a5921d3ce04f8ab716
 button “Continue”  16,811 328x9
-    123.7,818.7 113x37 Continue

@@ -51,6 +51,7 @@ public final class OpenPage extends Table {
   public long searchChat() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.PermissionsForm form() { return form(new io.cortexkit.alfonso.bridge.flat.PermissionsForm()); }
   public io.cortexkit.alfonso.bridge.flat.PermissionsForm form(io.cortexkit.alfonso.bridge.flat.PermissionsForm obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long handle() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createOpenPage(FlatBufferBuilder builder,
       int variant,
@@ -64,8 +65,10 @@ public final class OpenPage extends Table {
       int transcriptOffset,
       int stepOffset,
       long searchChat,
-      int formOffset) {
-    builder.startTable(12);
+      int formOffset,
+      long handle) {
+    builder.startTable(13);
+    OpenPage.addHandle(builder, handle);
     OpenPage.addSearchChat(builder, searchChat);
     OpenPage.addForm(builder, formOffset);
     OpenPage.addStep(builder, stepOffset);
@@ -81,7 +84,7 @@ public final class OpenPage extends Table {
     return OpenPage.endOpenPage(builder);
   }
 
-  public static void startOpenPage(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startOpenPage(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(1, questionOffset, 0); }
   public static void addSender(FlatBufferBuilder builder, int senderOffset) { builder.addOffset(2, senderOffset, 0); }
@@ -94,6 +97,7 @@ public final class OpenPage extends Table {
   public static void addStep(FlatBufferBuilder builder, int stepOffset) { builder.addOffset(9, stepOffset, 0); }
   public static void addSearchChat(FlatBufferBuilder builder, long searchChat) { builder.addLong(10, searchChat, 0L); }
   public static void addForm(FlatBufferBuilder builder, int formOffset) { builder.addOffset(11, formOffset, 0); }
+  public static void addHandle(FlatBufferBuilder builder, long handle) { builder.addLong(12, handle, 0L); }
   public static int endOpenPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

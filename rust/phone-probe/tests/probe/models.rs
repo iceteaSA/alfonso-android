@@ -71,7 +71,7 @@ fn runs_a_model(world: &World) -> Arc<Mutex<Runs>> {
 
 #[test]
 fn a_script_sees_the_model_and_chooses_another_one() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let _talk = Talk::begins(&world);
     let runs = runs_a_model(&world);
     let mut script = paired(&world, &folder);

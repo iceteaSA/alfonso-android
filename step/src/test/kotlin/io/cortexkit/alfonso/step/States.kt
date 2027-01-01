@@ -122,8 +122,8 @@ internal object States {
             Shows.Matches(
                 Matches(
                     listOf(
-                        MatchGroup("handout.css", "", null, listOf(NumberedLine(4, "@page {", listOf(0L to 5L)), NumberedLine(31, "@page :first {", listOf(0L to 5L)))),
-                        MatchGroup("poster.css", "", null, listOf(NumberedLine(2, "@page { size: A2; }", listOf(0L to 5L)))),
+                        MatchGroup("handout.css", "", null, null, listOf(NumberedLine(4, "@page {", listOf(0L to 5L), null), NumberedLine(31, "@page :first {", listOf(0L to 5L), null))),
+                        MatchGroup("poster.css", "", null, null, listOf(NumberedLine(2, "@page { size: A2; }", listOf(0L to 5L), null))),
                     ),
                     3, 3, 0,
                 ),
@@ -170,7 +170,7 @@ internal object States {
         part(Shows.Callout(MakersTone.Careful, "Two values are missing", "The gauge was off on Tuesday.")),
         part(Shows.Facts(listOf(Fact("Station", "Old harbour", ""), Fact("Gauge", "North quay", "gauge-0042")))),
         part(Shows.State(State(StateKind.Accepted, "Accepted", true))),
-        part(Shows.Rows(listOf(StateRow("Read the gauge", "every ten minutes", State(StateKind.Ended, "Done", false), null), StateRow("Ask the harbour office", "", State(StateKind.Failed, "Failed", false), Opens.Question("a question"))), 3)),
+        part(Shows.Rows(listOf(StateRow("Read the gauge", "every ten minutes", State(StateKind.Ended, "Done", false), null, false), StateRow("Ask the harbour office", "", State(StateKind.Failed, "Failed", false), Opens.Question("a question"), false)), 3)),
         part(Shows.Items(listOf(Item("Monday", "2 tides", "4.1 m", MakersTone.Good), Item("Tuesday", "", "4.3 m", MakersTone.Bad)), 12, "")),
         part(Shows.Parties("tally", listOf("tally"), "Harbour", "about the tide table")),
         part(Shows.Progress(62, "Reading the table", MakersTone.Good)),

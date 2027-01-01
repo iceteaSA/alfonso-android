@@ -115,7 +115,7 @@ impl Bench {
     fn says(&mut self, number: Number, run: Run, state: &str, key: Option<&OwnKey>) {
         let body = status(number, state, key).to_string().into_bytes();
         self.signers
-            .looked(number, run, Some(Answer::Body(body)), self.now);
+            .looked(number, run, read_status(Some(Answer::Body(body))), self.now);
         self.goes_on();
     }
 
@@ -236,7 +236,7 @@ fn facts_of_somebody_else_are_not_taken() {
         let body = says.to_string().into_bytes();
         let now = bench.now;
         let answer = Some(Answer::Body(body));
-        bench.signers.looked(HOME, run, answer, now);
+        bench.signers.looked(HOME, run, read_status(answer), now);
         bench.goes_on();
         assert_eq!(bench.change(HOME, Where::Vault), None, "{member}");
         assert_eq!(bench.here(VaultAt::Nowhere), not(NotHere::NotAccepted));

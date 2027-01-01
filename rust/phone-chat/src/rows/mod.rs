@@ -19,12 +19,12 @@ mod whole;
 pub(crate) use fonsos::{Fonsos, NamedIn};
 pub(crate) use line::{Deletes, Line, OwnRow, entry_in, entry_of};
 pub(crate) use list::{List, Share};
-pub(crate) use made::{call as call_of, call_of_input};
+pub(crate) use made::{Fetched, call as call_of, call_of_input};
 pub(crate) use named::Names;
 pub use row::{
     Above, Answer, ArrivalOpens, Call, CallState, Changes, File, FileKey, FileOpens, Flow, Fresh,
-    Key, Letter, Note, Notice, OnRefused, Own, PeerThread, Person, Picture, Question, Remark, Row,
-    Says, Sign, Stands, Stays, Stretch, Tone, VoiceCall, Who, Words,
+    Key, Letter, Note, Notice, OnRefused, Own, PeerThread, Person, Picture, ProgramCard, Question,
+    Remark, Row, Says, Sign, Stands, Stays, Stretch, Tone, VoiceCall, Who, Words,
 };
 pub(crate) use text::{cut, units};
 pub(crate) use unclosed::{Sources, Unclosed, is_cut};

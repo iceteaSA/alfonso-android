@@ -1,0 +1,31 @@
+sheet “Anna’s laptop is removed from your account”  0,64 360x756
+heading “Anna’s laptop is removed from your account”  22,90 316x50
+    22,90 316x50 in 2 lines Anna’s laptop is removed from your account
+text “It has lost its connection to your other devices.”  22,147 311x22
+    22,147 311x22 It has lost its connection to your other devices.
+text “Other connections”  32,199 132.3x21
+    32,199 132.3x21 Other connections
+text “Alfonso on a computer, or an older version of CortexKit, can have a connection of its own in your account. Remove one only if it belonged to Anna’s laptop.”  32,225 296x80
+    32,225 296x80 in 4 lines Alfonso on a computer, or an older version of CortexKit, can have a connection of its own in your account. Remove one only if it belonged to Anna’s laptop.
+text “Anna’s laptop · 4f2a91c0, macOS · Last seen 3d ago”  32,317.3 178.3x39
+    32,317.3 178.3x21 Anna’s laptop · 4f2a91c0
+    32,338.3 151x18 macOS · Last seen 3d ago
+button “Remove…, Anna’s laptop · 4f2a91c0, Remove…”  240.3,320 87.7x34
+    253.3,329 61.7x16.3 Remove…
+heading “Change the keys and passwords that it had”  30,403 251.3x18
+    30,403 251.3x18 Change the keys and passwords that it had
+text “Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.”  30,426 300x80
+    30,426 300x80 in 4 lines Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.
+text “OpenAI, API key”  30,515 300x55
+    30,523 53x21 OpenAI
+    30,544 43.3x18 API key
+text “Google, Sign-in”  30,570 300x55
+    30,578 51x21 Google
+    30,599 39.3x18 Sign-in
+text “sudo, Password on Studio”  30,625 300x37
+    30,633 35.3x21 sudo
+    30,654 115.7x18 Password on Studio
+button “Open the list”  16,662 328x52
+    134.7,677.7 91x21 Open the list
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

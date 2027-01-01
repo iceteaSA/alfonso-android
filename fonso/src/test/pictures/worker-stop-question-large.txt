@@ -1,11 +1,11 @@
-sheet “Stop this mason?”  0,307 360x513
-heading “Stop this mason?”  22,333 248.3x42.3
-    22,333 248.3x42.3 Stop this mason?
-text “This is lost: 1 commit that is only in its own copy of the project, and files that aren’t committed yet.”  24,391.3 312x138.7
-    24,391.3 312x138.7 in 4 lines This is lost: 1 commit that is only in its own copy of the project, and files that aren’t committed yet.
-text “Juniper sees that you stopped it, and won’t start it again unless you ask.”  24,544 312x104
-    24,544 312x104 in 3 lines Juniper sees that you stopped it, and won’t start it again unless you ask.
-button “Stop and lose it”  16,662 328x52
-    82.7,669.7 194.7x37 Stop and lose it
-button “Don’t stop”  16,724 328x52
-    117,731.7 126x37 Don’t stop
+sheet “Stop this mason?”  0,277 360x543
+heading “Stop this mason?”  22,303 248.3x42.3
+    22,303 248.3x42.3 Stop this mason?
+text “This is lost: 1 commit that is only in its own copy of the project, and files that aren’t committed yet.”  24,361.3 312x138.7
+    24,361.3 312x138.7 in 4 lines This is lost: 1 commit that is only in its own copy of the project, and files that aren’t committed yet.
+text “Juniper sees that you stopped it, and won’t start it again unless you ask.”  24,514 312x104
+    24,514 312x104 in 3 lines Juniper sees that you stopped it, and won’t start it again unless you ask.
+button “Stop and lose it”  16,632 328x67
+    82.7,647 194.7x37 Stop and lose it
+button “Don’t stop”  16,709 328x67
+    117,724 126x37 Don’t stop

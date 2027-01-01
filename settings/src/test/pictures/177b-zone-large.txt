@@ -17,5 +17,5 @@ one of several “Europe/Berlin”, not chosen  16,477.7 328x61
     64,489.7 171.7x37 Europe/Berlin
 one of several “Europe/Madrid”, not chosen  16,538.7 328x61
     64,550.7 186.7x37 Europe/Madrid
-button “Save”  16,728 328x52
-    149.3,735.7 61.3x37 Save
+button “Save”  16,713 328x67
+    149.3,728 61.3x37 Save

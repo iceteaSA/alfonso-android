@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Settings”  148,50 63.7x19.7
+    148,50 63.7x19.7 Settings
+text “mila@example.com”  32,106 143x21
+    32,106 143x21 mila@example.com
+text “Mila’s phone”  32,127 77.7x20
+    32,127 77.7x20 Mila’s phone
+button “Personalization, Your name, how technical you are, reply length and more”  16,173 328x81
+    66,185 113x21 Personalization
+    66,206 237x36 in 2 lines Your name, how technical you are, reply length and more
+button “Add a computer, Scan the code it shows”  16,266 328x63
+    66,278 114.7x21 Add a computer
+    66,299 133.3x18 Scan the code it shows
+button “Look & Feel, Light”  16,341 328x50
+    66,355.7 84.3x21 Look & Feel
+    271.7,356.7 31.3x19 Light
+button “Notifications, On”  16,391 328x50
+    66,405.7 92.7x21 Notifications
+    285.7,406.7 17.3x19 On
+button “App permissions”  16,441 328x50
+    66,455.7 121.7x21 App permissions
+button “Storage, 112 MB”  16,491 328x50
+    66,505.7 56.3x21 Storage
+    254.7,506.7 48.3x19 112 MB
+button “Vault recovery”  16,553 328x50
+    66,567.7 104x21 Vault recovery
+button “Diagnostics”  16,603 328x50
+    66,617.7 85x21 Diagnostics
+button “Licenses”  16,653 328x50
+    66,667.7 64.3x21 Licenses
+button “Privacy”  16,703 328x50
+    66,717.7 53.7x21 Privacy
+button “Terms”  16,753 328x50
+    66,767.7 46.3x21 Terms
+button “Remove this phone”  16,815 328x5

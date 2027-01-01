@@ -16,6 +16,7 @@ import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.floor
 import kotlin.math.max
 import kotlin.math.min
@@ -30,7 +31,7 @@ internal class DockCreature(
     val id: Any,
     /** Null until the picture was read. Its place stays empty then. */
     val picture: Bitmap?,
-    /** The color of the quiet circle for a Fonso that has no picture at all. 0 when it has one. */
+    /** The color of the quiet circle that stands there as long as there's no [picture]: none was made yet, or it's still being read. */
     val circle: Int,
     /** How many wait for the person, as it's written. */
     val number: String?,
@@ -73,6 +74,22 @@ internal interface DockHears {
 
     /** It moves by itself from now on, so [Dock.frame] has to be called for each frame until that says false. */
     fun moves()
+
+    /** The dock was pulled up far enough, or thrown up. The finger may still be on it, and moves nothing any more. */
+    fun opens()
+}
+
+/** Where the creatures are while the dock and the list of all Fonsos turn into each other. */
+internal interface DockFlight {
+    /** How far they are: 0 in the dock, and 1 in the list. */
+    val part: Float
+
+    /** Looks for the row of this one, whether it's in sight or not. From then on [x] and [y] are the middle of its place there. */
+    fun finds(id: Any): Boolean
+
+    /** In pixels from the corner of the dock. */
+    val x: Float
+    val y: Float
 }
 
 /**
@@ -83,6 +100,8 @@ internal interface DockHears {
  *
  * Places are counted in creatures: 0 is the first one, and 1.5 lies between the second and the third. One grows only on
  * the last part of its way into the middle, and pushes the others aside by as much as it has grown. The iPhone's app has the same curves.
+ *
+ * A finger that goes up bends the whole shape as if it were elastic, and beyond a certain way the dock lets go: [DockHears.opens].
  */
 internal class Dock(private val look: DockLook, private val hears: DockHears) {
     private var creatures: Array<DockCreature> = emptyArray()
@@ -101,8 +120,20 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
     /** Who stands there. Null when nobody does. */
     fun idAt(at: Int): Any? = creatures.getOrNull(at)?.id
 
+    /** At which place this one stands, or -1. */
+    fun placeOf(id: Any): Int {
+        for (at in creatures.indices) if (creatures[at].id == id) return at
+        return -1
+    }
+
     /** With "Remove animations" it goes to each place at once. */
     var isStill = false
+
+    /** Whether something opens when it's pulled up. Otherwise a finger that goes up does nothing. */
+    var canOpen = false
+
+    /** How fast a finger has to be for Android to call it a throw, in pixels for each millisecond. */
+    var leastThrow = 0f
 
     private var width = 0
     private var step = 0f
@@ -113,6 +144,7 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
     private val scaled = Paint(Paint.FILTER_BITMAP_FLAG or Paint.ANTI_ALIAS_FLAG)
     private val plain = Paint(Paint.ANTI_ALIAS_FLAG)
     private val fade = Paint()
+    private val shaped = Paint(Paint.FILTER_BITMAP_FLAG)
     private val letters = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         typeface = look.letters
         textSize = look.letterSize
@@ -123,6 +155,9 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
     /** From the middle of a number down to the line on which it's written. */
     private val lower = -(letters.ascent() + letters.descent()) / 2
     private val area = RectF()
+
+    /** Where the piece of the shape's picture between two columns goes, as Android wants it: the upper edge, then the lower one. */
+    private val bent = FloatArray((COLUMNS + 1) * 4)
 
     private enum class Is { Resting, Held, Gliding }
 
@@ -181,8 +216,20 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
         rests()
     }
 
+    /** This one stands in the middle from now on, without a way there, because nobody sees the dock meanwhile. */
+    fun standsAt(at: Int) {
+        if (at !in creatures.indices || at == middle && place == at.toFloat()) return
+        val isNew = at != middle
+        middle = at
+        place = at.toFloat()
+        if (isNew) hears.inMiddle(at, isByHand = false)
+        if (state == Is.Gliding) rests()
+        hears.looksDifferent()
+    }
+
     /** Nobody draws it any more, so nobody would move it to its end either. */
     fun stops() {
+        straight()
         if (state == Is.Resting) return
         if (state == Is.Held) hears.touched(false)
         place = middle.toFloat()
@@ -191,31 +238,48 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
 
     // ---- The finger ----
 
+    /** What the finger does is decided once, by the way that it has gone first, and stays so until it leaves. */
     private var isDragged = false
+    private var isPulled = false
     private var wasMoving = false
     private var downAt = 0f
+    private var downY = 0f
     private var downPlace = 0f
 
     /** Where the finger was last, and when, as a ring. */
     private val xs = FloatArray(8)
+    private val ys = FloatArray(8)
     private val times = LongArray(8)
     private var seen = 0
 
     /** @param time in milliseconds, of the clock that Android puts on each touch. */
-    fun down(x: Float, time: Long) {
+    fun down(x: Float, time: Long, y: Float = 0f) {
         wasMoving = state == Is.Gliding
         state = Is.Held
         isDragged = false
+        isPulled = false
         downAt = x
+        downY = y
         downPlace = place
         seen = 0
-        sees(x, time)
+        sees(x, y, time)
         hears.touched(true)
     }
 
-    fun move(x: Float, time: Long) {
+    fun move(x: Float, time: Long, y: Float = 0f) {
         if (state != Is.Held) return
-        sees(x, time)
+        sees(x, y, time)
+        val up = downY - y
+        if (canOpen && !isDragged && !isPulled && up >= dp(SLOP) && up > abs(x - downAt)) {
+            isPulled = true
+            isStraightening = false
+        }
+        if (isPulled) {
+            if (up >= dp(LETS_GO)) return letsGo()
+            // Without a jump over the way that has decided it.
+            bend = bendOf(up - dp(SLOP))
+            return hears.looksDifferent()
+        }
         if (!isDragged) {
             if (abs(x - downAt) < dp(SLOP)) return
             isDragged = true
@@ -230,30 +294,44 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
         hears.looksDifferent()
     }
 
-    fun up(x: Float, time: Long) {
+    fun up(x: Float, time: Long, y: Float = 0f) {
         if (state != Is.Held) return
-        val speed = speed(time)
+        if (isPulled) {
+            val speed = -speed(ys, time)
+            if (downY - y >= dp(LEAST_FLICK) && speed > 0f && speed >= leastThrow) return letsGo()
+            return cancel()
+        }
+        val speed = -speed(xs, time) / step
         hears.touched(false)
         if (isDragged) return comesToRest(speed)
         val tapped = at(x)
         if (!wasMoving && tapped >= 0) goTo(tapped) else comesToRest(0f)
     }
 
-    /** Something else has taken the finger. */
+    /** Something else has taken the finger, or it has pulled the dock up and let go too early. */
     fun cancel() {
         if (state != Is.Held) return
         hears.touched(false)
+        straightens()
         comesToRest(0f)
     }
 
-    private fun sees(x: Float, time: Long) {
+    private fun letsGo() {
+        hears.touched(false)
+        straightens()
+        comesToRest(0f)
+        hears.opens()
+    }
+
+    private fun sees(x: Float, y: Float, time: Long) {
         xs[seen % xs.size] = x
+        ys[seen % ys.size] = y
         times[seen % times.size] = time
         seen++
     }
 
-    /** How fast the finger was in the last moment before it left, in creatures for each millisecond. */
-    private fun speed(now: Long): Float {
+    /** How fast the finger was in the last moment before it left, in pixels for each millisecond. */
+    private fun speed(places: FloatArray, now: Long): Float {
         val last = (seen - 1) % xs.size
         if (now - times[last] > 40) return 0f
         var first = last
@@ -263,7 +341,7 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
             first = at
         }
         val span = times[last] - times[first]
-        return if (span <= 0) 0f else -(xs[last] - xs[first]) / span / step
+        return if (span <= 0) 0f else (places[last] - places[first]) / span
     }
 
     /** Which one stands at this place of the dock, or -1. */
@@ -278,6 +356,62 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
             }
         }
         return best
+    }
+
+    // ---- Pulled up ----
+
+    /** How much higher its middle is than its ends, in pixels. Below 0 for a moment while it springs back. */
+    var bend = 0f
+        private set
+    private var isStraightening = false
+    private var bendFrom = 0f
+    private var bendBegan = -1L
+
+    /** Less and less the further the finger goes, and never more than [MOST_BENT]. */
+    private fun bendOf(way: Float): Float {
+        val most = dp(MOST_BENT)
+        return if (way <= 0f) 0f else most * (1 - 1 / (way * YIELDS / most + 1))
+    }
+
+    /** It springs back. */
+    private fun straightens() {
+        if (bend == 0f) return
+        if (isStill) return straight()
+        isStraightening = true
+        bendFrom = bend
+        bendBegan = -1
+        hears.moves()
+    }
+
+    /** It's straight at once. */
+    fun straight() {
+        isStraightening = false
+        if (bend == 0f) return
+        bend = 0f
+        hears.looksDifferent()
+    }
+
+    /** The next frame of springing back. False when it's straight. */
+    private fun springs(now: Long): Boolean {
+        if (!isStraightening) return false
+        if (bendBegan < 0) bendBegan = now
+        val seconds = (now - bendBegan) / 1_000_000_000f
+        if (seconds >= STRAIGHTENS) {
+            straight()
+            return false
+        }
+        bend = bendFrom * exp(-14 * seconds) * cos(16 * seconds)
+        hears.looksDifferent()
+        return true
+    }
+
+    /** How much higher the shape is at this place. All of the round part goes up as it is, and the ends, where the creatures fade, stay. */
+    private fun lift(x: Float): Float {
+        if (bend == 0f) return 0f
+        val flat = dp(HEIGHT / 4)
+        val slope = width / 2f - dp(FADE_TO) - flat
+        val way = ((abs(x - width / 2f) - flat) / slope).coerceIn(0f, 1f)
+        return bend * (0.5f + 0.5f * cos(way * PI.toFloat()))
     }
 
     // ---- Moving by itself ----
@@ -332,6 +466,11 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
      * @return whether there are more to come.
      */
     fun frame(now: Long): Boolean {
+        val isSpringing = springs(now)
+        return glides(now) || isSpringing
+    }
+
+    private fun glides(now: Long): Boolean {
         if (state != Is.Gliding) return false
         if (began < 0) began = now
         val left = 1 - ((now - began) / 1_000_000f / lasts).coerceIn(0f, 1f)
@@ -370,55 +509,121 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
 
     private fun scale(far: Float) = 1 + GROWS * (0.5f + 0.5f * cos(min(abs(far), REACH) / REACH * PI.toFloat()))
 
-    fun draw(canvas: Canvas) {
+    /** Where one is drawn, set by [stands]: its middle, half of its size, and how much of it is seen. */
+    private var itsX = 0f
+    private var itsY = 0f
+    private var itsHalf = 0f
+    private var itsStrength = 1f
+
+    /** The first and the last one in sight. */
+    private val firstSeen get() = max(0, ceil(place - seenBeside).toInt())
+    private val lastSeen get() = min(creatures.size - 1, floor(place + seenBeside).toInt())
+    private val seenBeside get() = (width / 2f - dp(FADE_FROM)) / step + 0.5f
+
+    /** Whether this one is in sight, and so flies between the dock and the list. */
+    fun shows(id: Any): Boolean {
+        for (at in firstSeen..lastSeen) if (creatures[at].id == id) return true
+        return false
+    }
+
+    /** @param flight null while it's only the dock. */
+    fun draw(canvas: Canvas, flight: DockFlight? = null) {
         val shape = picture ?: return
-        canvas.drawBitmap(shape, -dp(ROOM), -dp(ROOM), null)
+        val part = if (flight == null) 0f else flight.part
+        // The shape is gone soon, and its numbers and faded ends are there only on the last part of the way back.
+        shaped.alpha = ((1 - part / SHAPE_GOES).coerceIn(0f, 1f) * 255).roundToInt()
+        val landed = (1 - part / LANDS).coerceIn(0f, 1f)
+        if (shaped.alpha > 0) shape(canvas, shape)
         if (creatures.isEmpty()) return
-        val seen = (width / 2f - dp(FADE_FROM)) / step + 0.5f
-        val first = max(0, ceil(place - seen).toInt())
-        val last = min(creatures.size - 1, floor(place + seen).toInt())
-        canvas.withClip(dp(FADE_FROM), 0f, width - dp(FADE_FROM), dp(HEIGHT)) {
-            for (at in first..last) face(canvas, creatures[at], at - place)
+        val first = firstSeen
+        val last = lastSeen
+        val high = abs(bend)
+        // Whoever leaves the dock can go anywhere on the page, and is cut off at the ends of the band again when it's back.
+        val side = if (landed == 0f) -dp(FAR) else dp(FADE_FROM) - (1 - landed) * dp(BESIDE)
+        val beyond = high + (if (part > 0f) dp(FAR) else 0f)
+        canvas.withClip(side, -beyond, width - side, dp(HEIGHT) + beyond) {
+            for (at in first..last) if (stands(at, flight, landed)) face(canvas, creatures[at], part)
         }
+        if (landed == 0f) return
         // The band has one color, so what fades out at its ends is covered with it. A real mask would need a second picture for each frame.
         val half = dp(REST / 2 + 1)
         val middle = dp(HEIGHT / 2)
+        fade.alpha = (landed * 255).roundToInt()
         fade.shader = left
         canvas.drawRect(dp(FADE_FROM), middle - half, dp(FADE_TO), middle + half, fade)
         fade.shader = right
         canvas.drawRect(width - dp(FADE_TO), middle - half, width - dp(FADE_FROM), middle + half, fade)
-        for (at in first..last) mark(canvas, creatures[at], at - place)
+        for (at in first..last) if (stands(at, flight, landed)) mark(canvas, creatures[at], landed)
     }
 
-    private fun face(canvas: Canvas, one: DockCreature, far: Float) {
-        val x = x(far)
-        val y = dp(HEIGHT / 2)
-        val half = dp(REST / 2) * scale(far)
+    /** The one picture, and bent all of it is bent, with its shadow. */
+    private fun shape(canvas: Canvas, shape: Bitmap) {
+        val room = dp(ROOM)
+        if (bend == 0f) return canvas.drawBitmap(shape, -room, -room, shaped)
+        val lower = (COLUMNS + 1) * 2
+        for (at in 0..COLUMNS) {
+            val x = -room + shape.width * at / COLUMNS.toFloat()
+            val top = -room - lift(x)
+            bent[at * 2] = x
+            bent[at * 2 + 1] = top
+            bent[lower + at * 2] = x
+            bent[lower + at * 2 + 1] = top + shape.height
+        }
+        canvas.drawBitmapMesh(shape, COLUMNS, 1, bent, 0, null, 0, shaped)
+    }
+
+    /**
+     * Finds out where this one is.
+     *
+     * @param landed how much of the faded ends is there. What of them isn't yet, the creature has as its own strength, so that it doesn't jump.
+     * @return whether anything of it is seen.
+     */
+    private fun stands(at: Int, flight: DockFlight?, landed: Float): Boolean {
+        val far = at - place
+        itsX = x(far)
+        itsY = dp(HEIGHT / 2) - lift(itsX)
+        itsHalf = dp(REST / 2) * scale(far)
+        itsStrength = 1f
+        if (flight == null) return true
+        val part = flight.part
+        val isFound = flight.finds(creatures[at].id)
+        itsStrength = if (isFound) 1 - (1 - strengthAt(itsX)) * (1 - part) * (1 - landed) else 1 - part
+        if (isFound) {
+            itsX += (flight.x - itsX) * part
+            itsY += (flight.y - itsY) * part
+            itsHalf += (dp(IN_LIST / 2) - itsHalf) * part
+        }
+        return itsStrength > 0f
+    }
+
+    /** How much of something is seen at this place of the band, by its faded ends. */
+    private fun strengthAt(x: Float) = ((min(x, width - x) - dp(FADE_FROM)) / dp(FADE_TO - FADE_FROM)).coerceIn(0f, 1f)
+
+    private fun face(canvas: Canvas, one: DockCreature, part: Float) {
         val picture = one.picture
         if (picture == null) {
-            if (one.circle == 0) return
             plain.color = one.circle
-            canvas.drawCircle(x, y, half * 0.9f, plain)
+            plain.alpha = (plain.alpha * itsStrength).roundToInt()
+            // In a row the circle fills its place, and here there's a little room around it.
+            canvas.drawCircle(itsX, itsY, itsHalf * (0.9f + 0.1f * part), plain)
             return
         }
         // In its own shape, as high or as wide as the place.
-        val part = half * 2 / max(picture.width, picture.height)
-        area.set(x - picture.width * part / 2, y - picture.height * part / 2, x + picture.width * part / 2, y + picture.height * part / 2)
-        scaled.alpha = if (one.isAsleep) 128 else 255
+        val size = itsHalf * 2 / max(picture.width, picture.height)
+        area.set(itsX - picture.width * size / 2, itsY - picture.height * size / 2, itsX + picture.width * size / 2, itsY + picture.height * size / 2)
+        scaled.alpha = ((if (one.isAsleep) 128 else 255) * itsStrength).roundToInt()
         canvas.drawBitmap(picture, null, area, scaled)
     }
 
     /** The number at the shoulder. It keeps its size and its height, whatever the creature does, and goes with it at the ends. */
-    private fun mark(canvas: Canvas, one: DockCreature, far: Float) {
+    private fun mark(canvas: Canvas, one: DockCreature, landed: Float) {
         val number = one.number
         if (number == null && one.dot == null) return
-        val x = x(far)
-        val end = min(x, width - x)
-        val strength = ((end - dp(FADE_FROM)) / dp(FADE_TO - FADE_FROM)).coerceIn(0f, 1f)
+        val strength = strengthAt(itsX) * landed
         if (strength == 0f) return
         val alpha = (strength * 255).roundToInt()
-        val right = x + dp(24f) * scale(far)
-        val middle = dp(NUMBER_TOP + 8)
+        val right = itsX + dp(24f) * itsHalf / dp(REST / 2)
+        val middle = itsY - dp(HEIGHT / 2 - NUMBER_TOP - 8)
         val ring = dp(1.5f)
         val ground = if (one.isUrgent) look.brick else look.amber
         if (number == null) {
@@ -531,5 +736,34 @@ internal class Dock(private val look: DockLook, private val hears: DockHears) {
         private const val FLICK = 0.3f
         private const val SETTLES = 260f
         private const val LONGEST = 1_500f
+
+        /** So far up it lets go under the finger, counted from where the finger was put down. A throw needs [LEAST_FLICK]. */
+        const val LETS_GO = 124f
+        const val LEAST_FLICK = 48f
+
+        /** The middle comes near to this, and never up to it. */
+        private const val MOST_BENT = 60f
+
+        /** How much of the finger's way it follows at first. */
+        private const val YIELDS = 0.55f
+
+        /** In seconds, until what is left of its springing can't be seen. */
+        private const val STRAIGHTENS = 0.45f
+
+        /** Into so many pieces the picture of the shape is cut to bend it. With these nobody sees a corner. */
+        private const val COLUMNS = 48
+
+        /** How large a creature is in the list. That's the size of a face in a row. */
+        const val IN_LIST = 38f
+
+        /** On these parts of the way the shape is still there, and its numbers and faded ends. */
+        private const val SHAPE_GOES = 0.35f
+        private const val LANDS = 0.15f
+
+        /** Further than any page is high, in dp. */
+        private const val FAR = 4_000f
+
+        /** The way of that cut from where it's back to beyond whoever is still arriving. */
+        private const val BESIDE = 90f
     }
 }

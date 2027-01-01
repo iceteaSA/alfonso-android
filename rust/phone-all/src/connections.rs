@@ -7,34 +7,46 @@
 //! computer before each change, to see whether it's still the same sign-in. So that one reading goes on without a page, and everything
 //! else ends with it. See [`Connections::ends_what_nobody_needs`].
 //!
+//! **"Always allow" for all computers is signed here,** as a plugin is on the page of what a Fonso is made of. The rules say when, and the
+//! core holds a signed call back at the last moment when [`Connections::may_dispatch`](Feature::may_dispatch) says that it doesn't count any
+//! more. The call that brings a rule to the other computers leaves also when the page is closed, because the rule counts already.
+//!
 //! Whether a rule can be removed, only the page of the permissions knows, and only it asks and removes. The facts bring what it says.
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::Arc;
 
+use phone_changes::PublishPermission;
 use phone_connections::{
     AskId, Came, ChangeId, Computer, ConnectionKey, ConnectionPage, Connections as Rules,
-    DraftPage, Edit, Effect, End, Event as Its, Fonso, Front, HistoryItem, HistoryPage, ListPage,
-    Order as Does, Part, Removal, RuleRow, Seen, Stamp, ToolKey, ToolsPage, UseId, UsePage, UseRow,
-    WatchEnd, WatchId, Who,
+    DraftPage, Edit, Effect, End, Event as Its, Fonso, Front, Here, HistoryItem, HistoryPage,
+    ListPage, OnlyHere, Order as Does, Part, QuestionId, Removal, RuleRow, RuleSharing, RuleSheet,
+    Seen, SheetComputer, SigningId, Stamp, ToolKey, ToolsPage, UseId, UsePage, UseRow, WatchEnd,
+    WatchId, Who, phone_signed,
 };
+use phone_feature::causes::{KnownNames, Trouble};
 use phone_feature::{
     Call, Change, ComputerId, ComputerKey, Event, Facts, Failure, Feature, FonsoId, GoTo,
-    LONGEST_CHECK, Lane, Millis, Now, Number, Numbers, Offer, Order, PageNumber, Patience,
-    Portrait, PortraitSize, Random, Reach, Removable, ServiceRules, Session, Tap, TapEnd, Whose,
+    LONGEST_CHECK, Lane, Millis, NotHere, Now, Number, Numbers, Offer, Order, PageNumber, Patience,
+    Portrait, PortraitSize, Random, Reach, Removable, Sentence, ServiceRules, Session, SignEnd,
+    SigningHere, Tap, TapEnd, TapGrant, Whose,
 };
 use phone_wire::services::PLEXUS;
+use serde_json::value::RawValue;
 
 use crate::faces::FaceOf;
 
 const LIST: &str = "connections.overview";
 const WATCH: &str = "connections.watch";
+const PREPARE: &str = "rules.prepare";
 
 /// So long a question waits for a session, and for the word whether the computer offers it.
 const WAITS: Millis = 30_000;
 
 /// The code with which a computer refuses what it doesn't let a phone do. What it surely doesn't offer isn't asked, and ends with it, too.
 const NOT_ADMITTED: &str = "not admitted";
+/// How a service refuses what it doesn't know. The rules hear the same of a computer that surely doesn't offer to prepare a rule.
+const NOT_OFFERED: &str = "unknown_method";
 
 type Orders = Vec<Order<ConnectionsAt, ConnectionsPage>>;
 
@@ -121,9 +133,17 @@ pub enum OnConnections {
     /// They change the draft. For the field after each letter.
     Draft(Edit),
     /// They add the rule of the draft, as it stands on the screen: [`DraftPage::stamp`].
+    ///
+    /// With "Always allow" the person may have to tap "Add" twice. When [`ConnectionsPage::only_here`] stands beside the button afterwards, nothing was added,
+    /// and the next one adds the rule. When [`ConnectionsPage::rule_sheet`] is there, [`Signs`](Self::Signs) adds it.
     AddRule(Stamp),
-    /// They close the draft. If it was sent already, it goes on.
+    /// They close the draft. If it was sent already, it goes on. An "Always allow" that hasn't left yet is dropped.
     EndRule,
+    /// "Allow" on the sheet with this id, and Android asks who they are. Nothing happens as long as [`ConnectionsPage::cannot_sign`] has a
+    /// reason.
+    Signs(QuestionId),
+    /// They close the sheet with this id. Nothing was added, and the draft stays.
+    ClosesSheet(QuestionId),
     /// A tool is chosen for the approval, or not any more.
     Choose(ToolKey, bool),
     /// "Approve", for [`Approve::stamp`](phone_connections::Approve::stamp).
@@ -149,12 +169,28 @@ pub struct ConnectionsPage {
     pub list: Arc<ListPage>,
     /// The connection that is open, everywhere but at the list.
     pub one: Option<Arc<ConnectionPage>>,
+    /// What is in the way of the open connection.
+    pub problem_explanation: Option<Box<Trouble>>,
+    /// Why the last change was refused, when the computer sent a known cause in place of its prose or a general refusal.
+    pub change_explanation: Option<Box<Trouble>>,
+    /// Why the rule on the sheet could not be saved.
+    pub draft_explanation: Option<Box<Trouble>>,
     /// Its tools, while the person is there.
     pub tools: Option<Arc<ToolsPage>>,
     /// Everything that was done with it, while they are there.
     pub history: Option<Arc<HistoryPage>>,
     /// The draft of a rule, on a sheet.
     pub draft: Option<Arc<DraftPage>>,
+    /// Beside the button of the draft: the rule would count on this computer only. The person has tapped "Add" once, and nothing was added.
+    pub only_here: Option<OnlyHere>,
+    /// The sheet that lies over the draft when the rule can count on all computers. The same one as for "Confirm…" on the page of the
+    /// permissions.
+    pub rule_sheet: Option<Arc<RuleSheet>>,
+    /// Why this phone can't sign at the moment what stands on that sheet. Then the sheet has no button. `None` when it can, and without a
+    /// sheet.
+    pub cannot_sign: Option<NotHere>,
+    /// How far the last "Always allow" for all computers is on its way. It stays when the draft has closed.
+    pub sharing: Option<RuleSharing>,
     /// A use whole, on a sheet.
     pub one_use: Option<Arc<UsePage>>,
     /// The [change](ConnectionPage::change) that the person has made last still goes on.
@@ -171,6 +207,9 @@ enum Ordered {
     /// The first question that this reading is for.
     Reading(AskId),
     Change(ChangeId),
+    /// A rule that counts already goes to the other computers.
+    Publish(ChangeId),
+    Sign(SigningId),
     Watch(WatchId),
 }
 
@@ -206,6 +245,8 @@ pub struct Connections {
     numbers: Numbers<Ordered>,
     readings: Vec<Reading>,
     patience: BTreeMap<(ComputerKey, &'static str), Patience>,
+    /// When a signed rule goes once more to a service that had to refuse it for a moment.
+    waited_at: Option<Millis>,
     page: Option<PageNumber>,
     at: ConnectionsAt,
     /// The use that lies open.
@@ -287,6 +328,9 @@ impl Reading {
         let offer = (computer.offers).of(self.call.service, self.call.operation);
         match (computer.session, offer) {
             (Some(session), Offer::Yes) => Next::Asks(session),
+            (Some(_), Offer::No) if self.call.operation == PREPARE => {
+                Next::Ends(Came::Refused(NOT_OFFERED))
+            }
             (Some(_), Offer::No) => Next::Ends(Came::Refused(NOT_ADMITTED)),
             // Its services are still starting. One that never says what it offers is asked all the same.
             (Some(session), Offer::NotKnownYet) if is_over => Next::Asks(session),
@@ -364,6 +408,7 @@ impl Connections {
             numbers: Numbers::default(),
             readings: Vec::new(),
             patience: BTreeMap::new(),
+            waited_at: None,
             page: None,
             at: ConnectionsAt::List,
             one_use: None,
@@ -386,28 +431,62 @@ impl Connections {
 
     /// Gives an event to the rules, and puts what they want into orders of the core.
     fn tells(&mut self, event: Its<'_>, facts: &Facts, now: Now, orders: &mut Orders) {
-        self.tells_of(event, false, facts, now, orders);
-    }
-
-    fn tells_of(
-        &mut self,
-        event: Its<'_>,
-        is_a_change: bool,
-        facts: &Facts,
-        now: Now,
-        orders: &mut Orders,
-    ) {
         for its in self.rules.handle(event) {
             match its {
-                Does::Ask(ask) => {
+                Does::Ask(ask) | Does::Prepare(ask) => {
                     let call = Call {
                         service: ask.service,
                         operation: ask.operation,
                         params: ask.params,
                     };
                     let until = now.steady.saturating_add(WAITS);
-                    self.waits_for(ask.id, ask.computer, call, is_a_change, until);
+                    self.waits_for(ask.id, ask.computer, call, ask.is_for_a_change, until);
                 }
+                Does::Forget(id) => {
+                    let is_it = |its: &mut Reading| its.ids.contains(&id);
+                    for reading in self.readings.extract_if(.., is_it).collect::<Vec<_>>() {
+                        let number = self.numbers.take_its(&Ordered::Reading(reading.ids[0]));
+                        orders.extend(number.map(Order::Forget));
+                    }
+                }
+                Does::Sign(id, bytes) => orders.push(Order::Sign {
+                    number: self.numbers.give(Ordered::Sign(id)),
+                    bytes: bytes.0,
+                    sentence: Sentence::ConfirmsPermission,
+                }),
+                Does::SignByTap {
+                    id,
+                    computer,
+                    session,
+                    grant,
+                } => {
+                    let its = facts.computer_with_key(&computer).filter(|its| {
+                        its.session == Some(session)
+                            && matches!(its.signing, SigningHere::Ready(_))
+                            && its.tap_key.is_some()
+                    });
+                    if let Some(its) = its {
+                        orders.push(Order::SignByTap {
+                            number: self.numbers.give(Ordered::Sign(id)),
+                            computer: its.id,
+                            session,
+                            grant: TapGrant::new(grant.0),
+                        });
+                    } else {
+                        self.tells(
+                            Its::Signed(id, phone_connections::SignEnd::NotPossible),
+                            facts,
+                            now,
+                            orders,
+                        );
+                    }
+                }
+                Does::EndSign(id) => {
+                    let number = self.numbers.take_its(&Ordered::Sign(id));
+                    orders.extend(number.map(Order::Forget));
+                }
+                Does::Wait(span) => self.waited_at = Some(now.steady.saturating_add(span)),
+                Does::Publish(publish) => self.publishes(publish, facts, now, orders),
                 Does::Change(call) => self.taps(call, facts, now, orders),
                 Does::Remove {
                     computer,
@@ -504,6 +583,7 @@ impl Connections {
             number: self.numbers.give(Ordered::Change(call.id)),
             computer: computer.id,
             change: Change::Call {
+                expects: &[],
                 // Only those of one connection wait for each other. One that asks the person can take minutes.
                 lane: Lane::InTurn(format!("connection {}", call.connection)),
                 check: call.may_ask_the_person.then_some(LONGEST_CHECK),
@@ -513,8 +593,119 @@ impl Connections {
                     params: call.params,
                 },
             },
-            until: None,
+            until: call.until,
         }));
+    }
+
+    fn publishes(
+        &mut self,
+        publish: phone_connections::Publish,
+        facts: &Facts,
+        now: Now,
+        orders: &mut Orders,
+    ) {
+        let Some(computer) = facts.computer_with_key(&publish.computer) else {
+            return self.tells(Its::Published(publish.id, End::NotSent), facts, now, orders);
+        };
+        let Ok(params) = RawValue::from_string(publish.params) else {
+            return self.tells(Its::Published(publish.id, End::NotSent), facts, now, orders);
+        };
+        orders.push(Order::Tap(Tap {
+            number: self.numbers.give(Ordered::Publish(publish.id)),
+            computer: computer.id,
+            change: Change::Known(Box::new(phone_changes::Tap::PublishPermission(
+                PublishPermission {
+                    params: params.into(),
+                },
+            ))),
+            until: Some(publish.until),
+        }));
+    }
+
+    /// Tells the rules how a question has ended that had no answer.
+    fn has_ended(
+        &mut self,
+        id: AskId,
+        operation: &str,
+        came: Came<'_>,
+        facts: &Facts,
+        now: Now,
+        orders: &mut Orders,
+    ) {
+        let event = match came {
+            came if operation != PREPARE => Its::Heard(id, came),
+            Came::Answer(body) => Its::Prepared(id, End::Answer(body)),
+            Came::Refused(code) => Its::Prepared(
+                id,
+                End::Refused {
+                    code,
+                    detail: None,
+                    message: None,
+                },
+            ),
+            Came::NoAnswer => Its::Prepared(id, End::NotSent),
+        };
+        self.tells(event, facts, now, orders);
+    }
+
+    /// What this phone knows about the computer of the open connection, for a signature. All names come from this phone.
+    fn knows_the_computer(&mut self, facts: &Facts, now: Now, orders: &mut Orders) {
+        let one = self.at.one();
+        let Some(computer) = one.and_then(|one| facts.computer_with_key(&one.key.computer)) else {
+            return;
+        };
+        let own_names = facts.computers.iter().filter_map(|its| {
+            Some(phone_signed::OwnName {
+                machine_id: its.machine.as_deref()?.to_owned(),
+                name: its.name.name.to_string(),
+            })
+        });
+        let own_fonsos = facts.fonsos.iter().filter_map(|its| {
+            Some(phone_signed::OwnFonso {
+                agent_id: its.id.as_str().to_owned(),
+                name: its.name_at_home.as_deref()?.to_owned(),
+            })
+        });
+        let this = computer.machine.as_deref().map(str::to_owned);
+        let here = Here {
+            computer: Arc::new(SheetComputer {
+                key: computer.key.clone(),
+                name: computer.name.name.clone(),
+                mark: computer.name.mark.clone(),
+            }),
+            session: computer.session,
+            prepares: computer.offers.of(PLEXUS, PREPARE) != Offer::No,
+            place: phone_signed::Place {
+                this_computer: this.map_or(
+                    phone_signed::ThisComputer::NotKnown,
+                    phone_signed::ThisComputer::Known,
+                ),
+                // Nothing here is for a vault.
+                this_vault: None,
+                own_names: own_names.collect(),
+                own_fonsos: own_fonsos.collect(),
+            },
+            signer: match &computer.signing {
+                SigningHere::Ready(signer) => Some(signer.key.clone()),
+                SigningHere::Not(_) => None,
+            },
+            tap_key: computer.tap_key.clone().map(Box::new),
+            ahead: computer.clock_ahead,
+        };
+        self.tells(Its::Here(here), facts, now, orders);
+    }
+
+    fn cannot_sign(&self, facts: &Facts) -> Option<NotHere> {
+        self.rules.rule_sheet()?;
+        let one = self.at.one()?;
+        match facts
+            .computer_with_key(&one.key.computer)
+            .map(|its| &its.signing)
+        {
+            Some(SigningHere::Ready(_)) => None,
+            Some(SigningHere::Not(why)) => Some(why.clone()),
+            None => Some(NotHere::Preparing),
+        }
     }
 
     /// Asks everything that can be asked now, and ends what nobody will answer.
@@ -555,7 +746,7 @@ impl Connections {
             let number = self.numbers.take_its(&Ordered::Reading(reading.ids[0]));
             orders.extend(number.map(Order::Forget));
             for id in reading.ids {
-                self.tells(Its::Heard(id, came), facts, now, orders);
+                self.has_ended(id, reading.call.operation, came, facts, now, orders);
             }
         }
     }
@@ -572,6 +763,7 @@ impl Connections {
         let told: Vec<Told> = facts.computers.iter().map(told_of).collect();
         let before = std::mem::replace(&mut self.told, told.clone());
         self.tells_the_computers(&before, &told, facts, now, orders);
+        self.knows_the_computer(facts, now, orders);
         let fonsos = fonsos_of(facts);
         if fonsos != self.fonsos {
             self.fonsos.clone_from(&fonsos);
@@ -687,6 +879,7 @@ impl Connections {
             // The rules open or close it, and only then it comes to the front.
             self.front = None;
             self.tells(event, facts, now, orders);
+            self.knows_the_computer(facts, now, orders);
             self.ends_what_nobody_needs(false, facts, now, orders);
         }
         self.looks_at_the_front(facts, now, orders);
@@ -714,7 +907,8 @@ impl Connections {
                 continue;
             }
             for id in reading.ids {
-                self.tells(Its::Heard(id, Came::NoAnswer), facts, now, orders);
+                let operation = reading.call.operation;
+                self.has_ended(id, operation, Came::NoAnswer, facts, now, orders);
             }
         }
     }
@@ -751,22 +945,15 @@ impl Connections {
             On::Draft(edit) => Its::Draft(edit),
             On::AddRule(stamp) => Its::AddRule(stamp),
             On::EndRule => Its::EndRule,
+            On::Signs(sheet) => Its::Signs(sheet),
+            On::ClosesSheet(sheet) => Its::ClosesSheet(sheet),
             On::Choose(tool, is_chosen) => Its::Choose(tool, is_chosen),
             On::Approve(stamp) => Its::Approve(stamp),
             On::SwitchTool(tool, on) => Its::SwitchTool(tool, on),
             On::MoreUses(after) => Its::MoreUses(after),
             On::HistoryAnew => Its::HistoryAnew,
         };
-        // What the rules ask for behind one of these is the list that they compare the sign-in with.
-        let is_a_change = matches!(
-            its,
-            Its::Set { .. }
-                | Its::AskForAccess(_)
-                | Its::AddRule(_)
-                | Its::Approve(_)
-                | Its::SwitchTool(..)
-        );
-        self.tells_of(its, is_a_change, facts, now, orders);
+        self.tells(its, facts, now, orders);
     }
 
     fn hears_an_answer(
@@ -800,7 +987,26 @@ impl Connections {
         let mut ids = reading.ids.clone();
         ids.sort_unstable();
         for id in &ids {
-            self.tells(Its::Heard(*id, came), facts, now, orders);
+            let event = match result {
+                // Its refusals are those of the rule itself, and say as much.
+                Err(Failure::Refused {
+                    code,
+                    detail,
+                    message,
+                }) if reading.call.operation == PREPARE => Its::Prepared(
+                    *id,
+                    End::Refused {
+                        code,
+                        detail: detail.as_deref(),
+                        message: message.as_deref(),
+                    },
+                ),
+                _ => {
+                    self.has_ended(*id, reading.call.operation, came, facts, now, orders);
+                    continue;
+                }
+            };
+            self.tells(event, facts, now, orders);
         }
         // Whoever asked for the same before has heard something newer. An older question that is still out would only take a place.
         let is_old = |its: &mut Reading| {
@@ -811,7 +1017,8 @@ impl Connections {
             let number = self.numbers.take_its(&Ordered::Reading(old.ids[0]));
             orders.extend(number.map(Order::Forget));
             for id in old.ids {
-                self.tells(Its::Heard(id, Came::NoAnswer), facts, now, orders);
+                let operation = old.call.operation;
+                self.has_ended(id, operation, Came::NoAnswer, facts, now, orders);
             }
         }
     }
@@ -845,37 +1052,59 @@ impl Connections {
                 self.a_watch_ends(number, &result, facts, now, orders)
             }
             Event::Tapped(number, end) => {
-                if let Some(Ordered::Change(id)) = self.numbers.take(number) {
-                    let end = match &end {
-                        TapEnd::Done(body) => End::Answer(body),
-                        TapEnd::Refused {
-                            code,
-                            detail,
-                            message,
-                        } => End::Refused {
-                            code,
-                            detail: detail.as_deref(),
-                            message: message.as_deref(),
-                        },
-                        TapEnd::NotSent | TapEnd::NotStored { .. } => End::NotSent,
-                        TapEnd::MayHaveRun => End::NotKnown,
-                    };
-                    self.tells(Its::Ended(id, end), facts, now, orders);
+                let end = match &end {
+                    TapEnd::Done(body) => End::Answer(body),
+                    TapEnd::Refused {
+                        code,
+                        detail,
+                        message,
+                    } => End::Refused {
+                        code,
+                        detail: detail.as_deref(),
+                        message: message.as_deref(),
+                    },
+                    TapEnd::NotSent | TapEnd::NotStored { .. } => End::NotSent,
+                    TapEnd::MayHaveRun => End::NotKnown,
+                };
+                match self.numbers.take(number) {
+                    Some(Ordered::Change(id)) => {
+                        self.tells(Its::Ended(id, end), facts, now, orders);
+                    }
+                    Some(Ordered::Publish(id)) => {
+                        self.tells(Its::Published(id, end), facts, now, orders);
+                    }
+                    _ => {}
                 }
             }
+            Event::Signed(number, end) => {
+                if let Some(Ordered::Sign(id)) = self.numbers.take(number) {
+                    let end = match &end {
+                        SignEnd::Signature(signature) => {
+                            phone_connections::SignEnd::Signature(signature)
+                        }
+                        SignEnd::Cancelled => phone_connections::SignEnd::NotVerified,
+                        SignEnd::NotPossible(_) | SignEnd::KeyGone => {
+                            phone_connections::SignEnd::NotPossible
+                        }
+                    };
+                    self.tells(Its::Signed(id, end), facts, now, orders);
+                }
+            }
+            Event::Locked => self.tells(Its::Locked, facts, now, orders),
             // The page is closed already, the rules have seen the facts, what has waited long enough is looked at behind this, and nothing
-            // here is secret or signed, or needs a page of Android's own.
+            // here is secret or needs a page of Android's own.
             Event::Closed(_)
             | Event::Facts
             | Event::Wakes
-            | Event::Locked
             | Event::WatchStands(_)
-            | Event::Signed(..)
             | Event::Found(..)
             | Event::Checked(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Android(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
     }
@@ -905,6 +1134,8 @@ impl Connections {
     /// Runs the reader without projecting a Connections page. A sign-in uses the list's visits, questions and watches.
     pub(crate) fn reads(&mut self, event: OverviewEvent, facts: &Arc<Facts>, now: Now) -> Orders {
         let mut orders = Vec::new();
+        let (steady, real) = (now.steady, now.real);
+        self.tells(Its::Now { steady, real }, facts, now, &mut orders);
         // Close before looking at facts, or a new session could start a reading nobody wants.
         if matches!(event, Event::Closed(_)) {
             self.closes(facts, now, &mut orders);
@@ -916,6 +1147,9 @@ impl Connections {
         self.looks_around(facts, now, &mut orders);
         self.looks_at_the_front(facts, now, &mut orders);
         self.takes(event, facts, now, &mut orders);
+        if self.waited_at.take_if(|at| *at <= steady).is_some() {
+            self.tells(Its::Waited, facts, now, &mut orders);
+        }
         self.asks_what_waits(facts, now, &mut orders);
         orders
     }
@@ -927,10 +1161,27 @@ impl Connections {
         };
         let one = self.rules.connection();
         let draft = self.rules.draft();
+        let names = one
+            .as_ref()
+            .map(|one| KnownNames::new(facts, &one.key.computer));
+        let view = names.as_ref().map(|names| names.view(PLEXUS));
+        let problem_explanation = view
+            .as_ref()
+            .and_then(|view| self.rules.problem_explanation(view));
+        let mut change_view = view;
+        if let Some(view) = &mut change_view {
+            view.changes = true;
+        }
+        let change_explanation = change_view
+            .as_ref()
+            .and_then(|view| self.rules.change_explanation(view, false));
+        let draft_explanation = change_view
+            .as_ref()
+            .and_then(|view| self.rules.change_explanation(view, true));
         let is_open = |change: &phone_connections::ChangeState| change.is_open();
         let mut page = ConnectionsPage {
             at: self.at.clone(),
-            list: Arc::new(self.rules.list()),
+            list: Arc::new(self.rules.list(facts.language)),
             tools: (self.at.front() == Front::Tools)
                 .then(|| self.rules.tools())
                 .flatten()
@@ -946,7 +1197,14 @@ impl Connections {
                 .and_then(|draft| draft.state.as_ref())
                 .is_some_and(is_open),
             one: one.map(Arc::new),
+            problem_explanation: problem_explanation.map(Box::new),
+            change_explanation: change_explanation.map(Box::new),
+            draft_explanation: draft_explanation.map(Box::new),
             draft: draft.map(Arc::new),
+            only_here: self.rules.only_here(),
+            rule_sheet: self.rules.rule_sheet().cloned().map(Arc::new),
+            cannot_sign: self.cannot_sign(facts),
+            sharing: self.rules.sharing().cloned(),
             one_use: (self.one_use)
                 .and_then(|id| self.rules.one_use(id))
                 .map(Arc::new),
@@ -1008,6 +1266,29 @@ impl Feature for Connections {
     fn wake_at(&self) -> Option<Millis> {
         let ends = |its: &&Reading| its.asked.is_none() || its.is_for_a_change;
         let waiting = self.readings.iter().filter(ends);
-        waiting.map(|its| its.until).min()
+        waiting.map(|its| its.until).chain(self.waited_at).min()
+    }
+
+    /// A call can wait for its turn or for a session, and what the person has signed can be something else meanwhile.
+    fn may_dispatch(&self, number: Number) -> bool {
+        match self.numbers.get(number) {
+            Some(Ordered::Change(id)) => self.rules.may_dispatch(*id),
+            _ => true,
+        }
+    }
+
+    fn begin_dispatch(&mut self, number: Number, now: Now) -> phone_feature::Dispatch {
+        use phone_connections::SendOn;
+        use phone_feature::Dispatch;
+        match self.numbers.get(number) {
+            Some(Ordered::Change(id)) => match self.rules.send_on(*id, now.steady) {
+                Some(SendOn::Pairing) => Dispatch::Paired,
+                Some(SendOn::Session(session)) => Dispatch::Only(session),
+                None => Dispatch::Refuse,
+            },
+            // Publication follows a confirmed addition, not a pending decision on that session.
+            Some(Ordered::Publish(_)) => Dispatch::Paired,
+            _ => Dispatch::Refuse,
+        }
     }
 }

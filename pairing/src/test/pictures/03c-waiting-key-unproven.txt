@@ -1,0 +1,16 @@
+heading “Waiting for approval”  22,68 217.7x30
+    22,68 217.7x30 Waiting for approval
+text “Another device has to approve this phone. If you didn’t ask for this, cancel it.”  22,112 316x46
+    22,112 316x46 in 2 lines Another device has to approve this phone. If you didn’t ask for this, cancel it.
+text “Type this code on the device that approves this phone.”  22,174 316x46
+    22,174 316x46 in 2 lines Type this code on the device that approves this phone.
+text “4071 9385”  32,250 296x34
+    32,250 296x34 4071 9385
+text “Couldn’t check that your account’s signing key comes from CortexKit.”  30,565 300x40
+    30,565 300x40 in 2 lines Couldn’t check that your account’s signing key comes from CortexKit.
+heading “Before you cancel”  30,641 105x18
+    30,641 105x18 Before you cancel
+text “If you cancel, this phone can’t ask again for 24 hours.”  30,664 300x40
+    30,664 300x40 in 2 lines If you cancel, this phone can’t ask again for 24 hours.
+button “Cancel request”  16,728 328x52
+    126,743.7 108.3x21 Cancel request

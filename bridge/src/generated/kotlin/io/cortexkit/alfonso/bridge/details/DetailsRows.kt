@@ -5,6 +5,8 @@ import io.cortexkit.alfonso.bridge.Bead
 import io.cortexkit.alfonso.bridge.OwnWords
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.Target
+import io.cortexkit.alfonso.bridge.causes.Trouble
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** What kind of work was given away. In the order in which the kinds are offered as a choice. */
 sealed interface WorkKind {
@@ -36,11 +38,8 @@ data class WorkKey(
 data class KindChoice(
     /** The kind. */
     val kind: WorkKind,
-    /**
-     * How much of it runs now. The computer also knows how much there has ever been, and that number only decides which
-     * kinds there are to choose.
-     */
-    val running: Long?,
+    /** How much of it runs or waits to start. Work from the past only decides which kinds there are to choose. */
+    val active: Long?,
 )
 
 /** How the newest page of a list stands. */
@@ -83,6 +82,8 @@ data class WorkRow(
     val doing: Doing,
     /** What the computer says went wrong, only for failed work. */
     val failure: OwnWords?,
+    /** What went wrong in the app's language, when it knows the cause of the failure. */
+    val trouble: Trouble?,
     /** The one time that is said about it. */
     val time: WorkTime,
     /** The model that does it. */
@@ -105,6 +106,24 @@ data class WorkRow(
      * has brought the tree to this place. A work that has begun yesterday and ended today stands under yesterday.
      */
     val day: Long?,
+    /** The explanation for work in the Waiting section. Legacy work that only says it's waiting has none. */
+    val launchWait: WaitingForLaunch?,
+)
+
+/** What the app can say about a task that has not started yet. */
+data class WaitingForLaunch(
+    /** The known causes, in order, without raw codes. */
+    val reasons: List<Sentence>,
+    /** Its next attempt, if one is due in the future. */
+    val nextTry: WaitRetry?,
+)
+
+/** A next attempt, not a promise that the task will be able to start then. */
+data class WaitRetry(
+    /** When to stop showing the sentence, in Unix milliseconds. */
+    val at: Long,
+    /** The shared words with a time for the device to format. */
+    val words: Sentence,
 )
 
 /** How a piece of work stands. */

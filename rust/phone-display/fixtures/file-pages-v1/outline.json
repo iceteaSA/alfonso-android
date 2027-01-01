@@ -1,0 +1,108 @@
+{
+  "input": {
+    "target": "src/display.rs"
+  },
+  "record": {
+    "outcome": "success",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "path": "src/display.rs",
+    "targetCount": 1,
+    "coverage": "complete",
+    "symbolCount": 3,
+    "fileCount": 1
+  },
+  "completion": null,
+  "detail": {
+    "targets": [
+      {
+        "status": "shown",
+        "requested": {
+          "mode": "structure"
+        },
+        "files": [
+          {
+            "path": "src/display.rs",
+            "status": "shown",
+            "symbols": [
+              {
+                "kind": "function",
+                "name": "publish",
+                "label": "  fn publish() {}",
+                "line": 1,
+                "startLine": 1,
+                "endLine": 1
+              },
+              {
+                "kind": "function",
+                "name": "emit",
+                "label": "  fn emit() {}",
+                "line": 2,
+                "startLine": 2,
+                "endLine": 2
+              },
+              {
+                "kind": "function",
+                "name": "retire",
+                "label": "  fn retire() {}",
+                "line": 3,
+                "startLine": 3,
+                "endLine": 3
+              }
+            ]
+          }
+        ],
+        "target": "src/display.rs"
+      }
+    ],
+    "wholeOutput": true,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "path": "src/display.rs"
+  },
+  "output": "display.rs\n  fn publish() {} 1:1\n  fn emit() {} 2:2\n  fn retire() {} 3:3\n",
+  "isError": false,
+  "tool": "outline",
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "display.rs",
+        "subtitle": "src"
+      }
+    },
+    {
+      "component": "ToolText",
+      "props": {
+        "text": "3 symbols",
+        "tone": "muted"
+      }
+    },
+    {
+      "component": "Rows",
+      "props": {
+        "rows": [
+          {
+            "label": "  fn publish() {}",
+            "detail": "1",
+            "line": 1,
+            "open": "file:src/display.rs"
+          },
+          {
+            "label": "  fn emit() {}",
+            "detail": "2",
+            "line": 2,
+            "open": "file:src/display.rs"
+          },
+          {
+            "label": "  fn retire() {}",
+            "detail": "3",
+            "line": 3,
+            "open": "file:src/display.rs"
+          }
+        ]
+      }
+    }
+  ]
+}

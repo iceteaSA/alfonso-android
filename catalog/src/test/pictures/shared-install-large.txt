@@ -1,0 +1,22 @@
+sheet “Review installation”  0,64 360x756
+heading “Review installation”  22,90 316x42.3
+    22,90 316x42.3 Review installation
+tab “Overview”, chosen  16,143 164x46.3
+    44.3,151 107.7x30.3 Overview
+tab “Details”, not chosen  180,143 164x46.3
+    221.7,151 81x30.3 Details
+text “Verified first-party version, @cortexkit/plugin-server-listed, CortexKit, @cortexkit/plugin-server-listed, Linear service connection”  22,202.3 316x221
+    54,202.3 284x74 in 2 lines @cortexkit/plugin-server-listed
+    74,276.3 103.7x34.7 CortexKit
+    54,311 284x74.7 in 2 lines @cortexkit/plugin-server-listed
+    54,388.7 283.7x34.7 Linear service connection
+text “Service connection, Linear, The server supplies the tool list.”  16,435.3 328x119.7
+    32,447.3 211x34.7 Service connection
+    32,482 78.3x37 Linear
+    32,519 296x69.3 in 2 lines The server supplies the tool list.
+button “Install”  16,555 328x67
+    141.3,570 77.3x37 Install
+button “Check again”  16,632 328x67
+    102.7,647 154.7x37 Check again
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

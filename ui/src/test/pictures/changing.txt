@@ -3,14 +3,12 @@ heading “What Juniper is made of”  86.3,50 187x19.7
     86.3,50 187x19.7 What Juniper is made of
 tab “Tools”, chosen  16,94 68.7x36
     33.3,104 34.3x16.3 Tools
-tab “Flows”, not chosen  84.7,94 71.3x36
-    102,104 37x16.3 Flows
-tab “Skills”, not chosen  156,94 68.7x36
-    173.3,104 34.3x16.3 Skills
-tab “Workers”, not chosen  224.7,94 86.7x36
-    242,104 52.3x16.3 Workers
-tab “Plugins”, not chosen  311.3,94 32.7x36
-    328.7,104 47.7x16.3 Plugins
+tab “Automations”, not chosen  84.7,94 115.7x36
+    102,104 81.3x16.3 Automations
+tab “Skills”, not chosen  200.3,94 68.7x36
+    217.7,104 34.3x16.3 Skills
+tab “Workers”, not chosen  269,94 75x36
+    286.3,104 52.3x16.3 Workers
 box “Code search”, on  18,156.7 48x48
 button “Code search, Finds code by text, pattern or meaning., Direct”  66,140 278x81
     66,152 90x21 Code search

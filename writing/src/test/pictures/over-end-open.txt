@@ -1,6 +1,7 @@
-sheet “Summarize history”  14,455 332x267
-heading “Summarize history  Context and Memory Manager”  30,469 300x42
-    30,469 300x42 in 2 lines Summarize history  Context and Memory Manager
+sheet “Summarize history”  14,458 332x264
+heading “Summarize history, Context and Memory Manager”  30,472 175.7x39
+    30,472 136.7x21 Summarize history
+    30,493 175.7x18 Context and Memory Manager
 text “Couldn’t confirm whether the command ran. Check Juniper before running it again.”, is said when it changes  30,520 300x85
     68,531 250x63 in 3 lines Couldn’t confirm whether the command ran. Check Juniper before running it again.
 text “To summarize, 1,199 messages”  30,617 143x39

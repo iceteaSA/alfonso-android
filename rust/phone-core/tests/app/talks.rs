@@ -430,10 +430,7 @@ impl World {
                     // Pending posts are Markdown too. Compare their rendered words, not the table or code delimiters in the source.
                     let expected = Growing::stored(&post.text, Tags::None, &Alone).into_written();
                     assert_eq!(written.plain(), expected.plain());
-                    let phone_core::chat_outbox::To::Room { room: its, .. } = &post.to else {
-                        panic!("a message stands in a room");
-                    };
-                    assert_eq!(its.room, room);
+                    assert_eq!(post.room.as_str(), room);
                     continue;
                 }
                 RoomPageRow::There { row, .. } => row,
@@ -1273,7 +1270,7 @@ fn a_post_stands_in_its_room_from_the_tap_on_and_once() {
         world.settle();
         for step in 0..90 {
             if step == 45 {
-                // The room has shown it for long, but only a receipt says so to the outbox: it asks once more under the same id.
+                // Let answers through again after checking the row with the answer delayed or lost.
                 world.manners.clear();
             }
             let rows = &world.room().rows.rows;
@@ -1294,6 +1291,96 @@ fn a_post_stands_in_its_room_from_the_tap_on_and_once() {
 }
 
 #[test]
+fn a_shared_room_settles_a_post_when_the_sending_computer_disappears() {
+    use phone_core::chat_outbox::{Found, Kept, MessageId, Now, Outbox, Record};
+
+    let mut world = with_a_room(&[8, 8]);
+    world.show_room(ROOM);
+    world.run(SECOND);
+    assert_eq!(
+        world.room().facts().computer.as_ref().unwrap().as_str(),
+        key_of(0)
+    );
+
+    world.manners.insert(0, Manner::LosesTheAnswer);
+    let id = format!("{:016x}", world.post(0, ROOM));
+    let key = RowKey::Sent(id.as_str().into());
+    let restored = |world: &World| {
+        let store = phone_store::open(phone_store::Opening {
+            folder: world.folder.path(),
+            app_version: "1.0",
+            fresh_cache: false,
+        })
+        .unwrap()
+        .sent;
+        crate::entrance::unlock(&store);
+        let kept = store
+            .outbox()
+            .unwrap()
+            .into_iter()
+            .map(|message| Kept {
+                id: MessageId::new(message.id),
+                record: Record::new(message.record),
+            })
+            .collect();
+        let now = Now {
+            steady: world.now(),
+            real: world.real(),
+        };
+        Outbox::start(Found { kept, follow: true }, now).0
+    };
+    let only_committed = |world: &World| {
+        let matching: Vec<_> = world
+            .room()
+            .rows
+            .rows
+            .iter()
+            .filter(|row| phone_core::Keyed::key(*row) == &key)
+            .collect();
+        matches!(matching.as_slice(), [RoomPageRow::There { .. }])
+    };
+    // Let the call reach the computer, but break the session before the answer or the watch can bring the post back.
+    world.run(world.delay);
+    assert_eq!(world.truth.asked.count("rooms.post", "sendId", &id), 1);
+    assert_eq!(world.room().waiting(), 1);
+    world.vanish(0, 0);
+    world.change_truth(Truth::rooms_come_together);
+    world.run(MINUTE);
+
+    assert_eq!(
+        world.room().facts().computer.as_ref().unwrap().as_str(),
+        key_of(1)
+    );
+    assert!(only_committed(&world));
+    assert!(
+        world.screens.rooms.posts.is_empty(),
+        "the outbox has let go of the post"
+    );
+
+    // The first computer never gave a receipt. The room's copy must settle the record before the app can retry it.
+    world.end_core();
+    let outbox = restored(&world);
+    assert!(outbox.all_messages().is_empty());
+    // Only the settled id is kept to prevent reuse; the post itself is no longer in storage.
+    assert_eq!(outbox.settled_ids(), [MessageId::new(id.as_str())]);
+    world.go_front_unopened();
+    world.open();
+    world.show_room(ROOM);
+    world.run(MINUTE);
+    assert_eq!(
+        world.room().facts().computer.as_ref().unwrap().as_str(),
+        key_of(1)
+    );
+    assert!(only_committed(&world));
+    assert!(world.screens.rooms.posts.is_empty());
+
+    world.manners.clear();
+    world.come_back(0);
+    world.run(MINUTE);
+    assert_eq!(world.truth.asked.count("rooms.post", "sendId", &id), 1);
+}
+
+#[test]
 fn a_refused_post_stays_in_its_room_until_the_person_ends_it() {
     let mut world = with_a_room(&[8]);
     world.talk(0, STRICT_ROOM, 3);
@@ -1302,6 +1389,29 @@ fn a_refused_post_stays_in_its_room_until_the_person_ends_it() {
     let id = world.post(0, STRICT_ROOM);
     world.run(MINUTE);
     assert_eq!(world.room().waiting(), 1);
+    let post = world
+        .room()
+        .rows
+        .rows
+        .iter()
+        .find_map(|row| match row {
+            RoomPageRow::Waits { post, .. } => Some(post),
+            RoomPageRow::There { .. } => None,
+        })
+        .unwrap();
+    assert_eq!(
+        post.standing.stands,
+        phone_feature::causes::outbox::MessageLook::Stopped
+    );
+    assert_eq!(post.standing.code.as_deref(), Some("rate_limited"));
+    let reason = post.standing.says.as_ref().unwrap();
+    assert!(sentences::text(&reason.title).starts_with("Didn’t reach "));
+    assert!(
+        post.standing
+            .buttons
+            .iter()
+            .any(|(command, _)| *command == phone_core::chat_outbox::Command::Delete)
+    );
     world.does_with_a_post(
         phone_core::chat_outbox::MessageId::new(format!("{id:016x}")),
         OnMessage::Delete,

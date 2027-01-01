@@ -3,20 +3,25 @@
 package io.cortexkit.alfonso.settings
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import io.cortexkit.alfonso.bridge.AccountTrouble
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Older
 import io.cortexkit.alfonso.bridge.PairedRow
+import io.cortexkit.alfonso.bridge.PendingAddRemoval
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.SilentReason
 import io.cortexkit.alfonso.bridge.join.Proof
@@ -33,6 +38,13 @@ import io.cortexkit.alfonso.bridge.programs.PageId
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Refusal
 import io.cortexkit.alfonso.bridge.programs.Sheet
+import io.cortexkit.alfonso.bridge.programs.Explanation
+import io.cortexkit.alfonso.bridge.programs.ExplanationPlace
+import io.cortexkit.alfonso.bridge.causes.Trouble
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.bridge.programs.TheirWords
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
@@ -45,8 +57,32 @@ class ComputersTest : ScreenTest() {
     private fun studioIs(reach: Reach) = studio.copy(reach = reach)
 
     @Test
+    fun pendingRemoval() {
+        val name = "Garden Desktop"
+        val line = "This phone hasn’t removed it yet. You can try again."
+        val pending = PendingAddRemoval(21, homeKey, name, Sentence(Language.English, listOf(Piece.Words(line))), reopenOnEntry = true)
+        val other = pending.copy(life = 22, computer = io.cortexkit.alfonso.bridge.ComputerKey("never paired"), name = "“Test Mac”", reopenOnEntry = false)
+        looks("19-computers-pending-removal", listOf(Display.Light, Display.Dark, Display.Large)) {
+            ComputersScreen(listOf(studio, homePc), pendingRemovals = listOf(pending)) {}
+        }
+        val inTurkish = pending.copy(words = Sentence(Language.Turkish, listOf(Piece.Words("Bu telefon yeni bilgisayarı henüz kaldırmadı. Yeniden deneyebilirsiniz."))))
+        looksInLanguage("19-computers-pending-removal", "tr", listOf(Display.Light, Display.Dark)) { ComputersScreen(listOf(studio, homePc), pendingRemovals = listOf(inTurkish)) {} }
+        val actions = mutableListOf<ToComputers>()
+        screen({ ComputersScreen(listOf(studio, homePc), pendingRemovals = listOf(pending, other)) { actions += it } }) {
+            onAllNodesWithText("home-pc").assertCountEquals(0)
+            onNode(hasText(name) and hasText(line) and hasClickAction()).performTouchInput { click() }
+            onNode(hasText(other.name) and hasText(line) and hasClickAction()).performTouchInput { click() }
+            assertEquals(listOf(ToComputers.PendingRemoval(pending.life), ToComputers.PendingRemoval(other.life)), actions)
+        }
+    }
+
+    @Test
     fun computers() {
         looks("19-computers", Display.all) { ComputersScreen(listOf(studio, homePc)) {} }
+        val waits = Sentence(Language.English, listOf(Piece.Words("Press Continue there")))
+        looks("19-computers-press-continue", listOf(Display.Light, Display.Dark, Display.Large)) {
+            ComputersScreen(listOf(studio, studioIs(Reach.Connecting(null)).copy(key = homeKey, name = ComputerName("Test Mac", null), fonsos = 0)), pressContinue = listOf(homeKey), continueWords = waits) {}
+        }
         looks("19-computers-coming") { ComputersScreen(null) {} }
         looks("19-computers-none") { ComputersScreen(emptyList()) {} }
         // Two with the same name have a mark behind it.
@@ -123,9 +159,39 @@ class ComputersTest : ScreenTest() {
     }
 
     private fun sheet(page: ProgramPage, vararg buttons: Button, program: Program = Program.ClaudeCode, isConnected: Boolean = true, kind: InstallKind = InstallKind.Install) =
-        Sheet(madeByCore<PageId, Long>(7L), studioKey, program, kind, page, buttons.toList(), isConnected)
+        Sheet(madeByCore<PageId, Long>(7L), studioKey, program, kind, page, buttons.toList(), isConnected, null)
 
-    private fun on(sheet: Sheet): @Composable () -> Unit = { ComputerScreen(studio, beside.copy(program = sheet), {}, {}) }
+    private fun on(sheet: Sheet): @Composable () -> Unit = {
+        ComputerScreen(studio, beside.copy(program = sheet), {}, {}, actions = TroubleActions({ _, _ -> }, {}, { false }))
+    }
+
+    private val german = System.getProperty("alfonso.language") == "de"
+    private fun cause(says: String, help: String?, details: String): Trouble {
+        fun line(words: String) = Sentence(if (german) Language.German else Language.English, listOf(Piece.Words(words)))
+        return Trouble(says = line(says), short = null, help = help?.let(::line), doubt = null, reason = null, command = null, link = null,
+            quotes = emptyList(), step = null, canTryAgain = false, code = null, details = details, computer = "studio")
+    }
+
+    @Test fun `the installation sheet explains a known fault without replacing its own advice`() {
+        val old = "Exits while reading café"
+        val reason = if (german) "Version 2.1.9 von Claude Code hat einen bekannten Fehler und wird deshalb nicht verwendet."
+            else "Claude Code 2.1.9 has a known fault, so it isn’t used."
+        val why = cause(reason, null, "thalamus-harness: program_has_fault\n$old")
+        val page = sheet(ProgramPage.Asks(null), Button.NotNow, Button.Install, kind = InstallKind.Beside(Broken("2.1.9", TheirWords(old))))
+        val shown = on(page.copy(explanation = Explanation(ExplanationPlace.Reason, why)))
+        looks("211-cause-program-has-fault", listOf(Display.Light, Display.Large), content = shown)
+        looks("211-cause-program-has-fault-end", listOf(Display.Large), before = {
+            onNode(hasScrollAction() and hasAnyDescendant(hasText(reason)), useUnmergedTree = true)
+                .performSemanticsAction(SemanticsActions.ScrollBy) { scroll -> scroll(0f, 10_000f) }
+        }, content = shown)
+    }
+
+    @Test fun `a wrong clock explains the refused installation`() {
+        val old = "This computer's clock seems to be wrong: it says 5 December 2039."
+        val why = cause("The clock of studio seems to be wrong. It says 5 December 2039.", "Set the date and the time.", "thalamus-harness: clock_wrong\n$old")
+        val page = sheet(ProgramPage.Refused(Refusal.Message(TheirWords(old))), Button.Close)
+        looks("211-cause-clock-wrong", content = on(page.copy(explanation = Explanation(ExplanationPlace.Heading, why))))
+    }
 
     @Test
     fun `installing a program`() {
@@ -175,7 +241,7 @@ class ComputersTest : ScreenTest() {
             for (words in listOf("Claude Code", "OpenCode 2", "Antigravity", "Pi")) inSight(words).performTouchInput { click() }
             inSight("Alert me when it isn’t answering")
             onNode(isToggleable()).performTouchInput { click() }
-            inSight("Projects and workspaces").performTouchInput { click() }
+            inSight("Folder approvals").performTouchInput { click() }
             inSight("What this phone may use").performTouchInput { click() }
             inSight("Remove from this phone").performTouchInput { click() }
             onNodeWithContentDescription("Back").performTouchInput { click() }

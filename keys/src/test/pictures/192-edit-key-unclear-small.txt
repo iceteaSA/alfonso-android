@@ -1,0 +1,16 @@
+sheet “New key for deploy-key”  0,124 320x516
+heading “New key for deploy-key”  22,150 199.7x25
+    22,150 199.7x25 New key for deploy-key
+text “It takes the place of the old one on all your computers.”  22,182 276x44
+    22,182 276x44 in 2 lines It takes the place of the old one on all your computers.
+field “New key, •••••••••••••••••••”  16,242 288x48
+    16,242 113.3x21 •••••••••••••••••••
+button “Show”  270,256 20x20
+text “3 permissions and 1 automation stay and use the new key.”  32,316 256x40
+    32,316 256x40 in 2 lines 3 permissions and 1 automation stay and use the new key.
+text “It isn’t clear whether this was saved. Check it before you try again.”  30,394 260x40
+    30,394 260x40 in 2 lines It isn’t clear whether this was saved. Check it before you try again.
+button “Replace key”  16,458 288x52
+    116.3,473.7 87.3x21 Replace key
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

@@ -11,8 +11,9 @@ public final class InQuestionFieldVariant {
   public static final int Reply = 3;
   public static final int Back = 4;
   public static final int Note = 5;
+  public static final int AgainNote = 6;
 
-  public static final String[] names = { "Words", "Question", "Own", "Reply", "Back", "Note", };
+  public static final String[] names = { "Words", "Question", "Own", "Reply", "Back", "Note", "AgainNote", };
 
   public static String name(int e) { return names[e]; }
 }

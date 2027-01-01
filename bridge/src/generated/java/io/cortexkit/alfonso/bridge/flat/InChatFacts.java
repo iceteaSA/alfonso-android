@@ -56,6 +56,8 @@ public final class InChatFacts extends Table {
   public int approvalsLength() { int o = __offset(36); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords.Vector approvalsVector() { return approvalsVector(new io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords.Vector approvalsVector(io.cortexkit.alfonso.bridge.flat.PairOfTextAndInApprovalwordsGlanceWords.Vector obj) { int o = __offset(36); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InChatAdmission admission() { return admission(new io.cortexkit.alfonso.bridge.flat.InChatAdmission()); }
+  public io.cortexkit.alfonso.bridge.flat.InChatAdmission admission(io.cortexkit.alfonso.bridge.flat.InChatAdmission obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInChatFacts(FlatBufferBuilder builder,
       int whoseOffset,
@@ -74,8 +76,10 @@ public final class InChatFacts extends Table {
       boolean isCurrent,
       int looking,
       int fonsosOffset,
-      int approvalsOffset) {
-    builder.startTable(17);
+      int approvalsOffset,
+      int admissionOffset) {
+    builder.startTable(18);
+    InChatFacts.addAdmission(builder, admissionOffset);
     InChatFacts.addApprovals(builder, approvalsOffset);
     InChatFacts.addFonsos(builder, fonsosOffset);
     InChatFacts.addStops(builder, stopsOffset);
@@ -96,7 +100,7 @@ public final class InChatFacts extends Table {
     return InChatFacts.endInChatFacts(builder);
   }
 
-  public static void startInChatFacts(FlatBufferBuilder builder) { builder.startTable(17); }
+  public static void startInChatFacts(FlatBufferBuilder builder) { builder.startTable(18); }
   public static void addWhose(FlatBufferBuilder builder, int whoseOffset) { builder.addOffset(0, whoseOffset, 0); }
   public static void addLevel(FlatBufferBuilder builder, int level) { builder.addByte(1, (byte) level, (byte) 0); }
   public static void addShows(FlatBufferBuilder builder, int showsOffset) { builder.addOffset(2, showsOffset, 0); }
@@ -118,6 +122,7 @@ public final class InChatFacts extends Table {
   public static void addApprovals(FlatBufferBuilder builder, int approvalsOffset) { builder.addOffset(16, approvalsOffset, 0); }
   public static int createApprovalsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startApprovalsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addAdmission(FlatBufferBuilder builder, int admissionOffset) { builder.addOffset(17, admissionOffset, 0); }
   public static int endInChatFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // whose

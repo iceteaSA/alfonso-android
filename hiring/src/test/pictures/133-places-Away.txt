@@ -1,9 +1,0 @@
-sheet “Hire a Fonso”  0,545 360x275
-heading “Hire a Fonso”  22,571 107x25
-    22,571 107x25 Hire a Fonso
-text “studio isn’t answering, so its places are missing for now.”  24,612 312x36
-    24,612 312x36 in 2 lines studio isn’t answering, so its places are missing for now.
-button “Try again”  16,662 328x52
-    146.3,677.7 67.3x21 Try again
-button “Cancel”  16,724 328x52
-    155.3,739.7 49.3x21 Cancel

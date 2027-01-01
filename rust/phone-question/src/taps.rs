@@ -129,7 +129,7 @@ impl Question {
         }
     }
 
-    fn sends(&mut self, what: What, command: Command) {
+    pub(crate) fn sends(&mut self, what: What, command: Command) {
         if let Some(number) = self.begins(what) {
             self.goes_out(number, command);
         }
@@ -193,6 +193,12 @@ impl Question {
         };
         match end {
             TapEnd::Recorded(recorded) => self.is_recorded(what, &recorded),
+            TapEnd::AgainBlocked(reason) => {
+                self.finish_again(Some(Why::AgainBlocked(reason)));
+                if let Some(record) = &mut self.record {
+                    record.reopen_blocked = Some(reason);
+                }
+            }
             TapEnd::Refused {
                 code,
                 record,
@@ -233,6 +239,11 @@ impl Question {
 
     fn is_recorded(&mut self, what: What, recorded: &Recorded) {
         match (what, recorded) {
+            (What::OpenAgain, Recorded::Again) | (What::ParkAgain, Recorded::Kept(Some(_))) => {
+                // The receipt doesn't have the full question. Keep the buttons locked until the new version is read.
+                self.looks_for_certainty(None);
+                return;
+            }
             (_, Recorded::Question(json)) => self.takes_part(Some(json)),
             (What::AskBack, Recorded::Thread(json)) => self.takes_the_thread(json),
             (What::Keep | What::TakeBack, Recorded::Kept(mark)) => {
@@ -272,6 +283,10 @@ impl Question {
         record: Option<&Json>,
         errors: Vec<AnswerError>,
     ) {
+        if matches!(what, What::OpenAgain | What::ParkAgain) {
+            self.refused_again(what, &code, record);
+            return;
+        }
         let revision = |question: &Self| question.record.as_ref().and_then(|own| own.revision);
         let before = revision(self);
         self.takes_part(record);
@@ -331,6 +346,34 @@ impl Question {
         }
     }
 
+    fn refused_again(&mut self, what: What, code: &str, record: Option<&Json>) {
+        if NOT_OFFERED.contains(&code) {
+            self.is_not_offered(what);
+        }
+        let why = match code {
+            "agent_move_frozen" | "session_moving" | "agent_moving" => Why::Moving,
+            "agent_move_released" | "agent_held_elsewhere" | "session_held_elsewhere" => {
+                Why::MovedAway
+            }
+            "ask_revised" | "ask_not_closed" | "ask_not_open" | "not_found" | "ask_not_found" => {
+                Why::Ended
+            }
+            _ => Why::Refused(code.to_owned()),
+        };
+        self.finish_again(Some(why));
+        self.takes_part(record);
+        if matches!(
+            code,
+            "ask_revised" | "ask_not_closed" | "ask_not_open" | "not_found" | "ask_not_found"
+        ) {
+            if matches!(code, "ask_revised" | "ask_not_closed") {
+                self.notice = Some(Notice::Updated);
+            }
+            self.checking = true;
+            self.looks_for_certainty(None);
+        }
+    }
+
     /// Puts the computer's reasons at their questions. `false` if one of them says that the form is another one now.
     fn marks_the_answers(&mut self, errors: Vec<AnswerError>) -> bool {
         let form = self.record.as_ref().and_then(Record::form);
@@ -360,6 +403,8 @@ impl Question {
             What::Answer => {}
             What::AskBack => offers.ask_back = false,
             What::Keep | What::TakeBack => offers.keep = false,
+            What::OpenAgain => offers.reopen = false,
+            What::ParkAgain => offers.park_closed = false,
             What::Dismiss => offers.dismiss = false,
         }
     }
@@ -399,6 +444,13 @@ impl Question {
     /// No computer has the question any more. It can turn up again, for example after a move, so what is in doubt stays so, and
     /// everything that is half written stays with its photos.
     pub(crate) fn is_gone(&mut self) {
+        self.finish_again(None);
+        if matches!(
+            self.notice,
+            Some(Notice::NotDone(What::OpenAgain | What::ParkAgain, _))
+        ) {
+            self.notice = None;
+        }
         if self.waits_with_the_answer() {
             self.is_not_done(Why::Ended);
             self.notice = None;
@@ -422,6 +474,10 @@ impl Question {
         match what {
             Some(What::Answer) => drop(self.half.sent.pop()),
             Some(What::AskBack) => drop(self.half.asked_back.pop()),
+            Some(What::OpenAgain | What::ParkAgain) => {
+                self.half.pending_again = None;
+                self.saves_now();
+            }
             _ => {}
         }
         self.takes_what_waits();
@@ -555,6 +611,8 @@ impl Question {
             dismiss: false,
             ask_back: false,
             keep: false,
+            reopen: false,
+            park_closed: false,
         };
         let is_it = |key: &ComputerKey| self.place.as_ref() == Some(key);
         let computer = self.around.computers.iter().find(|one| is_it(&one.key));
@@ -565,6 +623,8 @@ impl Question {
             dismiss: offers.dismiss && left.dismiss,
             ask_back: offers.ask_back && left.ask_back,
             keep: offers.keep && left.keep,
+            reopen: offers.reopen && left.reopen,
+            park_closed: offers.park_closed && left.park_closed,
         }
     }
 }

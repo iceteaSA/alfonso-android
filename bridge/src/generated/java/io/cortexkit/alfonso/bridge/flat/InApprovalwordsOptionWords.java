@@ -27,43 +27,47 @@ public final class InApprovalwordsOptionWords extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InApprovalwordsOptionWords __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
+  public boolean inFolderChoice() { int o = __offset(4); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence title() { return title(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence title(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence title(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence hint() { return hint(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence hint(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence hint(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence pale() { return pale(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence pale(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence pale(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence thenATap() { return thenATap(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence thenATap(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence thenATap(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence waits() { return waits(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
-  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence waits(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence waits(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords permission() { return permission(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords permission(io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords permission(io.cortexkit.alfonso.bridge.flat.InApprovalwordsPermissionWords obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInApprovalwordsOptionWords(FlatBufferBuilder builder,
+      boolean inFolderChoice,
       int titleOffset,
       int hintOffset,
       int paleOffset,
       int thenATapOffset,
       int waitsOffset,
       int permissionOffset) {
-    builder.startTable(6);
+    builder.startTable(7);
     InApprovalwordsOptionWords.addPermission(builder, permissionOffset);
     InApprovalwordsOptionWords.addWaits(builder, waitsOffset);
     InApprovalwordsOptionWords.addThenATap(builder, thenATapOffset);
     InApprovalwordsOptionWords.addPale(builder, paleOffset);
     InApprovalwordsOptionWords.addHint(builder, hintOffset);
     InApprovalwordsOptionWords.addTitle(builder, titleOffset);
+    InApprovalwordsOptionWords.addInFolderChoice(builder, inFolderChoice);
     return InApprovalwordsOptionWords.endInApprovalwordsOptionWords(builder);
   }
 
-  public static void startInApprovalwordsOptionWords(FlatBufferBuilder builder) { builder.startTable(6); }
-  public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(0, titleOffset, 0); }
-  public static void addHint(FlatBufferBuilder builder, int hintOffset) { builder.addOffset(1, hintOffset, 0); }
-  public static void addPale(FlatBufferBuilder builder, int paleOffset) { builder.addOffset(2, paleOffset, 0); }
-  public static void addThenATap(FlatBufferBuilder builder, int thenATapOffset) { builder.addOffset(3, thenATapOffset, 0); }
-  public static void addWaits(FlatBufferBuilder builder, int waitsOffset) { builder.addOffset(4, waitsOffset, 0); }
-  public static void addPermission(FlatBufferBuilder builder, int permissionOffset) { builder.addOffset(5, permissionOffset, 0); }
+  public static void startInApprovalwordsOptionWords(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void addInFolderChoice(FlatBufferBuilder builder, boolean inFolderChoice) { builder.addBoolean(0, inFolderChoice, false); }
+  public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(1, titleOffset, 0); }
+  public static void addHint(FlatBufferBuilder builder, int hintOffset) { builder.addOffset(2, hintOffset, 0); }
+  public static void addPale(FlatBufferBuilder builder, int paleOffset) { builder.addOffset(3, paleOffset, 0); }
+  public static void addThenATap(FlatBufferBuilder builder, int thenATapOffset) { builder.addOffset(4, thenATapOffset, 0); }
+  public static void addWaits(FlatBufferBuilder builder, int waitsOffset) { builder.addOffset(5, waitsOffset, 0); }
+  public static void addPermission(FlatBufferBuilder builder, int permissionOffset) { builder.addOffset(6, permissionOffset, 0); }
   public static int endInApprovalwordsOptionWords(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

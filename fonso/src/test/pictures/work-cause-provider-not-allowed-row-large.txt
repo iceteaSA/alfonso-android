@@ -1,0 +1,24 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  145.7,48.3 68.7x23.7
+    145.7,48.3 68.7x23.7 Juniper
+text “Working, Harbour walk · studio”  0,92 360x89
+    104,92 102x36.7 Working
+    89,131.7 248.7x35.3 Harbour walk · studio
+tab “Work 2”, chosen  16,181.7 116x46.3
+    33.3,189.7 81.7x30.3 Work 2
+tab “Asks 1”, not chosen  132,181.7 114x46.3
+    149.3,189.7 79.7x30.3 Asks 1
+tab “Timeline”, not chosen  246,181.7 98x46.3
+    263.3,189.7 102.3x30.3 Timeline
+one of several “All”, chosen  16,229 56.3x50.7
+    29,236 30.3x36.7 All
+one of several “Masons 1”, not chosen  79.3,229 136x50.7
+    92.3,236 110x36.7 Masons 1
+one of several “Sidekicks 1”, not chosen  222.3,229 137.7x50.7
+    235.3,236 130x36.7 Sidekicks 1
+heading “Today, TODAY”  22,295.7 93.3x35.3
+    22,295.7 93.3x35.3 TODAY
+button “Port the parser, Failed: No model was available for this task. · <1m”  16,339 328x162.3
+    78,351 189x37 Port the parser
+    93,390 210x99.3 in 3 lines Failed: No model was available for this task. · <1m

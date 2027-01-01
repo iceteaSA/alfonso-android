@@ -78,7 +78,10 @@ fn every_recorded_list_shows_its_page() {
             // These replies replace incarnations with placeholders; the focused test supplies real-shaped ids.
             continue;
         }
-        if file.starts_with("secret-delete-elsewhere-v1/") || file.starts_with("vault-causes-v1/") {
+        if file.starts_with("secret-delete-elsewhere-v1/")
+            || file.starts_with("shown-grants-v1-before-0.9.0/")
+            || file.starts_with("vault-causes-v1/")
+        {
             // These exchanges are replayed with the actions that caused them in their own tests.
             continue;
         }
@@ -386,9 +389,7 @@ fn the_examples_of_the_contract_are_understood() {
         let [Order::Seal(id, to_seal)] = &orders[..] else {
             panic!("nothing to seal");
         };
-        all.sealed(id, seals(to_seal, Values::Key(typed(KEY))), NOW);
-        let _ = all.orders();
-        all.kept(id, true, NOW);
+        all.sealed(id, seals(to_seal, Values::Key(typed(KEY))));
         let call = only_call(&all.orders(), "secret.deposit");
         ends(&mut all, &call, end);
         match all.sheet() {

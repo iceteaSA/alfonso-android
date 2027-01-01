@@ -9,6 +9,7 @@
  * STORE_TEST_ERROR   the error it is refused with, or 0 to end the child at that write, as Android can end the app
  * A new name for a file counts as a write.
  * STORE_TEST_FREED_BY  a file whose deletion makes room again, so that nothing is refused after it
+ * STORE_TEST_REFUSE_WHEN  if set, count and refuse writes only while the file named by this variable exists
  */
 #define _GNU_SOURCE
 #include <errno.h>
@@ -50,6 +51,8 @@ static int refused(int file) {
     static atomic_int count;
     const char *first = getenv("STORE_TEST_REFUSE");
     if (!first || file <= 2 || freed) return 0;
+    const char *marker = getenv("STORE_TEST_REFUSE_WHEN");
+    if (marker && access(marker, F_OK) != 0) return 0;
     if (atomic_fetch_add(&count, 1) < atoi(first)) return 0;
     note("refused\n");
     int error = atoi(getenv("STORE_TEST_ERROR"));

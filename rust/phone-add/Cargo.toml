@@ -1,0 +1,27 @@
+[package]
+name = "phone-add"
+description = "Joins the page for adding a computer to the authenticated exchange and the phone's durable orders"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+add-computer-page.workspace = true
+base64 = "0.22"
+cortexkit-add-computer.workspace = true
+hex = "0.4"
+p256 = { version = "0.13.2", default-features = false, features = ["ecdsa", "std"] }
+serde.workspace = true
+serde_json.workspace = true
+sha2 = "0.10"
+zeroize = "1.9"
+
+[dev-dependencies]
+cortexkit-add-computer = { workspace = true, features = ["verify"] }
+
+[lints]
+workspace = true
+
+[[test]]
+name = "behaviour"
+path = "tests/behaviour/main.rs"

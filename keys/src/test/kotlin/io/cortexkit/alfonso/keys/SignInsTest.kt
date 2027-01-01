@@ -32,6 +32,7 @@ import io.cortexkit.alfonso.bridge.features.LinkedServices
 import io.cortexkit.alfonso.bridge.features.OnSignIns
 import io.cortexkit.alfonso.bridge.features.SignInsAt
 import io.cortexkit.alfonso.bridge.features.SignInsPage
+import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.bridge.signins.Access
 import io.cortexkit.alfonso.bridge.signins.AccessPage
 import io.cortexkit.alfonso.bridge.signins.Action
@@ -80,6 +81,31 @@ class SignInsTest : ScreenTest() {
     }
 
     @Test
+    fun `a vault hold on the sign-ins page`() {
+        val noList = signIns(nothing.copy(nothing = false))
+        val page = noList.copy(vaultHolds = listOf(studioVaultHold()))
+        looks("101-sign-ins-vault-hold", listOf(Display.Light, Display.Large, Display.Dark)) { SignInsScreen(page, {}, {}) }
+        looksInLanguage("101-sign-ins-vault-hold", "tr") {
+            SignInsScreen(noList.copy(vaultHolds = listOf(studioVaultHold(Language.Turkish))), {}, {})
+        }
+    }
+
+    @Test
+    fun `a vault hold can be copied and retried on the sign-ins page`() {
+        val card = studioVaultHold()
+        val page = signIns(nothing.copy(nothing = false)).copy(vaultHolds = listOf(card))
+        val went = ArrayList<ToKeys>()
+        val heard = ArrayList<OnSignIns>()
+        screen({ SignInsScreen(page, { heard += it }, { went += it }) }) {
+            onNodeWithText("Confirm this phone on", substring = true).assertExists()
+            onNodeWithText("Copy").performTouchInput { click() }
+            onNodeWithText("Try again").performTouchInput { click() }
+            assertEquals(listOf(ToKeys.Copy(card.words.command)), went)
+            assertEquals(listOf(OnSignIns.RetryVault(studio.key)), heard)
+        }
+    }
+
+    @Test
     fun `a focused provider brings its sign-in into view without opening it`() {
         val last = all.mail
         val groups = all.list.groups
@@ -96,7 +122,7 @@ class SignInsTest : ScreenTest() {
     fun `the list without an answer of all`() {
         list(
             "101-sign-ins-away",
-            all.list.copy(checkedAt = now - 6 * MINUTE, notes = listOf(Note.Silent(studio, now - 2 * HOUR), Note.PhoneAccessOff(ComputerName(io.cortexkit.alfonso.bridge.ComputerKey("laptop"), "mila-laptop", null)))),
+            all.list.copy(checkedAt = steady - 6 * MINUTE, notes = listOf(Note.Silent(studio, now - 2 * HOUR), Note.PhoneAccessOff(ComputerName(io.cortexkit.alfonso.bridge.ComputerKey("laptop"), "mila-laptop", null)))),
         )
         list("101-sign-ins-reading", nothing.copy(nothing = false, isReading = true, notes = listOf(Note.NotYetRead(home), Note.NotYetRead(studio))))
         list("101-sign-ins-no-answer", nothing.copy(nothing = false, notes = listOf(Note.CantRead(home, null), Note.NotOffered(studio), Note.RowsUnreadable(home, 2))))

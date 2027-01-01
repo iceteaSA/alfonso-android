@@ -7,8 +7,9 @@ public final class InDevicesPlaceVariant {
   private InDevicesPlaceVariant() { }
   public static final int Page = 0;
   public static final int Bell = 1;
+  public static final int SetupRequest = 2;
 
-  public static final String[] names = { "Page", "Bell", };
+  public static final String[] names = { "Page", "Bell", "SetupRequest", };
 
   public static String name(int e) { return names[e]; }
 }

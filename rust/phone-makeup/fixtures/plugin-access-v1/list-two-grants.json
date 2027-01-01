@@ -33,9 +33,26 @@
     },
     "id": "plx_387a6c0d4f98124cfd13d66e",
     "module": "plexus",
+    "plugin": {
+      "id": "@cortexkit/plugin-notion",
+      "name": "Notion workspace"
+    },
     "scope": "plugin_access",
     "scope_label": "Can use Notion workspace.",
-    "subject_label": "Notion workspace"
+    "subject_label": "Notion workspace",
+    "words": {
+      "scope_label": {
+        "code": "row_can_use_plugin",
+        "module": "plexus",
+        "values": {
+          "plugin": {
+            "id": "@cortexkit/plugin-notion",
+            "name": "Notion workspace"
+          }
+        }
+      },
+      "subject_label": "as_written"
+    }
   },
   "permissions_after": [],
   "permissions_revoke": {

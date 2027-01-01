@@ -16,8 +16,9 @@ use phone_core::phone_question::{
     Answering, Armed, Entry, Field, Notice, Photos, PhotosOf, Speaker, State, Way, What, Why,
 };
 use phone_core::{
-    AppFacts, ApprovalKey, FileField, Kind, LeavingStep, NeedsKey, OnApproval, OnChat, OnDocument,
-    OnJoining, OnLeaving, OnQuestion, OpenDocument, OpenPage, PageInput, Stage, View,
+    AppFacts, ApprovalKey, CommandId, End as Ended, FileField, Kind, LeavingStep, NeedsKey,
+    OnApproval, OnChat, OnDocument, OnJoining, OnLeaving, OnQuestion, OpenDocument, OpenPage,
+    PageInput, Stage, View,
 };
 use serde_json::{Value, json};
 
@@ -161,8 +162,8 @@ struct AskingBack {
 
 #[derive(Default)]
 struct Leaving {
-    /// The first yes was given.
-    has_said_yes: bool,
+    /// Once pressed, no other review can authorize this invocation to remove the phone.
+    press: Option<(u64, CommandId)>,
     /// The request to join was withdrawn.
     has_stopped: bool,
 }
@@ -484,7 +485,11 @@ impl Joining {
                         None
                     }
                     Page::Joining { trouble: Some(trouble) } => {
-                        let message = "the account's service couldn't be reached";
+                        let message = if matches!(trouble, Trouble::AccountKeyUnproven) {
+                            "the account's signing key couldn't be proven"
+                        } else {
+                            "the account's service couldn't be reached"
+                        };
                         Some(Err(Refusal::new(trouble_code(trouble), message)))
                     }
                     Page::SignIn {
@@ -1355,10 +1360,15 @@ fn not_confirmed(phone: &mut Phone) -> Refusal {
     if leaving.is_some() {
         phone.command(Kind::Leave(OnLeaving::Keep));
     }
+    unconfirmed(phone, word.as_deref(), None)
+}
+
+fn unconfirmed(phone: &Phone, word: Option<&str>, reason: Option<&str>) -> Refusal {
     let message = "nobody has confirmed that the phone is off the account's list; try again, or remove this key there";
     let why = Refusal::new("not_confirmed", message);
     why.with("public_key", phone.public_key())
         .with("service_says", word)
+        .with("reason", reason)
 }
 
 impl Leaving {
@@ -1370,16 +1380,53 @@ impl Leaving {
     ) -> Option<End> {
         let facts = app(phone)?.clone();
         if let Some(why) = cant_open(&facts.stage) {
+            if self.press.is_some() {
+                phone.command(Kind::Leave(OnLeaving::Keep));
+            }
             return Some(Err(why));
         }
         phone.stands()?;
         phone.comes_to_the_front();
         let step = facts.leaving.as_ref().map(|its| &its.step);
-        if step == Some(&LeavingStep::Asks) && !std::mem::replace(&mut self.has_said_yes, true) {
-            // The page has answered to the step before this one.
-            *at = None;
+        if matches!(facts.stage, Stage::NoComputer | Stage::Ready) {
+            if let Some((review, command)) = self.press {
+                let refused = phone
+                    .take_end(command)
+                    .is_some_and(|end| end != Ended::Done);
+                if refused
+                    || (!matches!(step, Some(LeavingStep::UnderWay))
+                        && !matches!(step, Some(LeavingStep::Reviewed { review: n, .. }) if *n == review))
+                {
+                    phone.command(Kind::Leave(OnLeaving::Keep));
+                    let word = match step {
+                        Some(LeavingStep::Refused(word)) => Some(word.as_str()),
+                        _ => None,
+                    };
+                    let reason = match step {
+                        Some(LeavingStep::Checking | LeavingStep::Reviewed { .. }) => {
+                            Some("review_changed")
+                        }
+                        None => Some("review_closed"),
+                        _ => None,
+                    };
+                    return Some(Err(unconfirmed(phone, word, reason)));
+                }
+                return None;
+            }
+            if let Some(LeavingStep::Reviewed { review, warned }) = step {
+                if *warned {
+                    phone.command(Kind::Leave(OnLeaving::Keep));
+                    let why = Refusal::new(
+                        "last_approver",
+                        "removing this phone would leave no device that can approve a new one",
+                    );
+                    return Some(Err(why.with("public_key", phone.public_key())));
+                }
+                self.press = Some((*review, phone.asks(None, Kind::RemovePhone(*review))));
+                return None;
+            }
         }
-        // Each step is made again after a pause, as long as the page asks for it.
+        // Opening and refreshing can be retried, but only before a removal press.
         let mut does = |kind: Kind, pause: Duration| {
             if at.is_none() {
                 phone.command(kind);
@@ -1390,11 +1437,10 @@ impl Leaving {
             Stage::NoComputer | Stage::Ready => {
                 match facts.leaving.map(|its| its.step) {
                     None => does(Kind::Leave(OnLeaving::Ask), STEP_AGAIN),
-                    Some(LeavingStep::Asks) => does(Kind::Leave(OnLeaving::Yes), STEP_AGAIN),
-                    Some(LeavingStep::UnderWay) => {}
                     Some(LeavingStep::NotConfirmed | LeavingStep::Refused(_)) => {
                         does(Kind::Leave(OnLeaving::Yes), LEAVE_AGAIN);
                     }
+                    _ => {}
                 }
                 return None;
             }

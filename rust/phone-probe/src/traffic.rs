@@ -131,9 +131,9 @@ impl Capture {
                 remembers(TrafficTicket::FeatureWatch(number.0), call)
             }
             Order::OpenWatch { watch, call, .. } => remembers(TrafficTicket::Watch(*watch), call),
-            Order::Look { look, call, .. } | Order::Fetch { look, call, .. } => {
-                remembers(TrafficTicket::Look(look.0), call)
-            }
+            Order::Look { look, call, .. }
+            | Order::LookInSession { look, call, .. }
+            | Order::Fetch { look, call, .. } => remembers(TrafficTicket::Look(look.0), call),
             Order::Read { reading, calls, .. } => {
                 for (index, call) in calls.iter().enumerate() {
                     remembers(TrafficTicket::Read(*reading, index), call);
@@ -154,6 +154,41 @@ impl Driver for Watching {
         self.capture.takes(&order);
         self.driver.take(order);
     }
+}
+
+#[test]
+fn session_bound_look_traffic_keeps_only_tracker_parameters() {
+    let mut log = TrafficLog::new();
+    let capture = log.capture(1);
+    let observe = log.observer(1);
+    for (number, service) in [(7, TRACKER), (8, "callosum")] {
+        capture.takes(&Order::LookInSession {
+            look: phone_core::LookNumber(number),
+            computer: phone_core::ComputerKey::from("a computer"),
+            session: phone_core::SessionId(1),
+            call: Call {
+                service,
+                operation: "a question",
+                params: r#"{"limit":5}"#.into(),
+            },
+            time: 100,
+        });
+        observe(Traffic {
+            ticket: TrafficTicket::Look(number),
+            computer: 1,
+            service,
+            operation: "a question",
+            is_watch: false,
+            bytes_out: 32,
+            bytes_back: 17,
+            took_ms: 4,
+            end: TrafficEnd::Answer,
+        });
+    }
+    let entries = log.take();
+    assert_eq!(entries["entries"].as_array().unwrap().len(), 2);
+    assert_eq!(entries["entries"][0]["params"], json!({"limit":5}));
+    assert!(entries["entries"][1].get("params").is_none());
 }
 
 #[test]

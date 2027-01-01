@@ -1,0 +1,29 @@
+button “Close”  14,30 44x44
+heading “New Fonso”  117.3,42 85x19.7
+    117.3,42 85x19.7 New Fonso
+button “Change the look”  31,95 46x46
+field “Name, Juniper”  90,94 109x48
+    90,94 109x21 Juniper
+button “Another look”  209,108 81x20
+    209,108 81x20 Another look
+button “Project, No project”  16,164 288x50
+    32,178.7 52x21 Project
+    198.3,179.7 64.7x19 No project
+button “Workspace, Home”  16,214 288x50
+    32,228.7 80.7x21 Workspace
+    225.3,229.7 37.7x19 Home
+button “Computer, Studio”  16,264 288x50
+    32,278.7 71.3x21 Computer
+    223,279.7 40x19 Studio
+text “Nothing was sent. Studio couldn’t be reached.”  24,326 264.3x18
+    24,326 264.3x18 Nothing was sent. Studio couldn’t be reached.
+text “It gets a private folder of its own on Studio.”  24,358 248.7x18
+    24,358 248.7x18 It gets a private folder of its own on Studio.
+field “What is it in charge of?, ”  16,390 288x71
+    16,390 113.3x21 
+    22,390 133.3x18 What is it in charge of?
+button “Kind, SWE head”  16,473 288x49
+    32,487.7 32.7x21 Kind
+    200.3,488.7 62.7x19 SWE head
+button “Hire Juniper, with your fingerprint, Hire Juniper”  16,524 288x52
+    129.3,539.7 89.3x21 Hire Juniper

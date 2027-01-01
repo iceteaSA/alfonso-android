@@ -1,0 +1,23 @@
+button “Back”  14,30 44x44
+heading “Reminders”  118.3,42 83.3x19.7
+    118.3,42 83.3x19.7 Reminders
+text “Each wakes one Fonso once, at a time it chose.”  22,84 276x40
+    22,84 276x40 in 2 lines Each wakes one Fonso once, at a time it chose.
+heading “TODAY”  22,154 46.7x18
+    22,154 46.7x18 TODAY
+button “Tell the neighbour that Rosa comes on Saturday, 18:00”  16,180 288x81
+    76,189 139.7x63 in 3 lines Tell the neighbour that Rosa comes on Saturday
+    227.7,211 35.3x19 18:00
+button “Is the new front page online?, 20:30”  16,261 288x60
+    76,270 139.7x42 in 2 lines Is the new front page online?
+    227.7,281.3 35.3x19 20:30
+heading “TOMORROW”  22,349 85.3x18
+    22,349 85.3x18 TOMORROW
+button “Order the lemon cake before the bakery’s noon deadline, 09:00”  16,375 288x102
+    76,384 139.7x84 in 4 lines Order the lemon cake before the bakery’s noon deadline
+    227.7,416.3 35.3x19 09:00
+button “Has the insurance answered the letter about the balcony?, 10:00”  16,477 288x81
+    76,486 139.7x63 in 3 lines Has the insurance answered the letter about the balcony?
+    227.7,508 35.3x19 10:00
+heading “LATER”  22,586 42.7x6
+    22,586 42.7x18 LATER

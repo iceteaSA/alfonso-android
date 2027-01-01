@@ -1,6 +1,8 @@
 // Made by rust/phone-mirror from rust/phone-panel/src/page.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.panel
 
+import io.cortexkit.alfonso.bridge.sentences.Sentence
+
 /** The line of the model with what stands below it, and the list behind it. */
 data class Page(
     /** The line of the model. */
@@ -11,6 +13,10 @@ data class Page(
     val standsIn: StandsIn?,
     /** The one quiet line below that. */
     val below: Below,
+    /** A waiting change, in the place of the quiet line. */
+    val change: ChangeRow?,
+    /** The open question about changing the model. */
+    val sheet: ChangeSheet?,
     /** The list, also while it isn't open, so that it's there at once. */
     val list: List,
     /**
@@ -19,6 +25,69 @@ data class Page(
      * before.
      */
     val isCurrent: Boolean,
+)
+
+/** Identifies what the person saw, not just which button they pressed. */
+@JvmInline
+value class DecisionId internal constructor(val number: Long)
+
+/** An accepted change that has not taken effect. */
+data class ChangeRow(
+    /** What this row was made from. */
+    val seen: DecisionId,
+    /** What it says when read or spoken. */
+    val text: Sentence,
+    /** The change was tried and didn't happen. */
+    val problem: Boolean,
+    /** The direct action for a screen reader. */
+    val keep: Sentence,
+)
+
+/** The words and actions of the open question. */
+data class ChangeSheet(
+    /** The version of the question that was drawn, including its costs. */
+    val seen: DecisionId,
+    /** The question or the state of a waiting change. */
+    val title: Sentence,
+    /** Lines shared by the offered actions. */
+    val lines: kotlin.collections.List<ChangeLine>,
+    /** The actions in the order they are shown. */
+    val buttons: kotlin.collections.List<ChangeButton>,
+)
+
+/** A line in the model change sheet. */
+data class ChangeLine(
+    /** What the person reads or hears. */
+    val says: Sentence,
+    /** How to mark the line. */
+    val kind: ChangeLineKind,
+)
+
+/** The mark beside a line. */
+enum class ChangeLineKind {
+    /** A reading is in progress. */
+    Reading,
+
+    /** The current model is held by a limit. */
+    Holds,
+
+    /** A model or the reading is unavailable, or a change failed. */
+    Problem,
+
+    /** A consequence of applying the change. */
+    Cost,
+}
+
+/** One action in the open question. */
+data class ChangeButton(
+    /** The id the screen gives back. */
+    val id: String,
+    /** What the button says. */
+    val title: Sentence,
+    /** The consequences or explanations for this action alone. */
+    val below: kotlin.collections.List<Sentence>,
+    /** Whether this action is filled. */
+    val filled: Boolean,
 )
 
 /** The line of the model. */

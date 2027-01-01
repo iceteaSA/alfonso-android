@@ -50,15 +50,17 @@ public final class InPermissionsSheet extends Table {
   public int leftOutLength() { int o = __offset(22); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsLeftOut.Vector leftOutVector() { return leftOutVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsLeftOut.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsLeftOut.Vector leftOutVector(io.cortexkit.alfonso.bridge.flat.InPermissionsLeftOut.Vector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public String removalNote() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer removalNoteAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
-  public ByteBuffer removalNoteInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
-  public boolean asksAgain() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean asksAgain() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow countsAgain(int j) { return countsAgain(new io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow countsAgain(io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int countsAgainLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow countsAgain(io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow obj, int j) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int countsAgainLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow.Vector countsAgainVector() { return countsAgainVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow.Vector countsAgainVector(io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow.Vector countsAgainVector(io.cortexkit.alfonso.bridge.flat.InPermissionsOtherRow.Vector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsNote notKnown(int j) { return notKnown(new io.cortexkit.alfonso.bridge.flat.InPermissionsNote(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsNote notKnown(io.cortexkit.alfonso.bridge.flat.InPermissionsNote obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int notKnownLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsNote.Vector notKnownVector() { return notKnownVector(new io.cortexkit.alfonso.bridge.flat.InPermissionsNote.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsNote.Vector notKnownVector(io.cortexkit.alfonso.bridge.flat.InPermissionsNote.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsSheetState state() { return state(new io.cortexkit.alfonso.bridge.flat.InPermissionsSheetState()); }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsSheetState state(io.cortexkit.alfonso.bridge.flat.InPermissionsSheetState obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
@@ -73,15 +75,15 @@ public final class InPermissionsSheet extends Table {
       boolean belongsTogether,
       long waiting,
       int leftOutOffset,
-      int removalNoteOffset,
       boolean asksAgain,
       int countsAgainOffset,
+      int notKnownOffset,
       int stateOffset) {
     builder.startTable(14);
     InPermissionsSheet.addId(builder, id);
     InPermissionsSheet.addState(builder, stateOffset);
+    InPermissionsSheet.addNotKnown(builder, notKnownOffset);
     InPermissionsSheet.addCountsAgain(builder, countsAgainOffset);
-    InPermissionsSheet.addRemovalNote(builder, removalNoteOffset);
     InPermissionsSheet.addLeftOut(builder, leftOutOffset);
     InPermissionsSheet.addWaiting(builder, waiting);
     InPermissionsSheet.addParts(builder, partsOffset);
@@ -110,11 +112,13 @@ public final class InPermissionsSheet extends Table {
   public static void addLeftOut(FlatBufferBuilder builder, int leftOutOffset) { builder.addOffset(9, leftOutOffset, 0); }
   public static int createLeftOutVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startLeftOutVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addRemovalNote(FlatBufferBuilder builder, int removalNoteOffset) { builder.addOffset(10, removalNoteOffset, 0); }
-  public static void addAsksAgain(FlatBufferBuilder builder, boolean asksAgain) { builder.addBoolean(11, asksAgain, false); }
-  public static void addCountsAgain(FlatBufferBuilder builder, int countsAgainOffset) { builder.addOffset(12, countsAgainOffset, 0); }
+  public static void addAsksAgain(FlatBufferBuilder builder, boolean asksAgain) { builder.addBoolean(10, asksAgain, false); }
+  public static void addCountsAgain(FlatBufferBuilder builder, int countsAgainOffset) { builder.addOffset(11, countsAgainOffset, 0); }
   public static int createCountsAgainVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startCountsAgainVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addNotKnown(FlatBufferBuilder builder, int notKnownOffset) { builder.addOffset(12, notKnownOffset, 0); }
+  public static int createNotKnownVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startNotKnownVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(13, stateOffset, 0); }
   public static int endInPermissionsSheet(FlatBufferBuilder builder) {
     int o = builder.endTable();

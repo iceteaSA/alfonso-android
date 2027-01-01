@@ -1,6 +1,7 @@
-sheet “Summarize history”  14,373 332x349
-heading “Summarize history  Context and Memory Manager”  30,387 300x42
-    30,387 300x42 in 2 lines Summarize history  Context and Memory Manager
+sheet “Summarize history”  14,376 332x346
+heading “Summarize history, Context and Memory Manager”  30,390 175.7x39
+    30,390 136.7x21 Summarize history
+    30,411 175.7x18 Context and Memory Manager
 field “Keep the newest N messages, 20”, can't be pressed  244,438 86x48
     244,438 64x21 20
 text “A summary run failed, 340 of 1199, Context and Memory Manager tries again at 2:10 PM.”, is said when it changes  30,492 300x86

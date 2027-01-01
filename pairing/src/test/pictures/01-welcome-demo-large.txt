@@ -1,0 +1,8 @@
+heading “Alfonso”  22,68 126.3x45
+    22,68 126.3x45 Alfonso
+text “Your Fonsos run on your own computer. Here you talk to them, answer their questions and approve what they do, from anywhere.”  22,367 316x242
+    22,367 316x242 in 6 lines Your Fonsos run on your own computer. Here you talk to them, answer their questions and approve what they do, from anywhere.
+button “Get started”  16,655 328x67
+    110,670 140.3x37 Get started
+button “Look around first”  16,732 328x48
+    76.7,737 207x38 Look around first

@@ -1,18 +1,24 @@
 // Made by rust/phone-mirror from rust/phone-all/src/connections.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.features
 
+import io.cortexkit.alfonso.bridge.approval.NotHere
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.connections.ConnectionKey
 import io.cortexkit.alfonso.bridge.connections.ConnectionPage
 import io.cortexkit.alfonso.bridge.connections.DraftPage
 import io.cortexkit.alfonso.bridge.connections.Edit
 import io.cortexkit.alfonso.bridge.connections.Effect
 import io.cortexkit.alfonso.bridge.connections.ListPage
+import io.cortexkit.alfonso.bridge.connections.OnlyHere
+import io.cortexkit.alfonso.bridge.connections.RuleSharing
+import io.cortexkit.alfonso.bridge.connections.RuleSheet
 import io.cortexkit.alfonso.bridge.connections.Seen
 import io.cortexkit.alfonso.bridge.connections.Stamp
 import io.cortexkit.alfonso.bridge.connections.ToolKey
 import io.cortexkit.alfonso.bridge.connections.ToolsPage
 import io.cortexkit.alfonso.bridge.connections.UseId
 import io.cortexkit.alfonso.bridge.connections.UsePage
+import io.cortexkit.alfonso.bridge.permissions.QuestionId
 
 /** A connection that the person opens. */
 data class OpenConnection(
@@ -87,11 +93,24 @@ sealed interface OnConnections {
     /**
      * They add the rule of the draft, as it stands on the screen:
      * [DraftPage.stamp][io.cortexkit.alfonso.bridge.connections.DraftPage.stamp].
+     *
+     * With "Always allow" the person may have to tap "Add" twice. When [ConnectionsPage.onlyHere] stands beside the
+     * button afterwards, nothing was added, and the next one adds the rule. When [ConnectionsPage.ruleSheet] is there,
+     * [OnConnections.Signs] adds it.
      */
     data class AddRule(val stamp: Stamp) : OnConnections
 
-    /** They close the draft. If it was sent already, it goes on. */
+    /** They close the draft. If it was sent already, it goes on. An "Always allow" that hasn't left yet is dropped. */
     data object EndRule : OnConnections
+
+    /**
+     * "Allow" on the sheet with this id, and Android asks who they are. Nothing happens as long as
+     * [ConnectionsPage.cannotSign] has a reason.
+     */
+    data class Signs(val question: QuestionId) : OnConnections
+
+    /** They close the sheet with this id. Nothing was added, and the draft stays. */
+    data class ClosesSheet(val question: QuestionId) : OnConnections
 
     /** A tool is chosen for the approval, or not any more. */
     data class Choose(val tool: ToolKey, val on: Boolean) : OnConnections
@@ -126,12 +145,37 @@ data class ConnectionsPage(
     val list: ListPage,
     /** The connection that is open, everywhere but at the list. */
     val one: ConnectionPage?,
+    /** What is in the way of the open connection. */
+    val problemExplanation: Trouble?,
+    /**
+     * Why the last change was refused, when the computer sent a known cause in place of its prose or a general refusal.
+     */
+    val changeExplanation: Trouble?,
+    /** Why the rule on the sheet could not be saved. */
+    val draftExplanation: Trouble?,
     /** Its tools, while the person is there. */
     val tools: ToolsPage?,
     /** Everything that was done with it, while they are there. */
     val history: io.cortexkit.alfonso.bridge.connections.HistoryPage?,
     /** The draft of a rule, on a sheet. */
     val draft: DraftPage?,
+    /**
+     * Beside the button of the draft: the rule would count on this computer only. The person has tapped "Add" once, and
+     * nothing was added.
+     */
+    val onlyHere: OnlyHere?,
+    /**
+     * The sheet that lies over the draft when the rule can count on all computers. The same one as for "Confirm…" on
+     * the page of the permissions.
+     */
+    val ruleSheet: RuleSheet?,
+    /**
+     * Why this phone can't sign at the moment what stands on that sheet. Then the sheet has no button. `null` when it
+     * can, and without a sheet.
+     */
+    val cannotSign: NotHere?,
+    /** How far the last "Always allow" for all computers is on its way. It stays when the draft has closed. */
+    val sharing: RuleSharing?,
     /** A use whole, on a sheet. */
     val oneUse: UsePage?,
     /** The [change][ConnectionPage.change] that the person has made last still goes on. */

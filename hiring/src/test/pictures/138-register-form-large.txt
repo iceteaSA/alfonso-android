@@ -1,0 +1,29 @@
+button “Close”  14,38 44x44
+heading “New Fonso”  128.3,47.7 103.3x24.3
+    128.3,47.7 103.3x24.3 New Fonso
+button “Change the look”  31,139 46x46
+field “Name, Juniper”  90,102 240x71.7
+    90,102 200x37 Juniper
+button “Another look”  90,179 150x37.3
+    90,179 150x37.3 Another look
+button “Project, No project”  16,243.7 328x61
+    32,255.7 90.3x37 Project
+    183,256.3 120x35.3 No project
+button “Workspace, Home”  16,304.7 328x61
+    32,316.7 140.3x37 Workspace
+    233.3,317.3 69.7x35.3 Home
+button “Computer, Studio”  16,365.7 328x61
+    32,377.7 124.7x37 Computer
+    229,378.3 74x35.3 Studio
+text “Juniper gets a project of its own, with the same name.”  24,438.7 312x69.3
+    24,438.7 312x69.3 in 2 lines Juniper gets a project of its own, with the same name.
+field “What is it in charge of?, ”  16,522 328x100.7
+    16,522 200x37 
+    22,522 257.3x34.7 What is it in charge of?
+button “Kind, SWE head”  16,634.7 328x61
+    32,646.7 56.3x37 Kind
+    187,647.3 116x35.3 SWE head
+button “Model, Claude Opus 5.6”  16,695.7 328x15.3
+    32,707.7 78.7x37 Model
+button “Hire Juniper, with your fingerprint, Hire Juniper”  16,713 328x67
+    116.7,728 154.7x37 Hire Juniper

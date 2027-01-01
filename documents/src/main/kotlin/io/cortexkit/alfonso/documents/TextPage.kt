@@ -37,6 +37,7 @@ import io.cortexkit.alfonso.bridge.documents.State
 import io.cortexkit.alfonso.bridge.documents.Stored
 import io.cortexkit.alfonso.bridge.notes.NoteKey
 import io.cortexkit.alfonso.bridge.notes.Writes
+import io.cortexkit.alfonso.bridge.notes.Field as InNote
 import io.cortexkit.alfonso.bridge.words.Block
 import io.cortexkit.alfonso.bridge.words.Numbered
 import io.cortexkit.alfonso.bridge.words.Target
@@ -46,6 +47,7 @@ import io.cortexkit.alfonso.ui.ReadingPage
 import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
+import io.cortexkit.alfonso.ui.SpokenFields
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.written.FileList
@@ -55,6 +57,7 @@ import io.cortexkit.alfonso.written.SourceLine
 import io.cortexkit.alfonso.written.SourceLines
 import io.cortexkit.alfonso.written.WordsOnPage
 import io.cortexkit.alfonso.written.WrittenWords
+import io.cortexkit.alfonso.written.linesIn
 import io.cortexkit.alfonso.written.rememberFilePlace
 import io.cortexkit.alfonso.written.rememberLaid
 import io.cortexkit.alfonso.written.rememberWordsOnPage
@@ -62,25 +65,29 @@ import io.cortexkit.alfonso.written.writtenWords
 import kotlinx.coroutines.flow.first
 
 /** What stands below the name of the document and doesn't scroll. The source of a page of the web takes notes like any other text, so it can have both. */
-private fun strip(forms: (@Composable () -> Unit)?, versions: (@Composable () -> Unit)?): (@Composable () -> Unit)? =
-    if (forms != null && versions != null) ({ Column { forms(); versions() } }) else forms ?: versions
+private fun strip(vararg parts: (@Composable () -> Unit)?): (@Composable () -> Unit)? {
+    val there = parts.filterNotNull()
+    return if (there.isEmpty()) null else ({ Column { there.forEach { it() } } })
+}
 
 /** A text: Markdown in blocks, and everything else line by line, with the notes on it. */
 @Composable
-internal fun TextPage(paper: Paper, isChange: Boolean, notes: Notes?, around: AroundPaper, does: (OnPaper) -> Unit, goes: (ToPaper) -> Unit) {
+internal fun TextPage(
+    paper: Paper, isChange: Boolean, notes: Notes?, around: AroundPaper, does: (OnPaper) -> Unit, goes: (ToPaper) -> Unit, speaks: SpokenFields<InNote>?,
+) {
     val page = paper.news.page
     val text = paper.news.text
     val handing = rememberHanding(paper, does, goes)
     val noting = rememberNoting(notes, does)
-    val shared = paper.news.offers != null
+    val shared = paper.news.offers != null && !around.isOfCall
     ReadingPage(
-        showing(page, around), { goes(ToPaper.Close) }, say(R.string.page_close),
+        showing(paper, around), { goes(ToPaper.Close) }, wayBack(around), isBack = around.isOfCall,
         actions = if (!shared) null else ({
             // "Show all" of a chat: a text and no file, so it can be copied.
             if ((page.state as? State.Ready)?.file == Stored.Memory) RoundButton(Sign.Copy, say(R.string.copy), { does(OnPaper.Document(OnDocument.CopyText)) })
             if (page.web != null) MoreButton(paper, handing) else RoundButton(Sign.Share, say(R.string.written_share), handing::share, handing.press(Handing.Wanted.Share))
         }),
-        strip = strip(formsOf(page, around, goes), if (notes == null || notes.versions.isEmpty()) null else ({ Versions(notes) { noting.opens(OpenSheet.AVersion(it)) } })),
+        strip = strip(if ((text?.`is` as? TextStands.Lines)?.hasChanged == true) ({ HasChanged() }) else null, formsOf(page, around, goes), if (notes == null || notes.versions.isEmpty()) null else ({ Versions(notes) { noting.opens(OpenSheet.AVersion(it)) } })),
         floats = if (notes != null && notes.isWorthABar()) ({ NotesBar(notes, around, does) { noting.opens(OpenSheet.All) } }) else null,
     ) { room ->
         val ask: (OnDocument) -> Unit = { does(OnPaper.Document(it)) }
@@ -98,7 +105,7 @@ internal fun TextPage(paper: Paper, isChange: Boolean, notes: Notes?, around: Ar
             is TextStands.Table -> if (stands.count == 0L && stands.head.isEmpty()) Nothing() else ForText(paper, text.number) { LongTable(paper, stands, text.number, room, ask, goes) }
         }
     }
-    if (notes != null) NoteSheets(notes, noting, around, does)
+    if (notes != null) NoteSheets(notes, noting, around, does, speaks)
 }
 
 @Composable
@@ -132,6 +139,17 @@ private fun Lines(
     paper: Paper, stands: TextStands.Lines, number: Long, isChange: Boolean, on: WordsOnPage, beside: @Composable (Any) -> Unit, room: PaddingValues, around: AroundPaper,
     does: (OnPaper) -> Unit, ask: (OnDocument) -> Unit, whole: (() -> Unit)?,
 ) {
+    if (!around.isOfCall) return Lines(paper, stands, number, isChange, on, beside, room, around, does, ask, whole, ABOVE_NAMED)
+    // Somebody who comes from a call wants to see what the line belongs to, so it stands a third below the top.
+    BoxWithConstraints(Modifier.fillMaxSize()) { Lines(paper, stands, number, isChange, on, beside, room, around, does, ask, whole, linesIn(maxHeight / 3)) }
+}
+
+/** @param above so many lines stand above the one that is named. */
+@Composable
+private fun Lines(
+    paper: Paper, stands: TextStands.Lines, number: Long, isChange: Boolean, on: WordsOnPage, beside: @Composable (Any) -> Unit, room: PaddingValues, around: AroundPaper,
+    does: (OnPaper) -> Unit, ask: (OnDocument) -> Unit, whole: (() -> Unit)?, above: Int,
+) {
     val lines = remember { SourceLines() }
     val taken = remember { Taken() }
     // While the page is made, and not after it: the lines have to be there when the list asks for them.
@@ -150,10 +168,10 @@ private fun Lines(
     val hasBelow = section.last < stands.count
     val notices = hasNotices(paper, around)
     val head = (if (notices) 1 else 0) + if (hasAbove) 1 else 0
-    val place = rememberFilePlace(paper.opening, stands.line?.let { (it - section.first).toInt() - ABOVE_NAMED + head } ?: 0)
+    val place = rememberFilePlace(paper.opening, stands.line?.let { (it - section.first).toInt() - above + head } ?: 0)
     GlidesIn(notices, place::isAtBeginning) { place.glidesToBeginning() }
     FileList(
-        lines, section, place, room, { ask(OnDocument.Rows(number, RowsFrom.At(it))) }, stands.line, isChange, on, beside, head,
+        lines, section, place, room, { ask(OnDocument.Rows(number, RowsFrom.At(it))) }, stands.line, isChange, on, beside, head, staysNamed = around.isOfCall,
         above = {
             if (notices) item("notices", "notices") { Notices(paper.news.page, around, does) }
             if (hasAbove) item("above", "more") { More(R.string.document_above) { ask(OnDocument.MoreAbove(number)) } }

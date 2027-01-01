@@ -1,0 +1,9 @@
+sheet “Juniper işe alınıyor”  0,388.7 360x431.3
+heading “Juniper işe alınıyor”  22,414.7 273.7x42.3
+    22,414.7 273.7x42.3 Juniper işe alınıyor
+text ““Garden” projesi oluşturuldu, ancak henüz kimse işe alınmadı.”  24,473 312x104
+    24,473 312x104 in 3 lines “Garden” projesi oluşturuldu, ancak henüz kimse işe alınmadı.
+text “İşe alım kaydedilemedi. Biraz sonra yeniden deneyin.”  24,591 312x104
+    24,591 312x104 in 3 lines İşe alım kaydedilemedi. Biraz sonra yeniden deneyin.
+button “Kapat”  16,709 328x67
+    143.7,724 72.7x37 Kapat

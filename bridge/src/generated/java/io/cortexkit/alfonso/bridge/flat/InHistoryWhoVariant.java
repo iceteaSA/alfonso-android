@@ -8,9 +8,10 @@ public final class InHistoryWhoVariant {
   public static final int Fonso = 0;
   public static final int Worker = 1;
   public static final int Other = 2;
-  public static final int NotNamed = 3;
+  public static final int Part = 3;
+  public static final int NotNamed = 4;
 
-  public static final String[] names = { "Fonso", "Worker", "Other", "NotNamed", };
+  public static final String[] names = { "Fonso", "Worker", "Other", "Part", "NotNamed", };
 
   public static String name(int e) { return names[e]; }
 }

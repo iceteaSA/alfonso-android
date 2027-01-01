@@ -87,6 +87,8 @@ pub struct Grant {
     pub reach_digest: Arc<str>,
     /// What is chosen, by section, without empty sections.
     pub picks: Picks,
+    /// What the person wants for making changes, only when the computer offers the choice.
+    pub changes: Option<bool>,
 }
 
 /// What has fallen out of the draft because it isn't possible any more. What is so already falls out without a word.
@@ -119,8 +121,30 @@ impl Draft {
     }
 
     /// The person has to verify that it's them before all of it can be saved.
-    pub fn needs_check(&self) -> bool {
-        self.abilities.values().any(|wish| wish.grant.is_some())
+    pub fn needs_check(
+        &self,
+        now: Option<&Abilities>,
+        choices: &BTreeMap<Arc<str>, Choices>,
+    ) -> bool {
+        self.abilities.iter().any(|(id, wish)| {
+            let Some(grant) = &wish.grant else {
+                return false;
+            };
+            let (Some(row), Some(choices)) = (now.and_then(|now| now.find(id)), choices.get(id))
+            else {
+                return true;
+            };
+            // Older computers can ask for any grant. With the new choice, dropping access does not need a check.
+            grant.changes.is_none()
+                || row.access != Access::On
+                || grant.changes == Some(true) && row.changes != Some(true)
+                || grant.picks.iter().any(|(section, picks)| {
+                    let saved = choices.picks.as_ref().and_then(|saved| saved.get(section));
+                    picks
+                        .iter()
+                        .any(|id| !saved.is_some_and(|ids| ids.contains(id)))
+                })
+        })
     }
 
     // Taps
@@ -339,7 +363,12 @@ impl Draft {
                 .and_then(|row| match (&wish.grant, &row.access) {
                     (None, Access::Off) => Some(true),
                     (None, Access::On) => Some(false),
-                    (Some(_), Access::On | Access::Off) if row.unavailable.is_none() => Some(false),
+                    (Some(grant), Access::On | Access::Off)
+                        if row.unavailable.is_none()
+                            && grant.changes.is_some() == row.changes.is_some() =>
+                    {
+                        Some(false)
+                    }
                     _ => None,
                 });
             if is_so.is_none() {

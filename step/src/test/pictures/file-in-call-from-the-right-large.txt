@@ -1,0 +1,23 @@
+sheet “Searched for “גאות””  0,64 360x756
+button “Close”  18,92 44x44
+heading “Searched for “גאות””  77,98.7 201.3x30.7
+    77,98.7 201.3x30.7 Searched for “גאות”
+text “2:05 PM · Took 41 ms”  22,146 242x34.7
+    22,146 242x34.7 2:05 PM · Took 41 ms
+text “נמל.txt, מפות/תעלות · 1 line, ‎נמל‎.txt, ‎מפות‎/תעלות‎ · 1 line”  32,205.7 196.7x129
+    32,217.7 84x35.7 ‎נמל‎.txt
+    32,253.3 196.7x69.3 in 2 lines ‎מפות‎/תעלות‎ · 1 line
+button “Open, נמל.txt, Open”  240.7,246.7 87.3x46.3
+    253.7,254.7 61.3x30.3 Open
+button “Line 3, גאות גבוהה במזח”  16,340.3 328x48.3
+text “ميناء.txt, خرائط/قنوات, ‎ميناء‎.txt, ‎خرائط‎/قنوات”  32,400.7 123.3x111.7
+    32,412.7 88x45 ‎ميناء‎.txt
+    32,457.7 123.3x42.7 ‎خرائط‎/قنوات
+button “Open, ميناء.txt, Open”  240.7,433 87.3x46.3
+    253.7,441 61.3x30.3 Open
+button “Details”  16,524.3 328x61
+    32,536.3 86.7x37 Details
+button “Previous call”  16,740 44x44
+text “82 of 139”  70,744.7 220x34.7
+    70,744.7 220x34.7 82 of 139
+button “Next call”  300,740 44x44

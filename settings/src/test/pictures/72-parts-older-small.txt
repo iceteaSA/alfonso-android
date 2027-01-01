@@ -1,0 +1,32 @@
+button “Back”  14,30 44x44
+heading “CortexKit”  123.7,42 72.3x19.7
+    123.7,42 72.3x19.7 CortexKit
+text “CortexKit, on Oak server, 0.25.76”  16,84 288x63
+    32,96 68x21 CortexKit
+    32,117 80x18 on Oak server
+    240.7,106 47.3x19 0.25.76
+heading “Older than on another computer, OLDER THAN ON ANOTHER COMPUTER”  22,175 270x18
+    22,175 270x18 OLDER THAN ON ANOTHER COMPUTER
+text “Agent Coordination, Birch has 0.1.21, 0.1.20”  16,201 288x63
+    32,213 139.7x21 Agent Coordination
+    32,234 92.3x18 Birch has 0.1.21
+    248.7,223 39.3x19 0.1.20
+text “Agent Foundational Toolkit, Birch has 0.88.0, 0.87.0”  16,264 288x63
+    32,276 193.7x21 Agent Foundational Toolkit
+    32,297 92.3x18 Birch has 0.88.0
+    248.7,286 39.3x19 0.87.0
+heading “Other parts, OTHER PARTS”  22,355 95.7x18
+    22,355 95.7x18 OTHER PARTS
+text “AI Model Routing, 0.1.11”  16,381 288x50
+    32,395.7 124.3x21 AI Model Routing
+    248.7,396.7 39.3x19 0.1.11
+text “Approvals, 0.102.0”  16,431 288x50
+    32,445.7 72.3x21 Approvals
+    240.7,446.7 47.3x19 0.102.0
+text “Automations, 0.1.7”  16,481 288x50
+    32,495.7 92.7x21 Automations
+    256.7,496.7 31.3x19 0.1.7
+text “Backup and Restore, 0.1.8”  16,531 288x50
+    32,545.7 144.7x21 Backup and Restore
+    256.7,546.7 31.3x19 0.1.8
+text “Chat Views, 0.1.7”  16,581 288x11

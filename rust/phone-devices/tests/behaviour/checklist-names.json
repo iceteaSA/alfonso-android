@@ -1,0 +1,1 @@
+{"items":[{"domain":"credential","id":"oauth:anthropic","kind":"account","name":"Claude","provider":"anthropic"},{"domain":"credential","id":"apikey:openai:build","kind":"api_key","name":"OpenAI","provider":"openai"},{"domain":"secret","kind":"agent_api_key","name":"build-key"},{"computer":"Studio","domain":"secret","kind":"local_program","name":"sudo"}],"more":false}

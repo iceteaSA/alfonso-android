@@ -7,9 +7,10 @@ public final class InSignedWantsVariant {
   private InSignedWantsVariant() { }
   public static final int Secret = 0;
   public static final int Sudo = 1;
-  public static final int Ssh = 2;
+  public static final int Program = 2;
+  public static final int Ssh = 3;
 
-  public static final String[] names = { "Secret", "Sudo", "Ssh", };
+  public static final String[] names = { "Secret", "Sudo", "Program", "Ssh", };
 
   public static String name(int e) { return names[e]; }
 }

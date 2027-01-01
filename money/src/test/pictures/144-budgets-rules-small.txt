@@ -1,0 +1,28 @@
+button “Back”  14,30 44x44
+button “How limits work”  262,30 44x44
+heading “Budgets”  128,42 63.7x19.7
+    128,42 63.7x19.7 Budgets
+text “1 rule can’t be shown on this phone.”  24,84 207.3x18
+    24,84 207.3x18 1 rule can’t be shown on this phone.
+text “Juniper · Images, $10.00 a month · $6.40 left”  16,116 288x63
+    82,128 121x21 Juniper · Images
+    82,149 156x18 $10.00 a month · $6.40 left
+text “Everyone · All generated media, Ask every time”  16,179 288x84
+    82,191 206x42 in 2 lines Everyone · All generated media
+    82,233 84.7x18 Ask every time
+button “Check a Fonso”  16,263 288x50
+    32,277.7 105.7x21 Check a Fonso
+heading “Rules, RULES”  22,341 44x18
+    22,341 44x18 RULES
+text “Limit for each other Fonso, None”  16,367 288x50
+    32,382.7 163.3x20 Limit for each other Fonso
+    250,381.3 38x21 None
+text “At a limit, Paid work is refused”  16,417 288x50
+    32,432.7 55x20 At a limit
+    140.3,431.3 147.7x21 Paid work is refused
+text “Computers out of contact, Paid work stops”  16,467 288x65
+    32,479 159.7x20 Computers out of contact
+    172.3,499 115.7x21 Paid work stops
+heading “Limits reached, LIMITS REACHED”  22,560 117.7x18
+    22,560 117.7x18 LIMITS REACHED
+button “Juniper reached its daily limit of $5.00., Today 2:02 PM · Waiting for your answer, Open the card”  16,586 288x6

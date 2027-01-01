@@ -60,16 +60,21 @@ class ProblemButton(val words: Words, val look: ButtonLook, val staysOpen: Boole
     constructor(words: Words, look: ButtonLook = ButtonLook.Plain, onPress: () -> Unit) : this(words, look, false, onPress)
 }
 
+fun interface ProblemContent {
+    @Composable fun Draw()
+}
+
 /**
  * Why a message hasn't gone out, and what can be done. It floats over the page, above the message if there's room.
  *
  * @param note one more sentence about what one of the [buttons] would do.
- * @param detail what a computer has said about it, for somebody who wants to know exactly. It's folded behind [details].
+ * @param diagnostics what the computer said, folded behind the [details] label.
  */
 @Composable
 fun ProblemCard(
-    title: Words, words: Words?, buttons: List<ProblemButton>, at: MenuPlace, onClose: () -> Unit, note: Words? = null, detail: Words? = null,
+    title: Words, words: Words?, buttons: List<ProblemButton>, at: MenuPlace, onClose: () -> Unit, note: Words? = null,
     details: Words? = null, onSight: ((Boolean) -> Unit)? = null, progress: Float? = null,
+    explanation: ProblemContent? = null, help: Pair<Words, () -> Unit>? = null, diagnostics: ProblemContent? = null,
 ) {
     BackHandler(onBack = onClose)
     val overlays = LocalOverlays.current
@@ -80,7 +85,7 @@ fun ProblemCard(
             DisposableEffect(over) { onDispose { tells(false) } }
         }
         Layout(
-            { Inside(title, words, buttons, onClose, note, detail, details, progress) }, Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
+            { Inside(title, words, buttons, onClose, note, details, progress, explanation, help, diagnostics) }, Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing),
         ) { (card), constraints ->
             val side = TALK_SIDE.roundToPx()
             val placed = card.measure(constraints.copy(minWidth = 0, minHeight = 0, maxWidth = minOf(300.dp.roundToPx() * fontScale.coerceAtMost(1.4f), (constraints.maxWidth - 2 * side).toFloat()).toInt()))
@@ -99,7 +104,7 @@ fun ProblemCard(
 }
 
 @Composable
-private fun Inside(title: Words, words: Words?, buttons: List<ProblemButton>, onClose: () -> Unit, note: Words?, detail: Words?, details: Words?, progress: Float?) {
+private fun Inside(title: Words, words: Words?, buttons: List<ProblemButton>, onClose: () -> Unit, note: Words?, details: Words?, progress: Float?, explanation: ProblemContent?, help: Pair<Words, () -> Unit>?, diagnostics: ProblemContent?) {
     var isOpen by remember { mutableStateOf(false) }
     val look = colors
     Column(
@@ -111,8 +116,10 @@ private fun Inside(title: Words, words: Words?, buttons: List<ProblemButton>, on
             Text(title, TextLook.cardTitle, look.ink, Modifier.weight(1f, fill = false))
         }
         if (words != null) Text(words, TextLook.second, look.ink, Modifier.padding(top = 6.dp))
+        help?.let { (label, open) -> TextLink(label, { onClose(); open() }) }
         if (progress != null) Box(Modifier.padding(top = 6.dp)) { Meter(progress, Tone.Ink) }
         if (note != null) Text(note, TextLook.toolDetail, look.soft, Modifier.padding(top = 8.dp))
+        if (explanation != null) Box(Modifier.padding(top = 6.dp)) { explanation.Draw() }
         Box(Modifier.padding(top = 3.dp)) {
             InLine {
                 for (button in buttons) SmallButton(button.words, {
@@ -121,9 +128,9 @@ private fun Inside(title: Words, words: Words?, buttons: List<ProblemButton>, on
                 }, look = button.look)
             }
         }
-        if (detail != null && details != null) {
+        if (diagnostics != null && details != null) {
             Box(Modifier.fillMaxWidth().folds(isOpen) { isOpen = !isOpen }.pressed(Press.Yes, 8.dp) { isOpen = !isOpen }.roomForFinger(), Alignment.CenterStart) { Text(details, TextLook.meta, look.soft, Modifier.fillMaxWidth()) }
-            if (isOpen) Text(detail, TextLook.toolDetail, look.soft, Modifier.padding(bottom = 8.dp))
+            if (isOpen) diagnostics.Draw()
         }
     }
 }

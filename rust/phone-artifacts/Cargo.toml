@@ -10,9 +10,10 @@ publish.workspace = true
 phone-documents = { path = "../phone-documents" }
 # How long a computer may take.
 phone-link = { path = "../phone-link" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # The reading of a review, and the document that it's on.
 phone-notes = { path = "../phone-notes" }
+phone-views = { path = "../phone-views" }
 # What the last part of a path is.
 phone-wire = { path = "../phone-wire" }
 # Where an address leads, and names without signs that can't be seen.

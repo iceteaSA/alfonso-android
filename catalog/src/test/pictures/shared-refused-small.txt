@@ -1,0 +1,13 @@
+sheet “Review installation”  0,273 320x367
+heading “Review installation”  22,299 161x25
+    22,299 161x25 Review installation
+text “@example/flow-board-tidy, @example, @example/flow-board-tidy”  22,340 276x58
+    54,340 193x21 @example/flow-board-tidy
+    54,361 60.7x18 @example
+    54,379 176x19 @example/flow-board-tidy
+text “This phone isn’t allowed to do this on studio.”  30,422 260x40
+    30,422 260x40 in 2 lines This phone isn’t allowed to do this on studio.
+text “Nothing has been installed.”  22,486 168.7x20
+    22,486 168.7x20 Nothing has been installed.
+button “Close”  16,520 288x52
+    139.7,535.7 40.7x21 Close

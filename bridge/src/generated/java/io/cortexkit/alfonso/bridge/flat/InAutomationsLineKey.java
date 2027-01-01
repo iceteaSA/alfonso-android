@@ -28,38 +28,47 @@ public final class InAutomationsLineKey extends Table {
   public InAutomationsLineKey __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey group() { return group(new io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey group(io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int heading() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String text() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public String id() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public int need() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey automation() { return automation(new io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey automation(io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String text() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
-  public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
-  public String computer() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey automation(io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String computer() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer computerAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
+  public ByteBuffer computerInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
 
   public static int createInAutomationsLineKey(FlatBufferBuilder builder,
       int variant,
-      int groupOffset,
-      int automationOffset,
+      int heading,
       int textOffset,
+      int idOffset,
+      int need,
+      int automationOffset,
       int computerOffset) {
-    builder.startTable(5);
+    builder.startTable(7);
     InAutomationsLineKey.addComputer(builder, computerOffset);
-    InAutomationsLineKey.addText(builder, textOffset);
     InAutomationsLineKey.addAutomation(builder, automationOffset);
-    InAutomationsLineKey.addGroup(builder, groupOffset);
+    InAutomationsLineKey.addId(builder, idOffset);
+    InAutomationsLineKey.addText(builder, textOffset);
+    InAutomationsLineKey.addNeed(builder, need);
+    InAutomationsLineKey.addHeading(builder, heading);
     InAutomationsLineKey.addVariant(builder, variant);
     return InAutomationsLineKey.endInAutomationsLineKey(builder);
   }
 
-  public static void startInAutomationsLineKey(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInAutomationsLineKey(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addGroup(FlatBufferBuilder builder, int groupOffset) { builder.addOffset(1, groupOffset, 0); }
-  public static void addAutomation(FlatBufferBuilder builder, int automationOffset) { builder.addOffset(2, automationOffset, 0); }
-  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(3, textOffset, 0); }
-  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(4, computerOffset, 0); }
+  public static void addHeading(FlatBufferBuilder builder, int heading) { builder.addByte(1, (byte) heading, (byte) 0); }
+  public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(2, textOffset, 0); }
+  public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(3, idOffset, 0); }
+  public static void addNeed(FlatBufferBuilder builder, int need) { builder.addByte(4, (byte) need, (byte) 0); }
+  public static void addAutomation(FlatBufferBuilder builder, int automationOffset) { builder.addOffset(5, automationOffset, 0); }
+  public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(6, computerOffset, 0); }
   public static int endInAutomationsLineKey(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

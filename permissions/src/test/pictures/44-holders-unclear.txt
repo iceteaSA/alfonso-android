@@ -5,8 +5,8 @@ tab “Allowed now”, chosen  16,94 164x44
     58,108 80.3x16.3 Allowed now
 tab “History”, not chosen  180,94 164x44
     239.3,108 45.7x16.3 History
-text “What your Fonsos may do without asking you. Checked just now.”  24,146 312x36
-    24,146 312x36 in 2 lines What your Fonsos may do without asking you. Checked just now.
+text “What your Fonsos may do without asking you. / Checked just now”  24,146 264.7x36
+    24,146 264.7x36 in 2 lines What your Fonsos may do without asking you. / Checked just now
 field “Search permissions, ”  16,196 328x48
     16,196 113.3x21 
     60,208.7 140.7x23 Search permissions

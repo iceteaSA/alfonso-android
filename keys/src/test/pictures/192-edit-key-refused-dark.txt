@@ -1,0 +1,18 @@
+sheet “New key for deploy-key”  0,303 360x517
+heading “New key for deploy-key”  22,329 199.7x25
+    22,329 199.7x25 New key for deploy-key
+text “It takes the place of the old one on all your computers.”  22,361 316x44
+    22,361 316x44 in 2 lines It takes the place of the old one on all your computers.
+field “New key, •••••••••••••••••••”  16,421 328x48
+    16,421 113.3x21 •••••••••••••••••••
+button “Show”  310,435 20x20
+text “3 permissions and 1 automation stay and use the new key.”  32,495 296x40
+    32,495 296x40 in 2 lines 3 permissions and 1 automation stay and use the new key.
+text “This vault can’t read a change made on another computer.”  30,573 300x40
+    30,573 300x40 in 2 lines This vault can’t read a change made on another computer.
+text “Update CortexKit on Studio.”  30,618 172x20
+    30,618 172x20 Update CortexKit on Studio.
+button “Replace key”  16,662 328x52
+    136.3,677.7 87.3x21 Replace key
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

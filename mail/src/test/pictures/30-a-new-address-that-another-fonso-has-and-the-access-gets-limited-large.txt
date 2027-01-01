@@ -1,0 +1,13 @@
+button “Back”  14,38 44x44
+heading “Assign to Mira”  112.7,47.7 134.3x24.3
+    112.7,47.7 134.3x24.3 Assign to Mira
+heading “billing@example.com”  22,92 316x84.7
+    72,92 266x84.7 in 2 lines billing@example.com
+text “Cedar gets this mail today. When you move the address, Cedar no longer gets or opens it. What’s already in Cedar’s chats stays there.”  30,198.7 300x224
+    30,198.7 300x224 in 6 lines Cedar gets this mail today. When you move the address, Cedar no longer gets or opens it. What’s already in Cedar’s chats stays there.
+text “This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.”  30,458.7 300x148
+    30,458.7 300x148 in 4 lines This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.
+text “It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.”  30,611.7 300x99.3
+    30,611.7 300x173.3 in 5 lines It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+button “Move to Mira, with your fingerprint, Move to Mira”  16,713 328x67
+    111.3,728 165.7x37 Move to Mira

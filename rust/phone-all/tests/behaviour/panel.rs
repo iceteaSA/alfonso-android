@@ -739,3 +739,32 @@ fn the_model_picker_shows_each_program_line_even_without_a_routing_reason() {
         assert_eq!(line.button, button, "{state}");
     }
 }
+
+#[test]
+fn the_model_picker_redraws_a_program_cause_without_another_status_reply() {
+    let details = json!({"runnerHeadModel": {"provider": "example", "model": "small"},
+        "runnerModule": "thalamus-harness", "runnerHarness": "claude-code"});
+    let (mut phone, status) = reads_program_status(&details);
+    let row: Value = serde_json::from_str(include_str!(
+        "../../../phone-programs/fixtures/thalamus-causes-health-v1/program-has-fault.row.json"
+    ))
+    .unwrap();
+    says(&mut phone, status, &json!({"harnesses":[row]}));
+    let shown = |phone: &Phone<Panel>| {
+        let ListIs::NothingToChoose(Some(empty)) = &page(phone).list.is else {
+            panic!("the empty model picker");
+        };
+        let ModelsWhy::Program(line) = &empty.why else {
+            panic!("the broken program line");
+        };
+        let mut line = (**line).clone();
+        let why = line.explanation.take().expect("the known cause");
+        (line, why.trouble.says)
+    };
+    let (before, english) = shown(&phone);
+    Arc::make_mut(&mut phone.facts).language = phone_feature::causes::Language::German;
+    phone.hears(Event::Facts);
+    let (after, german) = shown(&phone);
+    assert_eq!(before, after);
+    assert_ne!(english, german);
+}

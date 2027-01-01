@@ -3,8 +3,9 @@
 use chat_outbox::{
     MessageId, PostState, RoomShows, State as Stands, WaitingPost, WaitingPosts, Why,
 };
-use phone_changes::{AgreeToPost, Owed, Stop, Tap};
+use phone_changes::{AgreeToPost, AllRead, HowRead, Owed, Stop, Tap};
 use phone_rooms::MarkRead;
+use phone_views::NoticesRead;
 
 use super::*;
 use crate::driver::NotRun;
@@ -206,6 +207,7 @@ fn a_post_that_its_room_shows_is_no_longer_needed_here() {
             room: ROOM.into(),
         },
         events: vec!["ev-1".into()],
+        posts: Vec::new(),
         oldest: None,
         waiting: Some(WaitingPosts {
             is_whole: true,
@@ -239,6 +241,47 @@ fn an_owed_thing_is_done_at_once_and_stays_so_when_the_computer_has_it() {
     assert_eq!(bench.changes[0].1, "notice.read");
     bench.change_ends(ran(&json!({ "id": 7 })));
     assert_eq!(bench.app().done, shown, "no list says it yet");
+}
+
+/// The numbers of the lists come from the computers, so they hear what was read here and what has become of it.
+#[test]
+fn the_numbers_hear_when_all_notices_were_read_and_when_the_computer_has_done_it() {
+    let on_its_way = |through, how| {
+        let unread = vec![2, 1];
+        Owed::NoticesRead(AllRead {
+            through,
+            unread,
+            how,
+        })
+    };
+    let all = |through| on_its_way(through, HowRead::AtOnce);
+    let told = |how| Input::NoticesRead(STUDIO.into(), how);
+    let mut bench = Bench::new();
+    bench.hear(Fact::SessionDown(1));
+    bench.does(|doing, now| doing.owe(&STUDIO.into(), all(9), now));
+    assert_eq!(bench.shown, [told(NoticesRead::Here)]);
+    bench.does(|doing, now| doing.owe(&STUDIO.into(), all(9), now));
+    assert_eq!(bench.shown.len(), 1, "nothing is new");
+    bench.hear(Fact::SessionUp(1));
+    bench.waits(30 * SECOND);
+    // An older computer reads one after the other, and that takes nothing back.
+    bench.change_ends(refused("notice.not_found"));
+    let one_by_one = on_its_way(9, HowRead::OneByOne);
+    bench.does(|doing, now| doing.owe(&STUDIO.into(), one_by_one, now));
+    bench.waits(30 * SECOND);
+    bench.change_ends(ran(&json!({ "id": 2 })));
+    assert_eq!(bench.shown.len(), 1);
+    bench.waits(30 * SECOND);
+    bench.change_ends(ran(&json!({ "id": 1 })));
+    assert_eq!(bench.shown[1..], [told(NoticesRead::Heard)]);
+
+    bench.does(|doing, now| doing.owe(&STUDIO.into(), all(12), now));
+    assert_eq!(bench.shown[2..], [told(NoticesRead::Here)]);
+    bench.waits(30 * SECOND);
+    bench.change_ends(refused("not_allowed"));
+    assert_eq!(bench.shown[3..], [told(NoticesRead::NotAtAll)]);
+    let (owed, refusals) = bench.doing.owed_for_features();
+    assert_eq!((owed.len(), refusals.len()), (0, 1));
 }
 
 /// The list of rooms has numbers of its own for that, so the page of the app doesn't say it a second time.

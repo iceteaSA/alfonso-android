@@ -5,8 +5,8 @@ use std::sync::Arc;
 
 use phone_approval::phone_signed::{Pairing, Place, PublicKey, Session};
 use phone_approval::{
-    Action, Age, Approval, Came, Event, Millis, Names, Now, Opening, Reading, SecondKey, Signer,
-    Signing, SigningHere, TextEnd, VaultName,
+    Action, Age, Approval, Came, Draws, Event, Millis, Names, Now, Opening, Reading, SecondKey,
+    Signer, Signing, SigningHere, TextEnd, VaultName,
 };
 use phone_core::{Batch, Content, Given, Next, View};
 use phone_wire::Json;
@@ -35,14 +35,25 @@ pub struct Recorded<'a> {
     pub real: Millis,
     /// The same moment on the steady clock.
     pub steady: Millis,
-    /// Picks to replay after opening, in the order they were made, as JSON triples of section, thing and mark.
+    /// What the client draws and the selections to replay. Never submits an answer.
     pub picks: &'a [u8],
+    /// The phone's language tag, or empty for English.
+    pub language: &'a str,
 }
 
 /// The page of this card once it was read, on a phone that may sign. `None` if it's no JSON or has no id.
 ///
 /// If the card has a text to read, it's opened. The card says how many bytes the text has, and `text` makes one of that length.
 pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<Example> {
+    type Selections = (
+        Vec<(String, String, bool)>,
+        Option<String>,
+        bool,
+        Option<String>,
+        bool,
+    );
+    let (picks, length, folder_choice, folder, key_waiting): Selections =
+        serde_json::from_slice(recorded.picks).ok()?;
     let card: Value = serde_json::from_slice(recorded.card).ok()?;
     let id = card["elicitationId"].as_str()?.to_owned();
     // The last thing that happens is at the moment that the caller has named.
@@ -54,7 +65,13 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
         asked: now.steady,
         clock_ahead: None,
     };
-    let mut approval = Approval::new(now);
+    let mut approval = Approval::with_draws(
+        now,
+        Draws {
+            folder_choice,
+            ..Draws::default()
+        },
+    );
     let names = Names {
         computer: "studio".to_owned(),
         computers: Place {
@@ -76,7 +93,7 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
         computer: computer.clone(),
         id,
         card: Some(Came {
-            computer,
+            computer: computer.clone(),
             card: Json::from(raw),
             age,
         }),
@@ -128,7 +145,6 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
     now.steady += 1_000;
     now.real += 1_000;
     approval.handle(Event::Tick, now);
-    let picks: Vec<(String, String, bool)> = serde_json::from_slice(recorded.picks).ok()?;
     for (section, thing, on) in picks {
         let version = approval.page()?.version;
         approval.handle(
@@ -141,12 +157,39 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
             now,
         );
     }
+    if let Some(length) = length {
+        let version = approval.page()?.version;
+        approval.handle(Event::Length { version, length }, now);
+        now.steady += 1_000;
+        now.real += 1_000;
+        approval.handle(Event::Tick, now);
+    }
+    if let Some(option) = folder {
+        let version = approval.page()?.version;
+        approval.handle(Event::ChooseFolder { version, option }, now);
+    }
+    if key_waiting {
+        approval.handle(
+            Event::Standing {
+                computer,
+                standing: approval_standing::Standing::Waits,
+            },
+            now,
+        );
+    }
     let page = approval.page()?;
+    let language = phone_causes::app_language(recorded.language);
+    // Keep the original service text in the English pictures. Translated pictures also need the structured words filed beside that text.
+    let reading = if language == phone_causes::Language::English {
+        phone_approval::PageReading::without_served(page.clone())
+    } else {
+        approval.reading()?
+    };
     let words = approval_words::page(
-        &phone_approval::PageReading::without_served(page.clone()),
+        &reading,
         &approval_words::App {
-            language: phone_causes::Language::English,
-            check: approval_words::CheckBy::Fingerprint,
+            language,
+            check: approval_words::CheckBy::Icon,
             device: approval_words::Device::AndroidPhone,
             computer: &|_| None,
             fonso: &|id| (id == "example-agent").then(|| "Mara".to_owned()),
@@ -161,6 +204,7 @@ pub fn open(recorded: &Recorded<'_>, text: impl Fn(usize) -> String) -> Option<E
         opened,
         page: page.into(),
         words: Box::new(words),
+        vault_hold: None,
         face: phone_core::Face::default(),
         text: shown,
         computer_refuses_phone: false,

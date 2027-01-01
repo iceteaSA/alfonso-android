@@ -69,7 +69,7 @@ impl Folder {
         }
     }
 
-    /// Takes out what may go. `needed` stays in any case. Among unneeded files, large pictures of a closed call page go
+    /// Takes out what may go. `needed` stays in any case. Among unneeded files, the large pictures of a page that was closed go
     /// first whatever their age or the total bytes; all others go once too old or beyond the byte budget, oldest first.
     pub fn tidy(&mut self, needed: &HashSet<Picture>, sizes: &Sizes, now: Millis) -> Vec<Picture> {
         let mut bytes = 0;
@@ -82,16 +82,16 @@ impl Folder {
                     shape: file.shape,
                 };
                 if !needed.contains(&picture) {
-                    let is_large = sizes.is_call_size(file.shape.pixels);
+                    let is_large = sizes.is_of_one_page(file.shape.pixels);
                     others.push((is_large, file.used, picture.name(), picture));
                 }
             }
         }
-        // Large call pictures first, then oldest use, then by the name, so that the same folder always loses the same files.
+        // Large pictures first, then oldest use, then by the name, so that the same folder always loses the same files.
         others.sort_unstable_by(|a, b| (!a.0, a.1, &a.2).cmp(&(!b.0, b.1, &b.2)));
         let mut gone = Vec::new();
         for (is_large, used, _, picture) in others {
-            // An unneeded large call picture doesn't wait for the 14 days or for the 24 MB budget to be crossed.
+            // An unneeded large picture doesn't wait for the 14 days or for the 24 MB budget to be crossed.
             if is_large || now.saturating_sub(used) > FILE_LIFE || bytes > FILES {
                 bytes -= picture.shape.bytes();
                 self.remove(&picture);

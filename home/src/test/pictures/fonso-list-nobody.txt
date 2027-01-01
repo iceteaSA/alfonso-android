@@ -1,0 +1,10 @@
+button “Menu”  14,38 44x44
+button “Filter”, on  302,38 44x44
+text “Fonsos”  153.7,50.7 52.3x19
+    153.7,50.7 52.3x19 Fonsos
+sheet “Fonsos”  0,0 360x820
+heading “No Fonso matches your filters.”  37.3,208 285.7x28.7
+    37.3,208 285.7x28.7 No Fonso matches your filters.
+button “Clear all”  141.3,261.7 77.7x34
+    154.3,270.7 51.7x16.3 Clear all
+button “Close the list”  158,742 44x44

@@ -161,12 +161,17 @@ impl Sent {
         })
     }
 
+    /// The commands whose reply is known although their line doesn't have it yet.
+    pub(crate) fn ended_commands(&self) -> Vec<String> {
+        (lock(&self.waiting).iter().filter_map(Waiting::end))
+            .map(|end| end.id.clone())
+            .collect()
+    }
+
     /// The commands that may have gone out and have no reply, the oldest first. Before `sent.db` is given up, the person
     /// has to hear of them, because nobody can find out afterwards what became of them.
     pub fn unfinished_commands(&self) -> Result<Vec<Unfinished>, Error> {
-        let ended: Vec<String> = (lock(&self.waiting).iter().filter_map(Waiting::end))
-            .map(|end| end.id.clone())
-            .collect();
+        let ended = self.ended_commands();
         self.file.read(|connection| {
             let mut statement = connection.prepare(
                 "SELECT id, kind, computer, started_at FROM commands WHERE reply IS NULL

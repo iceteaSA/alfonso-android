@@ -1,0 +1,21 @@
+button “Back”  14,38 44x44
+heading “Automations”  131,50 98x19.7
+    131,50 98x19.7 Automations
+field “Search, ”  16,92 272x48
+    16,92 113.3x21 
+    60,104.7 49x23 Search
+button “Filter”  298,94 44x44
+text “Couldn’t confirm which choice was recorded.”  58,162 272x32.7
+    58,162 272x32.7 in 2 lines Couldn’t confirm which choice was recorded.
+button “Check again”  58,206.7 104x34
+    71,215.7 78x16.3 Check again
+heading “RUNNING”  22,287.7 65.7x18
+    22,287.7 65.7x18 RUNNING
+button “Morning note, Writes what’s on today and which letters wait”  16,313.7 328x57
+    76,322.7 96.3x21 Morning note
+    76,343.7 227x18 Writes what’s on today and which letters wait
+button “Tide table every morning, Fetches the tides for the harbour walk and tells Harbour when they change.”  16,370.7 328x57
+    76,379.7 179.7x21 Tide table every morning
+    76,400.7 227x18 Fetches the tides for the harbour walk and tells Harbour when they change.
+button “What Fonsos can set up”  16,439.7 328x50
+    32,454.3 171.7x21 What Fonsos can set up

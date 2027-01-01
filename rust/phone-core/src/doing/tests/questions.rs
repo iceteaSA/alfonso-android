@@ -6,6 +6,72 @@ use phone_store::Error;
 use super::*;
 use crate::driver::{NotRun, UnknownCause};
 
+#[test]
+fn a_closed_questions_own_page_sends_the_revision_and_reads_the_new_opening() {
+    use phone_question::{AgainAction, ClosedActions};
+
+    let mut bench = Bench::new();
+    bench.seen.computers[0].park_closed = false;
+    bench.sees();
+    let given = |text: &str| {
+        let fixture: Value = serde_json::from_str(text).unwrap();
+        fixture["reply"]["result"].clone()
+    };
+    let closed = given(include_str!(
+        "../../../../phone-question/fixtures/ask-open-again-v1.1/get-closed.json"
+    ));
+    let open = given(include_str!(
+        "../../../../phone-question/fixtures/ask-open-again-v1.1/get-reopened.json"
+    ));
+    let number = bench.opens(closed["requestID"].as_str().unwrap());
+    bench.look_ends(Some(&closed));
+    assert!(matches!(
+        bench.page().closed_actions,
+        Some(ClosedActions::Offered {
+            open: true,
+            park: false,
+            ..
+        })
+    ));
+    let page = bench.page().number;
+    bench.on_question(
+        number,
+        OnQuestion::Again {
+            page,
+            action: AgainAction::Open,
+            confirm: false,
+        },
+    );
+    let page = bench.page().number;
+    bench.on_question(
+        number,
+        OnQuestion::Again {
+            page,
+            action: AgainAction::Open,
+            confirm: true,
+        },
+    );
+    let (_, operation, params) = bench.changes.last().expect("there is a change");
+    assert_eq!(*operation, "ask.reopen");
+    assert_eq!(params, &json!({"id": closed["requestID"], "revision": 1}));
+    let receipt: Value = serde_json::from_str(include_str!(
+        "../../../../phone-question/fixtures/ask-open-again-v1.1/reopen-answer.json"
+    ))
+    .unwrap();
+    bench.change_ends(ChangeEnd::Ran(Answer::Body(
+        receipt["reply"].to_string().into_bytes(),
+    )));
+    assert_eq!(
+        bench.page().notice,
+        None,
+        "there was an acknowledgement, not a lost reply"
+    );
+    bench.look_ends(Some(&open));
+    assert_eq!(bench.page().state, State::Open);
+    assert!(bench.page().previous.is_some());
+    assert!(bench.changes.is_empty());
+}
+
 /// Nothing leaves before everything that has to be there is on the storage, one thing after the other.
 #[test]
 fn an_answer_leaves_after_its_words_and_its_line() {

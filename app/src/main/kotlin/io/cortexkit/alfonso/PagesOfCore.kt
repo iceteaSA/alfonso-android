@@ -18,8 +18,8 @@ import io.cortexkit.alfonso.bridge.features.ConnectionsAt
 import io.cortexkit.alfonso.bridge.features.Open
 import io.cortexkit.alfonso.bridge.features.OpenArtifacts
 import io.cortexkit.alfonso.bridge.features.OpenCatalog
+import io.cortexkit.alfonso.bridge.features.OpenComputerDevices
 import io.cortexkit.alfonso.bridge.features.OpenConnection
-import io.cortexkit.alfonso.bridge.features.OpenHiring
 import io.cortexkit.alfonso.bridge.features.OpenHistory
 import io.cortexkit.alfonso.bridge.features.OpenNotices
 import io.cortexkit.alfonso.bridge.features.OpenProfile
@@ -27,6 +27,7 @@ import io.cortexkit.alfonso.bridge.features.OpenPrograms
 import io.cortexkit.alfonso.bridge.features.OpenProject
 import io.cortexkit.alfonso.bridge.features.OpenQuotas
 import io.cortexkit.alfonso.bridge.features.OpenReach
+import io.cortexkit.alfonso.bridge.features.OpenRestore
 import io.cortexkit.alfonso.bridge.features.OpenRun
 import io.cortexkit.alfonso.bridge.features.OpenSecrets
 import io.cortexkit.alfonso.bridge.features.ReachAt
@@ -52,9 +53,10 @@ import io.cortexkit.alfonso.bridge.members.Open as OpenMembers
 internal fun needs(page: Destination): List<Needs> = when (page) {
     is Destination.Question -> listOf(Needs.OfCore(Kind.Open(OpenPage.Question(page.id, page.computer))))
     is Destination.Approval -> listOf(Needs.OfCore(Kind.Open(OpenPage.Approval(ApprovalKey(page.computer, page.id)))))
-    is Destination.Device -> listOf(Needs.OfCore(Kind.Open(OpenPage.Card(page.card))))
+    is Destination.Device -> listOf(Needs.OfCore(Kind.Open(page.setupHandle?.let { OpenPage.SetupRequest(it) } ?: OpenPage.Card(page.card))))
     // The core forgets the tapped alert with every other page that it shows, so it hears of it after this one, and again whenever this one comes back.
     Destination.Arrived -> listOf(Needs.OfCore(Kind.Show(View.Account), Kind.Account(OnAccount.AlertTapped)))
+    Destination.SetupArrival -> listOf(Needs.OfCore(Kind.Show(View.Account), Kind.Account(OnAccount.SetupAlertTapped)))
     // What is allowed now stays open beside the history of all, or each turn to that tab would read the permissions of every computer anew.
     is Destination.History -> if (page.fonso == null) listOf(itsPermissions, historyOf(page)) else listOf(historyOf(page))
     Destination.Catalog, is Destination.CatalogPackage -> listOf(itsCatalog)
@@ -67,6 +69,7 @@ internal fun needs(page: Destination): List<Needs> = when (page) {
     is Destination.Recovery -> listOf(recoveryOf(page))
     is Destination.Behind -> behindChatOf(page)
     is Destination.MadeOf -> listOf(madeOf(page))
+    is Destination.Mail -> listOf(mailOf(page))
     is Destination.Persona -> listOf(personaOf(page))
     is Destination.Hiring -> listOf(hiringOf(page))
     Destination.Budgets -> listOf(budgetsNeed)
@@ -79,7 +82,7 @@ internal fun needs(page: Destination): List<Needs> = when (page) {
     is Destination.Run -> listOf(runOf(page))
     is Destination.Permissions -> listOf(itsPermissions)
     is Destination.Removal -> listOf(removalOf(page))
-    is Destination.Computer -> listOf(programsOn(page))
+    is Destination.Computer -> listOf(programsOn(page), restoreOn(page), devicesOn(page), versionsOfAll.copy(isPart = true))
     is Destination.Folders -> listOf(foldersOf(page))
     is Destination.Reach -> listOf(reachOf(page))
     is Destination.Settings -> when (page.page) {
@@ -92,7 +95,8 @@ internal fun needs(page: Destination): List<Needs> = when (page) {
         SettingsPage.DeleteAccount -> listOf(Needs.OfCore(Kind.Show(View.Account), Kind.Account(OnAccount.Delete(OnDeleting.Open))))
         SettingsPage.LookAndFeel, SettingsPage.Notifications, SettingsPage.Licenses -> emptyList()
     }
-    Destination.Computers, Destination.AddComputer, Destination.ScanCode -> emptyList()
+    Destination.Computers, is Destination.Parts, Destination.Updates -> listOf(versionsOfAll)
+    Destination.AddComputer, Destination.ScanCode -> emptyList()
     is Destination.SearchInChat -> listOf(Needs.OfSearch(page.chat))
     is Destination.FoundInChat -> listOf(Needs.OfChat(page.fonso, page.message), programsOfChat(page.fonso))
     is Destination.WorkTranscript -> listOf(Needs.OfTranscript(page.open))
@@ -140,11 +144,23 @@ internal fun recoveryOf(page: Destination.Recovery) = Needs.OfFeature(page, Open
 
 internal const val HIRING_PAGE = "hiring"
 
-internal fun hiringOf(page: Destination.Hiring) = Needs.OfFeature(page.opens as? OpenHiring.Hire ?: HIRING_PAGE, Open.Hiring(page.opens))
+internal fun hiringOf(page: Destination.Hiring) = Needs.OfFeature(HIRING_PAGE, Open.Hiring(page.opens))
 internal val budgetsNeed = Needs.OfFeature(Destination.Budgets, Open.Budgets)
 internal val quotasNeed = Needs.OfFeature(Destination.Quotas, Open.Quotas(OpenQuotas(null)))
 /** The programs that can be installed on a computer: the sheet about one of them opens on the computer's page. */
 internal fun programsOn(page: Destination.Computer) = Needs.OfFeature(page, Open.Programs(OpenPrograms(emptyList(), emptyList(), null)))
+
+/** Restore status lives beside Programs, never in front of its sheet. Opening the list of computers starts no watches. */
+internal fun restoreOn(page: Destination.Computer) = Needs.OfFeature(page.key, Open.Restore(OpenRestore(page.key)), isPart = true)
+
+/** The devices that are paired with it are only read, and only listened for, while its page is open. */
+internal fun devicesOn(page: Destination.Computer) = Needs.OfFeature(page.key, Open.ComputerDevices(OpenComputerDevices(page.key)), isPart = true)
+
+/**
+ * The versions and updates of all computers. The list of the computers, the page of each, the one with its parts and the one with the updates share one
+ * page of the core, so that an answer for one of them counts for the others, too. Each says when it's in front: see [AtVersions].
+ */
+internal val versionsOfAll = Needs.OfFeature("versions of all computers", Open.AllComputers)
 
 internal data class ProgramsOfChat(val fonso: FonsoId)
 
@@ -216,6 +232,7 @@ internal fun pageOf(open: Open): Destination? = when (open) {
     is Open.Folders -> Destination.Folders(open.computer)
     is Open.Reach -> Destination.Reach(open.openReach.computer)
     is Open.Profile -> PERSONALIZATION
+    is Open.Mail -> Destination.Mail(open.openMail.fonso)
     is Open.Run -> open.openRun.let { Destination.Run(it.computer, it.run, it.fonso) }
     else -> null
 }

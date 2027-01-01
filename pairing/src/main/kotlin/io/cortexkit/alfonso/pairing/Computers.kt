@@ -35,9 +35,9 @@ import io.cortexkit.alfonso.ui.Mark
 import io.cortexkit.alfonso.ui.MarkLook
 import io.cortexkit.alfonso.ui.Note
 import io.cortexkit.alfonso.ui.NumberedWords
+import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Row
 import io.cortexkit.alfonso.ui.RowsCard
-import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Section
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Stands
@@ -48,6 +48,7 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.DeletionCard
 import io.cortexkit.alfonso.ui.things.named
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.AppWords
 import io.cortexkit.alfonso.words.JoinWords
 import io.cortexkit.alfonso.words.R
@@ -62,19 +63,25 @@ private const val COMMAND = "ck callosum pair --qr"
 @Composable
 internal fun NoComputerPage(
     page: Page.NoComputer, phone: ThisPhone, account: AccountComputers?, unfinished: List<Unfinished>, does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit,
-    trouble: AccountTrouble?, actions: NoComputerActions?, camera: @Composable (Scanning) -> Unit,
+    trouble: AccountTrouble?, actions: NoComputerActions?, removal: UnpairedRemoval?, camera: @Composable (Scanning) -> Unit,
 ) {
     var isAdding by rememberSaveable { mutableStateOf(false) }
+    val adds: () -> Unit = { if (actions?.canAct?.invoke() != false) actions?.adds?.invoke() ?: run { isAdding = true } }
     if (!page.afterAll) return AddComputer(
-        phone, account, unfinished, does, goes, { isAdding = false }, isFirst = !isAdding, adds = { isAdding = true }, signsOut = true,
-        trouble = trouble, noComputer = actions, camera = camera,
+        phone, account, unfinished, does, goes, { isAdding = false }, isFirst = !isAdding, adds = adds, signsOut = true,
+        trouble = trouble, noComputer = actions, removal = removal, camera = camera,
     )
     Back(does)
+    LaunchedEffect(actions?.isCovered) { actions?.waits?.invoke(!actions.isCovered) }
     val heading = JoinWords.page(page) ?: return
     FirstComputerPage(
         say(heading.title), actions,
         foot = {
-            MainButton(say(R.string.scan_title), { does(OnJoining.Close); isAdding = true })
+            MainButton(say(R.string.scan_title), {
+                // The sheet lies over this page, which stays as long as nothing was added. The pairing by six digits takes its place.
+                if (actions?.adds != null) adds()
+                else if (actions?.canAct?.invoke() != false) { does(OnJoining.Close); isAdding = true }
+            })
             MainButton(say(R.string.leave_phone_yes), { goes(ToJoining.SignOut) }, look = ButtonLook.DangerPlain)
         },
     ) { heading.text?.let { FullWords(say(it)) } }
@@ -106,11 +113,17 @@ private fun InstallPage(
 ) {
     FirstComputerPage(say(R.string.no_computer_title), actions, foot = { SignOut(goes) }) {
         AllUnfinished(unfinished) { does(OnJoining.LookAgain(it)) }
-        FullWords(say(R.string.no_computer_text), listOf(Mark(own(INSTALL))))
+        // With one code nobody signs in on the computer: it's added by the code that it shows.
+        val before = actions?.before
+        FullWords(say(if (before == null) R.string.no_computer_text else R.string.no_computer_text_code), listOf(Mark(own(INSTALL))))
         MainButton(say(R.string.no_computer_share), { goes(ToJoining.ShareLink) })
         MainButton(say(R.string.no_computer_copy), { goes(ToJoining.CopyLink) }, look = ButtonLook.Plain)
         // Also while the list is empty: it can be late, and the computer may show its code already.
-        MainButton(say(R.string.scan_title), adds, look = ButtonLook.Plain)
+        if (before != null) {
+            Spacer(Modifier.height(8.dp))
+            FullWords(say(before.text), listOf(Mark(say(before.computers)), Mark(say(before.addPhone))))
+        }
+        MainButton(before?.let { say(it.button) } ?: say(R.string.scan_title), adds, look = ButtonLook.Plain)
         // Before the list has come, nobody knows whether there's a computer.
         if (hasCome) RowsCard { Row(say(R.string.no_computer_waiting), say(R.string.no_computer_moves_on), Start.AWheel) }
         NoWayOut(trouble)
@@ -143,12 +156,13 @@ private enum class Then { Scan, Paste, Confirm }
  *   that there is one.
  * @param signsOut "Sign out" stands at the foot, because there's no other page of the app yet.
  * @param trouble why the phone has no connection to its account. With some of them it can't get to the new computer either.
+ * @param removal what the person can do about a computer of the list that they don't have any more. Null where nothing can be removed.
  */
 @Composable
 fun AddComputer(
     phone: ThisPhone, account: AccountComputers?, unfinished: List<Unfinished>, does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit, onBack: () -> Unit,
     isAgain: Boolean = false, isFirst: Boolean = false, adds: () -> Unit = {}, signsOut: Boolean = false, trouble: AccountTrouble? = null,
-    noComputer: NoComputerActions? = null, camera: @Composable (Scanning) -> Unit,
+    noComputer: NoComputerActions? = null, removal: UnpairedRemoval? = null, camera: @Composable (Scanning) -> Unit,
 ) {
     var step by rememberSaveable { mutableStateOf(if (!isAgain) Step.Show else if (phone.network == NetworkRight.ToAsk) Step.Network else Step.Camera) }
     val stepsBack = { if (isAgain) onBack() else step = Step.Show }
@@ -157,6 +171,8 @@ fun AddComputer(
 
     /** Android's question comes before the computer is called, because the core tries the way through the network at once. */
     fun goesOn(to: Then) {
+        if (noComputer?.canAct?.invoke() == false) return
+        noComputer?.waits?.invoke(false)
         then = to
         when {
             phone.network == NetworkRight.ToAsk -> step = Step.Network
@@ -170,7 +186,9 @@ fun AddComputer(
     }
     // It can leave the list while its page is open: it was removed, or paired from elsewhere.
     val row = account?.rows?.find { it.key.text == chosen }
-    when (if (step == Step.Confirm && row == null) Step.Show else step) {
+    val shown = if (step == Step.Confirm && row == null) Step.Show else step
+    LaunchedEffect(shown, noComputer?.isCovered) { noComputer?.waits?.invoke(shown == Step.Show && !noComputer.isCovered) }
+    when (shown) {
         Step.Show -> {
             val rows = account?.rows.orEmpty()
             if (isFirst && rows.isEmpty()) return InstallPage(account != null, unfinished, trouble, does, goes, adds, noComputer)
@@ -179,7 +197,7 @@ fun AddComputer(
             ShowCodePage(
                 account, unfinished, trouble, does, { goesOn(Then.Scan) }, { goesOn(Then.Paste) }, { chosen = it.key.text; goesOn(Then.Confirm) },
                 foot = if (signsOut) ({ SignOut(goes) }) else null,
-                actions = noComputer,
+                actions = noComputer, removal = removal,
             )
         }
         Step.Network -> {
@@ -194,7 +212,7 @@ fun AddComputer(
         }
         Step.Confirm -> {
             BackHandler(onBack = stepsBack)
-            if (row != null) ConfirmFirstPage(row, { step = Step.Show; does(OnJoining.Confirm(row.key)) }, { goes(ToJoining.CopyCommand(it)) })
+            if (row != null) ConfirmFirstPage(row, { step = Step.Show; does(OnJoining.Confirm(row.key)) }, { goes(ToJoining.CopyCommand(it)) }, removal)
         }
     }
 }
@@ -202,12 +220,20 @@ fun AddComputer(
 @Composable
 private fun ShowCodePage(
     account: AccountComputers?, unfinished: List<Unfinished>, trouble: AccountTrouble?, does: (OnJoining) -> Unit, scans: () -> Unit, pastes: () -> Unit, confirms: (AccountRow) -> Unit,
-    foot: (@Composable ColumnScope.() -> Unit)?, actions: NoComputerActions?,
+    foot: (@Composable ColumnScope.() -> Unit)?, actions: NoComputerActions?, removal: UnpairedRemoval?,
 ) {
     val rows = account?.rows.orEmpty()
     // With only one, everybody knows which computer it's about.
-    val one = rows.singleOrNull()?.let { JoinWords.showCodeOf(it.name) }
-    FirstComputerPage(one?.let { say(it.title) } ?: say(R.string.scan_title), actions, foot) {
+    val only = rows.singleOrNull()
+    val one = only?.let { JoinWords.showCodeOf(it.name) }
+    if (only != null) SeesUnpaired(only.key, removal)
+    val line = only?.let { removal.lineFor(it.key) }
+    val isAtFoot = isLineAtFoot()
+    val end: (@Composable ColumnScope.() -> Unit)? = if (line == null || !isAtFoot) foot else ({
+        line()
+        foot?.invoke(this)
+    })
+    FirstComputerPage(one?.let { say(it.title) } ?: say(R.string.scan_title), actions, end) {
         AllUnfinished(unfinished) { does(OnJoining.LookAgain(it)) }
         FullWords(say(one?.text ?: JoinWords.showCode()), listOf(Mark(say(R.string.pair_app_computers)), Mark(say(R.string.pair_app_add))))
         Note(say(JoinWords.showCodeWithoutApp(COMMAND)), listOf(Mark(own(COMMAND), MarkLook.Code)))
@@ -218,6 +244,7 @@ private fun ShowCodePage(
             RowsCard { for (row in rows) key(row.key.text) { OfAccount(row, account.canConfirm) { confirms(row) } } }
         }
         NoWayOut(trouble)
+        if (!isAtFoot) line?.invoke()
     }
 }
 

@@ -30,6 +30,7 @@ fn files(folders: &[&str]) -> Vec<(String, Vec<u8>)> {
 }
 
 const CHANGE: &str = "runner-head-set-model-v1";
+const COSTS: &str = "runner-head-model-change-v1";
 /// What this one says is read in `phone-all`, for all pages that choose a model.
 const EMPTY: &str = "route-head-choices-empty-v1";
 /// The same for each reason that a list can have.
@@ -53,7 +54,7 @@ fn the_files_are_the_recorded_ones() {
         .map(|line| (line[66..].to_owned(), line[..64].to_owned()));
     let mut listed: Vec<_> = listed.collect();
     listed.sort();
-    let found = files(&[CHANGE, EMPTY, CAUSES, PICKER, LISTS[0], LISTS[1]]);
+    let found = files(&[CHANGE, COSTS, EMPTY, CAUSES, PICKER, LISTS[0], LISTS[1]]);
     // The owners' own lists of checksums aren't in it.
     let found = found
         .iter()

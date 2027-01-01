@@ -1066,24 +1066,32 @@ impl Life {
         let Some((refused, at)) = refused.and_then(|its| Some((its.clone(), its.at?))) else {
             return false;
         };
-        let new_id = self.chance.one_in(2).then(|| {
+        let chat = crate::sender::address(at.computer.unwrap(), &(at.harness, at.session));
+        let to = chat_outbox::To::Fonso {
+            fonso: chat_outbox::FonsoId::new(PAGE),
+            mode: None,
+        };
+        if self.chance.one_in(2) {
             self.sent += 1;
-            chat_outbox::MessageId::new(format!("over-{}", self.sent))
-        });
-        self.world.outbox(chat_outbox::Event::TakeOver {
-            letter: chat_outbox::Letter {
+            self.world.outbox(chat_outbox::Event::RetryListed {
+                to,
+                chat,
                 id,
-                to: chat_outbox::To::Fonso {
-                    fonso: chat_outbox::FonsoId::new(PAGE),
-                    mode: None,
+                refusal: refused.refusal,
+                new_id: chat_outbox::MessageId::new(format!("over-{}", self.sent)),
+            });
+        } else {
+            self.world.outbox(chat_outbox::Event::TakeOver {
+                letter: chat_outbox::Letter {
+                    id,
+                    to,
+                    text: refused.edit.unwrap().into(),
+                    files: Vec::new(),
+                    written: refused.written.unwrap_or_default(),
                 },
-                text: refused.text.into(),
-                files: Vec::new(),
-                written: refused.written.unwrap_or_default(),
-            },
-            chat: crate::sender::address(at.computer.unwrap(), &(at.harness, at.session)),
-            new_id,
-        });
+                chat,
+            });
+        }
         true
     }
 

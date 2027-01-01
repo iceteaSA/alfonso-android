@@ -3,9 +3,11 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use chat_outbox::{ComputerId, FonsoId, Millis, NotRun, Now, Outcome, Standing};
-use phone_pieces::{ANSWER, LEAST_PIECE, NEXT_TRY, NextPiece, Piece, PieceForm, Speed, There};
+use phone_wire::OnAMove;
 use phone_wire::services::{COLLICULUS, STRIATUM};
-use phone_wire::{OnAMove, UploadRefusal};
+use speech_hints::Context;
+use upload_pieces::UploadRefusal;
+use upload_pieces::{ANSWER, LEAST_PIECE, NEXT_TRY, NextPiece, Piece, PieceForm, Speed, There};
 
 use crate::clock::Clock;
 use crate::events::{
@@ -240,6 +242,9 @@ impl Voice {
         let age = now.real - kept.began;
         let mut its = Recording::new(kept, now.steady.saturating_sub(age));
         its.is_changed = is_changed;
+        if matches!(its.kept.step, Step::Retained(_)) {
+            return its;
+        }
         let file = found.files.iter().find(|(file, _)| file == id);
         let Some((_, bytes)) = file else {
             // Its file goes only when nobody needs the recording any more. So the app has ended between that and the last write.
@@ -271,7 +276,11 @@ impl Voice {
                 let why = *why;
                 drop_it(&mut its, why, false);
             }
-            Step::Working | Step::Text(_) | Step::Stopped(_) | Step::Failed(_) => {}
+            Step::Working
+            | Step::Text(_)
+            | Step::Retained(_)
+            | Step::Stopped(_)
+            | Step::Failed(_) => {}
         }
         its
     }
@@ -294,7 +303,16 @@ impl Voice {
                 field,
                 fonso,
                 computer,
-            } => self.begin(id, field, fonso, computer),
+                hints,
+            } => self.begin(id, field, fonso, computer, hints, false),
+            Event::BeginRetained {
+                id,
+                field,
+                fonso,
+                computer,
+            } => {
+                self.begin(id, field, fonso, computer, None, true);
+            }
             Event::NoMicrophone(id) => {
                 if self.step(&id) == Some(&Step::Recording) {
                     self.drop(&id, Gone::NothingRecorded);
@@ -306,7 +324,9 @@ impl Voice {
                 // Words that stand in the field, or are just put there, are the person's own by now. A tap that comes too late says
                 // nothing about them.
                 let its = self.recordings.get(&id);
-                if its.is_some_and(|its| its.kept.step != Step::InField && !its.is_inserting) {
+                if its.is_some_and(|its| {
+                    !matches!(its.kept.step, Step::InField | Step::Retained(_)) && !its.is_inserting
+                }) {
                     self.drop(&id, Gone::Discarded);
                 }
             }
@@ -343,6 +363,24 @@ impl Voice {
                     self.drop(&id, Gone::FieldGone);
                 }
             }
+            Event::FieldsGone(fields) => {
+                let ids: Vec<_> = self
+                    .recordings
+                    .iter()
+                    .filter(|(_, its)| fields.contains(&its.kept.field))
+                    .map(|(id, _)| id.clone())
+                    .collect();
+                for id in ids {
+                    self.drop(&id, Gone::FieldGone);
+                }
+            }
+            Event::ForgetRetained(ids) => {
+                for id in ids {
+                    if self.recordings.get(&id).and_then(retained).is_some() {
+                        self.drop(&id, Gone::Deleted);
+                    }
+                }
+            }
             Event::Opened { fonso, computer } => self.lists.read_again((computer, fonso)),
             Event::Lives { fonso, computer } => self.lives(&fonso, &computer),
             Event::Computer(computer, standing) => self.computer(computer, standing),
@@ -376,6 +414,17 @@ impl Voice {
         self.shown.get(field).cloned()
     }
 
+    /// The home of the recording shown in this field, not the home of its next recording.
+    pub fn home_of(&self, strip: &Strip) -> Option<&ComputerId> {
+        let id = match strip {
+            Strip::Recording { id, .. }
+            | Strip::Working(id)
+            | Strip::Stopped { id, .. }
+            | Strip::Failed { id, .. } => id,
+        };
+        self.recordings.get(id).map(|its| &its.kept.home)
+    }
+
     /// Every recording that somebody still needs.
     pub fn recordings(&self) -> impl Iterator<Item = Recorded<'_>> {
         let needed = self.recordings.iter().filter(|(_, its)| its.gone.is_none());
@@ -384,7 +433,15 @@ impl Voice {
             field: &its.kept.field,
             fonso: &its.kept.fonso,
             home: &its.kept.home,
-            is_in_field: its.kept.step == Step::InField,
+            is_in_field: its.kept.step == Step::InField || retained(its).is_some(),
+        })
+    }
+
+    /// Finished words that are already durable. A form can get them again without first writing another copy to storage.
+    pub fn retained_words(&self) -> impl Iterator<Item = (u64, &RecordingId, &Field, &str)> {
+        self.recordings.iter().filter_map(|(id, its)| {
+            let words = retained(its)?;
+            Some((its.kept.replay?, id, &its.kept.field, words))
         })
     }
 
@@ -411,7 +468,15 @@ impl Voice {
 
     // The person
 
-    fn begin(&mut self, id: RecordingId, field: Field, fonso: FonsoId, computer: ComputerId) {
+    fn begin(
+        &mut self,
+        id: RecordingId,
+        field: Field,
+        fonso: FonsoId,
+        computer: ComputerId,
+        hints: Option<Context>,
+        retains_text: bool,
+    ) {
         let is_there = |its: &&Recording| its.gone.is_none();
         let mut all = self.recordings.iter().filter(|(_, its)| is_there(its));
         let records = all.find(|(_, its)| its.kept.step == Step::Recording);
@@ -438,6 +503,14 @@ impl Voice {
             fonso,
             home: computer,
             began: self.clock.now.real,
+            replay: retains_text.then(|| {
+                let last = self
+                    .recordings
+                    .values()
+                    .filter_map(|its| its.kept.replay)
+                    .max();
+                last.map_or(0, |last| last.saturating_add(1))
+            }),
             step: Step::Recording,
             sound: None,
             policy: None,
@@ -447,9 +520,19 @@ impl Voice {
             retries: Default::default(),
         };
         let mut its = Recording::new(kept, self.clock.now.steady);
+        its.hints = hints;
         its.is_changed = true;
-        self.recordings.insert(id.clone(), its);
-        self.actions.push(Action::Record(id));
+        let home = &its.kept.home;
+        self.actions.push(Action::Record(id.clone()));
+        if self.standing(home) == Standing::Here {
+            self.actions.push(Action::Query {
+                computer: home.clone(),
+                service: COLLICULUS,
+                operation: wire::PREPARE,
+                params: wire::prepare(),
+            });
+        }
+        self.recordings.insert(id, its);
     }
 
     /// The microphone goes off, and this comes next.
@@ -600,7 +683,11 @@ impl Voice {
     fn lives(&mut self, fonso: &FonsoId, computer: &ComputerId) {
         for its in self.recordings.values_mut() {
             let kept = &mut its.kept;
-            if kept.fonso == *fonso && kept.home != *computer && its.gone.is_none() {
+            if kept.fonso == *fonso
+                && kept.home != *computer
+                && kept.replay.is_none()
+                && its.gone.is_none()
+            {
                 kept.home = computer.clone();
                 // A job stays where it is. Everything before it begins on the new computer.
                 its.is_changed = true;
@@ -841,7 +928,9 @@ impl Voice {
                     its.is_over = true;
                     its.is_changed = true;
                 }
-            } else if self.clock.has_come(its.began.saturating_add(KEPT)) {
+            } else if !matches!(its.kept.step, Step::Retained(_))
+                && self.clock.has_come(its.began.saturating_add(KEPT))
+            {
                 self.drop(&id, Gone::TooOld);
             } else if is_recording && self.clock.has_come(its.began.saturating_add(LONGEST)) {
                 self.has_ended(&id, Step::Stopped(Stopped::CutOff));
@@ -860,7 +949,11 @@ impl Voice {
             return;
         }
         match its.kept.step {
-            Step::Recording | Step::Stopped(_) | Step::Failed(_) | Step::InField => {}
+            Step::Recording
+            | Step::Stopped(_)
+            | Step::Failed(_)
+            | Step::InField
+            | Step::Retained(_) => {}
             Step::Dropped(_) => self.ends_the_job(id),
             Step::Text(_) => self.inserts(id),
             Step::Working => self.gets_the_text(id),
@@ -1022,11 +1115,16 @@ impl Voice {
         if has_not_asked(its) {
             // Before the first call, a stricter setting can still make it another job. After a lost answer it can't.
             let key = (its.kept.home.clone(), its.kept.fonso.clone());
-            if self
-                .lists
-                .list(&key)
-                .is_some_and(|list| its.privacy(list.privacy) < under)
-            {
+            let has_remote_bias = matches!(
+                its.kept.job,
+                Some(Job::Asked {
+                    remote_bias: true,
+                    ..
+                })
+            );
+            if self.lists.list(&key).is_some_and(|list| {
+                its.privacy(list.privacy) < under || (has_remote_bias && !list.terms_may_leave)
+            }) {
                 its.kept.job = None;
                 its.is_changed = true;
                 return;
@@ -1118,10 +1216,14 @@ impl Voice {
         let (Some(choice), Some(upload)) = (&its.choice, &its.kept.upload) else {
             return;
         };
+        // The chosen engine's permission applies to both the list and the public names added to it.
         let terms = if list.terms_may_leave || choice.engine.is_local {
-            &list.terms[..]
+            match &its.hints {
+                Some(hints) => hints.rank(&list.terms),
+                None => list.terms,
+            }
         } else {
-            &[]
+            Vec::new()
         };
         let job = wire::NewJob {
             client_job: &its.client_job(id),
@@ -1129,13 +1231,14 @@ impl Voice {
             engine: &choice.engine,
             upload: &upload.id,
             sound: &sound,
-            terms,
+            terms: &terms,
         };
         its.kept.job = Some(Job::Asked {
             computer,
             home: Some(its.kept.home.clone()),
             params: job.params(),
             under: privacy,
+            remote_bias: !choice.engine.is_local && !terms.is_empty(),
             may_run: true,
             engine: choice.engine.name().map(|name| JobEngine {
                 name,
@@ -1372,6 +1475,18 @@ impl Voice {
     }
 }
 
+fn retained(its: &Recording) -> Option<&str> {
+    if its.gone.is_none()
+        && !its.is_changed
+        && its.writing.is_none()
+        && let Step::Retained(words) = &its.kept.step
+    {
+        Some(words)
+    } else {
+        None
+    }
+}
+
 /// What stands in for a line that can't be read, until it's gone.
 fn nothing() -> Kept {
     Kept {
@@ -1379,6 +1494,7 @@ fn nothing() -> Kept {
         fonso: FonsoId::new(""),
         home: ComputerId::new(""),
         began: 0,
+        replay: None,
         step: Step::Dropped(Gone::Unknown),
         sound: None,
         policy: None,
@@ -1389,10 +1505,27 @@ fn nothing() -> Kept {
     }
 }
 
+#[cfg(test)]
+#[test]
+fn spelling_index_is_neither_logged_nor_restored_from_a_recording() {
+    let mut recording = Recording::new(nothing(), 0);
+    let private = "secret-phrase";
+    let hints = Context::new(Default::default(), [private, "Fonso"]);
+    recording.hints = Some(hints);
+    assert!(!format!("{recording:?}").contains(private));
+    let saved = recording.record();
+    let kept: Kept = read(&saved).unwrap();
+    assert_eq!(kept, recording.kept);
+    assert!(Recording::new(kept, 0).hints.is_none());
+    drop_it(&mut recording, Gone::Discarded, false);
+    assert!(recording.hints.is_none());
+}
+
 /// Nobody needs this recording any more. If a job runs for it, or its answer is still on its way, the line stays until the job
 /// has heard that it's over.
 fn drop_it(its: &mut Recording, why: Gone, is_asked: bool) {
     its.gone = Some(why);
+    its.hints = None;
     its.kept.step = Step::Dropped(why);
     its.kept.upload = None;
     its.kept.sound = None;
@@ -1790,8 +1923,13 @@ fn about_the_job(
             if is_result {
                 match wire::read_result(body) {
                     Ok(Some(words)) => {
-                        its.kept.step = Step::Text(words);
+                        its.kept.step = if its.kept.replay.is_some() {
+                            Step::Retained(words)
+                        } else {
+                            Step::Text(words)
+                        };
                         its.kept.job = None;
+                        its.hints = None;
                         its.is_changed = true;
                     }
                     Ok(None) => its.job_has_ended(Why::NothingSaid, true),

@@ -1,0 +1,17 @@
+heading “Approval needed, On Café Oak”  16,36 282x50.7
+    16,36 150.7x26.7 Approval needed
+    35,62.7 94.7x24 On Café Oak
+button “Close”  300,39.3 44x44
+text “From, Café Oak (9a1b770246dc582398a10d395abc782d)”  16,90.7 328x14
+    32,-13.3 296x106 in 3 lines Café Oak (9a1b770246dc582398a10d395abc782d)
+text “To, Café Oak (cc397b399340c1ac6b296d735abc782d)”  16,104.7 328x167
+    32,116.7 30.3x37 To
+    32,153.7 296x106 in 3 lines Café Oak (cc397b399340c1ac6b296d735abc782d)
+text “What it opens, Any cloud backup or copy of a vault that this key protects, including keys in it that are kept on one computer only.”  16,271.7 328x237.7
+    32,283.7 172x37 What it opens
+    32,320.7 296x176.7 in 5 lines Any cloud backup or copy of a vault that this key protects, including keys in it that are kept on one computer only.
+text “Later, Removing Café Oak doesn’t take the key back”  16,509.3 328x131.7
+    32,521.3 64.3x37 Later
+    32,558.3 296x70.7 in 2 lines Removing Café Oak doesn’t take the key back
+text “Setting up approvals from this phone for Café Oak…”  16,643 328x135
+    62,655 266x111 in 3 lines Setting up approvals from this phone for Café Oak…

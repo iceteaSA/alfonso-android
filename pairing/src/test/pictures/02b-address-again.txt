@@ -1,9 +1,9 @@
 sheet “Sign in with email”  0,532 360x288
 heading “Sign in with email”  22,558 151x25
     22,558 151x25 Sign in with email
-field “Email, That was wrong too often, so this code no longer works. Send a new code., ada@harbour.example”, wrong: That was wrong too often, so this code no longer works. Send a new code.  16,599 328x113
+field “Email, That was wrong too often, so this code no longer works. Ask for a new one., ada@harbour.example”, wrong: That was wrong too often, so this code no longer works. Ask for a new one.  16,599 328x113
     16,599 159.3x21 ada@harbour.example
     22,599 32.3x18 Email
-    22,676 316x36 in 2 lines That was wrong too often, so this code no longer works. Send a new code.
+    22,676 316x36 in 2 lines That was wrong too often, so this code no longer works. Ask for a new one.
 button “Send a code”  16,724 328x52
     136,739.7 88.3x21 Send a code

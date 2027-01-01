@@ -11,6 +11,8 @@ use std::{
     sync::Arc,
 };
 
+use alfonso_chat::transcript::FonsoPaused;
+use phone_causes::{Language, Names, Of, View};
 use phone_details::{
     Card, ClosedAsk, Details, Event, First, Habits, KindChoice, Next, Older, Request, RequestId,
     Tab, WorkKey, WorkKind, WorkRow,
@@ -19,7 +21,7 @@ use phone_merge::{ComputerKey, FonsoId, FonsoRow, Keyed, Location, Millis, Quest
 use phone_wire::RunningWork;
 
 use crate::{
-    bell::NeedsRow,
+    bell::{NeedsKey, NeedsRow},
     computers::ComputerName,
     facts::Facts,
     fonso::{BoardTrouble, Phone},
@@ -48,7 +50,7 @@ const NOT_UNDERSTOOD: &str = "invalid_request";
 /// What is new on the page of a Fonso's history. Three lists are finished, and the screen shows one of them.
 #[derive(Clone, Debug, PartialEq)]
 pub struct DetailsNews {
-    /// The work that the Fonso has given to others: what runs, then what is paused, then everything else.
+    /// The work that the Fonso has given to others: what runs, what waits to start, what is paused, then everything else.
     pub work: ListChange<WorkLine>,
     /// The open questions, and what else waits for the person at this Fonso, in the order of the bell.
     pub open: ListChange<NeedsRow>,
@@ -74,6 +76,8 @@ pub struct WorkLine {
 pub enum WorkPart {
     /// It's open, and nobody has paused it.
     Running,
+    /// It is waiting to start.
+    Waiting,
     /// Somebody has paused it.
     Paused,
     /// Everything else, by [day](WorkRow::day).
@@ -162,9 +166,10 @@ pub struct WorkFacts {
     pub list: ListFacts,
     pub kinds: Vec<KindChoice>,
     pub chosen: Option<WorkKind>,
-    pub runs: Option<u32>,
+    pub active: Option<u32>,
     pub running_count: Option<u32>,
     pub paused_count: Option<u32>,
+    pub waiting_count: Option<u32>,
 }
 
 /// How a list stands.
@@ -291,6 +296,8 @@ struct History {
     details: Details,
     /// The computer that it's read from.
     from: Option<ComputerKey>,
+    /// The computer whose newest reading is still on the page.
+    read_from: Option<ComputerKey>,
     /// When each question that is out was asked.
     out: BTreeMap<RequestId, Now>,
     /// When the newest page was asked for that has been answered last.
@@ -309,11 +316,20 @@ struct History {
 }
 
 impl History {
+    fn turn_paused(&self) -> Option<(&ComputerKey, FonsoPaused)> {
+        if self.has_moved || self.from != self.read_from {
+            None
+        } else {
+            self.read_from.as_ref().zip(self.details.turn_paused())
+        }
+    }
+
     fn new(number: u64, fonso: FonsoId, from: Option<ComputerKey>) -> Self {
         Self {
             number,
             details: Details::new(fonso),
             from,
+            read_from: None,
             out: BTreeMap::new(),
             read: None,
             has_moved: false,
@@ -386,12 +402,27 @@ pub(crate) struct Histories {
 }
 
 impl Histories {
+    pub(crate) fn turn_paused(&self, fonso: &FonsoId) -> Option<(&ComputerKey, FonsoPaused)> {
+        self.all
+            .iter()
+            .find(|it| it.details.fonso() == fonso)?
+            .turn_paused()
+    }
+
     pub(crate) fn still_reads_from(&self, fonso: &FonsoId, computer: &ComputerKey) -> bool {
         self.all.iter().any(|history| {
             history.details.fonso() == fonso
                 && !history.has_moved
                 && history.from.as_ref() == Some(computer)
         })
+    }
+
+    pub(crate) fn read_from(&self, fonso: &FonsoId) -> Option<&ComputerKey> {
+        self.all
+            .iter()
+            .find(|it| it.details.fonso() == fonso)?
+            .read_from
+            .as_ref()
     }
 
     fn find(&mut self, fonso: &FonsoId) -> Option<&mut History> {
@@ -531,6 +562,7 @@ impl Histories {
                         let is_newer = history.read.is_none_or(|read| read.steady <= at.steady);
                         if is_newer || history.has_moved {
                             history.read = Some(at);
+                            history.read_from = Some(computer.clone());
                         }
                         history.has_moved = false;
                         history.failing = None;
@@ -617,6 +649,7 @@ pub(crate) struct DetailsPage {
     work: Page<WorkLine, DetailsFacts>,
     open: Page<NeedsRow, ()>,
     closed: Page<ClosedLine, ()>,
+    open_questions: BTreeSet<QuestionId>,
     timeline: Page<EventLine, ()>,
     /// The work whose card is open.
     card: Option<WorkKey>,
@@ -627,7 +660,54 @@ pub(crate) struct DetailsPage {
     /// What came with them.
     beside: (WorkFacts, ListFacts, ListFacts),
     shells_offered: Option<bool>,
+    cause_place: Option<(Language, ComputerKey, Arc<ComputerName>)>,
+    pub(crate) cause_options: CauseOptions,
     look_again_at: Option<Millis>,
+}
+
+/// Facts about the answering computer that the history lists do not have.
+#[derive(Default, PartialEq, Eq)]
+pub(crate) struct CauseOptions {
+    pub computer: Option<ComputerKey>,
+    pub app_version: Arc<str>,
+    pub clock_ahead: Option<Millis>,
+    pub may_install: bool,
+}
+
+impl Names for Phone<'_> {
+    fn name(&self, of: Of, id: &str) -> Option<String> {
+        match of {
+            Of::Fonso => self
+                .fonsos
+                .iter()
+                .find(|row| row.fonso.as_str() == id)?
+                .name
+                .who
+                .name
+                .as_deref(),
+            Of::Project => self.fonsos.iter().find_map(|row| {
+                let who = &row.name.who;
+                let run = row.run.as_ref().map(|run| &run.carry);
+                (who.project_id.as_deref() == Some(id))
+                    .then_some(who.project.as_deref())
+                    .flatten()
+                    .or_else(|| {
+                        let run = run?;
+                        (run.project_id.as_deref() == Some(id))
+                            .then_some(run.project.as_deref())
+                            .flatten()
+                    })
+            }),
+            Of::Computer => self
+                .computers
+                .0
+                .iter()
+                .find(|one| one.key.as_str() == id || one.place_id == Some(id))
+                .map(|one| one.name.name.as_ref()),
+            _ => None,
+        }
+        .map(str::to_owned)
+    }
 }
 
 impl DetailsPage {
@@ -637,12 +717,15 @@ impl DetailsPage {
             work: Page::new(DetailsFacts::default()),
             open: Page::new(()),
             closed: Page::new(()),
+            open_questions: BTreeSet::new(),
             timeline: Page::new(()),
             card: None,
             awaited: None,
             is_stale: true,
             beside: Default::default(),
             shells_offered: None,
+            cause_place: None,
+            cause_options: CauseOptions::default(),
             look_again_at: None,
         }
     }
@@ -713,17 +796,64 @@ impl DetailsPage {
     }
 
     /// Sets the page as it is now.
-    pub(crate) fn make(&mut self, phone: &Phone<'_>, histories: &mut Histories, now: Now) {
+    pub(crate) fn make(
+        &mut self,
+        phone: &Phone<'_>,
+        histories: &mut Histories,
+        language: Language,
+        now: Now,
+    ) {
         let is_its_own =
             |need: &&NeedsRow| (need.fonso.as_ref()).is_some_and(|asker| asker.fonso == self.fonso);
-        let open = phone.bell.iter().filter(is_its_own).cloned().collect();
+        let open: Vec<_> = phone.bell.iter().filter(is_its_own).cloned().collect();
+        let open_questions = open
+            .iter()
+            .filter_map(|row| match &row.key {
+                NeedsKey::Question(id) if !row.ended => Some(id.clone()),
+                _ => None,
+            })
+            .collect();
+        let open_changed = self.open_questions != open_questions;
+        self.open_questions = open_questions;
         self.open.set(open, ());
 
         let Some(history) = histories.find(&self.fonso) else {
             return;
         };
-        if mem::take(&mut self.is_stale) {
-            self.make_lists(&history.details);
+        // After a move the old reading still stands, but it must not offer to change the new computer.
+        let computer = history
+            .read_from
+            .as_ref()
+            .and_then(|key| phone.computers.find(key));
+        let cause_place = computer.map(|one| (language, one.key.clone(), one.name.clone()));
+        let cause_place_changed = self.cause_place != cause_place;
+        self.cause_place = cause_place;
+        let fonso = self.fonso.clone();
+        let options = &self.cause_options;
+        let options_match = computer.is_some_and(|one| Some(one.key) == options.computer.as_ref());
+        let version = options.app_version.clone();
+        let view = computer.map(|one| View {
+            module: phone_wire::services::PREFRONTAL,
+            computer: &one.name.name,
+            computer_id: Some(one.key.as_str()),
+            clock_ahead: if options_match {
+                options.clock_ahead
+            } else {
+                None
+            },
+            app_version: &version,
+            language,
+            names: phone,
+            fonso: Some(fonso.as_str()),
+            may_unlock: false,
+            may_install: options_match && options.may_install && !history.has_moved,
+            changes: false,
+            same_again: false,
+        });
+        if mem::take(&mut self.is_stale) || cause_place_changed {
+            self.make_lists(&history.details, view.as_ref(), now.real);
+        } else if open_changed {
+            self.beside.1 = self.make_closed(&history.details);
         }
         let row = phone.fonsos.iter().find(|row| row.fonso == self.fonso);
         let holder = row.and_then(|row| match &row.location {
@@ -747,20 +877,32 @@ impl DetailsPage {
             _ => None,
         };
         let fails_at = fails_at.map(|(at, _)| at).filter(|at| *at > now.steady);
-        self.look_again_at = fresh_until.into_iter().chain(fails_at).min();
+        let detail_pause = history.turn_paused().and_then(|(computer, pause)| {
+            (holder.map(|holder| holder.key) == Some(computer)).then_some(pause)
+        });
+        let row = row.map(|row| {
+            home::home_row(
+                row,
+                &phone.computers,
+                phone.faces,
+                phone.unsent,
+                phone.seen_failures,
+                (now.real, language),
+                detail_pause,
+            )
+        });
+        self.look_again_at = fresh_until
+            .into_iter()
+            .chain(fails_at)
+            .chain(home::detail_pause_wake(row.as_ref(), detail_pause, now))
+            .min();
         let (work, closed, timeline) = self.beside.clone();
-        let card = self.card.as_ref().and_then(|key| history.details.card(key));
+        let card = self
+            .card
+            .as_ref()
+            .and_then(|key| history.details.card_in(key, view.as_ref()));
         self.work.set_facts(DetailsFacts {
-            row: row.map(|row| {
-                home::home_row(
-                    row,
-                    &phone.computers,
-                    phone.faces,
-                    phone.unsent,
-                    phone.seen_failures,
-                    now.real,
-                )
-            }),
+            row,
             work,
             closed,
             timeline,
@@ -774,16 +916,15 @@ impl DetailsPage {
         });
     }
 
-    fn make_lists(&mut self, details: &Details) {
-        let work = details.work();
+    fn make_lists(&mut self, details: &Details, view: Option<&View<'_>>, real: Millis) {
+        let work = details.work_in(view, real);
         let line = |part| move |row| WorkLine { part, row };
         let lines = (work.running.into_iter().map(line(WorkPart::Running)))
+            .chain(work.waiting.into_iter().map(line(WorkPart::Waiting)))
             .chain(work.paused.into_iter().map(line(WorkPart::Paused)))
             .chain(work.others.into_iter().map(line(WorkPart::Other)));
         self.work.set_rows(lines.collect());
-        let closed = details.asks();
-        self.closed
-            .set_rows(closed.closed.into_iter().map(ClosedLine).collect());
+        let of_asks = self.make_closed(details);
         let timeline = details.timeline();
         self.timeline
             .set_rows(timeline.events.into_iter().map(EventLine).collect());
@@ -795,14 +936,10 @@ impl DetailsPage {
             },
             kinds: work.kinds,
             chosen: work.chosen,
-            runs: work.runs,
+            active: work.active,
             running_count: work.running_count,
             paused_count: work.paused_count,
-        };
-        let of_asks = ListFacts {
-            first: closed.first,
-            older: closed.older,
-            unreadable: closed.unreadable,
+            waiting_count: work.waiting_count,
         };
         let of_events = ListFacts {
             first: timeline.first,
@@ -810,6 +947,17 @@ impl DetailsPage {
             unreadable: timeline.unreadable,
         };
         self.beside = (of_work, of_asks, of_events);
+    }
+
+    fn make_closed(&mut self, details: &Details) -> ListFacts {
+        let closed = details.asks_excluding_open(&self.open_questions);
+        self.closed
+            .set_rows(closed.closed.into_iter().map(ClosedLine).collect());
+        ListFacts {
+            first: closed.first,
+            older: closed.older,
+            unreadable: closed.unreadable,
+        }
     }
 
     pub(crate) fn has_news(&self) -> bool {

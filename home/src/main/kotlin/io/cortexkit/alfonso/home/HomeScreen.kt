@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.AccountTrouble
@@ -82,7 +83,10 @@ fun HomeScreen(
     trouble: AccountTrouble? = null, showsAll: Boolean = false, allFonsos: @Composable () -> Unit = {},
 ) {
     val desk = (LocalWindowLayout.current as? WindowLayout.Desk).takeIf { beside != null }
-    val dock = remember(desk != null) { DockState() }
+    val list = rememberFonsoList()
+    val dock = remember(desk != null) { DockState(list) }
+    // Only the phone's board and details have it. Beside the chat and on a tablet all Fonsos stand elsewhere.
+    if (list.isThere && (desk != null || pane == Pane.Chat)) SideEffect { list.isGone() }
     val tick = rememberTicks(ticks)
     SideEffect {
         // Only the board follows each that passes. The details are made for one that stays, and with the word about one that passes the core would
@@ -91,6 +95,7 @@ fun HomeScreen(
         dock.onRest = { if (pane == Pane.Details) does(OnHome.Chooses(it)) }
         dock.onChoose = { does(OnHome.Chooses(it)) }
         dock.onTouch = { does(OnHome.Touches(it)) }
+        dock.onLed = list::closes
         dock.tick = tick
     }
     val rows = home?.rows.orEmpty()
@@ -113,7 +118,7 @@ fun HomeScreen(
     if (its != null) offers[0] = its.isThere
     val hasTabs = its?.isThere ?: offers[0]
     val showsArtifacts = hasTabs && wantsArtifacts
-    val showsBoard = if (desk != null) !showsAll else pane == Pane.Board
+    val showsBoard = if (desk != null) !showsAll else pane == Pane.Board && !list.isOpen
     LaunchedEffect(showsArtifacts, showsBoard) { opensArtifacts(showsArtifacts && showsBoard) }
     val tabs = if (hasTabs) TabBeside(its, showsArtifacts) { wantsArtifacts = it } else null
     val middle = @Composable { room: RoomInFrame ->
@@ -121,7 +126,10 @@ fun HomeScreen(
             when {
                 home == null -> Unit
                 row == null -> item("nobody") { Nobody(home, computer, trouble, does) }
-                else -> fonso(row, board?.takeIf { it.of == row.fonso }, tabs, HomeWords.offline(home.facts, trouble), hand, does, goes)
+                else -> {
+                    val matching = board?.takeIf { it.of == row.fonso }
+                    fonso(matching?.row ?: row, matching, tabs, HomeWords.offline(home.facts, trouble), hand, does, goes)
+                }
             }
         }
     }
@@ -129,7 +137,14 @@ fun HomeScreen(
         if (row != null && showsAll) allFonsos() else DeskBoard(desk, row, pane, beside, goes, middle)
         return
     }
-    if (beside == null) return Framed(home, row, around, dock, goes, onHold, { 0f }, middle)
+    val nobody = @Composable { if (home != null) Nobody(home, computer, trouble, does) }
+    val picks: (FonsoId) -> Unit = {
+        if (dock.chooses(it)) {
+            list.closes()
+            if (pane != Pane.Board) goes(ToHome.Beside(Pane.Board))
+        }
+    }
+    if (beside == null) return Framed(home, row, around, dock, goes, onHold, { 0f }, nobody, picks, middle)
     BackHandler(pane != Pane.Board) { goes(ToHome.Beside(Pane.Board)) }
     val pager = rememberPagerState(pane.ordinal) { Pane.entries.size }
     val leads by rememberUpdatedState(goes)
@@ -157,13 +172,13 @@ fun HomeScreen(
     val ofChat = rememberOffersWhile(isSeen = pane == Pane.Chat)
     // The chat comes with a bar of its own, and the frame leaves as far as it has come.
     val isAway = remember(pager) { { pager.currentPage + pager.currentPageOffsetFraction - Pane.Board.ordinal } }
-    Framed(home, row, around, dock, goes, onHold, isAway) { room ->
+    Framed(home, row, around, dock, goes, onHold, isAway, nobody, picks) { room ->
         HorizontalPager(pager, Modifier.fillMaxSize(), beyondViewportPageCount = if (isAhead) 1 else 0, key = { it }) { at ->
             when (Pane.entries[at]) {
                 Pane.Board -> middle(room)
                 Pane.Details -> when {
                     row == null -> Unit
-                    row.fonso == rested -> CompositionLocalProvider(LocalOffers provides ofDetails) { beside.details(InFrame(row.fonso, room) { LowHead(row) }) }
+                    row.fonso == rested -> CompositionLocalProvider(LocalOffers provides ofDetails) { beside.details(InFrame(row.fonso, room) { LowHead(it ?: row) }) }
                     else -> ListOfFonso(room) { item("head") { LowHead(row) } }
                 }
                 Pane.Chat -> Box(Modifier.fillMaxSize()) {
@@ -175,26 +190,61 @@ fun HomeScreen(
     }
 }
 
-/** What stays where it is while the board and the details change places: the bar, the Fonso's color and the dock. */
+/**
+ * What stays where it is while the board and the details change places: the bar, the Fonso's color and the dock. When the dock is pulled up, all
+ * Fonsos stand in the place of the page, and only the bar stays.
+ *
+ * @param nobody what stands in that list when nobody does.
+ * @param picks somebody was chosen there.
+ */
 @Composable
 private fun Framed(
     home: Home?, row: HomeRow?, around: Around, dock: DockState, goes: (ToHome) -> Unit, onHold: (() -> Unit)?, isAway: () -> Float,
-    pages: @Composable (RoomInFrame) -> Unit,
+    nobody: @Composable () -> Unit, picks: (FonsoId) -> Unit, pages: @Composable (RoomInFrame) -> Unit,
 ) {
+    val list = dock.list
+    LaunchedEffect(list, list.isOpen) { list.moves() }
+    BackHandler(list.isOpen) { list.closes() }
+    val rooms = remember { Rooms() }
     val named = row?.named()
     val isFiltered = home != null && home.facts.filter != DockFilter.Off
     // Where nobody is, the dock is only there as long as somebody may still come.
     val hasDock = home == null || home.rows.isNotEmpty() || !home.facts.namesRead
     FrameOfFonso(
-        name = named?.let { say(it.name) },
-        color = named?.face?.color,
+        name = if (list.isOpen) say(R.string.menu_fonsos) else named?.let { say(it.name) },
+        // Below the list is paper. It changes when nobody sees it, because the list has a paper of its own that fades in.
+        color = if (list.isWhole) null else named?.face?.color,
         start = menu(home, around, goes, onHold),
         end = { RoundButton(Sign.Filter, say(R.string.home_filter), { goes(ToHome.Filter) }, dot = if (isFiltered) Dotted(say(R.string.filter_is_on)) else null) },
-        foot = if (hasDock) ({ DockBar(dock, home?.rows.orEmpty(), home?.facts?.chosen) }) else null,
+        foot = if (hasDock || list.isThere) ({
+            Box(contentAlignment = Alignment.Center) {
+                ClosesList(list)
+                if (hasDock) DockBar(dock, home?.rows.orEmpty(), home?.facts?.chosen)
+            }
+        }) else null,
         footHeight = Dock.HEIGHT.dp,
         isAway = isAway,
-        content = pages,
-    )
+    ) { room ->
+        rooms.takes(room, list)
+        val (ofPage, ofList) = rooms.ofPage to rooms.ofList
+        TurnsIntoList(list, { pages(ofPage) }) { if (home != null) FonsosInList(dock, home.rows, ofList, nobody, picks) }
+    }
+}
+
+/**
+ * The page has the Fonso's color and the list has none. Each keeps its own while it fades out, and the page isn't made anew for a color that nobody
+ * sees.
+ */
+private class Rooms {
+    lateinit var ofPage: RoomInFrame
+        private set
+    lateinit var ofList: RoomInFrame
+        private set
+
+    fun takes(room: RoomInFrame, list: FonsoList) {
+        if (!list.isWhole || !::ofPage.isInitialized) ofPage = room
+        if (list.isWhole || !list.isThere || !::ofList.isInitialized) ofList = room
+    }
 }
 
 /** The menu. It gives back its button for a bar. The menu itself isn't made inside of the bar, whose letters grow less than those of the page. */

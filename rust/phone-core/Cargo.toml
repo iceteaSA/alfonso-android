@@ -5,16 +5,26 @@ version.workspace = true
 edition.workspace = true
 publish.workspace = true
 
+[features]
+fakes = []
+
 [dependencies]
+model-change.workspace = true
+approval-standing.workspace = true
 approval-words.workspace = true
+card-words.workspace = true
+permission-words.workspace = true
+remove-computer.workspace = true
 sentences.workspace = true
 phone-budgets = { path = "../phone-budgets" }
 phone-signins = { path = "../phone-signins" }
 # Draws the Fonsos' pictures. A picture is kept under a name that says nothing of the library's version, so this one is
 # exact: a new version comes in on purpose.
-avatar = { package = "cortexkit-avatar", version = "=0.4.2" }
+avatar = { package = "cortexkit-avatar", version = "=0.4.4" }
 chat-outbox.workspace = true
 phone-alerts = { path = "../phone-alerts" }
+phone-add = { path = "../phone-add" }
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
 phone-approval.workspace = true
 phone-sealed = { path = "../phone-sealed" }
 phone-call = { path = "../phone-call" }
@@ -25,7 +35,8 @@ phone-details = { path = "../phone-details" }
 phone-deletion = { path = "../phone-deletion" }
 phone-devices = { path = "../phone-devices" }
 phone-feature = { path = "../phone-feature" }
-phone-files = { path = "../phone-files" }
+chat-files.workspace = true
+upload-pieces.workspace = true
 # For the names on the page of a proposal to hire a Fonso.
 phone-hiring = { path = "../phone-hiring" }
 phone-join = { path = "../phone-join" }
@@ -33,9 +44,9 @@ phone-link = { path = "../phone-link" }
 # The way from a selection on the screen to the bytes of a document.
 phone-colors = { path = "../phone-colors" }
 phone-documents = { path = "../phone-documents" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 phone-notes = { path = "../phone-notes" }
-phone-permissions = { path = "../phone-permissions" }
+phone-permissions.workspace = true
 phone-pictures = { path = "../phone-pictures" }
 phone-record = { path = "../phone-record" }
 phone-question = { path = "../phone-question" }
@@ -57,7 +68,7 @@ rustix = { version = "1.1", default-features = false, features = ["fs", "process
 
 # The tests compare a page with what the board says at that moment.
 [dev-dependencies]
-card-words.workspace = true
+cortexkit-add-computer.workspace = true
 phone-feature = { path = "../phone-feature", features = ["world"] }
 hpke = { version = "0.14.1", default-features = false, features = ["alloc", "chacha", "x25519"] }
 # The computer that prepares and takes signed permissions, and the recorded cards.
@@ -73,13 +84,14 @@ p256 = { version = "0.13", default-features = false, features = ["ecdsa", "std"]
 cortexkit-fed-client.workspace = true
 # Some tests open the same registered features as the app.
 phone-all = { path = "../phone-all" }
+phone-mail = { path = "../phone-mail" }
 phone-board = { path = "../phone-board" }
 phone-makeup = { path = "../phone-makeup" }
 phone-setup = { path = "../phone-setup" }
 # Computers whose chats can be read.
 phone-chat = { path = "../phone-chat", features = ["fakes"] }
 # Computers that take files by the real rules.
-phone-files = { path = "../phone-files", features = ["fakes"] }
+chat-files-fakes.workspace = true
 # A phone that belongs to an account and is paired.
 phone-store = { path = "../phone-store", features = ["fakes"] }
 # What the account says about new devices is made of its types.

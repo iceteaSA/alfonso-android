@@ -21,8 +21,8 @@ text “Alert me when it isn’t answering, When this is off, the bell never lis
     66,519 202x42 in 2 lines Alert me when it isn’t answering
     66,561 202x54 in 3 lines When this is off, the bell never lists studio, even while it isn’t answering.
 switch “Alert me when it isn’t answering”, on  281,553.3 46x27
-button “Projects and workspaces”  16,639 328x50
-    66,653.7 181.7x21 Projects and workspaces
+button “Folder approvals”  16,639 328x50
+    66,653.7 120x21 Folder approvals
 button “What this phone may use”  16,689 328x50
     66,703.7 181.3x21 What this phone may use
 button “Remove from this phone”  16,751 328x50

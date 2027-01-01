@@ -304,6 +304,24 @@ fun TalkWait(words: Words, place: MenuPlace, onPress: () -> Unit) = Box(
     Text(words, TextLook.meta, colors.soft, align = TextAlign.End, lines = 3, minLines = 3)
 }
 
+/** The link already has room for a finger. The field below supplies the gap to the keyboard bar. */
+@Composable
+fun ChatFieldCard(reason: Words, help: Words?, link: Words?, onPress: () -> Unit) {
+    Column(
+        Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
+            .wrapContentWidth().widthIn(max = 600.dp).fillMaxWidth().padding(horizontal = TALK_SIDE)
+            .cardBack(LocalLook.current, line = colors.hairline)
+            .padding(start = 16.dp, end = 16.dp, top = 12.dp, bottom = if (link == null) 12.dp else 2.dp),
+    ) {
+        Paragraph(reason, Letters.RowName)
+        if (help != null) {
+            Spacer(Modifier.size(5.dp))
+            Paragraph(help)
+        }
+        if (link != null) TextLink(link, onPress)
+    }
+}
+
 /** A notice above the field. Its space stays the same when the action is refused. */
 @Composable
 fun ChatFieldNote(words: Words, action: Words, press: Press, onPress: () -> Unit) {

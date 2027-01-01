@@ -1,7 +1,7 @@
 //! What the work loop does with each message: the start, the signals, what goes between the two halves of the loop, and what
 //! each turn leaves behind. The commands stand in `commands`, and signing in, pairing and signing out in `joining`.
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::sync::mpsc::Sender;
@@ -29,7 +29,7 @@ use crate::devices::NewDevices;
 use crate::documents::asked::Caller;
 use crate::documents::{Bench, Papers, RowsNews, folder, reading};
 use crate::doing::{Beginning, Do, Doing, Wants};
-use crate::driver::{ChangeEnd, LookNumber, NotRun, Order, Report, Reports};
+use crate::driver::{ChangeEnd, ChangeNumber, LookNumber, NotRun, Order, Report, Reports};
 use crate::features::Features;
 use crate::fields::Fields;
 use crate::joining::{AskedFor, Ending, Entrance, LeavingNow, SignedOut};
@@ -52,6 +52,7 @@ use crate::storing::{Found, GenomeJob, Job, Start, Stored, Unlocked, Wish};
 use crate::voicing::Voicing;
 use crate::voicing::measuring::{Measure, Measured};
 use crate::voicing::storing::FoundVoice;
+use crate::{adding::Adding, removing::Removing};
 
 /// The store and the keys are tried this often before the person hears of it.
 const TRIES: u32 = 3;
@@ -67,6 +68,8 @@ const PAIRING_IN_THE_BACK: Millis = 180_000;
 pub(crate) enum Message {
     /// With the moment at which the app has given it. Android can stop the app before the loop reads it.
     Command(Command, Time),
+    /// With the foreground visit in which it was queued, if the app was in front.
+    ContentReport(Command, Option<u64>),
     Signal(Signal),
     /// An answer to a question that would be one for Android. In a demo, the core answers it itself.
     Answered(QuestionNumber, Answer),
@@ -106,6 +109,8 @@ pub(crate) enum Message {
     Again(View),
     /// Somebody wants to know whether the loop still runs, or it must end.
     Wake,
+    /// Marks the messages that were already queued at the end of a full turn.
+    FeatureDispatchCutoff,
     AgeWrite,
     /// Nobody is left who could tell anything about the computers.
     DriverGone,
@@ -134,6 +139,13 @@ pub(crate) enum Step {
     StartOver,
 }
 
+#[derive(PartialEq, Eq)]
+enum FeatureDispatch {
+    Open,
+    Waiting,
+    Reached,
+}
+
 pub(crate) struct Work {
     pub(crate) shared: Arc<Shared>,
     outside: Outside,
@@ -149,10 +161,13 @@ pub(crate) struct Work {
     /// What the phone is called: what the person has typed, or else what Android says.
     pub(crate) phone_name: String,
     pub(crate) app_language: phone_feature::causes::Language,
+    /// How often Android has said that the clock or the time zone of the phone is another one.
+    pub(crate) time_changes: u32,
     /// What the app says of its version.
     pub(crate) app_version: String,
     files_folder: PathBuf,
     pub(crate) membership: Membership,
+    pub(crate) file_name: String,
     place: Place,
     /// The app has left the front because Android checks the person, or while a pairing runs. The computers hear of it only when
     /// that is over, or at this moment.
@@ -191,6 +206,9 @@ pub(crate) struct Work {
     pub(crate) doing: Option<Doing>,
     /// The open chat. Its part of this loop is in `chatting`.
     pub(crate) chats: Chatroom,
+    pub(crate) outbox_words: phone_feature::causes::outbox::Words,
+    room_posts_words_changed: bool,
+    last_room_posts: crate::RoomsFacts,
     /// The commands with "/" in that chat. It's there as long as `doing` is.
     pub(crate) commanding: Option<Commanding>,
     /// The open document, and the links and pictures of rows. Their part of this loop is in `documents`.
@@ -199,10 +217,21 @@ pub(crate) struct Work {
     pub(crate) entrance: Entrance,
     /// New devices and removals of the account.
     pub(crate) devices: NewDevices,
+    /// Removing a lost computer from the account.
+    pub(crate) removing: Removing,
+    pub(crate) adding: Adding,
+    /// The driver reads the registration from storage, so a service answer alone does not finish setup for removal.
+    pub(crate) registrations_to_keep: usize,
     /// What the alerts need while no core runs.
     pub(crate) alerting: Alerting,
     /// The page that asks before something is thrown away.
     pub(crate) leaving: Option<LeavingNow>,
+    /// The last action offered for this core, whether for a removal or for local sign-out.
+    pub(crate) leaving_number: u64,
+    /// The last loss read started in this core, independent of the action it serves.
+    pub(crate) leaving_read: u64,
+    /// A removal might have succeeded even when a later attempt certainly did not.
+    pub(crate) uncertain_leave: bool,
     /// The phone has left its account, and this core ends.
     pub(crate) ending: Option<Ending>,
     /// The sheet over another app, and the Fonsos in Android's own.
@@ -223,6 +252,9 @@ pub(crate) struct Work {
     pub(crate) has_microphone: bool,
     /// The pages that nobody here knows. Their part of this loop is in `features`.
     pub(crate) features: Features,
+    pub(crate) approval_keys: crate::approval_keys::ApprovalKeys,
+    feature_changes: VecDeque<(ChangeNumber, Order)>,
+    feature_dispatch: FeatureDispatch,
     /// The revision of the last batch of a page that `doing` has made.
     revision: u64,
     /// Commands that need the store.
@@ -267,10 +299,12 @@ impl Work {
             decimal_mark: config.decimal_mark,
             phone_name: config.phone.name(),
             app_language: Default::default(),
+            time_changes: 0,
             app_version: config.app_version,
             files_folder: config.files_folder,
             // The store says it.
             membership: Membership::default(),
+            file_name: String::new(),
             place: if config.front {
                 Place::Front
             } else {
@@ -297,12 +331,26 @@ impl Work {
             meeting: None,
             doing: None,
             chats: Chatroom::default(),
+            outbox_words: Default::default(),
+            room_posts_words_changed: false,
+            last_room_posts: Default::default(),
             commanding: None,
             papers,
             entrance: Entrance::default(),
             devices: NewDevices::new(config.seed, now),
+            removing: Removing::new(
+                // Nothing invented is in anybody's account.
+                outside.removes_computers && config.computers == Computers::Real,
+                config.seed,
+                now,
+            ),
+            adding: Adding::new(config.seed, config.starts, now),
+            registrations_to_keep: 0,
             alerting: Alerting::new(config.on_screen, now),
             leaving: None,
+            leaving_number: 0,
+            leaving_read: 0,
+            uncertain_leave: false,
             ending: None,
             sharing: Sharing::default(),
             fields: Fields::default(),
@@ -315,6 +363,9 @@ impl Work {
             calls_told: CallsTold::default(),
             has_microphone: config.has_microphone,
             features: Features::new(outside.features.clone()),
+            approval_keys: Default::default(),
+            feature_changes: VecDeque::new(),
+            feature_dispatch: FeatureDispatch::Open,
             revision: 0,
             waiting: Vec::new(),
             shorten: false,
@@ -360,6 +411,7 @@ impl Work {
         }
         match message {
             Message::Command(command, given) => self.command(command, given, now),
+            Message::ContentReport(command, epoch) => self.report_content(command, epoch),
             Message::Signal(signal) => self.signal(signal, now),
             Message::Answered(number, answer) => _ = self.hears_an_answer(number, answer, now, now),
             // What a driver has said just before it was dropped is about an account that is over.
@@ -439,6 +491,10 @@ impl Work {
             }
             Message::Again(view) => self.again(view),
             Message::Fetched | Message::Wake => {}
+            Message::FeatureDispatchCutoff => {
+                self.feature_dispatch = FeatureDispatch::Reached;
+                return;
+            }
             Message::AgeWrite => self.job(Job::NoteAge),
             Message::DriverGone => self.driver_is_gone(),
             Message::StoreGone(why) => panic!("the thread of the storage has died: {why}"),
@@ -460,6 +516,11 @@ impl Work {
         if has_news || self.devices.has_a_key_name() != had_a_key_name {
             self.carry(now);
         }
+        self.look_at_removal(now);
+        self.look_at_adding(now);
+        if self.notices_ring(now) && self.look_at_devices(has_joined, now) {
+            self.carry(now);
+        }
         self.look_at_chats(now);
         self.look_at_commands(now);
         self.pictures_follow(now);
@@ -472,16 +533,46 @@ impl Work {
         self.look_at_alerts(has_joined, now);
         self.features.begins_a_moment();
         self.look_at_features(now);
+        self.shows_voice_fields();
+        let outbox_words = self
+            .features
+            .outbox_words(self.app_language, !self.has_network());
+        if self.outbox_words != outbox_words {
+            self.room_posts_words_changed = true;
+            self.outbox_words = outbox_words;
+            if let Some(meeting) = &mut self.meeting {
+                meeting.show(Input::OutboxWords(self.outbox_words.clone()), now.now());
+            }
+        }
+        if let Some(chatting) = &mut self.chats.chatting {
+            chatting.use_outbox_words(self.outbox_words.clone(), now);
+            chatting.names_the_sign_in(self.features.facts(), now);
+        }
         if let Some(doing) = &mut self.doing
             && doing.asks_for_spending_names(self.features.facts())
         {
             self.carry(now);
         }
+        let facts = self.features.facts();
+        let chatting = self.chats.chatting.as_ref();
+        if let Some((computer, id)) = chatting.and_then(|its| its.sign_in_of_the_pause(facts))
+            && let Some(doing) = &mut self.doing
+            && doing.asks_for_a_sign_in(&computer, &id, facts)
+        {
+            self.carry(now);
+        }
         if let Some(meeting) = &mut self.meeting {
             meeting.look_at_shells_offer(&self.features);
+            meeting.look_at_work_causes(&self.features, now.now());
         }
         self.look_at_the_job(now);
         self.look_at_presence(is_quiet, now);
+        // A ticket can be granted before a session loss or a change to the live chat reaches the outbox.
+        while self.doing.as_ref().is_some_and(Doing::has_granted_retries) {
+            self.look_at_chats(now);
+            self.doing(|doing| doing.dispatch_granted_retries(now.now()));
+            self.carry(now);
+        }
     }
 
     /// The page of the computers.
@@ -555,8 +646,30 @@ impl Work {
 
     /// Gives a word of the driver to the part that it's for.
     fn hears(&mut self, report: Report, now: Time) {
+        let report = match report {
+            Report::LookNotSent(look) => {
+                if self
+                    .calling
+                    .as_ref()
+                    .is_some_and(|its| its.has_asked(look.0))
+                {
+                    self.tells_the_calls(now, |calling| calling.look_was_not_sent(look));
+                    return;
+                }
+                // Other readers treat a look that didn't leave like any look with no answer.
+                Report::Looked(look, None, None)
+            }
+            other => other,
+        };
+        if let Report::ChangeEnded(change, end) = &report {
+            self.features
+                .presence_change_ended(*change, matches!(end, ChangeEnd::Ran(_)));
+        }
         match report {
             Report::Membership(membership) => self.join(membership, now),
+            Report::ChangeEnded(change, end) if self.approval_keys.is_registering(change) => {
+                self.approval_keys.registered(change, end);
+            }
             Report::ChangeEnded(change, end)
                 if self.papers.documenting.has_asked(LookNumber(change.0)) =>
             {
@@ -573,26 +686,35 @@ impl Work {
             Report::ChangeLeaves(change) => {
                 self.doing(|doing| doing.change_leaves(change, now.now()));
             }
-            Report::Looked(look, answer) if self.papers.documenting.has_asked(look) => {
+            Report::ChangeHandedOver(change, session) => {
+                self.features.change_handed_over(change, session.0);
+            }
+            Report::Looked(look, answer, _) if self.approval_keys.is_reading(look) => {
+                self.approval_keys.answered(look, answer);
+            }
+            Report::Looked(look, answer, _) if self.vault_has_asked(look) => {
+                self.vault_has_answered(look, answer, now);
+            }
+            Report::Looked(look, answer, _) if self.papers.documenting.has_asked(look) => {
                 self.papers.documenting.looked(look, answer, now.now());
             }
-            Report::Looked(look, answer)
+            Report::Looked(look, answer, _)
                 if (self.commanding.as_ref()).is_some_and(|its| its.has_asked(look)) =>
             {
                 self.commanding(|commanding| commanding.looked(look, answer, now));
             }
-            Report::Looked(look, answer)
+            Report::Looked(look, answer, _)
                 if (self.calling.as_ref()).is_some_and(|its| its.has_asked(look.0)) =>
             {
                 self.tells_the_calls(now, |calling| calling.looked(look, answer));
             }
-            Report::Looked(look, answer) => {
+            Report::Looked(look, answer, session) => {
                 let meeting = self.meeting.as_mut();
                 let its_own = meeting.filter(|meeting| meeting.has_ordered(look));
                 if let Some(meeting) = its_own {
                     meeting.looked(look, answer, now.now());
-                } else {
-                    self.doing(|doing| doing.looked(look, answer, now.now()));
+                } else if let Some(doing) = &mut self.doing {
+                    doing.looked(look, answer, self.meeting.as_mut().zip(session), now.now());
                 }
             }
             Report::Standing(account) => self.joining_begins(account, now),
@@ -614,8 +736,15 @@ impl Work {
                 key,
                 challenge,
             } => self.key_is_wanted(proof, key, challenge),
-            Report::Devices(event) => self.tell_devices(event, now),
+            Report::Devices(event) => {
+                if matches!(event, phone_devices::Event::Connected) {
+                    self.removal_hears_of_a_connection(now);
+                }
+                self.notices_hear_of_devices(&event, now);
+                self.tell_devices(event, now);
+            }
             Report::Deleting(event) => self.tell_asking(event, now),
+            Report::ContentReported(id, status) => self.reply(id, End::ContentReported(status)),
             Report::Chat(report)
                 if (self.commanding.as_ref()).is_some_and(|its| its.is_its_watch(&report)) =>
             {
@@ -629,6 +758,20 @@ impl Work {
             Report::Chat(report) => self.hears_of_a_chat(report, now),
             Report::Feature(report) => self.features.hears(report, now.steady),
             Report::Offers(session, announced) => {
+                let before = self.features.announced_in(session.0);
+                if before.map_or_else(
+                    || announced.offers != Offers::default(),
+                    |before| before.offers != announced.offers,
+                ) && let Some(meeting) = &mut self.meeting
+                {
+                    meeting.offers_changed();
+                    // The first catalog comes with a new session, which already gets its own proof read.
+                    if before
+                        .is_some_and(|before| !before.offers.same_operations(&announced.offers))
+                    {
+                        meeting.reads_own_proof_again(session, now.now());
+                    }
+                }
                 self.features.are_offered(session.0, announced);
                 self.asks_late_for_secrets(session);
             }
@@ -652,13 +795,24 @@ impl Work {
                 self.approval_is_wanted(call, message, now);
             }
             Report::ProofKeysAreOver => self.job(Job::KeysToDelete),
+            Report::Departed(number) => self.has_departed(number),
+            Report::DepartureRoundEnded => self.read_departure_readiness(),
             Report::Routed(end) => self.was_routed(end),
-            Report::Left(end) => self.left(end, now),
-            Report::LeavingToSign(message) => self.leaving_is_to_be_signed(message),
+            Report::Left(review, end) => self.left(review, end, now),
+            Report::LeavingToSign(review, message) => self.leaving_is_to_be_signed(review, message),
+            Report::LeavePrepared(review, prepared) => self.leave_prepared(review, prepared),
+            Report::Removing(report) => self.hears_of_removal(report, now),
+            Report::Adding(report) => self.hears_of_adding(report, now),
             Report::AccountEnded(end) => self.account_has_ended(end, now),
             Report::AccountTrouble(trouble) => self.page.change().account_trouble = trouble,
             report => {
                 let is_session = matches!(report, Report::SessionUp(..));
+                if matches!(
+                    report,
+                    Report::SessionUp(..) | Report::SessionDown(..) | Report::PairingIdentity(..)
+                ) {
+                    self.adding_pairs_changed();
+                }
                 if let Some(meeting) = &mut self.meeting {
                     meeting.report(report, now.now());
                 }
@@ -672,6 +826,7 @@ impl Work {
     /// Carries what the two halves have to say to each other, and what the second one wants done, until neither has
     /// anything more.
     pub(crate) fn carry(&mut self, now: Time) {
+        let captures_pairings = self.membership.signed_in && !self.is_leaving();
         while let (Some(meeting), Some(doing)) = (&mut self.meeting, &mut self.doing) {
             for fact in meeting.take_facts() {
                 if let crate::doing::Fact::SessionUp(number) = &fact
@@ -687,7 +842,7 @@ impl Work {
             }
             let wants = doing.wants();
             if meeting.may_differ() || wants != self.wants {
-                let seen = meeting.see(&wants);
+                let seen = meeting.see(&wants, &self.features);
                 self.wants = wants;
                 doing.sees(seen, now.now());
             }
@@ -696,6 +851,11 @@ impl Work {
             meeting.sessions_are_apart(doing.only_for_what_waits(), doing.held_back());
             let is_in_front = matches!(self.place, Place::Front);
             doing.look_at_signing(self.devices.has_a_key_name(), is_in_front, now.now());
+            if captures_pairings {
+                doing.look_for_pairing_pages(meeting, |session| {
+                    self.features.offered_in(Some(session.0)).offers
+                });
+            }
             let list = doing.take();
             if list.is_empty() {
                 break;
@@ -712,13 +872,6 @@ impl Work {
     }
 
     fn carry_out(&mut self, what: Do, now: Time) {
-        if let Do::Order(Order::Change { change, .. }) = &what
-            && self.is_leaving()
-        {
-            // The person has read what isn't sent, and has said yes to that.
-            let end = ChangeEnd::DidNotRun(NotRun::NoConnection);
-            return self.doing(|doing| doing.change_ended(*change, end, now.now()));
-        }
         if let Do::KeysHeard(computer, heard) = what {
             return self.keys_were_heard(computer, heard, now);
         }
@@ -753,6 +906,7 @@ impl Work {
             Do::HasItsOwnPage(kind, card) => return self.opens_the_cards_own_page(kind, &card),
             what => what,
         };
+        let is_leaving = self.is_leaving();
         let (Some(meeting), Some(doing)) = (&mut self.meeting, &mut self.doing) else {
             return;
         };
@@ -769,15 +923,31 @@ impl Work {
             | Do::FeatureTapped(..)
             | Do::FeatureRegistered(..) => {}
             Do::Order(order) => {
+                if let Order::Change { change, .. } = &order {
+                    if doing.feature_call_of(*change).is_some() {
+                        self.feature_changes.push_back((*change, order));
+                        return;
+                    }
+                    if is_leaving {
+                        // The person agreed to sign out without sending the pending changes.
+                        let end = ChangeEnd::DidNotRun(NotRun::NoConnection);
+                        return doing.change_ended(*change, end, now.now());
+                    }
+                }
+                if let Order::Look { look, .. } = &order {
+                    doing.scope_key_look(*look, meeting);
+                }
                 let look = match &order {
-                    Order::Look { look, .. } | Order::Fetch { look, .. } => Some(*look),
+                    Order::Look { look, .. }
+                    | Order::LookInSession { look, .. }
+                    | Order::Fetch { look, .. } => Some(*look),
                     _ => None,
                 };
                 // Nobody asks a computer before there is a driver, except for a card whose page was opened that early.
                 if !meeting.hand_on(order)
                     && let Some(look) = look
                 {
-                    doing.looked(look, None, now.now());
+                    doing.looked(look, None, None, now.now());
                 }
             }
             Do::Job(job) => self.job(job),
@@ -863,7 +1033,10 @@ impl Work {
             self.commanding.as_ref().and_then(Commanding::wake_at),
             self.features.wake_at(),
             self.back_jobs.wake_at(),
+            self.departure_wake_at(self.ran),
             self.presence.wake_at(),
+            self.removal_wake_at(),
+            self.adding_wake_at(),
         ];
         times.into_iter().flatten().min()
     }
@@ -914,11 +1087,90 @@ impl Work {
         self.call_tick(now);
         self.look_at_old_alerts(now);
         self.features.tick(now.steady);
+        self.removal_tick(now);
+        self.adding_tick(now);
         self.brings_in_line(true, now);
     }
 
+    fn finish_feature_changes(&mut self, capped: bool, now: Time) {
+        if capped && self.feature_dispatch != FeatureDispatch::Reached {
+            if self.feature_dispatch == FeatureDispatch::Open && !self.feature_changes.is_empty() {
+                // Hear the reports already queued, without waiting for a busy driver to stop sending more.
+                self.tells_itself(Message::FeatureDispatchCutoff);
+                self.feature_dispatch = FeatureDispatch::Waiting;
+            }
+            return;
+        }
+        self.feature_dispatch = FeatureDispatch::Open;
+        self.hand_over_feature_changes(now);
+    }
+
+    /// Only calls of a feature's own wait here, in the order they were offered by `Doing`.
+    pub(crate) fn hand_over_feature_changes(&mut self, now: Time) {
+        use phone_feature::Dispatch;
+        while let Some((change, mut order)) = self.feature_changes.pop_front() {
+            let number = self
+                .doing
+                .as_ref()
+                .and_then(|doing| doing.feature_call_of(change));
+            if !self.is_leaving()
+                && self.has_driver()
+                && let Some(number) = number
+                && let Order::Change {
+                    session,
+                    computer,
+                    report_handoff,
+                    ..
+                } = &mut order
+            {
+                match self.features.begin_dispatch(number, now.now()) {
+                    Dispatch::Refuse => {
+                        self.reject_feature_change(change, now);
+                        continue;
+                    }
+                    Dispatch::Paired => {}
+                    Dispatch::Only(id) => *session = Some(crate::driver::SessionId(id)),
+                }
+                *report_handoff = self
+                    .features
+                    .reports_presence_handoff(number, change, computer);
+                self.order(order);
+            } else {
+                self.reject_feature_change(change, now);
+            }
+        }
+    }
+
+    pub(crate) fn withdraw_feature_tap(&mut self, number: u64, now: Time) {
+        self.features.withdraw_presence(number);
+        let change = self
+            .doing
+            .as_ref()
+            .and_then(|doing| doing.change_of_feature_tap(number));
+        let Some(change) = change else {
+            self.doing(|doing| doing.withdraw_waiting_feature_tap(number, now.now()));
+            return;
+        };
+        if let Some(at) = self
+            .feature_changes
+            .iter()
+            .position(|(its, _)| *its == change)
+        {
+            self.feature_changes.remove(at);
+            self.reject_feature_change(change, now);
+        } else {
+            self.order(Order::WithdrawChange(change));
+        }
+    }
+
+    fn reject_feature_change(&mut self, change: ChangeNumber, now: Time) {
+        self.doing(|doing| doing.reject_feature_call(change, now.now()));
+        self.carry(now);
+        self.look_at_features(now);
+    }
+
     /// Hands out what this turn has brought: what has to be written, in one go, and the news of each page.
-    pub fn finish(&mut self) {
+    pub fn finish(&mut self, capped: bool) {
         if self.shows_the_middle(self.ran) {
             self.brings_in_line(false, self.ran);
         }
@@ -927,6 +1179,7 @@ impl Work {
         let writes = self.draws_the_faces();
         self.counts_the_pictures();
         self.does_what_voicing_wants(self.ran);
+        self.finish_feature_changes(capped, self.ran);
         self.measuring.rest();
         if let Some(meeting) = &mut self.meeting {
             let read = meeting.take_rooms_read();
@@ -951,6 +1204,7 @@ impl Work {
             about.write(self.page.change());
         }
         self.page.look_at_the_demo(self.computers);
+        self.tell_departure_work(self.ran);
         if self.page.has_news()
             && self.shared.has_room(&View::App)
             && let Some(batch) = self.page.take()
@@ -974,7 +1228,7 @@ impl Work {
             self.job(Job::Genome(write));
         }
         self.hand_out_the_commands();
-        self.hand_out_the_document();
+        let mut showed_review_news = self.hand_out_the_document();
         self.works_on_colors();
         self.tells_of_sharing();
         self.hand_out_the_features();
@@ -990,7 +1244,7 @@ impl Work {
         }
         if meeting.permissions_have_news()
             && self.shared.has_room(&View::Permissions)
-            && let Some(batch) = meeting.take_permissions(ran.now())
+            && let Some(batch) = meeting.take_permissions(ran.now(), self.features.facts())
         {
             self.shared.tell(batch);
         }
@@ -1007,30 +1261,63 @@ impl Work {
             }
         }
         self.hand_out_the_links_of_the_room();
+        let question_in_front = self.review_view_is_in_front(&View::Question);
+        let notes_in_front = self.notes_are_in_front();
         let Some(meeting) = &mut self.meeting else {
             return;
         };
         let Some(doing) = &mut self.doing else {
             return;
         };
+        doing.question_is_in_front(question_in_front);
         // The list of a busy room changes with each of its posts, and nobody has to draw that while they look elsewhere.
         let is_seen = self.view == View::Rooms && meeting.has_news(&ViewId::Rooms);
-        if (is_seen || doing.has_news(&View::Rooms)) && self.shared.has_room(&View::Rooms) {
-            let mut batch = Batch::from(meeting.take_rooms());
-            if let Content::Rooms { posts, .. } = &mut batch.content {
-                *posts = doing.take_posts();
+        let posts_are_news = doing.has_news(&View::Rooms);
+        if (is_seen || posts_are_news || self.room_posts_words_changed)
+            && self.shared.has_room(&View::Rooms)
+        {
+            self.room_posts_words_changed = false;
+            let shown = doing.take_posts(&self.outbox_words, |room| meeting.room_title(room));
+            if is_seen || posts_are_news || self.last_room_posts != shown {
+                self.last_room_posts = shown.clone();
+                let mut batch = Batch::from(meeting.take_rooms());
+                if let Content::Rooms { posts, .. } = &mut batch.content {
+                    *posts = shown;
+                }
+                self.shared.tell(batch);
             }
-            self.shared.tell(batch);
         }
         for view in [View::Question, View::Approval, View::Notes, View::Version] {
+            let in_front = match view {
+                View::Question => question_in_front,
+                View::Notes => notes_in_front,
+                _ => false,
+            };
             if doing.has_news(&view)
                 && self.shared.has_room(&view)
                 && let Some(batch) = doing.take_page(view, self.revision + 1)
             {
+                showed_review_news |= in_front;
                 self.revision += 1;
                 self.shared.tell(batch);
             }
         }
+        if showed_review_news {
+            self.look_at_features(ran);
+        }
+    }
+
+    pub(crate) fn review_view_is_in_front(&self, view: &View) -> bool {
+        self.view == *view
+            && self.counts_as_front()
+            && self.features.on_top().is_none()
+            && self.doing.is_some()
+            && self.ending.is_none()
+    }
+
+    pub(crate) fn notes_are_in_front(&self) -> bool {
+        self.review_view_is_in_front(&View::Notes)
+            || (self.review_view_is_in_front(&View::Document) && self.notes_are_on_the_document())
     }
 
     /// For a job that has found no thread: its end comes with the next turn, as always.
@@ -1207,6 +1494,13 @@ impl Work {
     pub(crate) fn ask_for(&mut self, what: AskedFor, ask: Ask) {
         self.last_question += 1;
         let number = self.last_question;
+        let is_removal = |asked: &AskedFor| matches!(asked, AskedFor::RemovalSignature(_));
+        if what.is_the_persons_word() && self.has_asked_for(is_removal) {
+            // Two prompts would lie over each other, and nobody could say what they agree to. It's as if this one had been closed.
+            self.asked.insert(number, what);
+            self.tells_itself(Message::Answered(number, Answer::Cancelled));
+            return;
+        }
         self.asked.insert(number, what);
         if self.is_a_demo() {
             let answer = self.outside.demo_keys.answers(ask, self.ran);
@@ -1263,6 +1557,10 @@ impl Work {
         self.meeting.as_ref().is_some_and(Meeting::is_linked)
     }
 
+    pub(crate) fn can_report_content(&self) -> bool {
+        matches!(self.place, Place::Front) && self.network.is_some()
+    }
+
     pub(crate) fn is_in_front(&self) -> bool {
         matches!(self.place, Place::Front)
     }
@@ -1281,8 +1579,10 @@ impl Work {
         let is_prompt = |asked: &AskedFor| {
             matches!(
                 asked,
-                AskedFor::LeavingSignature
+                AskedFor::LeavingSignature(_)
+                    | AskedFor::Adding(_)
                     | AskedFor::FeatureSignature(_)
+                    | AskedFor::FeatureTapSignature(..)
                     | AskedFor::FeatureCheck(_)
                     | AskedFor::FeaturePage(_)
             )
@@ -1300,11 +1600,14 @@ impl Work {
 
     /// The phone has left its account.
     pub(crate) fn forget_the_devices(&mut self, now: Time) {
-        self.devices = NewDevices::new(self.seed, now);
+        self.devices.forget_account(self.seed, now);
         self.alerting = Alerting::default();
     }
 
     fn stored(&mut self, stored: Stored, now: Time) {
+        if stored.is_about_what_the_person_wrote() {
+            self.removal_hears_of_a_write();
+        }
         match stored {
             Stored::Opened(Ok(start)) => self.opened(*start, now),
             Stored::Opened(Err(error)) => {
@@ -1332,7 +1635,10 @@ impl Work {
                     meeting.permissions_were_read(kept, now.now());
                 }
             }
-            Stored::PermissionsNotKept(error) => self.note(Note::Store(error)),
+            Stored::PermissionsNotKept(error) | Stored::PairingBindingNotKept(error) => {
+                self.note(Note::Store(error));
+            }
+            Stored::PairingBindingKept => self.adding_pairs_changed(),
             Stored::Genome(event, error) => {
                 // Only the record hears of a full storage here. The person has lost nothing.
                 if let Some(error) = error {
@@ -1465,6 +1771,18 @@ impl Work {
                 self.entrance.is_known_as(device.as_deref());
                 self.doing(|doing| doing.is_called(device, now.now()));
             }
+            Stored::PairingBindingChecked(from, pairing, binding) => {
+                let binding = match binding {
+                    Ok(binding) => Some(binding),
+                    Err(error) => {
+                        self.note(Note::Store(error));
+                        None
+                    }
+                };
+                if let Some(meeting) = &mut self.meeting {
+                    meeting.page_binding_checked(from, pairing, binding);
+                }
+            }
             Stored::MayHaveATapKey(noted) => {
                 self.has_written(&noted);
                 self.makes_the_second_key(noted.is_ok());
@@ -1510,8 +1828,19 @@ impl Work {
             Stored::AlertsOver(over) => self.alerts_are_over(over),
             Stored::StoppedTold(told) => self.stopped_were_told(told),
             Stored::KeysToDelete(names) => self.keys_are_over(names),
-            Stored::RestRead(rest) => self.rest_was_read(rest, now),
+            Stored::RestRead(read, rest) => self.rest_was_read(read, rest, now),
+            Stored::LossesRead(read, losses) => self.losses_were_read(read, losses, now),
+            Stored::ChecklistsRead(reply) => self.checklists_were_read(reply, now),
+            Stored::Adding(ticket, report) => self.adding_stored(ticket, report, now),
+            Stored::ChecklistsSaved(ticket, saved) => {
+                self.checklists_were_saved(ticket, saved, now);
+            }
+            Stored::RegistrationKept(result) => self.registration_was_kept(result),
             Stored::Unpaired(unpaired) => self.was_unpaired(unpaired, now),
+            Stored::UnpairedAfterRemoval(pairing, unpaired) => {
+                self.was_unpaired_after_removal(&pairing, unpaired, now);
+            }
+            Stored::DepartureReadiness(until) => self.departure_readiness_was_read(until),
             Stored::StartedOver(over) => self.has_started_over(over, now),
         }
     }
@@ -1530,6 +1859,9 @@ impl Work {
                 // Everything that was sent before stood in the old file, too.
                 self.keeps_chats(Vec::new(), KeptCards::default(), Vec::new(), now);
                 self.features.begin_anew();
+                if let Some(meeting) = &mut self.meeting {
+                    meeting.input(Input::ReviewSeen(None), now.now());
+                }
                 if self.doing.is_some() {
                     self.begins_to_do(Found::default(), now);
                 }
@@ -1572,7 +1904,9 @@ impl Work {
             return;
         };
         let paired = meeting.paired();
-        self.begins_to_call(std::mem::take(&mut found.call_ends), &paired, now);
+        let ends = std::mem::take(&mut found.call_ends);
+        let agreed = std::mem::take(&mut found.may_call);
+        self.begins_to_call(ends, agreed, &paired, now);
         let Some(meeting) = &mut self.meeting else {
             return;
         };
@@ -1620,6 +1954,7 @@ impl Work {
     }
 
     fn opened(&mut self, start: Start, now: Time) {
+        self.file_name = start.file_name;
         self.note(Note::Cache(start.cache_start));
         self.page.change().storage_full = false;
         if let Some(aside) = start.put_aside {
@@ -1661,6 +1996,7 @@ impl Work {
             }
             meeting.metered(self.is_metered, now.now());
             meeting.input(Input::Language(self.app_language), now.now());
+            meeting.show(Input::OutboxWords(self.outbox_words.clone()), now.now());
             meeting.permissions_use_language(self.app_language);
             let seen = start
                 .seen_failures
@@ -1685,7 +2021,7 @@ impl Work {
                     OpenPage::Approval(_) => self.view == View::Approval,
                     OpenPage::Notes(_) => self.view == View::Notes,
                     OpenPage::Document(_) => self.view == View::Document,
-                    OpenPage::Card(_) => self.view == View::Account,
+                    OpenPage::Card(_) | OpenPage::SetupRequest(_) => self.view == View::Account,
                     OpenPage::Chat(_) | OpenPage::Transcript(_) => self.view == View::Chat,
                     // The chat that they lie over ended with the last core.
                     OpenPage::Step(_) | OpenPage::Search(_) => false,
@@ -1741,7 +2077,14 @@ impl Work {
                 driver.take(told(network));
             }
             let front = matches!(self.place, Place::Front);
-            meeting.link(driver, self.seed, self.network.is_some(), front, now.now());
+            meeting.link(
+                driver,
+                self.file_name.clone(),
+                self.seed,
+                self.network.is_some(),
+                front,
+                now.now(),
+            );
             if self.alerting.may_come() {
                 meeting.alerts(true, now.now());
             }
@@ -1754,6 +2097,7 @@ impl Work {
             doing.unlocked(unlocked.yeses, unlocked.records, unlocked.hires, now.now());
         });
         self.keys_are_over(unlocked.keys_to_delete);
+        self.read_departure_readiness();
         // The first page is on the screen since long ago, so nobody waits for the storage now.
         self.job(Job::ClearUp);
         self.papers.documenting.begins();
@@ -1761,12 +2105,22 @@ impl Work {
 
     /// The account or the paired computers are others now.
     pub(crate) fn join(&mut self, membership: Membership, now: Time) {
-        let was_signed_in = std::mem::replace(&mut self.membership, membership).signed_in;
+        let before = std::mem::replace(&mut self.membership, membership);
         if !self.membership.signed_in {
+            if before.signed_in {
+                self.shared.revoke_content_reports();
+            }
             self.page.change().account_address = None;
             self.page.change().own_name = None;
-        } else if !was_signed_in {
+            self.back_jobs.forget_departure_readiness();
+        } else if !before.signed_in {
             self.job(Job::AccountAddress);
+            self.read_departure_readiness();
+        } else if self.back_jobs.departs_enabled()
+            && self.membership.pairings.last() > before.pairings.last()
+        {
+            // A new pairing may have retired the departure for its computer.
+            self.read_departure_readiness();
         }
         if let Some(meeting) = &mut self.meeting {
             meeting.pair(&self.membership, now.now());
@@ -1794,17 +2148,22 @@ impl Work {
                 if self.back_waits.take().is_some() {
                     // The computers have never heard that it was away.
                     self.place = Place::Front;
+                    self.adding_front(now);
+                    self.phone_leaving_returns(now);
                     return;
                 }
-                if let Place::Back { since } = std::mem::replace(&mut self.place, Place::Front)
-                    && let Some(meeting) = &mut self.meeting
-                {
-                    meeting.front(now.steady.saturating_sub(since), now.now());
-                    self.doing(|doing| doing.front(now.now()));
-                    self.chatting(|chatting| chatting.front(now));
+                if let Place::Back { since } = std::mem::replace(&mut self.place, Place::Front) {
+                    self.adding_front(now);
+                    if let Some(meeting) = &mut self.meeting {
+                        meeting.front(now.steady.saturating_sub(since), now.now());
+                        self.doing(|doing| doing.front(now.now()));
+                        self.chatting(|chatting| chatting.front(now));
+                    }
+                    self.phone_leaving_returns(now);
                 }
             }
             Signal::Back => {
+                self.abandon_call_selection(now);
                 self.records(Line::new("the app has left the front"));
                 self.recorder().is_in_front(false);
                 // Android may end the app from now on.
@@ -1813,6 +2172,8 @@ impl Work {
                 self.tell_joining(phone_join::Event::Back, now);
                 if let Place::Front = self.place {
                     self.place = Place::Back { since: now.steady };
+                    self.adding_back(now);
+                    self.phone_leaving_goes_back();
                     if self.entrance.is_pairing() {
                         let until = now.steady.saturating_add(PAIRING_IN_THE_BACK);
                         self.back_waits = Some(until);
@@ -1829,6 +2190,8 @@ impl Work {
             }
             Signal::WorkEnds => self.job_is_cut_off(),
             Signal::Locked => {
+                self.abandon_call_selection(now);
+                self.adding_was_locked(now);
                 self.runs_nothing_when_locked();
                 self.doing(|doing| doing.was_locked(now.now()));
                 self.features.were_locked();
@@ -1843,6 +2206,7 @@ impl Work {
                 }
             }
             Signal::TimeChanged => {
+                self.time_changes = self.time_changes.wrapping_add(1);
                 self.chatting(|chatting| chatting.time_changed(now));
                 self.input(Input::Tick, now);
                 if let Some(meeting) = &mut self.meeting {
@@ -1866,6 +2230,7 @@ impl Work {
             Signal::LocalNetwork(may) => self.may_use_the_home_network(may),
             Signal::Alerts(said) => self.alerts_are(said, now),
             Signal::AccountAlert => self.tell_devices(phone_devices::Event::AlertCame, now),
+            Signal::AdditionAlert => self.notices_hear(phone_add::Heard::AlertCame, now),
             Signal::ReviewAlert(review) => {
                 self.doing(|doing| doing.review_alert(&review, now.now()));
             }
@@ -1891,6 +2256,9 @@ impl Work {
     /// The phone is in this network now.
     fn is_in(&mut self, network: Option<PhoneNetwork>, now: Time) {
         let before = std::mem::replace(&mut self.network, network);
+        if before.is_some() && self.network.is_none() {
+            self.shared.revoke_content_reports();
+        }
         let goes_on = |one: &Option<PhoneNetwork>, other: &Option<_>| match (one, other) {
             (Some(one), Some(other)) => one.goes_on_in(other),
             (None, None) => true,
@@ -1914,6 +2282,10 @@ impl Work {
             (Some(_), false) => "the phone is in another network",
         }));
         self.tells_the_network();
+        if self.network.is_some() {
+            self.notices_online(now);
+            self.adding_online(now);
+        }
         // When only addresses were added, for example those of IPv6, which come up to two seconds after the first ones, what is
         // connected stays good, and the keeper has nothing to check.
         if let Some(meeting) = self.meeting.as_mut().filter(|_| !is_kept) {

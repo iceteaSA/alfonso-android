@@ -17,9 +17,9 @@ import io.cortexkit.alfonso.bridge.OnMessage
 import io.cortexkit.alfonso.bridge.OwnAgreement
 import io.cortexkit.alfonso.bridge.PostLinks
 import io.cortexkit.alfonso.bridge.RoomPageRow
+import io.cortexkit.alfonso.bridge.RoomPost
+import io.cortexkit.alfonso.bridge.causes.MessageLook
 import io.cortexkit.alfonso.bridge.documents.Opens
-import io.cortexkit.alfonso.bridge.outbox.Message
-import io.cortexkit.alfonso.bridge.outbox.State
 import io.cortexkit.alfonso.bridge.rooms.Answered
 import io.cortexkit.alfonso.bridge.rooms.Answers
 import io.cortexkit.alfonso.bridge.rooms.Author
@@ -35,6 +35,7 @@ import io.cortexkit.alfonso.ui.Agreed
 import io.cortexkit.alfonso.ui.Answered
 import io.cortexkit.alfonso.ui.Badge
 import io.cortexkit.alfonso.ui.ButtonLook
+import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.DayLine
 import io.cortexkit.alfonso.ui.FaceOf
 import io.cortexkit.alfonso.ui.InLine
@@ -59,11 +60,14 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.saidAs
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.timed
-import io.cortexkit.alfonso.words.PostWords
+import io.cortexkit.alfonso.ui.things.OutboxActions
+import io.cortexkit.alfonso.ui.things.OutboxDetails
+import io.cortexkit.alfonso.ui.things.onMessage
+import io.cortexkit.alfonso.ui.things.outboxLink
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.RoomWords
 import io.cortexkit.alfonso.words.Sentence
-import io.cortexkit.alfonso.words.Timed
 import io.cortexkit.alfonso.written.OnWords
 import io.cortexkit.alfonso.written.OpensWhat
 import io.cortexkit.alfonso.written.PeopleOf
@@ -79,7 +83,7 @@ import io.cortexkit.alfonso.written.WrittenWords
  */
 @Composable
 internal fun OneRow(
-    row: RoomPageRow, begins: Long?, isBelowOwn: Boolean, canPost: Boolean, answers: Boolean, links: PostLinks?, known: Known, words: PostWords, does: (OnRoomPage) -> Unit,
+    row: RoomPageRow, begins: Long?, isBelowOwn: Boolean, canPost: Boolean, offered: Offered, links: PostLinks?, known: Known, actions: OutboxActions?, does: (OnRoomPage) -> Unit,
     goes: (ToRoom) -> Unit,
 ) {
     Counts.now?.let { it.rows++ }
@@ -89,9 +93,9 @@ internal fun OneRow(
             timed { now -> clock.dayName(begins, now) }?.let { DayLine(it) }
         }
         when (row) {
-            is RoomPageRow.Waits -> Waits(row, isBelowOwn, words, does, goes)
+            is RoomPageRow.Waits -> Waits(row, isBelowOwn, actions, does, goes)
             is RoomPageRow.There -> when (val what = row.row.what) {
-                is Shown.Post -> OnePost(what.post, row.row.at, row.agreement, canPost, answers, links, known, does, goes)
+                is Shown.Post -> OnePost(what.post, row.row.at, row.agreement, canPost, offered, links, known, does, goes)
                 is Shown.Happened -> QuietLine(say(RoomWords.row(what)!!), (what.happened as? Happened.Agreed)?.agreement?.note?.takeIf { it.isNotBlank() }?.let(::own))
                 is Shown.Unreadable -> Unreadable(what, row.row.at, known)
                 is Shown.Gap -> MissingRows(say(RoomWords.row(what)!!), what.isComing) { does(OnRoomPage.Older((row.row.key as RowKey.Gap).after)) }
@@ -110,11 +114,11 @@ internal fun RoomPageRow?.isOwn(): Boolean = when (this) {
 
 @Composable
 private fun OnePost(
-    post: PostRow, at: Long?, agreement: OwnAgreement, canPost: Boolean, answers: Boolean, links: PostLinks?, known: Known, does: (OnRoomPage) -> Unit, goes: (ToRoom) -> Unit,
+    post: PostRow, at: Long?, agreement: OwnAgreement, canPost: Boolean, offered: Offered, links: PostLinks?, known: Known, does: (OnRoomPage) -> Unit, goes: (ToRoom) -> Unit,
 ) {
     val isOwn = post.author.who == Who.You
     val time = clock().let { clock -> remember(at, clock) { at?.let { own(clock.time(it)) } } }
-    val items = held(post, agreement, canPost, answers, does, goes)
+    val items = held(post, agreement, canPost, offered, does, goes)
     PostPlace(
         if (isOwn || !post.begins) null else byOf(post.author, time, known), isOwn, isFirst = post.begins,
         below = if (!isOwn || !post.ends || time == null) null else ({ OwnTime(time) }),
@@ -140,15 +144,17 @@ private fun OnePost(
 
 /** What a long press offers. What can't be done isn't there: agreeing twice, or anything in a room that takes nothing from the person. */
 @Composable
-private fun held(post: PostRow, agreement: OwnAgreement, canPost: Boolean, answers: Boolean, does: (OnRoomPage) -> Unit, goes: (ToRoom) -> Unit): List<MenuItem> {
+private fun held(post: PostRow, agreement: OwnAgreement, canPost: Boolean, offered: Offered, does: (OnRoomPage) -> Unit, goes: (ToRoom) -> Unit): List<MenuItem> {
     val reply = say(R.string.room_reply)
     val agree = say(RoomWords.agreement(agreement))
     val copy = say(R.string.copy)
-    return remember(post, agreement, canPost, answers, reply, agree, copy, does, goes) {
+    val report = say(R.string.report_open)
+    return remember(post, agreement, canPost, offered, reply, agree, copy, report, does, goes) {
         listOfNotNull(
-            if (canPost && answers) MenuItem(reply, Sign.Reply) { goes(ToRoom.Answer(post.seq, post.author.name, beginning(post.words.text))) } else null,
+            if (canPost && offered.answers) MenuItem(reply, Sign.Reply) { goes(ToRoom.Answer(post.seq, post.author.name, beginning(post.words.text))) } else null,
             if (canPost && agreement != OwnAgreement.Stands) MenuItem(agree, Sign.Agree, press = if (agreement == OwnAgreement.UnderWay) Press.UnderWay else Press.Yes) { does(OnRoomPage.Agrees(post.seq)) } else null,
             if (post.words.text.isNotBlank()) MenuItem(copy, Sign.Copy) { goes(ToRoom.Copy(post.words.text)) } else null,
+            if (offered.reports && post.author.who is Who.Member && post.words.text.isNotBlank()) MenuItem(report, Sign.Flag) { goes(ToRoom.Report(post.words.text)) } else null,
         )
     }
 }
@@ -263,10 +269,10 @@ private fun Unreadable(what: Shown.Unreadable, at: Long?, known: Known) {
 
 /** A post of the person that the room doesn't have yet. */
 @Composable
-private fun Waits(row: RoomPageRow.Waits, isBelowOwn: Boolean, words: PostWords, does: (OnRoomPage) -> Unit, goes: (ToRoom) -> Unit) {
+private fun Waits(row: RoomPageRow.Waits, isBelowOwn: Boolean, actions: OutboxActions?, does: (OnRoomPage) -> Unit, goes: (ToRoom) -> Unit) {
     val copy = say(R.string.copy)
     val items = remember(row.post.text, copy, goes) { listOf(MenuItem(copy, Sign.Copy) { goes(ToRoom.Copy(row.post.text)) }) }
-    PostPlace(null, isOwn = true, isFirst = !isBelowOwn, below = { HowItStands(row.post, words) { does(OnRoomPage.WithPost(OnPost(row.post.id, it))) } }) {
+    PostPlace(null, isOwn = true, isFirst = !isBelowOwn, below = { HowItStands(row.post, actions) { does(OnRoomPage.WithPost(OnPost(row.post.id, it))) } }) {
         PostCard(isOwn = true, items) {
             WrittenWords(row.written, opens = OpensWhat.WebOnly, isNarrow = true) { what ->
                 when (what) {
@@ -282,28 +288,29 @@ private fun Waits(row: RoomPageRow.Waits, isBelowOwn: Boolean, words: PostWords,
 
 /** Why a post hasn't arrived, and what the person can do about it. */
 @Composable
-internal fun HowItStands(post: Message, words: PostWords, does: (OnMessage) -> Unit) {
-    val state = post.state
-    val title = timed { now -> words.state(post, now)?.let { Timed(it.title, it.changesAt) } }
-    val text = timed { now -> words.state(post, now)?.let { heading -> heading.text?.let { Timed(it, heading.changesAt) } } }
-    if (title == null) {
+internal fun HowItStands(post: RoomPost, actions: OutboxActions?, does: (OnMessage) -> Unit) {
+    val state = post.standing
+    val reason = state.says
+    if (reason == null) {
         val clock = clock()
         // The computer has it. The room shows it in a moment.
         OwnTime(own(clock.time(post.written)))
         return
     }
+    val help = outboxLink(reason.helps, post.helpOn, actions)
     Column(Modifier.padding(top = 3.dp, end = 2.dp), Arrangement.spacedBy(2.dp), Alignment.End) {
         Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
-            if (state == State.OnItsWay) Wheel(12.dp)
-            Paragraph(title, Letters.Meta, if (state is State.Stopped) Tone.Brick else Tone.Soft)
+            if (state.stands == MessageLook.OnItsWay) Wheel(12.dp)
+            Paragraph(say(reason.title), Letters.Meta, if (state.stands == MessageLook.Stopped) Tone.Brick else Tone.Soft)
         }
-        if (text != null) Paragraph(text, Letters.Small)
-        val offers = post.offers
-        if (offers.tryNow || offers.sendAgain || offers.edit || offers.delete) InLine {
-            if (offers.tryNow) SmallButton(say(R.string.try_now), { does(OnMessage.TryNow) })
-            if (offers.sendAgain) SmallButton(say(R.string.offer_send_again), { does(OnMessage.SendAgain) })
-            if (offers.edit) SmallButton(say(R.string.offer_edit), { does(OnMessage.Edit) })
-            if (offers.delete) SmallButton(say(R.string.delete), { does(OnMessage.Delete) }, look = ButtonLook.DangerPlain)
+        reason.text?.let { Paragraph(say(it), Letters.Small) }
+        help?.let { (label, open) -> TextLink(label, open) }
+        val buttons = state.buttons.mapNotNull { (command, label) -> command.onMessage()?.let { it to label } }
+        if (buttons.isNotEmpty()) InLine {
+            for ((action, label) in buttons) {
+                SmallButton(say(label), { does(action) }, look = if (action == OnMessage.Delete) ButtonLook.DangerPlain else ButtonLook.Plain)
+            }
         }
+        if (state.stands == MessageLook.Stopped && !reason.details.isNullOrBlank()) OutboxDetails(state.code, reason.details, actions, showDetails = false)
     }
 }

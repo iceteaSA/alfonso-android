@@ -1,0 +1,11 @@
+sheet “billing@example.com adresinin ataması kaldırılsın mı?”  0,64 360x756
+heading “billing@example.com adresinin ataması kaldırılsın mı?”  22,90 316x127
+    22,90 316x127 in 3 lines billing@example.com adresinin ataması kaldırılsın mı?
+text “Mira bu adrese gelen e-postalardan artık haberdar olmaz ve bunları açamaz. Sohbetlerinde zaten olanlar kalır. Posta kutusunun tamamına erişimi kendiliğinden geri gelmez.”  22,233 316x317.3
+    22,233 316x317.3 in 8 lines Mira bu adrese gelen e-postalardan artık haberdar olmaz ve bunları açamaz. Sohbetlerinde zaten olanlar kalır. Posta kutusunun tamamına erişimi kendiliğinden geri gelmez.
+text “Birch bunu yeniden bağlandığında öğrenir.”  22,562.3 316x69.7
+    22,562.3 316x79.3 in 2 lines Birch bunu yeniden bağlandığında öğrenir.
+button “Atamayı kaldır”  16,632 328x67
+    89,647 182x37 Atamayı kaldır
+button “Vazgeç”  16,709 328x67
+    133.7,724 92.7x37 Vazgeç

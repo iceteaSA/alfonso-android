@@ -27,6 +27,8 @@ sealed interface PageState {
         init {
             require(files.any { it.number == entry }) { "the page itself isn't in the list" }
         }
+
+        internal fun withoutNetwork() = Ready(files, entry, network = false, fully, leftOut, detail)
     }
 
     /** It can't be shown, and asking again gives the same answer. [reason] is a finished sentence. */
@@ -46,6 +48,9 @@ enum class PageWish {
     /** The person has said yes to 3D graphics and WebAssembly for this page. The page does it by itself; the app only remembers it. */
     FULLY,
     TRY_AGAIN,
+
+    /** "Leave" in the line above a page of the demo. The page has closed itself already. */
+    LEAVE_DEMO,
 }
 
 private const val KIND = "kind"

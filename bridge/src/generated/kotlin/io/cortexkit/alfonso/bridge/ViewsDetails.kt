@@ -12,7 +12,10 @@ import io.cortexkit.alfonso.bridge.details.WorkRow
 
 /** What is new on the page of a Fonso's history. Three lists are finished, and the screen shows one of them. */
 data class DetailsNews(
-    /** The work that the Fonso has given to others: what runs, then what is paused, then everything else. */
+    /**
+     * The work that the Fonso has given to others: what runs, what waits to start, what is paused, then everything
+     * else.
+     */
     val work: ListChange<WorkLine>,
     /** The open questions, and what else waits for the person at this Fonso, in the order of the bell. */
     val open: ListChange<NeedsRow>,
@@ -38,6 +41,9 @@ data class WorkLine(
 enum class WorkPart {
     /** It's open, and nobody has paused it. */
     Running,
+
+    /** It is waiting to start. */
+    Waiting,
 
     /** Somebody has paused it. */
     Paused,
@@ -89,9 +95,10 @@ data class WorkFacts(
     val list: ListFacts,
     val kinds: List<KindChoice>,
     val chosen: io.cortexkit.alfonso.bridge.details.WorkKind?,
-    val runs: Long?,
+    val active: Long?,
     val runningCount: Long?,
     val pausedCount: Long?,
+    val waitingCount: Long?,
 )
 
 /** How a list stands. */

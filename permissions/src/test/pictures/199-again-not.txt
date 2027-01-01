@@ -1,22 +1,22 @@
 button “Back”  14,38 44x44
 heading “Juniper”  130.7,44 98.7x32
     170.7,50.3 58.7x19.7 Juniper
-text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, home-pc, Nothing was changed. Verifying it’s you didn’t complete.”  32,106 200.3x153
+text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, home-pc, home-pc: Nothing was changed. Verifying it’s you didn’t complete.”  32,106 200.3x153
     32,106 128.3x21 Send mail as Mila
     32,127 200.3x40 in 2 lines Account: mila@harbour.example
     32,167 174x20 To: press@harbour.example
     32,187 68.7x18 Not allowed
     32,205 52.7x18 home-pc
-    32,223 200.3x36 in 2 lines Nothing was changed. Verifying it’s you didn’t complete.
+    32,223 200.3x36 in 2 lines home-pc: Nothing was changed. Verifying it’s you didn’t complete.
 button “Allow again…, Send mail as Mila, Allow again…”  244.3,172.3 83.7x20
     244.3,172.3 83.7x20 Allow again…
-text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, home-pc, Couldn’t allow this again. It’s still not allowed.”  32,299 200.3x153
+text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, home-pc, home-pc: Couldn’t allow this again. It’s still not allowed.”  32,299 200.3x153
     32,299 128.3x21 Send mail as Mila
     32,320 200.3x40 in 2 lines Account: mila@harbour.example
     32,360 174x20 To: press@harbour.example
     32,380 68.7x18 Not allowed
     32,398 52.7x18 home-pc
-    32,416 200.3x36 in 2 lines Couldn’t allow this again. It’s still not allowed.
+    32,416 200.3x36 in 2 lines home-pc: Couldn’t allow this again. It’s still not allowed.
 button “Allow again…, Send mail as Mila, Allow again…”  244.3,365.3 83.7x20
     244.3,365.3 83.7x20 Allow again…
 text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, home-pc, home-pc couldn’t be reached. Nothing was changed.”  32,492 200.3x153

@@ -1,0 +1,29 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x42.3
+    22,100 270x42.3 harbour-walk #14
+button “Close”  302,92 44x44
+text “Last run failed · 2 min ago”  22,150.3 314x35.3
+    38,150.3 298x35.3 Last run failed · 2 min ago
+text “The program isn’t running.”  22,193.7 301x37.3
+    22,193.7 301x37.3 The program isn’t running.
+button “Wakes Juniper when somebody comments on the pull request or its checks end., More”  22,239 316x112
+    22,239 316x74.7 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+    22,313.7 60.7x37.3 More
+text “Wakes, Juniper”  16,365 328x62
+    32,377.7 76.7x37.3 Wakes
+    232.7,377 95.3x37 Juniper
+text “When, A pull request gets feedback”  16,427 328x98
+    32,439.7 65.3x37.3 When
+    109.3,439 218.7x74 in 2 lines A pull request gets feedback
+text “Set up by, Juniper”  16,525 328x62
+    32,537.7 106.3x37.3 Set up by
+    232.7,537 95.3x37 Juniper
+text “Computer, home-pc”  16,587 328x62
+    32,599.7 114.3x37.3 Computer
+    215.7,599 112.3x37 home-pc
+heading “RUNS”  22,677 74.7x35.3
+    22,677 74.7x35.3 RUNS
+text “Last 20 runs, 3 failed”  16,720.3 328x62
+    32,733 142.7x37.3 Last 20 runs
+    234.7,732.3 93.3x37 3 failed
+text “Last failure, Today at 2:04 PM”  16,782.3 328x3.7

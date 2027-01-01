@@ -10,10 +10,11 @@ phone-causes = { path = "../phone-causes" }
 # For the names of computers and Fonsos, and for how a call has ended.
 chat-outbox.workspace = true
 # What this has in common with every other upload in pieces.
-phone-pieces = { path = "../phone-pieces" }
+upload-pieces.workspace = true
 phone-wire = { path = "../phone-wire" }
 serde.workspace = true
 serde_json.workspace = true
+speech-hints.workspace = true
 
 [dev-dependencies]
 # For the checksums of the recorded samples.

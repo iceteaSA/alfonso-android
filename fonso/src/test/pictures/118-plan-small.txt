@@ -13,12 +13,10 @@ button “Read a file, Agent Foundational Toolkit, Changed”, folded  16,304 28
     32,316 76x21 Read a file
     32,337 155.3x18 Agent Foundational Toolkit
     207.7,326 55.3x19 Changed
-text “Open a page, Voice and Media, Added”  16,367 288x25
-    32,379 89.7x21 Open a page
-    247.7,389 40.3x19 Added
-text “Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.”  22,392 276x54
-    22,392 276x54 in 3 lines Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.
-button “Apply on next context reduction”  16,456 288x54
-    36,462 223x42 in 2 lines Apply on next context reduction
+text “Open a page, Voice and Media, Added”  16,367 288x7
+text “Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.”  22,374 276x54
+    22,374 276x54 in 3 lines Applying now can rebuild the prompt cache and cost more. Waiting lets Juniper reuse the cache.
+button “Apply on next context reduction”  16,438 288x72
+    61,453 198x42 in 2 lines Apply on next context reduction
 button “Apply now”  16,520 288x52
     123,535.7 74.3x21 Apply now

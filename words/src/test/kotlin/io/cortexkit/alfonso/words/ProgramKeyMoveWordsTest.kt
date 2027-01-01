@@ -34,7 +34,7 @@ class ProgramKeyMoveWordsTest {
     @Test
     fun `a program that isn't ready names itself and its button`() {
         val words = ProgramWords(studio)
-        fun line(says: Says, kind: InstallKind = InstallKind.Install, button: OpenWith? = null) = Line(ComputerKey("studio"), Program.OpenCode, says, kind, button, null)
+        fun line(says: Says, kind: InstallKind = InstallKind.Install, button: OpenWith? = null) = Line(ComputerKey("studio"), Program.OpenCode, says, kind, button, null, null)
 
         val missing = line(Says.Missing, button = OpenWith.Install)
         assertEquals("Needs OpenCode 2, which isn’t on Studio.", Finished.text(words.line(missing)))

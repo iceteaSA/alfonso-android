@@ -141,6 +141,7 @@ impl Bridge {
             recorder,
             alerts: self.alerts(&opening.alerts_folder, &opening.config.app_version),
             demo_keys: source.demo_keys,
+            removes_computers: true,
         };
         let handle = self.cores.open(config, outside);
         self.beside().insert(opening.alerts_folder.clone(), handle);

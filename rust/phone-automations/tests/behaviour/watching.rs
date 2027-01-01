@@ -30,7 +30,11 @@ fn changes_are_put_over_the_list() {
         .iter()
         .map(|card| card.key.id.to_string())
         .collect();
-    assert_eq!(ids, ["b", "c", "d", "e"]);
+    assert_eq!(
+        ids,
+        ["c", "d", "e", "b"],
+        "what is paused stands on a page of its own"
+    );
     assert_eq!(phone.card(0, "b").standing, Standing::Paused { by: None });
     assert!(phone.asked(0, "flow.overview", "").is_empty());
 }
@@ -113,17 +117,17 @@ fn without_a_watch_the_list_is_read_every_half_minute() {
     let mut phone = Phone::with_offers(&[no_watch]);
     assert!(phone.watches.is_empty());
     phone.reads(0, &[flow("a")]);
-    let checked = phone.now.real;
+    let checked = phone.now;
     phone.waits(29 * SECOND);
     assert!(phone.asked(0, "flow.overview", "").is_empty());
-    assert_eq!(phone.page(home()).1.checked_at, Some(checked));
+    assert_eq!(phone.page(home()).1.checked_at, Some(checked.steady));
     phone.waits(SECOND);
     let ask = phone.takes(0, "flow.overview", "{}");
     phone.hears(ask, Came::NoAnswer);
     let Note::Silent { since, .. } = phone.notes()[0] else {
         panic!("{:?}", phone.notes());
     };
-    assert_eq!(since, Some(checked));
+    assert_eq!(since, Some(checked.real));
     assert!(phone.has(0, "a"));
     phone.waits(30 * SECOND);
     phone.reads(0, &[flow("a")]);
@@ -233,15 +237,18 @@ fn a_computer_that_goes_away_leaves_its_list_with_the_moment() {
     phone.is_told(0, &snapshot("d1", &[flow("a")]));
     phone.is_told(1, &snapshot("d1", &[flow("b")]));
     phone.waits(2 * MINUTE);
-    let last = phone.now.real;
+    let last = phone.now;
     phone.is_away(0, Reach::Connecting);
     phone.waits(MINUTE);
     let (_, facts) = phone.page(home());
-    assert_eq!((facts.checked_at, facts.notes.len()), (Some(last), 0));
+    assert_eq!(
+        (facts.checked_at, facts.notes.len()),
+        (Some(last.steady), 0)
+    );
     phone.is_away(0, Reach::Silent);
     let (lines, facts) = phone.page(home());
-    assert_eq!(lines.len(), 2);
-    assert!(matches!(facts.notes[..], [Note::Silent { since: Some(at), .. }] if at == last));
+    assert_eq!(names(&lines).len(), 2);
+    assert!(matches!(facts.notes[..], [Note::Silent { since: Some(at), .. }] if at == last.real));
     assert_eq!(facts.checked_at, None, "the other one is watched");
 }
 
@@ -288,8 +295,13 @@ fn templates_are_read_with_the_page_and_once_more_for_a_new_name() {
     phone.waits(MINUTE);
     phone.answers(0, "flow.templates", "{}", &templates(&["one", "two"]));
     assert_eq!(
-        told(&phone.page(home()).0),
-        ["[lost 1]", "[Title one 1]", "[Title two 1]"]
+        ["lost", "one", "two"].map(|name| {
+            let Head::Kind(Some(head)) = phone.page(kind(name)).1.head else {
+                panic!("no kind {name}");
+            };
+            head.title.as_str().to_owned()
+        }),
+        ["Lost", "Title one", "Title two"]
     );
     // The computer has told that it doesn't know the third one.
     phone.waits(10 * MINUTE);
@@ -310,7 +322,7 @@ fn templates_that_dont_come_are_said_not_to_be_there() {
     phone.looks(view.clone());
     assert_eq!(phone.page(view.clone()).1.empty, Some(Empty::Reading));
     let studio = |facts: &Facts| matches!(facts.notes[..], [Note::NoTemplates { .. }]);
-    for came in [Came::NoAnswer, Came::Refused("busy")] {
+    for came in [Came::NoAnswer, Came::Refused("busy", None)] {
         let ask = phone.takes(0, "flow.templates", "{}");
         phone.hears(ask, came);
         let (_, facts) = phone.page(view.clone());

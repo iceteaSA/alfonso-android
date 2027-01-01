@@ -274,6 +274,15 @@ fn joining(line: &JoiningLine) -> Words {
                 .and("wasn't done:"),
             why,
         ),
+        JoiningLine::KeyList(which, number) => {
+            let words = Words::new("joining the account: its key is checked against the")
+                .and(which)
+                .and("list of CortexKit's keys,");
+            match number {
+                Some(number) => words.and("number").number(*number),
+                None => words.and("which couldn't be read or fetched"),
+            }
+        }
         JoiningLine::ThrownAway(what) => {
             Words::new("joining the account: thrown away, because it can't be used any more:")
                 .and(what)
@@ -476,6 +485,8 @@ mod tests {
             JoiningLine::Asked("/v1/login/email/start", Some(200)),
             JoiningLine::Done("join"),
             JoiningLine::NotDone("join", word()),
+            JoiningLine::KeyList("kept", Some(1)),
+            JoiningLine::KeyList("newest", None),
             JoiningLine::ThrownAway("a request"),
             JoiningLine::PairingBegun,
             JoiningLine::Pairing("words"),

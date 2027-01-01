@@ -32,4 +32,6 @@ pub enum OnFeature {
     /// This page of a feature lies uppermost now, or, with `None`, a page of the core. To be said after each change, also after a page
     /// was opened. What the person looks at goes before everything else of the features.
     OnTop(Option<PageNumber>),
+    /// Android has reopened all the forms it brought back. A later activity in the same core doesn't start a new restoration.
+    Restored,
 }

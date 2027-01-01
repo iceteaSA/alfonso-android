@@ -9,7 +9,7 @@ use phone_hiring::{
 use serde_json::json;
 
 use crate::support::{
-    HIRING, PERSONA, Phone, change_first, opening, project, sample, words, workspace,
+    HIRING, PERSONA, Phone, at, change_first, opening, project, sample, studio, words, workspace,
 };
 
 /// Android has ended the app, and the person comes back. Nobody has a line of a hire.
@@ -81,6 +81,40 @@ fn a_hire_on_its_way_is_still_the_same_one() {
     assert_eq!(later.presses(), None);
 }
 
+#[test]
+fn a_background_hire_is_found_from_the_final_purpose_without_the_recording() {
+    let mut phone = Phone::ready(opening(workspace()));
+    phone.types(Field::Name, "Kestrel");
+    phone
+        .hiring
+        .spoken_purpose("one".into(), "Mark the harbour signs.", None);
+    let sent = phone.presses().expect("the purpose has arrived");
+    let mut later = opens_again(&phone);
+
+    let completed = Event::Hired {
+        computer: studio(),
+        key: phone.key(&sent.key),
+        facts: Arc::new(HireFacts::read(&sent.params)),
+        now: HireNow {
+            standing: Standing::Settled,
+            stage: Stage::Rests(phone_hiring::Heard::Started { fonso: None }),
+        },
+    };
+    phone.does(completed.clone());
+    assert!(phone.hiring.page().purpose.text.as_str().is_empty());
+
+    // The next process has the completed hire but no recording to replay, only the snapshot from when Android went to the back.
+    assert_eq!(
+        later.hiring.page().purpose.text.as_str(),
+        "Mark the harbour signs."
+    );
+    later.does(completed).does(Event::HiresAreKnown);
+    assert_eq!(later.last().as_deref(), Some(sent.key.as_str()));
+    assert!(later.hiring.purpose_is_done());
+    assert!(later.hiring.page().purpose.text.as_str().is_empty());
+    assert!(later.presses().is_none());
+}
+
 /// Android keeps a page when it goes to the back. If the app is killed in front, the page comes back from before the press.
 #[test]
 fn a_form_from_before_the_press_finds_its_hire() {
@@ -92,6 +126,7 @@ fn a_form_from_before_the_press_finds_its_hire() {
     assert_eq!(earlier.presses(), None);
 
     let hired = |request: &HireRequest| Event::Hired {
+        computer: studio(),
         key: phone.key(&request.key),
         facts: Arc::new(HireFacts::read(&request.params)),
         now: HireNow {
@@ -146,7 +181,7 @@ fn what_isnt_a_form_opens_none() {
     let phone = Phone::ready(opening(project()));
     let saved = phone.hiring.save();
     let text = String::from_utf8(saved.bytes().to_vec()).expect("a text");
-    let other = text.replacen("\"version\":2", "\"version\":1", 1);
+    let other = text.replacen("\"version\":3", "\"version\":1", 1);
     for bytes in ["", "{}", "[1]", &other, &text[..text.len() / 2]] {
         assert!(Hiring::restore(&Saved::new(bytes.as_bytes().to_vec())).is_none());
     }
@@ -187,6 +222,7 @@ fn a_form_that_is_filled_in_again_with_the_same_words_is_the_same_hire() {
         phone.types(Field::Name, "Kestrel");
         let sent = phone.presses().expect("it goes");
         earlier.does(Event::Hired {
+            computer: studio(),
             key: phone.key(&sent.key),
             facts: Arc::new(HireFacts::read(&sent.params)),
             now: HireNow {
@@ -269,6 +305,70 @@ fn a_form_from_before_a_hire_that_nobody_remembers_sends_the_same_one() {
     assert_eq!(key(&later), key(&phone));
 }
 
+/// A form as the app before this one has kept it, with a refusal and a hire whose answer was lost. The words and the key are what counts: a
+/// press after the update has to arrive at the same hire.
+#[test]
+fn a_form_of_the_version_before_opens_with_its_place() {
+    let mut phone = Phone::ready(opening(project()));
+    phone.types(Field::Name, "Kestrel");
+    phone.types(Field::Purpose, "The signs.");
+    phone.presses();
+    let no = br#"{"state":"refused","code":"folder_missing"}"#;
+    let refused = Stage::Rests(phone_hiring::Heard::read(no));
+    phone.stands("key-1", Standing::Settled, refused);
+    phone.does(Event::Back);
+    let sent = phone.presses().expect("it goes");
+    let kept: serde_json::Value =
+        serde_json::from_slice(phone.hiring.save().bytes()).expect("it's JSON");
+    let print = kept["last"]["print"].clone();
+    let mut old = json!({
+        "version": 2, "id": vec![3; 32],
+        "computer": "key-of-studio", "computer_name": ["studio", null],
+        "is_workspace": false, "place": "project-reef", "place_name": "Harbour walk",
+        "heads": [["agent_00000002", "Juniper"]], "folders": ["/work/harbour"],
+        "runners": [["opencode2", "OpenCode"], ["broca", "Model Runner"]],
+        "refusals": [[print, 1]], "is_hiring": false,
+    });
+    for same in [
+        "purpose",
+        "name",
+        "persona",
+        "harness",
+        "model",
+        "reports_to",
+        "creature",
+        "proposal",
+        "last",
+    ] {
+        old[same] = kept[same].clone();
+    }
+    old["last"]
+        .as_object_mut()
+        .expect("a hire")
+        .remove("computer");
+    let opens = |old: &serde_json::Value| {
+        let saved = Saved::new(old.to_string().into_bytes());
+        let mut later = Phone::with(Hiring::restore(&saved).expect("it opens"));
+        later.does(Event::HiresAreKnown);
+        later.gets_everything();
+        later
+    };
+    let mut later = opens(&old);
+    let place = later.hiring.page().place.clone().expect("its place");
+    assert_eq!((place.kind, &*place.name), (project().kind, "Harbour walk"));
+    assert_eq!(later.hiring.computer(), Some(&studio()));
+    let next = later.presses().expect("it goes");
+    assert_eq!(later.hiring.key(), phone.hiring.key());
+    assert_eq!(words(&next), words(&sent));
+
+    // A hire that was on its way is still on its page.
+    old["is_hiring"] = true.into();
+    let later = Hiring::restore(&Saved::new(old.to_string().into_bytes()));
+    assert!(later.expect("it opens").0.page().hire.is_some());
+    old["version"] = 4.into();
+    assert!(Hiring::restore(&Saved::new(old.to_string().into_bytes())).is_none());
+}
+
 #[test]
 fn another_form_and_other_words_have_other_keys() {
     let key = |opening: Opening, purpose: &str| {
@@ -280,7 +380,7 @@ fn another_form_and_other_words_have_other_keys() {
     };
     let of = |id: u8, computer: &str| Opening {
         id: [id; 32],
-        computer: computer.into(),
+        at: at(workspace(), computer),
         ..opening(workspace())
     };
     let all = [

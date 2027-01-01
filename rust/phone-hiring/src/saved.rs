@@ -4,41 +4,68 @@
 //! before a press, because the app has crashed, hires nobody a second time. What the person has read about the last hire is in it, too:
 //! once they have seen how it has ended, nobody else on the phone knows it any more.
 
-use std::collections::BTreeMap;
 use std::sync::Arc;
 
-use phone_merge::FonsoId;
+use phone_merge::{ComputerKey, FonsoId};
 use phone_pictures::Creature;
 use phone_views::{Asker, ComputerName, Face};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::answer::{Heard, Reason};
-use crate::form::{Runner, Saved};
+use crate::form::{Chosen, Runner, Saved, Where};
 use crate::hire::{HireNow, Stage};
-use crate::hiring::{Hiring, Last, Output, Parts, Pick, Proposed, print_of_the_long_parts};
+use crate::hiring::{Hiring, Last, Output, Parts, Pick, Proposed, Wish, print_of_the_long_parts};
 use crate::key::Standing;
 use crate::limits::SAVED;
-use crate::places::{Place, PlaceKind};
+use crate::places::{InWorkspace, Place, PlaceKind};
 use crate::proposal::Proposal;
 
 /// The form in which it's kept. One of another version counts as nothing.
-const VERSION: u32 = 2;
+const VERSION: u32 = 3;
 
-#[derive(Serialize, Deserialize)]
-struct Kept {
+/// The version before, in which a form always had its place, and that never changed. An update of the app may not lose what the person has
+/// written, so [`Old`] is still read.
+const WITH_A_PLACE: u32 = 2;
+
+/// What says of which version a form is.
+#[derive(Deserialize)]
+struct OfVersion {
     version: u32,
-    id: [u8; 32],
+}
+
+/// The place as version 2 kept it, beside everything else.
+#[derive(Deserialize)]
+struct Old {
     computer: String,
     computer_name: (String, Option<String>),
     is_workspace: bool,
     place: String,
     place_name: String,
-    /// The head of the project, or the heads of the workspace. Their pictures come back with the lists.
     heads: Vec<(String, Option<String>)>,
     folders: Vec<String>,
     runners: Vec<(String, String)>,
+}
+
+/// The rest of version 2, whose members are still called the same. Its refusals were all of its one computer.
+#[derive(Deserialize)]
+struct OldRest {
+    refusals: Vec<(u64, u32)>,
+}
+
+#[derive(Serialize, Deserialize)]
+struct Kept {
+    version: u32,
+    id: [u8; 32],
+    #[serde(default)]
+    at: KeptAt,
+    #[serde(default)]
+    made_name: Option<String>,
+    #[serde(default)]
+    wish: KeptWish,
     purpose: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    said: Vec<String>,
     name: String,
     persona: KeptPersona,
     harness: String,
@@ -47,8 +74,207 @@ struct Kept {
     creature: (String, u32, [u8; 32]),
     proposal: Option<KeptProposal>,
     last: Option<KeptHire>,
-    refusals: Vec<(u64, u32)>,
+    /// By the computer and the print of what was sent.
+    #[serde(default)]
+    refused: Vec<(String, u64, u32)>,
     is_hiring: bool,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    register: Option<KeptRegister>,
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum KeptRegister {
+    Unanswered,
+    Made,
+}
+
+#[derive(Default, Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum KeptAt {
+    #[default]
+    Nowhere,
+    Workspace(KeptWorkspace),
+    Here {
+        computer: String,
+        computer_name: (String, Option<String>),
+        is_workspace: bool,
+        place: String,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        new: Option<Box<(crate::NewProject, crate::NewWorkspace)>>,
+        place_name: String,
+        workspace: Box<KeptWorkspace>,
+        /// The head of the project if it has one, or the heads of the workspace. Their pictures come back with the lists.
+        heads: Vec<(String, Option<String>)>,
+        folders: Vec<String>,
+        has_own_folder: bool,
+        runners: Vec<(String, String)>,
+    },
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(rename_all = "snake_case")]
+enum KeptWorkspace {
+    Unknown,
+    Nowhere,
+    In(String, String),
+}
+
+#[derive(Default, Serialize, Deserialize)]
+struct KeptWish {
+    persona: Option<String>,
+    harness: Option<String>,
+    model: Option<(String, String, String)>,
+    reports_to: Option<String>,
+}
+
+impl KeptWorkspace {
+    fn of(workspace: &InWorkspace) -> Self {
+        match workspace {
+            InWorkspace::Unknown => Self::Unknown,
+            InWorkspace::Nowhere => Self::Nowhere,
+            InWorkspace::In { id, name } => Self::In(id.clone(), name.to_string()),
+        }
+    }
+
+    fn back(self) -> InWorkspace {
+        match self {
+            Self::Unknown => InWorkspace::Unknown,
+            Self::Nowhere => InWorkspace::Nowhere,
+            Self::In(id, name) => InWorkspace::In {
+                id,
+                name: name.into(),
+            },
+        }
+    }
+}
+
+impl From<Old> for KeptAt {
+    fn from(old: Old) -> Self {
+        Self::Here {
+            workspace: Box::new(match old.is_workspace {
+                true => KeptWorkspace::In(old.place.clone(), old.place_name.clone()),
+                false => KeptWorkspace::Unknown,
+            }),
+            computer: old.computer,
+            computer_name: old.computer_name,
+            is_workspace: old.is_workspace,
+            place: old.place,
+            new: None,
+            place_name: old.place_name,
+            heads: old.heads,
+            folders: old.folders,
+            has_own_folder: false,
+            runners: old.runners,
+        }
+    }
+}
+
+impl KeptAt {
+    fn of(at: &Where) -> Self {
+        let chosen = match at {
+            Where::Nowhere => return Self::Nowhere,
+            Where::Workspace(its) => return Self::Workspace(KeptWorkspace::of(its)),
+            Where::Here(chosen) => chosen,
+        };
+        let asker = |asker: &Asker| {
+            let name = asker.name.as_deref().map(str::to_owned);
+            (asker.fonso.as_str().to_owned(), name)
+        };
+        let (is_workspace, place, heads, new) = match &chosen.place.kind {
+            PlaceKind::Project { id, head } => {
+                (false, id.as_str(), head.iter().map(asker).collect(), None)
+            }
+            PlaceKind::Workspace { id, heads } => {
+                (true, id.as_str(), heads.iter().map(asker).collect(), None)
+            }
+            PlaceKind::New { project, workspace } => (
+                false,
+                "",
+                Vec::new(),
+                Some(Box::new((project.clone(), workspace.clone()))),
+            ),
+        };
+        let name = &chosen.computer_name;
+        let folders = chosen.place.folders.iter();
+        Self::Here {
+            computer: chosen.computer.as_str().to_owned(),
+            computer_name: (
+                name.name.to_string(),
+                name.mark.as_deref().map(str::to_owned),
+            ),
+            is_workspace,
+            place: place.to_owned(),
+            new,
+            place_name: chosen.place.name.to_string(),
+            workspace: Box::new(KeptWorkspace::of(&chosen.place.workspace)),
+            heads,
+            folders: folders.map(|it| it.to_string()).collect(),
+            has_own_folder: chosen.place.has_own_folder,
+            runners: (chosen.runners.iter())
+                .map(|runner| (runner.harness.to_string(), runner.name.to_string()))
+                .collect(),
+        }
+    }
+
+    fn back(self) -> Where {
+        let Self::Here {
+            computer,
+            computer_name: (name, mark),
+            is_workspace,
+            place,
+            new,
+            place_name,
+            workspace,
+            heads,
+            folders,
+            has_own_folder,
+            runners,
+        } = self
+        else {
+            return match self {
+                Self::Workspace(its) => Where::Workspace(its.back()),
+                Self::Nowhere | Self::Here { .. } => Where::Nowhere,
+            };
+        };
+        let mut heads = heads.into_iter().map(|(id, name)| Asker {
+            fonso: FonsoId::from(id),
+            name: name.map(Into::into),
+            face: Face::default(),
+        });
+        Where::Here(Box::new(Chosen {
+            computer: computer.into(),
+            computer_name: Arc::new(ComputerName {
+                name: name.into(),
+                mark: mark.map(Into::into),
+            }),
+            place: Place {
+                kind: match (new.map(|draft| *draft), is_workspace) {
+                    (Some((project, workspace)), _) => PlaceKind::New { project, workspace },
+                    (None, true) => PlaceKind::Workspace {
+                        id: place,
+                        heads: heads.collect(),
+                    },
+                    (None, false) => PlaceKind::Project {
+                        id: place,
+                        head: heads.next(),
+                    },
+                },
+                name: place_name.into(),
+                workspace: workspace.back(),
+                folders: folders.into_iter().map(Into::into).collect(),
+                has_own_folder,
+            },
+            reports_to: None,
+            taken_names: Vec::new(),
+            runners: (runners.into_iter())
+                .map(|(harness, name)| Runner {
+                    harness: harness.into(),
+                    name: name.into(),
+                })
+                .collect(),
+        }))
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -69,6 +295,9 @@ struct KeptProposal {
 #[derive(Serialize, Deserialize)]
 struct KeptHire {
     key: String,
+    /// Version 2 doesn't say it: there it's the one of the form.
+    #[serde(default)]
+    computer: Option<String>,
     print: u64,
     refusals: u32,
     standing: Standing,
@@ -148,34 +377,21 @@ impl Hiring {
     }
 
     fn kept(&self) -> Kept {
-        let asker = |asker: &Asker| {
-            let name = asker.name.as_deref().map(str::to_owned);
-            (asker.fonso.as_str().to_owned(), name)
-        };
-        let (is_workspace, place, heads) = match &self.place.kind {
-            PlaceKind::Project { id, head } => (false, id.clone(), vec![asker(head)]),
-            PlaceKind::Workspace { id, heads } => {
-                (true, id.clone(), heads.iter().map(asker).collect())
-            }
-        };
-        let name = &self.computer_name;
+        let word = |word: &Arc<str>| word.to_string();
         Kept {
             version: VERSION,
             id: self.id,
-            computer: self.computer.as_str().to_owned(),
-            computer_name: (
-                name.name.to_string(),
-                name.mark.as_deref().map(str::to_owned),
-            ),
-            is_workspace,
-            place,
-            place_name: self.place.name.to_string(),
-            heads,
-            folders: self.place.folders.iter().map(|it| it.to_string()).collect(),
-            runners: (self.runners.iter())
-                .map(|runner| (runner.harness.to_string(), runner.name.to_string()))
-                .collect(),
+            at: KeptAt::of(&self.at),
+            made_name: self.made_name.clone(),
+            wish: KeptWish {
+                persona: self.wish.persona.clone(),
+                harness: self.wish.harness.as_ref().map(word),
+                model: (self.wish.model.as_ref())
+                    .map(|(harness, provider, model)| (word(harness), word(provider), word(model))),
+                reports_to: (self.wish.reports_to.as_ref()).map(|id| id.as_str().to_owned()),
+            },
             purpose: self.purpose.text.as_str().to_owned(),
+            said: self.said.clone(),
             name: self.name.text.as_str().to_owned(),
             persona: match &self.persona {
                 Pick::Everywhere => KeptPersona::Everywhere,
@@ -198,6 +414,7 @@ impl Hiring {
             }),
             last: self.last.as_ref().map(|last| KeptHire {
                 key: last.key.clone(),
+                computer: Some(last.computer.as_str().to_owned()),
                 print: last.print,
                 refusals: last.refusals,
                 standing: last.standing.clone(),
@@ -206,12 +423,17 @@ impl Hiring {
                     .filter(|_| self.is_hiring)
                     .and_then(KeptEnd::of),
             }),
-            refusals: self
-                .refusals
-                .iter()
-                .map(|(print, count)| (*print, *count))
+            refused: (self.refusals.iter())
+                .map(|((computer, print), count)| (computer.as_str().to_owned(), *print, *count))
                 .collect(),
             is_hiring: self.is_hiring,
+            register: match self.register {
+                Some(crate::RegisterStatus::Making { .. } | crate::RegisterStatus::Unknown) => {
+                    Some(KeptRegister::Unanswered)
+                }
+                Some(crate::RegisterStatus::Made(_)) => Some(KeptRegister::Made),
+                _ => None,
+            },
         }
     }
 
@@ -219,26 +441,32 @@ impl Hiring {
     ///
     /// Nothing can be sent before [`Event::HiresAreKnown`](crate::Event::HiresAreKnown): the form can have been sent already. If a hire
     /// was on its way, the page says so until then.
+    /// An older snapshot can still hold the text of a form that ended. It is just form text now; a snapshot taken after pressing Hire
+    /// has the final purpose and can recognize the completed hire even after its recordings have gone.
     pub fn restore(saved: &Saved) -> Option<(Self, Output)> {
-        let kept: Kept = serde_json::from_slice(saved.bytes()).ok()?;
-        if kept.version != VERSION {
+        let OfVersion { version } = serde_json::from_slice(saved.bytes()).ok()?;
+        let mut kept: Kept = match version {
+            VERSION | WITH_A_PLACE => serde_json::from_slice(saved.bytes()).ok()?,
+            _ => return None,
+        };
+        if version == WITH_A_PLACE {
+            let old: Old = serde_json::from_slice(saved.bytes()).ok()?;
+            let rest: OldRest = serde_json::from_slice(saved.bytes()).ok()?;
+            let refused = rest.refusals.into_iter();
+            kept.refused = refused
+                .map(|(print, count)| (old.computer.clone(), print, count))
+                .collect();
+            kept.at = old.into();
+        }
+        let at = kept.at.back();
+        let home = match &at {
+            Where::Here(chosen) => Some(chosen.computer.clone()),
+            Where::Nowhere | Where::Workspace(_) => None,
+        };
+        if kept.is_hiring && home.is_none() {
+            // This app never writes it, and nobody could say what is hired where.
             return None;
         }
-        let asker = |(id, name): &(String, Option<String>)| Asker {
-            fonso: FonsoId::from(id.as_str()),
-            name: name.as_deref().map(Arc::from),
-            face: Face::default(),
-        };
-        let kind = match kept.is_workspace {
-            true => PlaceKind::Workspace {
-                id: kept.place,
-                heads: kept.heads.iter().map(asker).collect(),
-            },
-            false => PlaceKind::Project {
-                id: kept.place,
-                head: kept.heads.first().map(asker)?,
-            },
-        };
         let proposal = match kept.proposal {
             None => None,
             Some(proposal) => Some(Proposed {
@@ -256,22 +484,16 @@ impl Hiring {
         });
         let mut form = Self::with(Parts {
             id: kept.id,
-            computer: kept.computer.into(),
-            computer_name: Arc::new(ComputerName {
-                name: kept.computer_name.0.into(),
-                mark: kept.computer_name.1.map(Into::into),
-            }),
-            place: Place {
-                kind,
-                name: kept.place_name.into(),
-                folders: kept.folders.into_iter().map(Into::into).collect(),
+            at,
+            made_name: kept.made_name,
+            wish: Wish {
+                persona: kept.wish.persona,
+                harness: kept.wish.harness.map(Into::into),
+                model: (kept.wish.model).map(|(harness, provider, model)| {
+                    (harness.into(), provider.into(), model.into())
+                }),
+                reports_to: kept.wish.reports_to.map(FonsoId::from),
             },
-            runners: (kept.runners.into_iter())
-                .map(|(harness, name)| Runner {
-                    harness: harness.into(),
-                    name: name.into(),
-                })
-                .collect(),
             proposal,
             purpose: kept.purpose.into(),
             name: kept.name.into(),
@@ -288,19 +510,38 @@ impl Hiring {
                 version,
                 seed,
             },
-            last: last.map(|last| Last {
-                key: last.key,
-                print: last.print,
-                refusals: last.refusals,
-                standing: last.standing,
-                instead_of: last.instead_of,
+            last: last.and_then(|last| {
+                let computer = last.computer.map(ComputerKey::from).or(home)?;
+                Some(Last {
+                    key: last.key,
+                    computer,
+                    print: last.print,
+                    refusals: last.refusals,
+                    standing: last.standing,
+                    instead_of: last.instead_of,
+                })
             }),
-            refusals: BTreeMap::from_iter(kept.refusals),
+            refusals: (kept.refused.into_iter())
+                .map(|(computer, print, count)| ((computer.into(), print), count))
+                .collect(),
             is_hiring: kept.is_hiring,
             now,
         });
+        form.said = kept.said;
         form.is_checking = true;
         form.is_restored = true;
+        if let Where::Here(chosen) = &form.at {
+            form.register = match (kept.register, &chosen.place.kind) {
+                // A saved press never sends anything by itself after Android has ended the app.
+                (Some(KeptRegister::Unanswered), PlaceKind::New { .. }) => {
+                    Some(crate::RegisterStatus::Unknown)
+                }
+                (Some(KeptRegister::Made), PlaceKind::Project { .. }) => {
+                    Some(crate::RegisterStatus::Made(chosen.place.name.clone()))
+                }
+                _ => None,
+            };
+        }
         Some(form.begins())
     }
 }

@@ -1,0 +1,150 @@
+{
+  "input": {
+    "pattern": "waterline",
+    "path": "field-notes"
+  },
+  "record": {
+    "outcome": "success",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "pattern": "waterline",
+    "folder": "field-notes",
+    "shownFiles": 3,
+    "shownHits": 3,
+    "coverage": "complete",
+    "totalFiles": 3,
+    "totalHits": 3
+  },
+  "completion": null,
+  "detail": {
+    "files": [
+      {
+        "path": "field-notes/cypress.txt",
+        "hits": [
+          {
+            "line": 1,
+            "text": "waterline near the footpath",
+            "spans": [
+              [
+                0,
+                9
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "path": "field-notes/alder.txt",
+        "hits": [
+          {
+            "line": 1,
+            "text": "waterline near the footpath",
+            "spans": [
+              [
+                0,
+                9
+              ]
+            ]
+          }
+        ]
+      },
+      {
+        "path": "field-notes/birch.txt",
+        "hits": [
+          {
+            "line": 1,
+            "text": "waterline near the footpath",
+            "spans": [
+              [
+                0,
+                9
+              ]
+            ]
+          }
+        ]
+      }
+    ],
+    "wholeOutput": true,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "folder": "field-notes"
+  },
+  "output": "field-notes/cypress.txt\n1: waterline near the footpath\n\nfield-notes/alder.txt\n1: waterline near the footpath\n\nfield-notes/birch.txt\n1: waterline near the footpath\n\nFound 3 matches across 3 files",
+  "isError": false,
+  "tool": "grep",
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "waterline",
+        "subtitle": "field-notes"
+      }
+    },
+    {
+      "component": "ToolText",
+      "props": {
+        "text": "3 matches in 3 files",
+        "tone": "muted"
+      }
+    },
+    {
+      "component": "Matches",
+      "props": {
+        "groups": [
+          {
+            "title": "field-notes/cypress.txt",
+            "subtitle": null,
+            "open": "file:field-notes/cypress.txt",
+            "lines": [
+              {
+                "n": 1,
+                "text": "waterline near the footpath",
+                "spans": [
+                  {
+                    "start": 0,
+                    "end": 9
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "field-notes/alder.txt",
+            "subtitle": null,
+            "open": "file:field-notes/alder.txt",
+            "lines": [
+              {
+                "n": 1,
+                "text": "waterline near the footpath",
+                "spans": [
+                  {
+                    "start": 0,
+                    "end": 9
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "title": "field-notes/birch.txt",
+            "subtitle": null,
+            "open": "file:field-notes/birch.txt",
+            "lines": [
+              {
+                "n": 1,
+                "text": "waterline near the footpath",
+                "spans": [
+                  {
+                    "start": 0,
+                    "end": 9
+                  }
+                ]
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

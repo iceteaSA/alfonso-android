@@ -106,23 +106,23 @@ internal fun CheckBox(on: Boolean, isPartlyOn: Boolean = false, paleTick: Boolea
 
 /** A round one, for one of several things. */
 @Composable
-internal fun ChoiceRing(on: Boolean) {
+internal fun ChoiceRing(on: Boolean, tone: Tone = Tone.Amber) {
     val look = colors
     Spacer(
         Modifier.size(20.dp).drawBehind {
-            if (on) drawCircle(look.amber, size.width / 2 - 2.5.dp.toPx(), style = Stroke(5.dp.toPx())) else ring(look.faint, CornerRadius(size.width / 2))
+            if (on) drawCircle(tone.color(look), size.width / 2 - 2.5.dp.toPx(), style = Stroke(5.dp.toPx())) else ring(look.faint, CornerRadius(size.width / 2))
         },
     )
 }
 
-/** For things that go out together, as in sharing. */
+/** For things that go out together, as in sharing. In [Tone.Moss] for something that is done. */
 @Composable
-internal fun TickMark(on: Boolean) {
+internal fun TickMark(on: Boolean, tone: Tone = Tone.Ink) {
     val look = colors
     Spacer(
         Modifier.size(22.dp).drawBehind {
-            if (on) drawCircle(look.ink) else ring(look.faint, CornerRadius(size.width / 2))
-            if (on) tick(look.paper)
+            if (on) drawCircle(tone.color(look)) else ring(look.faint, CornerRadius(size.width / 2))
+            if (on) tick(if (tone == Tone.Ink) look.paper else look.onBadge)
         },
     )
 }

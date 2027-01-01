@@ -8,6 +8,8 @@ use phone_notes::{Count, Problem as NotesProblem, ReviewId};
 use phone_views::{Asker, ComputerName};
 use phone_words::Written;
 
+use crate::{AgainBlocked, ClosedActions, Previous};
+
 /// The whole page.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Page {
@@ -29,10 +31,16 @@ pub struct Page {
     pub about: Option<Arc<About>>,
     /// It's put off, but still open.
     pub kept: Option<Kept>,
+    /// What can be done with the last outcome, if the computer says.
+    pub closed_actions: Option<ClosedActions>,
+    /// What happened before this reopening, only on the open question.
+    pub previous: Option<Previous>,
     /// What happens if nobody answers. Only while it's open.
     pub silence: Option<Silence>,
     /// The document that it's about, if it asks for a verdict on one. Only while it's open.
     pub document: Option<ReviewedDocument>,
+    /// An unread reply to a review that doesn't match any of this question's attachments.
+    pub review_news: Option<QuestionReviewNews>,
     /// The person's notes that no computer has taken yet, on every document of the question, also when the question has ended.
     pub waiting: WaitingNotes,
     /// What it proposes, if it's about hiring or retiring a Fonso, also when that has ended. Then it stands in the place of the
@@ -225,6 +233,26 @@ pub struct Attachment {
     pub pixels: Option<(u32, u32)>,
     /// How to open it. `None` if the record doesn't say it, or if it's no address on the web.
     pub opens: Option<Opens>,
+    /// What is new on this document. Only attachments of the question itself have this line.
+    pub review_news: Option<AttachmentNews>,
+}
+
+/// A review update on an attachment.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AttachmentNews {
+    /// The line below the attachment.
+    pub sentence: sentences::Sentence,
+    /// The exact artifact that a tap on the line opens, which may be an earlier version.
+    pub opens: String,
+}
+
+/// A review update that belongs to the whole question, not an attachment row.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct QuestionReviewNews {
+    /// The line on the question.
+    pub sentence: sentences::Sentence,
+    /// The review that a tap opens, if the question says enough to offer navigation.
+    pub review: Option<ReviewId>,
 }
 
 /// What an attachment is.
@@ -825,6 +853,10 @@ pub enum What {
     Keep,
     /// Not to put it off any more.
     TakeBack,
+    /// To reopen a closed question.
+    OpenAgain,
+    /// To reopen a closed question and park it in the same step.
+    ParkAgain,
     /// To dismiss it.
     Dismiss,
 }
@@ -832,6 +864,8 @@ pub enum What {
 /// Why something wasn't done.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Why {
+    /// The question cannot be opened again.
+    AgainBlocked(AgainBlocked),
     /// The computer couldn't be reached.
     Unreachable,
     /// The computer said that it no longer knows this phone.

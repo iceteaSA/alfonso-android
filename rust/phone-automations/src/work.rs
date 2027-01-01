@@ -7,10 +7,10 @@ use std::cell::Cell;
 pub struct Work {
     /// How many cards of automations were made.
     pub cards: u64,
-    /// How many automations a search looked at.
-    pub searched: u64,
-    /// How many cards were looked through for the words to be set in bold.
-    pub marked: u64,
+    /// How often all automations were put in order.
+    pub arranged: u64,
+    /// How many texts the order has folded for that and for the search, so that capitals and accents don't count.
+    pub folded: u64,
 }
 
 #[derive(Clone, Debug, Default)]

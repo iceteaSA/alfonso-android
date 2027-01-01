@@ -1,0 +1,21 @@
+sheet ““Test Mac” eklendi”  0,64 360x756
+heading ““Test Mac” eklendi”  34,110 292x25
+    34,110 292x25 “Test Mac” eklendi
+text “Şimdi “Test Mac” bilgisayarında “Devam et” düğmesine basın. Ardından bilgisayarlarınızla birlikte çalışır.”, is said when it changes  34,142 292x69
+    34,142 292x69 in 3 lines Şimdi “Test Mac” bilgisayarında “Devam et” düğmesine basın. Ardından bilgisayarlarınızla birlikte çalışır.
+heading “Birlikte çalışacağı cihazlar, BİRLİKTE ÇALIŞACAĞI CİHAZLAR”  22,247 227.3x18
+    22,247 227.3x18 BİRLİKTE ÇALIŞACAĞI CİHAZLAR
+text “mac-studio, şu anda açık”, is said when it changes  16,273 328x52
+    32,288.7 142x21 mac-studio
+    255,290 73x18 şu anda açık
+text “Test VM, yeniden açılınca bağlanır”, is said when it changes  16,325 328x52
+    32,340.7 142x21 Test VM
+    186,333 142x36 in 2 lines yeniden açılınca bağlanır
+text “Bu telefon”, is said when it changes  16,377 328x52
+    32,392.7 296x21 Bu telefon
+text “Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.”, is said when it changes  0,441 360x86
+    24,441 312x72 in 4 lines Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+button “Bitti”, is said when it changes  16,662 328x52
+    165.3,677.7 29.7x21 Bitti
+button ““Test Mac” sayfasını aç”, is said when it changes  16,724 328x52
+    95,739.7 170x21 “Test Mac” sayfasını aç

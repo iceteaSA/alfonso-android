@@ -1,0 +1,20 @@
+button “Back”  14,38 44x44
+heading “studio”  151,47.7 58x24.3
+    151,47.7 58x24.3 studio
+heading “What’s left to do, WHAT’S LEFT TO DO, 4”  22,108 300.3x35.3
+    22,108 279.7x35.3 WHAT’S LEFT TO DO
+    307.7,108 14.7x32 4
+box “Pair your phone”, on  16,151.3 50x48
+box “Sign in to the plan again”, on, under way  16,214.3 50x48
+button “Open sign-ins, Sign in to the plan again, Open sign-ins”  66,301.3 162.7x48
+    66,306.3 162.7x37.3 Open sign-ins
+box “Sign in again”, off  16,349.3 50x48
+button “Open sign-ins, Sign in again, Open sign-ins”  66,399.3 162.7x48
+    66,404.3 162.7x37.3 Open sign-ins
+box “Wake your Fonsos when you have looked at their chats / They sleep until then.”, off, under way  16,447.3 50x48
+button “Open sign-ins, Wake your Fonsos when you have looked at their chats, Open sign-ins”  66,606 162.7x48
+    66,611 162.7x37.3 Open sign-ins
+text “Print the handout”, off, can't be pressed  16,654 50x48
+button “Harbour maps, 1.2 GB of 4 GB, It goes on by itself.”  16,729 328x91
+    66,741 179x37 Harbour maps
+    66,781 162.3x34.7 1.2 GB of 4 GB

@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use phone_all::{OnRestore, OpenRestore, Restore, RestorePage};
 use phone_feature::world::{Dice, Said, Toy, run};
 use phone_feature::{Call, ComputerKey, Facts};
-use phone_wire::restore::{READ, TODO_SET, WATCH};
+use phone_restore::{READ, TODO_SET, WATCH};
 use serde_json::{Value, json};
 
 #[derive(Default)]
@@ -63,14 +63,19 @@ impl Toy for World<'_> {
     }
 
     fn does(&mut self, page: &RestorePage, dice: &mut Dice) -> Option<OnRestore> {
-        let row = dice.one_of(&page.card.as_ref()?.todo)?;
+        let checklist = page.checklist.as_ref()?;
+        let row = dice.one_of(&checklist.rows)?;
+        if !row.can_tick {
+            return None;
+        }
+        let run = checklist.run.clone()?;
         let id = row.id.clone()?;
         let done = !row.done?;
         self.computers
             .get_mut(&page.computer)?
             .asked_for
             .insert((id.clone(), done));
-        Some(OnRestore::SetDone { id, done })
+        Some(OnRestore::SetDone { run, id, done })
     }
 
     fn answers(&mut self, computer: &ComputerKey, call: &Call) -> Said {
@@ -121,11 +126,11 @@ impl Toy for World<'_> {
 
     fn holds(&self, page: Option<&RestorePage>, _: &Facts) -> Result<(), String> {
         let Some(page) = page else { return Ok(()) };
-        let Some(card) = &page.card else {
+        let Some(checklist) = &page.checklist else {
             return Ok(());
         };
         let computer = &self.computers[&page.computer];
-        for row in &card.todo {
+        for row in &checklist.rows {
             let id = row.id.as_ref().unwrap();
             let Some(slot) = (0..2).find(|slot| computer.id(*slot) == *id) else {
                 continue; // An older run can still be on screen until its replacement arrives.
@@ -156,7 +161,7 @@ impl Toy for World<'_> {
             return Ok(());
         }
         let computer = &self.computers[&open.computer];
-        let rows: Vec<_> = page.card.iter().flat_map(|card| &card.todo).collect();
+        let rows: Vec<_> = page.checklist.iter().flat_map(|list| &list.rows).collect();
         if (computer.done != [true; 2] && rows.len() != 2)
             || rows.iter().enumerate().any(|(slot, row)| {
                 slot >= 2

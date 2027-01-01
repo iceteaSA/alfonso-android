@@ -1,0 +1,34 @@
+button “Back”  14,38 44x44
+heading “Details”  148,47.7 64x24.3
+    148,47.7 64x24.3 Details
+text “Juniper”  22,92 122.3x45
+    22,92 122.3x45 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,137 316x74.7
+    22,137 316x74.7 in 2 lines Claude Opus 5.6 · Anthropic
+tab “Team”, not chosen  16,222.3 100x46.3
+    33.3,230.3 65.7x30.3 Team
+tab “Setup”, chosen  116,222.3 102.3x46.3
+    133.3,230.3 68x30.3 Setup
+tab “Context”, not chosen  218.3,222.3 125.3x46.3
+    235.7,230.3 91x30.3 Context
+heading “Runs on, RUNS ON”  22,289.7 125.7x35.3
+    22,289.7 125.7x35.3 RUNS ON
+text “Computer, studio”  16,333 328x61
+    32,345 124.3x37 Computer
+    256,345.7 72x35.3 studio
+text “Harness, OpenCode”  16,394 328x61
+    32,406 104.3x37 Harness
+    207.3,406.7 120.7x35.3 OpenCode
+text “Model, Claude Opus 5.6”  16,455 328x61
+    32,467 78.7x37 Model
+    138.7,467.7 189.3x35.3 Claude Opus 5.6
+button “New plan, Waiting”  16,516 328x61
+    66,528 116x37 New plan
+    216,528.7 87x35.3 Waiting
+button “Move to another harness…”  16,577 328x98
+    32,589 271x74 in 2 lines Move to another harness…
+text “Persona, SWE head · Built in”  16,687 328x95.7
+    32,699 104.3x37 Persona
+    32,736 207.7x34.7 SWE head · Built in
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,782.7 328x37.3
+    32,794.7 103.3x37 Made of

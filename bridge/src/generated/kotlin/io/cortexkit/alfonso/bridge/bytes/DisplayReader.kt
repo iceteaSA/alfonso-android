@@ -2,6 +2,7 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.display.Below as BelowOfDisplay
+import io.cortexkit.alfonso.bridge.display.CallFile as CallFileOfDisplay
 import io.cortexkit.alfonso.bridge.display.ChangedLine as ChangedLineOfDisplay
 import io.cortexkit.alfonso.bridge.display.ChangedPlace as ChangedPlaceOfDisplay
 import io.cortexkit.alfonso.bridge.display.Changes as ChangesOfDisplay
@@ -16,6 +17,7 @@ import io.cortexkit.alfonso.bridge.display.Group as GroupOfDisplay
 import io.cortexkit.alfonso.bridge.display.Header as HeaderOfDisplay
 import io.cortexkit.alfonso.bridge.display.Holds as HoldsOfDisplay
 import io.cortexkit.alfonso.bridge.display.How as HowOfDisplay
+import io.cortexkit.alfonso.bridge.display.InFile as InFileOfDisplay
 import io.cortexkit.alfonso.bridge.display.Item as ItemOfDisplay
 import io.cortexkit.alfonso.bridge.display.LineKind as LineKindOfDisplay
 import io.cortexkit.alfonso.bridge.display.Lines as LinesOfDisplay
@@ -35,6 +37,7 @@ import io.cortexkit.alfonso.bridge.display.Shows as ShowsOfDisplay
 import io.cortexkit.alfonso.bridge.display.Size as SizeOfDisplay
 import io.cortexkit.alfonso.bridge.display.Source as SourceOfDisplay
 import io.cortexkit.alfonso.bridge.display.SourceKind as SourceKindOfDisplay
+import io.cortexkit.alfonso.bridge.display.Spot as SpotOfDisplay
 import io.cortexkit.alfonso.bridge.display.State as StateOfDisplay
 import io.cortexkit.alfonso.bridge.display.StateKind as StateKindOfDisplay
 import io.cortexkit.alfonso.bridge.display.StateRow as StateRowOfDisplay
@@ -48,6 +51,7 @@ import io.cortexkit.alfonso.bridge.display.Words as WordsOfDisplay
 import io.cortexkit.alfonso.bridge.flat.CardRow as FlatCardRow
 import io.cortexkit.alfonso.bridge.flat.InDisplayBelow as FlatInDisplayBelow
 import io.cortexkit.alfonso.bridge.flat.InDisplayBelowVariant as FlatInDisplayBelowVariant
+import io.cortexkit.alfonso.bridge.flat.InDisplayCallFile as FlatInDisplayCallFile
 import io.cortexkit.alfonso.bridge.flat.InDisplayChangedLine as FlatInDisplayChangedLine
 import io.cortexkit.alfonso.bridge.flat.InDisplayChangedPlace as FlatInDisplayChangedPlace
 import io.cortexkit.alfonso.bridge.flat.InDisplayChanges as FlatInDisplayChanges
@@ -59,6 +63,7 @@ import io.cortexkit.alfonso.bridge.flat.InDisplayFileChange as FlatInDisplayFile
 import io.cortexkit.alfonso.bridge.flat.InDisplayForm as FlatInDisplayForm
 import io.cortexkit.alfonso.bridge.flat.InDisplayGroup as FlatInDisplayGroup
 import io.cortexkit.alfonso.bridge.flat.InDisplayHeader as FlatInDisplayHeader
+import io.cortexkit.alfonso.bridge.flat.InDisplayInFile as FlatInDisplayInFile
 import io.cortexkit.alfonso.bridge.flat.InDisplayItem as FlatInDisplayItem
 import io.cortexkit.alfonso.bridge.flat.InDisplayLines as FlatInDisplayLines
 import io.cortexkit.alfonso.bridge.flat.InDisplayLook as FlatInDisplayLook
@@ -79,6 +84,7 @@ import io.cortexkit.alfonso.bridge.flat.InDisplayShowsVariant as FlatInDisplaySh
 import io.cortexkit.alfonso.bridge.flat.InDisplaySource as FlatInDisplaySource
 import io.cortexkit.alfonso.bridge.flat.InDisplaySourceKind as FlatInDisplaySourceKind
 import io.cortexkit.alfonso.bridge.flat.InDisplaySourceKindVariant as FlatInDisplaySourceKindVariant
+import io.cortexkit.alfonso.bridge.flat.InDisplaySpot as FlatInDisplaySpot
 import io.cortexkit.alfonso.bridge.flat.InDisplayState as FlatInDisplayState
 import io.cortexkit.alfonso.bridge.flat.InDisplayStateRow as FlatInDisplayStateRow
 import io.cortexkit.alfonso.bridge.flat.InDisplayStream as FlatInDisplayStream
@@ -101,10 +107,14 @@ internal class DisplayReader(private val all: DownReader) {
     private val inDisplayFileChangePlaces = FlatInDisplayChangedPlace()
     private val inDisplayFormBelow = FlatInDisplayBelow()
     private val inDisplayLinesLines = FlatInDisplayNumberedLine()
+    private val inDisplayMatchGroupFile = FlatInDisplayInFile()
     private val inDisplayMatchGroupLines = FlatInDisplayNumberedLine()
     private val inDisplayMatchGroupOpens = FlatInDisplayOpens()
     private val inDisplayMatchesGroups = FlatInDisplayMatchGroup()
     private val inDisplayNumberedLineMarks = FlatPairOfU32AndU32()
+    private val inDisplayNumberedLineSpot = FlatInDisplaySpot()
+    private val inDisplayOpensFileFile = FlatInDisplayCallFile()
+    private val inDisplayOpensFileSpot = FlatInDisplaySpot()
     private val inDisplayOutputStreams = FlatInDisplayStream()
     private val inDisplayPageCardParts = FlatInDisplayPart()
     private val inDisplayPartShows = FlatInDisplayShows()
@@ -368,8 +378,24 @@ internal class DisplayReader(private val all: DownReader) {
         FlatInDisplayOpensVariant.Work -> OpensOfDisplay.Work(id = from.id())
         FlatInDisplayOpensVariant.Fonso -> OpensOfDisplay.Fonso(id = from.id())
         FlatInDisplayOpensVariant.Shell -> OpensOfDisplay.Shell(id = from.id())
+        FlatInDisplayOpensVariant.File -> OpensOfDisplay.File(
+            file = inDisplayCallFile(from.file(inDisplayOpensFileFile)),
+            spot = from.spot(inDisplayOpensFileSpot)?.let { inDisplaySpot(it) },
+        )
         else -> throw BadBytes("OpensOfDisplay $variant")
     }
+
+    fun inDisplayCallFile(from: FlatInDisplayCallFile): CallFileOfDisplay = CallFileOfDisplay(
+        path = from.path(),
+        computer = from.computer(),
+        name = from.name(),
+        folder = from.folder(),
+    )
+
+    fun inDisplaySpot(from: FlatInDisplaySpot): SpotOfDisplay = SpotOfDisplay(
+        line = from.line(),
+        found = from.found(),
+    )
 
     fun inDisplayTable(from: FlatInDisplayTable): TableOfDisplay = TableOfDisplay(
         columns = list(from.columnsLength()) { inDisplayColumn(from.columns(inDisplayTableColumns, it)) },
@@ -432,6 +458,7 @@ internal class DisplayReader(private val all: DownReader) {
         number = if (from.hasNumber()) from.number() else null,
         text = from.text(),
         marks = list(from.marksLength()) { pairOfU32AndU32(from.marks(inDisplayNumberedLineMarks, it)) },
+        spot = from.spot(inDisplayNumberedLineSpot)?.let { inDisplaySpot(it) },
     )
 
     fun inDisplayMatches(from: FlatInDisplayMatches): MatchesOfDisplay = MatchesOfDisplay(
@@ -445,7 +472,13 @@ internal class DisplayReader(private val all: DownReader) {
         title = from.title(),
         detail = from.detail(),
         opens = from.opens(inDisplayMatchGroupOpens)?.let { inDisplayOpens(it) },
+        file = from.file(inDisplayMatchGroupFile)?.let { inDisplayInFile(it) },
         lines = list(from.linesLength()) { inDisplayNumberedLine(from.lines(inDisplayMatchGroupLines, it)) },
+    )
+
+    fun inDisplayInFile(from: FlatInDisplayInFile): InFileOfDisplay = InFileOfDisplay(
+        folder = from.folder(),
+        lines = from.lines(),
     )
 
     fun inDisplayOutput(from: FlatInDisplayOutput): OutputOfDisplay = OutputOfDisplay(
@@ -483,6 +516,7 @@ internal class DisplayReader(private val all: DownReader) {
         detail = from.detail(),
         state = from.state(inDisplayStateRowState)?.let { inDisplayState(it) },
         opens = from.opens(inDisplayStateRowOpens)?.let { inDisplayOpens(it) },
+        isFile = from.isFile(),
     )
 
     fun inDisplayPageCard(from: FlatInDisplayPageCard): PageCardOfDisplay = PageCardOfDisplay(

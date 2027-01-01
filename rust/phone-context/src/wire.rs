@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use phone_causes::Reasons;
 use serde_json::{Value, json, value::RawValue};
 
 use crate::{
@@ -550,26 +551,36 @@ pub(crate) fn summary(body: &[u8]) -> Result<Option<Summary>, Unexpected> {
     let count = |name: &str| run.as_ref().and_then(|run| run.count(name));
     let next_try = from.moment("until_ms");
     let cause = from.object("cause");
-    let no_model = cause
-        .as_ref()
-        .and_then(|cause| cause.text("code"))
-        .as_deref()
-        == Some("no_model");
+    let code = cause.as_ref().and_then(|cause| cause.text("code"));
     let message = if matches!(&*state, "waiting" | "paused") {
         cause
+            .as_ref()
             .and_then(|cause| cause.text("message"))
             .filter(|text| is_summary_message(text))
+    } else {
+        None
+    };
+    let reasons = if matches!(&*state, "waiting" | "paused") {
+        cause
+            .as_ref()
+            .and_then(|cause| cause.read::<Value>("causes"))
+            .as_ref()
+            .and_then(Reasons::in_list)
     } else {
         None
     };
     let stands = match (&*state, ended.as_deref()) {
         ("running", _) => SummaryStands::Running,
         // It goes before whatever it waits for: nothing goes on before the person has done something.
-        ("waiting" | "paused", _) if no_model => SummaryStands::NoModel,
+        ("waiting" | "paused", _) if code.as_deref() == Some("no_model") => SummaryStands::NoModel,
         ("waiting", _) => match from.text("on").as_deref() {
             Some("account") => SummaryStands::WaitsForAccount,
             Some("person") => SummaryStands::WaitsForSignIn,
             Some("capacity") => SummaryStands::WaitsForModel,
+            Some("spend_limit") if code.as_deref() == Some("totals_unsynced") => {
+                SummaryStands::WaitsForSpendCheck
+            }
+            Some("spend_limit") => SummaryStands::WaitsForSpendLimit,
             _ => SummaryStands::Waits,
         },
         // Only after a run that has failed there is a moment for the next one.
@@ -588,6 +599,7 @@ pub(crate) fn summary(body: &[u8]) -> Result<Option<Summary>, Unexpected> {
     Ok(Some(Summary {
         stands,
         message: message.map(|text| text.as_ref().into()),
+        reasons,
         progress: (count("done_messages").zip(count("total_messages")))
             .map(|(done, all)| Progress { done, all }),
         waiting: from

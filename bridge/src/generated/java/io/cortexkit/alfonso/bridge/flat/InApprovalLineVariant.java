@@ -15,11 +15,12 @@ public final class InApprovalLineVariant {
   public static final int NoCheck = 7;
   public static final int NotOffered = 8;
   public static final int PhoneNotAccepted = 9;
-  public static final int NotAnswered = 10;
-  public static final int NotSent = 11;
-  public static final int Signed = 12;
+  public static final int YesNotAccepted = 10;
+  public static final int NotAnswered = 11;
+  public static final int NotSent = 12;
+  public static final int Signed = 13;
 
-  public static final String[] names = { "Changed", "ChoicesGone", "Replaced", "TextChanged", "WrongChoices", "NothingApproved", "ConfirmationNowNeeded", "NoCheck", "NotOffered", "PhoneNotAccepted", "NotAnswered", "NotSent", "Signed", };
+  public static final String[] names = { "Changed", "ChoicesGone", "Replaced", "TextChanged", "WrongChoices", "NothingApproved", "ConfirmationNowNeeded", "NoCheck", "NotOffered", "PhoneNotAccepted", "YesNotAccepted", "NotAnswered", "NotSent", "Signed", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -1,15 +1,15 @@
 //! The chat of Ada, on the computer of [`World`]. One computer of `phone-chat` has its words and tells them, and one of
-//! `phone-files` takes the files that come with messages, by the rules of the real service.
+//! `chat-files` takes the files that come with messages, by the rules of the real service.
 
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Arc, Mutex};
 use std::time::{SystemTime, UNIX_EPOCH};
 
+use chat_files_fakes::{Chat as Takes, ChatViews, Takes as What, digest};
 use phone_core::chat_outbox::{Address, ComputerId, Outcome};
 use phone_core::phone_chat::Failure;
 use phone_core::phone_chat::fakes::{Chat, Computer};
-use phone_core::phone_files::fakes::{Chat as Takes, ChatViews, Takes as What, digest};
 use phone_net::fakes::{Asked, FakeComputer, Reply};
 use serde_json::{Value, json};
 
@@ -27,13 +27,13 @@ fn params_of(asked: &Asked) -> Value {
     body["params"].clone()
 }
 
-/// The time of day. The computers for tests in `phone-files` forget an upload after a day.
+/// The time of day. The computers for tests in `chat-files` forget an upload after a day.
 fn now() -> i64 {
     let since = SystemTime::now().duration_since(UNIX_EPOCH);
     since.expect("it's later than 1970").as_millis() as i64
 }
 
-/// The SHA-256 of each file of the tests, and the checksum that the computers for tests in `phone-files` have in its place. Theirs is a
+/// The SHA-256 of each file of the tests, and the checksum that the computers for tests in `chat-files` have in its place. Theirs is a
 /// simpler one, and they would refuse a file with a real one.
 static SUMS: Mutex<BTreeMap<String, String>> = Mutex::new(BTreeMap::new());
 

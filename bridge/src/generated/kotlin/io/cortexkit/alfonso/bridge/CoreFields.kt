@@ -47,6 +47,10 @@ data class FieldFacts(
     val left: Long?,
     /** How many bytes a chat request exceeds its computer's limit by, if it is too long. */
     val tooManyBytes: Long?,
+    /** The computer for an existing recording, even when a new one would use another computer. */
+    val recordingOn: ComputerKey?,
+    /** The name for sentences about that recording, if the phone still knows it. */
+    val recordingComputer: ComputerName?,
 )
 
 /** What follows from the words in the field of a room. It's as new as the last [Kind.Draft] or [Kind.ReadDraft]. */

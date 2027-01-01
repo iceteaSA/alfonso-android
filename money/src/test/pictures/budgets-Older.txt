@@ -5,5 +5,5 @@ heading “studio’s Spending Tracker can’t limit spending yet. Update Cortex
     24,208 312x84.7 in 3 lines studio’s Spending Tracker can’t limit spending yet. Update CortexKit on studio to set limits.
 button “Try again”  137.7,317.7 85x34
     150.7,326.7 59x16.3 Try again
-button “Quotas”  25.3,402.7 45.3x20
-    25.3,402.7 45.3x20 Quotas
+button “Subscriptions are on Quotas”  24,402.7 179.3x20
+    24,402.7 179.3x20 Subscriptions are on Quotas

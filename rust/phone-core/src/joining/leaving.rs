@@ -21,7 +21,7 @@
 
 use phone_devices::{Private, PromptFor, SignerError};
 use phone_notes::{Document, Record};
-use phone_store::{Error, Field, Words, WrittenWords};
+use phone_store::{Error, ExactPairing, Field, Words, WrittenWords};
 use phone_views::{ComputerKey, Millis, QuestionId, Whereabouts};
 
 use super::said::{
@@ -32,7 +32,7 @@ use super::{AskedFor, Entrance};
 use crate::app::Stage;
 use crate::clock::Time;
 use crate::devices::signed;
-use crate::driver::{AccountEnd, AccountTrouble, Leaving, Order};
+use crate::driver::{AccountEnd, AccountTrouble, LeavePreparationFailure, Leaving, Order};
 use crate::kotlin::{Answer, Ask, CommandId, End, Note, Prompt, Refused};
 use crate::storing::{Job, Rest, Unpaired, place_of_notes};
 use crate::work::{Step, Work};
@@ -41,28 +41,41 @@ use crate::work::{Step, Work};
 /// begins again with what is true then.
 const DRIVER_ENDS: Millis = 5_000;
 
+/// Whether the phone is paired with a computer now.
+#[derive(Clone, PartialEq)]
+pub(crate) enum Pairing {
+    None,
+    /// The list of the pairings doesn't say it clearly. That isn't the same as none.
+    Unclear,
+    Is(ExactPairing),
+}
+
 /// The page that asks, and what the loop is just finding out for it.
 pub(crate) struct LeavingNow {
     facts: LeavingFacts,
-    /// The phone has looked at least once, so the page can be shown.
+    /// The pairing shown in the question, not whichever one exists at confirmation time.
+    pairing: Option<ExactPairing>,
+    /// The losses have been read for the current question.
     is_shown: bool,
-    /// Why the phone is just looking.
-    looks: Option<Looks>,
-    /// Where the page was before the last yes. A person who closes the prompt is there again.
-    before: LeavingStep,
-    /// The phone leaves as soon as the approval key is registered or isn't. See [`Work::drops_what_isnt_signed`].
+    /// The only storage reply this sheet is still waiting for.
+    looks: Option<(u64, Looks)>,
+    /// A registration already in progress must finish before the driver reads its key.
     waits_for_the_key: bool,
-    /// The command that has removed the computer. It gets its reply when that's on the storage.
+    review: Option<u64>,
+    prepared: Option<Result<bool, LeavePreparationFailure>>,
+    /// The removal handed to the driver, not a press still waiting for storage or registration.
+    confirmation: Option<u64>,
+    /// The press being checked, or a computer removal still being written to storage.
     reply: Option<CommandId>,
 }
 
 #[derive(Clone, Copy, PartialEq)]
 enum Looks {
     ToAsk,
-    /// The person has said yes. It's carried out if nothing has joined.
-    ToGo {
-        anyway: bool,
-    },
+    AfterKey,
+    Unpair,
+    Remove(u64),
+    Anyway,
 }
 
 impl LeavingNow {
@@ -96,10 +109,62 @@ pub(crate) struct StillOpen {
 impl Work {
     // What the person does
 
-    pub(crate) fn leaves(&mut self, step: OnLeaving, now: Time) {
-        if self.entrance.can_leave() {
-            self.goes_on_leaving(&Leaves::Phone, step, None, now);
+    pub(crate) fn leaves(&mut self, id: CommandId, step: OnLeaving, now: Time) {
+        if let OnLeaving::Anyway(number) = step {
+            let accepted = self.is_in_front()
+                && self.leaving.as_ref().is_some_and(|sheet| {
+                    sheet.facts.anyway == Some(number) && sheet.looks.is_none()
+                });
+            if !accepted {
+                return self.reply(id, End::Refused(Refused::Changed));
+            }
+            let sheet = self.leaving.as_mut().expect("the offer belongs to a sheet");
+            sheet.facts.anyway = None;
+            sheet.reply = Some(id);
+            self.flushes_leaving_notes(now);
+            return self.looks_at_the_rest(Looks::Anyway);
         }
+        if !self.is_leaving() {
+            match step {
+                OnLeaving::Ask if self.entrance.can_leave() => {
+                    self.opens_leaving(Leaves::Phone, None, now);
+                }
+                OnLeaving::Keep if self.phone_sheet_is_open() => self.closes_leaving(),
+                OnLeaving::Yes
+                    if self.is_in_front()
+                        && self.leaving.as_ref().is_some_and(|sheet| {
+                            sheet.facts.what == Leaves::Phone
+                                && sheet.is_shown
+                                && sheet.looks.is_none()
+                                && matches!(
+                                    sheet.facts.step,
+                                    LeavingStep::Refused(_) | LeavingStep::NotConfirmed
+                                )
+                        }) =>
+                {
+                    self.refreshes_phone_review(now)
+                }
+                _ => {}
+            }
+        }
+        self.reply(id, End::Done);
+    }
+
+    pub(crate) fn removes_phone(&mut self, id: CommandId, review: u64, now: Time) {
+        let accepted = self.is_in_front()
+            && self.leaving.as_ref().is_some_and(|sheet| {
+                sheet.looks.is_none() && sheet.is_shown
+                    && matches!(sheet.facts.step, LeavingStep::Reviewed { review: n, .. } if n == review)
+            });
+        if !accepted {
+            return self.reply(id, End::Refused(Refused::Changed));
+        }
+        self.leaving
+            .as_mut()
+            .expect("the review belongs to a sheet")
+            .reply = Some(id);
+        self.flushes_leaving_notes(now);
+        self.looks_at_the_rest(Looks::Remove(review));
     }
 
     /// The same for one computer. The reply comes at once, except for a yes.
@@ -110,68 +175,146 @@ impl Work {
         step: OnLeaving,
         now: Time,
     ) {
-        let mut paired = self.membership.computers.iter();
-        if !paired.any(|its| its.key == *computer) {
+        let goes = Leaves::Computer(computer.clone());
+        let pairing = self.local_pairing(computer);
+        if step != OnLeaving::Ask
+            && self.leaving.as_ref().is_some_and(|it| {
+                !it.is_under_way()
+                    && it.reply.is_none()
+                    && it.facts.what == goes
+                    && it.pairing != pairing
+            })
+        {
+            self.closes_leaving();
+            return self.reply(id, End::Refused(Refused::Changed));
+        }
+        if pairing.is_none() {
             return self.reply(id, End::Refused(Refused::NotPaired));
         }
-        let goes = Leaves::Computer(computer.clone());
-        if !self.goes_on_leaving(&goes, step, Some(id), now) {
-            self.reply(id, End::Done);
+        if step == OnLeaving::Ask && self.removing.has_a_sheet() {
+            // Both are about removing a computer, and the person would have two questions at once.
+            return self.reply(id, End::Refused(Refused::NotNow));
+        }
+        if !self.is_leaving() {
+            match step {
+                OnLeaving::Ask => self.opens_leaving(goes, pairing, now),
+                OnLeaving::Keep
+                    if self
+                        .leaving
+                        .as_ref()
+                        .is_some_and(|sheet| sheet.facts.what == goes) =>
+                {
+                    self.closes_leaving();
+                }
+                OnLeaving::Yes
+                    if self.leaving.as_ref().is_some_and(|sheet| {
+                        sheet.facts.what == goes && sheet.is_shown && sheet.looks.is_none()
+                    }) =>
+                {
+                    self.leaving
+                        .as_mut()
+                        .expect("the losses belong to a sheet")
+                        .reply = Some(id);
+                    return self.looks_at_the_rest(Looks::Unpair);
+                }
+                _ => {}
+            }
+        }
+        self.reply(id, End::Done);
+    }
+
+    fn local_pairing(&self, key: &ComputerKey) -> Option<ExactPairing> {
+        let membership = &self.membership;
+        if membership.computers.len() != membership.pairings.len() {
+            return None;
+        }
+        let mut matches = membership
+            .computers
+            .iter()
+            .zip(&membership.pairings)
+            .filter(|(row, _)| &row.key == key);
+        let (_, &number) = matches.next()?;
+        if matches.next().is_some() {
+            return None;
+        }
+        Some(ExactPairing {
+            file_name: self.file_name.clone(),
+            computer: phone_store::public_key(key).ok()?,
+            number,
+        })
+    }
+
+    pub(crate) fn pairing_with(&self, key: &ComputerKey) -> Pairing {
+        match self.local_pairing(key) {
+            Some(pairing) => Pairing::Is(pairing),
+            None if self.membership.computers.iter().all(|row| row.key != *key) => Pairing::None,
+            None => Pairing::Unclear,
         }
     }
 
-    /// Says whether the reply comes later.
-    fn goes_on_leaving(
-        &mut self,
-        what: &Leaves,
-        step: OnLeaving,
-        reply: Option<CommandId>,
-        now: Time,
-    ) -> bool {
-        if self.is_leaving() {
-            return false;
+    fn opens_leaving(&mut self, what: Leaves, pairing: Option<ExactPairing>, now: Time) {
+        let phone = what == Leaves::Phone;
+        self.closes_leaving();
+        if phone {
+            self.removal_gives_way(now);
+            self.adding_account_gone(now);
         }
-        if step == OnLeaving::Ask {
-            self.leaving = Some(LeavingNow {
-                facts: LeavingFacts {
-                    what: what.clone(),
-                    lost: WouldBeLost::default(),
-                    step: LeavingStep::Asks,
+        self.leaving = Some(LeavingNow {
+            pairing,
+            facts: LeavingFacts {
+                what,
+                lost: WouldBeLost::default(),
+                step: if phone {
+                    LeavingStep::Checking
+                } else {
+                    LeavingStep::Asks
                 },
-                is_shown: false,
-                looks: Some(Looks::ToAsk),
-                before: LeavingStep::Asks,
-                waits_for_the_key: false,
-                reply: None,
-            });
-            // The storage is asked next what isn't sent. What was typed a moment ago has to be there by then.
-            self.doing(|doing| doing.notes_are_written_now(now.now()));
-            self.carry(now);
-            self.looks_at_the_rest();
-            return false;
+                anyway: None,
+            },
+            is_shown: false,
+            looks: None,
+            waits_for_the_key: false,
+            review: None,
+            prepared: None,
+            confirmation: None,
+            reply: None,
+        });
+        if !phone || self.is_in_front() {
+            self.flushes_leaving_notes(now);
+            self.looks_at_the_rest(Looks::ToAsk);
+            if phone {
+                self.prepares_phone_review();
+            }
         }
-        let is_it = |its: &mut LeavingNow| its.facts.what == *what;
-        if step == OnLeaving::Keep {
-            self.leaving.take_if(is_it);
-            return false;
+    }
+
+    pub(crate) fn flushes_leaving_notes(&mut self, now: Time) {
+        // What was typed a moment ago has to reach storage before the losses are read.
+        self.doing(|doing| doing.notes_are_written_now(now.now()));
+        self.carry(now);
+    }
+
+    pub(crate) fn phone_sheet_is_open(&self) -> bool {
+        self.leaving
+            .as_ref()
+            .is_some_and(|sheet| sheet.facts.what == Leaves::Phone)
+    }
+
+    fn closes_leaving(&mut self) {
+        self.retires_phone_review();
+        self.leaving = None;
+    }
+
+    /// This computer isn't paired any more, so nobody has to decide about removing it from the phone.
+    pub(crate) fn closes_leaving_of(&mut self, computer: &ComputerKey) {
+        let goes = Leaves::Computer(computer.clone());
+        if self
+            .leaving
+            .as_ref()
+            .is_some_and(|sheet| sheet.facts.what == goes && !sheet.is_under_way())
+        {
+            self.closes_leaving();
         }
-        let anyway = step == OnLeaving::Anyway;
-        let Some(leaving) = self.leaving.as_mut().filter(|its| its.facts.what == *what) else {
-            return false;
-        };
-        let is_asked = match leaving.facts.step {
-            LeavingStep::Asks => !anyway,
-            LeavingStep::Refused(_) | LeavingStep::NotConfirmed => true,
-            LeavingStep::UnderWay => false,
-        };
-        // A yes to a page that nobody has seen yet, or a second one, is none.
-        if !is_asked || !leaving.is_shown || leaving.looks.is_some() {
-            return false;
-        }
-        leaving.looks = Some(Looks::ToGo { anyway });
-        leaving.reply = reply;
-        self.looks_at_the_rest();
-        reply.is_some()
     }
 
     /// The phone or a computer is just being taken off, so nothing new goes out.
@@ -187,21 +330,25 @@ impl Work {
 
     /// The page as it is now.
     pub(crate) fn look_at_leaving(&mut self) {
-        let shown = self.leaving.as_ref().filter(|its| its.is_shown);
-        let facts = shown.map(|its| its.facts.clone());
-        if self.page.change().leaving != facts {
-            self.page.change().leaving = facts;
+        let shown = self
+            .leaving
+            .as_ref()
+            .filter(|its| its.is_shown || its.facts.what == Leaves::Phone)
+            .map(|its| &its.facts);
+        let facts = &mut self.page.change().leaving;
+        if facts.as_ref() != shown {
+            *facts = shown.cloned();
         }
     }
 
     // What would be lost
 
     /// The storage has said what isn't finished.
-    pub(crate) fn rest_was_read(&mut self, rest: Result<Rest, Error>, now: Time) {
+    pub(crate) fn rest_was_read(&mut self, number: u64, rest: Result<Rest, Error>, now: Time) {
         let Some(leaving) = &mut self.leaving else {
             return;
         };
-        let Some(looks) = leaving.looks.take() else {
+        let Some((_, looks)) = leaving.looks.take_if(|(read, _)| *read == number) else {
             return;
         };
         let what = leaving.facts.what.clone();
@@ -209,44 +356,74 @@ impl Work {
         let rest = match rest {
             Ok(rest) => rest,
             Err(error) => {
-                // Without knowing it the phone can't ask, and a yes would be one to nothing.
-                if looks == Looks::ToAsk {
-                    self.leaving = None;
+                match looks {
+                    Looks::ToAsk | Looks::AfterKey | Looks::Remove(_) => self.closes_leaving(),
+                    Looks::Anyway => self.offers_anyway(),
+                    Looks::Unpair => {}
                 }
                 self.look_at(&error);
                 return self.reply_to(reply, End::Refused(refused_by(&error)));
             }
         };
         let whereabouts = self.whereabouts_without(&what);
+        let addition = rest.addition.clone();
         let lost = self.would_be_lost(&what, rest, &whereabouts);
         let Some(leaving) = &mut self.leaving else {
             return;
         };
-        let has_more = lost.has_more_than(&leaving.facts.lost);
+        let has_more = matches!(looks, Looks::Unpair | Looks::Remove(_) | Looks::Anyway)
+            && lost.has_more_than(&leaving.facts.lost);
         leaving.facts.lost = lost;
         leaving.is_shown = true;
-        let Looks::ToGo { anyway } = looks else {
-            return;
-        };
-        if has_more {
-            leaving.facts.step = std::mem::replace(&mut leaving.before, LeavingStep::Asks);
-            return self.reply_to(reply, End::Refused(Refused::Changed));
-        }
-        if leaving.facts.step != LeavingStep::UnderWay {
-            leaving.before = std::mem::replace(&mut leaving.facts.step, LeavingStep::UnderWay);
-        }
-        leaving.reply = reply;
-        match what {
-            Leaves::Computer(computer) => self.job(Job::Unpair(computer, whereabouts)),
-            Leaves::Phone if anyway => self.ends(WhySignedOut::StillListed, now),
-            Leaves::Phone if self.drops_what_isnt_signed(now) => {
-                if let Some(leaving) = &mut self.leaving {
-                    leaving.waits_for_the_key = true;
-                }
+        match looks {
+            Looks::ToAsk => self.shows_phone_review(),
+            Looks::AfterKey => self.prepares_phone_review(),
+            Looks::Unpair if !has_more => {
+                leaving.facts.step = LeavingStep::UnderWay;
+                leaving.reply = reply;
+                let pairing = leaving
+                    .pairing
+                    .clone()
+                    .expect("only a paired computer can be removed");
+                // Without this the computer would still join the account, although the person has just removed it.
+                let wish =
+                    self.wish_for(&phone_store::computer_key(pairing.computer), addition, now);
+                self.job(Job::Unpair(
+                    pairing,
+                    whereabouts,
+                    self.back_jobs.departs_enabled(),
+                    wish,
+                ));
             }
-            // The driver runs removal after any enrollment call ahead of it. If that call finishes joining, removal uses the
-            // account just saved. Once local sign-out begins, the core ignores any reports still on their way from that driver.
-            Leaves::Phone => self.order(Order::Leave),
+            Looks::Unpair => self.reply_to(reply, End::Refused(Refused::Changed)),
+            Looks::Anyway if has_more => {
+                self.offers_anyway();
+                self.reply_to(reply, End::Refused(Refused::Changed));
+            }
+            Looks::Anyway => {
+                self.ends(WhySignedOut::StillListed, now);
+                self.reply_to(reply, End::Done);
+            }
+            Looks::Remove(_) if has_more => {
+                self.retires_phone_review();
+                if let Some(sheet) = &mut self.leaving {
+                    sheet.facts.step = LeavingStep::Checking;
+                }
+                self.prepares_phone_review();
+                self.reply_to(reply, End::Refused(Refused::Changed));
+            }
+            Looks::Remove(review) => {
+                self.withdraw_one_attempt_taps(now);
+                self.shared.revoke_content_reports();
+                self.drops_what_isnt_signed(now);
+                self.order(Order::ConfirmLeave(review));
+                let sheet = self.leaving.as_mut().expect("the press belongs to a sheet");
+                sheet.review = None;
+                sheet.prepared = None;
+                sheet.confirmation = Some(review);
+                sheet.facts.step = LeavingStep::UnderWay;
+                self.reply_to(reply, End::Done);
+            }
         }
     }
 
@@ -259,19 +436,175 @@ impl Work {
         if let Some(leaving) = &mut self.leaving
             && std::mem::take(&mut leaving.waits_for_the_key)
         {
-            leaving.looks = Some(Looks::ToGo { anyway: false });
-            self.looks_at_the_rest();
+            leaving.is_shown = false;
+            self.looks_at_the_rest(Looks::AfterKey);
+        }
+    }
+
+    fn next_leaving_number(&mut self) -> Option<u64> {
+        self.leaving_number = self.leaving_number.checked_add(1)?;
+        Some(self.leaving_number)
+    }
+
+    fn prepares_phone_review(&mut self) {
+        if self.is_setting_up() {
+            self.leaving
+                .as_mut()
+                .expect("there is a phone sheet")
+                .waits_for_the_key = true;
+            return;
+        }
+        let review = self
+            .has_driver()
+            .then(|| self.next_leaving_number())
+            .flatten();
+        let sheet = self.leaving.as_mut().expect("there is a phone sheet");
+        sheet.review = review;
+        if let Some(review) = review {
+            self.order(Order::PrepareLeave(review));
+        } else {
+            sheet.prepared = Some(Err(LeavePreparationFailure::NotConfirmed));
+            self.shows_phone_review();
+        }
+    }
+
+    pub(crate) fn leave_prepared(
+        &mut self,
+        review: u64,
+        prepared: Result<bool, LeavePreparationFailure>,
+    ) {
+        if let Some(sheet) = self
+            .leaving
+            .as_mut()
+            .filter(|sheet| sheet.review == Some(review) && sheet.prepared.is_none())
+        {
+            sheet.prepared = Some(prepared);
+            self.shows_phone_review();
+        }
+    }
+
+    fn shows_phone_review(&mut self) {
+        let Some(sheet) = &mut self.leaving else {
+            return;
+        };
+        if sheet.facts.what != Leaves::Phone || !sheet.is_shown {
+            return;
+        }
+        if sheet.facts.step == LeavingStep::Checking {
+            sheet.facts.step = match &sheet.prepared {
+                Some(Ok(warned)) => LeavingStep::Reviewed {
+                    review: sheet.review.expect("a prepared removal has a number"),
+                    warned: *warned,
+                },
+                Some(Err(LeavePreparationFailure::Refused(word))) if !self.uncertain_leave => {
+                    LeavingStep::Refused(word.clone())
+                }
+                Some(Err(_)) => LeavingStep::NotConfirmed,
+                None => return,
+            };
+        }
+        self.offers_anyway();
+    }
+
+    fn offers_anyway(&mut self) {
+        if self.is_in_front()
+            && self.leaving.as_ref().is_some_and(|sheet| {
+                sheet.facts.what == Leaves::Phone
+                    && sheet.is_shown
+                    && sheet.looks.is_none()
+                    && sheet.facts.anyway.is_none()
+                    && matches!(
+                        sheet.facts.step,
+                        LeavingStep::Refused(_) | LeavingStep::NotConfirmed
+                    )
+            })
+        {
+            let number = self.next_leaving_number();
+            self.leaving
+                .as_mut()
+                .expect("there is a phone sheet")
+                .facts
+                .anyway = number;
+        }
+    }
+
+    fn retires_phone_review(&mut self) {
+        if let Some(sheet) = self
+            .leaving
+            .as_mut()
+            .filter(|sheet| sheet.facts.what == Leaves::Phone)
+        {
+            sheet.facts.anyway = None;
+            sheet.prepared = None;
+            sheet.waits_for_the_key = false;
+            sheet.looks = None;
+            let (review, reply) = (sheet.review.take(), sheet.reply.take());
+            if let Some(review) = review {
+                self.order(Order::ForgetLeave(review));
+            }
+            self.reply_to(reply, End::Refused(Refused::Changed));
+        }
+    }
+
+    fn refreshes_phone_review(&mut self, now: Time) {
+        self.retires_phone_review();
+        let sheet = self.leaving.as_mut().expect("there is a phone sheet");
+        sheet.facts.step = LeavingStep::Checking;
+        sheet.is_shown = false;
+        if self.is_in_front() {
+            self.flushes_leaving_notes(now);
+            self.looks_at_the_rest(Looks::ToAsk);
+            self.prepares_phone_review();
+        }
+    }
+
+    pub(crate) fn phone_leaving_goes_back(&mut self) {
+        if self.phone_sheet_is_open() && !self.is_leaving() {
+            self.retires_phone_review();
+            let sheet = self.leaving.as_mut().expect("there is a phone sheet");
+            sheet.is_shown = false;
+            if matches!(sheet.facts.step, LeavingStep::Reviewed { .. }) {
+                sheet.facts.step = LeavingStep::Checking;
+            }
+        }
+    }
+
+    pub(crate) fn phone_leaving_returns(&mut self, now: Time) {
+        if !self.phone_sheet_is_open() || self.is_leaving() {
+            return;
+        }
+        let sheet = self.leaving.as_mut().expect("there is a phone sheet");
+        sheet.is_shown = false;
+        let checking = sheet.facts.step == LeavingStep::Checking;
+        self.flushes_leaving_notes(now);
+        self.looks_at_the_rest(Looks::ToAsk);
+        if checking && !self.uncertain_leave {
+            self.prepares_phone_review();
+        } else if checking {
+            self.leaving
+                .as_mut()
+                .expect("there is a phone sheet")
+                .prepared = Some(Err(LeavePreparationFailure::NotConfirmed));
         }
     }
 
     // The signature
 
     /// The account lets the phone go only with a signature of the approval key.
-    pub(crate) fn leaving_is_to_be_signed(&mut self, Private(message): Private<Vec<u8>>) {
-        let Some(key) = self.approval_key().filter(|_| self.is_leaving()) else {
+    pub(crate) fn leaving_is_to_be_signed(
+        &mut self,
+        review: u64,
+        Private(message): Private<Vec<u8>>,
+    ) {
+        let Some(key) = self
+            .approval_key()
+            .filter(|_| self.confirming_leave() == Some(review))
+        else {
             // Nobody signs out. An answer is owed all the same, or the driver would wait for it.
-            return self.signs_the_leaving(Err(SignerError::Failed));
+            return self.signs_the_leaving(review, Err(SignerError::Failed));
         };
+        // Two prompts would lie over each other.
+        self.removal_gives_way(self.ran);
         let what = PromptFor::Leave;
         let what = Prompt::Account(what);
         let ask = Ask::SignApproval {
@@ -280,15 +613,23 @@ impl Work {
             words: None,
             message,
         };
-        self.ask_for(AskedFor::LeavingSignature, ask);
+        self.ask_for(AskedFor::LeavingSignature(review), ask);
     }
 
-    pub(crate) fn leaving_was_signed(&mut self, answer: Answer) {
-        self.signs_the_leaving(signed(answer));
+    pub(crate) fn leaving_was_signed(&mut self, review: u64, answer: Answer) {
+        if self.confirming_leave() == Some(review) {
+            self.signs_the_leaving(review, signed(answer));
+        }
     }
 
-    fn signs_the_leaving(&mut self, end: Result<Vec<u8>, SignerError>) {
-        self.order(Order::SignLeaving(Private(end)));
+    fn confirming_leave(&self) -> Option<u64> {
+        self.leaving
+            .as_ref()
+            .and_then(|leaving| leaving.confirmation)
+    }
+
+    fn signs_the_leaving(&mut self, review: u64, end: Result<Vec<u8>, SignerError>) {
+        self.order(Order::SignLeaving(review, Private(end)));
     }
 
     fn reply_to(&self, command: Option<CommandId>, end: End) {
@@ -297,14 +638,19 @@ impl Work {
         }
     }
 
-    fn whereabouts_without(&self, what: &Leaves) -> Whereabouts {
+    pub(crate) fn whereabouts_without(&self, what: &Leaves) -> Whereabouts {
         match (what, &self.meeting) {
             (Leaves::Computer(computer), Some(meeting)) => meeting.whereabouts_without(computer),
             _ => Whereabouts::default(),
         }
     }
 
-    fn would_be_lost(&self, what: &Leaves, rest: Rest, whereabouts: &Whereabouts) -> WouldBeLost {
+    pub(crate) fn would_be_lost(
+        &self,
+        what: &Leaves,
+        rest: Rest,
+        whereabouts: &Whereabouts,
+    ) -> WouldBeLost {
         let goes = |computer: &ComputerKey| match what {
             Leaves::Phone => true,
             Leaves::Computer(its) => its == computer,
@@ -380,15 +726,36 @@ impl Work {
     /// known one when it's paired again. It then tells who is still paired.
     pub(crate) fn was_unpaired(&mut self, unpaired: Result<Unpaired, Error>, now: Time) {
         let reply = self.leaving.as_mut().and_then(|its| its.reply.take());
+        if unpaired.is_err() {
+            self.wish_was_stored(false, now);
+        }
         match unpaired {
-            Ok(Unpaired { membership, alerts }) => {
+            Ok(Unpaired {
+                membership,
+                alerts,
+                departure_until,
+            }) => {
+                self.has_departure_readiness(departure_until);
                 self.alerts_are_over(alerts);
+                if let Some(pairing) = self.leaving.as_ref().and_then(|it| it.pairing.as_ref())
+                    && let Some(meeting) = &mut self.meeting
+                {
+                    meeting.pairing_ended(pairing);
+                }
                 self.leaving = None;
                 self.reply_to(reply, End::Done);
+                self.wish_was_stored(true, now);
                 if self.has_driver() {
                     self.order(Order::MembersChanged);
                 } else {
                     self.join(membership, now);
+                }
+            }
+            Err(Error::OldEdition) => {
+                self.leaving = None;
+                self.reply_to(reply, End::Refused(Refused::Changed));
+                if self.has_driver() {
+                    self.order(Order::MembersChanged);
                 }
             }
             Err(error) => {
@@ -404,20 +771,32 @@ impl Work {
     // Signing out
 
     /// What the account's service has said to it.
-    pub(crate) fn left(&mut self, end: Leaving, now: Time) {
-        // Nobody needs a signature any more.
-        self.take_back_all(|asked| *asked == AskedFor::LeavingSignature);
-        let leaving = self.leaving.as_mut();
-        let leaving = leaving.filter(|its| its.is_under_way() && its.facts.what == Leaves::Phone);
-        let Some(leaving) = leaving else {
+    pub(crate) fn left(&mut self, review: u64, end: Leaving, now: Time) {
+        let Some(leaving) = self
+            .leaving
+            .as_mut()
+            .filter(|leaving| leaving.confirmation == Some(review))
+        else {
             return;
         };
-        leaving.facts.step = match end {
+        leaving.confirmation = None;
+        self.take_back_all(|asked| *asked == AskedFor::LeavingSignature(review));
+        let step = match end {
             Leaving::Gone => return self.ends(WhySignedOut::ByThePerson, now),
-            Leaving::Cancelled => std::mem::replace(&mut leaving.before, LeavingStep::Asks),
+            Leaving::NotConfirmed => {
+                self.uncertain_leave = true;
+                LeavingStep::NotConfirmed
+            }
+            _ if self.uncertain_leave => LeavingStep::NotConfirmed,
+            Leaving::Cancelled | Leaving::Stale => return self.refreshes_phone_review(now),
             Leaving::Refused(word) => LeavingStep::Refused(word),
-            Leaving::NotConfirmed => LeavingStep::NotConfirmed,
         };
+        self.leaving
+            .as_mut()
+            .expect("the confirmation belongs to a sheet")
+            .facts
+            .step = step;
+        self.offers_anyway();
     }
 
     /// The account doesn't have this phone any more. Nobody is asked, because there's nothing left to decide.
@@ -439,11 +818,7 @@ impl Work {
 
     /// The person has said yes to signing out, and the account may have carried it out.
     fn wants_to_leave(&self) -> bool {
-        self.leaving.as_ref().is_some_and(|its| {
-            let step = &its.facts.step;
-            its.facts.what == Leaves::Phone
-                && matches!(step, LeavingStep::UnderWay | LeavingStep::NotConfirmed)
-        })
+        self.uncertain_leave || self.confirming_leave().is_some()
     }
 
     /// From here on there is no way back. The driver goes first, because it works with the store.
@@ -451,6 +826,10 @@ impl Work {
         if self.ending.is_some() {
             return;
         }
+        self.removal_is_over(now);
+        self.adding_account_gone(now);
+        self.notices_end();
+        self.shared.revoke_content_reports();
         self.note(Note::SignsOut(why));
         let open = self.still_open();
         let has_driver = self.has_driver();
@@ -459,14 +838,16 @@ impl Work {
             open,
             driver_until: has_driver.then(|| now.steady.saturating_add(DRIVER_ENDS)),
         });
+        self.withdraw_one_attempt_taps(now);
+        self.hand_over_feature_changes(now);
         self.take_back_all(|_| true);
         self.calls_are_over(now);
+        self.closes_leaving();
         // With the first one goes the driver.
         self.meeting = None;
         self.doing = None;
         // The storage empties the folder once more when nobody can write into it any longer.
         self.papers.documenting.signs_out(now.now());
-        self.leaving = None;
         self.entrance = Entrance::default();
         self.forget_the_devices(now);
         for (command, _) in std::mem::take(&mut self.waiting) {
@@ -483,6 +864,13 @@ impl Work {
         self.failures = 0;
         if !has_driver {
             self.try_step();
+        }
+    }
+
+    fn withdraw_one_attempt_taps(&mut self, now: Time) {
+        // A deposit can have reached the driver without leaving. Don't let it go during sign-out.
+        for number in self.features.take_one_attempt_taps() {
+            self.withdraw_feature_tap(number, now);
         }
     }
 
@@ -504,12 +892,28 @@ impl Work {
         open
     }
 
-    fn looks_at_the_rest(&self) {
+    fn looks_at_the_rest(&mut self, for_what: Looks) {
+        // A reply from a closed sheet or a superseded read can never answer the current question.
+        self.leaving_read = self
+            .leaving_read
+            .checked_add(1)
+            .expect("loss read numbers exhausted");
+        self.leaving
+            .as_mut()
+            .expect("losses are read for a sheet")
+            .looks = Some((self.leaving_read, for_what));
         let answers = self
             .doing
             .as_ref()
             .map_or_else(Vec::new, crate::doing::Doing::answers_on_their_way);
-        self.job(Job::LookAtTheRest(answers));
+        let what = self.leaving.as_ref().map(|sheet| &sheet.facts.what);
+        let computer = match what {
+            Some(Leaves::Computer(key)) => Some(key.clone()),
+            _ => None,
+        };
+        let account = self.approval_account().map(str::to_owned);
+        let computer = account.zip(computer);
+        self.job(Job::LookAtTheRest(self.leaving_read, answers, computer));
     }
 
     /// The driver is gone. That's an accident unless it was dropped.
@@ -518,6 +922,7 @@ impl Work {
         if ending.and_then(|its| its.driver_until.take()).is_none() {
             panic!("the driver has died");
         }
+        self.nobody_departs_any_more();
         self.try_step();
     }
 

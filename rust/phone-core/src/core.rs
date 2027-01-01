@@ -22,7 +22,7 @@ use crate::documents::player::Videos;
 use crate::documents::{self, Bench, Documenting, Papers, RowsNews, Video, reading};
 use crate::driver::MakeDriver;
 use crate::features::MakeFeatures;
-use crate::kotlin::{Command, Config, Given, Next, Note, Signal, View};
+use crate::kotlin::{Command, Config, Given, Kind, Next, Note, Signal, View};
 use crate::left::Left;
 use crate::notes::ShownText;
 use crate::noting;
@@ -60,6 +60,10 @@ pub struct Outside {
     pub demo_keys: DemoKeys,
     /// Makes the pages that the core doesn't know. A core with none of them works, too.
     pub features: MakeFeatures,
+    /// Whether a computer can be removed from the account here. **The app always has it,** and the account's service still decides whether
+    /// it offers this. Tests about something else leave it out, so that nothing of it is asked there. A core with
+    /// [invented](crate::Computers::Demo) computers never offers it.
+    pub removes_computers: bool,
 }
 
 /// The number of an open core.
@@ -113,7 +117,9 @@ impl Cores {
 
     /// Tells the core what has happened to the app or the phone. It returns at once.
     pub fn signal(&self, handle: Handle, signal: Signal) {
-        self.send(handle, Message::Signal(signal));
+        if let Some(core) = self.find(handle) {
+            core.signal(signal);
+        }
     }
 
     /// Waits for the next thing for the app. To be called by one thread, again and again.
@@ -174,13 +180,6 @@ impl Cores {
     pub fn told_person(&self, handle: Handle) -> Vec<ToldPerson> {
         self.find(handle)
             .map_or_else(Vec::new, |core| core.shared.told_person())
-    }
-
-    fn send(&self, handle: Handle, message: Message) {
-        if let Some(core) = self.find(handle) {
-            // The list has no end and no lock that somebody could hold. When the loop is gone, nobody reads it.
-            let _ = core.inbox.send(message);
-        }
     }
 
     fn find(&self, handle: Handle) -> Option<Arc<Core>> {
@@ -422,8 +421,15 @@ fn reading_threads(shared: &Arc<Shared>, inbox: &Sender<Message>, reader: Reader
 
 impl Core {
     fn command(&self, command: Command) {
+        if matches!(command.kind, Kind::ReportContent(_)) {
+            return self.shared.queue_content_report(&self.inbox, command);
+        }
         // When the loop is gone, nobody reads it.
         let _ = (self.inbox).send(Message::Command(command, self.shared.now()));
+    }
+
+    fn signal(&self, signal: Signal) {
+        self.shared.queue_signal(&self.inbox, signal);
     }
 
     fn open(config: Config, mut outside: Outside, painter: Arc<dyn Painter>) -> Self {
@@ -551,6 +557,8 @@ pub struct Stepped {
     work_loop: WorkLoop,
     storing: Storing,
     to_do: Receiver<Job>,
+    hold_add_writes: bool,
+    add_write: Option<Job>,
     artist: Artist,
     /// What each drawing thread would have got.
     drawing: Receiver<Receiver<easel::Job>>,
@@ -640,6 +648,8 @@ impl Stepped {
             core,
             storing,
             to_do,
+            hold_add_writes: false,
+            add_write: None,
             artist,
             drawing,
             easel: None,
@@ -661,6 +671,16 @@ impl Stepped {
         let _ = self.core.inbox.send(Message::ShowsAText(shown));
     }
 
+    /// Whether a job tells removed computers that this phone has left, in place of [`DEPARTS`](crate::DEPARTS).
+    pub fn departs(&mut self, departs: bool) {
+        self.work_loop.work.back_jobs.departs(departs);
+    }
+
+    /// Show the add-computer entry in the stepped harness when its fake service offers it.
+    pub fn enable_adding(&mut self) {
+        self.work_loop.work.adding.enable_for_test();
+    }
+
     /// See [`Cores::command`].
     pub fn command(&self, command: Command) {
         self.core.command(command);
@@ -668,7 +688,7 @@ impl Stepped {
 
     /// See [`Cores::signal`].
     pub fn signal(&self, signal: Signal) {
-        let _ = self.core.inbox.send(Message::Signal(signal));
+        self.core.signal(signal);
     }
 
     /// See [`Cores::card_in_front`].
@@ -684,8 +704,11 @@ impl Stepped {
     /// See [`signal`](Self::signal), for another thread.
     pub fn signaller(&self) -> impl Fn(Signal) + Send + use<> {
         let inbox = self.core.inbox.clone();
+        let shared = Arc::downgrade(&self.core.shared);
         move |signal| {
-            let _ = inbox.send(Message::Signal(signal));
+            if let Some(shared) = shared.upgrade() {
+                shared.queue_signal(&inbox, signal);
+            }
         }
     }
 
@@ -706,14 +729,52 @@ impl Stepped {
 
     /// One job of the storage. Says whether there was one.
     pub fn store(&mut self) -> bool {
+        if self.add_write.is_some() {
+            return false;
+        }
         let Ok(job) = self.to_do.try_recv() else {
             return self.storing.gives_room_back();
         };
+        if self.hold_add_writes
+            && matches!(
+                job,
+                Job::Adding(
+                    _,
+                    _,
+                    crate::adding::StoreOrder::Begin { .. }
+                        | crate::adding::StoreOrder::Finish { .. }
+                        | crate::adding::StoreOrder::Write(_)
+                )
+            )
+        {
+            self.add_write = Some(job);
+            return true;
+        }
+        self.store_step(job);
+        true
+    }
+
+    fn store_step(&mut self, job: Job) {
         if let Some(stored) = self.storing.work(job) {
             let _ = self.core.inbox.send(Message::Stored(stored));
         }
         self.storing.clear_up();
-        true
+    }
+
+    /// Pause the storage thread before each addition write, to test killing the process there.
+    pub fn hold_add_writes(&mut self) {
+        self.hold_add_writes = true;
+    }
+
+    /// Whether a write is paused before it reaches the file.
+    pub fn has_add_write(&self) -> bool {
+        self.add_write.is_some()
+    }
+
+    /// Write to the file, leaving its answer queued for the next turn of the core.
+    pub fn perform_add_write(&mut self) {
+        let job = self.add_write.take().expect("an addition write is paused");
+        self.store_step(job);
     }
 
     /// One job of the drawing thread. Says whether there was one.
@@ -863,6 +924,11 @@ impl Stepped {
     /// The storage refuses everything from now on with this error, or works again.
     pub fn storage_fails(&mut self, error: Option<phone_store::Error>) {
         self.storing.fails = error;
+    }
+
+    /// Begin the next leaving action at the end of the number space, without issuing earlier offers.
+    pub fn exhaust_leaving_numbers(&mut self) {
+        self.work_loop.work.leaving_number = u64::MAX;
     }
 
     /// The next thing for the app, if there is one.

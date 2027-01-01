@@ -13,6 +13,7 @@ use phone_words::{Alone, Growing, Tags, Written};
 use serde_json::{Value, value::RawValue};
 
 use crate::{
+    again::{AgainBlocked, Previous},
     answer::word,
     events::DecimalMark,
     form::{self, Form},
@@ -42,6 +43,8 @@ pub(crate) struct Record {
     pub asks: Asks,
     /// The review of the document that it wants a verdict on.
     pub review: Option<ReviewId>,
+    /// Review facts read from the same ask row as the list uses.
+    pub review_facts: Option<Arc<phone_wire::AskReviewFacts>>,
     /// The artifacts among its attachments, in their order.
     pub versions: Vec<Versions>,
     /// An answer can have photos with it.
@@ -49,6 +52,9 @@ pub(crate) struct Record {
     pub thread: Vec<Said>,
     pub kept: Option<Kept>,
     pub closed: Option<Closed>,
+    pub reopenable: bool,
+    pub reopen_blocked: Option<AgainBlocked>,
+    pub previous: Option<Previous>,
     /// All rounds of a form that have recorded answers.
     pub rounds: Arc<[Round]>,
     /// The record itself, to compare a recorded answer.
@@ -156,6 +162,13 @@ impl Record {
         let head = id("headAgentId");
         let is_waiting = |silence: &&phone_wire::SilencePolicy| silence.mode != SilenceMode::Block;
         let silence = (row.as_ref()).and_then(|row| row.silence.as_ref());
+        let previous = whole.get("previous").and_then(|previous| {
+            let round = match &asks {
+                Asks::Form(form) => Some(form.round),
+                _ => None,
+            };
+            Previous::read(previous, round, &rounds)
+        });
         Some(Self {
             id: text(&whole, "requestID"),
             revision,
@@ -167,10 +180,12 @@ impl Record {
             recipient: recipient(&whole),
             about: Arc::new(about(&whole, &asks)),
             proceeds_at: silence
+                .filter(|_| previous.is_none())
                 .filter(is_waiting)
                 .and_then(|silence| silence.wait_until_ms)
                 .filter(|at| *at > 0),
             review: text(&whole, "review").map(ReviewId::from),
+            review_facts: row.and_then(|row| row.review_facts),
             versions: (list(&whole, "attachments").iter())
                 .filter_map(versions)
                 .collect(),
@@ -181,6 +196,16 @@ impl Record {
             thread: thread(list(&whole, "thread")),
             kept: whole.get("kept_for_later").and_then(kept),
             closed: closed(&whole, &rounds),
+            reopenable: whole.get("reopenable").and_then(Value::as_bool) == Some(true)
+                && whole
+                    .get("revision")
+                    .and_then(Value::as_u64)
+                    .is_some_and(|revision| revision > 0),
+            reopen_blocked: whole
+                .get("reopen_blocked")
+                .and_then(Value::as_str)
+                .map(AgainBlocked::read),
+            previous,
             rounds: rounds.into(),
             whole: Arc::new(whole),
         })
@@ -400,6 +425,7 @@ fn attachment(from: &Value) -> Attachment {
         bytes: from.get("byteCount").and_then(Value::as_u64),
         pixels: pixels(from),
         opens,
+        review_news: None,
     }
 }
 

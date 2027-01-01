@@ -6,21 +6,24 @@ import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.automations.Action as ActionOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Approval as ApprovalOfAutomations
 import io.cortexkit.alfonso.bridge.automations.AsksFor as AsksForOfAutomations
+import io.cortexkit.alfonso.bridge.automations.AtEnd as AtEndOfAutomations
 import io.cortexkit.alfonso.bridge.automations.AutomationKey as AutomationKeyOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Began as BeganOfAutomations
+import io.cortexkit.alfonso.bridge.automations.Below as BelowOfAutomations
+import io.cortexkit.alfonso.bridge.automations.Beside as BesideOfAutomations
 import io.cortexkit.alfonso.bridge.automations.CameFrom as CameFromOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Card as CardOfAutomations
 import io.cortexkit.alfonso.bridge.automations.ComputerName as ComputerNameOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Decline as DeclineOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Details as DetailsOfAutomations
+import io.cortexkit.alfonso.bridge.automations.DurationBound as DurationBoundOfAutomations
+import io.cortexkit.alfonso.bridge.automations.DurationUnit as DurationUnitOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Empty as EmptyOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Facts as FactsOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Filter as FilterOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Fires as FiresOfAutomations
 import io.cortexkit.alfonso.bridge.automations.FiresOn as FiresOnOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Full as FullOfAutomations
-import io.cortexkit.alfonso.bridge.automations.GroupCard as GroupCardOfAutomations
-import io.cortexkit.alfonso.bridge.automations.GroupKey as GroupKeyOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Head as HeadOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Heading as HeadingOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Hold as HoldOfAutomations
@@ -28,9 +31,13 @@ import io.cortexkit.alfonso.bridge.automations.Install as InstallOfAutomations
 import io.cortexkit.alfonso.bridge.automations.InstallState as InstallStateOfAutomations
 import io.cortexkit.alfonso.bridge.automations.KeptBy as KeptByOfAutomations
 import io.cortexkit.alfonso.bridge.automations.KeyNeeded as KeyNeededOfAutomations
+import io.cortexkit.alfonso.bridge.automations.KindCard as KindCardOfAutomations
+import io.cortexkit.alfonso.bridge.automations.KindHead as KindHeadOfAutomations
 import io.cortexkit.alfonso.bridge.automations.LastRun as LastRunOfAutomations
+import io.cortexkit.alfonso.bridge.automations.LastRuns as LastRunsOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Line as LineOfAutomations
 import io.cortexkit.alfonso.bridge.automations.LineKey as LineKeyOfAutomations
+import io.cortexkit.alfonso.bridge.automations.Links as LinksOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Maker as MakerOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Makers as MakersOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Mark as MarkOfAutomations
@@ -38,10 +45,12 @@ import io.cortexkit.alfonso.bridge.automations.Marks as MarksOfAutomations
 import io.cortexkit.alfonso.bridge.automations.More as MoreOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Name as NameOfAutomations
 import io.cortexkit.alfonso.bridge.automations.NamePart as NamePartOfAutomations
+import io.cortexkit.alfonso.bridge.automations.Need as NeedOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Note as NoteOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Offer as OfferOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Outcome as OutcomeOfAutomations
 import io.cortexkit.alfonso.bridge.automations.ParamKind as ParamKindOfAutomations
+import io.cortexkit.alfonso.bridge.automations.PausedLink as PausedLinkOfAutomations
 import io.cortexkit.alfonso.bridge.automations.PersonaName as PersonaNameOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Question as QuestionOfAutomations
 import io.cortexkit.alfonso.bridge.automations.QuestionId as QuestionIdOfAutomations
@@ -49,6 +58,7 @@ import io.cortexkit.alfonso.bridge.automations.Reaches as ReachesOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Refusal as RefusalOfAutomations
 import io.cortexkit.alfonso.bridge.automations.RemovedOn as RemovedOnOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Run as RunOfAutomations
+import io.cortexkit.alfonso.bridge.automations.RunsInShort as RunsInShortOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Sheet as SheetOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Shows as ShowsOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Standing as StandingOfAutomations
@@ -59,31 +69,34 @@ import io.cortexkit.alfonso.bridge.automations.TheirWords as TheirWordsOfAutomat
 import io.cortexkit.alfonso.bridge.automations.Update as UpdateOfAutomations
 import io.cortexkit.alfonso.bridge.automations.View as ViewOfAutomations
 import io.cortexkit.alfonso.bridge.automations.Weekday as WeekdayOfAutomations
-import io.cortexkit.alfonso.bridge.automations.Which as WhichOfAutomations
 import io.cortexkit.alfonso.bridge.flat.InAutomationsApproval as FlatInAutomationsApproval
 import io.cortexkit.alfonso.bridge.flat.InAutomationsApprovalVariant as FlatInAutomationsApprovalVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsAsksFor as FlatInAutomationsAsksFor
+import io.cortexkit.alfonso.bridge.flat.InAutomationsAtEnd as FlatInAutomationsAtEnd
+import io.cortexkit.alfonso.bridge.flat.InAutomationsAtEndVariant as FlatInAutomationsAtEndVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey as FlatInAutomationsAutomationKey
 import io.cortexkit.alfonso.bridge.flat.InAutomationsBegan as FlatInAutomationsBegan
 import io.cortexkit.alfonso.bridge.flat.InAutomationsBeganVariant as FlatInAutomationsBeganVariant
+import io.cortexkit.alfonso.bridge.flat.InAutomationsBelow as FlatInAutomationsBelow
+import io.cortexkit.alfonso.bridge.flat.InAutomationsBelowVariant as FlatInAutomationsBelowVariant
+import io.cortexkit.alfonso.bridge.flat.InAutomationsBeside as FlatInAutomationsBeside
 import io.cortexkit.alfonso.bridge.flat.InAutomationsCameFrom as FlatInAutomationsCameFrom
 import io.cortexkit.alfonso.bridge.flat.InAutomationsCameFromVariant as FlatInAutomationsCameFromVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsCard as FlatInAutomationsCard
 import io.cortexkit.alfonso.bridge.flat.InAutomationsComputerName as FlatInAutomationsComputerName
 import io.cortexkit.alfonso.bridge.flat.InAutomationsDetails as FlatInAutomationsDetails
 import io.cortexkit.alfonso.bridge.flat.InAutomationsDetailsVariant as FlatInAutomationsDetailsVariant
+import io.cortexkit.alfonso.bridge.flat.InAutomationsDurationBound as FlatInAutomationsDurationBound
+import io.cortexkit.alfonso.bridge.flat.InAutomationsEmpty as FlatInAutomationsEmpty
+import io.cortexkit.alfonso.bridge.flat.InAutomationsEmptyVariant as FlatInAutomationsEmptyVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFacts as FlatInAutomationsFacts
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFilter as FlatInAutomationsFilter
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFires as FlatInAutomationsFires
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFiresOn as FlatInAutomationsFiresOn
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFiresOnVariant as FlatInAutomationsFiresOnVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFull as FlatInAutomationsFull
-import io.cortexkit.alfonso.bridge.flat.InAutomationsGroupCard as FlatInAutomationsGroupCard
-import io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey as FlatInAutomationsGroupKey
-import io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKeyVariant as FlatInAutomationsGroupKeyVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsHead as FlatInAutomationsHead
 import io.cortexkit.alfonso.bridge.flat.InAutomationsHeadVariant as FlatInAutomationsHeadVariant
-import io.cortexkit.alfonso.bridge.flat.InAutomationsHeading as FlatInAutomationsHeading
 import io.cortexkit.alfonso.bridge.flat.InAutomationsHold as FlatInAutomationsHold
 import io.cortexkit.alfonso.bridge.flat.InAutomationsInstall as FlatInAutomationsInstall
 import io.cortexkit.alfonso.bridge.flat.InAutomationsInstallState as FlatInAutomationsInstallState
@@ -91,10 +104,15 @@ import io.cortexkit.alfonso.bridge.flat.InAutomationsInstallStateVariant as Flat
 import io.cortexkit.alfonso.bridge.flat.InAutomationsKeptBy as FlatInAutomationsKeptBy
 import io.cortexkit.alfonso.bridge.flat.InAutomationsKeptByVariant as FlatInAutomationsKeptByVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsKeyNeeded as FlatInAutomationsKeyNeeded
+import io.cortexkit.alfonso.bridge.flat.InAutomationsKindCard as FlatInAutomationsKindCard
+import io.cortexkit.alfonso.bridge.flat.InAutomationsKindHead as FlatInAutomationsKindHead
 import io.cortexkit.alfonso.bridge.flat.InAutomationsLastRun as FlatInAutomationsLastRun
+import io.cortexkit.alfonso.bridge.flat.InAutomationsLastRuns as FlatInAutomationsLastRuns
+import io.cortexkit.alfonso.bridge.flat.InAutomationsLastRunsVariant as FlatInAutomationsLastRunsVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsLine as FlatInAutomationsLine
 import io.cortexkit.alfonso.bridge.flat.InAutomationsLineKey as FlatInAutomationsLineKey
 import io.cortexkit.alfonso.bridge.flat.InAutomationsLineKeyVariant as FlatInAutomationsLineKeyVariant
+import io.cortexkit.alfonso.bridge.flat.InAutomationsLinks as FlatInAutomationsLinks
 import io.cortexkit.alfonso.bridge.flat.InAutomationsMaker as FlatInAutomationsMaker
 import io.cortexkit.alfonso.bridge.flat.InAutomationsMakerVariant as FlatInAutomationsMakerVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsMakers as FlatInAutomationsMakers
@@ -111,6 +129,7 @@ import io.cortexkit.alfonso.bridge.flat.InAutomationsOutcome as FlatInAutomation
 import io.cortexkit.alfonso.bridge.flat.InAutomationsOutcomeVariant as FlatInAutomationsOutcomeVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsParamKind as FlatInAutomationsParamKind
 import io.cortexkit.alfonso.bridge.flat.InAutomationsParamKindVariant as FlatInAutomationsParamKindVariant
+import io.cortexkit.alfonso.bridge.flat.InAutomationsPausedLink as FlatInAutomationsPausedLink
 import io.cortexkit.alfonso.bridge.flat.InAutomationsPersonaName as FlatInAutomationsPersonaName
 import io.cortexkit.alfonso.bridge.flat.InAutomationsQuestion as FlatInAutomationsQuestion
 import io.cortexkit.alfonso.bridge.flat.InAutomationsReaches as FlatInAutomationsReaches
@@ -119,6 +138,7 @@ import io.cortexkit.alfonso.bridge.flat.InAutomationsRefusal as FlatInAutomation
 import io.cortexkit.alfonso.bridge.flat.InAutomationsRefusalVariant as FlatInAutomationsRefusalVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsRemovedOn as FlatInAutomationsRemovedOn
 import io.cortexkit.alfonso.bridge.flat.InAutomationsRun as FlatInAutomationsRun
+import io.cortexkit.alfonso.bridge.flat.InAutomationsRunsInShort as FlatInAutomationsRunsInShort
 import io.cortexkit.alfonso.bridge.flat.InAutomationsSheet as FlatInAutomationsSheet
 import io.cortexkit.alfonso.bridge.flat.InAutomationsShows as FlatInAutomationsShows
 import io.cortexkit.alfonso.bridge.flat.InAutomationsShowsVariant as FlatInAutomationsShowsVariant
@@ -132,6 +152,7 @@ import io.cortexkit.alfonso.bridge.flat.InAutomationsUpdate as FlatInAutomations
 import io.cortexkit.alfonso.bridge.flat.InAutomationsUpdateVariant as FlatInAutomationsUpdateVariant
 import io.cortexkit.alfonso.bridge.flat.InAutomationsView as FlatInAutomationsView
 import io.cortexkit.alfonso.bridge.flat.InAutomationsViewVariant as FlatInAutomationsViewVariant
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 
 /**
  * It keeps the accessors of the generated code, one for each place that needs one, instead of making a new one for each row. So
@@ -139,6 +160,9 @@ import io.cortexkit.alfonso.bridge.flat.InAutomationsViewVariant as FlatInAutoma
  */
 internal class AutomationsReader(private val all: DownReader) {
     private val inAutomationsAsksForKind = FlatInAutomationsParamKind()
+    private val inAutomationsAtEndSaysSentence = FlatInSentencesSentence()
+    private val inAutomationsBelowOursSentence = FlatInSentencesSentence()
+    private val inAutomationsBesideEnd = FlatInAutomationsAtEnd()
     private val inAutomationsCameFromPersonaPersonaName = FlatInAutomationsPersonaName()
     private val inAutomationsCameFromTemplateBy = FlatInAutomationsMaker()
     private val inAutomationsCardComputer = FlatInAutomationsComputerName()
@@ -152,30 +176,38 @@ internal class AutomationsReader(private val all: DownReader) {
     private val inAutomationsCardTapped = FlatInAutomationsTapped()
     private val inAutomationsCardUpdate = FlatInAutomationsUpdate()
     private val inAutomationsDetailsHereFull = FlatInAutomationsFull()
+    private val inAutomationsEmptyNothingYetSentence = FlatInSentencesSentence()
+    private val inAutomationsFactsEmpty = FlatInAutomationsEmpty()
     private val inAutomationsFactsHead = FlatInAutomationsHead()
     private val inAutomationsFactsNotes = FlatInAutomationsNote()
     private val inAutomationsFiresOn = FlatInAutomationsFiresOn()
     private val inAutomationsFullInstalls = FlatInAutomationsInstall()
     private val inAutomationsFullRuns = FlatInAutomationsRun()
-    private val inAutomationsGroupCardComputer = FlatInAutomationsComputerName()
-    private val inAutomationsGroupCardKey = FlatInAutomationsGroupKey()
-    private val inAutomationsGroupKeySingleAutomation = FlatInAutomationsAutomationKey()
-    private val inAutomationsHeadGroupGroupCard = FlatInAutomationsGroupCard()
+    private val inAutomationsHeadAllLinks = FlatInAutomationsLinks()
+    private val inAutomationsHeadKindKindHead = FlatInAutomationsKindHead()
+    private val inAutomationsHeadPausedTitle = FlatInSentencesSentence()
+    private val inAutomationsHeadRemovedTitle = FlatInSentencesSentence()
     private val inAutomationsHeadTemplateTemplatePage = FlatInAutomationsTemplatePage()
-    private val inAutomationsHeadingGroup = FlatInAutomationsGroupKey()
+    private val inAutomationsHeadTemplatesTitle = FlatInSentencesSentence()
     private val inAutomationsInstallApproval = FlatInAutomationsApproval()
     private val inAutomationsInstallAskedBy = FlatInAutomationsMaker()
     private val inAutomationsInstallState = FlatInAutomationsInstallState()
     private val inAutomationsKeptByPersonaPersonaName = FlatInAutomationsPersonaName()
+    private val inAutomationsKindCardBelow = FlatInAutomationsBelow()
     private val inAutomationsLastRunOutcome = FlatInAutomationsOutcome()
+    private val inAutomationsLastRunsNeverSentence = FlatInSentencesSentence()
+    private val inAutomationsLastRunsRanLabel = FlatInSentencesSentence()
+    private val inAutomationsLastRunsRanResult = FlatInSentencesSentence()
     private val inAutomationsLineKey = FlatInAutomationsLineKey()
     private val inAutomationsLineKeyAutomationAutomation = FlatInAutomationsAutomationKey()
-    private val inAutomationsLineKeyGroupGroup = FlatInAutomationsGroupKey()
+    private val inAutomationsLineKeyAutomationInNeedAutomation = FlatInAutomationsAutomationKey()
     private val inAutomationsLineShows = FlatInAutomationsShows()
+    private val inAutomationsLinksCanSetUp = FlatInSentencesSentence()
+    private val inAutomationsLinksPaused = FlatInAutomationsPausedLink()
+    private val inAutomationsLinksRemoved = FlatInSentencesSentence()
     private val inAutomationsMakersPersonasList = FlatInAutomationsPersonaName()
     private val inAutomationsMarksDoes = FlatInAutomationsMark()
     private val inAutomationsMarksName = FlatInAutomationsMark()
-    private val inAutomationsMarksWords = FlatInAutomationsMark()
     private val inAutomationsNameParts = FlatInAutomationsNamePart()
     private val inAutomationsNoteNoTemplatesComputer = FlatInAutomationsComputerName()
     private val inAutomationsNoteNotAllowedComputer = FlatInAutomationsComputerName()
@@ -185,12 +217,17 @@ internal class AutomationsReader(private val all: DownReader) {
     private val inAutomationsNoteSilentComputer = FlatInAutomationsComputerName()
     private val inAutomationsNoteTemplatesUnreadableComputer = FlatInAutomationsComputerName()
     private val inAutomationsNoteUnreadableComputer = FlatInAutomationsComputerName()
+    private val inAutomationsParamKindDurationDurationMax = FlatInAutomationsDurationBound()
+    private val inAutomationsParamKindDurationDurationMin = FlatInAutomationsDurationBound()
+    private val inAutomationsPausedLinkLabel = FlatInSentencesSentence()
     private val inAutomationsQuestionComputer = FlatInAutomationsComputerName()
     private val inAutomationsQuestionKey = FlatInAutomationsAutomationKey()
     private val inAutomationsQuestionName = FlatInAutomationsName()
     private val inAutomationsRemovedOnComputer = FlatInAutomationsComputerName()
     private val inAutomationsRunBegan = FlatInAutomationsBegan()
     private val inAutomationsRunOutcome = FlatInAutomationsOutcome()
+    private val inAutomationsRunsInShortHeading = FlatInSentencesSentence()
+    private val inAutomationsRunsInShortSays = FlatInAutomationsLastRuns()
     private val inAutomationsSheetAsking = FlatInAutomationsQuestion()
     private val inAutomationsSheetCameFrom = FlatInAutomationsCameFrom()
     private val inAutomationsSheetCard = FlatInAutomationsCard()
@@ -199,10 +236,11 @@ internal class AutomationsReader(private val all: DownReader) {
     private val inAutomationsSheetFires = FlatInAutomationsFires()
     private val inAutomationsSheetKeptBy = FlatInAutomationsKeptBy()
     private val inAutomationsSheetKeys = FlatInAutomationsKeyNeeded()
+    private val inAutomationsSheetRuns = FlatInAutomationsRunsInShort()
+    private val inAutomationsShowsAutomationBeside = FlatInAutomationsBeside()
     private val inAutomationsShowsAutomationCard = FlatInAutomationsCard()
-    private val inAutomationsShowsAutomationMarks = FlatInAutomationsMarks()
-    private val inAutomationsShowsGroupGroupCard = FlatInAutomationsGroupCard()
-    private val inAutomationsShowsHeadingHeading = FlatInAutomationsHeading()
+    private val inAutomationsShowsHeadingSentence = FlatInSentencesSentence()
+    private val inAutomationsShowsKindKindCard = FlatInAutomationsKindCard()
     private val inAutomationsShowsRemovedRemovedOn = FlatInAutomationsRemovedOn()
     private val inAutomationsShowsTemplateMarks = FlatInAutomationsMarks()
     private val inAutomationsShowsTemplateTemplateCard = FlatInAutomationsTemplateCard()
@@ -211,17 +249,21 @@ internal class AutomationsReader(private val all: DownReader) {
     private val inAutomationsTemplateCardMakers = FlatInAutomationsMakers()
     private val inAutomationsTemplatePageAsksFor = FlatInAutomationsAsksFor()
     private val inAutomationsTemplatePageCard = FlatInAutomationsTemplateCard()
-    private val inAutomationsTemplatePageGroups = FlatInAutomationsGroupKey()
-    private val inAutomationsViewGroupGroup = FlatInAutomationsGroupKey()
-    private val inAutomationsViewGroupsFilter = FlatInAutomationsFilter()
+    private val inAutomationsViewAllFilter = FlatInAutomationsFilter()
+    private val inAutomationsViewKindFilter = FlatInAutomationsFilter()
+    private val inAutomationsViewPausedFilter = FlatInAutomationsFilter()
 
     fun inAutomationsView(from: FlatInAutomationsView): ViewOfAutomations = when (val variant = from.variant()) {
-        FlatInAutomationsViewVariant.Groups -> ViewOfAutomations.Groups(
+        FlatInAutomationsViewVariant.All -> ViewOfAutomations.All(
             search = from.search(),
-            filter = inAutomationsFilter(from.filter(inAutomationsViewGroupsFilter)),
+            filter = inAutomationsFilter(from.filter(inAutomationsViewAllFilter)),
         )
-        FlatInAutomationsViewVariant.Group -> ViewOfAutomations.Group(
-            group = inAutomationsGroupKey(from.group(inAutomationsViewGroupGroup)),
+        FlatInAutomationsViewVariant.Kind -> ViewOfAutomations.Kind(
+            id = from.id(),
+            filter = inAutomationsFilter(from.filter(inAutomationsViewKindFilter)),
+        )
+        FlatInAutomationsViewVariant.Paused -> ViewOfAutomations.Paused(
+            filter = inAutomationsFilter(from.filter(inAutomationsViewPausedFilter)),
         )
         FlatInAutomationsViewVariant.Templates -> ViewOfAutomations.Templates(search = from.search())
         FlatInAutomationsViewVariant.Template -> ViewOfAutomations.Template(text = from.text())
@@ -230,24 +272,8 @@ internal class AutomationsReader(private val all: DownReader) {
     }
 
     fun inAutomationsFilter(from: FlatInAutomationsFilter): FilterOfAutomations = FilterOfAutomations(
-        which = inAutomationsWhich(from.which()),
-        fonso = from.fonso()?.let { FonsoId(it) },
-    )
-
-    fun inAutomationsWhich(number: Int): WhichOfAutomations = WhichOfAutomations.entries[number]
-
-    fun inAutomationsGroupKey(from: FlatInAutomationsGroupKey): GroupKeyOfAutomations = when (val variant = from.variant()) {
-        FlatInAutomationsGroupKeyVariant.Persona -> GroupKeyOfAutomations.Persona(id = from.id(), `package` = from.packageIt())
-        FlatInAutomationsGroupKeyVariant.Template -> GroupKeyOfAutomations.Template(template = from.template())
-        FlatInAutomationsGroupKeyVariant.Single -> GroupKeyOfAutomations.Single(
-            automation = inAutomationsAutomationKey(from.automation(inAutomationsGroupKeySingleAutomation)),
-        )
-        else -> throw BadBytes("GroupKeyOfAutomations $variant")
-    }
-
-    fun inAutomationsAutomationKey(from: FlatInAutomationsAutomationKey): AutomationKeyOfAutomations = AutomationKeyOfAutomations(
-        computer = ComputerKey(from.computer()),
-        id = from.id(),
+        fonsos = list(from.fonsosLength()) { FonsoId(from.fonsos(it)) },
+        workspaces = list(from.workspacesLength()) { from.workspaces(it) },
     )
 
     fun inAutomationsLine(from: FlatInAutomationsLine): LineOfAutomations = LineOfAutomations(
@@ -256,27 +282,39 @@ internal class AutomationsReader(private val all: DownReader) {
     )
 
     fun inAutomationsLineKey(from: FlatInAutomationsLineKey): LineKeyOfAutomations = when (val variant = from.variant()) {
-        FlatInAutomationsLineKeyVariant.Group -> LineKeyOfAutomations.Group(
-            group = inAutomationsGroupKey(from.group(inAutomationsLineKeyGroupGroup)),
-        )
+        FlatInAutomationsLineKeyVariant.Heading -> LineKeyOfAutomations.Heading(heading = inAutomationsHeading(from.heading()))
+        FlatInAutomationsLineKeyVariant.Kind -> LineKeyOfAutomations.Kind(text = from.text())
+        FlatInAutomationsLineKeyVariant.KindInNeed -> LineKeyOfAutomations.KindInNeed(id = from.id(), need = inAutomationsNeed(from.need()))
         FlatInAutomationsLineKeyVariant.Automation -> LineKeyOfAutomations.Automation(
             automation = inAutomationsAutomationKey(from.automation(inAutomationsLineKeyAutomationAutomation)),
+        )
+        FlatInAutomationsLineKeyVariant.AutomationInNeed -> LineKeyOfAutomations.AutomationInNeed(
+            automation = inAutomationsAutomationKey(from.automation(inAutomationsLineKeyAutomationInNeedAutomation)),
         )
         FlatInAutomationsLineKeyVariant.Template -> LineKeyOfAutomations.Template(text = from.text())
         FlatInAutomationsLineKeyVariant.Computer -> LineKeyOfAutomations.Computer(computer = ComputerKey(from.computer()))
         else -> throw BadBytes("LineKeyOfAutomations $variant")
     }
 
+    fun inAutomationsHeading(number: Int): HeadingOfAutomations = HeadingOfAutomations.entries[number]
+
+    fun inAutomationsNeed(number: Int): NeedOfAutomations = NeedOfAutomations.entries[number]
+
+    fun inAutomationsAutomationKey(from: FlatInAutomationsAutomationKey): AutomationKeyOfAutomations = AutomationKeyOfAutomations(
+        computer = ComputerKey(from.computer()),
+        id = from.id(),
+    )
+
     fun inAutomationsShows(from: FlatInAutomationsShows): ShowsOfAutomations = when (val variant = from.variant()) {
-        FlatInAutomationsShowsVariant.Group -> ShowsOfAutomations.Group(
-            groupCard = inAutomationsGroupCard(from.groupCard(inAutomationsShowsGroupGroupCard)),
-        )
         FlatInAutomationsShowsVariant.Heading -> ShowsOfAutomations.Heading(
-            heading = inAutomationsHeading(from.heading(inAutomationsShowsHeadingHeading)),
+            sentence = all.sentences.inSentencesSentence(from.sentence(inAutomationsShowsHeadingSentence)),
+        )
+        FlatInAutomationsShowsVariant.Kind -> ShowsOfAutomations.Kind(
+            kindCard = inAutomationsKindCard(from.kindCard(inAutomationsShowsKindKindCard)),
         )
         FlatInAutomationsShowsVariant.Automation -> ShowsOfAutomations.Automation(
             card = inAutomationsCard(from.card(inAutomationsShowsAutomationCard)),
-            marks = inAutomationsMarks(from.marks(inAutomationsShowsAutomationMarks)),
+            beside = inAutomationsBeside(from.beside(inAutomationsShowsAutomationBeside)),
         )
         FlatInAutomationsShowsVariant.Template -> ShowsOfAutomations.Template(
             templateCard = inAutomationsTemplateCard(from.templateCard(inAutomationsShowsTemplateTemplateCard)),
@@ -288,30 +326,22 @@ internal class AutomationsReader(private val all: DownReader) {
         else -> throw BadBytes("ShowsOfAutomations $variant")
     }
 
-    fun inAutomationsGroupCard(from: FlatInAutomationsGroupCard): GroupCardOfAutomations = GroupCardOfAutomations(
-        key = inAutomationsGroupKey(from.key(inAutomationsGroupCardKey)),
+    fun inAutomationsKindCard(from: FlatInAutomationsKindCard): KindCardOfAutomations = KindCardOfAutomations(
+        id = from.id(),
         title = TheirWordsOfAutomations(from.title()),
-        persona = from.persona()?.let { TheirWordsOfAutomations(it) },
         icon = from.icon(),
-        does = from.does()?.let { TheirWordsOfAutomations(it) },
-        fonsos = from.fonsos(),
-        copies = from.copies(),
-        failed = from.failed(),
-        computer = from.computer(inAutomationsGroupCardComputer)?.let { inAutomationsComputerName(it) },
+        below = from.below(inAutomationsKindCardBelow)?.let { inAutomationsBelow(it) },
+        count = if (from.hasCount()) from.count() else null,
+        need = if (from.hasNeed()) inAutomationsNeed(from.need()) else null,
     )
 
-    fun inAutomationsComputerName(from: FlatInAutomationsComputerName): ComputerNameOfAutomations = ComputerNameOfAutomations(
-        key = ComputerKey(from.key()),
-        name = from.name(),
-        mark = from.mark(),
-    )
-
-    fun inAutomationsHeading(from: FlatInAutomationsHeading): HeadingOfAutomations = HeadingOfAutomations(
-        group = inAutomationsGroupKey(from.group(inAutomationsHeadingGroup)),
-        title = TheirWordsOfAutomations(from.title()),
-        found = from.found(),
-        copies = from.copies(),
-    )
+    fun inAutomationsBelow(from: FlatInAutomationsBelow): BelowOfAutomations = when (val variant = from.variant()) {
+        FlatInAutomationsBelowVariant.Theirs -> BelowOfAutomations.Theirs(theirWords = TheirWordsOfAutomations(from.theirWords()))
+        FlatInAutomationsBelowVariant.Ours -> BelowOfAutomations.Ours(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inAutomationsBelowOursSentence)),
+        )
+        else -> throw BadBytes("BelowOfAutomations $variant")
+    }
 
     fun inAutomationsCard(from: FlatInAutomationsCard, last: CardOfAutomations? = null): CardOfAutomations = CardOfAutomations(
         key = inAutomationsAutomationKey(from.key(inAutomationsCardKey)),
@@ -321,16 +351,22 @@ internal class AutomationsReader(private val all: DownReader) {
         does = from.does()?.let { TheirWordsOfAutomations(it) },
         words = if (from.wordsSame()) before(last).words else list(from.wordsLength()) { TheirWordsOfAutomations(from.words(it)) },
         reaches = inAutomationsReaches(from.reaches(inAutomationsCardReaches)),
+        fonso = from.fonso()?.let { FonsoId(it) },
         installedBy = from.installedBy()?.let { FonsoId(it) },
         installerName = from.installerName(),
         standing = inAutomationsStanding(from.standing(inAutomationsCardStanding)),
-        hasFailed = from.hasFailed(),
         version = if (from.hasVersion()) from.version() else null,
         lastRun = from.lastRun(inAutomationsCardLastRun)?.let { inAutomationsLastRun(it) },
         update = from.update(inAutomationsCardUpdate)?.let { inAutomationsUpdate(it) },
         hold = from.hold(inAutomationsCardHold)?.let { inAutomationsHold(it) },
         offer = inAutomationsOffer(from.offer(inAutomationsCardOffer)),
         tapped = from.tapped(inAutomationsCardTapped)?.let { inAutomationsTapped(it) },
+    )
+
+    fun inAutomationsComputerName(from: FlatInAutomationsComputerName): ComputerNameOfAutomations = ComputerNameOfAutomations(
+        key = ComputerKey(from.key()),
+        name = from.name(),
+        mark = from.mark(),
     )
 
     fun inAutomationsName(from: FlatInAutomationsName, last: NameOfAutomations? = null): NameOfAutomations = NameOfAutomations(
@@ -434,17 +470,19 @@ internal class AutomationsReader(private val all: DownReader) {
         else -> throw BadBytes("RefusalOfAutomations $variant")
     }
 
-    fun inAutomationsMarks(from: FlatInAutomationsMarks): MarksOfAutomations = MarksOfAutomations(
-        name = list(from.nameLength()) { inAutomationsMark(from.name(inAutomationsMarksName, it)) },
-        does = list(from.doesLength()) { inAutomationsMark(from.does(inAutomationsMarksDoes, it)) },
-        words = list(from.wordsLength()) { inAutomationsMark(from.words(inAutomationsMarksWords, it)) },
+    fun inAutomationsBeside(from: FlatInAutomationsBeside): BesideOfAutomations = BesideOfAutomations(
+        need = if (from.hasNeed()) inAutomationsNeed(from.need()) else null,
+        below = from.below()?.let { TheirWordsOfAutomations(it) },
+        end = from.end(inAutomationsBesideEnd)?.let { inAutomationsAtEnd(it) },
     )
 
-    fun inAutomationsMark(from: FlatInAutomationsMark): MarkOfAutomations = MarkOfAutomations(
-        text = from.text(),
-        from = from.from(),
-        to = from.to(),
-    )
+    fun inAutomationsAtEnd(from: FlatInAutomationsAtEnd): AtEndOfAutomations = when (val variant = from.variant()) {
+        FlatInAutomationsAtEndVariant.Ran -> AtEndOfAutomations.Ran(at = from.at())
+        FlatInAutomationsAtEndVariant.Says -> AtEndOfAutomations.Says(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inAutomationsAtEndSaysSentence)),
+        )
+        else -> throw BadBytes("AtEndOfAutomations $variant")
+    }
 
     fun inAutomationsTemplateCard(from: FlatInAutomationsTemplateCard, last: TemplateCardOfAutomations? = null): TemplateCardOfAutomations = TemplateCardOfAutomations(
         key = from.key(),
@@ -471,6 +509,16 @@ internal class AutomationsReader(private val all: DownReader) {
         title = from.title()?.let { TheirWordsOfAutomations(it) },
     )
 
+    fun inAutomationsMarks(from: FlatInAutomationsMarks): MarksOfAutomations = MarksOfAutomations(
+        name = list(from.nameLength()) { inAutomationsMark(from.name(inAutomationsMarksName, it)) },
+        does = list(from.doesLength()) { inAutomationsMark(from.does(inAutomationsMarksDoes, it)) },
+    )
+
+    fun inAutomationsMark(from: FlatInAutomationsMark): MarkOfAutomations = MarkOfAutomations(
+        from = from.from(),
+        to = from.to(),
+    )
+
     fun inAutomationsRemovedOn(from: FlatInAutomationsRemovedOn): RemovedOnOfAutomations = RemovedOnOfAutomations(
         computer = inAutomationsComputerName(from.computer(inAutomationsRemovedOnComputer)),
         total = if (from.hasTotal()) from.total() else null,
@@ -484,26 +532,52 @@ internal class AutomationsReader(private val all: DownReader) {
         head = inAutomationsHead(from.head(inAutomationsFactsHead), last?.head),
         checkedAt = if (from.hasCheckedAt()) from.checkedAt() else null,
         notes = if (from.notesSame()) before(last).notes else list(from.notesLength()) { inAutomationsNote(from.notes(inAutomationsFactsNotes, it)) },
-        empty = if (from.hasEmpty()) inAutomationsEmpty(from.empty()) else null,
+        empty = from.empty(inAutomationsFactsEmpty)?.let { inAutomationsEmpty(it) },
     )
 
     fun inAutomationsHead(from: FlatInAutomationsHead, last: HeadOfAutomations? = null): HeadOfAutomations = when (val variant = from.variant()) {
-        FlatInAutomationsHeadVariant.Groups -> HeadOfAutomations.Groups(removed = from.removed())
-        FlatInAutomationsHeadVariant.Group -> HeadOfAutomations.Group(
-            groupCard = from.groupCard(inAutomationsHeadGroupGroupCard)?.let { inAutomationsGroupCard(it) },
+        FlatInAutomationsHeadVariant.All -> HeadOfAutomations.All(
+            links = from.links(inAutomationsHeadAllLinks)?.let { inAutomationsLinks(it) },
         )
-        FlatInAutomationsHeadVariant.Templates -> HeadOfAutomations.Templates
+        FlatInAutomationsHeadVariant.Kind -> HeadOfAutomations.Kind(
+            kindHead = from.kindHead(inAutomationsHeadKindKindHead)?.let { inAutomationsKindHead(it) },
+        )
+        FlatInAutomationsHeadVariant.Paused -> HeadOfAutomations.Paused(
+            title = all.sentences.inSentencesSentence(from.title(inAutomationsHeadPausedTitle)),
+        )
+        FlatInAutomationsHeadVariant.Templates -> HeadOfAutomations.Templates(
+            title = all.sentences.inSentencesSentence(from.title(inAutomationsHeadTemplatesTitle)),
+        )
         FlatInAutomationsHeadVariant.Template -> HeadOfAutomations.Template(
             templatePage = if (from.templatePageSame()) before((last as? HeadOfAutomations.Template)).templatePage else from.templatePage(inAutomationsHeadTemplateTemplatePage)?.let { inAutomationsTemplatePage(it, (last as? HeadOfAutomations.Template)?.templatePage) },
         )
-        FlatInAutomationsHeadVariant.Removed -> HeadOfAutomations.Removed
+        FlatInAutomationsHeadVariant.Removed -> HeadOfAutomations.Removed(
+            title = all.sentences.inSentencesSentence(from.title(inAutomationsHeadRemovedTitle)),
+        )
         else -> throw BadBytes("HeadOfAutomations $variant")
     }
+
+    fun inAutomationsLinks(from: FlatInAutomationsLinks): LinksOfAutomations = LinksOfAutomations(
+        paused = from.paused(inAutomationsLinksPaused)?.let { inAutomationsPausedLink(it) },
+        removed = from.removed(inAutomationsLinksRemoved)?.let { all.sentences.inSentencesSentence(it) },
+        canSetUp = all.sentences.inSentencesSentence(from.canSetUp(inAutomationsLinksCanSetUp)),
+    )
+
+    fun inAutomationsPausedLink(from: FlatInAutomationsPausedLink): PausedLinkOfAutomations = PausedLinkOfAutomations(
+        label = all.sentences.inSentencesSentence(from.label(inAutomationsPausedLinkLabel)),
+        count = from.count(),
+    )
+
+    fun inAutomationsKindHead(from: FlatInAutomationsKindHead): KindHeadOfAutomations = KindHeadOfAutomations(
+        title = TheirWordsOfAutomations(from.title()),
+        does = from.does()?.let { TheirWordsOfAutomations(it) },
+        isWhole = from.isWhole(),
+    )
 
     fun inAutomationsTemplatePage(from: FlatInAutomationsTemplatePage, last: TemplatePageOfAutomations? = null): TemplatePageOfAutomations = TemplatePageOfAutomations(
         card = if (from.cardSame()) before(last).card else inAutomationsTemplateCard(from.card(inAutomationsTemplatePageCard), last?.card),
         asksFor = if (from.asksForSame()) before(last).asksFor else list(from.asksForLength()) { inAutomationsAsksFor(from.asksFor(inAutomationsTemplatePageAsksFor, it)) },
-        groups = list(from.groupsLength()) { inAutomationsGroupKey(from.groups(inAutomationsTemplatePageGroups, it)) },
+        kind = from.kind(),
     )
 
     fun inAutomationsAsksFor(from: FlatInAutomationsAsksFor): AsksForOfAutomations = AsksForOfAutomations(
@@ -521,9 +595,20 @@ internal class AutomationsReader(private val all: DownReader) {
             max = if (from.hasMax()) from.max() else null,
         )
         FlatInAutomationsParamKindVariant.Moment -> ParamKindOfAutomations.Moment(within = if (from.hasWithin()) from.within() else null)
+        FlatInAutomationsParamKindVariant.Duration -> ParamKindOfAutomations.Duration(
+            min = inAutomationsDurationBound(from.durationMin(inAutomationsParamKindDurationDurationMin)),
+            max = inAutomationsDurationBound(from.durationMax(inAutomationsParamKindDurationDurationMax)),
+        )
         FlatInAutomationsParamKindVariant.Other -> ParamKindOfAutomations.Other(word = from.word())
         else -> throw BadBytes("ParamKindOfAutomations $variant")
     }
+
+    fun inAutomationsDurationBound(from: FlatInAutomationsDurationBound): DurationBoundOfAutomations = DurationBoundOfAutomations(
+        count = from.count(),
+        unit = inAutomationsDurationUnit(from.unit()),
+    )
+
+    fun inAutomationsDurationUnit(number: Int): DurationUnitOfAutomations = DurationUnitOfAutomations.entries[number]
 
     fun inAutomationsNote(from: FlatInAutomationsNote): NoteOfAutomations = when (val variant = from.variant()) {
         FlatInAutomationsNoteVariant.NotYetRead -> NoteOfAutomations.NotYetRead(
@@ -551,11 +636,20 @@ internal class AutomationsReader(private val all: DownReader) {
             computer = inAutomationsComputerName(from.computer(inAutomationsNoteTemplatesUnreadableComputer)),
             count = from.count(),
         )
-        FlatInAutomationsNoteVariant.MayReach -> NoteOfAutomations.MayReach(count = from.count())
         else -> throw BadBytes("NoteOfAutomations $variant")
     }
 
-    fun inAutomationsEmpty(number: Int): EmptyOfAutomations = EmptyOfAutomations.entries[number]
+    fun inAutomationsEmpty(from: FlatInAutomationsEmpty): EmptyOfAutomations = when (val variant = from.variant()) {
+        FlatInAutomationsEmptyVariant.Reading -> EmptyOfAutomations.Reading
+        FlatInAutomationsEmptyVariant.Nothing -> EmptyOfAutomations.Nothing
+        FlatInAutomationsEmptyVariant.NothingYet -> EmptyOfAutomations.NothingYet(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inAutomationsEmptyNothingYetSentence)),
+        )
+        FlatInAutomationsEmptyVariant.NoHits -> EmptyOfAutomations.NoHits
+        FlatInAutomationsEmptyVariant.Hidden -> EmptyOfAutomations.Hidden
+        FlatInAutomationsEmptyVariant.NotKnown -> EmptyOfAutomations.NotKnown
+        else -> throw BadBytes("EmptyOfAutomations $variant")
+    }
 
     fun inAutomationsSheet(from: FlatInAutomationsSheet, last: SheetOfAutomations? = null): SheetOfAutomations = SheetOfAutomations(
         card = if (from.cardSame()) before(last).card else inAutomationsCard(from.card(inAutomationsSheetCard), last?.card),
@@ -565,6 +659,7 @@ internal class AutomationsReader(private val all: DownReader) {
         endsWithFirstMatch = from.endsWithFirstMatch(),
         endsAt = if (from.hasEndsAt()) from.endsAt() else null,
         keys = if (from.keysSame()) before(last).keys else list(from.keysLength()) { inAutomationsKeyNeeded(from.keys(inAutomationsSheetKeys, it)) },
+        runs = from.runs(inAutomationsSheetRuns)?.let { inAutomationsRunsInShort(it) },
         keptBy = from.keptBy(inAutomationsSheetKeptBy)?.let { inAutomationsKeptBy(it) },
         details = inAutomationsDetails(from.details(inAutomationsSheetDetails), last?.details),
         asking = from.asking(inAutomationsSheetAsking)?.let { inAutomationsQuestion(it, last?.asking) },
@@ -625,6 +720,24 @@ internal class AutomationsReader(private val all: DownReader) {
         connection = TheirWordsOfAutomations(from.connection()),
         until = if (from.hasUntil()) from.until() else null,
     )
+
+    fun inAutomationsRunsInShort(from: FlatInAutomationsRunsInShort): RunsInShortOfAutomations = RunsInShortOfAutomations(
+        heading = all.sentences.inSentencesSentence(from.heading(inAutomationsRunsInShortHeading)),
+        says = inAutomationsLastRuns(from.says(inAutomationsRunsInShortSays)),
+    )
+
+    fun inAutomationsLastRuns(from: FlatInAutomationsLastRuns): LastRunsOfAutomations = when (val variant = from.variant()) {
+        FlatInAutomationsLastRunsVariant.Never -> LastRunsOfAutomations.Never(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inAutomationsLastRunsNeverSentence)),
+        )
+        FlatInAutomationsLastRunsVariant.Ran -> LastRunsOfAutomations.Ran(
+            label = all.sentences.inSentencesSentence(from.label(inAutomationsLastRunsRanLabel)),
+            result = all.sentences.inSentencesSentence(from.result(inAutomationsLastRunsRanResult)),
+            hasFailed = from.hasFailed(),
+            lastFailure = if (from.hasLastFailure()) from.lastFailure() else null,
+        )
+        else -> throw BadBytes("LastRunsOfAutomations $variant")
+    }
 
     fun inAutomationsKeptBy(from: FlatInAutomationsKeptBy): KeptByOfAutomations = when (val variant = from.variant()) {
         FlatInAutomationsKeptByVariant.Persona -> KeptByOfAutomations.Persona(

@@ -65,6 +65,8 @@ internal class OpenFeatures {
 
     /** The one that lies uppermost, by its opening. */
     private var onTop: Long? = null
+    var formsAreRestored = false
+        private set
 
     /** The pages that were closed and of which the core hasn't said yet that it knows, by the command. */
     private val closing = HashMap<Long, Long>()
@@ -92,6 +94,7 @@ internal class OpenFeatures {
         }
         is OnFeature.Input -> what.also { withNumber(it.page)?.hears(it.input) }
         is OnFeature.Waits -> what
+        OnFeature.Restored -> what.also { formsAreRestored = true }
     }
 
     private fun close(one: One, gone: (Open) -> Unit) {
@@ -113,8 +116,8 @@ internal class OpenFeatures {
             val covered = one.covered?.let { newId() to OnFeature.Input(one.number, it) }
             listOfNotNull(one.number to OnFeature.Open(one.open), covered)
         }
-        val top = numberOnTop() ?: return opens
-        return opens + (newId() to OnFeature.OnTop(top))
+        val top = numberOnTop()?.let { newId() to OnFeature.OnTop(it) }
+        return opens + listOfNotNull(top)
     }
 
     /** The phone has left its account. */

@@ -81,6 +81,14 @@ fn each_end_is_told_once_and_after_a_doubt_nothing_is_sent_or_read_from_here() {
             "studio refused: permissions_unavailable",
         ),
         (
+            ChangeEnd::Ran(Answer::Refused {
+                code: "store_error".into(),
+                detail: Some(br#"{"causes": [{"code": "disk_full"}], "path": "/srv"}"#.to_vec()),
+                message: Some("no space left on device".into()),
+            }),
+            r#"studio refused: store_error, because [{"code": "disk_full"}]"#,
+        ),
+        (
             ChangeEnd::DidNotRun(NotRun::NotOffered),
             "studio refused: unknown_method",
         ),

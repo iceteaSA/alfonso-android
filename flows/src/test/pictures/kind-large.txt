@@ -1,0 +1,28 @@
+button “Back”  14,38 44x44
+heading “Processor watches”  91,47.7 177.7x24.3
+    91,47.7 177.7x24.3 Processor watches
+button “Wakes the owner when a program works too hard for five minutes or longer. It looks every five minutes, and says which program it is and since when., More”  22,92 316x112
+    22,92 316x74.7 in 2 lines Wakes the owner when a program works too hard for five minutes or longer. It looks every five minutes, and says which program it is and since when.
+    22,166.7 60.7x37.3 More
+button “Web server, Failed 2 min ago. The program isn’t running.”, Needs you  16,218 328x159
+    76,227 141.3x37 Web server
+    76,264 227x104 in 3 lines Failed 2 min ago. The program isn’t running.
+button “Mail, 2 min ago”  16,377 328x55
+    76,386 54.3x37 Mail
+    189,386.7 114x35.3 2 min ago
+button “Search, 2 min ago”  16,432 328x55
+    76,441 88x37 Search
+    189,441.7 114x35.3 2 min ago
+button “Database, 2 min ago”  16,487 328x90.3
+    76,496 117.7x37 Database
+    76,533 114x35.3 2 min ago
+button “Calendar, 3 min ago”  16,577.3 328x90.3
+    76,586.3 112.3x37 Calendar
+    76,623.3 114x35.3 3 min ago
+button “Pictures, 3 min ago”  16,667.7 328x90.3
+    76,676.7 104.7x37 Pictures
+    76,713.7 114x35.3 3 min ago
+button “Voice, 3 min ago”  16,758 328x55
+    76,767 71x37 Voice
+    189,767.7 114x35.3 3 min ago
+button “Updates, 4 min ago”  16,813 328x7

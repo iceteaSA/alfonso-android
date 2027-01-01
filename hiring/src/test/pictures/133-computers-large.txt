@@ -1,0 +1,8 @@
+sheet “Computer”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Computer”  133.7,105.7 92.7x24.3
+    133.7,105.7 92.7x24.3 Computer
+one of several “attic”, not chosen  16,150 328x61
+    64,162 55.7x37 attic
+one of several “studio”, chosen  16,211 328x61
+    64,223 78.3x37 studio

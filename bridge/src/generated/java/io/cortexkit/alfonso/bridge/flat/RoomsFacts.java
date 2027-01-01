@@ -27,11 +27,11 @@ public final class RoomsFacts extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public RoomsFacts __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public io.cortexkit.alfonso.bridge.flat.InOutboxMessage posts(int j) { return posts(new io.cortexkit.alfonso.bridge.flat.InOutboxMessage(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxMessage posts(io.cortexkit.alfonso.bridge.flat.InOutboxMessage obj, int j) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.RoomPost posts(int j) { return posts(new io.cortexkit.alfonso.bridge.flat.RoomPost(), j); }
+  public io.cortexkit.alfonso.bridge.flat.RoomPost posts(io.cortexkit.alfonso.bridge.flat.RoomPost obj, int j) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
   public int postsLength() { int o = __offset(4); return o != 0 ? __vector_len(o) : 0; }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxMessage.Vector postsVector() { return postsVector(new io.cortexkit.alfonso.bridge.flat.InOutboxMessage.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxMessage.Vector postsVector(io.cortexkit.alfonso.bridge.flat.InOutboxMessage.Vector obj) { int o = __offset(4); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.RoomPost.Vector postsVector() { return postsVector(new io.cortexkit.alfonso.bridge.flat.RoomPost.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.RoomPost.Vector postsVector(io.cortexkit.alfonso.bridge.flat.RoomPost.Vector obj) { int o = __offset(4); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public String unreadable(int j) { int o = __offset(6); return o != 0 ? __string(__vector(o) + j * 4) : null; }
   public int unreadableLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
   public StringVector unreadableVector() { return unreadableVector(new StringVector()); }

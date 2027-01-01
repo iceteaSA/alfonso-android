@@ -35,22 +35,26 @@ public final class InApprovalTarget extends Table {
   public String id() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
   public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public boolean isNamed() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInApprovalTarget(FlatBufferBuilder builder,
       int kindOffset,
       int labelOffset,
-      int idOffset) {
-    builder.startTable(3);
+      int idOffset,
+      boolean isNamed) {
+    builder.startTable(4);
     InApprovalTarget.addId(builder, idOffset);
     InApprovalTarget.addLabel(builder, labelOffset);
     InApprovalTarget.addKind(builder, kindOffset);
+    InApprovalTarget.addIsNamed(builder, isNamed);
     return InApprovalTarget.endInApprovalTarget(builder);
   }
 
-  public static void startInApprovalTarget(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInApprovalTarget(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(0, kindOffset, 0); }
   public static void addLabel(FlatBufferBuilder builder, int labelOffset) { builder.addOffset(1, labelOffset, 0); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(2, idOffset, 0); }
+  public static void addIsNamed(FlatBufferBuilder builder, boolean isNamed) { builder.addBoolean(3, isNamed, false); }
   public static int endInApprovalTarget(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // kind

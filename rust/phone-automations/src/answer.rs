@@ -8,7 +8,7 @@ use crate::{
     held::{Held, Unreadable, icon, line, moment, outcome, read_decline, read_members, read_row},
     json::{Members, Unexpected},
     limits,
-    moments::read_interval,
+    moments::{read_duration_bounds, read_interval},
     rows::{
         Action, Approval, AsksFor, Began, Decline, Full, Install, InstallState, Maker, Makers,
         ParamKind, PersonaName, Run, TheirWords,
@@ -197,6 +197,9 @@ fn asks_for(raw: &RawValue) -> Option<AsksFor> {
     let title = line(&from, "title", limits::NAME).or_else(|| line(&from, "name", limits::NAME))?;
     let kind = from.text("type").unwrap_or_default();
     let labels = from.object("labels");
+    let other = |word: &str| ParamKind::Other {
+        word: is_code(word).then(|| word.into()),
+    };
     let kind = match kind.as_str() {
         "enum" => {
             let values = from.list("values").unwrap_or_default().into_iter();
@@ -217,9 +220,15 @@ fn asks_for(raw: &RawValue) -> Option<AsksFor> {
         "timestamp" => ParamKind::Moment {
             within: (from.text("max_ahead")).and_then(|ahead| read_interval(&ahead)),
         },
-        word => ParamKind::Other {
-            word: is_code(word).then(|| word.into()),
+        "duration" => match from
+            .text("min")
+            .zip(from.text("max"))
+            .and_then(|(min, max)| read_duration_bounds(&min, &max))
+        {
+            Some((min, max)) => ParamKind::Duration { min, max },
+            None => other("duration"),
         },
+        word => other(word),
     };
     Some(AsksFor {
         title,
@@ -228,8 +237,15 @@ fn asks_for(raw: &RawValue) -> Option<AsksFor> {
     })
 }
 
-/// Reads the answer to `flow.details`: the row, and what only stands here.
-pub(crate) fn read_details(body: &[u8], id: &Arc<str>) -> Result<(Held, Full), Unexpected> {
+/// The answer to `flow.details`: the row, what only stands here, and why runs failed, by the run's id.
+pub(crate) struct ReadDetails {
+    pub row: Held,
+    pub full: Full,
+    pub run_reasons: Vec<(Arc<str>, phone_causes::Reasons)>,
+}
+
+/// Reads the answer to `flow.details`.
+pub(crate) fn read_details(body: &[u8], id: &Arc<str>) -> Result<ReadDetails, Unexpected> {
     let from = Members::of_answer(body)?;
     if from.id("flow_id").as_ref() != Some(id) {
         return Err(Unexpected::new("the details of another automation"));
@@ -242,7 +258,7 @@ pub(crate) fn read_details(body: &[u8], id: &Arc<str>) -> Result<(Held, Full), U
         all.into_iter().take(limits::FEW)
     };
     let (runs, installs) = (few("runs"), few("installs"));
-    let runs: Vec<Option<Run>> = runs.map(run).collect();
+    let runs = runs.map(run).collect::<Vec<_>>();
     let installs: Vec<Option<Install>> = installs.map(install).collect();
     let broken = runs.iter().filter(|one| one.is_none()).count()
         + installs.iter().filter(|one| one.is_none()).count();
@@ -251,15 +267,29 @@ pub(crate) fn read_details(body: &[u8], id: &Arc<str>) -> Result<(Held, Full), U
         let text = manifest.as_ref()?.text(name)?;
         prose(&text, limits::PROSE).map(|text| TheirWords(text.into()))
     };
+    let mut run_reasons = Vec::new();
     let full = Full {
         changes: words("changes"),
         explanation: words("explanation"),
-        runs: runs.into_iter().flatten().collect(),
+        runs: runs
+            .into_iter()
+            .flatten()
+            .map(|(run, reasons)| {
+                if let Some(reasons) = reasons {
+                    run_reasons.push((run.id.clone(), reasons));
+                }
+                run
+            })
+            .collect(),
         installs: installs.into_iter().flatten().collect(),
         unreadable: unreadable + u32::try_from(broken).unwrap_or(u32::MAX),
         manifest: laid_out(&from),
     };
-    Ok((row, full))
+    Ok(ReadDetails {
+        row,
+        full,
+        run_reasons,
+    })
 }
 
 fn laid_out(from: &Members<'_>) -> Option<TheirWords> {
@@ -272,9 +302,9 @@ fn laid_out(from: &Members<'_>) -> Option<TheirWords> {
     prose(text, limits::MANIFEST).map(|text| TheirWords(text.into()))
 }
 
-fn run(raw: &RawValue) -> Option<Run> {
+fn run(raw: &RawValue) -> Option<(Run, Option<phone_causes::Reasons>)> {
     let from = Members::of(raw)?;
-    Some(Run {
+    let run = Run {
         id: from.id("run_id")?,
         began: match from.text("trigger").as_deref() {
             Some("schedule") => Began::Schedule,
@@ -285,7 +315,11 @@ fn run(raw: &RawValue) -> Option<Run> {
         ended_at: moment(&from, "ended_at_ms"),
         outcome: from.text("outcome").map(|word| outcome(&word)),
         error: line(&from, "error", limits::ERROR),
-    })
+    };
+    let reasons = (run.outcome == Some(crate::rows::Outcome::Failed))
+        .then(|| from.reasons())
+        .flatten();
+    Some((run, reasons))
 }
 
 fn install(raw: &RawValue) -> Option<Install> {

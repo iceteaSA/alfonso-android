@@ -1,0 +1,21 @@
+[package]
+name = "phone-mail"
+description = "Android facts, controls, and transport for a Fonso's Mail page"
+version.workspace = true
+edition.workspace = true
+publish.workspace = true
+
+[dependencies]
+mail-page.workspace = true
+phone-feature = { path = "../phone-feature" }
+phone-wire = { path = "../phone-wire" }
+chrono = { version = "0.4.46", default-features = false, features = ["clock"] }
+serde.workspace = true
+serde_json = { workspace = true, features = ["raw_value"] }
+sentences.workspace = true
+
+[dev-dependencies]
+phone-feature = { path = "../phone-feature", features = ["world"] }
+
+[lints]
+workspace = true

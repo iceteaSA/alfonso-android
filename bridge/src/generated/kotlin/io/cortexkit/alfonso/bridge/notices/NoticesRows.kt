@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.causes.NoticeText
+import io.cortexkit.alfonso.bridge.causes.Paragraph
 import io.cortexkit.alfonso.bridge.changes.MuteScope
 import io.cortexkit.alfonso.bridge.changes.MuteTime
 
@@ -86,6 +87,8 @@ data class Row(
 data class Resolved(
     /** What its sender says to that. */
     val words: String?,
+    /** The same made from the service's phrases, if there are some. */
+    val read: List<Paragraph>?,
 )
 
 /** Something that a notice brings along. */
@@ -201,12 +204,30 @@ sealed interface Told {
     ) : Told
 }
 
+/**
+ * How far the notices of one computer are read with "Mark all read".
+ *
+ * The page says it, and a tap on the words gives back what stood there when they were drawn. So a notice that comes
+ * while the finger is still down stays unread.
+ */
+data class ReadUpTo(
+    /** The computer. */
+    val computer: ComputerKey,
+    /** When the newest of all notices that it has served had changed last, by its own clock. */
+    val through: Long,
+)
+
 /** The page. */
 data class Page(
     /** The notices of all computers, the newest first. */
     val rows: List<Row>,
     /** The first unread ones of them, three at most. */
     val firstUnread: List<Row>,
+    /**
+     * What "Mark all read" stands for: one for each computer with an unread notice among the [Page.rows]. Empty without
+     * one.
+     */
+    val readAll: List<ReadUpTo>,
     /** There are older ones at a computer that can be asked. */
     val more: Boolean,
     /** A computer is being read for the first time, or older notices are on their way. */
@@ -230,6 +251,9 @@ sealed interface Does {
 
     /** They go back to the list. */
     data object Back : Does
+
+    /** "Mark all read", with the [Page.readAll] that they saw. */
+    data class ReadAll(val upTo: List<ReadUpTo>) : Does
 
     /** "Dismiss". */
     data class Dismiss(val notice: NoticeKey) : Does

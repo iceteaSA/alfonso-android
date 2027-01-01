@@ -260,6 +260,14 @@ impl Computer {
                 self.tell(&key_of(params));
                 Ok(self.list_of(params)?.log.reads(params))
             }
+            "session.retry_unsent" => {
+                let answer = self
+                    .list_of(params)?
+                    .retry(params)
+                    .ok_or_else(|| refused("retry_stale", "not available", None))?;
+                self.tell(&key_of(params));
+                Ok(answer)
+            }
             "session.chat_take_back" => {
                 let answer = self.list_of(params)?.take_back(params);
                 self.tell(&key_of(params));

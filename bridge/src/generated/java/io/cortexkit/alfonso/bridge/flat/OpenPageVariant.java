@@ -15,8 +15,9 @@ public final class OpenPageVariant {
   public static final int Step = 7;
   public static final int Search = 8;
   public static final int Permissions = 9;
+  public static final int SetupRequest = 10;
 
-  public static final String[] names = { "Question", "Approval", "Notes", "Document", "Card", "Chat", "Transcript", "Step", "Search", "Permissions", };
+  public static final String[] names = { "Question", "Approval", "Notes", "Document", "Card", "Chat", "Transcript", "Step", "Search", "Permissions", "SetupRequest", };
 
   public static String name(int e) { return names[e]; }
 }

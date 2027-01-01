@@ -122,27 +122,40 @@ fun MarkedLine(state: Words, tone: Tone, action: (@Composable () -> Unit)? = nul
  * @param text what the core knows of it, see [FromCore].
  * @param add what the button does, for TalkBack.
  * @param isEditing the words were added before and are changed now. The button is a tick then.
+ * @param speaks the way to speak into it. Null where there's none.
  */
 @Composable
-fun AnswerField(hint: Words, text: FromCore, onType: (text: String, number: Long) -> Unit, add: Words, onAdd: () -> Unit, press: Press = Press.Yes, isEditing: Boolean = false) {
+fun AnswerField(
+    hint: Words, text: FromCore, onType: (text: String, number: Long) -> Unit, add: Words, onAdd: () -> Unit, press: Press = Press.Yes, isEditing: Boolean = false, speaks: SpeaksInto? = null,
+) {
     val look = colors
     val state = rememberTextFieldState(text.text)
     val touches = remember { MutableInteractionSource() }
     val isWriting by touches.collectIsFocusedAsState()
-    FollowsCore(state, text, onType)
-    val canAdd = press == Press.Yes && state.text.isNotBlank()
+    val field = rememberSpokenField(state)
+    FollowsCore(state, text, onType, field.takeIf { speaks != null })
+    val stands = speaks?.stands == true
+    val canAdd = press == Press.Yes && state.text.isNotBlank() && !stands
     Column(Modifier.padding(start = 16.dp, end = 12.dp, bottom = 6.dp)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(6.dp), Alignment.Bottom) {
-            Writes(state, touches, Typed.Words, isLong = true, press, null, null, Modifier.weight(1f).semantics { contentDescription = hint.said }) { inner ->
-                Box(Modifier.fillMaxWidth().box(look.card, 18.dp, if (isWriting) look.ink else look.hairline, if (isWriting) 1.5.dp else 0.75.dp).heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp)) {
-                    if (state.text.isEmpty()) Text(hint, TextLook.body, look.soft)
-                    inner()
+            val box = Modifier.fillMaxWidth().box(look.card, 18.dp, if (isWriting) look.ink else look.hairline, if (isWriting) 1.5.dp else 0.75.dp).heightIn(min = 48.dp)
+            PlaceOfWords(speaks, Modifier.weight(1f), box) {
+                Writes(
+                    state, touches, Typed.Words, isLong = true, press, null, null, Modifier.isCovered(stands).semantics { contentDescription = hint.said },
+                    takesLetters = speaks?.let { { it.takesLetters(field.number) } },
+                ) { inner ->
+                    Box(box.padding(horizontal = 14.dp, vertical = 12.dp)) {
+                        if (state.text.isEmpty()) Text(hint, TextLook.body, look.soft)
+                        inner()
+                    }
                 }
             }
+            speaks?.Button(field, isFree = press == Press.Yes)
             Box(Modifier.semantics { contentDescription = add.said }.roomForFinger().pressed(if (canAdd) Press.Yes else Press.UnderWay.takeIf { press == Press.UnderWay } ?: Press.Not(add), 24.dp, onPress = onAdd), Alignment.Center) {
                 Box(Modifier.size(40.dp).alpha(if (canAdd) 1f else 0.45f).box(look.amber, 20.dp), Alignment.Center) { Drawn(if (isEditing) Sign.Tick else Sign.Plus, 22.dp, look.onBadge) }
             }
         }
+        speaks?.Below()
         Reason(press, Modifier.padding(horizontal = 6.dp))
     }
 }

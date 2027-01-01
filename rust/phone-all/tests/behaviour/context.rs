@@ -311,6 +311,7 @@ impl Computers {
             steps,
             facts,
             heard_at,
+            ..
         } = tab;
         if (facts.steps, *heard_at) != (StepsStand::Current, None) {
             return Err(format!("the steps are {:?}, {heard_at:?}", facts.steps));
@@ -621,7 +622,11 @@ struct Beside {
 
 impl Beside {
     fn new(facts: Facts, view: ContextView) -> Self {
-        let samples = Arc::new(Samples::new());
+        Self::with_samples(facts, view, Samples::new())
+    }
+
+    fn with_samples(facts: Facts, view: ContextView, samples: Samples) -> Self {
+        let samples = Arc::new(samples);
         let mut beside = Self {
             phone: Phone::new(Context::new(Random::system()), facts),
             computers: Computers::new(&samples, &Arc::default()),
@@ -693,6 +698,58 @@ impl Beside {
             !chat.waits && (chat.steps.len() > 800) == (length > 800) && !chat.steps.is_empty()
         };
         names.find(is_it).expect("there is one")
+    }
+}
+
+#[test]
+fn context_summarizer_uses_the_second_reasons_advice_and_keeps_the_original_for_copying() {
+    let response = sample!("mc-app-read-summarizer-cause-v3/paused.session-data.reply");
+    let response = response["response"].clone();
+    let original = response["result"]["row"]["summarizer"]["cause"]["message"]
+        .as_str()
+        .unwrap();
+    let show = |summary| {
+        Beside::with_samples(
+            fay(&[computer(1, "studio", Some(1))], &Beside::session_of(10)),
+            ContextView::Tab,
+            Samples {
+                summary,
+                ..Samples::new()
+            },
+        )
+    };
+    let page = show(response.clone());
+    let trouble = page
+        .tab()
+        .summary_trouble
+        .as_ref()
+        .expect("a known first cause");
+    assert!(format!("{:?}", trouble.says).contains("No AI model can summarize this chat"));
+    assert!(format!("{:?}", trouble.reason).contains("You haven’t allowed the key"));
+    assert!(format!("{:?}", trouble.help).contains("If you want that, allow it"));
+    assert!(trouble.details.as_deref().unwrap().contains(original));
+
+    let mut unknown = response.clone();
+    let cause = &mut unknown["result"]["row"]["summarizer"]["cause"];
+    cause["causes"][0]["code"] = json!("a_reason_from_a_newer_computer");
+    let mut old = response.clone();
+    old["result"]["row"]["summarizer"]["cause"]
+        .as_object_mut()
+        .unwrap()
+        .remove("causes");
+    for fallback in [unknown, old] {
+        let page = show(fallback);
+        assert!(page.tab().summary_trouble.is_none());
+        assert_eq!(
+            page.tab()
+                .facts
+                .summary
+                .as_ref()
+                .unwrap()
+                .message
+                .as_deref(),
+            Some(original)
+        );
     }
 }
 

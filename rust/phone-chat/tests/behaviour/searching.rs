@@ -171,7 +171,8 @@ fn only_messages_of_this_chat_count_and_each_once() {
         Search {
             state: Finding::Found,
             hits: Vec::new(),
-            has_more: false
+            has_more: false,
+            gap: None,
         }
     );
 }
@@ -227,6 +228,23 @@ fn a_refusal_that_passes_can_be_tried_again_and_any_other_says_that_there_is_no_
             Finding::Failed,
         ),
         (Failure::RouteDead, Finding::Failed),
+        // The computer is being brought back from a backup, and the search is there again after that.
+        (
+            refused(
+                "fed_target_unavailable",
+                "",
+                Some(json!({"host_reason": "restoring"})),
+            ),
+            Finding::Failed,
+        ),
+        (
+            refused(
+                "target_unavailable",
+                "",
+                Some(json!({"reason": "restoring"})),
+            ),
+            Finding::Failed,
+        ),
         (
             refused("app_op_unavailable", "", None),
             Finding::NotAvailable,
@@ -426,6 +444,11 @@ fn recorded(name: &str) -> Value {
 /// Asks what the recording has asked, and gets its answer. `desk` has the answer before, if there was one.
 fn plays(desk: Option<Desk>, name: &str) -> Desk {
     let recorded = recorded(name);
+    play_recording(desk, &recorded, name)
+}
+
+fn play_recording(desk: Option<Desk>, recorded: &Value, name: &str) -> Desk {
+    assert_eq!(recorded["request"]["method"], SEARCH);
     let asked = &recorded["request"]["params"];
     let is_first = desk.is_none();
     let mut desk = desk.unwrap_or_else(|| {
@@ -451,6 +474,119 @@ fn plays(desk: Option<Desk>, name: &str) -> Desk {
         desk.answer(number, Ok(answer));
     }
     desk
+}
+
+fn with_gap(name: &str) -> Value {
+    let folder = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/fixtures/mc-app-read-search-messages-lost-v1"
+    );
+    let file = std::fs::read(format!("{folder}/{name}.json")).expect("a recording");
+    serde_json::from_slice(&file).expect("JSON")
+}
+
+const GAP_MESSAGE: &str =
+    "Some older messages in this chat can't be searched because their saved copy can't be read.";
+
+#[test]
+fn a_recorded_search_gap_is_not_a_failure_with_or_without_hits() {
+    for (name, count) in [("hits", 1), ("no-hits", 0)] {
+        let mut desk = play_recording(None, &with_gap(name), name);
+        let search = shown(&desk);
+        assert_eq!(
+            (search.state, search.hits.len(), search.has_more),
+            (Finding::Found, count, false)
+        );
+        let gap = search.gap.as_ref().expect("the service reported a gap");
+        assert!(
+            gap.reasons.is_some(),
+            "the shared reader kept the cause code"
+        );
+        assert_eq!(gap.message.as_deref(), Some(GAP_MESSAGE));
+        if let Some(hit) = search.hits.first() {
+            assert_eq!(hit.message, "hit-user-2");
+            assert_eq!(hit.marks, [(6, 13)]);
+        }
+        desk.give(Event::Search(SearchAct::Again));
+        assert!(
+            desk.asked
+                .iter()
+                .all(|(_, operation, _)| *operation != SEARCH)
+        );
+    }
+}
+
+#[test]
+fn a_recorded_search_gap_survives_paging_and_a_retryable_failure_but_not_new_words() {
+    let first = with_gap("page-1");
+    let second = with_gap("page-2");
+    let mut without_cause = second.clone();
+    let response = without_cause["response"].as_object_mut().unwrap();
+    response.remove("complete");
+    response.remove("cause");
+    for second in [&second, &without_cause] {
+        let mut desk = play_recording(None, &first, "page-1");
+        assert_eq!((shown(&desk).hits.len(), shown(&desk).has_more), (50, true));
+        let gap = shown(&desk).gap.clone().expect("the first page's gap");
+        desk.give(Event::Search(SearchAct::More));
+        let (number, params) = desk.take(SEARCH);
+        assert_eq!(params, second["request"]["params"]);
+        assert_eq!(shown(&desk).gap.as_deref(), Some(gap.as_ref()));
+        desk.answer(number, Err(Failure::RouteDead));
+        assert_eq!(
+            (shown(&desk).state, shown(&desk).hits.len()),
+            (Finding::Failed, 50)
+        );
+        assert_eq!(shown(&desk).gap.as_deref(), Some(gap.as_ref()));
+        desk.give(Event::Search(SearchAct::Again));
+        let (number, retried) = desk.take(SEARCH);
+        assert_eq!(params, retried);
+        desk.answer(number, Ok(&second["response"]));
+        let search = shown(&desk);
+        assert_eq!((search.hits.len(), search.has_more), (57, false));
+        assert_eq!(search.hits.last().unwrap().message, "page-57");
+        assert_eq!(search.gap.as_deref(), Some(gap.as_ref()));
+
+        types(&mut desk, "a different query");
+        assert_eq!(
+            (shown(&desk).state, shown(&desk).hits.len()),
+            (Finding::Looking, 57)
+        );
+        assert!(
+            shown(&desk).gap.is_none(),
+            "only the old hits stay while looking"
+        );
+        desk.wait(300);
+        let (number, _) = desk.take(SEARCH);
+        desk.answer(number, Ok(&json!({"result": {"hits": []}})));
+        assert_eq!(shown(&desk).state, Finding::Found);
+        assert!(shown(&desk).gap.is_none());
+    }
+}
+
+#[test]
+fn a_search_only_expects_a_gap_when_the_answer_says_it_is_incomplete() {
+    let cause = &with_gap("no-hits")["response"]["cause"];
+    for body in [
+        json!({"hits": []}),
+        json!({"hits": [], "cause": cause}),
+        json!({"hits": [], "complete": true, "cause": cause}),
+        json!({"hits": [], "complete": false}),
+        json!({"hits": [], "complete": false, "cause": 12}),
+        json!({"hits": [], "complete": false, "cause": {"message": 8, "causes": [null]}}),
+        json!({"hits": [], "complete": false, "cause": {"message": " \n "}}),
+    ] {
+        let incomplete = body["complete"] == false;
+        let mut desk = desk();
+        let number = asked(&mut desk, "nothing");
+        desk.answer(number, Ok(&json!({"result": body})));
+        assert_eq!(shown(&desk).state, Finding::Found);
+        assert!(shown(&desk).hits.is_empty());
+        assert_eq!(shown(&desk).gap.is_some(), incomplete);
+        if let Some(gap) = &shown(&desk).gap {
+            assert_eq!(gap.as_ref(), &phone_chat::SearchGap::default());
+        }
+    }
 }
 
 #[test]

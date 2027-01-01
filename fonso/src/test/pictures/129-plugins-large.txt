@@ -21,9 +21,9 @@ box “Notion”, on  16,495 328x61
     64,507 84x37 Notion
 box “Todoist”, off  16,556 328x61
     64,568 93.3x37 Todoist
-text “1 change”  22,695 115x37
-    22,695 115x37 1 change
-button “Cancel”  16,736 118.7x48
-    34,742 82.7x36 Cancel
-button “Save”  143.7,736 200.3x48
-    214.3,742 59x36 Save
+text “1 change”  22,683 115x37
+    22,683 115x37 1 change
+button “Cancel”  16,724 118.7x60
+    34,736 82.7x36 Cancel
+button “Save”  143.7,724 200.3x60
+    214.3,736 59x36 Save

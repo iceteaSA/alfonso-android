@@ -1,32 +1,36 @@
 button “Back”  14,38 44x44
 heading “Reminders”  138.3,50 83.3x19.7
     138.3,50 83.3x19.7 Reminders
-text “How often, A whole number from 1 to 5, Optional”  16,88 328x19
-    32,77 48.3x18 Optional
-text “Wakes it, One of these: at once · when it’s idle”  16,107 328x63
-    32,119 61.7x21 Wakes it
-    32,140 207.3x18 One of these: at once · when it’s idle
-text “Every Fonso with the Alfonso persona may make one”  24,182 305.3x18
-    24,182 305.3x18 Every Fonso with the Alfonso persona may make one
-text “Version, 4”  32,228 296x22
-    32,230 44x18 Version
-    142,228 8.3x22 4
-text “Computer, studio”  32,257 296x22
-    32,259 57.3x18 Computer
-    142,257 41.7x22 studio
-heading “Newest copies, NEWEST COPIES”  22,321 113.3x18
-    22,321 113.3x18 NEWEST COPIES
-button “Remind Juniper at 6:00 PM, Ask the printer whether the handout is ready., Waiting · Reaches Juniper”  16,347 328x113
-    73,360 257x21 Remind Juniper at 6:00 PM
-    73,383 257x40 in 2 lines Ask the printer whether the handout is ready.
-    89,429 150x18 Waiting · Reaches Juniper
-button “Remind Harbour at 7:30 AM tomorrow, Check the wind before the walk., Waiting · Reaches Harbour”  16,470 328x114
-    73,483 257x42 in 2 lines Remind Harbour at 7:30 AM tomorrow
-    73,527 196.7x20 Check the wind before the walk.
-    89,553 154.3x18 Waiting · Reaches Harbour
-button “Remind Moss at 9:00 AM on Dec 27, Order the paper for the new signs., Paused by Moss · Reaches Moss”  16,594 328x114
-    73,607 257x42 in 2 lines Remind Moss at 9:00 AM on Dec 27
-    73,651 210x20 Order the paper for the new signs.
-    89,677 186x18 Paused by Moss · Reaches Moss
+text “When, A time within the next 4 weeks, 2 days”  16,88 328x3
+text “Words, Something this app can’t describe”  16,91 328x63
+    32,103 46x21 Words
+    32,124 195.3x18 Something this app can’t describe
+text “How often, A whole number from 1 to 5, Optional”  16,154 328x81
+    32,166 73.7x21 How often
+    32,187 161x18 A whole number from 1 to 5
+    32,205 48.3x18 Optional
+text “Wakes it, One of these: at once · when it’s idle”  16,235 328x63
+    32,247 61.7x21 Wakes it
+    32,268 207.3x18 One of these: at once · when it’s idle
+text “Every Fonso with the Alfonso persona may make one”  24,310 305.3x18
+    24,310 305.3x18 Every Fonso with the Alfonso persona may make one
+text “Version, 4”  32,356 296x22
+    32,358 44x18 Version
+    142,356 8.3x22 4
+text “Computer, studio”  32,385 296x22
+    32,387 57.3x18 Computer
+    142,385 41.7x22 studio
+heading “Newest copies, NEWEST COPIES”  22,449 113.3x18
+    22,449 113.3x18 NEWEST COPIES
+button “Remind Juniper at 6:00 PM, Ask the printer whether the handout is ready.”  16,475 328x57
+    76,484 197.3x21 Remind Juniper at 6:00 PM
+    76,505 227x18 Ask the printer whether the handout is ready.
+button “Remind Harbour at 7:30 AM tomorrow, Check the wind before the walk.”  16,532 328x78
+    76,541 227x42 in 2 lines Remind Harbour at 7:30 AM tomorrow
+    76,583 183.7x18 Check the wind before the walk.
+button “Remind Moss at 9:00 AM on Dec 27, Order the paper for the new signs., Paused by Moss”  16,610 328x96
+    76,619 227x42 in 2 lines Remind Moss at 9:00 AM on Dec 27
+    76,661 196.3x18 Order the paper for the new signs.
+    76,679 95.7x18 Paused by Moss
 button “12 made”  16,718 328x50
     32,732.7 63x21 12 made

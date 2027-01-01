@@ -1,22 +1,23 @@
 sheet “Summarize history”  14,40 332x682
-heading “Summarize history  Context and Memory Manager”  30,54 300x111
-    30,54 300x111 in 3 lines Summarize history  Context and Memory Manager
-field “Keep the newest N messages, 20”  244,205.3 86x48
-    244,205.3 64x32 20
-text “Older messages become summaries over one or more model runs. They leave the prompt at the next rebuild.”  30,291 300x186.7
-    30,291 300x186.7 in 5 lines Older messages become summaries over one or more model runs. They leave the prompt at the next rebuild.
-text “To summarize, 1,199 messages”  30,487.7 143x145.3
-    30,487.7 143x69.3 in 2 lines To summarize
-    30,557 143x76 in 2 lines 1,199 messages
-text “Whole history, about 1.2M tokens”  187,487.7 143x145.3
-    187,487.7 143x69.3 in 2 lines Whole history
-    187,557 143x76 in 2 lines about 1.2M tokens
-text “Stay as they are, 20 messages”  30,643 143x73
-    30,643 143x69.3 in 2 lines Stay as they are
-    30,712.3 143x76 in 2 lines 20 messages
-text “Summarizer, Ready”  187,643 143x72.7
-    187,643 134.7x34.7 Summarizer
-    187,677.7 75.3x38 Ready
+heading “Summarize history, Context and Memory Manager”  30,54 300x106.3
+    30,54 237.3x37 Summarize history
+    30,91 300x69.3 in 2 lines Context and Memory Manager
+field “Keep the newest N messages, 20”  244,200.7 86x48
+    244,200.7 64x32 20
+text “Older messages become summaries over one or more model runs. They leave the prompt at the next rebuild.”  30,286.3 300x186.7
+    30,286.3 300x186.7 in 5 lines Older messages become summaries over one or more model runs. They leave the prompt at the next rebuild.
+text “To summarize, 1,199 messages”  30,483 143x145.3
+    30,483 143x69.3 in 2 lines To summarize
+    30,552.3 143x76 in 2 lines 1,199 messages
+text “Whole history, about 1.2M tokens”  187,483 143x145.3
+    187,483 143x69.3 in 2 lines Whole history
+    187,552.3 143x76 in 2 lines about 1.2M tokens
+text “Stay as they are, 20 messages”  30,638.3 143x77.7
+    30,638.3 143x69.3 in 2 lines Stay as they are
+    30,707.7 143x76 in 2 lines 20 messages
+text “Summarizer, Ready”  187,638.3 143x72.7
+    187,638.3 134.7x34.7 Summarizer
+    187,673 75.3x38 Ready
 button “Juniper”  12,746 44x44
 text “Summarize history”  82,752.7 9.7x30.3
     82,752.7 9.7x30.3 /

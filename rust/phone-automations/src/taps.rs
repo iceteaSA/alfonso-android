@@ -2,14 +2,14 @@
 
 use std::sync::Arc;
 
-use phone_merge::{ComputerKey, Millis};
+use phone_merge::{ApprovalId, ComputerKey, Millis};
 use serde_json::json;
 
 use crate::{
     answer::read_done,
     automations::{Automations, Call, CallId, Now, Offers},
-    held::{Held, State},
-    json::Unexpected,
+    held::{Held, Off, Resume, State},
+    json::{Members, Unexpected},
     lane::Lane,
     limits,
     rows::{Action, AutomationKey, Offer, Question, QuestionId, Reaches, Refusal, Tapped},
@@ -22,7 +22,7 @@ pub enum End<'a> {
     /// With this answer.
     Answer(&'a [u8]),
     /// The computer has refused it with this code.
-    Refused(&'a str),
+    Refused(&'a str, Option<&'a [u8]>),
     /// The computer wasn't there in time, and surely nothing was sent.
     NotSent,
     /// Nobody knows whether it has arrived.
@@ -41,6 +41,22 @@ pub(crate) struct Tap {
     ended: Millis,
     /// No list that was asked for after the end has come yet.
     needs_list: bool,
+    /// Once the overview shows a pending restore review or no row, this press cannot resume the automation later.
+    resume_blocked: bool,
+    /// A watch can show the request and its end before the reply to Resume arrives.
+    resume_seen: Option<Resume>,
+    reasons: Option<phone_causes::Reasons>,
+    approval: Option<ApprovalId>,
+}
+
+/// A pending automation or an internal card number is not evidence that Approvals received a request.
+fn filed_request(detail: &[u8]) -> Option<ApprovalId> {
+    let fields = serde_json::from_slice::<Members<'_>>(detail).ok()?;
+    if !fields.is_true("card_filed") {
+        return None;
+    }
+    let id = fields.id("elicitation_id")?;
+    (!id.chars().any(|c| c.is_whitespace() || c.is_control())).then(|| ApprovalId::from(&*id))
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -74,6 +90,18 @@ pub(crate) struct Press {
 }
 
 impl Tap {
+    /// Only the direct answer identifies the card. The list supplies the current state,
+    /// including cancellation, when a previously seen request disappears.
+    fn superseded(&self) -> bool {
+        self.action == Action::Resume
+            && matches!(self.state, TapState::Refused(_))
+            && match self.resume_seen {
+                None => false,
+                Some(Resume::Card) => self.approval.is_none(),
+                Some(Resume::Key | Resume::Declined | Resume::Ended) => true,
+            }
+    }
+
     pub(crate) fn is_under_way(&self) -> bool {
         matches!(
             self.state,
@@ -88,8 +116,11 @@ impl Tap {
 
     /// The state that its computer has said beside the list. `None` if the row says the same.
     pub(crate) fn says(&self, row: &Held) -> Option<State> {
-        // One that was removed never comes back. So whatever was answered about it before is older.
-        if self.is_so(row) || row.state == State::Removed {
+        // An earlier answer cannot put back a removed row or turn one on while restore review is pending.
+        if self.is_so(row)
+            || row.state == State::Removed
+            || (self.action == Action::Resume && row.restore.is_some())
+        {
             return None;
         }
         matches!(self.state, TapState::Said | TapState::Shown).then_some(match self.action {
@@ -158,7 +189,7 @@ pub(crate) fn offer(lane: &Lane, row: &Held, tap: Option<&Tap>) -> Offer {
     let has = |of: fn(Offers) -> bool| !lane.is_here() || of(lane.offers());
     Offer {
         pause: allowed.pause && has(|offers| offers.disable),
-        resume: allowed.resume && has(|offers| offers.enable),
+        resume: row.restore.is_none() && allowed.resume && has(|offers| offers.enable),
         uninstall: allowed.uninstall && has(|offers| offers.uninstall),
     }
 }
@@ -190,6 +221,20 @@ impl Automations {
         None
     }
 
+    /// Whether a pending call may still leave the phone. A newer overview that shows a pending restore review or no row
+    /// invalidates an ordinary Resume. Report a blocked call as [`End::NotSent`].
+    pub fn may_dispatch(&self, call: CallId) -> bool {
+        self.taps.iter().any(|(key, tap)| {
+            tap.call == call
+                && (tap.action != Action::Resume
+                    || (tap.state == TapState::Sending
+                        && !tap.resume_blocked
+                        && (self.lane(&key.computer))
+                            .and_then(|lane| lane.list.as_ref()?.rows.get(&key.id))
+                            .is_some_and(|row| row.restore.is_none())))
+        })
+    }
+
     /// The person doesn't want to.
     pub fn dismiss(&mut self) {
         self.press = None;
@@ -212,6 +257,10 @@ impl Automations {
             after: 0,
             ended: 0,
             needs_list: false,
+            resume_blocked: false,
+            resume_seen: None,
+            reasons: None,
+            approval: None,
         };
         self.taps.insert(key.clone(), tap);
         self.changed();
@@ -248,8 +297,20 @@ impl Automations {
                     (TapState::Checking, true)
                 }
             },
-            End::Refused(code) => {
+            End::Refused(code, detail) => {
                 let why = refusal(code);
+                if matches!(why, Refusal::Other { .. }) {
+                    tap.reasons = detail.and_then(phone_causes::Reasons::of);
+                    if tap.action == Action::Resume
+                        && code == "waiting_for_card"
+                        && !tap.resume_blocked
+                    {
+                        tap.approval = detail.and_then(filed_request);
+                        if tap.approval.is_some() {
+                            tap.reasons = phone_causes::Reasons::for_code("basal", code);
+                        }
+                    }
+                }
                 // Then the list is wrong, too.
                 let is_gone = matches!(why, Refusal::NotFound | Refusal::Removed);
                 (TapState::Refused(why), is_gone)
@@ -268,13 +329,22 @@ impl Automations {
         if is_done && tap.state == TapState::Said {
             (tap.state, tap.needs_list) = (TapState::Shown, false);
         }
-        if is_done && tap.state != TapState::Shown {
+        if tap.superseded() || (is_done && tap.state != TapState::Shown) {
             self.taps.remove(&key);
         } else {
             self.taps.insert(key, tap);
         }
         self.changed();
         unexpected
+    }
+
+    /// The generic refusals still shown after a tap, with the computer that answered each one.
+    pub fn refused_changes(
+        &self,
+    ) -> impl Iterator<Item = (&AutomationKey, &phone_causes::Reasons, Option<&ApprovalId>)> {
+        self.taps
+            .iter()
+            .filter_map(|(key, tap)| Some((key, tap.reasons.as_ref()?, tap.approval.as_ref())))
     }
 
     /// Lets a list decide what became of the taps on its computer.
@@ -284,10 +354,32 @@ impl Automations {
             return;
         };
         self.taps.retain(|key, tap| {
-            if key.computer != lane.computer.key || tap.state == TapState::Sending {
+            if key.computer != lane.computer.key {
                 return true;
             }
-            let is_done = tap.is_done(list.rows.get(&key.id));
+            let row = list.rows.get(&key.id);
+            if tap.action == Action::Resume {
+                // A later card may belong to a different attempt. It cannot revive this link.
+                if matches!(tap.resume_seen, None | Some(Resume::Card)) {
+                    match row.map(|row| &row.off) {
+                        Some(Off::Resume(status)) => tap.resume_seen = Some(*status),
+                        _ if tap.resume_seen.is_some() => tap.resume_seen = Some(Resume::Ended),
+                        _ => {}
+                    }
+                }
+                if tap.superseded() {
+                    return false;
+                }
+            }
+            if row.is_none_or(|row| row.restore.is_some() || row.state == State::Removed) {
+                tap.approval = None;
+            }
+            if tap.state == TapState::Sending {
+                tap.resume_blocked |=
+                    tap.action == Action::Resume && row.is_none_or(|row| row.restore.is_some());
+                return true;
+            }
+            let is_done = tap.is_done(row);
             let is_newer = matches!(evidence, Evidence::AskedFor(number) if number > tap.after);
             if !is_newer && matches!(tap.state, TapState::Said | TapState::Shown) {
                 // Everything that the computer sent before its answer has arrived by now.

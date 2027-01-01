@@ -1,5 +1,12 @@
 package io.cortexkit.alfonso
 
+import io.cortexkit.alfonso.bridge.AddingFacts
+import io.cortexkit.alfonso.bridge.AllTold
+import io.cortexkit.alfonso.bridge.AppFacts
+import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.DepartureWork
+import io.cortexkit.alfonso.bridge.Stage
+import io.cortexkit.alfonso.bridge.Waits
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -110,6 +117,104 @@ class WhatWaitsTest {
     }
 
     private val phone = Phone()
+
+    private val noWork = AppFacts(
+        stage = Stage.NoComputer, computers = emptyList(), lacks = emptyList(), hasVaultHold = false, storageFull = false, lost = null, joining = null,
+        ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null,
+        offersDemo = false, leaving = null, removal = noRemoval, adding = AddingFacts(false, null, null, emptyList(), emptyList(), null, before = null), accountTrouble = null, signedOut = null, alertsCantReach = false, untold = emptyList(),
+        waits = null, departureWork = null, settled = emptyList(), done = emptyList(), told = AllTold(null, emptyList(), emptyList()),
+    )
+
+    private fun tells(facts: AppFacts, core: Int = 1) = phone.says(whatWaitsOn(facts, isDemo = false), core)
+
+    @Test
+    fun `a departure alone runs a job across an app restart but names no computer`() {
+        val ready = noWork.copy(departureWork = DepartureWork.Ready)
+        tells(ready)
+        assertEquals(Content(emptyMap(), departure = true), phone.jobs.job?.content)
+        assertEquals(phone.now, phone.jobs.job?.notBefore)
+
+        phone.appStartsAnew()
+        phone.jobBegins()
+        assertEquals(1, phone.sent.size)
+        tells(noWork.copy(departureWork = DepartureWork.Reading))
+        tells(ready)
+        tells(noWork)
+        phone.replies()
+        assertEquals(listOf(false), phone.ends)
+        assertNull(phone.jobs.job)
+        assertEquals(1, phone.jobs.made)
+    }
+
+    @Test
+    fun `a departure and a waiting message use the same job`() {
+        val both = noWork.copy(stage = Stage.Ready, departureWork = DepartureWork.Ready,
+            waits = Waits(listOf(ComputerKey("studio") to (phone.now + MINUTE))))
+        tells(both)
+        assertEquals(1, phone.jobs.made)
+        assertEquals(phone.now, phone.jobs.job?.notBefore)
+        val content = checkNotNull(phone.jobs.job).content
+        assertTrue(content.departure)
+        assertEquals(listOf(phone.now + MINUTE), content.computers.values.toList())
+        phone.jobBegins()
+        tells(both.copy(waits = null))
+        assertEquals("no replacement while it runs", 1, phone.jobs.made)
+        assertEquals(1, phone.sent.size)
+        phone.replies()
+        assertEquals(Content(emptyMap(), departure = true), phone.jobs.job?.content)
+        assertEquals(phone.now + 30 * SECOND, phone.jobs.job?.notBefore)
+    }
+
+    @Test
+    fun `an unchanged departure keeps the growing pause across app starts`() {
+        val ready = noWork.copy(departureWork = DepartureWork.Ready)
+        tells(ready)
+        val job = checkNotNull(phone.jobs.job)
+        var pause = 30 * SECOND
+        repeat(13) {
+            phone.appStartsAnew()
+            tells(noWork.copy(departureWork = DepartureWork.Reading))
+            assertTrue("opening the store must not cancel the old job", phone.jobs.job === job)
+            tells(ready)
+            phone.now = job.notBefore
+            phone.jobBegins()
+            phone.replies()
+            assertEquals(phone.now + pause, phone.jobs.job?.notBefore)
+            pause = minOf(pause * 2, 5 * HOUR)
+        }
+        assertEquals(1, phone.jobs.made)
+        assertTrue(phone.ends.all { it })
+    }
+
+    @Test
+    fun `the absent departure fact never makes a job`() {
+        tells(noWork)
+        assertEquals(0, phone.jobs.made)
+        assertNull(phone.jobs.job)
+    }
+
+    @Test
+    fun `demo mode never schedules a departure`() {
+        val ready = noWork.copy(departureWork = DepartureWork.Ready)
+        phone.says(whatWaitsOn(ready, isDemo = true))
+        assertEquals(0, phone.jobs.made)
+        assertTrue(phone.sent.isEmpty())
+    }
+
+    @Test
+    fun `a signed out core leaves no departure job behind`() {
+        val ready = noWork.copy(departureWork = DepartureWork.Ready)
+        val signedOut = noWork.copy(stage = Stage.SignedOut)
+        tells(ready)
+        tells(signedOut)
+        assertNull(phone.jobs.job)
+        tells(ready)
+        phone.jobBegins()
+        tells(signedOut, core = 2)
+        phone.replies()
+        assertEquals(listOf(false), phone.ends)
+        assertNull(phone.jobs.job)
+    }
 
     @Test
     fun `whoever puts the phone away with something under way has a job for it`() {

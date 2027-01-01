@@ -1,22 +1,24 @@
-button “Back”  14,38 44x44
-heading “Hire a Fonso”  121.7,47.7 116.7x24.3
-    121.7,47.7 116.7x24.3 Hire a Fonso
-text “Into Harbour walk · reports to Juniper”  0,92 360x74.7
-    0,92 360x74.7 in 2 lines Into Harbour walk · reports to Juniper
-text “On studio”  0,166.7 360x37.3
-    0,166.7 360x37.3 On studio
-field “In charge of, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,204 328x248.7
-    16,204 300x185 in 5 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
-    22,204 134.3x34.7 In charge of
-field “Name, Harbour-letters”  16,464.7 328x100.7
-    16,464.7 200x37 Harbour-letters
-    22,464.7 66.3x34.7 Name
-heading “Persona”  22,577.3 93x34.7
-    22,577.3 93x34.7 Persona
-button “SWE head, Built in.”  16,617 328x67
-    32,629 126x37 SWE head
-    32,666 82.3x34.7 Built in.
-button “Cancel”  16,686 328x48
-    138.7,692 82.7x36 Cancel
-button “Hire Harbour-letters”  16,734 328x48
-    57.7,740 245x36 Hire Harbour-letters
+button “Close”  14,38 44x44
+heading “New Fonso”  128.3,47.7 103.3x24.3
+    128.3,47.7 103.3x24.3 New Fonso
+button “Change the look”  31,139 46x46
+field “Name, Harbour-letters”  90,102 240x71.7
+    90,102 200x37 Harbour-letters
+button “Another look”  90,179 150x37.3
+    90,179 150x37.3 Another look
+button “Project, Harbour walk”  16,243.7 328x61
+    32,255.7 90.3x37 Project
+    149.7,256.3 153.3x35.3 Harbour walk
+button “Workspace, Harbour”  16,304.7 328x61
+    32,316.7 140.3x37 Workspace
+    209.3,317.3 93.7x35.3 Harbour
+text “Computer, studio”  16,365.7 328x61
+    32,377.7 124.7x37 Computer
+    256,378.3 72x35.3 studio
+text “It works in ~/harbour-walk on studio.”  24,438.7 312x69.3
+    24,438.7 312x69.3 in 2 lines It works in ~/harbour-walk on studio.
+field “What is it in charge of?, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,522 328x189
+    16,522 300x185 in 5 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,522 257.3x34.7 What is it in charge of?
+button “Hire Harbour-letters”  16,713 328x67
+    45.3,728 253.7x37 Hire Harbour-letters

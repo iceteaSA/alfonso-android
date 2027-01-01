@@ -92,5 +92,30 @@ internal class PanelWriter(private val all: UpWriter, to: FlatBufferBuilder) : W
             FlatInPanelOnPanel.addVariant(to, FlatInPanelOnPanelVariant.TriesAgain)
             FlatInPanelOnPanel.endInPanelOnPanel(to)
         }
+        is OnPanelOfPanel.OpensChange -> {
+            FlatInPanelOnPanel.startInPanelOnPanel(to)
+            FlatInPanelOnPanel.addVariant(to, FlatInPanelOnPanelVariant.OpensChange)
+            FlatInPanelOnPanel.addSeen(to, from.seen.number)
+            FlatInPanelOnPanel.endInPanelOnPanel(to)
+        }
+        is OnPanelOfPanel.KeepsModel -> {
+            FlatInPanelOnPanel.startInPanelOnPanel(to)
+            FlatInPanelOnPanel.addVariant(to, FlatInPanelOnPanelVariant.KeepsModel)
+            FlatInPanelOnPanel.addSeen(to, from.seen.number)
+            FlatInPanelOnPanel.endInPanelOnPanel(to)
+        }
+        is OnPanelOfPanel.PressesChange -> {
+            val button = text(from.button)
+            FlatInPanelOnPanel.startInPanelOnPanel(to)
+            FlatInPanelOnPanel.addVariant(to, FlatInPanelOnPanelVariant.PressesChange)
+            FlatInPanelOnPanel.addSeen(to, from.seen.number)
+            FlatInPanelOnPanel.addButton(to, button)
+            FlatInPanelOnPanel.endInPanelOnPanel(to)
+        }
+        OnPanelOfPanel.ClosesChange -> {
+            FlatInPanelOnPanel.startInPanelOnPanel(to)
+            FlatInPanelOnPanel.addVariant(to, FlatInPanelOnPanelVariant.ClosesChange)
+            FlatInPanelOnPanel.endInPanelOnPanel(to)
+        }
     }
 }

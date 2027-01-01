@@ -128,6 +128,19 @@ fn recorded_entries_word_the_wait_or_end_on_either_device() {
                     },
                     desk.now,
                 );
+                // Withdrawing and retrying are independent offers from the live chat.
+                own.0.tell(
+                    chat_outbox::Event::RetryOffer {
+                        chat: sender::address(STUDIO, &("broca".into(), "one".into())),
+                        model: Some(chat_outbox::RetryModel {
+                            provider: "sample".into(),
+                            model: "green".into(),
+                            variant: None,
+                            service_tier: None,
+                        }),
+                    },
+                    desk.now,
+                );
                 own.hears(&mut desk);
                 desk.wait(500);
             }
@@ -137,21 +150,31 @@ fn recorded_entries_word_the_wait_or_end_on_either_device() {
             };
             match (&row.says, from_this_phone, &waits, &why) {
                 (Says::Own(row), true, Some(waits), None) => {
-                    let State::Taken {
-                        awaits: Some(awaits),
-                    } = &row.state
-                    else {
-                        panic!("{row:?}");
-                    };
-                    assert_eq!(awaits.without_end.as_ref(), Some(waits));
-                    assert!(row.offers.edit && row.offers.delete, "{raw}: {row:?}");
+                    use chat_outbox::Command;
+                    assert!(row.take_back_first && row.shows_wait_strip, "{row:?}");
+                    let line = row.standing.says.as_ref().expect("held message has words");
+                    if *waits == WithoutEnd::Asleep {
+                        assert!(sentences::text(&line.title).contains("wakes up"));
+                    }
+                    let has = |wanted| row.standing.buttons.iter().any(|(it, _)| *it == wanted);
+                    assert!(has(Command::Edit) && has(Command::Delete), "{raw}: {row:?}");
                 }
                 (Says::Own(row), true, None, Some(why)) => {
-                    let State::Stopped { why: got, .. } = &row.state else {
+                    let raw = own.as_ref().unwrap().0.messages(PAGE);
+                    let State::Stopped { why: got, .. } = &raw[0].message.state else {
                         panic!("{row:?}");
                     };
                     assert_eq!(got, why);
-                    assert!(row.offers.send_again);
+                    assert_eq!(
+                        row.standing.stands,
+                        phone_causes::outbox::MessageLook::Stopped
+                    );
+                    assert!(
+                        row.standing
+                            .buttons
+                            .iter()
+                            .any(|(it, _)| *it == chat_outbox::Command::SendAgain)
+                    );
                 }
                 (Says::Person(row), false, Some(waits), None) => {
                     assert_eq!(row.stands, Stands::Waiting);
@@ -162,12 +185,121 @@ fn recorded_entries_word_the_wait_or_end_on_either_device() {
                 (Says::Person(row), false, None, Some(_)) => assert_eq!(row.stands, Stands::Failed),
                 (Says::Person(row), false, None, None) => assert_eq!(row.stands, Stands::Waiting),
                 (Says::Own(row), true, None, None) => {
-                    assert_eq!(row.state, State::Taken { awaits: None })
+                    assert_eq!(
+                        row.standing.stands,
+                        phone_causes::outbox::MessageLook::Taken
+                    );
+                    assert!(row.standing.says.is_none());
                 }
                 other => panic!("{other:?}: {raw}"),
             }
         }
     }
+}
+
+#[test]
+fn outbox_sentences_change_in_a_quiet_chat_and_only_the_changed_rows_are_sent() {
+    use phone_causes::outbox::{FonsoName, Words};
+    use phone_chat::{Change, Says};
+    use std::sync::Arc;
+
+    let mut desk = Desk::before_the_opening("broca", "one");
+    let (watch, params) = desk.take("session.chat_watch");
+    let first = desk.chat.opening(watch.0, &params);
+    desk.notice(watch, &json!({"result": first}));
+    let own = Own::has_sent(&mut desk, "The map is ready.");
+    let mut messages = own.0.messages(PAGE);
+    let computer = chat_outbox::ComputerId::new("studio");
+    let wait = |since| State::Waiting {
+        what: chat_outbox::WaitsFor::Computer(computer.clone()),
+        since,
+        may_have_arrived: false,
+        account_reset_at_ms: None,
+        causes: None,
+    };
+    messages[0].message.state = wait(desk.now.real);
+    messages[0].message.offers = Default::default();
+    for (nth, state) in [wait(desk.now.real + 1), State::OnItsWay]
+        .into_iter()
+        .enumerate()
+    {
+        let mut more = messages[0].clone();
+        more.message.id = MessageId::new(format!("local-{nth}"));
+        more.message.first_id = more.message.id.clone();
+        more.message.written += nth as i64 + 1;
+        more.message.state = state;
+        messages.push(more);
+    }
+    let mut words = Words {
+        computers: Arc::new([(computer.clone(), Arc::from("Studio"))].into()),
+        ..Words::default()
+    };
+    desk.chats.use_outbox_words(words.clone(), desk.now);
+    desk.give(Event::Own {
+        page: PAGE.into(),
+        messages,
+    });
+    desk.wait(500);
+    let read = |desk: &Desk| {
+        desk.chats
+            .rows()
+            .iter()
+            .filter_map(|row| match &row.says {
+                Says::Own(own) => Some((
+                    own.id.clone(),
+                    own.shows_state,
+                    own.standing.says.clone().unwrap().title,
+                )),
+                _ => None,
+            })
+            .collect::<Vec<_>>()
+    };
+    let before = read(&desk);
+    assert_eq!(before.len(), 3);
+    assert_eq!(
+        before
+            .iter()
+            .map(|(_, shown, _)| *shown)
+            .collect::<Vec<_>>(),
+        [false, true, true]
+    );
+    assert_eq!(sentences::text(&before[1].2), "Can’t reach Studio");
+
+    let mut replace_words = |words: Words| {
+        desk.chats.use_outbox_words(words, desk.now);
+        desk.chats.handle(Event::Tick, desk.now);
+        let changes = std::iter::from_fn(|| desk.chats.batch())
+            .flat_map(|batch| batch.changes)
+            .filter_map(|change| match change {
+                Change::Replace { row } | Change::Put { row, .. } => match row.says {
+                    Says::Own(own) => Some(own.id),
+                    _ => None,
+                },
+                _ => None,
+            })
+            .collect::<Vec<_>>();
+        (changes, read(&desk))
+    };
+    Arc::make_mut(&mut words.fonsos).insert(
+        FonsoId::new("elsewhere"),
+        FonsoName {
+            name: Some("Wren".into()),
+            on: None,
+        },
+    );
+    assert!(replace_words(words.clone()).0.is_empty());
+
+    Arc::make_mut(&mut words.computers).insert(computer, "Den".into());
+    let (changes, rows) = replace_words(words.clone());
+    assert_eq!(changes.len(), 2);
+    assert!(!changes.contains(&before[2].0));
+    assert_eq!(sentences::text(&rows[1].2), "Can’t reach Den");
+    words.is_offline = true;
+    let (_, rows) = replace_words(words.clone());
+    assert_eq!(sentences::text(&rows[1].2), "No internet connection");
+    words.language = sentences::Language::German;
+    let (_, rows) = replace_words(words);
+    assert_eq!(rows[1].2.language, sentences::Language::German);
 }
 
 #[test]
@@ -215,6 +347,8 @@ fn recorded_account_waits_read_the_same_on_both_devices_and_end() {
                     },
                     since: desk.now.real,
                     may_have_arrived: false,
+                    account_reset_at_ms: None,
+                    causes: None,
                 };
                 desk.give(Event::Own {
                     page: PAGE.into(),
@@ -223,10 +357,21 @@ fn recorded_account_waits_read_the_same_on_both_devices_and_end() {
                 let mut waiting = opening["entries"].as_array_mut().unwrap().remove(3);
                 desk.notice(watch, &json!({"result": opening}));
                 desk.wait(500);
-                assert_eq!(
-                    wait_words(&desk).as_deref(),
-                    Some("Waiting for the Fonso’s account. Trying again at 2 Jan 00:00.")
-                );
+                assert_eq!(wait_words(&desk), None, "there is no chat entry yet");
+                let rows = desk.chats.rows();
+                let own = rows
+                    .iter()
+                    .find_map(|row| match &row.says {
+                        Says::Own(own) if own.text == TEXT => Some(own),
+                        _ => None,
+                    })
+                    .expect("the outbox has its own account wait");
+                assert!(own.shows_wait_summary && !own.shows_wait_strip);
+                let summary = own.standing.says.as_ref().unwrap();
+                assert!(summary.text.is_none(), "the wait fits in one line");
+                assert!(summary.title.pieces.iter().any(
+                    |piece| matches!(piece, sentences::Piece::Time { at, .. } if *at == DAY + 1_000)
+                ));
                 waiting["rev"] = 6.into();
                 desk.notice(watch, &json!({"after": 5, "asOf": 6, "view": "full", "log": log, "entries": [waiting]}));
                 as_of = 6;
@@ -269,6 +414,205 @@ fn recorded_account_waits_read_the_same_on_both_devices_and_end() {
                     .rows()
                     .iter()
                     .any(|row| matches!(&row.says, Says::Person(person) if person.text == TEXT))
+            );
+        }
+    }
+}
+
+#[test]
+fn retry_requires_both_a_live_chat_and_the_current_connections_offer() {
+    let mut opening: Value = serde_json::from_str(include_str!(
+        "../../fixtures/chat-list-account-wait-v1/limit.json"
+    ))
+    .unwrap();
+    let refused = &mut opening["entries"][3];
+    refused["state"] = json!("refused");
+    refused["content"] =
+        json!({"state":"unsent","runnerCode":"account_limit_exhausted","text":"Try this"});
+    let chat = &mut opening["entries"][4]["content"];
+    chat.as_object_mut().unwrap().remove("senderUnknown");
+    chat["sender"] = json!({"retryUnsent":true});
+    chat["model"] = json!({"provider":"sample", "model":"green", "defaultVariant":"low"});
+    chat["serviceTier"] = json!("fast");
+    let mut desk = Desk::before_the_opening("broca", "one");
+    let (watch, _) = desk.take("session.chat_watch");
+    desk.notice(watch, &json!({"result": opening}));
+    let can_retry = |desk: &mut Desk| {
+        desk.wait(500);
+        desk.chats
+            .rows()
+            .iter()
+            .find_map(|r| match &r.says {
+                phone_chat::Says::Person(p) if p.text == "Try this" => {
+                    Some(p.offers.contains(&phone_chat::OnRefused::SendAgain))
+                }
+                _ => None,
+            })
+            .expect("the refused row stays visible")
+    };
+    assert!(!can_retry(&mut desk));
+    for (session, offered, expected) in [
+        (2, true, false),
+        (1, true, true),
+        (1, false, false),
+        (1, true, true),
+    ] {
+        desk.give(Event::RetryAvailable {
+            computer: STUDIO,
+            session,
+            offered,
+        });
+        assert_eq!(can_retry(&mut desk), expected);
+        assert_eq!(
+            desk.chats.retry_offers().next().map(|(_, model)| model),
+            expected.then_some(phone_chat::RetrySelection {
+                provider: "sample",
+                model: "green",
+                variant: None,
+                service_tier: Some("fast"),
+            })
+        );
+    }
+    desk.give(Event::Session {
+        computer: STUDIO,
+        session: None,
+    });
+    assert!(!can_retry(&mut desk));
+}
+
+#[test]
+fn a_retry_read_waits_for_the_original_chat_and_does_not_survive_unpairing() {
+    use phone_chat::{Aim, Level};
+    for unpaired in [false, true] {
+        let (mut desk, _) = opened();
+        desk.give(Event::Left);
+        let original = crate::desk::at("broca", "other");
+        desk.give(Event::ReadRetry {
+            at: original.clone(),
+            previous: MessageId::new("original"),
+            replacement: MessageId::new("replacement"),
+        });
+        let reads = |desk: &Desk| {
+            desk.asked
+                .iter()
+                .filter(|(_, op, _)| *op == "session.chat_read")
+                .count()
+        };
+        assert_eq!(reads(&desk), 0);
+        if unpaired {
+            desk.give(Event::Unpaired(STUDIO));
+            desk.give(Event::Session {
+                computer: STUDIO,
+                session: Some(2),
+            });
+            desk.give(Event::Answers {
+                computer: STUDIO,
+                answers: true,
+            });
+        }
+        desk.give(Event::Open {
+            page: "other-page".into(),
+            at: Some(original),
+            level: Level::Everything,
+            aim: Aim::Usual,
+        });
+        let (watch, _) = desk.take("session.chat_watch");
+        desk.notice(watch, &json!({"result": recorded("opened")[0]}));
+        desk.wait(500);
+        if unpaired {
+            assert_eq!(reads(&desk), 0);
+        } else {
+            let (_, params) = desk.take("session.chat_read");
+            assert_eq!(params["session"], "other");
+            assert_eq!(params["ids"], json!(["original", "replacement"]));
+        }
+    }
+}
+
+#[test]
+fn a_local_account_reset_refreshes_without_replacing_the_retry_time() {
+    let (mut desk, _) = opened();
+    let local = Own::has_sent(&mut desk, "Only in the outbox");
+    let mut messages = local.0.messages(PAGE);
+    let next = desk.now.real + 600_000;
+    messages[0].message.state = State::Waiting {
+        what: chat_outbox::WaitsFor::Refusal {
+            by: chat_outbox::ForNow::NoAccountNow,
+            next: Some(next),
+            until: None,
+        },
+        since: desk.now.real,
+        may_have_arrived: false,
+        account_reset_at_ms: Some(desk.now.real + 65_000),
+        causes: None,
+    };
+    desk.give(Event::Own {
+        page: PAGE.into(),
+        messages,
+    });
+    for (elapsed, span) in [(500, "1 min"), (5_000, "under a minute")] {
+        desk.wait(elapsed);
+        let rows = desk.chats.rows();
+        let own = rows
+            .iter()
+            .find_map(|row| match &row.says {
+                phone_chat::Says::Own(own) if own.text == "Only in the outbox" => Some(own),
+                _ => None,
+            })
+            .expect("the outbox message");
+        assert!(own.shows_wait_summary);
+        assert!(own.account_wait.is_none());
+        let pieces = &own
+            .standing
+            .says
+            .as_ref()
+            .unwrap()
+            .text
+            .as_ref()
+            .unwrap()
+            .pieces;
+        assert!(
+            pieces
+                .iter()
+                .any(|piece| matches!(piece, sentences::Piece::Time {at, ..} if *at == next))
+        );
+        assert!(
+            matches!(pieces.last(),Some(sentences::Piece::Words(s)) if s.ends_with(&format!("Next account reset in {span}."))),
+            "{pieces:?}"
+        );
+    }
+}
+
+#[test]
+fn a_waiting_message_updates_the_reset_before_the_retry_clock() {
+    const TEXT: &str = "And the hour before that?";
+    for ours in [false, true] {
+        let mut opening: Value = serde_json::from_str(include_str!(
+            "../../fixtures/chat-list-account-wait-v1/limit.json"
+        ))
+        .unwrap();
+        let mut desk = Desk::before_the_opening("broca", "one");
+        desk.now.real = 0;
+        let wait = &mut opening["entries"][3]["content"]["awaits"];
+        wait["nextMs"] = 600_000.into();
+        wait["poolReset"] =
+            json!({"accounts": 3, "resetsAtMs": 65_000, "limitWindow": "five_hour"});
+        let _own = ours.then(|| Own::has_sent(&mut desk, TEXT));
+        let (watch, _) = desk.take("session.chat_watch");
+        desk.notice(watch, &json!({"result": opening}));
+        for (elapsed, span) in [(500, "1 min"), (5_000, "under a minute")] {
+            desk.wait(elapsed);
+            let line = desk.chats.rows().iter().find_map(|row| match &row.says {
+                phone_chat::Says::Own(own) if own.text == TEXT => own.account_wait.clone(),
+                phone_chat::Says::Person(person) if person.text == TEXT => person.says.clone(),
+                _ => None,
+            });
+            assert_eq!(
+                line,
+                Some(format!(
+                    "Waiting for the Fonso’s account. Trying again at 00:10. Next account reset in {span}."
+                )),
+                "ours={ours}"
             );
         }
     }
@@ -559,7 +903,9 @@ fn a_message_that_was_given_up_says_so_while_the_program_is_still_off() {
             matches!(message.state, State::Stopped { .. }),
             "{message:?}"
         );
-        assert!(message.offers.send_again, "{message:?}");
+        // The program is still off. The old refusal alone cannot authorize another send.
+        assert!(!message.offers.send_again, "{message:?}");
+        assert!(message.offers.edit && message.offers.delete, "{message:?}");
         let last = lines(desk).pop();
         assert_eq!(last, Some(format!("own: {text} (not sent)")));
     };

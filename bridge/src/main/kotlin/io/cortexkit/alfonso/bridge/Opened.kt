@@ -51,9 +51,9 @@ internal data class Opened(val view: View = View.App, val pages: List<OpenPage> 
 /** It names the number of a page of its core, and with another core that number means nothing or something else. */
 internal val OpenPage.endsWithItsCore: Boolean
     get() = when (this) {
-        is OpenPage.Step, is OpenPage.Search -> true
+        is OpenPage.Step, is OpenPage.Search, is OpenPage.SetupRequest -> true
         is OpenPage.Document -> when (document) {
-            is OpenDocument.InChat, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.ThreadWhole -> true
+            is OpenDocument.InChat, is OpenDocument.InCall, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.ThreadWhole -> true
             // It names no page. But a core opens it only for a post that it has read, and one that has just been started has read no room yet.
             is OpenDocument.RoomWhole, is OpenDocument.SentWhole -> true
             is OpenDocument.Named, is OpenDocument.Linked, is OpenDocument.OnBoard, is OpenDocument.Attached, is OpenDocument.Noted -> false

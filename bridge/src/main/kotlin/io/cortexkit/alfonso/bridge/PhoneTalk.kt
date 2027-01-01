@@ -18,7 +18,7 @@ internal fun Ask.forPhone(): PhoneQuestion? = when (this) {
     is Ask.ApprovalKey -> PhoneQuestion.MakeApprovalKey(key, challenge.array)
     is Ask.TapKey -> PhoneQuestion.MakeTapKey(key, challenge.array)
     is Ask.SignByTap -> PhoneQuestion.SignByTap(key, message.array)
-    is Ask.Check, is Ask.CheckFor, is Ask.CheckToRun, is Ask.SignIn, is Ask.SignApproval, is Ask.MakeSmaller,
+    is Ask.Check, is Ask.CheckFor, is Ask.CheckAdding, is Ask.CheckToRun, is Ask.SignIn, is Ask.SignApproval, is Ask.MakeSmaller,
     is Ask.ForAFeature,
     -> null
 }
@@ -95,7 +95,7 @@ internal fun Ask.wipe() = when (this) {
     is Ask.UnwrapKeys -> wrapped.wipe()
     is Ask.WrapKey -> key.wipe()
     is Ask.ForAFeature -> (what as? AskAndroid.SaveFile)?.bytes?.wipe() ?: Unit
-    is Ask.NewProofKey, is Ask.Sign, is Ask.DeleteKey, is Ask.Check, is Ask.CheckFor, is Ask.CheckToRun, is Ask.SignIn,
+    is Ask.NewProofKey, is Ask.Sign, is Ask.DeleteKey, is Ask.Check, is Ask.CheckFor, is Ask.CheckAdding, is Ask.CheckToRun, is Ask.SignIn,
     is Ask.LookAtApprovalKey, is Ask.ApprovalKey, is Ask.TapKey, is Ask.SignByTap, is Ask.SignApproval, is Ask.MakeSmaller,
     -> {}
 }

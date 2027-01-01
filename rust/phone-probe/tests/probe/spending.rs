@@ -6,7 +6,7 @@ use crate::world::World;
 
 #[test]
 fn a_catalog_word_enables_a_snapshot_that_appears_in_probe_traffic() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.computer.offers_also(&[
         Offer::Watches("astrocyte", "usage.steps.subscribe"),
         Offer::Reads("astrocyte", "usage.steps.context"),

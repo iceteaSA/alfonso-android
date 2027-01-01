@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-install/src/texts.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-install/src/texts.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.install
 
 /** A text for a page of its own. It's handed out once, because it can be long. */

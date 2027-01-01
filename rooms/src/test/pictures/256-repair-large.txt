@@ -4,7 +4,7 @@ heading “Harbour walk”  118,47.7 123.7x24.3
     118,47.7 123.7x24.3 Harbour walk
 text “This room stopped syncing with your other computers.”  58,100 272x91
     58,100 272x91 in 3 lines This room stopped syncing with your other computers.
-button “Repair”  58,198.7 101.7x42.3
+button “Repair”  58,196.7 101.7x46.3
     71,204.7 75.7x30.3 Repair
 text “Juniper, 1:58 PM”  55,268 185x26.7
     57,256 85.3x34.7 Juniper

@@ -9,6 +9,9 @@ import io.cortexkit.alfonso.bridge.alerts.Target as TargetOfAlerts
 import io.cortexkit.alfonso.bridge.documents.Stored as StoredOfDocuments
 
 internal class DownWriter(private val to: FlatBufferBuilder) {
+    private var cachedAddcomputerpage: AddcomputerpageDownWriter? = null
+    internal val addcomputerpage: AddcomputerpageDownWriter
+        get() = cachedAddcomputerpage ?: AddcomputerpageDownWriter(this, to).also { cachedAddcomputerpage = it }
     private var cachedAlerts: AlertsDownWriter? = null
     internal val alerts: AlertsDownWriter
         get() = cachedAlerts ?: AlertsDownWriter(this, to).also { cachedAlerts = it }
@@ -54,6 +57,9 @@ internal class DownWriter(private val to: FlatBufferBuilder) {
     private var cachedCommands: CommandsDownWriter? = null
     internal val commands: CommandsDownWriter
         get() = cachedCommands ?: CommandsDownWriter(this, to).also { cachedCommands = it }
+    private var cachedComputers: ComputersDownWriter? = null
+    internal val computers: ComputersDownWriter
+        get() = cachedComputers ?: ComputersDownWriter(this, to).also { cachedComputers = it }
     private var cachedConnections: ConnectionsDownWriter? = null
     internal val connections: ConnectionsDownWriter
         get() = cachedConnections ?: ConnectionsDownWriter(this, to).also { cachedConnections = it }
@@ -105,6 +111,15 @@ internal class DownWriter(private val to: FlatBufferBuilder) {
     private var cachedJourney: JourneyDownWriter? = null
     internal val journey: JourneyDownWriter
         get() = cachedJourney ?: JourneyDownWriter(this, to).also { cachedJourney = it }
+    private var cachedKeyedit: KeyeditDownWriter? = null
+    internal val keyedit: KeyeditDownWriter
+        get() = cachedKeyedit ?: KeyeditDownWriter(this, to).also { cachedKeyedit = it }
+    private var cachedMail: MailDownWriter? = null
+    internal val mail: MailDownWriter
+        get() = cachedMail ?: MailDownWriter(this, to).also { cachedMail = it }
+    private var cachedMailrules: MailrulesDownWriter? = null
+    internal val mailrules: MailrulesDownWriter
+        get() = cachedMailrules ?: MailrulesDownWriter(this, to).also { cachedMailrules = it }
     private var cachedMakeup: MakeupDownWriter? = null
     internal val makeup: MakeupDownWriter
         get() = cachedMakeup ?: MakeupDownWriter(this, to).also { cachedMakeup = it }
@@ -123,6 +138,12 @@ internal class DownWriter(private val to: FlatBufferBuilder) {
     private var cachedOutbox: OutboxDownWriter? = null
     internal val outbox: OutboxDownWriter
         get() = cachedOutbox ?: OutboxDownWriter(this, to).also { cachedOutbox = it }
+    private var cachedOutboxwords: OutboxwordsDownWriter? = null
+    internal val outboxwords: OutboxwordsDownWriter
+        get() = cachedOutboxwords ?: OutboxwordsDownWriter(this, to).also { cachedOutboxwords = it }
+    private var cachedPackagewords: PackagewordsDownWriter? = null
+    internal val packagewords: PackagewordsDownWriter
+        get() = cachedPackagewords ?: PackagewordsDownWriter(this, to).also { cachedPackagewords = it }
     private var cachedPanel: PanelDownWriter? = null
     internal val panel: PanelDownWriter
         get() = cachedPanel ?: PanelDownWriter(this, to).also { cachedPanel = it }
@@ -150,9 +171,9 @@ internal class DownWriter(private val to: FlatBufferBuilder) {
     private var cachedRecovery: RecoveryDownWriter? = null
     internal val recovery: RecoveryDownWriter
         get() = cachedRecovery ?: RecoveryDownWriter(this, to).also { cachedRecovery = it }
-    private var cachedRestore: RestoreDownWriter? = null
-    internal val restore: RestoreDownWriter
-        get() = cachedRestore ?: RestoreDownWriter(this, to).also { cachedRestore = it }
+    private var cachedRemovecomputer: RemovecomputerDownWriter? = null
+    internal val removecomputer: RemovecomputerDownWriter
+        get() = cachedRemovecomputer ?: RemovecomputerDownWriter(this, to).also { cachedRemovecomputer = it }
     private var cachedRooms: RoomsDownWriter? = null
     internal val rooms: RoomsDownWriter
         get() = cachedRooms ?: RoomsDownWriter(this, to).also { cachedRooms = it }

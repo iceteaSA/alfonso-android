@@ -52,11 +52,12 @@ class SignInWords(private val clock: Clock) {
     }
 
     /** What stands in place of the groups. Null when there are some. @param search the words that the list was searched for. */
-    fun empty(page: Page, search: String): Sentence? = when {
+    fun empty(page: Page, search: String, hasVaultHolds: Boolean = false): Sentence? = when {
         page.groups.isNotEmpty() -> null
         quoted(search) != null && !page.isReading -> say(R.string.sign_ins_no_match, quoted(search)!!)
         page.nothing -> say(R.string.sign_ins_none)
         page.isReading -> say(R.string.sign_ins_reading)
+        hasVaultHolds && page.notes.isEmpty() -> null
         // The notes say which computers haven't told their list.
         else -> say(R.string.rooms_not_whole)
     }

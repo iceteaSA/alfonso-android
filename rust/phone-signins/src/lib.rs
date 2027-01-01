@@ -75,7 +75,7 @@
 //! 2. Say what the person does: [`open`](SignIns::open), [`visit`](SignIns::visit), [`leave`](SignIns::leave),
 //!    [`close`](SignIns::close), a tap, a sheet and its choice. Say when the app [comes back](SignIns::comes_back) to the
 //!    front, and when a computer is [there again](SignIns::connected).
-//! 3. Make everything in the [`Orders`] that come back. Bring each [`Ask`] back exactly once with [`SignIns::heard`], also when
+//! 3. Make everything in the [`Orders`] that come back. Bring each [`Ask`] back exactly once with [`SignIns::heard_at`], also when
 //!    nothing has come. A computer without a session is waited for like for every tap: 30 seconds.
 //!    One that you give up when the page is closed goes to [`SignIns::forgets`] in its place.
 //! 4. Make every [`Call`] once, and never again by itself. Its answer can take as long as [`ChangeKind::waits`] says, because

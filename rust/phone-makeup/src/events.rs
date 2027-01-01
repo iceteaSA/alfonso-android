@@ -175,6 +175,13 @@ pub enum Tap {
         /// It's to be on.
         on: bool,
     },
+    /// Whether a checked ability may also make changes.
+    AbilityChanges {
+        /// The ability whose access is being edited.
+        id: Arc<str>,
+        /// The person wants to allow changes in the places they chose.
+        on: bool,
+    },
     /// Something in a list of an ability.
     Pick {
         /// The ability.

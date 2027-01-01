@@ -1,0 +1,738 @@
+the scanner
+  title   Bilgisayar ekleyin
+  text    Kamerayı yeni bilgisayardaki koda doğrultun.
+  field   Scanner
+  button  Bunun yerine kodu yaz
+  button  Vazgeç
+
+the camera is forbidden
+  title   Bilgisayar ekleyin
+  text    Alfonso’nun kamerayı kullanma izni yok. Ayarlar’dan izin verin ya da kodu yazın.
+  button  Ayarları aç
+  button  Kodu yaz
+
+the digits
+  title   Bilgisayar ekleyin
+  text    Yeni bilgisayarın gösterdiği 12 rakamı yazın.
+  field   Digits
+  button  Devam et
+  button  Vazgeç
+
+looking
+  title   Bilgisayar ekleyin
+  text    Bilgisayar aranıyor…
+  button  Vazgeç
+
+the same network
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  check   Ekle
+  button  Ekleme
+
+another network
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    CortexKit onu şu konumun yakınında görüyor: Frankfurt, Germany. Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Diğer bilgisayarlarınız onu on dakika sonra kabul eder. O zamana kadar onu kaldırabilirsiniz.
+  button  Yine de ekle
+  button  Ekleme
+
+another network, no place
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Diğer bilgisayarlarınız onu on dakika sonra kabul eder. O zamana kadar onu kaldırabilirsiniz.
+  button  Yine de ekle
+  button  Ekleme
+
+another network, only the country
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    CortexKit onu şu ülkede görüyor: Germany. Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Diğer bilgisayarlarınız onu on dakika sonra kabul eder. O zamana kadar onu kaldırabilirsiniz.
+  button  Yine de ekle
+  button  Ekleme
+
+another network, after the first press
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    CortexKit onu şu konumun yakınında görüyor: Frankfurt, Germany. Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Diğer bilgisayarlarınız onu on dakika sonra kabul eder. O zamana kadar onu kaldırabilirsiniz.
+  check   Eklemek için yeniden bas
+  button  Ekleme
+
+the first computer of a phone, the same network
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  below   Bu telefonun ilk bilgisayarı. Bu telefon onu hemen kullanabilir ve sorularını cevaplayabilir.
+  check   Ekle
+  button  Ekleme
+
+the first computer of a phone, another network
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.
+  below   Bu telefonun ilk bilgisayarı. Bu telefon onu on dakika sonra kullanabilir ve sorularını cevaplayabilir. O zamana kadar onu kaldırabilirsiniz.
+  button  Yine de ekle
+  button  Ekleme
+
+a very long name
+  title   “The big old computer from the office on the second floor by the…” bilgisayarlarınıza eklensin mi?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    The big old computer from the office on the second floor by the window
+             şu anda açık
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  check   Ekle
+  button  Ekleme
+
+one computer
+  title   “M” bilgisayarlarınıza eklensin mi?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  check   Ekle
+  button  Ekleme
+
+one that can’t take the yes
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    den
+             şu anda açık
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Şu bilgisayarla bağlantı yok: server. Bağlantıyı daha sonra orada kurabilirsiniz.
+  check   Ekle
+  button  Ekleme
+
+two that can’t take the yes
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Şu bilgisayarlarla bağlantı yok: server ve den. Bağlantıyı daha sonra her birinde kurabilirsiniz.
+  check   Ekle
+  button  Ekleme
+
+none can take the yes
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  below   Bu telefon onu hemen kullanabilir ve sorularını cevaplayabilir.
+  below   Şu bilgisayarlarla bağlantı yok: mac-studio, Test VM, server ve den. Bağlantıyı daha sonra her birinde kurabilirsiniz.
+  check   Ekle
+  button  Ekleme
+
+none can take the yes, another network
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.
+  below   Bu telefon onu on dakika sonra kullanabilir ve sorularını cevaplayabilir. O zamana kadar onu kaldırabilirsiniz.
+  below   Şu bilgisayarlarla bağlantı yok: mac-studio, Test VM, server ve den. Bağlantıyı daha sonra her birinde kurabilirsiniz.
+  button  Yine de ekle
+  button  Ekleme
+
+none can take the yes, it only gets connected
+  title   “Test Mac” bilgisayarlarınıza bağlansın mı?
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    Yalnızca onu kendiniz kuruyorsanız bağlayın. Bu kodu size biri gönderdiyse bağlamayın.
+  below   Bu telefon onu on dakika sonra kullanabilir ve sorularını cevaplayabilir.
+  below   Şu bilgisayarlarla bağlantı yok: mac-studio, Test VM, server ve den. Bağlantıyı daha sonra her birinde kurabilirsiniz.
+  button  Yine de bağla
+  button  Şimdi değil
+
+an earlier entry
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Önceki “Test VM” kaydının yerini alır.
+  check   Ekle
+  button  Ekleme
+
+only connect
+  title   “Test Mac” bilgisayarlarınıza bağlansın mı?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  check   Bağla
+  button  Şimdi değil
+
+only connect, another network
+  title   “Test Mac” bilgisayarlarınıza bağlansın mı?
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    CortexKit onu şu konumun yakınında görüyor: Frankfurt, Germany. Yalnızca onu kendiniz kuruyorsanız bağlayın. Bu kodu size biri gönderdiyse bağlamayın.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Diğer bilgisayarlarınız onu on dakika sonra kabul eder.
+  button  Yine de bağla
+  button  Şimdi değil
+
+only connect, another network, after the first press
+  title   “Test Mac” bilgisayarlarınıza bağlansın mı?
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    CortexKit onu şu konumun yakınında görüyor: Frankfurt, Germany. Yalnızca onu kendiniz kuruyorsanız bağlayın. Bu kodu size biri gönderdiyse bağlamayın.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Diğer bilgisayarlarınız onu on dakika sonra kabul eder.
+  check   Bağlamak için yeniden bas
+  button  Şimdi değil
+
+only connect, only the country
+  title   “Test Mac” bilgisayarlarınıza bağlansın mı?
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    CortexKit onu şu ülkede görüyor: Germany. Yalnızca onu kendiniz kuruyorsanız bağlayın. Bu kodu size biri gönderdiyse bağlamayın.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Diğer bilgisayarlarınız onu on dakika sonra kabul eder.
+  button  Yine de bağla
+  button  Şimdi değil
+
+only connect, the first computer, another network
+  title   “Test Mac” bilgisayarlarınıza bağlansın mı?
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    Yalnızca onu kendiniz kuruyorsanız bağlayın. Bu kodu size biri gönderdiyse bağlamayın.
+  below   Bu telefonun ilk bilgisayarı. Bu telefon onu on dakika sonra kullanabilir ve sorularını cevaplayabilir.
+  button  Yine de bağla
+  button  Şimdi değil
+
+the check is open
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  gray    Ekle
+  button  Ekleme
+
+the check couldn’t reach the service
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  note    Bu telefon CortexKit’e ulaşamıyor.
+  check   Ekle
+  button  Ekleme
+
+the device has no lock
+  title   “Test Mac” bilgisayarlarınıza eklensin mi?
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  note    Bu telefonda parola yok, bu yüzden siz olduğunuz doğrulanamıyor. Önce Ayarlar’dan bir parola belirleyin.
+  check   Ekle
+  button  Ekleme
+
+adding
+  title   “Test Mac” ekleniyor…
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  gray    Ekle
+  button  Kapat
+
+adding, another network
+  title   “Test Mac” ekleniyor…
+  strong  Bilgisayar bu telefonla aynı ağda değil.
+  text    CortexKit onu şu konumun yakınında görüyor: Frankfurt, Germany. Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Diğer bilgisayarlarınız onu on dakika sonra kabul eder. O zamana kadar onu kaldırabilirsiniz.
+  gray    Yine de ekle
+  button  Kapat
+
+almost done
+  title   “Test Mac” ekleniyor…
+  text    Neredeyse bitti. Bu telefonun hâlâ CortexKit’e ulaşması gerekiyor.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Diğer bilgisayarlarınız onu on dakika sonra kabul eder. O zamana kadar onu kaldırabilirsiniz.
+  gray    Yine de ekle
+  button  Kapat
+
+connecting
+  title   “Test Mac” bağlanıyor…
+  text    Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  gray    Bağla
+  button  Kapat
+
+can connect
+  title   “Test Mac” artık bağlanabilir
+  text    Şimdi “Test Mac” bilgisayarında “Devam et” düğmesine basın. Ardından bilgisayarlarınızla birlikte çalışır.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca bağlanır
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  button  Bitti
+  button  “Test Mac” sayfasını aç
+
+done
+  title   “Test Mac” eklendi
+  text    Şimdi “Test Mac” bilgisayarında “Devam et” düğmesine basın. Ardından bilgisayarlarınızla birlikte çalışır.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca bağlanır
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  button  Bitti
+  button  “Test Mac” sayfasını aç
+
+done, after “Continue”
+  title   “Test Mac” eklendi
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             bağlı
+     -    Test VM
+             yeniden açılınca bağlanır
+     -    den 0
+             saat 18:42 olunca kabul eder
+     -    den 1
+             önce oradaki kişiye sorar
+     -    den 2
+             önce güncellenmeli
+     -    den 3
+             şu anda açık
+     -    den 4
+             şu anda açık
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  button  Bitti
+  button  “Test Mac” sayfasını aç
+
+done, and four didn’t take it
+  title   “Test Mac” eklendi
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             kabul etmedi
+     -    Test VM
+             kabul etmedi
+     -    den 0
+             kabul etmedi
+     -    den 1
+             kabul etmedi
+     -    den 2
+             şu anda açık
+     -    den 3
+             şu anda açık
+     -    den 4
+             şu anda açık
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   mac-studio “Test Mac” bilgisayarını kabul etmedi: Biri onu orada kaldırmış.
+  below   Test VM “Test Mac” bilgisayarını kabul etmedi: İki bilgisayar zaten birbiriyle eşleştirilmiş.
+  below   den 0 “Test Mac” bilgisayarını kabul etmedi: Çok uzun sürdü.
+  below   den 1 “Test Mac” bilgisayarını kabul etmedi.
+  button  Bitti
+  button  “Test Mac” sayfasını aç
+
+done, the first computer, another network
+  title   “Test Mac” eklendi
+  text    Şimdi “Test Mac” bilgisayarında “Devam et” düğmesine basın.
+  below   Bu telefon onu saat 18:42 itibarıyla kullanabilir. O zamana kadar onu kaldırabilirsiniz.
+  button  Bitti
+  button  Kaldır
+
+removing, the first computer
+  title   “Test Mac” kaldırılıyor…
+  below   Bu telefon onu saat 18:42 itibarıyla kullanabilir.
+  button  Kapat
+  gray    Kaldır
+
+done, another network
+  title   “Test Mac” eklendi
+  text    Şimdi “Test Mac” bilgisayarında “Devam et” düğmesine basın.
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca bağlanır
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Diğer bilgisayarlarınızla çalışmaya başlayacağı saat: 18:42. O zamana kadar onu kaldırabilirsiniz.
+  button  Bitti
+  button  Kaldır
+
+removing
+  title   “Test Mac” kaldırılıyor…
+  heading Birlikte çalışacağı cihazlar
+     -    mac-studio
+             şu anda açık
+     -    Test VM
+             yeniden açılınca bağlanır
+     -    Bu telefon
+  below   Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+  below   Diğer bilgisayarlarınızla çalışmaya başlayacağı saat: 18:42.
+  button  Kapat
+  gray    Kaldır
+
+removed
+  title   “Test Mac” kaldırıldı
+  text    Bilgisayarlarınızda hiçbir şey olmadı.
+  button  Kapat
+
+NoMatch
+  title   Bilgisayar ekleyin
+  text    Kod uymadı. Yeni bilgisayarın şimdi gösterdiği kodu kullanın.
+  button  Yeniden tara
+  button  Kapat
+
+CodeOver
+  title   Bilgisayar ekleyin
+  text    Bu kod artık geçerli değil. Yeni bilgisayar yeni bir kod gösteriyor.
+  button  Yeniden tara
+  button  Kapat
+
+NoCode
+  title   Bilgisayar ekleyin
+  text    Bu, bilgisayar eklemek için bir kod değil. Yeni bilgisayarın gösterdiği kodu kullanın.
+  button  Yeniden tara
+  button  Kapat
+
+OtherUse
+  title   Bilgisayar ekleyin
+  text    Bu kod başka bir şey için. Yeni bilgisayarın gösterdiği kodu kullanın.
+  button  Yeniden tara
+  button  Kapat
+
+NoAnswer
+  title   Bilgisayar ekleyin
+  text    Yeni bilgisayar yanıt vermedi. Şimdi gösterdiği kodu kullanın.
+  button  Yeniden tara
+  button  Kapat
+
+TooManyWrong
+  title   Bilgisayar ekleyin
+  text    Çok fazla kod uymadı.
+  button  Yeniden tara
+  button  Kapat
+
+TooOften
+  title   Bilgisayar ekleyin
+  text    Kısa sürede çok fazla deneme yapıldı.
+  button  Yeniden tara
+  button  Kapat
+
+UpdateHere
+  title   Bilgisayar ekleyin
+  text    Bu telefonda Alfonso’yu güncelleyin. Sonra yeni bilgisayarın gösterdiği kodu kullanın.
+  button  Yeniden tara
+  button  Kapat
+
+UpdateThere
+  title   Bilgisayar ekleyin
+  text    Yeni bilgisayara daha yeni bir CortexKit gerekiyor.
+  button  Yeniden tara
+  button  Kapat
+
+Full
+  title   Bilgisayar ekleyin
+  text    Hesabınızda olabilecek en fazla sayıda bilgisayar var. Önce birini kaldırın.
+  button  Yeniden tara
+  button  Kapat
+
+Elsewhere
+  title   Bilgisayar ekleyin
+  text    “Test Mac” başka bir hesaba ait. Önce onu o hesaptan kaldırın.
+  button  Yeniden tara
+  button  Kapat
+
+Here
+  title   Bilgisayar ekleyin
+  text    “Test Mac” zaten hesabınızda.
+  button  Yeniden tara
+  button  Kapat
+
+KeyRetired
+  title   Bilgisayar ekleyin
+  text    “Test Mac” bu şekilde eklenemez. Orada yeniden başlayın.
+  button  Yeniden tara
+  button  Kapat
+
+Deleting
+  title   Bilgisayar ekleyin
+  text    Hesabınız siliniyor. Önce silmeyi durdurun.
+  button  Yeniden tara
+  button  Kapat
+
+ThreeFar
+  title   Bilgisayar ekleyin
+  text    Son 24 saatte başka ağlardan üç bilgisayar eklediniz.
+  button  Yeniden tara
+  button  Kapat
+
+SignedOut
+  title   Bilgisayar ekleyin
+  text    Önce oturum açın. Sonra kodu bir kez daha kullanın.
+  button  Yeniden tara
+  button  Kapat
+
+NoKey
+  title   Bilgisayar ekleyin
+  text    Bu telefon henüz hesabınız için hiçbir şeyi onaylayamıyor.
+  button  Yeniden tara
+  button  Kapat
+
+SwitchedOff
+  title   Bilgisayar ekleyin
+  text    Hesabınıza henüz bu şekilde bilgisayar eklenemiyor.
+  button  Yeniden tara
+  button  Kapat
+
+Busy
+  title   Bilgisayar ekleyin
+  text    CortexKit şu anda bilgisayar ekleyemiyor.
+  button  Yeniden tara
+  button  Kapat
+
+NotReached
+  title   Bilgisayar ekleyin
+  text    Bu telefon CortexKit’e ulaşamıyor.
+  button  Yeniden tara
+  button  Kapat
+
+Refused
+  title   Bilgisayar ekleyin
+  text    CortexKit bunu reddetti. Yeni bir kodla yeniden başlayın.
+  button  Yeniden tara
+  button  Kapat
+
+AccountNotAccepted
+  title   Bilgisayar ekleyin
+  text    “Test Mac” hesabı kabul etmedi. Orada yeniden başlayın.
+  button  Yeniden tara
+  button  Kapat
+
+Storage
+  title   Bilgisayar ekleyin
+  text    “Test Mac” bunu kaydedemedi. Diskinin dolu olup olmadığına bakın.
+  button  Yeniden tara
+  button  Kapat
+
+NotStoredHere
+  title   Bilgisayar ekleyin
+  text    Bu telefon bunu kaydedemedi. Boş alan kalıp kalmadığına bakın.
+  button  Yeniden tara
+  button  Kapat
+
+NoScreenLock
+  title   Bilgisayar ekleyin
+  text    Bu telefonda parola yok, bu yüzden siz olduğunuz doğrulanamıyor. Önce Ayarlar’dan bir parola belirleyin.
+  button  Yeniden tara
+  button  Kapat
+
+TooLong
+  title   Bilgisayar ekleyin
+  text    Çok uzun sürdü. Yeni bilgisayar yeni bir kod gösteriyor.
+  button  Yeniden tara
+  button  Kapat
+
+NotConfirmed
+  title   Bilgisayar ekleyin
+  text    “Test Mac” eklenmedi. Yeni bilgisayardan zamanında teyit gelmedi.
+  button  Yeniden tara
+  button  Kapat
+
+NotConfirmedConnect
+  title   Bilgisayar ekleyin
+  text    “Test Mac” bağlanmadı. Yeni bilgisayardan zamanında teyit gelmedi.
+  button  Yeniden tara
+  button  Kapat
+
+AddedUnknown
+  title   Bilgisayar ekleyin
+  text    “Test Mac” bilgisayarının eklenip eklenmediği bilinmiyor. Bilgisayarlarınızın listesine bakın.
+  button  Yeniden tara
+  button  Kapat
+
+ConnectedUnknown
+  title   Bilgisayar ekleyin
+  text    “Test Mac” bilgisayarının bağlanıp bağlanamayacağı bilinmiyor. Bilgisayarlarınızın listesine bakın.
+  button  Yeniden tara
+  button  Kapat
+
+RemovedUnknown
+  title   Bilgisayar ekleyin
+  text    “Test Mac” bilgisayarının kaldırılıp kaldırılmadığı bilinmiyor. Bilgisayarlarınızın listesine bakın.
+  button  Yeniden tara
+  button  Kapat
+
+NotListed
+  title   Bilgisayar ekleyin
+  text    “Test Mac” bilgisayarının durumu bilinmiyor. Bilgisayarlarınızın listesine bakın.
+  button  Yeniden tara
+  button  Kapat
+
+SignInFirst
+  title   Bilgisayar ekleyin
+  text    Önce oturum açın.
+  button  Yeniden tara
+  button  Kapat
+
+NotNow
+  title   Bilgisayar ekleyin
+  text    CortexKit bunu şu anda yapamıyor. Daha sonra yeniden deneyin.
+  button  Yeniden tara
+  button  Kapat
+
+Joined
+  title   Bilgisayar ekleyin
+  text    “Test Mac” artık hesabınızda. Onu bilgisayarlarınızın listesinden kaldırın.
+  button  Yeniden tara
+  button  Kapat
+
+when to try again
+  title   Bilgisayar ekleyin
+  text    Yeniden deneyebileceğiniz saat: 18:42.
+  text    Yarın yeniden deneyebileceğiniz saat: 08:42.
+  text    Daha sonra yeniden deneyin.
+  text    Ya da bunu aynı ağda yapın.
+  button  Yeniden tara
+  button  Kapat
+
+a full account
+  title   Bilgisayar ekleyin
+  text    Hesabınızda olabilecek en fazla sayıda bilgisayar var. Önce birini kaldırın.
+  button  Bilgisayar listesini aç
+  button  Kapat
+
+signed out
+  title   Bilgisayar ekleyin
+  text    Önce oturum açın. Sonra kodu bir kez daha kullanın.
+  button  Oturum aç
+  button  Kapat
+
+the card on another device
+  title   Bir bilgisayar eklendi
+  text    “Test Mac” hesabınızda. Bu bilgisayarın eklenmesine “Juniper’s iPhone” adlı cihazda izin verildi.
+  text    Diğer bilgisayarlarınızla çalışmaya başlayacağı saat: 18:42.
+  button  Ben değildim: kaldır
+  button  Bitti
+
+the card, nothing was sent
+  title   Bir bilgisayar eklendi
+  text    “Test Mac” hesabınızda.
+  text    Diğer bilgisayarlarınızla çalışmaya başlayacağı saat: 18:42.
+  note    Bu telefon yeni bilgisayarı henüz kaldırmadı. Yeniden deneyebilirsiniz.
+  button  Ben değildim: kaldır
+  button  Bitti
+
+the card, the answer got lost
+  title   Bir bilgisayar eklendi
+  text    “Test Mac” hesabınızda.
+  text    Diğer bilgisayarlarınızla çalışmaya başlayacağı saat: 18:42.
+  text    Kaldırılıp kaldırılmadığı henüz bilinmiyor. Yeniden deneyebilirsiniz.
+  note    Bu telefon CortexKit’e ulaşamıyor.
+  button  Ben değildim: kaldır
+  button  Bitti

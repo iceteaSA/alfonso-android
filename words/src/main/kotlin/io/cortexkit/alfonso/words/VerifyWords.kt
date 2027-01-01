@@ -44,12 +44,12 @@ object VerifyWords {
     fun checkCode(sheet: Sheet): Sentence? = (sheet.asks as? Asks.Review)?.let { nameOf(it.review.checkCode) }?.let { say(R.string.verify_code, it) }
 
     /** What stands on the button for the yes. Null when there's none. */
-    fun approve(sheet: Sheet, means: Means): Sentence? = when (sheet.approve) {
-        Approve.Works -> means.with(R.string.verify_approve)
+    fun approve(sheet: Sheet): Sentence? = when (sheet.approve) {
+        Approve.Works -> say(R.string.verify_approve)
         Approve.Waits -> when (sheet.stage) {
             Stage.Checking -> say(R.string.approval_verifying)
             Stage.Approving -> say(R.string.verify_approving)
-            Stage.Open, Stage.Connecting, Stage.Declining, Stage.Over -> means.with(R.string.verify_approve)
+            Stage.Open, Stage.Connecting, Stage.Declining, Stage.Over -> say(R.string.verify_approve)
         }
         Approve.GettingReady -> say(R.string.verify_getting_ready)
         Approve.ReadFirst -> say(R.string.verify_scroll)

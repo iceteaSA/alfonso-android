@@ -1,0 +1,9 @@
+sheet “Workspace”  0,64 320x576
+button “Close”  262,96 44x44
+heading “Workspace”  117,108 85.7x19.7
+    117,108 85.7x19.7 Workspace
+field “lagoon”  16,146 288x48
+    16,146 113.3x21 lagoon
+button “Clear”  271,161 18x18
+text “Nothing matches “lagoon”.”  24,208 154x18
+    24,208 154x18 Nothing matches “lagoon”.

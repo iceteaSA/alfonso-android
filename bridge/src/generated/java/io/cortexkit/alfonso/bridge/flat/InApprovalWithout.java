@@ -7,8 +7,9 @@ public final class InApprovalWithout {
   private InApprovalWithout() { }
   public static final int OnlyInforms = 0;
   public static final int Elsewhere = 1;
+  public static final int KeyNotListed = 2;
 
-  public static final String[] names = { "OnlyInforms", "Elsewhere", };
+  public static final String[] names = { "OnlyInforms", "Elsewhere", "KeyNotListed", };
 
   public static String name(int e) { return names[e]; }
 }

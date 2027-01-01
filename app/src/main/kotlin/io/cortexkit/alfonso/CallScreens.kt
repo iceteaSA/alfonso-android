@@ -14,6 +14,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,6 +32,7 @@ import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.OnCall
 import io.cortexkit.alfonso.calls.AroundCall
 import io.cortexkit.alfonso.calls.CallScreen
+import io.cortexkit.alfonso.calls.FirstCallSheet
 import io.cortexkit.alfonso.calls.OverTheApp
 import io.cortexkit.alfonso.calls.SmallCall
 import io.cortexkit.alfonso.calls.ToCall
@@ -48,7 +50,7 @@ import kotlinx.coroutines.delay
 @Composable
 internal fun CallAbove(core: Core, place: CallPlace) {
     val page = place.page ?: return
-    if (place.isShown || place.isLocked || place.hasHungUp(page)) return
+    if (place.isShown || place.isLocked || place.hasHungUp(page) || place.consent?.call == page.call) return
     SmallCall(page, faceOf(core, page), computerOf(core, page), { place.does(page.call, it) }, place::opens)
 }
 
@@ -69,6 +71,12 @@ internal fun CallsOver(core: Core, navigator: Navigator, calls: CallsForCore, pl
     OverTheApp(place.isShown, place.isLocked, place::closes, call = { (call ?: last)?.let { Shown(core, navigator, calls, it, place) } }) {
         content()
         Refused(core, place)
+    }
+    // The consent question stands over the chat, not over the temporary connecting page. Keep it hidden until the phone is unlocked.
+    val question = place.consent
+    if (!place.isLocked && question != null) key(question) {
+        // A delayed press must answer the notice that was drawn, not the next one: another call, or another provider of the same call.
+        FirstCallSheet(question, { place.agrees(question) }, { place.declines(question) })
     }
 }
 

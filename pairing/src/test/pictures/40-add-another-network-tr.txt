@@ -1,0 +1,25 @@
+sheet ““Test Mac” bilgisayarlarınıza eklensin mi?”  0,64 360x756
+heading ““Test Mac” bilgisayarlarınıza eklensin mi?”  34,110 292x50
+    34,110 292x50 in 2 lines “Test Mac” bilgisayarlarınıza eklensin mi?
+text “Bilgisayar bu telefonla aynı ağda değil.”, is said when it changes  34,167 278.7x21
+    34,167 278.7x21 Bilgisayar bu telefonla aynı ağda değil.
+text “CortexKit onu şu konumun yakınında görüyor: Frankfurt, Germany. Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.”, is said when it changes  34,195 292x92
+    34,195 292x92 in 4 lines CortexKit onu şu konumun yakınında görüyor: Frankfurt, Germany. Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.
+heading “Birlikte çalışacağı cihazlar, BİRLİKTE ÇALIŞACAĞI CİHAZLAR”  22,323 227.3x18
+    22,323 227.3x18 BİRLİKTE ÇALIŞACAĞI CİHAZLAR
+text “mac-studio, şu anda açık”, is said when it changes  16,349 328x52
+    32,364.7 142x21 mac-studio
+    255,366 73x18 şu anda açık
+text “Test VM, yeniden açılınca”, is said when it changes  16,401 328x52
+    32,416.7 142x21 Test VM
+    235.3,418 92.7x18 yeniden açılınca
+text “Bu telefon”, is said when it changes  16,453 328x52
+    32,468.7 296x21 Bu telefon
+text “Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.”, is said when it changes  0,517 360x86
+    24,517 312x72 in 4 lines Yeni bilgisayar bundan sonra oturumlarınızı, kayıtlı anahtarlarınızı ve Fonsolarınızı kullanabilir. Bu telefon onu kullanabilir ve sorularını cevaplayabilir. Yeni bilgisayardaki Alfonso da Fonsolarınızı gösterir.
+text “Diğer bilgisayarlarınız onu on dakika sonra kabul eder. O zamana kadar onu kaldırabilirsiniz.”, is said when it changes  0,603 360x25
+    24,603 312x36 in 2 lines Diğer bilgisayarlarınız onu on dakika sonra kabul eder. O zamana kadar onu kaldırabilirsiniz.
+button “Yine de ekle”, is said when it changes  16,662 328x52
+    136,677.7 88x21 Yine de ekle
+button “Ekleme”, is said when it changes  16,724 328x52
+    153.3,739.7 53.3x21 Ekleme

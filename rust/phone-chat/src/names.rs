@@ -5,9 +5,6 @@
 /// Stands in the chat when its service doesn't answer.
 pub const NOT_ANSWERING: &str = "Chat Views isn\u{2019}t answering. The app tries again.";
 
-/// Takes back messages that were refused, or of which nobody can say whether they arrived.
-pub(crate) const TAKE_BACK: &str = "session.chat_take_back";
-
 /// Reads entries by their names, among other things. The shared rules read a chat by it, too.
 pub(crate) const READ: &str = "session.chat_read";
 

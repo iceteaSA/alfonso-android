@@ -13,13 +13,15 @@ public final class InSecretsEndedVariant {
   public static final int NotConfirmedStillThere = 5;
   public static final int NotKnown = 6;
   public static final int RevokedBefore = 7;
-  public static final int NotSaved = 8;
-  public static final int DeletedSince = 9;
-  public static final int SavingRefused = 10;
-  public static final int KeptOnOne = 11;
-  public static final int SharedAgain = 12;
+  public static final int RevocationNotStarted = 8;
+  public static final int NotSaved = 9;
+  public static final int DeletedSince = 10;
+  public static final int SavingRefused = 11;
+  public static final int LeftUnclear = 12;
+  public static final int KeptOnOne = 13;
+  public static final int SharedAgain = 14;
 
-  public static final String[] names = { "Deleted", "NotDeletedChanged", "NotDeleted", "NotDeletedNotVerified", "NotDeletedNotSigned", "NotConfirmedStillThere", "NotKnown", "RevokedBefore", "NotSaved", "DeletedSince", "SavingRefused", "KeptOnOne", "SharedAgain", };
+  public static final String[] names = { "Deleted", "NotDeletedChanged", "NotDeleted", "NotDeletedNotVerified", "NotDeletedNotSigned", "NotConfirmedStillThere", "NotKnown", "RevokedBefore", "RevocationNotStarted", "NotSaved", "DeletedSince", "SavingRefused", "LeftUnclear", "KeptOnOne", "SharedAgain", };
 
   public static String name(int e) { return names[e]; }
 }

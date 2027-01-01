@@ -2,9 +2,8 @@ button “Back”  14,30 44x44
 heading “Juniper, Voice call · 1:24”  125.3,26 600x52
     387.7,26 75.3x28 Juniper
     373,56 104.7x22 Voice call · 1:24
-text “Juniper, The upper path takes about thirty-five minutes with a pram. There are two benches, one at the ramp and one at the lookout.”  159.3,162 532x81
-    403.7,160 43.7x18 Juniper
-    159.3,183 532x52 in 2 lines The upper path takes about thirty-five minutes with a pram. There are two benches, one at the ramp and one at the lookout.
+text “Juniper, The upper path takes about thirty-five minutes with a pram. There are two benches, one at the ramp and one at the lookout.”  159.3,189 532x58
+    159.3,189 532x52 in 2 lines The upper path takes about thirty-five minutes with a pram. There are two benches, one at the ramp and one at the lookout.
 button “Mute”  276,259 62x62
 switch “Speaker”, off  355,259 62x62
 switch “Camera”, off  434,259 62x62

@@ -1,0 +1,19 @@
+heading “Juniper asks, home-pc”  16,32.7 242x39
+    64,32.7 93x21 Juniper asks
+    83,53.7 50.3x18 home-pc
+button “Close”  260,30 44x44
+text “What should the first page of the handout show?”  30,96 260x58
+text “12m”  267,159 23x18
+    267,159 23x18 12m
+heading “Context, CONTEXT”  22,217 65.3x18
+    22,217 65.3x18 CONTEXT
+text “The page has room for one picture. Most visitors look only at this page.”  32,257 256x40
+heading “Attachments, ATTACHMENTS”  22,339 102.7x18
+    22,339 102.7x18 ATTACHMENTS
+button “Map of the walk, Artifact”  16,365 288x63
+    66,377 114.7x21 Map of the walk
+    66,398 43x18 Artifact
+button “Juniper answered your notes on the earlier version”  16,428 288x87
+    66,440 197x63 in 3 lines Juniper answered your notes on the earlier version
+button “Juniper answered your notes”  16,527 288x65
+    66,539 197x42 in 2 lines Juniper answered your notes

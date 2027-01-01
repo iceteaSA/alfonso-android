@@ -2,16 +2,17 @@
 
 use std::{collections::HashMap, sync::Arc};
 
-use phone_merge::Millis;
+use phone_merge::ComputerKey;
 
 use crate::{
     answer::Template,
-    automations::Automations,
+    arrange::{automation, kind_of},
+    automations::{Automations, InWorkspace},
     held::{Held, Off, State, plain_name},
     lane::Lane,
-    rows::{AutomationKey, Card, ComputerName, Name, NamePart, Reaches, Standing, TheirWords},
+    rows::{AutomationKey, Card, ComputerName, Name, NamePart, Standing, TheirWords},
     taps::offer,
-    words::{Repetition, folded, note_repetition},
+    words::{Repetition, note_repetition},
 };
 
 /// The cards that were made last. A card is made again only when something that stands on it is another one.
@@ -24,31 +25,27 @@ pub(crate) struct Made {
     row: Arc<Held>,
     from: From,
     pub card: Arc<Card>,
-    /// Everything that a search looks through, folded.
-    pub search: Arc<str>,
-    pub order: Arc<Order>,
+    /// What the shared rules go by. As long as nothing of that has changed it's the same object, also in a new card.
+    pub its: Arc<automations_page::Automation>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct From {
+pub(crate) struct From {
     title: Option<TheirWords>,
+    /// The title of the template that is its kind, for a computer that doesn't send one.
+    pub kind_title: Option<TheirWords>,
+    /// The name and the workspace of the Fonso that it belongs to.
+    pub belongs_to: Option<(Arc<str>, Option<Arc<str>>)>,
+    /// The card of a restore review says that it waits there.
+    pub is_on_card: bool,
+    pub computer_name: Arc<str>,
     /// The name of the Fonso that it reaches.
     fonso: Option<Arc<str>>,
     installer_name: Option<Arc<str>>,
     computer: Option<Arc<ComputerName>>,
-    says: Option<State>,
+    pub says: Option<State>,
     tapped: Option<crate::rows::Tapped>,
     offer: crate::rows::Offer,
-}
-
-/// The place among the copies of a group. No run changes it, so no card moves because of one.
-#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord)]
-pub(crate) struct Order {
-    /// Those that run once come first, by their moment: that's how a person looks through reminders. A recurring one never
-    /// stands by its next time.
-    has_no_moment: bool,
-    moment: Millis,
-    pub name: String,
 }
 
 impl Automations {
@@ -72,9 +69,39 @@ impl Automations {
     /// The card of a row, from the last time if nothing on it has changed.
     pub(crate) fn made(&mut self, key: &AutomationKey, row: &Arc<Held>) -> Option<Made> {
         let lane = self.lane(&key.computer)?;
+        let from = self.card_from(lane, key, row);
+        let is_same = |made: &&Made| Arc::ptr_eq(&made.row, row) && made.from == from;
+        if let Some(made) = self.cards.0.get(key).filter(is_same) {
+            return Some(made.clone());
+        }
+        self.work.count(|work| work.cards += 1);
+        let mut made = Made::new(key, row, from);
+        if let Some(before) = self.cards.0.get(key)
+            && *before.its == *made.its
+        {
+            made.its = before.its.clone();
+        }
+        self.cards.0.insert(key.clone(), made.clone());
+        Some(made)
+    }
+
+    fn card_from(&self, lane: &Lane, key: &AutomationKey, row: &Held) -> From {
         let tap = self.taps.get(key);
-        let from = From {
+        let known = row.belongs_to().and_then(|id| self.fonsos.get(id));
+        let kind =
+            kind_of(row).filter(|_| (row.kind.as_ref()).is_none_or(|kind| kind.title.is_none()));
+        From {
             title: self.title_for(lane, row),
+            kind_title: kind.and_then(|id| self.template(lane, id)?.title.clone()),
+            belongs_to: known.map(|one| {
+                let workspace = match &one.workspace {
+                    InWorkspace::One(id) => Some(id.clone()),
+                    InWorkspace::None | InWorkspace::NotKnown => None,
+                };
+                (one.name.clone(), workspace)
+            }),
+            is_on_card: row.restore.is_some() && self.review_cards.contains(&key.computer),
+            computer_name: lane.computer.name.clone(),
             fonso: (row.fonso().and_then(|id| self.fonsos.get(id))).map(|one| one.name.clone()),
             installer_name: row
                 .installer()
@@ -85,28 +112,53 @@ impl Automations {
             says: tap.and_then(|tap| tap.says(row)),
             tapped: tap.and_then(|tap| tap.shown()),
             offer: offer(lane, row, tap),
-        };
-        let is_same = |made: &&Made| Arc::ptr_eq(&made.row, row) && made.from == from;
-        if let Some(made) = self.cards.0.get(key).filter(is_same) {
-            return Some(made.clone());
         }
-        self.work.count(|work| work.cards += 1);
-        let made = Made::new(key, row, from);
-        self.cards.0.insert(key.clone(), made.clone());
-        Some(made)
+    }
+
+    /// The held overview rows of one computer, in automation ID order regardless of the open page.
+    pub fn restore_rows(
+        &self,
+        computer: &ComputerKey,
+    ) -> Vec<(AutomationKey, Card, automation_review::Row)> {
+        let Some((lane, list)) = self
+            .lane(computer)
+            .and_then(|lane| Some((lane, lane.list.as_ref()?)))
+        else {
+            return Vec::new();
+        };
+        list.rows
+            .values()
+            .filter_map(|row| {
+                let restore = row.restore.as_ref()?;
+                let key = AutomationKey {
+                    computer: computer.clone(),
+                    id: row.id.clone(),
+                };
+                let from = self.card_from(lane, &key, row);
+                let card = Arc::unwrap_or_clone(Made::new(&key, row, from).card);
+                Some((key, card, restore.clone()))
+            })
+            .collect()
     }
 
     pub(crate) fn card(&mut self, key: &AutomationKey, row: &Arc<Held>) -> Option<Arc<Card>> {
         self.made(key, row).map(|made| made.card)
     }
 
-    /// Forgets the cards that aren't among these.
-    pub(crate) fn keep_cards(&mut self, are_used: impl Fn(&AutomationKey) -> bool) {
-        self.cards.0.retain(|key, _| are_used(key));
-    }
-
     pub(crate) fn has_cards(&self) -> usize {
         self.cards.0.len()
+    }
+}
+
+impl Cards {
+    /// Forgets the cards that aren't among these.
+    pub(crate) fn keep(&mut self, are_used: impl Fn(&AutomationKey) -> bool) {
+        self.0.retain(|key, _| are_used(key));
+    }
+
+    /// The card that was made last for this automation.
+    pub(crate) fn last(&self, key: &AutomationKey) -> Option<&Made> {
+        self.0.get(key)
     }
 }
 
@@ -175,34 +227,6 @@ impl Made {
         let name = name(row, from.title.as_ref());
         let state = from.says.as_ref().unwrap_or(&row.state);
         let is_serving = !matches!(state, State::Pending | State::Removed);
-        let mut search = String::new();
-        let mut add = |text: &str| {
-            search.push_str(&folded(text));
-            search.push('\n');
-        };
-        for part in name.parts.iter() {
-            if let NamePart::Text(text) = part {
-                add(text.as_str());
-            }
-        }
-        let order = Order {
-            has_no_moment: row.once.flatten().is_none(),
-            moment: row.once.flatten().unwrap_or_default(),
-            name: search.clone(),
-        };
-        let mut add = |text: &str| {
-            search.push_str(&folded(text));
-            search.push('\n');
-        };
-        (row.purpose.iter()).for_each(|does| add(does.as_str()));
-        (from.fonso.iter()).for_each(|name| add(name));
-        if let Reaches::Workspace {
-            name: Some(name), ..
-        } = &row.reaches
-        {
-            add(name.as_str());
-        }
-        add(&row.said);
         let standing = standing(row, from.says.as_ref());
         let words = words_of(row, &name, true);
         let card = Card {
@@ -213,12 +237,9 @@ impl Made {
             icon: row.icon.clone(),
             words,
             reaches: row.reaches.clone(),
+            fonso: row.belongs_to().cloned(),
             installed_by: row.installer().cloned(),
             installer_name: from.installer_name.clone(),
-            has_failed: matches!(
-                standing,
-                Standing::LastRunFailed | Standing::NeedsReconciling
-            ),
             standing,
             version: row.version.filter(|_| is_serving),
             last_run: row.last_run.clone(),
@@ -228,11 +249,10 @@ impl Made {
             tapped: from.tapped.clone(),
         };
         Self {
+            its: Arc::new(automation(key, row, &card, &from)),
             row: row.clone(),
             from,
             card: Arc::new(card),
-            search: search.into(),
-            order: Arc::new(order),
         }
     }
 }
@@ -264,7 +284,9 @@ fn standing(row: &Held, says: Option<&State>) -> Standing {
             Off::ByOwner => Standing::Paused {
                 by: row.owner.clone(),
             },
-            Off::Other => Standing::Paused { by: None },
+            Off::Other | Off::ByComputer | Off::Replaced | Off::Resume(_) => {
+                Standing::Paused { by: None }
+            }
         },
         State::Pending => match (row.decline, off) {
             (Some(why), _) => Standing::NotInstalled(why),

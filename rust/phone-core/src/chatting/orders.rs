@@ -100,6 +100,8 @@ pub enum ChatRefusal {
     NotThere {
         /// The computer's code, for the record.
         code: String,
+        /// What else the computer has said, as it came.
+        detail: Option<Box<Value>>,
         /// Why.
         reasons: Reasons,
     },

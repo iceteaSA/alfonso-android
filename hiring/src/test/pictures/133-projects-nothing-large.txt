@@ -1,0 +1,9 @@
+sheet “Project”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Project”  146.7,105.7 66.7x24.3
+    146.7,105.7 66.7x24.3 Project
+field “lagoon”  16,146 328x48
+    16,146 200x37 lagoon
+button “Clear”  311,161 18x18
+text “Nothing matches “lagoon”.”  24,208 297.3x34.7
+    24,208 297.3x34.7 Nothing matches “lagoon”.

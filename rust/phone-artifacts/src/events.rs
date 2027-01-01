@@ -25,6 +25,10 @@ pub enum Event {
     Sees(OnTheScreen),
     /// What [`Order::Keep`] has kept last, at the start of the app. Until then no list is shown, because nobody can say what is new.
     Kept(Option<Vec<u8>>),
+    /// What was kept separately about the exact attachment versions shown.
+    DocumentsKept(Option<Vec<u8>>),
+    /// The phone has shown this attachment version.
+    OpensDocument(phone_views::ReadDocument),
     /// "Show older artifacts".
     Older,
     /// "Try again".
@@ -121,4 +125,6 @@ pub enum Order {
     Forget(Number),
     /// Keep this for good, in the place of what was kept before.
     Keep(Vec<u8>),
+    /// Keep the attachment versions separately from the review answer timestamps.
+    KeepDocuments(Vec<u8>),
 }

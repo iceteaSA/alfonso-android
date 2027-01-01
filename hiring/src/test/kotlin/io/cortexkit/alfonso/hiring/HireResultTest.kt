@@ -45,9 +45,8 @@ class HireResultTest : ScreenTest() {
         looks("136-making", Display.all) { HiringResult(making, studioName, {}, {}, {}) }
         looks("137-step-failed") { HiringResult(failed, studioName, {}, {}, {}) }
         looks("137-done") { HiringResult(done, studioName, {}, {}, {}) }
-        looks("137-refused") { HiringResult(refused, studioName, {}, {}, {}, {}) }
+        looks("137-refused") { HiringResult(refused, studioName, {}, {}, {}, backToForm = {}) }
         looks("137-waiting-for-computer") { HiringResult(making.copy(waitsForComputer = true), studioName, {}, {}, {}) }
-        looks("137-unknown", Display.all) { HiringResultOf(null, {}, {}, {}) }
         for ((key, said) in listOf("lost" to Said.Lost, "unreadable" to Said.Unreadable, "full" to Said.NotStored(true), "not-stored" to Said.NotStored(false))) {
             looks("137-$key") { HiringResult(failed.copy(steps = null, exists = null, said = said), studioName, {}, {}, {}) }
         }

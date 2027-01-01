@@ -287,6 +287,7 @@ object QuestionWords {
             What.AskBack -> page.can.askBack
             What.Keep, What.TakeBack -> page.can.keep
             What.Dismiss -> page.can.dismiss
+            What.OpenAgain, What.ParkAgain -> return null
         }
         return when (allowed) {
             Allowed.Yes -> null
@@ -294,10 +295,18 @@ object QuestionWords {
         }
     }
 
-    /** Why the person's own words can't be sent now, whether an option is chosen or not. Null when they can. */
+    /**
+     * Why the person's own words can't be sent now, whether an option is chosen or not. Null when they can.
+     *
+     * The button beside the text field sends only what is typed there. So when an option is chosen already, this asks for words and not for another
+     * choice.
+     */
     fun cantSendWords(page: Page): Sentence? = when (val allowed = page.can.sendWords) {
         Allowed.Yes -> null
-        is Allowed.No -> notYet(allowed.why, What.Answer, page)
+        is Allowed.No -> {
+            val hasChosen = (page.answering as? Answering.Plain)?.options.orEmpty().any { it.isChosen }
+            if (allowed.why == NotYet.Nothing && hasChosen) say(R.string.cant_nothing_typed) else notYet(allowed.why, What.Answer, page)
+        }
     }
 
     private fun notYet(why: NotYet, what: What, page: Page): Sentence? = when (why) {
@@ -308,6 +317,7 @@ object QuestionWords {
             What.AskBack -> say(R.string.cant_ask_back_not_offered)
             What.Keep, What.TakeBack -> page.computer?.let { say(R.string.cant_park_not_offered, it.calledComputer()) } ?: say(R.string.cant_park_not_offered_unknown)
             What.Dismiss -> page.computer?.let { say(R.string.cant_dismiss_not_offered, it.calledComputer()) } ?: say(R.string.cant_dismiss_not_offered_unknown)
+            What.OpenAgain, What.ParkAgain -> null
         }
         NotYet.Busy -> say(R.string.cant_busy)
         NotYet.Moving -> moving(page)
@@ -357,6 +367,7 @@ object QuestionWords {
             What.Keep -> say(R.string.settling_park)
             What.TakeBack -> say(R.string.settling_unpark)
             What.Dismiss -> say(R.string.settling_dismiss)
+            What.OpenAgain, What.ParkAgain -> say(R.string.again_settling)
         }
         is Notice.NotDone -> notDone(notice.what, notice.why, computer, fonso)
     }
@@ -366,7 +377,7 @@ object QuestionWords {
         Why.Unreachable -> when (what) {
             What.Answer -> say(R.string.not_done_answer_unreachable)
             What.Dismiss -> say(R.string.not_done_dismiss_unreachable)
-            What.AskBack, What.Keep, What.TakeBack -> notDone(what, computer?.let { say(R.string.why_unreachable, it.calledComputer()) } ?: say(R.string.why_unreachable_unknown))
+            What.AskBack, What.Keep, What.TakeBack, What.OpenAgain, What.ParkAgain -> notDone(what, computer?.let { say(R.string.why_unreachable, it.calledComputer()) } ?: say(R.string.why_unreachable_unknown))
         }
         Why.Updating -> notDone(what, computer?.let { say(R.string.why_updating, it.calledComputer()) } ?: say(R.string.why_updating_unknown))
         Why.Restoring -> say(R.string.end_restoring, computer.calledComputer())
@@ -378,15 +389,18 @@ object QuestionWords {
             What.Keep -> say(R.string.unknown_park)
             What.TakeBack -> say(R.string.unknown_unpark)
             What.Dismiss -> say(R.string.unknown_dismiss)
+            What.OpenAgain, What.ParkAgain -> say(R.string.again_settling)
         }
         Why.NeedsChanges -> say(R.string.cant_problems)
         Why.Ended -> notDone(what, say(R.string.cant_not_open))
-        Why.Moving -> notDone(what, nameOf(fonso)?.let { say(R.string.moves_elsewhere, it) } ?: say(R.string.moves_elsewhere_sender_unknown))
+        Why.Moving -> if (what == What.OpenAgain || what == What.ParkAgain) AgainWords.moving(fonso)
+        else notDone(what, nameOf(fonso)?.let { say(R.string.moves_elsewhere, it) } ?: say(R.string.moves_elsewhere_sender_unknown))
         Why.MovedAway -> notDone(what, nameOf(fonso)?.let { say(R.string.moved_away_answer, it) } ?: say(R.string.moved_away_answer_sender_unknown))
+        is Why.AgainBlocked -> AgainWords.blocked(why.reason)
         Why.WithoutPhotos -> when (what) {
             What.Answer -> say(R.string.photos_nothing_answered)
             What.AskBack -> say(R.string.photos_nothing_asked)
-            What.Keep, What.TakeBack, What.Dismiss -> say(R.string.photos_nothing_sent)
+            What.Keep, What.TakeBack, What.Dismiss, What.OpenAgain, What.ParkAgain -> say(R.string.photos_nothing_sent)
         }
         Why.OnlyPhotos -> notDone(what, say(R.string.photos_only))
         Why.TakesNoPhotos -> notDone(what, say(R.string.photos_not_here))
@@ -395,7 +409,7 @@ object QuestionWords {
         is Why.Refused -> when (what) {
             What.Answer -> say(R.string.not_done_answer_refused)
             What.Dismiss -> say(R.string.not_done_dismiss_refused)
-            What.AskBack, What.Keep, What.TakeBack -> notDone(what, say(R.string.why_refused))
+            What.AskBack, What.Keep, What.TakeBack, What.OpenAgain, What.ParkAgain -> notDone(what, say(R.string.why_refused))
         }
     }
 
@@ -406,6 +420,8 @@ object QuestionWords {
             What.Keep -> R.string.not_done_park
             What.TakeBack -> R.string.not_done_unpark
             What.Dismiss -> R.string.not_done_dismiss
+            What.OpenAgain -> R.string.again_move_not_opened
+            What.ParkAgain -> R.string.not_done_park
         }
         return say(R.string.not_done, words(nothing), Filling.Words(why))
     }
@@ -466,7 +482,7 @@ object QuestionWords {
             What.Answer -> say(R.string.ask_sending)
             What.AskBack -> say(R.string.ask_sending_back)
             What.Dismiss -> say(R.string.ask_sending_dismiss)
-            What.Keep, What.TakeBack -> say(R.string.post_sending)
+            What.Keep, What.TakeBack, What.OpenAgain, What.ParkAgain -> say(R.string.post_sending)
         }
     }
 

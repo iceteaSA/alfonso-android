@@ -4,9 +4,10 @@ use std::collections::BTreeMap;
 use std::sync::Arc;
 
 use phone_hiring::{
-    Action, Creature, Event, Field, HireFacts, HireNow, HireRequest, Hiring, Model, Names, Opening,
-    Output, Place, PlaceKind, Proposal, Runner, Stage, Standing,
+    Action, Chosen, Creature, Event, Field, HireFacts, HireNow, HireRequest, Hiring, InWorkspace,
+    Model, Names, Opening, Output, Place, PlaceKind, Proposal, Runner, Stage, Standing, Where,
 };
+use phone_merge::ComputerKey;
 use phone_views::{Asker, ComputerName, Face};
 use serde_json::{Map, Value, json};
 
@@ -46,15 +47,42 @@ pub fn named(name: &str) -> Arc<ComputerName> {
     })
 }
 
+pub fn studio() -> ComputerKey {
+    "key-of-studio".into()
+}
+
+fn harbour() -> InWorkspace {
+    InWorkspace::In {
+        id: "workspace-ocean".into(),
+        name: "Harbour".into(),
+    }
+}
+
+/// "Lighthouse", a project that nobody leads.
+pub fn without_a_head() -> Place {
+    Place {
+        kind: PlaceKind::Project {
+            id: "project-cove".into(),
+            head: None,
+        },
+        name: "Lighthouse".into(),
+        workspace: InWorkspace::Nowhere,
+        folders: Vec::new(),
+        has_own_folder: true,
+    }
+}
+
 /// "Harbour walk", with Juniper as its head.
 pub fn project() -> Place {
     Place {
         kind: PlaceKind::Project {
             id: "project-reef".into(),
-            head: asker("agent_00000002", "Juniper"),
+            head: Some(asker("agent_00000002", "Juniper")),
         },
         name: "Harbour walk".into(),
+        workspace: harbour(),
         folders: vec!["/work/harbour".into()],
+        has_own_folder: false,
     }
 }
 
@@ -69,7 +97,9 @@ pub fn workspace() -> Place {
             ],
         },
         name: "Harbour".into(),
+        workspace: harbour(),
         folders: vec!["/work".into()],
+        has_own_folder: false,
     }
 }
 
@@ -118,15 +148,26 @@ pub fn model(name: &str) -> Model {
     }
 }
 
-pub fn opening(place: Place) -> Opening {
-    Opening {
-        id: [3; 32],
-        computer: "key-of-studio".into(),
-        computer_name: named("studio"),
+/// This place at a computer.
+pub fn chosen(place: Place, computer: &str) -> Chosen {
+    Chosen {
+        computer: format!("key-of-{computer}").into(),
+        computer_name: named(computer),
         place,
         reports_to: None,
         taken_names: vec!["Juniper".into(), "Tally".into()],
         runners: runners(),
+    }
+}
+
+pub fn at(place: Place, computer: &str) -> Where {
+    Where::Here(Box::new(chosen(place, computer)))
+}
+
+pub fn opening(place: Place) -> Opening {
+    Opening {
+        id: [3; 32],
+        at: at(place, "studio"),
         creature: Creature {
             kind: "creature.wild".into(),
             version: 5,
@@ -156,7 +197,7 @@ pub struct Phone {
     /// takes the list along.
     pub keys: Vec<String>,
     /// What went out last under each key.
-    pub sent: BTreeMap<String, Arc<HireFacts>>,
+    pub sent: BTreeMap<String, (ComputerKey, Arc<HireFacts>)>,
 }
 
 impl Phone {
@@ -223,9 +264,14 @@ impl Phone {
     }
 
     pub fn gets_everything(&mut self) {
-        self.does(Event::Personas(Some(personas())));
+        let computer = self.hiring.computer().cloned().expect("a computer");
+        self.does(Event::Personas {
+            computer: computer.clone(),
+            body: Some(personas()),
+        });
         let harness = self.runner();
         self.does(Event::Models {
+            computer,
             harness,
             models: Some(vec![
                 model("old-one"),
@@ -285,7 +331,8 @@ impl Phone {
             [] => None,
             [Action::Hire(request)] => {
                 let facts = Arc::new(HireFacts::read(&request.params));
-                self.sent.insert(request.key.clone(), facts);
+                let sent = (request.computer.clone(), facts);
+                self.sent.insert(request.key.clone(), sent);
                 Some(request.clone())
             }
             other => panic!("{other:?}"),
@@ -294,9 +341,12 @@ impl Phone {
 
     /// The hire stands so now.
     pub fn stands(&mut self, key: &str, standing: Standing, stage: Stage) -> &mut Self {
+        let sent = self.sent.get(key).cloned();
+        let (computer, facts) = sent.unwrap_or_else(|| (studio(), Arc::default()));
         self.does(Event::Hired {
             key: self.key(key),
-            facts: self.sent.get(key).cloned().unwrap_or_default(),
+            computer,
+            facts,
             now: HireNow { standing, stage },
         })
     }

@@ -2,10 +2,12 @@
 package io.cortexkit.alfonso.bridge.bytes
 
 import io.cortexkit.alfonso.bridge.ComputerKey
+import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
 import io.cortexkit.alfonso.bridge.flat.InProgramsBar as FlatInProgramsBar
 import io.cortexkit.alfonso.bridge.flat.InProgramsBarVariant as FlatInProgramsBarVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsBroken as FlatInProgramsBroken
 import io.cortexkit.alfonso.bridge.flat.InProgramsCard as FlatInProgramsCard
+import io.cortexkit.alfonso.bridge.flat.InProgramsExplanation as FlatInProgramsExplanation
 import io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhy as FlatInProgramsFailedWhy
 import io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhyVariant as FlatInProgramsFailedWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKind as FlatInProgramsInstallKind
@@ -33,6 +35,8 @@ import io.cortexkit.alfonso.bridge.programs.Button as ButtonOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Card as CardOfPrograms
 import io.cortexkit.alfonso.bridge.programs.CardId as CardIdOfPrograms
 import io.cortexkit.alfonso.bridge.programs.DownloadConnection as DownloadConnectionOfPrograms
+import io.cortexkit.alfonso.bridge.programs.Explanation as ExplanationOfPrograms
+import io.cortexkit.alfonso.bridge.programs.ExplanationPlace as ExplanationPlaceOfPrograms
 import io.cortexkit.alfonso.bridge.programs.FailedWhy as FailedWhyOfPrograms
 import io.cortexkit.alfonso.bridge.programs.InstallKind as InstallKindOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Line as LineOfPrograms
@@ -55,8 +59,10 @@ import io.cortexkit.alfonso.bridge.programs.TheirWords as TheirWordsOfPrograms
  */
 internal class ProgramsReader(private val all: DownReader) {
     private val inProgramsCardLine = FlatInProgramsLine()
+    private val inProgramsExplanationTrouble = FlatInCausesTrouble()
     private val inProgramsInstallKindBesideBroken = FlatInProgramsBroken()
     private val inProgramsInstallKindBesideOpenCode1Broken = FlatInProgramsBroken()
+    private val inProgramsLineExplanation = FlatInProgramsExplanation()
     private val inProgramsLineKind = FlatInProgramsInstallKind()
     private val inProgramsLineNoInstall = FlatInProgramsNoInstall()
     private val inProgramsLineProgram = FlatInProgramsProgram()
@@ -72,6 +78,7 @@ internal class ProgramsReader(private val all: DownReader) {
     private val inProgramsSaysFailedFailedWhy = FlatInProgramsFailedWhy()
     private val inProgramsSaysInstallingBar = FlatInProgramsBar()
     private val inProgramsSaysSwitchedOffProgress = FlatInProgramsBar()
+    private val inProgramsSheetExplanation = FlatInProgramsExplanation()
     private val inProgramsSheetKind = FlatInProgramsInstallKind()
     private val inProgramsSheetPage = FlatInProgramsPage()
     private val inProgramsSheetProgram = FlatInProgramsProgram()
@@ -99,6 +106,7 @@ internal class ProgramsReader(private val all: DownReader) {
         kind = inProgramsInstallKind(from.kind(inProgramsLineKind)),
         button = if (from.hasButton()) inProgramsOpenWith(from.button()) else null,
         noInstall = from.noInstall(inProgramsLineNoInstall)?.let { inProgramsNoInstall(it) },
+        explanation = from.explanation(inProgramsLineExplanation)?.let { inProgramsExplanation(it) },
     )
 
     fun inProgramsSays(from: FlatInProgramsSays): SaysOfPrograms = when (val variant = from.variant()) {
@@ -179,6 +187,13 @@ internal class ProgramsReader(private val all: DownReader) {
         else -> throw BadBytes("NoInstallOfPrograms $variant")
     }
 
+    fun inProgramsExplanation(from: FlatInProgramsExplanation): ExplanationOfPrograms = ExplanationOfPrograms(
+        place = inProgramsExplanationPlace(from.place()),
+        trouble = all.causes.inCausesTrouble(from.trouble(inProgramsExplanationTrouble)),
+    )
+
+    fun inProgramsExplanationPlace(number: Int): ExplanationPlaceOfPrograms = ExplanationPlaceOfPrograms.entries[number]
+
     fun inProgramsNeeds(from: FlatInProgramsNeeds): NeedsOfPrograms = NeedsOfPrograms(
         lines = list(from.linesLength()) { inProgramsLine(from.lines(inProgramsNeedsLines, it)) },
         isKnown = from.isKnown(),
@@ -192,6 +207,7 @@ internal class ProgramsReader(private val all: DownReader) {
         page = inProgramsPage(from.page(inProgramsSheetPage)),
         buttons = list(from.buttonsLength()) { inProgramsButton(from.buttons(it)) },
         isConnected = from.isConnected(),
+        explanation = from.explanation(inProgramsSheetExplanation)?.let { inProgramsExplanation(it) },
     )
 
     fun inProgramsPage(from: FlatInProgramsPage): PageOfPrograms = when (val variant = from.variant()) {

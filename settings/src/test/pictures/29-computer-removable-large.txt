@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+heading “Anna’s laptop”  118,47.7 124x24.3
+    118,47.7 124x24.3 Anna’s laptop
+text “Alert me when it isn’t answering, When this is off, the bell never lists Anna’s laptop, even while it isn’t answering.”  66,88 202x144.3
+    66,47 202x173.3 in 5 lines When this is off, the bell never lists Anna’s laptop, even while it isn’t answering.
+switch “Alert me when it isn’t answering”, on  281,88 46x3.3
+button “Folder approvals”  16,244.3 328x61
+    66,256.3 209.3x37 Folder approvals
+button “What this phone may use”  16,305.3 328x98
+    66,317.3 237x74 in 2 lines What this phone may use
+button “Remove from this phone”  16,415.3 328x98
+    66,427.3 262x74 in 2 lines Remove from this phone
+button “Did you lose it, sell it or give it away? Then remove it from your account, too. That ends its connection to your other devices., Remove from your account…”  16,513.3 328x306
+    66,525.3 262x208 in 6 lines Did you lose it, sell it or give it away? Then remove it from your account, too. That ends its connection to your other devices.
+    66,733.3 262x74 in 2 lines Remove from your account…

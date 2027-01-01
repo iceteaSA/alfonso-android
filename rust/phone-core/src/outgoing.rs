@@ -161,6 +161,13 @@ impl Outgoing {
         self.questions.push_back(Given::GoTo(place));
     }
 
+    pub fn adding_place(&mut self, life: u64, destination: Option<crate::AddingDestination>) {
+        self.questions
+            .retain(|given| !matches!(given, Given::AddingPlace { life: old, .. } if *old == life));
+        self.questions
+            .push_back(Given::AddingPlace { life, destination });
+    }
+
     /// The same for a feature whose page opens by itself. A newer word of the same feature takes the place of an older one.
     pub fn calls(&mut self, feature: &'static str, what: Parcel) {
         let is_its =

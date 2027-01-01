@@ -1,6 +1,6 @@
 button “Back”  14,30 44x44
-heading “Projects and workspaces”  68,42 192.7x19.7
-    68,42 192.7x19.7 Projects and workspaces
+heading “Folder approvals”  96,42 128x19.7
+    96,42 128x19.7 Folder approvals
 text “On studio”  22,84 276x20
     22,84 276x20 On studio
 text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  24,112 272x54
@@ -21,7 +21,7 @@ button “/Users/mila/garden, Garden, Approve…”  16,402 288x63
     66,414 52.3x21 Garden
     66,435 113.7x18 /Users/mila/garden
     227,424 61x19 Approve…
-text “/Volumes/Backup/maps, Old maps, Can’t verify this folder.”  16,465 288x81
+text “/Volumes/Backup/maps, Old maps, Can’t verify this folder, so it isn’t known whether it’s approved on studio.”  16,465 288x117
     66,477 68.3x21 Old maps
     66,498 142.3x18 /Volumes/Backup/maps
-    66,516 127.7x18 Can’t verify this folder.
+    66,516 222x54 in 3 lines Can’t verify this folder, so it isn’t known whether it’s approved on studio.

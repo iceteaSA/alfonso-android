@@ -42,7 +42,7 @@ pub enum Page {
     },
     /// The sign-in is done, and the phone joins the account.
     Joining {
-        /// Why the account couldn't be reached. The person can try again, or go back.
+        /// Why the phone couldn't join. The person can try again, or go back.
         trouble: Option<Trouble>,
     },
     /// Another device of the account has to approve this phone.
@@ -53,6 +53,8 @@ pub enum Page {
         since: Millis,
         /// Whether the person has stopped it.
         stopping: Stopping,
+        /// The latest reply didn't prove that the account's signing key comes from CortexKit.
+        account_key_unproven: bool,
     },
     /// The phone belongs to the account and has no computer yet.
     NoComputer {
@@ -331,6 +333,8 @@ pub enum Trouble {
     DidntWork,
     /// The account couldn't be reached.
     NoConnection,
+    /// The account's signing key couldn't be proven, so the phone didn't join.
+    AccountKeyUnproven,
     /// The phone's network prevented it from reaching the account.
     Proxy(ProxyTrouble),
     /// The answer about the code from the mail was lost, and the second try found the code used up or too old. So it may have been

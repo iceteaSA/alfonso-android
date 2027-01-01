@@ -1,0 +1,14 @@
+sheet “Proje”  0,64 360x756
+button “Kapat”  302,96 44x44
+heading “Proje”  155.3,105.7 49x24.3
+    155.3,105.7 49x24.3 Proje
+field “Garden”  16,146 328x48
+    16,146 200x37 Garden
+button “Temizle”  311,161 18x18
+heading “Other projects, OTHER PROJECTS”  22,224 247.3x35.3
+    22,224 247.3x35.3 OTHER PROJECTS
+button “Garden No head yet: the new Fonso becomes its head, Garden”  16,267.3 328x61
+    66,279.3 90.7x37 Garden
+button ““Garden” projesini oluştur, Klasörsüz: kod veya dosya içermeyen işler için”  16,340.3 328x202
+    66,352.3 262x74 in 2 lines “Garden” projesini oluştur
+    66,426.3 262x104 in 3 lines Klasörsüz: kod veya dosya içermeyen işler için

@@ -1,0 +1,17 @@
+button “Back”  14,38 44x44
+heading “Automations”  131,50 98x19.7
+    131,50 98x19.7 Automations
+field “Search, ”  16,92 272x48
+    16,92 113.3x21 
+    60,104.7 49x23 Search
+button “Filter”, Juniper · Harbour walk  298,94 44x44
+heading “RUNNING”  22,166 65.7x18
+    22,166 65.7x18 RUNNING
+button “Morning note, Writes what’s on today and which letters wait”  16,192 328x57
+    76,201 96.3x21 Morning note
+    76,222 227x18 Writes what’s on today and which letters wait
+button “Tide table every morning, Fetches the tides for the harbour walk and tells Harbour when they change.”  16,249 328x57
+    76,258 179.7x21 Tide table every morning
+    76,279 227x18 Fetches the tides for the harbour walk and tells Harbour when they change.
+button “What Fonsos can set up”  16,318 328x50
+    32,332.7 171.7x21 What Fonsos can set up

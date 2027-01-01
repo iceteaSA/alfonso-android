@@ -1,4 +1,4 @@
-//! What comes out for the screen: finished rows and the few facts beside them. No sentences: they're the screen's.
+//! Finished rows and notes for the connections screen.
 
 use std::sync::Arc;
 
@@ -147,6 +147,13 @@ pub enum LinkedStatus {
 /// Something that the person has to know about what the list shows.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Note {
+    /// This isn't a connection the person can open or a failed read that they can retry.
+    GithubEnded {
+        /// The computer reporting the change, when the list includes more than one computer.
+        computer: Option<Arc<ComputerName>>,
+        /// The account and the reason its notices stopped, in the person's language.
+        explanation: phone_causes::Sentence,
+    },
     /// The computer doesn't answer, and its connections aren't in the list.
     NotAnswering {
         /// The computer.
@@ -164,7 +171,7 @@ pub enum Note {
 pub struct ListPage {
     /// In the order of pairing, and then in the order of the computer.
     pub rows: Vec<ListRow>,
-    /// What isn't known, in the order of pairing.
+    /// Ended accounts and incomplete readings, in the order of pairing.
     pub notes: Vec<Note>,
     /// Whether the page may say that there are no connections. Only when every computer has answered completely.
     pub nothing: bool,

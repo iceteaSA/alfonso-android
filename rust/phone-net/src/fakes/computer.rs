@@ -31,6 +31,7 @@ use tokio::time::Instant;
 use super::comparing::{Comparing, Kept, Opened, Slip};
 use super::offering::Offering;
 use super::pairing::{Pairing, Window};
+use super::service::Device;
 use super::wire::{Cut, Cuttable, Log, Pace};
 use crate::computer::lock;
 
@@ -277,6 +278,11 @@ impl FakeComputer {
     /// Its key.
     pub fn key(&self) -> PublicKey {
         self.0.keys.public()
+    }
+
+    /// Its entry in the account's list, with both of its keys and this enrollment.
+    pub fn enrolled(&self, name: &str, enrollment: &str) -> Device {
+        Device::enrolled(&self.0.keys, name, enrollment)
     }
 
     /// Where it listens.
@@ -669,6 +675,7 @@ impl Inside {
             ours.quantum_safe_link = state.offers_safe_links;
             let announcement = HelloAnnouncement {
                 machine_id: state.machine_id.clone(),
+                hub_detached: false,
                 ..HelloAnnouncement::default()
             };
             (ours, announcement, state.speaks.clone())

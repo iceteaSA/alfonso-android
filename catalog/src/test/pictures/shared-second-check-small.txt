@@ -1,0 +1,22 @@
+sheet “Review installation”  0,64 320x576
+heading “Review installation”  22,90 276x25
+    22,90 276x25 Review installation
+tab “Overview”, chosen  16,127 144x44
+    59,141 58.3x16.3 Overview
+tab “Details”, not chosen  160,127 144x44
+    210.3,141 43.7x16.3 Details
+text “@example/flow-board-tidy, @example, @example/flow-board-tidy, Test-vector flow; only its id and version are exercised”  22,185 276x97
+    54,185 193x21 @example/flow-board-tidy
+    54,206 60.7x18 @example
+    54,224 176x19 @example/flow-board-tidy
+    54,246 244x36 in 2 lines Test-vector flow; only its id and version are exercised
+button “Install”, can't be pressed  16,300 288x52
+    137.7,315.7 44.7x21 Install
+text “Choose at least 1 in “Calendars this pack may read””  24,358 272x36
+    24,358 272x36 in 2 lines Choose at least 1 in “Calendars this pack may read”
+text “studio then asks once more, because not all of this comes from CortexKit.”  24,408 272x36
+    24,408 272x36 in 2 lines studio then asks once more, because not all of this comes from CortexKit.
+button “Check again”  16,458 288x52
+    115.7,473.7 88.7x21 Check again
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

@@ -17,13 +17,13 @@ box “list_comments, Reads the comments of a page., Reads”, on  16,261 288x81
     249,292 39x19 Reads
 text “You added this server yourself, so CortexKit asks you about every new or changed tool.”  24,354 272x36
     24,354 272x36 in 2 lines You added this server yourself, so CortexKit asks you about every new or changed tool.
-button “Approve 2 with your fingerprint”  16,404 288x54
-    64,410 195x42 in 2 lines Approve 2 with your fingerprint
-heading “In use, IN USE”  22,484 46x18
-    22,484 46x18 IN USE
-button “search_pages, Reads”  16,510 288x50
-    32,524.7 99.7x21 search_pages
-    224,525.7 39x19 Reads
-button “read_page, Reads”  16,560 288x32
-    32,574.7 74.7x21 read_page
-    224,575.7 39x19 Reads
+button “Approve 2, with your fingerprint, Approve 2”  16,404 288x52
+    137.7,419.7 73x21 Approve 2
+heading “In use, IN USE”  22,482 46x18
+    22,482 46x18 IN USE
+button “search_pages, Reads”  16,508 288x50
+    32,522.7 99.7x21 search_pages
+    224,523.7 39x19 Reads
+button “read_page, Reads”  16,558 288x34
+    32,572.7 74.7x21 read_page
+    224,573.7 39x19 Reads

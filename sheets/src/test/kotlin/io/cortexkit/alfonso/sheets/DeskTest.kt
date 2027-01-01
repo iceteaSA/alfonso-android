@@ -63,7 +63,7 @@ class DeskTest {
         desk.wanted(errands)
     }
 
-    private fun check(number: Long): Errand<String> {
+    private fun check(number: Long, retryInterruptions: Boolean = true): Errand<String> {
         lateinit var errand: Errand<String>
         val sheet = object : FingerSheet {
             override fun begin(then: (Signature?) -> Unit) = time.after(beginsAfter) { then(signature) }
@@ -73,7 +73,7 @@ class DeskTest {
             override fun noScreenLock() = hears({ errand }, "$number no screen lock")
             override fun notNow() = hears({ errand }, "$number not now")
         }
-        errand = FingerErrand(number, "check", sheet, finger) { FingerWords("Verify it’s you", null, null, "Cancel") }
+        errand = FingerErrand(number, "check", sheet, finger, retryInterruptions) { FingerWords("Verify it’s you", null, null, "Cancel") }
         return errand
     }
 
@@ -116,6 +116,25 @@ class DeskTest {
     private fun ends(number: Int) = says(FingerSays.Ended(number))
 
     // ---- One at a time, and only in front ----
+
+    @Test
+    fun `Android dismissing a removal check answers without retrying the old prompt`() {
+        desk.resumed("one")
+        asks(check(1, retryInterruptions = false))
+        ends(FingerNumber.CANCELED)
+        assertEquals(listOf("1 failed"), heard)
+        awayFor(500)
+        time.live(500)
+        assertEquals(1, pages.size)
+    }
+
+    @Test
+    fun `a removal check that runs out of time isn't the person's no`() {
+        desk.resumed("one")
+        asks(check(1, retryInterruptions = false))
+        ends(FingerNumber.TIMEOUT)
+        assertEquals(listOf("1 failed"), heard)
+    }
 
     @Test
     fun `nothing opens before one of our screens is in front`() {

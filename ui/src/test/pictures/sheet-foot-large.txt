@@ -1,18 +1,16 @@
-sheet “Update this flow?”  0,64 360x756
-heading “Update this flow?”  22,90 316x42.3
-    22,90 316x42.3 Update this flow?
-text “Verified first-party version, Tidy the board, CortexKit · 4.8.0 → 5.0.0”  22,140.3 316x106.3
-    54,140.3 181x37 Tidy the board
-    74,177.3 264x69.3 in 2 lines CortexKit · 4.8.0 → 5.0.0
-text “A package that comes along”  32,272.7 296x74.7
-    32,272.7 296x74.7 in 2 lines A package that comes along
-text “A package that comes along”  32,387.3 296x74.7
-    32,387.3 296x74.7 in 2 lines A package that comes along
-text “A package that comes along”  32,502 296x74.7
-    32,502 296x74.7 in 2 lines A package that comes along
-text “A package that comes along”  32,616.7 296x11.3
-    32,616.7 296x74.7 in 2 lines A package that comes along
-button “Update with your fingerprint”  16,628 328x86
-    64,634 235x74 in 2 lines Update with your fingerprint
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+sheet “Update this automation?”  0,64 360x756
+heading “Update this automation?”  22,90 316x84.7
+    22,90 316x84.7 in 2 lines Update this automation?
+text “Verified first-party version, Tidy the board, CortexKit · 4.8.0 → 5.0.0”  22,182.7 316x106.3
+    54,182.7 181x37 Tidy the board
+    74,219.7 264x69.3 in 2 lines CortexKit · 4.8.0 → 5.0.0
+text “A package that comes along”  32,315 296x74.7
+    32,315 296x74.7 in 2 lines A package that comes along
+text “A package that comes along”  32,429.7 296x74.7
+    32,429.7 296x74.7 in 2 lines A package that comes along
+text “A package that comes along”  32,544.3 296x74.7
+    32,544.3 296x74.7 in 2 lines A package that comes along
+button “Update, with your fingerprint, Update”  16,632 328x67
+    149.7,647 89x37 Update
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

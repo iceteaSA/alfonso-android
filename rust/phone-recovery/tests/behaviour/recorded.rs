@@ -50,7 +50,7 @@ fn sends(phone: &mut Phone, reply: &Value) -> Value {
         Some(_) => phone.is_answered(id, reply),
         None => {
             let code = reply["code"].as_str().expect("a code").to_owned();
-            phone.does(Event::Sent(id, SendEnd::Refused(code)));
+            phone.does(Event::Sent(id, SendEnd::Refused(code, None)));
         }
     }
     request
@@ -324,18 +324,40 @@ fn vault_causes_keep_the_reason_for_a_recovery_refusal() {
             let (mut phone, _) = after_a_restart(ANDROID);
             sends(&mut phone, &reply);
             let page = phone.page();
-            (page.stage, page.line)
+            let view = phone_causes::View {
+                module: "claustrum",
+                computer: "studio",
+                computer_id: Some("computer-1"),
+                clock_ahead: None,
+                app_version: "1",
+                language: phone_causes::app_language("de"),
+                names: &(),
+                fonso: None,
+                may_unlock: false,
+                may_install: false,
+                changes: true,
+                same_again: false,
+            };
+            let explanation = phone.making.explanation(&view);
+            (page, explanation)
         };
         let before = after("0.7.0");
         assert_eq!(
-            before.0,
+            before.0.stage,
             Stage::Over(End::Refused(Refusal {
                 code: Code::Other(code.into()),
                 remedy: None
             })),
             "{code}"
         );
-        assert_eq!(before, after("next"), "{code}");
+        let (old, legacy) = before;
+        let (new, explanation) = after("next");
+        assert_eq!(old, new, "{code}");
+        assert!(legacy.is_none());
+        let explanation =
+            explanation.expect("the vault's known cause replaces the general sentence");
+        assert!(explanation.code.is_none());
+        assert!(!explanation.can_try_again);
     }
 }
 

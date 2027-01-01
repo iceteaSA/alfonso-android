@@ -6,6 +6,7 @@
 use std::collections::BTreeMap;
 use std::sync::Arc;
 
+use phone_causes::{Reasons, View};
 use phone_merge::ComputerKey;
 
 use crate::{
@@ -13,8 +14,8 @@ use crate::{
     limits::WHILE_INSTALLING,
     names::Program,
     show::{
-        Bar, FailedWhy, InstallKind, Line, Needs, NoInstall, OpenWith, Page, ProgramStatus,
-        Refusal, Says,
+        Bar, DownloadConnection, Explanation, ExplanationPlace, FailedWhy, InstallKind, Line,
+        Needs, NoInstall, OpenWith, Page, ProgramStatus, Refusal, Says, Sheet, TheirWords,
     },
     wire::{self, Heard, NOT_FOR_PHONES, State, Target, Unexpected},
 };
@@ -48,6 +49,7 @@ struct Row {
     refused_at: u64,
     press: Option<Press>,
     requested: Target,
+    refusal_reasons: Option<Reasons>,
 }
 
 #[derive(Debug)]
@@ -100,6 +102,66 @@ enum Knows<'a> {
     State(&'a State),
 }
 
+fn explained_reason(why: &NoInstall) -> Option<Option<&TheirWords>> {
+    match why {
+        NoInstall::Broken(broken) => Some(broken.reason.as_ref()),
+        NoInstall::NamedInSettings { reason } => Some(reason.as_ref()),
+        NoInstall::Unavailable(reason) => Some(Some(reason)),
+        _ => None,
+    }
+}
+
+fn failed_explanation<'a>(
+    why: &FailedWhy,
+    is_personal: bool,
+    prose: Option<&'a TheirWords>,
+) -> (ExplanationPlace, Option<&'a TheirWords>, bool) {
+    let place = if is_personal {
+        ExplanationPlace::Reason
+    } else {
+        ExplanationPlace::Advice
+    };
+    // These sentences already tell the person what to try on the computer.
+    let has_advice = matches!(
+        why,
+        FailedWhy::TookTooLong
+            | FailedWhy::Connection(
+                DownloadConnection::ProxyUnreachable
+                    | DownloadConnection::ProxyRefused
+                    | DownloadConnection::ProxyWantsSignIn
+                    | DownloadConnection::TlsExpired
+                    | DownloadConnection::TlsWrongHost
+            )
+    );
+    (place, prose, !has_advice)
+}
+
+fn explain(
+    reasons: &Reasons,
+    view: &View<'_>,
+    prose: Option<&TheirWords>,
+    place: ExplanationPlace,
+    keep_help: bool,
+    may_install: bool,
+) -> Option<Explanation> {
+    let mut trouble = reasons.show_explanation(view, prose.map(TheirWords::as_str))?;
+    if !keep_help {
+        trouble.help = None;
+    }
+    if !may_install
+        && matches!(
+            trouble.step,
+            Some(phone_causes::Leads::InstallProgram { .. })
+        )
+    {
+        trouble.step = None;
+    }
+    if place == ExplanationPlace::Advice {
+        trouble.reason = None;
+    }
+    Some(Explanation { place, trouble })
+}
+
 impl Lane {
     pub fn new(computer: ComputerKey) -> Self {
         Self {
@@ -122,13 +184,26 @@ impl Lane {
         program: &Program,
         body: &[u8],
         offers: Option<Offers>,
+        view: Option<&View<'_>>,
     ) -> Option<ProgramStatus> {
-        let lane = Self::from_status(computer, body, offers)?;
-        match lane.line(program, None)? {
+        Self::from_status(computer, body, offers)?.chosen_status(program, view)
+    }
+
+    pub(crate) fn chosen_status(
+        &self,
+        program: &Program,
+        view: Option<&View<'_>>,
+    ) -> Option<ProgramStatus> {
+        match self.line(program, None)? {
             Line {
                 says: Says::Ready, ..
             } => Some(ProgramStatus::Ready),
-            line => Some(ProgramStatus::Needs(line)),
+            mut line => {
+                if let Some(view) = view {
+                    self.explain_line(&mut line, view);
+                }
+                Some(ProgramStatus::Needs(Box::new(line)))
+            }
         }
     }
 
@@ -138,6 +213,12 @@ impl Lane {
         lane.take(wire::read_status(body).ok()?, ReadId(1), 1, None);
         lane.is_read = true;
         Some(lane)
+    }
+
+    pub(crate) fn keep_cause_for(&mut self, program: &Program) -> bool {
+        self.rows.retain(|known, _| known == program);
+        self.heard(program)
+            .is_some_and(|heard| heard.reasons.is_some())
     }
 
     // What has happened
@@ -284,6 +365,7 @@ impl Lane {
         };
         let is_open = open == Some(program);
         let mut unread = Ok(());
+        row.refusal_reasons = None;
         row.press = match end {
             End::NotSent => is_open.then_some(Press::NotSent),
             End::NotOffered => {
@@ -300,6 +382,14 @@ impl Lane {
                 detail,
             } => {
                 let refusal = wire::refusal(code, message.as_deref(), detail.as_deref());
+                if is_open
+                    && matches!(
+                        refusal,
+                        Refusal::Message(_) | Refusal::NamedInSettings { .. } | Refusal::Other
+                    )
+                {
+                    row.refusal_reasons = detail.as_deref().and_then(Reasons::of);
+                }
                 is_open.then_some(Press::Refused(refusal))
             }
             End::NotKnown => Some(Press::Doubt { after: at }),
@@ -537,7 +627,114 @@ impl Lane {
             kind: target.kind,
             button,
             no_install,
+            explanation: None,
         })
+    }
+
+    pub fn explain_line(&self, line: &mut Line, view: &View<'_>) {
+        let Some(heard) = self.heard(&line.program) else {
+            return;
+        };
+        let Some(reasons) = &heard.reasons else {
+            return;
+        };
+        let no_install = line.no_install.as_ref().and_then(explained_reason);
+        let (place, prose, keep_help) = match &line.says {
+            Says::Broken { reason, .. }
+                if matches!(
+                    self.knows(&line.program),
+                    Knows::State(State::Broken { .. })
+                ) =>
+            {
+                (
+                    ExplanationPlace::Reason,
+                    reason.as_ref().or(no_install.flatten()),
+                    false,
+                )
+            }
+            Says::Failed(FailedWhy::Message(message)) => {
+                (ExplanationPlace::Heading, Some(message), true)
+            }
+            Says::Failed(why) => failed_explanation(why, heard.is_personal, heard.reason.as_ref()),
+            Says::Missing | Says::Found => {
+                let Some(prose) = no_install else {
+                    return;
+                };
+                (ExplanationPlace::Reason, prose, false)
+            }
+            _ => return,
+        };
+        line.explanation = explain(
+            reasons,
+            view,
+            prose,
+            place,
+            keep_help,
+            line.button.is_some(),
+        );
+    }
+
+    pub fn explain_sheet(&self, sheet: &mut Sheet, view: &View<'_>) {
+        let program = &sheet.program;
+        let heard = self.heard(program);
+        let status_reasons = || heard?.reasons.as_ref();
+        let explanation = (|| {
+            let (reasons, place, prose, keep_help) = match &sheet.page {
+                Page::Asks { .. } => {
+                    let InstallKind::Beside(broken) = &sheet.kind else {
+                        return None;
+                    };
+                    (
+                        status_reasons()?,
+                        ExplanationPlace::Reason,
+                        broken.reason.as_ref(),
+                        false,
+                    )
+                }
+                Page::NoInstall(why) => (
+                    status_reasons()?,
+                    ExplanationPlace::Reason,
+                    explained_reason(why)?,
+                    false,
+                ),
+                Page::Failed {
+                    why: FailedWhy::Message(message),
+                    ..
+                } => (
+                    status_reasons()?,
+                    ExplanationPlace::Heading,
+                    Some(message),
+                    true,
+                ),
+                Page::Failed { why, reason } => {
+                    let (place, prose, keep_help) =
+                        failed_explanation(why, heard?.is_personal, reason.as_ref());
+                    (status_reasons()?, place, prose, keep_help)
+                }
+                Page::Refused(why) => {
+                    let reasons = self.rows.get(program)?.refusal_reasons.as_ref()?;
+                    match why {
+                        Refusal::Message(message) => {
+                            (reasons, ExplanationPlace::Heading, Some(message), true)
+                        }
+                        Refusal::Other => (reasons, ExplanationPlace::Heading, None, true),
+                        Refusal::NamedInSettings { reason } => {
+                            (reasons, ExplanationPlace::Reason, reason.as_ref(), false)
+                        }
+                        _ => return None,
+                    }
+                }
+                _ => return None,
+            };
+            let may_install = sheet.buttons.iter().any(|button| {
+                matches!(
+                    button,
+                    crate::Button::Install | crate::Button::SetUp | crate::Button::TryAgain
+                )
+            });
+            explain(reasons, view, prose, place, keep_help, may_install)
+        })();
+        sheet.explanation = explanation;
     }
 
     /// Whether the phone will never hear from this computer that the program is ready.

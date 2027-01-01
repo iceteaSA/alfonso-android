@@ -25,6 +25,8 @@ pub(crate) struct Refusal {
     pub code: String,
     /// It passes by itself.
     pub passes: bool,
+    /// Proof that pairing or phone authorization stopped a reported revocation before the write.
+    pub before_write: bool,
     /// The vault's word for what is wrong with a key.
     pub reason: Option<String>,
     pub sync_is_off: bool,
@@ -37,6 +39,7 @@ impl Refusal {
         Self {
             code: code.to_owned(),
             passes: matches!(code, "store_error" | "pairing_unavailable"),
+            before_write: authorization_refusal(code),
             reason: None,
             sync_is_off: false,
             message: None,
@@ -84,8 +87,10 @@ pub(crate) fn reply(bytes: &[u8]) -> Result<Reply<'_>, Unexpected> {
     };
     let wire: Wire =
         serde_json::from_str(error.get()).map_err(|_| Unexpected("a refusal without a code"))?;
+    let is_transient = wire.class.as_deref() == Some("transient");
     Ok(Reply::Refused(Refusal {
-        passes: wire.class.as_deref() == Some("transient") || Refusal::of(&wire.code).passes,
+        passes: is_transient || Refusal::of(&wire.code).passes,
+        before_write: refused_before_write(raw),
         sync_is_off: phone_wire::vault_sync_is_off(
             &wire.code,
             wire.class.as_deref(),
@@ -100,6 +105,31 @@ pub(crate) fn reply(bytes: &[u8]) -> Result<Reply<'_>, Unexpected> {
             .and_then(phone_wire::vault_sentence),
         min_length: wire.min_length,
     }))
+}
+
+fn authorization_refusal(code: &str) -> bool {
+    code == "phone_not_registered" || crate::why::NoChanges::of(code).is_some()
+}
+
+// Additional facts (for example, whether a write started) can change the
+// meaning of a refusal. Do not ignore them when deciding it never started.
+fn refused_before_write(raw: &RawValue) -> bool {
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct ResultOnly {
+        error: ErrorOnly,
+    }
+    #[derive(Deserialize)]
+    #[serde(deny_unknown_fields)]
+    struct ErrorOnly {
+        code: String,
+        class: String,
+    }
+    serde_json::from_str::<ResultOnly>(raw.get()).is_ok_and(|it| {
+        let error = it.error;
+        (error.code == "pairing_unavailable" && error.class == "transient")
+            || (error.class == "permanent" && authorization_refusal(&error.code))
+    })
 }
 
 /// Reads an object. The error of the JSON reader stays here, because it can quote the text.

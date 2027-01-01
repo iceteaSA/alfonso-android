@@ -1,0 +1,32 @@
+button “Back”  14,38 44x44
+heading “Folder approvals”  116,50 128x19.7
+    116,50 128x19.7 Folder approvals
+text “On studio”  22,92 316x20
+    22,92 316x20 On studio
+text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  24,120 312x36
+    24,120 312x36 in 2 lines Approve only folders you trust. Fonsos can read and change the files in an approved folder.
+text “The disk is full, so Fonsos and Projects can’t save anything. / Free up some space, then try again.”  32,184 296x64
+    32,184 296x40 in 2 lines The disk is full, so Fonsos and Projects can’t save anything.
+    32,228 219.3x20 Free up some space, then try again.
+button “Try again”  32,261 85x34
+    45,270 59x16.3 Try again
+heading “Workspaces, WORKSPACES”  22,344 96.3x18
+    22,344 96.3x18 WORKSPACES
+text “/Users/mila/harbour, Harbour, Approved”  16,370 328x63
+    66,382 59x21 Harbour
+    66,403 118x18 /Users/mila/harbour
+    268.3,392 59.7x19 Approved
+heading “Projects, PROJECTS”  22,461 72x18
+    22,461 72x18 PROJECTS
+text “/Users/mila/harbour/walk, Harbour walk, Approved”  16,487 328x63
+    66,499 96.3x21 Harbour walk
+    66,520 149.7x18 /Users/mila/harbour/walk
+    268.3,509 59.7x19 Approved
+button “/Users/mila/garden, Garden, Approve…”  16,550 328x63
+    66,562 52.3x21 Garden
+    66,583 113.7x18 /Users/mila/garden
+    267,572 61x19 Approve…
+text “/Volumes/Backup/maps, Old maps, Can’t verify this folder, so it isn’t known whether it’s approved on studio.”  16,613 328x99
+    66,625 68.3x21 Old maps
+    66,646 142.3x18 /Volumes/Backup/maps
+    66,664 262x36 in 2 lines Can’t verify this folder, so it isn’t known whether it’s approved on studio.

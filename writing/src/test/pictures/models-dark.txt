@@ -3,7 +3,7 @@ button “Back”  12,268 48x48
 heading “Model”  60,281.7 41.7x21
     60,281.7 41.7x21 Model
 one of several “Claude Opus 5.6”, chosen  16,321 328x48
-    54,328 110x21 Claude Opus 5.6
+    54,337.7 110x21 Claude Opus 5.6
 one of several “low”, not chosen  29.7,375.3 44.3x35.3
     40.7,383.3 22.3x19.3 low
 one of several “medium, default”, not chosen  82,375.3 115x35.3
@@ -18,7 +18,7 @@ one of several “Standard”, chosen  28,423.3 80.3x35.3
 one of several “Fast”, not chosen  114.3,423.3 48.3x35.3
     125.3,431.3 26.3x19.3 Fast
 one of several “Claude Sonnet 5”, not chosen  16,475 328x48
-    54,482 109.7x21 Claude Sonnet 5
+    54,491.7 109.7x21 Claude Sonnet 5
 one of several “low”, not chosen  29.7,529.3 44.3x35.3
     40.7,537.3 22.3x19.3 low
 one of several “medium, default”, not chosen  82,529.3 115x35.3
@@ -27,8 +27,8 @@ one of several “medium, default”, not chosen  82,529.3 115x35.3
 one of several “high”, not chosen  203,529.3 49.7x35.3
     214,537.3 27.7x19.3 high
 one of several “GPT-5.6, OpenAI”, not chosen  16,581 328x48
-    54,588 55x21 GPT-5.6
-    54,609 44.7x18 OpenAI
+    54,588.7 55x21 GPT-5.6
+    54,609.7 44.7x18 OpenAI
 one of several “low”, not chosen  29.7,635.3 44.3x35.3
     40.7,643.3 22.3x19.3 low
 one of several “medium, default”, not chosen  82,635.3 115x35.3

@@ -5,25 +5,35 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, LazyLock};
 
-use phone_all::{History, HistoryPage, OnHistory, OpenHistory};
+use permission_words::{CheckBy, Sentence};
+use phone_all::{AboutHistory, History, HistoryPage, OnHistory, OpenHistory};
+use phone_feature::causes::Language;
 use phone_feature::world::{Dice, Said, Toy, run};
 use phone_feature::{
-    Call, ComputerKey, Event, Face, Facts, Failure, Feature, FonsoId, Millis, Now, Number, Order,
-    Portrait, PortraitSize, Random, Reach, Whose as Of,
+    Call, Checked, ComputerKey, Event, Face, Facts, Failure, Feature, FonsoId, Millis, Now, Number,
+    Order, Portrait, PortraitSize, Random, Reach, TapEnd, Whose as Of,
 };
 use phone_history::{
-    By, CardText, Choices, DELETE, Deleting, Device, DeviceKind, Effect, Empty, Given, HISTORY,
-    Kind, Missing, More, Named, Page, Row, RowKey, What, Who, Whose,
+    By, CardText, Choices, DELETE, Deleting, Device, DeviceKind, Effect, Empty, EntryWording,
+    Given, HISTORY, Kind, Missing, More, Named, Page, Row, RowKey, What, Who, Whose,
 };
 use serde_json::{Value, json};
 
 use crate::by_hand::{PAGE, Phone, computer, differences, facts, key, later, not_there, words};
 
-const PAGES: &str = include_str!("../../../phone-history/fixtures/answer-history-v1/pages.json");
-const MEMBERS: &str =
-    include_str!("../../../phone-history/fixtures/answer-history-v1/members.json");
-const DELETED: &str =
-    include_str!("../../../phone-history/fixtures/answer-history-v1/deleted.json");
+const PAGES: &str = include_str!("../../fixtures/answer-history-v1/pages.json");
+const MEMBERS: &str = include_str!("../../fixtures/answer-history-v1/members.json");
+const DELETED: &str = include_str!("../../fixtures/answer-history-v1/deleted.json");
+
+#[test]
+fn the_calls_are_a_question_and_a_change() {
+    use phone_wire::{
+        operations::{Kind, kind_of},
+        services::CINGULATE,
+    };
+    assert_eq!(kind_of(CINGULATE, HISTORY), Some(Kind::Question));
+    assert_eq!(kind_of(CINGULATE, DELETE), Some(Kind::Change));
+}
 
 /// The recorded entries that the toy computers write down, by their summary. `expected` says how each looks as a row.
 const VAULT: usize = 0;
@@ -48,6 +58,36 @@ const SUMMARIES: [&str; 10] = [
     "Open the weather page?",
     "History deleted",
 ];
+
+type Wording<'a> = (&'static str, Vec<(&'a str, Option<String>)>);
+
+fn shown_words(words: Option<&EntryWording>) -> Option<Wording<'_>> {
+    words.map(|words| {
+        (
+            words.language,
+            words
+                .texts
+                .iter()
+                .map(|(path, paragraphs)| {
+                    (
+                        path.as_str(),
+                        paragraphs.as_ref().map(card_words::filed::plain),
+                    )
+                })
+                .collect(),
+        )
+    })
+}
+
+fn list_words(language: &'static str, summary: &str, answer: &str) -> Wording<'static> {
+    (
+        language,
+        vec![
+            ("summary", Some(summary.to_owned())),
+            ("choice/answer", Some(answer.to_owned())),
+        ],
+    )
+}
 
 /// The recorded entries as texts, with places for what is another thing in each toy entry.
 static SAMPLES: LazyLock<Vec<String>> = LazyLock::new(|| {
@@ -456,7 +496,7 @@ impl Computers {
                 of: Of::Fonso(fonso.id.clone()),
                 size: PortraitSize::Head,
             }),
-            Who::Other(_) | Who::NotNamed => None,
+            Who::Part(_) | Who::Other(_) | Who::NotNamed => None,
         };
         if open.face != head.map(|head| facts.face(&head)) {
             return Err("the answer has another face".to_owned());
@@ -680,6 +720,7 @@ impl Toy for Computers {
             return Err(format!("{:?} are to be chosen from", its.fonsos));
         }
         let mut rows = Vec::new();
+        let mut filed = BTreeSet::new();
         let mut can_delete = Vec::new();
         let mut is_whole = true;
         for computer in facts.computers.iter() {
@@ -698,13 +739,20 @@ impl Toy for Computers {
             }
             let (part, is_all) = self.part_of(key, its, note)?;
             is_whole &= is_all && note.is_none();
-            rows.extend(part.iter().map(|one| (key.clone(), one.expected(key))));
+            rows.extend(part.iter().map(|one| {
+                let row = one.expected(key);
+                if matches!(one.what, VAULT | WORKER | VAULT_FOR_TWO | DELETE_ENTRY) {
+                    filed.insert(row.key.clone());
+                }
+                (key.clone(), row)
+            }));
         }
         let rows = with_names(rows);
         let shown = its.rows.iter().map(|row| {
             let computer = row.computer.as_ref().map(|its| its.key.clone());
             let row = Row {
                 computer: None,
+                wording: None,
                 ..(**row).clone()
             };
             (row, computer)
@@ -712,6 +760,20 @@ impl Toy for Computers {
         let shown: Vec<_> = shown.collect();
         if shown != rows {
             return Err(differences(&shown, &rows));
+        }
+        for ((expected, _), actual) in rows.iter().zip(its.rows.iter()) {
+            let words = filed.contains(&expected.key).then(|| {
+                let summary = &expected.asked.as_ref().expect("a filed summary").text;
+                let answer = &expected.given.answer.as_ref().expect("a filed answer").text;
+                list_words("en", summary, answer)
+            });
+            let shown = shown_words(actual.wording.as_ref());
+            if shown != words {
+                return Err(format!(
+                    "{:?}: {shown:?} instead of {words:?}",
+                    expected.key
+                ));
+            }
         }
         if is_whole && its.more != More::None {
             return Err("there's more, and nobody has any".to_owned());
@@ -867,6 +929,244 @@ fn a_history_that_isnt_there_says_why_until_it_comes() {
     assert_eq!((whys(&phone).len(), phone.page().troubles.len()), (0, 0));
 }
 
+fn one_written() -> Vec<u8> {
+    let pages: Value = serde_json::from_str(PAGES).expect("JSON");
+    let entry = &pages["steps"][0]["reply"]["result"]["entries"][0];
+    json!({"entries": [entry], "names": {}, "servedAtMs": 1_800_028_800_000_i64})
+        .to_string()
+        .into_bytes()
+}
+
+#[test]
+fn filed_history_words_do_not_replace_the_facts_of_an_answer() {
+    let cases = [
+        (
+            VAULT,
+            "Geheimnis „weather-key“: geht nur an api.weather.example/v1. Für Cedar, auf 2 Computern.",
+            "Nicht erlaubt",
+        ),
+        (
+            WORKER,
+            "Einen Befehl außerhalb der Sandbox ausführen",
+            "Einmal erlaubt",
+        ),
+        (
+            VAULT_FOR_TWO,
+            "2 Berechtigungen für 2 Fonsos, auf 2 Computern",
+            "Nicht erlaubt",
+        ),
+        (DELETE_ENTRY, "Verlauf gelöscht", "Gelöscht"),
+        (QUICK_SESSION, "", ""),
+    ];
+    for (what, summary, outcome) in cases {
+        let one = Written {
+            number: 1,
+            at: 1_800_028_800_000,
+            what,
+            cedar: 0,
+            marble: 1,
+        };
+        let entry: Value = serde_json::from_str(&one.json()).expect("entry JSON");
+        let body = json!({"entries": [entry], "names": {}, "servedAtMs": 1800028800000_i64})
+            .to_string()
+            .into_bytes();
+        let mut configured = facts(&[computer(1, "studio", Some(1))]);
+        configured.language = Language::German;
+        configured.own_device = Some("device-1".into());
+        let (mut phone, orders) = opened(configured);
+        phone.hears(Event::Answered(asks(&orders)[0].0, Ok(body)));
+        let row = &phone.page().its.rows[0];
+        let expected = one.expected(&key(1));
+        assert_eq!(
+            (&row.asked, &row.given, &row.by),
+            (&expected.asked, &expected.given, &expected.by)
+        );
+        let words = (what != QUICK_SESSION).then(|| list_words("de", summary, outcome));
+        assert_eq!(shown_words(row.wording.as_ref()), words);
+
+        let row_key = row.key.clone();
+        phone.hears(Event::Input(PAGE, OnHistory::Open(row_key)));
+        let answer = &phone.page().answer.as_ref().expect("open answer").its;
+        if what == WORKER {
+            let detail = [
+                ("summary", Some(summary)),
+                ("details/0/label", Some("Befehl")),
+                ("details/0/value", None),
+                ("details/1/label", Some("Ordner")),
+                ("details/1/value", None),
+                ("details/2/label", Some("Wofür")),
+                ("details/2/value", None),
+                ("choice/answer", Some(outcome)),
+            ]
+            .into_iter()
+            .map(|(path, text)| (path, text.map(str::to_owned)))
+            .collect();
+            assert_eq!(shown_words(answer.wording.as_ref()), Some(("de", detail)));
+            assert!(answer.details[0].is_command);
+            let command: String = answer.details[0]
+                .text
+                .iter()
+                .flat_map(|p| &p.parts)
+                .map(|part| -> &str {
+                    match part {
+                        phone_approval::Part::Words(text)
+                        | phone_approval::Part::Code(text)
+                        | phone_approval::Part::Lookalike(text) => text,
+                    }
+                })
+                .collect();
+            assert_eq!(command, "water-beds --bed 4");
+        } else if what == QUICK_SESSION {
+            assert!(answer.wording.is_none());
+            assert!(answer.facts[1].is_command);
+        }
+    }
+}
+
+/// Approvals can't use its database. Without a name of a module the reason is its own.
+fn damaged() -> Vec<u8> {
+    let causes = json!([
+        {"code": "approvals_unavailable", "group": "disk"},
+        {"code": "database_damaged", "group": "disk", "module": "cortexkit-store", "values": {"module": {"id": "cingulate"}}},
+    ]);
+    json!({"causes": causes}).to_string().into_bytes()
+}
+
+fn refuses(detail: Option<&[u8]>) -> Failure {
+    Failure::Refused {
+        code: "consent_unavailable".into(),
+        detail: detail.map(<[u8]>::to_vec),
+        message: Some("consent store is not open".into()),
+    }
+}
+
+/// What the page says about whom.
+fn said(phone: &Phone<History>) -> Vec<(AboutHistory, ComputerKey, String)> {
+    let all = phone.page().troubles.iter();
+    all.map(|its| (its.about, its.computer.clone(), words(&its.trouble)))
+        .collect()
+}
+
+#[test]
+fn each_computer_that_refuses_has_its_own_reason_until_its_next_answer() {
+    let both = facts(&[
+        computer(1, "studio", Some(1)),
+        computer(2, "attic", Some(2)),
+    ]);
+    let (mut phone, orders) = opened(both.clone());
+    let [(studio, 1), (attic, 2)] = asks(&orders)[..] else {
+        panic!("{orders:?}");
+    };
+    let unknown = br#"{"causes":[{"code":"modules_unknown","group":"wait"}]}"#;
+    phone.hears(Event::Answered(studio, Err(refuses(Some(&damaged())))));
+    phone.hears(Event::Answered(attic, Err(refuses(Some(unknown)))));
+    let on_studio =
+        "Nothing can be approved on studio at the moment. Your permissions stay as they are.";
+    let on_attic = "Approvals couldn’t find out which parts of CortexKit are there.";
+    assert_eq!(
+        said(&phone),
+        [
+            (AboutHistory::Note, key(1), on_studio.to_owned()),
+            (AboutHistory::Note, key(2), on_attic.to_owned()),
+        ]
+    );
+    assert!(!format!("{:?}", phone.page().its).contains("approvals_unavailable"));
+
+    // The words are made for the moment. The next page has them in another language, and no computer is asked again.
+    let mut german = both;
+    german.language = Language::German;
+    let orders = phone.learns(german.clone());
+    assert_eq!(asks(&orders), []);
+    assert_eq!(said(&phone).len(), 2);
+    assert_ne!(said(&phone)[1].2, on_attic);
+
+    // The next refusal has none, and the other one works again.
+    let orders = phone.hears(Event::Input(PAGE, OnHistory::Refresh));
+    let [(studio, _), (attic, _)] = asks(&orders)[..] else {
+        panic!("{orders:?}");
+    };
+    phone.hears(Event::Answered(attic, Ok(nothing_written())));
+    phone.hears(Event::Answered(studio, Err(refuses(None))));
+    assert!(matches!(
+        whys(&phone)[..],
+        [Missing::Refused { why: None, .. }]
+    ));
+    assert_eq!(said(&phone), []);
+}
+
+#[test]
+fn a_reason_that_cannot_be_read_leaves_the_history_as_it_was() {
+    let shown = |detail: Option<&[u8]>| {
+        let (mut phone, orders) = opened(facts(&[computer(1, "studio", Some(1))]));
+        phone.hears(Event::Answered(asks(&orders)[0].0, Err(refuses(detail))));
+        phone.page().clone()
+    };
+    let plain = shown(None);
+    assert_eq!(*plain.troubles, []);
+    for detail in ["", "{}", r#"{"causes":[]}"#, r#"{"causes":["disk_full"]}"#] {
+        assert_eq!(shown(Some(detail.as_bytes())), plain, "{detail}");
+    }
+}
+
+/// The way to the service says why it can't be asked, and the service why it doesn't show anything. One takes the place of the other.
+#[test]
+fn a_refusal_and_a_service_that_isnt_there_never_give_two_reasons() {
+    let (mut phone, orders) = opened(facts(&[computer(1, "studio", Some(1))]));
+    let gone = || Failure::NotThere(not_there("cingulate"));
+    let mut number = asks(&orders)[0].0;
+    for (end, begins) in [
+        (gone(), "Approvals doesn’t answer"),
+        (refuses(Some(&damaged())), "Nothing can be approved"),
+        (gone(), "Approvals doesn’t answer"),
+    ] {
+        phone.hears(Event::Answered(number, Err(end)));
+        let said = said(&phone);
+        assert_eq!(said.len(), 1, "{said:?}");
+        assert!(said[0].2.starts_with(begins), "{said:?}");
+        let orders = phone.hears(Event::Input(PAGE, OnHistory::Refresh));
+        number = asks(&orders)[0].0;
+    }
+    // The next session isn't the one that it was about.
+    phone.learns(facts(&[computer(1, "studio", Some(2))]));
+    assert_eq!(said(&phone), []);
+}
+
+#[test]
+fn a_refused_delete_says_why_until_the_person_has_read_it() {
+    for (detail, expected) in [(Some(damaged()), 1), (None, 0)] {
+        let (mut phone, orders) = opened(facts(&[computer(1, "studio", Some(1))]));
+        let entry = phone.hears(Event::Answered(asks(&orders)[0].0, Ok(one_written())));
+        assert_eq!(asks(&entry), []);
+        phone.hears(Event::Input(PAGE, OnHistory::PressDelete(key(1))));
+        let question = phone.page().question.clone().expect("a question");
+        assert_eq!(said(&phone), []);
+        let orders = phone.hears(Event::Input(PAGE, OnHistory::Delete(question.id)));
+        let check = orders.iter().find_map(|order| match order {
+            Order::Check { number, .. } => Some(*number),
+            _ => None,
+        });
+        let orders = phone.hears(Event::Checked(check.expect("a check"), Checked::Verified));
+        let tap = orders.iter().find_map(|order| match order {
+            Order::Tap(tap) => Some(tap.number),
+            _ => None,
+        });
+        let refused = TapEnd::Refused {
+            code: "consent_unavailable".into(),
+            detail,
+            message: None,
+        };
+        phone.hears(Event::Tapped(tap.expect("a delete"), refused));
+        let states: Vec<_> = (phone.page().its.deletions.iter())
+            .map(|its| &its.state)
+            .collect();
+        assert!(matches!(states[..], [Deleting::Refused { .. }]));
+        let about: Vec<_> = said(&phone).into_iter().map(|its| (its.0, its.1)).collect();
+        assert_eq!(about, vec![(AboutHistory::Deletion, key(1)); expected]);
+        phone.hears(Event::Input(PAGE, OnHistory::PutAway(key(1))));
+        assert_eq!(said(&phone), []);
+    }
+}
+
 /// The first seconds after a start: nobody can say yet whether the computer answers.
 #[test]
 fn a_computer_that_may_come_is_waited_for_and_one_that_is_silent_is_not() {
@@ -905,4 +1205,56 @@ fn another_choice_forgets_the_question_for_the_old_one() {
     let orders = phone.hears(Event::Input(PAGE, OnHistory::ChooseBy(Whose::Everybody)));
     assert_eq!(asks(&orders).len(), 1);
     assert!(orders.contains(&Order::Forget(old)), "{orders:?}");
+}
+
+fn text(sentence: &Sentence) -> String {
+    sentences::text(sentence)
+}
+
+/// The rows keep their words while nothing about them changes, and still never stand in another language than the page.
+#[test]
+fn the_words_are_those_of_the_language_and_the_check_of_the_moment() {
+    let (mut phone, orders) = opened(facts(&[computer(1, "studio", Some(1))]));
+    phone.hears(Event::Answered(asks(&orders)[0].0, Ok(one_written())));
+    let row = phone.page().its.rows[0].key.clone();
+    phone.hears(Event::Input(PAGE, OnHistory::Open(row)));
+    phone.hears(Event::Input(
+        PAGE,
+        OnHistory::PressDelete(computer(1, "studio", None).key),
+    ));
+    let said = |phone: &Phone<History>| {
+        let page = phone.page();
+        let answer = page.answer.as_ref().expect("it's open");
+        let question = page.words.question.as_ref().expect("it's asked");
+        assert_eq!(page.words.rows.len(), page.its.rows.len());
+        assert_eq!(page.words.delete.len(), page.its.can_delete.len());
+        [
+            text(&page.words.delete[0]),
+            text(&page.words.rows[0].by),
+            text(&answer.words.page),
+            text(&question.button),
+        ]
+    };
+    let english = said(&phone);
+    assert_eq!(english[0], "Delete history on studio…");
+    assert_eq!(english[2], "Answered request");
+    assert_eq!(english[3], "Delete, then verify it’s you");
+
+    let mut its = Facts::clone(&phone.facts);
+    its.check_by = CheckBy::Icon;
+    phone.learns(its.clone());
+    let with_a_sign = said(&phone);
+    assert_eq!(with_a_sign[3], "Delete");
+    assert_eq!(with_a_sign[..3], english[..3]);
+
+    its.language = Language::German;
+    let orders = phone.learns(its);
+    assert!(asks(&orders).is_empty(), "nothing is read for that");
+    let german = said(&phone);
+    for at in [0, 2, 3] {
+        assert_ne!(german[at], with_a_sign[at]);
+    }
+    // It only names a device, so its words are the same.
+    let row = &phone.page().words.rows[0];
+    assert_eq!(row.by.language, Language::German);
 }

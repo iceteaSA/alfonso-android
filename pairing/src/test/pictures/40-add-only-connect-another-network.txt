@@ -1,0 +1,25 @@
+sheet “Connect “Test Mac” with your computers?”  0,64 360x756
+heading “Connect “Test Mac” with your computers?”  34,110 292x50
+    34,110 292x50 in 2 lines Connect “Test Mac” with your computers?
+text “It isn’t in this phone’s network.”, is said when it changes  34,167 217.7x21
+    34,167 217.7x21 It isn’t in this phone’s network.
+text “CortexKit sees it near Frankfurt, Germany. Connect it only if you’re setting it up yourself. If somebody sent you this code, don’t.”, is said when it changes  34,195 292x92
+    34,195 292x92 in 4 lines CortexKit sees it near Frankfurt, Germany. Connect it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+heading “It works together with, IT WORKS TOGETHER WITH”  22,323 189.7x18
+    22,323 189.7x18 IT WORKS TOGETHER WITH
+text “mac-studio, on now”, is said when it changes  16,349 328x52
+    32,364.7 142x21 mac-studio
+    285.7,366 42.3x18 on now
+text “Test VM, when it’s on again”, is said when it changes  16,401 328x52
+    32,416.7 142x21 Test VM
+    224.7,418 103.3x18 when it’s on again
+text “This phone”, is said when it changes  16,453 328x52
+    32,468.7 296x21 This phone
+text “It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.”, is said when it changes  0,517 360x68
+    24,517 312x54 in 3 lines It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+text “Your other computers let it in after ten minutes.”, is said when it changes  0,585 321.7x32
+    24,585 273.7x18 Your other computers let it in after ten minutes.
+button “Connect it anyway”, is said when it changes  16,662 328x52
+    114.3,677.7 131.3x21 Connect it anyway
+button “Not now”, is said when it changes  16,724 328x52
+    150.3,739.7 59.3x21 Not now

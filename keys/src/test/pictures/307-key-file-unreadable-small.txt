@@ -1,6 +1,6 @@
 sheet “Add a key for App Store Connect”  0,64 320x576
-button “Cancel”  16,115.3 61x21
-    22,115.3 49x21 Cancel
+button “Cancel”  16,103.3 61x21
+    22,103.3 49x21 Cancel
 button “Save”, can't be pressed  235,92 69x44
     253,104 33x20 Save
 text “Something is still missing.”  147.3,144 150.7x18

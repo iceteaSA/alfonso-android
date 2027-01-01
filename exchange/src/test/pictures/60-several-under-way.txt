@@ -7,11 +7,11 @@ text “Juniper, Sending…”  16,418 328x63
 text “Moss, Alfonso sends it as soon as its computer can be reached”, is said when it changes  16,493 328x81
     82,505 39.7x21 Moss
     82,526 210x36 in 2 lines Alfonso sends it as soon as its computer can be reached
-text “Wren, It isn’t known whether it reached Wren. Look in the chat.”, is said when it changes  16,586 328x81
+text “Wren, It isn’t known whether it reached Wren. Check in Alfonso.”, is said when it changes  16,586 328x81
     82,598 37.7x21 Wren
-    82,619 210x36 in 2 lines It isn’t known whether it reached Wren. Look in the chat.
-text “Harbour walk, Not sent. The room has closed.”, is said when it changes  16,679 328x63
+    82,619 210x36 in 2 lines It isn’t known whether it reached Wren. Check in Alfonso.
+text “Harbour walk, Not sent. Harbour walk has closed.”, is said when it changes  16,679 328x63
     82,691 96.3x21 Harbour walk
-    82,712 180.3x18 Not sent. The room has closed.
+    82,712 201.7x18 Not sent. Harbour walk has closed.
 text “What wasn’t sent is in the room.”  24,754 184.7x18
     24,754 184.7x18 What wasn’t sent is in the room.

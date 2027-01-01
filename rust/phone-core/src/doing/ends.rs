@@ -2,10 +2,12 @@
 
 use phone_approval::{Age, Answered};
 use phone_changes::{
-    Answer, AnswerQuestion, Answers, Choice, Clarify, Dismiss, End, FormAnswer, Keep, KeepForLater,
-    Outcome, Tap, Why, WhyNot,
+    AgainQuestion, Answer, AnswerQuestion, Answers, Choice, Clarify, Dismiss, End, FormAnswer,
+    Keep, KeepForLater, Outcome, Tap, Why, WhyNot,
 };
-use phone_question::{AnswerError, Command, Given, NotSent, Recorded, TapEnd};
+use phone_question::{
+    AgainAction, AgainBlocked, AnswerError, Command, Given, NotSent, Recorded, TapEnd,
+};
 use phone_views::{Json, Millis, NeedsKey};
 use serde_json::Value;
 
@@ -37,6 +39,7 @@ pub(super) fn outcome_of(end: ChangeEnd) -> Outcome {
     match end {
         ChangeEnd::Ran(answer) => Outcome::Ran(answer),
         ChangeEnd::DidNotRun(why) => Outcome::DidNotRun(match why {
+            NotRun::NotDispatched => WhyNot::NotDispatched,
             NotRun::Updating => WhyNot::Updating,
             NotRun::Restoring => WhyNot::Restoring,
             NotRun::NoConnection
@@ -63,8 +66,10 @@ pub(crate) fn outcome_for_the_outbox(end: ChangeEnd) -> chat_outbox::Outcome {
         },
         ChangeEnd::DidNotRun(why) => Ends::DidNotRun(match why {
             NotRun::NoConnection => Their::NoConnection,
-            // Only a piece of a file can't be read, and `phone_files` hears that in its own words.
-            NotRun::Updating | NotRun::NotReady | NotRun::NotReadable => Their::NotReady,
+            // Only a piece of a file can't be read, and `chat_files` hears that in its own words.
+            NotRun::Updating | NotRun::NotReady | NotRun::NotReadable | NotRun::NotDispatched => {
+                Their::NotReady
+            }
             NotRun::Restoring => Their::Restoring,
             NotRun::TooLarge => Their::TooLarge,
             NotRun::NotOffered => Their::NotOffered,
@@ -138,6 +143,23 @@ pub(super) fn tap_of(command: Command, round: u64) -> (Tap, Option<Millis>, Sett
             });
             (tap, None, None)
         }
+        Command::Again {
+            question,
+            revision,
+            action,
+            note,
+        } => {
+            let again = AgainQuestion {
+                question: question.as_str().into(),
+                revision,
+                note: note.map(Into::into),
+            };
+            let tap = match action {
+                AgainAction::Open => Tap::OpenAgain(again),
+                AgainAction::Park => Tap::ParkClosed(again),
+            };
+            (tap, None, None)
+        }
         Command::Dismiss {
             question,
             revision,
@@ -157,7 +179,7 @@ pub(super) fn tap_of(command: Command, round: u64) -> (Tap, Option<Millis>, Sett
     }
 }
 
-/// `phone_changes` names a photo only by its id on the storage. What else is known of it, `phone_files` needs.
+/// `phone_changes` names a photo only by its id on the storage. What else is known of it, `chat_files` needs.
 fn photos_of(photos: Vec<phone_question::Photo>) -> Vec<phone_changes::Photo> {
     let photo = |photo: phone_question::Photo| phone_changes::Photo {
         file: photo.id,
@@ -207,6 +229,21 @@ pub(super) fn end_for_a_question(end: End, answer: Option<&Answer>, is_updating:
             Why::MovedAway => TapEnd::NotSent(NotSent::MovedAway),
             Why::NotPaired => TapEnd::NotSent(NotSent::NotPaired),
             Why::Photos(_) => TapEnd::NotSent(NotSent::WithoutPhotos),
+            Why::Code(code) if code == "ask_not_reopenable" => {
+                if let Some(end @ TapEnd::AgainBlocked(_)) = body.and_then(TapEnd::read) {
+                    return end;
+                }
+                let detail = match answer {
+                    Some(Answer::Refused { detail, .. }) => detail.as_deref(),
+                    _ => None,
+                };
+                let detail = detail.and_then(|detail| serde_json::from_slice::<Value>(detail).ok());
+                let reason = detail
+                    .as_ref()
+                    .and_then(|detail| detail.get("reason"))
+                    .and_then(Value::as_str);
+                TapEnd::AgainBlocked(AgainBlocked::read(reason.unwrap_or_default()))
+            }
             Why::Code(code) => TapEnd::Refused {
                 code,
                 record: refused.question.map(|now| now.row.raw),

@@ -9,9 +9,9 @@ text “This deletes your account and everything CortexKit keeps for it online: 
     32,204 256x100 in 5 lines This deletes your account and everything CortexKit keeps for it online: sign-ins, devices, notifications, GitHub connections, the computers CortexKit lends you for builds, and cloud backups.
 text “Nothing is deleted on the account’s computers or on this phone. They are signed out and keep their data.”  32,317 256x60
     32,317 256x60 in 3 lines Nothing is deleted on the account’s computers or on this phone. They are signed out and keep their data.
-text “What stays: usage and billing records, for 13 months. Packages you published in the catalog stay, and nothing new can be published under your name.”  32,390 256x80
-    32,390 256x80 in 4 lines What stays: usage and billing records, for 13 months. Packages you published in the catalog stay, and nothing new can be published under your name.
-text “It starts 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.”  32,483 256x39
-    32,483 256x140 in 7 lines It starts 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.
+text “What stays: usage and billing records, for 13 months, without your name. Packages you published in the catalog stay, and nothing new can be published under your name.”  32,390 256x100
+    32,390 256x100 in 5 lines What stays: usage and billing records, for 13 months, without your name. Packages you published in the catalog stay, and nothing new can be published under your name.
+text “It starts no earlier than 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.”  32,503 256x19
+    32,503 256x160 in 8 lines It starts no earlier than 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.
 button “Continue”  16,524 288x52
     127.7,539.7 64.7x21 Continue

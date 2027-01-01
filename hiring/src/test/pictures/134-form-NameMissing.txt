@@ -1,39 +1,37 @@
-button “Back”  14,38 44x44
-heading “Hire a Fonso”  131.3,50 97x19.7
-    131.3,50 97x19.7 Hire a Fonso
-text “Into Harbour walk · reports to Juniper”  0,92 360x20
-    0,92 360x20 Into Harbour walk · reports to Juniper
-text “On studio”  0,112 360x20
-    0,112 360x20 On studio
-field “In charge of, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,132 328x110
-    16,132 300x63 in 3 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
-    22,132 69.7x18 In charge of
-field “Name, Give it a name first., ”, wrong: Give it a name first.  16,254 328x95
-    16,254 113.3x21 
-    22,254 34.7x18 Name
-    22,331 111.7x18 Give it a name first.
-heading “Persona”  22,361 48.3x18
-    22,361 48.3x18 Persona
-button “SWE head, Built in.”  16,384 328x63
-    32,396 72.3x21 SWE head
-    32,417 42.7x18 Built in.
-text “Made of, 24 capabilities, 3 automations, 2 skills”  16,447 328x63
-    32,459 59x21 Made of
-    32,480 218.7x18 24 capabilities, 3 automations, 2 skills
-heading “Runs on”  22,522 47.7x18
-    22,522 47.7x18 Runs on
-button “Runner, Model Runner”  16,545 328x63
-    32,557 41.3x18 Runner
-    32,575 101x21 Model Runner
-button “Model, Claude Opus 5.6, Anthropic · Claude subscription”  16,608 328x81
-    32,620 36x18 Model
-    32,638 118.7x21 Claude Opus 5.6
-    32,659 180.3x18 Anthropic · Claude subscription
-text “Only models Model Runner can run are listed.”  24,701 261.7x7
-    24,701 261.7x18 Only models Model Runner can run are listed.
-button “Cancel”  16,712 159x44
-    72.7,724 45.7x20 Cancel
-button “Hire”, can't be pressed  185,712 159x44
-    250.7,724 28x20 Hire
-text “Give it a name first.”  191,764 111.7x18
-    191,764 111.7x18 Give it a name first.
+button “Close”  14,38 44x44
+heading “New Fonso”  137.3,50 85x19.7
+    137.3,50 85x19.7 New Fonso
+button “Change the look”  31,103 46x46
+field “Name, ”, wrong: Give it a name first.  90,102 149x48
+    90,102 113.3x21 
+button “Another look”  249,116 81x20
+    249,116 81x20 Another look
+text “Give it a name first.”  30,154 111.7x18
+    30,154 111.7x18 Give it a name first.
+button “Project, Harbour walk”  16,194 328x50
+    32,208.7 52x21 Project
+    220.3,209.7 82.7x19 Harbour walk
+button “Workspace, Harbour”  16,244 328x50
+    32,258.7 80.7x21 Workspace
+    252.3,259.7 50.7x19 Harbour
+text “Computer, studio”  16,294 328x50
+    32,308.7 71.3x21 Computer
+    289,309.7 39x19 studio
+text “It works in ~/harbour-walk on studio.”  24,356 212.7x18
+    24,356 212.7x18 It works in ~/harbour-walk on studio.
+field “What is it in charge of?, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,388 328x110
+    16,388 300x63 in 3 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,388 133.3x18 What is it in charge of?
+button “Kind, SWE head”  16,510 328x50
+    32,524.7 32.7x21 Kind
+    240.3,525.7 62.7x19 SWE head
+button “Model, Claude Opus 5.6”  16,560 328x50
+    32,574.7 45x21 Model
+    201,575.7 102x19 Claude Opus 5.6
+text “Reports to, Juniper”  16,610 328x50
+    32,624.7 75.3x21 Reports to
+    281.7,625.7 46.3x19 Juniper
+button “Hire”, can't be pressed  16,700 328x52
+    165,715.7 30.3x21 Hire
+text “Give it a name first.”  24,758 111.7x18
+    24,758 111.7x18 Give it a name first.

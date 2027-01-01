@@ -4,7 +4,8 @@
 //! before it, and leaves once. When nobody knows whether it has arrived, it isn't sent again. After an end of the app nothing is sent
 //! either, because no page is open then that could want it.
 
-use phone_approval::{NotHere, SigningHere};
+use phone_approval::phone_signed::PublicKey;
+use phone_approval::{NotHere, SecondKey, SigningHere};
 use phone_changes::{Answer, End, Event, OpenResets, SavedReset, Tap, Why};
 use phone_feature::TapEnd;
 use phone_views::{FonsoId, Millis, Now};
@@ -25,13 +26,16 @@ pub(crate) struct FeatureTap {
 }
 
 impl Doing {
-    pub fn taps_for_a_feature(&mut self, tap: FeatureTap, now: Now) {
+    pub fn taps_for_a_feature(&mut self, tap: FeatureTap, recheck: bool, now: Now) {
         if self.key_of(tap.computer).is_none() {
             return self.act(Do::FeatureTapped(tap.number, TapEnd::NotSent));
         }
         let its = PageTap {
             id: self.ids.next(),
-            owner: Owner::Feature(tap.number),
+            owner: Owner::Feature {
+                number: tap.number,
+                recheck,
+            },
             computer: tap.computer,
             fonso: tap.fonso,
             tap: tap.tap,
@@ -114,6 +118,21 @@ impl Doing {
                 (here, signers.clock(computer))
             }
             None => (SigningHere::Not(NotHere::Preparing), None),
+        }
+    }
+
+    /// Whether a tap can use the second key in this computer's current signer session.
+    pub fn tap_key_for_a_feature(
+        &self,
+        computer: Number,
+        signing: &SigningHere,
+    ) -> Option<PublicKey> {
+        if !matches!(signing, SigningHere::Ready(_)) {
+            return None;
+        }
+        match self.signers().second(computer) {
+            SecondKey::Known(key) => Some(key),
+            SecondKey::New(_) | SecondKey::Not => None,
         }
     }
 }

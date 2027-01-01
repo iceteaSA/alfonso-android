@@ -1,0 +1,16 @@
+sheet ““Test Mac” bilgisayarlarınıza eklensin mi?”  0,64 320x576
+heading ““Test Mac” bilgisayarlarınıza eklensin mi?”  34,110 252x50
+    34,110 252x50 in 2 lines “Test Mac” bilgisayarlarınıza eklensin mi?
+text “Bilgisayar bu telefonla aynı ağda değil.”, is said when it changes  34,167 252x42
+    34,167 252x42 in 2 lines Bilgisayar bu telefonla aynı ağda değil.
+text “CortexKit onu şu konumun yakınında görüyor: Frankfurt, Germany. Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.”, is said when it changes  34,216 252x115
+    34,216 252x115 in 5 lines CortexKit onu şu konumun yakınında görüyor: Frankfurt, Germany. Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.
+heading “Birlikte çalışacağı cihazlar, BİRLİKTE ÇALIŞACAĞI CİHAZLAR”  22,367 227.3x18
+    22,367 227.3x18 BİRLİKTE ÇALIŞACAĞI CİHAZLAR
+text “mac-studio, şu anda açık”, is said when it changes  16,393 288x31
+    32,408.7 121x21 mac-studio
+    215,410 73x18 şu anda açık
+button “Eklemek için yeniden bas, parmak iziyle, Eklemek için yeniden bas”, is said when it changes  16,458 288x52
+    76.3,473.7 182.7x21 Eklemek için yeniden bas
+button “Ekleme”, is said when it changes  16,520 288x52
+    133.3,535.7 53.3x21 Ekleme

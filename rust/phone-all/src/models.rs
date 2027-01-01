@@ -9,7 +9,7 @@ use std::sync::Arc;
 use phone_feature::causes::{self, Reasons, Trouble, Wanted};
 use phone_feature::{Call, Facts, Failure, Millis, Offer, Session};
 use phone_hiring::{Ask, read_model_names};
-use phone_programs::{ModelsWhy, Program, ProgramStatus};
+use phone_programs::{CatalogOfPrograms, Line, ModelsWhy, Program, ProgramStatus};
 use phone_views::ComputerKey;
 use phone_wire::WhyEmpty;
 use phone_wire::services::STRIATUM;
@@ -130,9 +130,9 @@ pub(crate) fn status_on(facts: &Facts, computer: &ComputerKey) -> Option<(Sessio
 #[derive(Debug, Default)]
 pub(crate) struct Installations(BTreeMap<(ComputerKey, Program), Installation>);
 
-#[derive(Clone, Copy, Debug)]
+#[derive(Debug)]
 enum Installation {
-    NeedsProgram,
+    NeedsProgram(Option<Box<CatalogOfPrograms>>),
     ReadyUntil(Millis),
 }
 
@@ -147,20 +147,22 @@ impl Installations {
         now: Millis,
     ) -> Option<ModelsWhy> {
         let program = Program::named(harness);
-        let availability = status.and_then(|body| {
+        let catalog = status.and_then(|body| {
             let offers = facts
                 .computer_with_key(&computer)
                 .and_then(crate::programs::offers_on);
-            phone_programs::status_line(body, computer.clone(), &program, offers)
+            CatalogOfPrograms::read(computer.clone(), body, offers)
         });
         let key = (computer, program);
-        match availability {
+        match catalog.as_ref().and_then(|catalog| catalog.status(&key.1)) {
             Some(ProgramStatus::Needs(line)) => {
-                self.0.insert(key, Installation::NeedsProgram);
-                return Some(ModelsWhy::Program(Box::new(line)));
+                let cause = catalog.and_then(|catalog| catalog.keep_cause_for(&key.1));
+                self.0
+                    .insert(key, Installation::NeedsProgram(cause.map(Box::new)));
+                return Some(ModelsWhy::Program(line));
             }
             Some(ProgramStatus::Ready)
-                if matches!(self.0.get(&key), Some(Installation::NeedsProgram)) =>
+                if matches!(self.0.get(&key), Some(Installation::NeedsProgram(_))) =>
             {
                 self.0.insert(
                     key.clone(),
@@ -176,6 +178,24 @@ impl Installations {
         } else {
             why.and_then(ModelsWhy::from_reason)
         }
+    }
+
+    /// A kept model page uses the current language, not the language of its status answer.
+    pub(crate) fn explains(
+        &self,
+        line: &Line,
+        facts: &Facts,
+    ) -> Option<phone_programs::Explanation> {
+        let Installation::NeedsProgram(Some(catalog)) =
+            self.0.get(&(line.computer.clone(), line.program.clone()))?
+        else {
+            return None;
+        };
+        let names = phone_feature::causes::KnownNames::new(facts, &line.computer);
+        let view = names.view(phone_wire::services::THALAMUS);
+        let mut line = line.clone();
+        catalog.explain_line(&mut line, &view);
+        line.explanation
     }
 }
 

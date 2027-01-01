@@ -103,6 +103,7 @@ internal class BudgetsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInBudgetsShown.startInBudgetsShown(to)
         FlatInBudgetsShown.addComputer(to, computer)
         FlatInBudgetsShown.addReadAt(to, from.readAt)
+        FlatInBudgetsShown.addReadAtSteady(to, from.readAtSteady)
         from.syncedAt?.let { present { FlatInBudgetsShown.addSyncedAt(to, it) } }
         FlatInBudgetsShown.addAnswers(to, from.answers)
         FlatInBudgetsShown.addRows(to, rows)

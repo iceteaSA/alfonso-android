@@ -27,8 +27,8 @@ field “Or answer in your own words, Type an answer, ”  392,516 568x48
     408,529 111.7x23 Type an answer
 button “Send answer”, can't be pressed  840.3,571 107.7x34
     853.3,580 81.7x16.3 Send answer
-text “Choose an answer first.”  808,618 136x18
-    808,618 136x18 Choose an answer first.
+text “Type an answer first.”  824,618 120x18
+    824,618 120x18 Type an answer first.
 heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  398,678 182.7x18
     398,678 182.7x18 ASK JUNIPER A QUESTION
 field “Ask Juniper a question, Ask for clarification, ”  392,704 568x48

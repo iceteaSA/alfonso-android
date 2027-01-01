@@ -801,11 +801,13 @@ internal class WireDownWriter(private val all: DownWriter, to: FlatBufferBuilder
         val code = text(from.code)
         val text = text(from.text)
         val cardId = from.cardId?.let { text(it) } ?: 0
+        val admissionReason = from.admissionReason?.let { text(it) } ?: 0
         FlatHeld.startHeld(to)
         FlatHeld.addState(to, state)
         FlatHeld.addCode(to, code)
         FlatHeld.addText(to, text)
         FlatHeld.addCardId(to, cardId)
+        FlatHeld.addAdmissionReason(to, admissionReason)
         return FlatHeld.endHeld(to)
     }
 

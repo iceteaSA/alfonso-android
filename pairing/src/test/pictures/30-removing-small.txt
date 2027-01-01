@@ -1,0 +1,21 @@
+sheet “Remove Anna’s laptop from your account?”  0,64 320x576
+heading “Remove Anna’s laptop from your account?”  22,90 276x50
+    22,90 276x50 in 2 lines Remove Anna’s laptop from your account?
+text “For a computer that you lost, sold or gave away.”  22,147 276x44
+    22,147 276x44 in 2 lines For a computer that you lost, sold or gave away.
+heading “What it loses”  32,221 93.3x21
+    32,221 93.3x21 What it loses
+text “Its place in your account”  32,247 256x20
+    45.7,247 151x20 Its place in your account
+text “Its connection to your other computers and phones”  32,272 256x40
+    45.7,272 242.3x40 in 2 lines Its connection to your other computers and phones
+heading “What stays on it”  32,352 115.3x21
+    32,352 115.3x21 What stays on it
+text “Its files, and the keys and passwords that were synced to it. Change those afterwards.”  32,378 256x60
+    45.7,378 242.3x60 in 3 lines Its files, and the keys and passwords that were synced to it. Change those afterwards.
+text “If it used your cloud backup, it may still be able to read your backups.”  32,443 256x15
+    45.7,443 242.3x40 in 2 lines If it used your cloud backup, it may still be able to read your backups.
+button “Remove it”  16,458 288x52
+    124,473.7 72.3x21 Remove it
+button “Keep it”  16,520 288x52
+    135,535.7 50.3x21 Keep it

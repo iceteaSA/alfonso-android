@@ -6,7 +6,9 @@ use std::{
     sync::Arc,
 };
 
+use alfonso_chat::transcript::FonsoPaused;
 use phone_merge::{Millis, QuestionId};
+use serde_json::Value;
 use serde_json::value::RawValue;
 
 use crate::{
@@ -24,22 +26,25 @@ pub(crate) struct Reply {
     pub timeline: Sent<Arc<str>, Arc<Event>>,
     /// All work of the page, and the work that has started some of it.
     pub works: Vec<Arc<Work>>,
-    /// The lists of what runs and is paused, with their numbers. Later pages of the work don't have them.
+    /// The lists of current work, with their numbers. Later pages of the work can omit them.
     pub now: Option<Now>,
+    pub turn_paused: Option<FonsoPaused>,
     /// What the answer says about whole requests.
     pub requests: Vec<(WorkKey, Told)>,
 }
 
-/// What runs and what is paused at one moment, and the numbers of the same moment.
+/// What runs, waits to start or is paused at one moment, and the numbers of the same moment.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Now {
     pub running: Vec<Arc<Work>>,
     pub paused: Vec<Arc<Work>>,
+    pub waiting: Option<Vec<Arc<Work>>>,
     /// There may be more than the lists name.
     pub is_cut: bool,
     pub counts: Option<Counts>,
     pub running_counts: Option<Counts>,
     pub paused_counts: Option<Counts>,
+    pub waiting_counts: Option<Counts>,
     /// As in [`Key::Unreadable`].
     pub unreadable: Vec<(u64, usize)>,
 }
@@ -94,6 +99,10 @@ pub(crate) fn details(answer: &[u8], newest_work: bool) -> Result<Reply, Unexpec
         },
         works,
         now,
+        turn_paused: from
+            .read::<Value>("turn_paused")
+            .as_ref()
+            .and_then(FonsoPaused::read),
         requests,
     })
 }
@@ -127,6 +136,7 @@ fn now(from: &Members<'_>, works: &[Arc<Work>], requests: &mut Vec<(WorkKey, Tol
         counts: counts(from, "workCounts"),
         running_counts: counts(from, "runningCounts"),
         paused_counts: counts(from, "pausedCounts"),
+        waiting_counts: counts(from, "waitingCounts"),
         is_cut: from.is_true("runningTruncated") || from.is_true("pausedTruncated"),
         ..Now::default()
     };
@@ -151,6 +161,25 @@ fn now(from: &Members<'_>, works: &[Arc<Work>], requests: &mut Vec<(WorkKey, Tol
     let mut running: Vec<Arc<Work>> = read("running", "running");
     let is_paused: HashSet<&WorkKey> = paused.iter().map(|work| &work.key).collect();
     running.retain(|work| !is_paused.contains(&work.key));
+    now.waiting = from.list("waiting").map(|sent| {
+        read_works(&sent, requests)
+            .filter_map(|(key, _, work)| {
+                if let Key::Unreadable(bytes, number) = key {
+                    now.unreadable.push((bytes, number));
+                }
+                work.filter(|work| work.launch_wait.is_some())
+            })
+            .collect()
+    });
+    if let Some(waiting) = &now.waiting {
+        now.waiting_counts.get_or_insert_with(|| {
+            let mut counts = Counts::new();
+            for work in waiting {
+                *counts.entry(work.key.kind.clone()).or_default() += 1;
+            }
+            counts
+        });
+    }
     now.running = running;
     now.paused = paused;
     now

@@ -108,6 +108,7 @@ A mark is a text that stands for a whole value and is replaced, quotation marks 
 |---|---|
 | `"@count"` | How often something has changed at this computer: a number that goes up. |
 | `"@now"` | The present moment of the world in Unix milliseconds. |
+| `"@phone"` | The fingerprint of the phone in the invented account, or null before it has one. |
 | `"@list.name"` | The whole list as a JSON array. |
 | `"@n"` | In a value that is being added: its place in the list, counted from 1. |
 | `"@id"` | In a value that is being added: a new id. |
@@ -115,7 +116,7 @@ A mark is a text that stands for a whole value and is replaced, quotation marks 
 
 - **What is a mark:** a value that as a whole is `@` and names of letters (a to z, A to Z), digits, `_` and `-`, with one dot between two names. `"@oak, look here"` is a text and stays. The name of a member is never a mark.
 - **What was filled in isn't looked at again.** If the person writes `@now`, it stays that.
-- `@count`, `@now` and `@list.name` have this meaning everywhere, also if the call has a parameter of that name. With a second name they're ordinary parameters: `@count.x` is the member `x` of the parameter `count`. `@list` alone is the parameter `list`, and `@list.a.b` is a mistake, because a list's name has no dot. `@n` and `@id` have theirs only in a value that is being added. Elsewhere they're the parameters `n` and `id`.
+- `@count`, `@now`, `@phone` and `@list.name` have this meaning everywhere, also if the call has a parameter of that name. With a second name they're ordinary parameters: `@count.x` is the member `x` of the parameter `count`. `@list` alone is the parameter `list`, and `@list.a.b` is a mistake, because a list's name has no dot. `@n` and `@id` have theirs only in a value that is being added. Elsewhere they're the parameters `n` and `id`.
 - **`@id`** becomes `"demo-1"`, `"demo-2"` and so on. Each computer counts for itself, and each added value that contains `@id` gets one number. If it stands twice in one value, both are the same.
 - **`@count`** goes up by one with each step at this computer, each line of `changes` whose `reply` isn't null, and each entry of a `then`.
 

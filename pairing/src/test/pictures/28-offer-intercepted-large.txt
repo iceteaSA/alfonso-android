@@ -1,13 +1,13 @@
-sheet “Paired with 1 of 2 computers”  0,102 360x718
-heading “Paired with 1 of 2 computers”  22,128 316x84.7
-    22,128 316x84.7 in 2 lines Paired with 1 of 2 computers
-text “The connection to workshop may have been intercepted. It wasn’t paired. Don’t pair with it until you know why.”  30,240.7 300x186.7
-    30,240.7 300x186.7 in 5 lines The connection to workshop may have been intercepted. It wasn’t paired. Don’t pair with it until you know why.
-text “home-pc”, Paired, is said when it changes  16,451.3 328x61
-    32,463.3 112.3x37 home-pc
-text “workshop, Its connection didn’t match what this phone saw., Not paired”  16,512.3 328x199.7
-    32,524.3 123.7x37 workshop
-    32,561.3 163.7x138.7 in 4 lines Its connection didn’t match what this phone saw.
-    207.7,594.3 120.3x35.3 Not paired
-button “Done”  16,724 328x52
-    147.7,731.7 65x37 Done
+sheet “Paired with 1 of 2 computers”  0,87 360x733
+heading “Paired with 1 of 2 computers”  22,113 316x84.7
+    22,113 316x84.7 in 2 lines Paired with 1 of 2 computers
+text “The connection to workshop may have been intercepted. It wasn’t paired. Don’t pair with it until you know why.”  30,225.7 300x186.7
+    30,225.7 300x186.7 in 5 lines The connection to workshop may have been intercepted. It wasn’t paired. Don’t pair with it until you know why.
+text “home-pc”, Paired, is said when it changes  16,436.3 328x61
+    32,448.3 112.3x37 home-pc
+text “workshop, Its connection didn’t match what this phone saw., Not paired”  16,497.3 328x199.7
+    32,509.3 123.7x37 workshop
+    32,546.3 163.7x138.7 in 4 lines Its connection didn’t match what this phone saw.
+    207.7,579.3 120.3x35.3 Not paired
+button “Done”  16,709 328x67
+    147.7,724 65x37 Done

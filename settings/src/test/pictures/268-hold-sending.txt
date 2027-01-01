@@ -1,10 +1,10 @@
 heading “Delete account”  122.3,50 115.3x19.7
     122.3,50 115.3x19.7 Delete account
-heading “Deletion starts 48 hours from now.”  22,100 316x60
-    22,100 316x60 in 2 lines Deletion starts 48 hours from now.
+heading “Deletion starts in 48 hours at the earliest.”  22,100 316x60
+    22,100 316x60 in 2 lines Deletion starts in 48 hours at the earliest.
 text “This deletes your account and everything CortexKit keeps for it online: sign-ins, devices, notifications, GitHub connections, the computers CortexKit lends you for builds, and cloud backups.”  32,188 296x100
     32,188 296x100 in 5 lines This deletes your account and everything CortexKit keeps for it online: sign-ins, devices, notifications, GitHub connections, the computers CortexKit lends you for builds, and cloud backups.
-text “It starts 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.”  32,301 296x120
-    32,301 296x120 in 6 lines It starts 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.
+text “It starts no earlier than 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.”  32,301 296x120
+    32,301 296x120 in 6 lines It starts no earlier than 48 hours after you confirm. Every device gets a notice, and you can cancel from any device or from the email. Once it starts, it can’t be undone. Most of it is gone within minutes, and all of it within 30 days. An email tells you when your account is gone.
 button “Hold to delete account”, can't be pressed, under way  16,728 328x52
     99,743.7 162.3x21 Hold to delete account

@@ -129,12 +129,14 @@ pub(crate) fn sizes<'a>(
         sheet: its_sheet,
         list: its_list,
         call: its_call,
+        look: its_look,
     } = from;
     let args = flat::SizesArgs {
         dock: *its_dock,
         sheet: *its_sheet,
         list: *its_list,
         call: *its_call,
+        look: *its_look,
     };
     flat::Sizes::create(to, &args)
 }
@@ -191,6 +193,10 @@ pub(crate) fn open_page<'a>(
         phone_core::OpenPage::Permissions(its_form) => {
             args.variant = flat::OpenPageVariant::Permissions;
             args.form = Some(permissions_form(to, its_form));
+        }
+        phone_core::OpenPage::SetupRequest(its_handle) => {
+            args.variant = flat::OpenPageVariant::SetupRequest;
+            args.handle = *its_handle;
         }
     }
     flat::OpenPage::create(to, &args)
@@ -262,6 +268,14 @@ pub(crate) fn open_document<'a>(
             args.variant = flat::OpenDocumentVariant::InChat;
             args.page = *its_page;
             args.file = Some(in_chat_file_opens(to, (&**its_file)));
+        }
+        phone_core::OpenDocument::InCall {
+            page: its_page,
+            opens: its_opens,
+        } => {
+            args.variant = flat::OpenDocumentVariant::InCall;
+            args.page = *its_page;
+            args.opens = Some(in_display_opens(to, (&**its_opens)));
         }
         phone_core::OpenDocument::Whole {
             page: its_page,
@@ -804,11 +818,23 @@ pub(crate) fn kind<'a>(to: &mut To<'a>, from: &phone_core::Kind) -> WIPOffset<fl
         }
         phone_core::Kind::Leave(its_step) => {
             args.variant = flat::KindVariant::Leave;
-            args.step = on_leaving(its_step);
+            args.step = Some(on_leaving(to, its_step));
+        }
+        phone_core::Kind::RemovePhone(its_review) => {
+            args.variant = flat::KindVariant::RemovePhone;
+            args.review = *its_review;
         }
         phone_core::Kind::Unpair(its_step) => {
             args.variant = flat::KindVariant::Unpair;
-            args.step = on_leaving(its_step);
+            args.step = Some(on_leaving(to, its_step));
+        }
+        phone_core::Kind::Removing(its_on_removal) => {
+            args.variant = flat::KindVariant::Removing;
+            args.on_removal = Some(on_removal(to, its_on_removal));
+        }
+        phone_core::Kind::Adding(its_on_adding) => {
+            args.variant = flat::KindVariant::Adding;
+            args.on_adding = Some(on_adding(to, its_on_adding));
         }
         phone_core::Kind::Feature(its_what) => {
             args.variant = flat::KindVariant::Feature;
@@ -838,6 +864,10 @@ pub(crate) fn kind<'a>(to: &mut To<'a>, from: &phone_core::Kind) -> WIPOffset<fl
         phone_core::Kind::PhoneSpeech(its_phone_speech) => {
             args.variant = flat::KindVariant::PhoneSpeech;
             args.phone_speech = Some(phone_speech(to, its_phone_speech));
+        }
+        phone_core::Kind::ReportContent(its_content_report) => {
+            args.variant = flat::KindVariant::ReportContent;
+            args.content_report = Some(content_report(to, its_content_report));
         }
     }
     flat::Kind::create(to, &args)
@@ -975,6 +1005,20 @@ pub(crate) fn on_question<'a>(
         phone_core::OnQuestion::TakeBack => {
             args.variant = flat::OnQuestionVariant::TakeBack;
         }
+        phone_core::OnQuestion::Again {
+            page: its_page,
+            action: its_action,
+            confirm: its_confirm,
+        } => {
+            args.variant = flat::OnQuestionVariant::Again;
+            args.page = *its_page;
+            args.action = in_question_again_action(its_action);
+            args.confirm = *its_confirm;
+        }
+        phone_core::OnQuestion::CancelAgain { page: its_page } => {
+            args.variant = flat::OnQuestionVariant::CancelAgain;
+            args.page = *its_page;
+        }
         phone_core::OnQuestion::Dismiss { page: its_page } => {
             args.variant = flat::OnQuestionVariant::Dismiss;
             args.page = *its_page;
@@ -1074,6 +1118,14 @@ pub(crate) fn on_approval<'a>(
         }
         phone_core::OnApproval::LookAgain => {
             args.variant = flat::OnApprovalVariant::LookAgain;
+        }
+        phone_core::OnApproval::ChooseFolder {
+            version: its_version,
+            option: its_option,
+        } => {
+            args.variant = flat::OnApprovalVariant::ChooseFolder;
+            args.version = *(&its_version.0);
+            args.option = Some(to.create_string(its_option));
         }
     }
     flat::OnApproval::create(to, &args)
@@ -2274,6 +2326,9 @@ pub(crate) fn on_account<'a>(
         phone_core::OnAccount::AlertTapped => {
             args.variant = flat::OnAccountVariant::AlertTapped;
         }
+        phone_core::OnAccount::AdditionTapped => {
+            args.variant = flat::OnAccountVariant::AdditionTapped;
+        }
         phone_core::OnAccount::LookAgain => {
             args.variant = flat::OnAccountVariant::LookAgain;
         }
@@ -2290,6 +2345,13 @@ pub(crate) fn on_account<'a>(
         phone_core::OnAccount::Delete(its_what) => {
             args.variant = flat::OnAccountVariant::Delete;
             args.what = Some(on_deleting(to, its_what));
+        }
+        phone_core::OnAccount::SetupAlertTapped => {
+            args.variant = flat::OnAccountVariant::SetupAlertTapped;
+        }
+        phone_core::OnAccount::SetupReturned { visit: its_visit } => {
+            args.variant = flat::OnAccountVariant::SetupReturned;
+            args.visit = *its_visit;
         }
     }
     flat::OnAccount::create(to, &args)
@@ -2589,9 +2651,27 @@ pub(crate) fn on_call<'a>(
 ) -> WIPOffset<flat::OnCall<'a>> {
     let mut args = flat::OnCallArgs::default();
     match from {
-        phone_core::OnCall::Begin(its_fonso) => {
+        phone_core::OnCall::Begin {
+            fonso: its_fonso,
+            language: its_language,
+        } => {
             args.variant = flat::OnCallVariant::Begin;
             args.fonso = Some(to.create_string(its_fonso.as_str()));
+            args.language = match its_language {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        phone_core::OnCall::Agree(its_text) => {
+            args.variant = flat::OnCallVariant::Agree;
+            args.text = Some(to.create_string(its_text));
+        }
+        phone_core::OnCall::Decline(its_text) => {
+            args.variant = flat::OnCallVariant::Decline;
+            args.text = Some(to.create_string(its_text));
+        }
+        phone_core::OnCall::NotNow => {
+            args.variant = flat::OnCallVariant::NotNow;
         }
         phone_core::OnCall::HangUp => {
             args.variant = flat::OnCallVariant::HangUp;
@@ -2706,13 +2786,158 @@ pub(crate) fn on_joining<'a>(
     flat::OnJoining::create(to, &args)
 }
 
-pub(crate) fn on_leaving(from: &phone_core::OnLeaving) -> flat::OnLeaving {
+pub(crate) fn on_leaving<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::OnLeaving,
+) -> WIPOffset<flat::OnLeaving<'a>> {
+    let mut args = flat::OnLeavingArgs::default();
     match from {
-        phone_core::OnLeaving::Ask => flat::OnLeaving::Ask,
-        phone_core::OnLeaving::Yes => flat::OnLeaving::Yes,
-        phone_core::OnLeaving::Anyway => flat::OnLeaving::Anyway,
-        phone_core::OnLeaving::Keep => flat::OnLeaving::Keep,
+        phone_core::OnLeaving::Ask => {
+            args.variant = flat::OnLeavingVariant::Ask;
+        }
+        phone_core::OnLeaving::Yes => {
+            args.variant = flat::OnLeavingVariant::Yes;
+        }
+        phone_core::OnLeaving::Anyway(its_review) => {
+            args.variant = flat::OnLeavingVariant::Anyway;
+            args.review = *its_review;
+        }
+        phone_core::OnLeaving::Keep => {
+            args.variant = flat::OnLeavingVariant::Keep;
+        }
     }
+    flat::OnLeaving::create(to, &args)
+}
+
+pub(crate) fn on_removal<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::OnRemoval,
+) -> WIPOffset<flat::OnRemoval<'a>> {
+    let mut args = flat::OnRemovalArgs::default();
+    match from {
+        phone_core::OnRemoval::SeesTheLine => {
+            args.variant = flat::OnRemovalVariant::SeesTheLine;
+        }
+        phone_core::OnRemoval::Open(its_number) => {
+            args.variant = flat::OnRemovalVariant::Open;
+            args.number = *its_number;
+        }
+        phone_core::OnRemoval::Dismiss(its_sheet) => {
+            args.variant = flat::OnRemovalVariant::Dismiss;
+            args.sheet = Some(in_devices_sheet(to, its_sheet));
+        }
+        phone_core::OnRemoval::Remove(its_displayed_actions) => {
+            args.variant = flat::OnRemovalVariant::Remove;
+            args.displayed_actions = Some(in_devices_displayed_actions(to, its_displayed_actions));
+        }
+        phone_core::OnRemoval::TryAgain(its_displayed_actions) => {
+            args.variant = flat::OnRemovalVariant::TryAgain;
+            args.displayed_actions = Some(in_devices_displayed_actions(to, its_displayed_actions));
+        }
+        phone_core::OnRemoval::Done(its_displayed_actions) => {
+            args.variant = flat::OnRemovalVariant::Done;
+            args.displayed_actions = Some(in_devices_displayed_actions(to, its_displayed_actions));
+        }
+        phone_core::OnRemoval::OpenTheList(its_displayed_actions) => {
+            args.variant = flat::OnRemovalVariant::OpenTheList;
+            args.displayed_actions = Some(in_devices_displayed_actions(to, its_displayed_actions));
+        }
+        phone_core::OnRemoval::OtherConnection(its_displayed_actions, its_number) => {
+            args.variant = flat::OnRemovalVariant::OtherConnection;
+            args.displayed_actions = Some(in_devices_displayed_actions(to, its_displayed_actions));
+            args.number = *its_number;
+        }
+        phone_core::OnRemoval::List(its_number) => {
+            args.variant = flat::OnRemovalVariant::List;
+            args.number = *its_number;
+        }
+    }
+    flat::OnRemoval::create(to, &args)
+}
+
+pub(crate) fn on_adding<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::OnAdding,
+) -> WIPOffset<flat::OnAdding<'a>> {
+    let mut args = flat::OnAddingArgs::default();
+    match from {
+        phone_core::OnAdding::Open {
+            camera: its_camera,
+            countries: its_countries,
+        } => {
+            args.variant = flat::OnAddingVariant::Open;
+            args.camera = *its_camera;
+            args.countries = if its_countries.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_countries.iter(), |to, it| country(to, it)))
+            };
+        }
+        phone_core::OnAdding::OpenPending { life: its_life } => {
+            args.variant = flat::OnAddingVariant::OpenPending;
+            args.life = *its_life;
+        }
+        phone_core::OnAdding::Shown {
+            life: its_life,
+            removal_drawn: its_removal_drawn,
+        } => {
+            args.variant = flat::OnAddingVariant::Shown;
+            args.life = *its_life;
+            args.removal_drawn = *its_removal_drawn;
+        }
+        phone_core::OnAdding::Scanned {
+            life: its_life,
+            text: its_text,
+        } => {
+            args.variant = flat::OnAddingVariant::Scanned;
+            args.life = *its_life;
+            args.text = Some(to.create_string(its_text.expose()));
+        }
+        phone_core::OnAdding::Typed {
+            life: its_life,
+            text: its_text,
+        } => {
+            args.variant = flat::OnAddingVariant::Typed;
+            args.life = *its_life;
+            args.text = Some(to.create_string(its_text.expose()));
+        }
+        phone_core::OnAdding::Camera {
+            life: its_life,
+            allowed: its_allowed,
+        } => {
+            args.variant = flat::OnAddingVariant::Camera;
+            args.life = *its_life;
+            args.allowed = *its_allowed;
+        }
+        phone_core::OnAdding::Press {
+            life: its_life,
+            button: its_button,
+        } => {
+            args.variant = flat::OnAddingVariant::Press;
+            args.life = *its_life;
+            args.button = *its_button;
+        }
+        phone_core::OnAdding::Close { life: its_life } => {
+            args.variant = flat::OnAddingVariant::Close;
+            args.life = *its_life;
+        }
+    }
+    flat::OnAdding::create(to, &args)
+}
+
+pub(crate) fn country<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::Country,
+) -> WIPOffset<flat::Country<'a>> {
+    let phone_core::Country {
+        code: its_code,
+        name: its_name,
+    } = from;
+    let args = flat::CountryArgs {
+        code: Some(to.create_string(its_code)),
+        name: Some(to.create_string(its_name)),
+    };
+    flat::Country::create(to, &args)
 }
 
 pub(crate) fn on_feature<'a>(
@@ -2741,6 +2966,9 @@ pub(crate) fn on_feature<'a>(
         crate::OnFeature::OnTop(its_page) => {
             args.variant = flat::OnFeatureVariant::OnTop;
             args.on_top_page = its_page.as_ref().map(|it| *it);
+        }
+        crate::OnFeature::Restored => {
+            args.variant = flat::OnFeatureVariant::Restored;
         }
     }
     flat::OnFeature::create(to, &args)
@@ -2872,6 +3100,19 @@ pub(crate) fn in_features_input<'a>(
             args.variant = flat::InFeaturesInputVariant::Restore;
             args.on_restore = Some(in_features_on_restore(to, its_on_restore));
         }
+        phone_all::Input::ComputerDevices(its_on_computer_devices) => {
+            args.variant = flat::InFeaturesInputVariant::ComputerDevices;
+            args.on_computer_devices =
+                Some(in_features_on_computer_devices(to, its_on_computer_devices));
+        }
+        phone_all::Input::Mail(its_on_mail) => {
+            args.variant = flat::InFeaturesInputVariant::Mail;
+            args.on_mail = Some(in_mail_on_mail(to, its_on_mail));
+        }
+        phone_all::Input::AllComputers(its_on_all_computers) => {
+            args.variant = flat::InFeaturesInputVariant::AllComputers;
+            args.on_all_computers = Some(in_features_on_all_computers(to, its_on_all_computers));
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -2991,6 +3232,10 @@ pub(crate) fn in_features_on_sign_ins<'a>(
         phone_all::OnSignIns::Read => {
             args.variant = flat::InFeaturesOnSignInsVariant::Read;
         }
+        phone_all::OnSignIns::RetryVault(its_computer) => {
+            args.variant = flat::InFeaturesOnSignInsVariant::RetryVault;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+        }
         phone_all::OnSignIns::Search(its_text) => {
             args.variant = flat::InFeaturesOnSignInsVariant::Search;
             args.text = Some(to.create_string(its_text));
@@ -3058,6 +3303,10 @@ pub(crate) fn in_features_on_secrets<'a>(
         phone_all::OnSecrets::Read => {
             args.variant = flat::InFeaturesOnSecretsVariant::Read;
         }
+        phone_all::OnSecrets::RetryVault(its_computer) => {
+            args.variant = flat::InFeaturesOnSecretsVariant::RetryVault;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+        }
         phone_all::OnSecrets::Search(its_text) => {
             args.variant = flat::InFeaturesOnSecretsVariant::Search;
             args.text = Some(to.create_string(its_text));
@@ -3069,6 +3318,10 @@ pub(crate) fn in_features_on_secrets<'a>(
         phone_all::OnSecrets::Revoke(its_row) => {
             args.variant = flat::InFeaturesOnSecretsVariant::Revoke;
             args.row = Some(in_secrets_row_key(to, its_row));
+        }
+        phone_all::OnSecrets::RevokeReported(its_report) => {
+            args.variant = flat::InFeaturesOnSecretsVariant::RevokeReported;
+            args.report = Some(in_secrets_report_key(to, its_report));
         }
         phone_all::OnSecrets::Delete(its_card) => {
             args.variant = flat::InFeaturesOnSecretsVariant::Delete;
@@ -3100,6 +3353,15 @@ pub(crate) fn in_features_on_secrets<'a>(
         phone_all::OnSecrets::Share(its_card) => {
             args.variant = flat::InFeaturesOnSecretsVariant::Share;
             args.card = Some(in_secrets_card_key(to, its_card));
+        }
+        phone_all::OnSecrets::Edit(its_card) => {
+            args.variant = flat::InFeaturesOnSecretsVariant::Edit;
+            args.card = Some(in_secrets_card_key(to, its_card));
+        }
+        phone_all::OnSecrets::OnEdit(its_seen_edit, its_on_edit) => {
+            args.variant = flat::InFeaturesOnSecretsVariant::OnEdit;
+            args.seen_edit = Some(in_secrets_seen_edit(to, its_seen_edit));
+            args.on_edit = Some(in_secrets_on_edit(to, its_on_edit));
         }
         phone_all::OnSecrets::Add => {
             args.variant = flat::InFeaturesOnSecretsVariant::Add;
@@ -3148,6 +3410,47 @@ pub(crate) fn in_features_on_secrets<'a>(
         }
     }
     flat::InFeaturesOnSecrets::create(to, &args)
+}
+
+pub(crate) fn in_secrets_on_edit<'a>(
+    to: &mut To<'a>,
+    from: &phone_secrets::OnEdit,
+) -> WIPOffset<flat::InSecretsOnEdit<'a>> {
+    let mut args = flat::InSecretsOnEditArgs::default();
+    match from {
+        phone_secrets::OnEdit::Website(its_field, its_text) => {
+            args.variant = flat::InSecretsOnEditVariant::Website;
+            args.field = *(&its_field.0);
+            args.text = Some(to.create_string(its_text));
+        }
+        phone_secrets::OnEdit::Left(its_field) => {
+            args.variant = flat::InSecretsOnEditVariant::Left;
+            args.field = *(&its_field.0);
+        }
+        phone_secrets::OnEdit::Add => {
+            args.variant = flat::InSecretsOnEditVariant::Add;
+        }
+        phone_secrets::OnEdit::Remove(its_field) => {
+            args.variant = flat::InSecretsOnEditVariant::Remove;
+            args.field = *(&its_field.0);
+        }
+        phone_secrets::OnEdit::CancelWebsites => {
+            args.variant = flat::InSecretsOnEditVariant::CancelWebsites;
+        }
+        phone_secrets::OnEdit::Replace => {
+            args.variant = flat::InSecretsOnEditVariant::Replace;
+        }
+        phone_secrets::OnEdit::CancelReplace => {
+            args.variant = flat::InSecretsOnEditVariant::CancelReplace;
+        }
+        phone_secrets::OnEdit::SaveWebsites => {
+            args.variant = flat::InSecretsOnEditVariant::SaveWebsites;
+        }
+        phone_secrets::OnEdit::ReplaceKey => {
+            args.variant = flat::InSecretsOnEditVariant::ReplaceKey;
+        }
+    }
+    flat::InSecretsOnEdit::create(to, &args)
 }
 
 pub(crate) fn in_secrets_edit<'a>(
@@ -3440,21 +3743,36 @@ pub(crate) fn in_features_on_hiring<'a>(
 ) -> WIPOffset<flat::InFeaturesOnHiring<'a>> {
     let mut args = flat::InFeaturesOnHiringArgs::default();
     match from {
-        phone_all::OnHiring::Look => {
+        phone_all::OnHiring::Look(its_picker) => {
             args.variant = flat::InFeaturesOnHiringVariant::Look;
+            args.picker = its_picker.as_ref().map(|it| in_features_picker(it));
         }
-        phone_all::OnHiring::Choose {
-            computer: its_computer,
-            is_workspace: its_is_workspace,
-            place: its_place,
-        } => {
-            args.variant = flat::InFeaturesOnHiringVariant::Choose;
-            args.computer = Some(to.create_string(its_computer.as_str()));
-            args.is_workspace = *its_is_workspace;
-            args.place = Some(to.create_string(its_place));
+        phone_all::OnHiring::Search { text: its_text } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Search;
+            args.text = Some(to.create_string(its_text));
         }
-        phone_all::OnHiring::ToPlaces => {
-            args.variant = flat::InFeaturesOnHiringVariant::ToPlaces;
+        phone_all::OnHiring::Project { id: its_id } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Project;
+            args.id = Some(to.create_string(its_id));
+        }
+        phone_all::OnHiring::Workspace { id: its_id } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Workspace;
+            args.workspace_id = match its_id {
+                Some(it) => Some(to.create_string(it)),
+                None => None,
+            };
+        }
+        phone_all::OnHiring::WorkspaceHead { id: its_id } => {
+            args.variant = flat::InFeaturesOnHiringVariant::WorkspaceHead;
+            args.id = Some(to.create_string(its_id));
+        }
+        phone_all::OnHiring::Make(its_value) => {
+            args.variant = flat::InFeaturesOnHiringVariant::Make;
+            args.value = Some(in_features_place_to_make(to, its_value));
+        }
+        phone_all::OnHiring::Computer { key: its_key } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Computer;
+            args.key = Some(to.create_string(its_key.as_str()));
         }
         phone_all::OnHiring::Typed {
             field: its_field,
@@ -3495,6 +3813,14 @@ pub(crate) fn in_features_on_hiring<'a>(
         phone_all::OnHiring::Another => {
             args.variant = flat::InFeaturesOnHiringVariant::Another;
         }
+        phone_all::OnHiring::Looks { open: its_open } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Looks;
+            args.open = *its_open;
+        }
+        phone_all::OnHiring::Kind { kind: its_kind } => {
+            args.variant = flat::InFeaturesOnHiringVariant::Kind;
+            args.kind = Some(to.create_string(its_kind));
+        }
         phone_all::OnHiring::Hire { page: its_page } => {
             args.variant = flat::InFeaturesOnHiringVariant::Hire;
             args.page = *its_page;
@@ -3507,6 +3833,14 @@ pub(crate) fn in_features_on_hiring<'a>(
         }
         phone_all::OnHiring::Seen => {
             args.variant = flat::InFeaturesOnHiringVariant::Seen;
+        }
+        phone_all::OnHiring::TryAgainOf { key: its_key } => {
+            args.variant = flat::InFeaturesOnHiringVariant::TryAgainOf;
+            args.key = Some(to.create_string(its_key));
+        }
+        phone_all::OnHiring::SeenOf { key: its_key } => {
+            args.variant = flat::InFeaturesOnHiringVariant::SeenOf;
+            args.key = Some(to.create_string(its_key));
         }
     }
     flat::InFeaturesOnHiring::create(to, &args)
@@ -3639,6 +3973,16 @@ pub(crate) fn in_features_on_automations<'a>(
 ) -> WIPOffset<flat::InFeaturesOnAutomations<'a>> {
     let mut args = flat::InFeaturesOnAutomationsArgs::default();
     match from {
+        phone_all::OnAutomations::Review {
+            computer: its_computer,
+            seen: its_seen,
+            action: its_action,
+        } => {
+            args.variant = flat::InFeaturesOnAutomationsVariant::Review;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+            args.seen = *its_seen;
+            args.action = in_features_review_action(its_action);
+        }
         phone_all::OnAutomations::Look(its_view) => {
             args.variant = flat::InFeaturesOnAutomationsVariant::Look;
             args.view = Some(in_automations_view(to, its_view));
@@ -3660,7 +4004,7 @@ pub(crate) fn in_features_on_automations<'a>(
         phone_all::OnAutomations::Press(its_automation, its_action) => {
             args.variant = flat::InFeaturesOnAutomationsVariant::Press;
             args.automation = Some(in_automations_automation_key(to, its_automation));
-            args.action = in_automations_action(its_action);
+            args.press_action = in_automations_action(its_action);
         }
         phone_all::OnAutomations::Confirm(its_question) => {
             args.variant = flat::InFeaturesOnAutomationsVariant::Confirm;
@@ -3835,6 +4179,14 @@ pub(crate) fn in_makeup_tap<'a>(
             args.id = Some(to.create_string(its_id));
             args.on = *its_on;
         }
+        phone_makeup::Tap::AbilityChanges {
+            id: its_id,
+            on: its_on,
+        } => {
+            args.variant = flat::InMakeupTapVariant::AbilityChanges;
+            args.id = Some(to.create_string(its_id));
+            args.on = *its_on;
+        }
         phone_makeup::Tap::Pick {
             ability: its_ability,
             section: its_section,
@@ -3902,6 +4254,16 @@ pub(crate) fn in_notices_does<'a>(
         }
         phone_notices::Does::Back => {
             args.variant = flat::InNoticesDoesVariant::Back;
+        }
+        phone_notices::Does::ReadAll(its_up_to) => {
+            args.variant = flat::InNoticesDoesVariant::ReadAll;
+            args.up_to = if its_up_to.is_empty() {
+                None
+            } else {
+                Some(vector(to, its_up_to.iter(), |to, it| {
+                    in_notices_read_up_to(to, it)
+                }))
+            };
         }
         phone_notices::Does::Dismiss(its_notice) => {
             args.variant = flat::InNoticesDoesVariant::Dismiss;
@@ -4009,6 +4371,25 @@ pub(crate) fn in_panel_on_panel<'a>(
         }
         phone_panel::OnPanel::TriesAgain => {
             args.variant = flat::InPanelOnPanelVariant::TriesAgain;
+        }
+        phone_panel::OnPanel::OpensChange(its_seen) => {
+            args.variant = flat::InPanelOnPanelVariant::OpensChange;
+            args.seen = *(&its_seen.0);
+        }
+        phone_panel::OnPanel::KeepsModel(its_seen) => {
+            args.variant = flat::InPanelOnPanelVariant::KeepsModel;
+            args.seen = *(&its_seen.0);
+        }
+        phone_panel::OnPanel::PressesChange {
+            seen: its_seen,
+            button: its_button,
+        } => {
+            args.variant = flat::InPanelOnPanelVariant::PressesChange;
+            args.seen = *(&its_seen.0);
+            args.button = Some(to.create_string(its_button));
+        }
+        phone_panel::OnPanel::ClosesChange => {
+            args.variant = flat::InPanelOnPanelVariant::ClosesChange;
         }
     }
     flat::InPanelOnPanel::create(to, &args)
@@ -4194,6 +4575,14 @@ pub(crate) fn in_features_on_connections<'a>(
         }
         phone_all::OnConnections::EndRule => {
             args.variant = flat::InFeaturesOnConnectionsVariant::EndRule;
+        }
+        phone_all::OnConnections::Signs(its_question) => {
+            args.variant = flat::InFeaturesOnConnectionsVariant::Signs;
+            args.question = *(&its_question.0);
+        }
+        phone_all::OnConnections::ClosesSheet(its_question) => {
+            args.variant = flat::InFeaturesOnConnectionsVariant::ClosesSheet;
+            args.question = *(&its_question.0);
         }
         phone_all::OnConnections::Choose(its_tool, its_on) => {
             args.variant = flat::InFeaturesOnConnectionsVariant::Choose;
@@ -4441,15 +4830,176 @@ pub(crate) fn in_features_on_restore<'a>(
     let mut args = flat::InFeaturesOnRestoreArgs::default();
     match from {
         phone_all::OnRestore::SetDone {
+            run: its_run,
             id: its_id,
             done: its_done,
         } => {
             args.variant = flat::InFeaturesOnRestoreVariant::SetDone;
+            args.run = Some(to.create_string(its_run));
             args.id = Some(to.create_string(its_id));
             args.done = *its_done;
         }
     }
     flat::InFeaturesOnRestore::create(to, &args)
+}
+
+pub(crate) fn in_features_on_computer_devices<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::OnComputerDevices,
+) -> WIPOffset<flat::InFeaturesOnComputerDevices<'a>> {
+    let mut args = flat::InFeaturesOnComputerDevicesArgs::default();
+    match from {
+        phone_all::OnComputerDevices::Save {
+            handle: its_handle,
+            name: its_name,
+        } => {
+            args.variant = flat::InFeaturesOnComputerDevicesVariant::Save;
+            args.handle = *its_handle;
+            args.name = Some(to.create_string(its_name));
+        }
+        phone_all::OnComputerDevices::Unpair { handle: its_handle } => {
+            args.variant = flat::InFeaturesOnComputerDevicesVariant::Unpair;
+            args.handle = *its_handle;
+        }
+        phone_all::OnComputerDevices::Confirm { handle: its_handle } => {
+            args.variant = flat::InFeaturesOnComputerDevicesVariant::Confirm;
+            args.handle = *its_handle;
+        }
+        phone_all::OnComputerDevices::Cancel { handle: its_handle } => {
+            args.variant = flat::InFeaturesOnComputerDevicesVariant::Cancel;
+            args.handle = *its_handle;
+        }
+        phone_all::OnComputerDevices::PairThem { handle: its_handle } => {
+            args.variant = flat::InFeaturesOnComputerDevicesVariant::PairThem;
+            args.handle = *its_handle;
+        }
+        phone_all::OnComputerDevices::Refresh => {
+            args.variant = flat::InFeaturesOnComputerDevicesVariant::Refresh;
+        }
+        phone_all::OnComputerDevices::Visible {
+            visible: its_visible,
+        } => {
+            args.variant = flat::InFeaturesOnComputerDevicesVariant::Visible;
+            args.visible = *its_visible;
+        }
+        phone_all::OnComputerDevices::AskAgain => {
+            args.variant = flat::InFeaturesOnComputerDevicesVariant::AskAgain;
+        }
+    }
+    flat::InFeaturesOnComputerDevices::create(to, &args)
+}
+
+pub(crate) fn in_mail_on_mail<'a>(
+    to: &mut To<'a>,
+    from: &phone_mail::OnMail,
+) -> WIPOffset<flat::InMailOnMail<'a>> {
+    let mut args = flat::InMailOnMailArgs::default();
+    match from {
+        phone_mail::OnMail::Back => {
+            args.variant = flat::InMailOnMailVariant::Back;
+        }
+        phone_mail::OnMail::Pressed(its_key) => {
+            args.variant = flat::InMailOnMailVariant::Pressed;
+            args.key = *its_key;
+        }
+        phone_mail::OnMail::Picked(its_key) => {
+            args.variant = flat::InMailOnMailVariant::Picked;
+            args.key = *its_key;
+        }
+        phone_mail::OnMail::Searched(its_text) => {
+            args.variant = flat::InMailOnMailVariant::Searched;
+            args.text = Some(to.create_string(its_text.as_str()));
+        }
+        phone_mail::OnMail::Touching(its_touches) => {
+            args.variant = flat::InMailOnMailVariant::Touching;
+            args.touches = *its_touches;
+        }
+        phone_mail::OnMail::AddRule(its_field) => {
+            args.variant = flat::InMailOnMailVariant::AddRule;
+            args.field = in_mailrules_field(its_field);
+        }
+        phone_mail::OnMail::RemoveRule(its_field) => {
+            args.variant = flat::InMailOnMailVariant::RemoveRule;
+            args.field = in_mailrules_field(its_field);
+        }
+        phone_mail::OnMail::TypedFrom(its_text) => {
+            args.variant = flat::InMailOnMailVariant::TypedFrom;
+            args.text = Some(to.create_string(its_text.as_str()));
+        }
+        phone_mail::OnMail::EndedFrom => {
+            args.variant = flat::InMailOnMailVariant::EndedFrom;
+        }
+        phone_mail::OnMail::RemoveFrom(its_address) => {
+            args.variant = flat::InMailOnMailVariant::RemoveFrom;
+            args.address = Some(to.create_string(its_address.as_str()));
+        }
+        phone_mail::OnMail::TypedSubject(its_text) => {
+            args.variant = flat::InMailOnMailVariant::TypedSubject;
+            args.text = Some(to.create_string(its_text.as_str()));
+        }
+        phone_mail::OnMail::SawEnd(its_key) => {
+            args.variant = flat::InMailOnMailVariant::SawEnd;
+            args.key = *its_key;
+        }
+        phone_mail::OnMail::Handled(its_number) => {
+            args.variant = flat::InMailOnMailVariant::Handled;
+            args.number = *its_number;
+        }
+    }
+    flat::InMailOnMail::create(to, &args)
+}
+
+pub(crate) fn in_features_on_all_computers<'a>(
+    to: &mut To<'a>,
+    from: &phone_all::OnAllComputers,
+) -> WIPOffset<flat::InFeaturesOnAllComputers<'a>> {
+    let mut args = flat::InFeaturesOnAllComputersArgs::default();
+    match from {
+        phone_all::OnAllComputers::Comes(its_at) => {
+            args.variant = flat::InFeaturesOnAllComputersVariant::Comes;
+            args.at = Some(in_computers_at(to, its_at));
+        }
+        phone_all::OnAllComputers::Leaves(its_at) => {
+            args.variant = flat::InFeaturesOnAllComputersVariant::Leaves;
+            args.at = Some(in_computers_at(to, its_at));
+        }
+        phone_all::OnAllComputers::Refresh => {
+            args.variant = flat::InFeaturesOnAllComputersVariant::Refresh;
+        }
+        phone_all::OnAllComputers::Unfold {
+            part: its_part,
+            is_open: its_is_open,
+        } => {
+            args.variant = flat::InFeaturesOnAllComputersVariant::Unfold;
+            args.part = Some(to.create_string(its_part));
+            args.is_open = *its_is_open;
+        }
+    }
+    flat::InFeaturesOnAllComputers::create(to, &args)
+}
+
+pub(crate) fn in_computers_at<'a>(
+    to: &mut To<'a>,
+    from: &phone_computers::At,
+) -> WIPOffset<flat::InComputersAt<'a>> {
+    let mut args = flat::InComputersAtArgs::default();
+    match from {
+        phone_computers::At::List => {
+            args.variant = flat::InComputersAtVariant::List;
+        }
+        phone_computers::At::Computer(its_computer) => {
+            args.variant = flat::InComputersAtVariant::Computer;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+        }
+        phone_computers::At::Parts(its_computer) => {
+            args.variant = flat::InComputersAtVariant::Parts;
+            args.computer = Some(to.create_string(its_computer.as_str()));
+        }
+        phone_computers::At::Updates => {
+            args.variant = flat::InComputersAtVariant::Updates;
+        }
+    }
+    flat::InComputersAt::create(to, &args)
 }
 
 pub(crate) fn answer<'a>(
@@ -4710,6 +5260,36 @@ pub(crate) fn approval_check(from: &phone_core::ApprovalCheck) -> flat::Approval
     }
 }
 
+pub(crate) fn content_report<'a>(
+    to: &mut To<'a>,
+    from: &phone_core::ContentReport,
+) -> WIPOffset<flat::ContentReport<'a>> {
+    let phone_core::ContentReport {
+        id: its_id,
+        reason: its_reason,
+        words: its_words,
+        note: its_note,
+    } = from;
+    let args = flat::ContentReportArgs {
+        id: Some(to.create_string(its_id)),
+        reason: report_reason(its_reason),
+        words: Some(to.create_string(its_words)),
+        note: Some(to.create_string(its_note)),
+    };
+    flat::ContentReport::create(to, &args)
+}
+
+pub(crate) fn report_reason(from: &phone_core::ReportReason) -> flat::ReportReason {
+    match from {
+        phone_core::ReportReason::Sexual => flat::ReportReason::Sexual,
+        phone_core::ReportReason::Hate => flat::ReportReason::Hate,
+        phone_core::ReportReason::Violence => flat::ReportReason::Violence,
+        phone_core::ReportReason::Illegal => flat::ReportReason::Illegal,
+        phone_core::ReportReason::Deceptive => flat::ReportReason::Deceptive,
+        phone_core::ReportReason::Other => flat::ReportReason::Other,
+    }
+}
+
 pub(crate) fn signal<'a>(
     to: &mut To<'a>,
     from: &phone_core::Signal,
@@ -4757,6 +5337,9 @@ pub(crate) fn signal<'a>(
         }
         phone_core::Signal::AccountAlert => {
             args.variant = flat::SignalVariant::AccountAlert;
+        }
+        phone_core::Signal::AdditionAlert => {
+            args.variant = flat::SignalVariant::AdditionAlert;
         }
         phone_core::Signal::ReviewAlert(its_review) => {
             args.variant = flat::SignalVariant::ReviewAlert;

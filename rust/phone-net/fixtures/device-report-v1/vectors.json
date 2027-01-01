@@ -1,0 +1,255 @@
+[
+  {
+    "name": "plain",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000001\",\"reason\":\"hate\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}"
+    },
+    "reply": {
+      "status": 204,
+      "body": "",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "emoji-line-break-quotes",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000002\",\"reason\":\"hate\",\"words\":\"An invented phrase. 🪁\\n\\\"A second line.\\\"\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"},\"note\":\"An invented note.\"}"
+    },
+    "reply": {
+      "status": 204,
+      "body": "",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "repeat",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000001\",\"reason\":\"hate\",\"words\":\"A different invented phrase.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}"
+    },
+    "reply": {
+      "status": 204,
+      "body": "",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "too-many-bytes",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000001\",\"reason\":\"hate\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}",
+      "trailing_spaces": 32622
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"report body exceeds 32 KiB\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "invalid-json",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{"
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"report must be strict JSON\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "object-required",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "[]"
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"report must be an object\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "duplicate-member",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000001\",\"reason\":\"hate\",\"reason\":\"other\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}"
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"report repeats a member\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "unknown-member",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000003\",\"reason\":\"hate\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"},\"extra\":\"invented\"}"
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"report has an unknown member\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "invalid-id",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"Example\",\"reason\":\"hate\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}"
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"invalid report id\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "invalid-reason",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000003\",\"reason\":\"invalid\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}"
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"invalid report reason\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "invalid-words",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000003\",\"reason\":\"hate\",\"words\":\" \",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}"
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"invalid report words\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "invalid-note",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000003\",\"reason\":\"hate\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"},\"note\":\"\\u0000\"}"
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"invalid report note\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "invalid-model",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000003\",\"reason\":\"hate\",\"words\":\"A made-up reply.\",\"model\":\"\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}"
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"invalid report model\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "invalid-app",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000003\",\"reason\":\"hate\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5\",\"build\":\"/\"}}"
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"invalid report app\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "query-not-allowed",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report?extra=invented",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000001\",\"reason\":\"hate\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}"
+    },
+    "reply": {
+      "status": 400,
+      "body": "{\"error\":\"invalid_request\",\"message\":\"report does not take query parameters\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "missing-authorization",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": null,
+      "body": "{\"id\":\"00000000000000000000000000000001\",\"reason\":\"hate\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}"
+    },
+    "reply": {
+      "status": 401,
+      "body": "{\"error\":\"auth_failed\",\"message\":\"missing Bearer token\"}",
+      "retry_after": null
+    }
+  },
+  {
+    "name": "daily-limit",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000015\",\"reason\":\"hate\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}"
+    },
+    "reply": {
+      "status": 429,
+      "body": "{\"error\":\"rate_limited\"}",
+      "retry_after": "82800"
+    }
+  },
+  {
+    "name": "store-unavailable",
+    "request": {
+      "method": "POST",
+      "path": "/v1/device/report",
+      "authorization": "Bearer <device-token>",
+      "body": "{\"id\":\"00000000000000000000000000000016\",\"reason\":\"hate\",\"words\":\"A made-up reply.\",\"model\":\"Example model\",\"app\":{\"version\":\"2.5.0\",\"build\":\"42\"}}"
+    },
+    "reply": {
+      "status": 503,
+      "body": "{\"error\":\"service_unavailable\"}",
+      "retry_after": "60"
+    }
+  }
+]

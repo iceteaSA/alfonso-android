@@ -1,6 +1,7 @@
 //! What the crate does, seen from outside.
 
 mod abilities;
+mod ability_changes;
 mod answers;
 mod corrected;
 mod disk;

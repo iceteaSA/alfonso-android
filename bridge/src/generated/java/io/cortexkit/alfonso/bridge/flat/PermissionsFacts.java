@@ -29,29 +29,70 @@ public final class PermissionsFacts extends Table {
 
   public io.cortexkit.alfonso.bridge.flat.PermissionsShown shown() { return shown(new io.cortexkit.alfonso.bridge.flat.PermissionsShown()); }
   public io.cortexkit.alfonso.bridge.flat.PermissionsShown shown(io.cortexkit.alfonso.bridge.flat.PermissionsShown obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PermissionsWords words() { return words(new io.cortexkit.alfonso.bridge.flat.PermissionsWords()); }
+  public io.cortexkit.alfonso.bridge.flat.PermissionsWords words(io.cortexkit.alfonso.bridge.flat.PermissionsWords obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPermissionsAsking asking() { return asking(new io.cortexkit.alfonso.bridge.flat.InPermissionsAsking()); }
-  public io.cortexkit.alfonso.bridge.flat.InPermissionsAsking asking(io.cortexkit.alfonso.bridge.flat.InPermissionsAsking obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPermissionsAsking asking(io.cortexkit.alfonso.bridge.flat.InPermissionsAsking obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalNotHere cannotSign() { return cannotSign(new io.cortexkit.alfonso.bridge.flat.InApprovalNotHere()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalNotHere cannotSign(io.cortexkit.alfonso.bridge.flat.InApprovalNotHere obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalNotHere cannotSign(io.cortexkit.alfonso.bridge.flat.InApprovalNotHere obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PermissionTrouble troubles(int j) { return troubles(new io.cortexkit.alfonso.bridge.flat.PermissionTrouble(), j); }
+  public io.cortexkit.alfonso.bridge.flat.PermissionTrouble troubles(io.cortexkit.alfonso.bridge.flat.PermissionTrouble obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int troublesLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.PermissionTrouble.Vector troublesVector() { return troublesVector(new io.cortexkit.alfonso.bridge.flat.PermissionTrouble.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.PermissionTrouble.Vector troublesVector(io.cortexkit.alfonso.bridge.flat.PermissionTrouble.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.LinkedHeading headings(int j) { return headings(new io.cortexkit.alfonso.bridge.flat.LinkedHeading(), j); }
+  public io.cortexkit.alfonso.bridge.flat.LinkedHeading headings(io.cortexkit.alfonso.bridge.flat.LinkedHeading obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int headingsLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.LinkedHeading.Vector headingsVector() { return headingsVector(new io.cortexkit.alfonso.bridge.flat.LinkedHeading.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.LinkedHeading.Vector headingsVector(io.cortexkit.alfonso.bridge.flat.LinkedHeading.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.AlsoEnds alsoEnds() { return alsoEnds(new io.cortexkit.alfonso.bridge.flat.AlsoEnds()); }
+  public io.cortexkit.alfonso.bridge.flat.AlsoEnds alsoEnds(io.cortexkit.alfonso.bridge.flat.AlsoEnds obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PermissionWarning warnings(int j) { return warnings(new io.cortexkit.alfonso.bridge.flat.PermissionWarning(), j); }
+  public io.cortexkit.alfonso.bridge.flat.PermissionWarning warnings(io.cortexkit.alfonso.bridge.flat.PermissionWarning obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int warningsLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.PermissionWarning.Vector warningsVector() { return warningsVector(new io.cortexkit.alfonso.bridge.flat.PermissionWarning.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.PermissionWarning.Vector warningsVector(io.cortexkit.alfonso.bridge.flat.PermissionWarning.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createPermissionsFacts(FlatBufferBuilder builder,
       int shownOffset,
+      int wordsOffset,
       int askingOffset,
-      int cannotSignOffset) {
-    builder.startTable(3);
+      int cannotSignOffset,
+      int troublesOffset,
+      int headingsOffset,
+      int alsoEndsOffset,
+      int warningsOffset) {
+    builder.startTable(8);
+    PermissionsFacts.addWarnings(builder, warningsOffset);
+    PermissionsFacts.addAlsoEnds(builder, alsoEndsOffset);
+    PermissionsFacts.addHeadings(builder, headingsOffset);
+    PermissionsFacts.addTroubles(builder, troublesOffset);
     PermissionsFacts.addCannotSign(builder, cannotSignOffset);
     PermissionsFacts.addAsking(builder, askingOffset);
+    PermissionsFacts.addWords(builder, wordsOffset);
     PermissionsFacts.addShown(builder, shownOffset);
     return PermissionsFacts.endPermissionsFacts(builder);
   }
 
-  public static void startPermissionsFacts(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startPermissionsFacts(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addShown(FlatBufferBuilder builder, int shownOffset) { builder.addOffset(0, shownOffset, 0); }
-  public static void addAsking(FlatBufferBuilder builder, int askingOffset) { builder.addOffset(1, askingOffset, 0); }
-  public static void addCannotSign(FlatBufferBuilder builder, int cannotSignOffset) { builder.addOffset(2, cannotSignOffset, 0); }
+  public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(1, wordsOffset, 0); }
+  public static void addAsking(FlatBufferBuilder builder, int askingOffset) { builder.addOffset(2, askingOffset, 0); }
+  public static void addCannotSign(FlatBufferBuilder builder, int cannotSignOffset) { builder.addOffset(3, cannotSignOffset, 0); }
+  public static void addTroubles(FlatBufferBuilder builder, int troublesOffset) { builder.addOffset(4, troublesOffset, 0); }
+  public static int createTroublesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startTroublesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addHeadings(FlatBufferBuilder builder, int headingsOffset) { builder.addOffset(5, headingsOffset, 0); }
+  public static int createHeadingsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startHeadingsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addAlsoEnds(FlatBufferBuilder builder, int alsoEndsOffset) { builder.addOffset(6, alsoEndsOffset, 0); }
+  public static void addWarnings(FlatBufferBuilder builder, int warningsOffset) { builder.addOffset(7, warningsOffset, 0); }
+  public static int createWarningsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startWarningsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endPermissionsFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // shown
+    builder.required(o, 6);  // words
     return o;
   }
 

@@ -3,15 +3,18 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use cortexkit_fed_client::StoreError;
 use cortexkit_fed_client::control::{RegistryStore as _, account_binding_for_pin};
 use cortexkit_fed_client::remote_pairing::PairingReceipt;
+use cortexkit_fed_client::{CredentialStore as _, StoreError};
 use fed_core::identity::PublicKey;
 use fed_core::pairing::display_safe;
-use fed_core::rdv::{DirectAddresses, PrivateSubnet, RegistryRow, direct_addresses};
+use fed_core::rdv::{
+    DirectAddresses, FED_SERVE_CAPABILITY, PrivateSubnet, RegistryRow, direct_addresses,
+};
 use phone_core::{AccountComputer, ComputerKey, Membership, PhoneAddress, Report};
+use phone_devices::{RosterDevice, RosterIdentity, RosterPlatform};
 use phone_join::{Event, Unfinished};
-use phone_store::{LibraryStore, ProofKey, Standing, computer_key};
+use phone_store::{LibraryStore, computer_key};
 use tokio::sync::mpsc::UnboundedSender;
 
 use crate::computer::{Shared, lock};
@@ -92,6 +95,11 @@ impl Members {
     pub fn has_links(&self, computer: ComputerKey, links: UnboundedSender<LinkOrder>) {
         lock(&self.links).insert(computer, links);
     }
+
+    /// The way to the task of its links, if there was ever an order for this computer.
+    pub fn links_to(&self, computer: &ComputerKey) -> Option<UnboundedSender<LinkOrder>> {
+        lock(&self.links).get(computer).cloned()
+    }
 }
 
 impl Shared {
@@ -102,10 +110,26 @@ impl Shared {
 
     /// The same by this roster. What counts, and in which order, is the library's rule.
     pub fn addresses_in(&self, roster: &Roster, computer: &ComputerKey) -> DirectAddresses {
+        self.addresses_out_of(
+            roster
+                .computers
+                .get(computer)
+                .map(|its| (&*its.learned, its.row.as_ref())),
+        )
+    }
+
+    /// The same for a computer of which only these addresses are known.
+    pub fn addresses_learned(&self, learned: &[String]) -> DirectAddresses {
+        self.addresses_out_of(Some((learned, None)))
+    }
+
+    fn addresses_out_of(
+        &self,
+        known: Option<(&[String], Option<&RegistryRow>)>,
+    ) -> DirectAddresses {
         let networks = lock(&self.members.networks);
-        let whereabouts = roster.computers.get(computer);
-        let addresses = whereabouts.map_or_else(DirectAddresses::default, |its| {
-            direct_addresses(&its.learned, its.row.as_ref(), &networks)
+        let addresses = known.map_or_else(DirectAddresses::default, |(learned, row)| {
+            direct_addresses(learned, row, &networks)
         });
         let more = (self.more_addresses)();
         if more.is_empty() {
@@ -180,27 +204,22 @@ impl Shared {
     pub async fn members_changed(self: &Arc<Self>) -> Result<(), StoreError> {
         let _turn = self.members.turn.lock().await;
         let store = self.store.clone();
-        let read = tokio::task::spawn_blocking(move || {
-            let to_delete = |key: &ProofKey| key.standing == Standing::ToDelete;
-            let keys = store.proof_keys().unwrap_or_default();
-            Ok::<_, StoreError>((Roster::read(&store)?, keys.iter().any(to_delete)))
-        });
+        let read = tokio::task::spawn_blocking(move || Roster::read(&store));
         let read = read.await;
-        let (new, are_keys_over) = read.map_err(|error| StoreError::Backend(Box::new(error)))??;
+        let new = read.map_err(|error| StoreError::Backend(Box::new(error)))??;
         let before = std::mem::replace(&mut *lock(&self.members.newest), new.clone());
         self.tells_the_links();
-        // The end of a pairing gives up its keys for the proof.
-        let is_gone = |computer| !new.computers.contains_key(computer);
-        let has_lost_one = before.computers.keys().any(is_gone);
+        // A new pairing with the same computer can retire the proof kept for its previous departure.
+        let pairings_changed = new.membership.pairings != before.membership.pairings;
         if new.membership != before.membership {
             self.outlet.tell(Report::Membership(new.membership));
             // Before the first list of the account, nobody knows whom it has.
             if lock(&self.told_account).is_some() {
-                self.tells_the_account().await;
+                self.tells_the_account(None).await;
             }
         }
-        if has_lost_one && are_keys_over {
-            self.outlet.tell(Report::ProofKeysAreOver);
+        if pairings_changed {
+            self.proofs.report_retirements().await;
         }
         Ok(())
     }
@@ -209,18 +228,37 @@ impl Shared {
     pub async fn has_a_list(self: &Arc<Self>) {
         {
             let _turn = self.members.turn.lock().await;
-            self.tells_the_account().await;
+            self.removals.has_verified_list();
+            self.tells_the_account(self.removals.registry_epoch()).await;
         }
         // The account may have removed a computer whose answer was still missing, and a name can be another one.
         self.tells_what_is_unanswered().await;
     }
 
-    /// Tells which computers of the account aren't paired, if that is new. Whoever calls it has the turn.
-    async fn tells_the_account(&self) {
-        let read = self.with_store(|store| {
-            let binding = account_binding(store)?;
+    /// A removal session may start after the first list, but must never pick up rows from before a reconnect.
+    pub async fn refresh_removal_registry(&self) {
+        let _turn = self.members.turn.lock().await;
+        if let Some(epoch) = self.removals.registry_epoch() {
+            self.tells_the_account(Some(epoch)).await;
+        }
+    }
+
+    /// Tells which computers of the account aren't paired, and the full roster when a verified reading is due.
+    /// Whoever calls it has the turn.
+    async fn tells_the_account(&self, registry_epoch: Option<u64>) {
+        let read = self.with_store(move |store| {
+            let (account, pin) = store.account_pin().ok()??;
+            let binding = account_binding_for_pin(&account, &pin);
             let own = store.device_keys().ok()??.public().to_hex();
             let rows = store.listed_devices(&binding).ok()?;
+            let registry = registry_epoch.map(|epoch| {
+                let full = rows
+                    .iter()
+                    .filter(|row| row.x25519_pubkey_hex != own)
+                    .filter_map(removal_row)
+                    .collect();
+                (epoch, account, full)
+            });
             let mut computers: Vec<_> = (rows.iter())
                 .filter(|row| takes_phones(row) && row.x25519_pubkey_hex != own)
                 .filter_map(|row| {
@@ -242,10 +280,10 @@ impl Shared {
                     let name = shown.trim();
                     (!name.is_empty()).then(|| name.to_owned())
                 });
-            Some((computers, name))
+            Some((computers, name, registry))
         });
         // What couldn't be read is told with the next list.
-        let Some(Some((mut computers, own_name))) = read.await else {
+        let Some(Some((mut computers, own_name, registry))) = read.await else {
             return;
         };
         if let Some(name) = own_name {
@@ -263,6 +301,9 @@ impl Shared {
         if told.as_ref() != Some(&computers) {
             *told = Some(computers.clone());
             self.outlet.tell(Report::AccountComputers(computers));
+        }
+        if let Some((epoch, account, rows)) = registry {
+            self.removals.registry(&self.outlet, epoch, account, rows);
         }
     }
 
@@ -293,6 +334,24 @@ impl Shared {
             self.outlet.tell(Report::Joining(event));
         }
     }
+}
+
+pub(crate) fn removal_row(row: &RegistryRow) -> Option<RosterDevice> {
+    // Older rows can lack an enrollment. Without it there is no way to distinguish a replacement using the same keys.
+    let identity = RosterIdentity::new(
+        &row.x25519_pubkey_hex,
+        &row.ed25519_pubkey_hex,
+        &row.enrollment_id,
+    )?;
+    RosterDevice::new(
+        identity,
+        &row.name,
+        RosterPlatform::from_registry(&row.platform),
+        row.last_seen_ms.as_str(),
+        row.capabilities
+            .iter()
+            .any(|capability| capability == FED_SERVE_CAPABILITY),
+    )
 }
 
 /// What stands in the place of a name with nothing in it to read.

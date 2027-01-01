@@ -1,6 +1,0 @@
-sheet “Runner”  0,64 320x576
-button “Close”  262,96 44x44
-heading “Runner”  132,108 55.7x19.7
-    132,108 55.7x19.7 Runner
-one of several “Model Runner”, chosen  16,150 288x50
-    64,164.7 101x21 Model Runner

@@ -19,6 +19,8 @@ data class AppFacts(
      * nothing.
      */
     val lacks: List<Lacks>,
+    /** The vault lists have instructions to show even if no paired computer offers a vault. */
+    val hasVaultHold: Boolean,
     /** The phone's storage is full, and the last attempt to write something has failed. The next write tries again. */
     val storageFull: Boolean,
     /**
@@ -73,6 +75,13 @@ data class AppFacts(
     /** The phone signs out, or a computer is removed. It goes before every other page, also before `joining`. */
     val leaving: LeavingFacts?,
     /**
+     * Removing a computer that the person has lost, sold or given away from their account, with the lists of the keys
+     * that it had.
+     */
+    val removal: RemovalFacts,
+    /** The offer and the sheet for adding a computer with one code. */
+    val adding: AddingFacts,
+    /**
      * Why the phone can't get a connection to its account although it still belongs to it. Nothing is thrown away for
      * it, and a computer at home still answers. "Sign in again" is [Kind.Leave].
      */
@@ -108,6 +117,12 @@ data class AppFacts(
      * one that waits or runs already.
      */
     val waits: Waits?,
+    /**
+     * What the background scheduler knows about telling removed computers that this phone has left. It doesn't name a
+     * computer and isn't something to show. Like [AppFacts.waits], it only calls for a job while the app is in the
+     * back.
+     */
+    val departureWork: DepartureWork?,
     /** What was settled from here a moment ago. An alert about it goes away now, without waiting for the computer. */
     val settled: List<NeedsKey>,
     /**
@@ -121,6 +136,15 @@ data class AppFacts(
      */
     val told: AllTold,
 )
+
+/** A separate reason for the same Android job that sends waiting messages. */
+enum class DepartureWork {
+    /** The account's store hasn't been read. Keep any existing job and its retry delay until the answer is known. */
+    Reading,
+
+    /** There is a departure that can be tried now. */
+    Ready,
+}
 
 /** Entries this computer cannot provide. */
 data class Lacks(

@@ -1,20 +1,18 @@
 button “Back”  14,38 44x44
+button “How limits work”  302,38 44x44
 heading “Budgets”  148,50 63.7x19.7
     148,50 63.7x19.7 Budgets
 button “No limit counts OpenRouter: 214 calls this month, and nobody said how it is paid.”  16,92 328x87
     32,104 271x63 in 3 lines No limit counts OpenRouter: 214 calls this month, and nobody said how it is paid.
-heading “By computer, BY COMPUTER”  22,207 100.3x18
-    22,207 100.3x18 BY COMPUTER
-text “home-pc, No report yet”  16,233 328x63
-    82,245 64.3x21 home-pc
-    82,266 75.7x18 No report yet
-text “Today”  32,296 34.7x18
-    32,296 34.7x18 Today
-text “—”  32,318 12.3x21
-    32,318 12.3x21 —
-text “This month”  190,296 65x18
-    190,296 65x18 This month
-text “—”  190,318 12.3x21
-    190,318 12.3x21 —
-button “Quotas”  25.3,383 45.3x20
-    25.3,383 45.3x20 Quotas
+heading “Computers, COMPUTERS”  22,207 86.7x18
+    22,207 86.7x18 COMPUTERS
+text “Today, Month”  186,207 152x18
+    219,207 35x18 Today
+    289.7,207 38.3x18 Month
+text “Today not reported, This month not reported, home-pc, —, —, No report yet”  16,233 328x59
+    80,243 64.3x21 home-pc
+    243.3,254.3 10.7x16.3 —
+    317.3,254.3 10.7x16.3 —
+    80,264 75.7x18 No report yet
+button “Subscriptions are on Quotas”  16,304 328x50
+    32,318.7 204.7x21 Subscriptions are on Quotas

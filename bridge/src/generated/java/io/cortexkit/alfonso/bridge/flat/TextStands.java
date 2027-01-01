@@ -33,45 +33,49 @@ public final class TextStands extends Table {
   public io.cortexkit.alfonso.bridge.flat.Part section(io.cortexkit.alfonso.bridge.flat.Part obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean hasLine() { return 0 != __offset(10); }
   public long line() { int o = __offset(10); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public int columns(int j) { int o = __offset(12); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
-  public int columnsLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
+  public boolean hasChanged() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public int columns(int j) { int o = __offset(14); return o != 0 ? bb.get(__vector(o) + j * 1) & 0xFF : 0; }
+  public int columnsLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
   public ByteVector columnsVector() { return columnsVector(new ByteVector()); }
-  public ByteVector columnsVector(ByteVector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
-  public ByteBuffer columnsAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
-  public ByteBuffer columnsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public ByteVector columnsVector(ByteVector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer columnsAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer columnsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
   public io.cortexkit.alfonso.bridge.flat.InWordsStyledText head(int j) { return head(new io.cortexkit.alfonso.bridge.flat.InWordsStyledText(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InWordsStyledText head(io.cortexkit.alfonso.bridge.flat.InWordsStyledText obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int headLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InWordsStyledText head(io.cortexkit.alfonso.bridge.flat.InWordsStyledText obj, int j) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int headLength() { int o = __offset(16); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector headVector() { return headVector(new io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector headVector(io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector headVector(io.cortexkit.alfonso.bridge.flat.InWordsStyledText.Vector obj) { int o = __offset(16); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createTextStands(FlatBufferBuilder builder,
       int variant,
       long count,
       int sectionOffset,
       long line,
+      boolean hasChanged,
       int columnsOffset,
       int headOffset) {
-    builder.startTable(6);
+    builder.startTable(7);
     TextStands.addLine(builder, line);
     TextStands.addCount(builder, count);
     TextStands.addHead(builder, headOffset);
     TextStands.addColumns(builder, columnsOffset);
     TextStands.addSection(builder, sectionOffset);
+    TextStands.addHasChanged(builder, hasChanged);
     TextStands.addVariant(builder, variant);
     return TextStands.endTextStands(builder);
   }
 
-  public static void startTextStands(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startTextStands(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addCount(FlatBufferBuilder builder, long count) { builder.addLong(1, count, 0L); }
   public static void addSection(FlatBufferBuilder builder, int sectionOffset) { builder.addOffset(2, sectionOffset, 0); }
   public static void addLine(FlatBufferBuilder builder, long line) { builder.addLong(3, line, 0L); }
-  public static void addColumns(FlatBufferBuilder builder, int columnsOffset) { builder.addOffset(4, columnsOffset, 0); }
+  public static void addHasChanged(FlatBufferBuilder builder, boolean hasChanged) { builder.addBoolean(4, hasChanged, false); }
+  public static void addColumns(FlatBufferBuilder builder, int columnsOffset) { builder.addOffset(5, columnsOffset, 0); }
   public static int createColumnsVector(FlatBufferBuilder builder, byte[] data) { return builder.createByteVector(data); }
   public static int createColumnsVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startColumnsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
-  public static void addHead(FlatBufferBuilder builder, int headOffset) { builder.addOffset(5, headOffset, 0); }
+  public static void addHead(FlatBufferBuilder builder, int headOffset) { builder.addOffset(6, headOffset, 0); }
   public static int createHeadVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startHeadVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endTextStands(FlatBufferBuilder builder) {

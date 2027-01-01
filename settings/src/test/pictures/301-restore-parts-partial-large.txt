@@ -1,0 +1,18 @@
+sheet “Only part of the backup was restored”  0,104.3 360x715.7
+heading “Only part of the backup was restored”  22,130.3 316x84.7
+    22,130.3 316x84.7 in 2 lines Only part of the backup was restored
+text “Credential Vault, Back”  6,231 348x61
+    22,243 201x37 Credential Vault
+    280.7,243.7 57.3x35.3 Back
+text “Automations, Automations needs a newer version of itself first., Waiting”  6,292.7 348x165
+    22,304.7 161.7x37 Automations
+    22,341.7 217x104 in 3 lines Automations needs a newer version of itself first.
+    251,357.3 87x35.3 Waiting
+text “Part of the backup”  6,458.3 348x61
+    22,470.3 232x37 Part of the backup
+text “Fonsos and Projects, Connected Devices has a problem with a sign-in or a key., Left out”  6,520 348x202
+    22,532 214.7x74 in 2 lines Fonsos and Projects
+    22,606 214.7x104 in 3 lines Connected Devices has a problem with a sign-in or a key.
+    248.7,603.3 89.3x35.3 Left out
+button “Open sign-ins, Fonsos and Projects, Open sign-ins”  22,727.3 162.7x37.3
+    22,727.3 162.7x37.3 Open sign-ins

@@ -234,10 +234,11 @@ struct Flight {
 /// The app around the crate: what is on its storage, and what the person types.
 #[derive(Default)]
 struct Phone {
-    lines: BTreeMap<SavingId, Vec<u8>>,
     memory: Option<Vec<u8>>,
     /// What the storage still has to do, in its order.
     storage: Vec<Order>,
+    deferred: Vec<Order>,
+    queued: Vec<Call>,
     to_seal: Vec<(SavingId, ToSeal)>,
     registers: Vec<ComputerKey>,
     to_sign: Option<(SheetId, String)>,
@@ -249,9 +250,7 @@ struct Phone {
 struct History {
     seals: BTreeSet<SavingId>,
     signed: BTreeSet<String>,
-    /// When each saving was sealed, and what goes out for it.
-    deposits: BTreeMap<String, (Millis, String)>,
-    given_up: BTreeSet<SavingId>,
+    deposits: BTreeMap<String, String>,
     /// What the person has said yes to.
     revokes: Vec<String>,
 }
@@ -299,7 +298,7 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
                 .map(|card| (card.key.name.to_string(), card.key.incarnation.to_string()))
                 .collect();
             let said_before = all.page(now).said.len();
-            if is_waiting(&all, now) && random.once_in(12) {
+            if is_waiting(&all) && random.once_in(12) {
                 // Nobody looks at the phone for a day.
                 now += DAY;
             }
@@ -310,7 +309,7 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
             };
             let does = match random.below(3) {
                 0 if is_asked => 8,
-                0 if is_waiting(&all, now) => 16,
+                0 if is_waiting(&all) => 16,
                 1 if phone.to_sign.is_some() => 25,
                 _ => random.below(26),
             };
@@ -368,7 +367,7 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
                         phone.has_value = true;
                         *count.entry("a form").or_default() += 1;
                         // The wiping of an earlier form has come before the typing.
-                        phone.storage.extend(orders_but_wipe(&mut all));
+                        phone.deferred.extend(orders_but_wipe(&mut all));
                     }
                 }
                 14 => {
@@ -390,12 +389,11 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
                         Some(Sheet::Add(form)) => form.saving_id,
                         _ => None,
                     };
-                    let line = all.page(now).saving.pop().map(|one| one.id);
-                    if let Some(id) = form.or(line) {
+                    if let Some(id) = form {
                         if random.once_in(3) {
                             all.start_over(&id);
                         } else {
-                            all.try_again(&id, now);
+                            all.try_again(&id);
                         }
                     }
                 }
@@ -423,15 +421,14 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
                             world.takes(own, &flight.call);
                         }
                     }
-                    let (lines, memory) = (phone.lines, phone.memory);
+                    let memory = phone.memory;
                     phone = Phone {
-                        lines: lines.clone(),
                         memory: memory.clone(),
                         ..Phone::default()
                     };
                     all = Secrets::new();
                     all.set_computers(paired_with(is_second), now);
-                    all.restore(memory.as_deref(), lines.into_iter().collect(), now);
+                    all.restore(memory.as_deref());
                     for index in 0..3 {
                         if index != 1 || is_second {
                             all.session(&key(index), true, now);
@@ -440,7 +437,7 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
                     all.open(now);
                     *count.entry("a new start").or_default() += 1;
                 }
-                _ => all.tick(now),
+                _ => {}
             }
 
             // The phone does what it was told, each part at its own pace.
@@ -455,24 +452,10 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
                     }
                     false => Err(CantSeal::Empty(Field::Key)),
                 };
-                all.sealed(&id, sealed, now);
+                all.sealed(&id, sealed);
             }
             if random.once_in(2) && !phone.storage.is_empty() {
-                let fails = random.once_in(8);
                 match phone.storage.remove(0) {
-                    Order::Keep(id, bytes) => {
-                        if !fails {
-                            phone.lines.insert(id.clone(), bytes);
-                        }
-                        all.kept(&id, !fails, now);
-                    }
-                    Order::Forget(id) => {
-                        if !fails {
-                            phone.lines.remove(&id);
-                            history.given_up.insert(id.clone());
-                        }
-                        all.forgotten(&id, !fails);
-                    }
                     Order::Remember(bytes) => phone.memory = Some(bytes),
                     other => panic!("not for the storage: {other:?}"),
                 }
@@ -531,7 +514,10 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
             }
 
             // Everything that comes out is looked at.
-            for order in all.orders() {
+            for order in std::mem::take(&mut phone.deferred)
+                .into_iter()
+                .chain(all.orders())
+            {
                 match order {
                     Order::Ask(call) => flights.push(Flight { call, answer: None }),
                     Order::Change(call) => {
@@ -555,26 +541,19 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
                                 *count.entry("a delete").or_default() += 1;
                             }
                             "secret.deposit" => {
-                                let id = asked["deposit_id"].as_str().unwrap().to_owned();
-                                let own =
-                                    (0..3).find(|index| key(*index) == call.computer).unwrap();
-                                assert_eq!(asked["member_id"], vault(own), "another vault");
-                                let saving = SavingId(id.as_str().into());
-                                assert!(phone.lines.contains_key(&saving), "it isn't written down");
-                                assert!(!history.given_up.contains(&saving), "it was given up");
-                                let text = call.params.as_str().to_owned();
-                                if history.deposits.contains_key(&id) {
-                                    *count.entry("the same bytes again").or_default() += 1;
-                                }
-                                *count.entry("sealed bytes sent").or_default() += 1;
-                                let (since, first) =
-                                    history.deposits.entry(id).or_insert((now, text.clone()));
-                                assert_eq!(*first, text, "other bytes under the same id");
-                                assert!(now < *since + DAY, "after a day");
+                                phone.queued.push(call);
+                                continue;
                             }
                             _ => {}
                         }
                         flights.push(Flight { call, answer: None });
+                    }
+                    Order::Withdraw(id) => {
+                        if let Some(at) = phone.queued.iter().position(|call| call.id == id) {
+                            let withdrawn = phone.queued.remove(at);
+                            all.ended(withdrawn.id, End::NotSent, clocks(now));
+                            *count.entry("withdrawn before leaving").or_default() += 1;
+                        }
                     }
                     Order::Register(computer) => phone.registers.push(computer),
                     Order::Seal(id, to_seal) => {
@@ -583,13 +562,39 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
                         phone.to_seal.push((id, *to_seal));
                     }
                     Order::Wipe => phone.has_value = false,
-                    order @ (Order::Keep(..) | Order::Forget(_) | Order::Remember(_)) => {
+                    order @ Order::Remember(_) => {
                         phone.storage.push(order);
                     }
                     Order::Sign(sheet, statement) => {
                         phone.to_sign = Some((sheet, statement.request_id().to_owned()));
                     }
                 }
+            }
+            if !phone.queued.is_empty() && random.once_in(2) {
+                let call = phone.queued.remove(0);
+                let asked = params(&call);
+                let id = asked["deposit_id"].as_str().unwrap().to_owned();
+                let on_form = match all.sheet() {
+                    Some(Sheet::Add(form)) => form.saving_id,
+                    _ => None,
+                };
+                assert_eq!(
+                    on_form,
+                    Some(SavingId(id.as_str().into())),
+                    "after the form is closed no deposit leaves"
+                );
+                assert!(all.may_dispatch(call.id));
+                let own = (0..3).find(|index| key(*index) == call.computer).unwrap();
+                assert_eq!(asked["member_id"], vault(own), "another vault");
+                let text = call.params.as_str().to_owned();
+                if history.deposits.contains_key(&id) {
+                    *count.entry("the same bytes again").or_default() += 1;
+                }
+                assert_eq!(
+                    *history.deposits.entry(id).or_insert_with(|| text.clone()),
+                    text
+                );
+                flights.push(Flight { call, answer: None });
             }
 
             let page = all.page(now);
@@ -635,6 +640,7 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
         ("deleted", 100),
         ("a seal", 500),
         ("the same bytes again", 100),
+        ("withdrawn before leaving", 20),
         ("removed", 200),
         ("removing", 500),
         ("a new start", 500),
@@ -651,13 +657,7 @@ fn whatever_happens_nothing_goes_wrong_that_nobody_would_notice() {
 
 /// What a sheet that closed has left, without its order to wipe: the person types only after that is done.
 fn orders_but_wipe(all: &mut Secrets) -> Vec<Order> {
-    let orders = all.orders();
-    assert!(
-        (orders.iter())
-            .all(|order| matches!(order, Order::Wipe | Order::Remember(_) | Order::Forget(_))),
-        "{orders:?}"
-    );
-    orders
+    all.orders()
         .into_iter()
         .filter(|order| *order != Order::Wipe)
         .collect()
@@ -730,10 +730,10 @@ fn a_random_elsewhere_password_can_change_lose_an_answer_or_lose_the_capability(
 }
 
 /// Whether a saving waits for its next try.
-fn is_waiting(all: &Secrets, now: Millis) -> bool {
+fn is_waiting(all: &Secrets) -> bool {
     match all.sheet() {
         Some(Sheet::Add(form)) => matches!(form.saving, Saving::Waits(_)),
-        _ => (all.page(now).saving.iter()).any(|one| one.why.is_some()),
+        _ => false,
     }
 }
 

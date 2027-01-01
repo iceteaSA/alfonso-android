@@ -1,0 +1,44 @@
+{
+  "paired": {
+    "counts": {
+      "approving": "counts",
+      "fingerprint": "256b1be32745d1d1c9d49121cc87bc451c4f2dfa756d89b4c910afaeb6258ae0"
+    },
+    "waits": {
+      "approving": "waits",
+      "fingerprint": "256b1be32745d1d1c9d49121cc87bc451c4f2dfa756d89b4c910afaeb6258ae0"
+    },
+    "not_listed": {
+      "approving": "not_listed",
+      "fingerprint": "256b1be32745d1d1c9d49121cc87bc451c4f2dfa756d89b4c910afaeb6258ae0"
+    },
+    "not_known": {
+      "approving": "not_known",
+      "fingerprint": "256b1be32745d1d1c9d49121cc87bc451c4f2dfa756d89b4c910afaeb6258ae0"
+    },
+    "no_key": {
+      "approving": "no_key"
+    }
+  },
+  "local": {
+    "counts": {
+      "approving": "counts",
+      "fingerprint": "550baec2e009d8c4ba938306605e9c55657d613e13ee25e208736c90567b6d88"
+    },
+    "waits": {
+      "approving": "waits",
+      "fingerprint": "550baec2e009d8c4ba938306605e9c55657d613e13ee25e208736c90567b6d88"
+    },
+    "not_listed": {
+      "approving": "not_listed",
+      "fingerprint": "550baec2e009d8c4ba938306605e9c55657d613e13ee25e208736c90567b6d88"
+    },
+    "not_known": {
+      "approving": "not_known",
+      "fingerprint": "550baec2e009d8c4ba938306605e9c55657d613e13ee25e208736c90567b6d88"
+    },
+    "no_key": {
+      "approving": "no_key"
+    }
+  }
+}

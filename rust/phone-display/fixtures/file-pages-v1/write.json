@@ -1,0 +1,65 @@
+{
+  "name": "file-page-example",
+  "tool": "write",
+  "input": {
+    "path": "src/new.txt",
+    "content": "a new example\n"
+  },
+  "isError": false,
+  "record": {
+    "outcome": "success",
+    "fileCount": 1,
+    "modifiedCount": 0,
+    "createdCount": 1,
+    "deletedCount": 0,
+    "movedCount": 0,
+    "addedLines": 1,
+    "removedLines": 0,
+    "path": "src/new.txt",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef"
+  },
+  "detail": {
+    "schema": "aft/files-detail/1",
+    "revision": 1,
+    "files": [
+      {
+        "change": "created",
+        "path": "src/new.txt",
+        "diff": "--- /dev/null\n+++ b/src/new.txt\n@@ -0,0 +1 @@\n+a new example\n"
+      }
+    ],
+    "savedText": "a new example\n",
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "path": "src/new.txt"
+  },
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "Write",
+        "subtitle": "Applied · 1 change · +1 −0"
+      }
+    },
+    {
+      "component": "Rows",
+      "props": {
+        "rows": [
+          {
+            "label": "src/new.txt",
+            "open": "file:src/new.txt"
+          }
+        ]
+      }
+    },
+    {
+      "component": "FileContent",
+      "props": {
+        "path": "src/new.txt",
+        "text": "a new example\n"
+      }
+    }
+  ]
+}

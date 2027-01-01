@@ -11,4 +11,5 @@ dependencies {
     api(project(":ui"))
     implementation(project(":ui:things"))
     implementation(project(":words"))
+    implementation(libs.androidx.activity.compose)
 }

@@ -6,7 +6,7 @@ text “0 1 2, 3 4 5”  32,224.3 296x48
     32,224.3 296x48 012 345
 text “Check that studio shows the same code, and confirm it there.”  22,298.3 316x121
     22,298.3 316x121 in 3 lines Check that studio shows the same code, and confirm it there.
-button “The codes match”  16,632 328x52
-    71.7,639.7 216.7x37 The codes match
-button “The codes don’t match”  16,694 328x86
-    36,700 263x74 in 2 lines The codes don’t match
+button “The codes match”  16,599 328x67
+    71.7,614 216.7x37 The codes match
+button “The codes don’t match”  16,676 328x104
+    61,691 238x74 in 2 lines The codes don’t match

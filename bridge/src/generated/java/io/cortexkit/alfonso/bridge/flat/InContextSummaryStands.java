@@ -9,15 +9,17 @@ public final class InContextSummaryStands {
   public static final int WaitsForAccount = 1;
   public static final int WaitsForSignIn = 2;
   public static final int WaitsForModel = 3;
-  public static final int Waits = 4;
-  public static final int Paused = 5;
-  public static final int PausedAfterFailure = 6;
-  public static final int NoModel = 7;
-  public static final int Finished = 8;
-  public static final int Stopped = 9;
-  public static final int StoppedByAChange = 10;
+  public static final int WaitsForSpendLimit = 4;
+  public static final int WaitsForSpendCheck = 5;
+  public static final int Waits = 6;
+  public static final int Paused = 7;
+  public static final int PausedAfterFailure = 8;
+  public static final int NoModel = 9;
+  public static final int Finished = 10;
+  public static final int Stopped = 11;
+  public static final int StoppedByAChange = 12;
 
-  public static final String[] names = { "Running", "WaitsForAccount", "WaitsForSignIn", "WaitsForModel", "Waits", "Paused", "PausedAfterFailure", "NoModel", "Finished", "Stopped", "StoppedByAChange", };
+  public static final String[] names = { "Running", "WaitsForAccount", "WaitsForSignIn", "WaitsForModel", "WaitsForSpendLimit", "WaitsForSpendCheck", "Waits", "Paused", "PausedAfterFailure", "NoModel", "Finished", "Stopped", "StoppedByAChange", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -6,6 +6,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.MemberComputer
 import io.cortexkit.alfonso.bridge.WaitingOn
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.signed.SyncedVersion
 
 /** A computer that is paired with this phone. */
@@ -50,10 +51,7 @@ data class RowKey internal constructor(
 @JvmInline
 value class SheetId internal constructor(val number: Long)
 
-/**
- * Which saving something is about. It stays the same over a new start of the app, so the storage keeps its line under
- * it.
- */
+/** Which saving the open form is about. The vault sees the same id on each attempt. */
 @JvmInline
 value class SavingId internal constructor(val text: String)
 
@@ -67,8 +65,6 @@ data class Page(
     val silent: List<At>,
     /** Why nothing can be changed from this phone. Then nothing on the page offers it either. */
     val noChanges: NoChanges?,
-    /** What a saving still under way is waiting for. */
-    val saving: List<StillSaving>,
     /** The list. `null` until there's one. */
     val list: Shown?,
     /** The list is being read. */
@@ -117,10 +113,18 @@ data class Shown(
     val elsewhere: List<Elsewhere>,
     /** Passwords reported by other computers when their own lists aren't known. */
     val programsElsewhere: List<ProgramElsewhere>,
+    /**
+     * What other computers say that they allowed, one section for each of them. The page's vault can't check any of it,
+     * so it stands apart from the permissions on the cards. **An empty list doesn't mean that there's no such
+     * permission.**
+     */
+    val reported: List<ReportedBy>,
     /** So many rows can't be shown. */
     val unreadable: Long,
     /** There's no secret at all, whatever is searched for. */
     val isEmpty: Boolean,
+    /** The page's vault couldn't read which revocations still need confirmation from another computer. */
+    val shownGrantsIncomplete: Boolean,
 )
 
 /** A password row reported by another vault, identified by both computer and name. */
@@ -177,10 +181,24 @@ data class Card(
     val others: List<OnOther>,
     /** So many permissions can't be shown. Then nobody can say that no Fonso may use it. */
     val unreadable: Long,
+    /** Computers that still have an older value of it, or the one that this computer waits for. */
+    val onTheWay: List<Sentence>,
+    /** "Edit…". `null` if this phone can't change it at all. */
+    val edit: EditButton?,
     /** "Keep on one computer" and "Share again". */
     val keeping: Keeping,
     /** "Delete". */
     val delete: Delete,
+)
+
+/** The button that opens the page of a saved key. */
+data class EditButton(
+    /** What it says. */
+    val label: Sentence,
+    /** It can be tapped now. */
+    val can: Boolean,
+    /** Why not, if there's something to say about it. */
+    val why: Sentence?,
 )
 
 /** How it stands with keeping a secret on one computer only, and with sharing it again. */
@@ -356,6 +374,10 @@ data class Row(
     val usedAt: Long?,
     /** The HTTP methods that an automation is limited to. */
     val methods: List<String>,
+    /**
+     * It covers fewer websites than the secret does, because some were added since. This names those that it covers.
+     */
+    val covers: Sentence?,
     /** The permission covers signing in, not only filling the login. */
     val signIn: Boolean,
     /** The program that it's for. */
@@ -365,6 +387,94 @@ data class Row(
     /** "Revoke" is there. */
     val canRevoke: Boolean,
 )
+
+/** The permissions that one other computer says it allowed. */
+data class ReportedBy(
+    /** The computer that says so. */
+    val computer: ReportedComputer,
+    /** The secrets there, by name. One with the same name on a card is another one. */
+    val secrets: List<ReportedSecret>,
+)
+
+/** A computer that reports permissions. */
+data class ReportedComputer(
+    /** Which one, with its name from the pairing or from the account. It needn't be paired with this phone. */
+    val member: MemberComputer,
+    /** The end of its fingerprint. It's there when the computer has no name, or when another one has the same. */
+    val mark: String?,
+)
+
+/** One secret of a computer that reports permissions for it. */
+data class ReportedSecret(
+    /** Its name there. */
+    val name: String,
+    /** The permissions, each in a row of its own. */
+    val rows: List<ReportedRow>,
+)
+
+/** Which report a tap on "Revoke" is about, and in which reading of which vault it stood. */
+@ConsistentCopyVisibility
+data class ReportKey internal constructor(
+    /** The computer from whose list the report comes. Its vault is asked to end the permission. */
+    val vault: ComputerKey,
+    /** The reading of that list. A tap on a row of an earlier one does nothing. */
+    val reading: Long,
+    /** The vault of the computer that says it allowed this. */
+    val computer: String,
+    /** The id of the permission. */
+    val id: String,
+    /** The digest of its signed record. */
+    val digest: String,
+)
+
+/** One permission that another computer says it allowed. */
+data class ReportedRow(
+    /** For "Revoke". */
+    val key: ReportKey,
+    /** Who may use the secret there. */
+    val holder: Holder,
+    /** What for, and for how long. */
+    val scope: ReportedScope,
+    /** What is known of ending it. */
+    val state: ReportState,
+    /** "Revoke" is there. */
+    val canRevoke: Boolean,
+)
+
+/** How far a reported permission reaches. */
+data class ReportedScope(
+    /** For how long. */
+    val lasts: Lasts,
+    /** When it ends. */
+    val endsAt: Long?,
+    /** The HTTP methods that it's limited to. Empty without a limit. */
+    val methods: List<String>,
+    /** It covers signing in. */
+    val signIn: Boolean,
+    /** The program that it's for. */
+    val program: Program?,
+    /**
+     * The installation of the automation, only when nothing else tells this permission from another one on the page.
+     */
+    val install: String?,
+)
+
+/**
+ * What is known of ending a reported permission. **None of these says that it has ended:** only its own computer could.
+ */
+enum class ReportState {
+    /** Nobody has asked for it, as far as this phone knows. */
+    Reported,
+
+    /** The request is on its way. */
+    Asking,
+
+    /** The vault has begun to end it. It may still work on the other computer. */
+    Started,
+
+    /** Nobody knows whether the request has arrived. */
+    NotKnown,
+}
 
 /** Who may use a secret. A name for the id has the caller. */
 sealed interface Holder {
@@ -515,18 +625,6 @@ sealed interface ChangeBlocked {
     data object ChooseVersionFirst : ChangeBlocked
 }
 
-/** A secret that is still being saved, for the line at the top of the page. */
-data class StillSaving(
-    /** For `Secrets::try_again` and `Secrets::start_over`. */
-    val id: SavingId,
-    /** The name that it gets. */
-    val name: String,
-    /** Where. */
-    val computer: At,
-    /** Why it hasn't been saved yet. `null` while it's on its way. */
-    val why: Why?,
-)
-
 /** Something that has ended, for the page to say once. */
 data class Said(
     /** For `Secrets::put_away`. */
@@ -565,7 +663,10 @@ sealed interface Ended {
     /** The permission had ended already. */
     data object RevokedBefore : Ended
 
-    /** It couldn't be saved for a day. The bytes are gone. */
+    /** The vault surely hasn't begun to end a permission that another computer reports. */
+    data object RevocationNotStarted : Ended
+
+    /** After the last attempt ended, the vault's list didn't have the secret. */
     data object NotSaved : Ended
 
     /** It was saved, and somebody has deleted it since. */
@@ -573,6 +674,9 @@ sealed interface Ended {
 
     /** The person has left its page, and then the vault refused it. The bytes are gone. */
     data class SavingRefused(val why: Why) : Ended
+
+    /** The person has left the page of a saved key, and nobody knows whether their change was saved. */
+    data class LeftUnclear(val sentence: Sentence) : Ended
 
     /** Keeping it on this computer only has ended like this. */
     data class KeptOnOne(val end: KeepEnd) : Ended
@@ -631,6 +735,9 @@ sealed interface Sheet {
     /** The question before a "Revoke". */
     data class Revoke(val revokeQuestion: RevokeQuestion) : Sheet
 
+    /** The question before a "Revoke" of a permission that another computer reports. */
+    data class RevokeReported(val reportQuestion: ReportQuestion) : Sheet
+
     /** The question before a "Delete". */
     data class Delete(val deleteQuestion: DeleteQuestion) : Sheet
 
@@ -639,6 +746,9 @@ sealed interface Sheet {
 
     /** A new secret. */
     data class Add(val formPage: FormPage) : Sheet
+
+    /** Changing the websites of a saved key, or the key itself. It takes the place of the whole page. */
+    data class Edit(val editPage: EditPage) : Sheet
 
     /** The key that an automation waits for. */
     data class Service(val servicePage: ServicePage) : Sheet
@@ -658,6 +768,27 @@ data class RevokeQuestion(
     val isHere: Boolean,
     /** So many versions of it end together. */
     val versions: Long,
+)
+
+/** The question before the page's vault is asked to end a permission that another computer reports. */
+data class ReportQuestion(
+    /** For `Secrets::confirm`. */
+    val id: SheetId,
+    /** The secret on the other computer. */
+    val name: String,
+    /** Who loses it. */
+    val holder: Holder,
+    /** The computer that says it allowed this. */
+    val computer: ReportedComputer,
+    /** The computer whose vault is asked. */
+    val vault: At,
+    /** That vault has a secret of its own with the same name, and nothing happens to it. */
+    val hasSameName: Boolean,
+    /**
+     * Which one it is, when the page has another report for the same secret and holder. `null` when there's nothing to
+     * confuse.
+     */
+    val scope: ReportedScope?,
 )
 
 /** The question before a secret is deleted. */
@@ -828,11 +959,8 @@ sealed interface Saving {
     /** It's being saved. */
     data object Under : Saving
 
-    /** It isn't saved yet, for this reason. "Try again" sends the same bytes, "Start over" throws them away. */
+    /** The save wasn't confirmed. "Try again" sends the same bytes; "Start over" throws them away. */
     data class Waits(val why: Why) : Saving
-
-    /** The bytes are being thrown away. */
-    data object StartingOver : Saving
 }
 
 /** The form for a new secret. */

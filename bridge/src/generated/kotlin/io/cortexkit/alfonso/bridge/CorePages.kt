@@ -15,8 +15,8 @@ import io.cortexkit.alfonso.bridge.join.Secret
 import io.cortexkit.alfonso.bridge.join.SignInWith
 import io.cortexkit.alfonso.bridge.outbox.FileId
 import io.cortexkit.alfonso.bridge.outbox.FileTrouble
-import io.cortexkit.alfonso.bridge.outbox.Message
 import io.cortexkit.alfonso.bridge.outbox.MessageId
+import io.cortexkit.alfonso.bridge.question.AgainAction
 
 /**
  * The page of one question, approval or card of the account, of a document or the notes on it, or of the permissions.
@@ -96,6 +96,11 @@ sealed interface OpenPage {
     /** What may be done without asking, in this form. Its page is [View.Permissions]. */
     data class Permissions(val form: PermissionsForm) : OpenPage {
         override fun toString() = "Permissions(..)"
+    }
+
+    /** The new-device request offered over setup, by the handle of that offer. */
+    data class SetupRequest(val handle: Long) : OpenPage {
+        override fun toString() = "SetupRequest(..)"
     }
 }
 
@@ -316,6 +321,12 @@ sealed interface OnAccount {
      */
     data object AlertTapped : OnAccount
 
+    /**
+     * An alert that a computer was added was tapped. Show the bell. Its card comes over it if exactly one addition
+     * waits.
+     */
+    data object AdditionTapped : OnAccount
+
     /** "Try again" or "Check again", also on the page of a card. */
     data object LookAgain : OnAccount
 
@@ -336,6 +347,15 @@ sealed interface OnAccount {
      * [OnJoining.Returned].
      */
     data class Delete(val what: OnDeleting) : OnAccount
+
+    /** An account alert was tapped over setup. It can only lead to a new-device request, not the bell. */
+    data object SetupAlertTapped : OnAccount
+
+    /** The phone returned to setup after really leaving the app. */
+    data class SetupReturned(
+        /** Distinguishes the list of this visit from older ones. */
+        val visit: Long,
+    ) : OnAccount
 }
 
 /**
@@ -420,6 +440,16 @@ sealed interface OnQuestion {
 
     /** The person doesn't want to put it off any more. */
     data object TakeBack : OnQuestion
+
+    /** Show the note field for an action on a closed question, or confirm it once the field is shown. */
+    data class Again(val page: Long, val action: AgainAction, val confirm: Boolean) : OnQuestion {
+        override fun toString() = "Again(..)"
+    }
+
+    /** Close the note field without sending. */
+    data class CancelAgain(val page: Long) : OnQuestion {
+        override fun toString() = "CancelAgain(..)"
+    }
 
     /** The person dismisses the question. It takes two taps, like the answer. */
     data class Dismiss(val page: Long) : OnQuestion {
@@ -546,6 +576,16 @@ sealed interface OnApproval {
      * They want the card to be read again, its text to be opened again, or what the ticks allow to be asked for again.
      */
     data object LookAgain : OnApproval
+
+    /** They choose a folder without answering the card. */
+    data class ChooseFolder(
+        /** The version of the page on which the folder was shown. */
+        val version: io.cortexkit.alfonso.bridge.approval.Version,
+        /** The option id for the folder. */
+        val option: String,
+    ) : OnApproval {
+        override fun toString() = "ChooseFolder(..)"
+    }
 }
 
 /**
@@ -638,8 +678,7 @@ data class InField(
 }
 
 /**
- * What the person does with a message or a post that hasn't arrived for sure. Its
- * [Message.offers][io.cortexkit.alfonso.bridge.outbox.Message.offers] say which of them there are.
+ * What the person does with a message or a post that hasn't arrived for sure. Its `offers` say which of them there are.
  */
 enum class OnMessage {
     /** Don't wait for the next try. */
@@ -660,8 +699,7 @@ enum class OnMessage {
      * its reply is [End.Done], the message has only stopped, and nothing has touched the field. The screen then gives
      * the second one by itself, as if the person had tapped it. So the words come at a moment that the screen knows,
      * and can't be overwritten by what the person types meanwhile. **It does the same when it opens a chat with a
-     * message that has stopped as [Why.TakenBack][io.cortexkit.alfonso.bridge.outbox.Why.TakenBack]:** the app had
-     * ended in between.
+     * message that has stopped as `TakenBack`:** the app had ended in between.
      */
     Edit,
 
@@ -672,7 +710,7 @@ enum class OnMessage {
 /** The content of [View.Rooms]: what the person has posted and what the rooms don't show yet. */
 data class RoomsFacts(
     /** The posts in their order. */
-    val posts: List<Message>,
+    val posts: List<RoomPost>,
     /** Posts of another version of the app, whose words this one can't read. They can only be deleted. */
     val unreadable: List<MessageId>,
 )

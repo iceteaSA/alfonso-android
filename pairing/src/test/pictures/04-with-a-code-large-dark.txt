@@ -1,0 +1,13 @@
+button “Settings”  298,42 44x44
+heading “Set up your computer”  22,100 316x90
+    22,100 316x90 in 2 lines Set up your computer
+text “Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit.”  22,204 316x242
+    22,204 316x242 in 6 lines Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit.
+button “Share the link”  16,462 328x67
+    93.7,477 172.7x37 Share the link
+button “Copy the link”  16,539 328x67
+    98.3,554 163.3x37 Copy the link
+text “Set up Alfonso on the new computer. It then shows a code to scan, and the same code as 12 digits. Is Alfonso there already? Open it there, choose Computers, then Add a phone.”  22,624 316x87
+    22,624 316x322.7 in 8 lines Set up Alfonso on the new computer. It then shows a code to scan, and the same code as 12 digits. Is Alfonso there already? Open it there, choose Computers, then Add a phone.
+button “Sign out”  16,713 328x67
+    128,728 104.3x37 Sign out

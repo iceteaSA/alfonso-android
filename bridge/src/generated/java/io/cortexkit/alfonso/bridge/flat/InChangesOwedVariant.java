@@ -6,15 +6,16 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InChangesOwedVariant {
   private InChangesOwedVariant() { }
   public static final int NoticeRead = 0;
-  public static final int NoticeDismissed = 1;
-  public static final int NoticeMuted = 2;
-  public static final int RoomRead = 3;
-  public static final int PostSettled = 4;
-  public static final int CardAllowed = 5;
-  public static final int SenderKeys = 6;
-  public static final int Here = 7;
+  public static final int NoticesRead = 1;
+  public static final int NoticeDismissed = 2;
+  public static final int NoticeMuted = 3;
+  public static final int RoomRead = 4;
+  public static final int PostSettled = 5;
+  public static final int CardAllowed = 6;
+  public static final int SenderKeys = 7;
+  public static final int Here = 8;
 
-  public static final String[] names = { "NoticeRead", "NoticeDismissed", "NoticeMuted", "RoomRead", "PostSettled", "CardAllowed", "SenderKeys", "Here", };
+  public static final String[] names = { "NoticeRead", "NoticesRead", "NoticeDismissed", "NoticeMuted", "RoomRead", "PostSettled", "CardAllowed", "SenderKeys", "Here", };
 
   public static String name(int e) { return names[e]; }
 }

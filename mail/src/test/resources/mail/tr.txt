@@ -1,0 +1,217 @@
+the list, and the computer that looks doesn't answer
+    E-posta
+    Mira bu adreslere gelen yeni e-postalardan haberdar olur ve bunları okuyabilir.
+    - billing@example.com >
+      Kimden: ada@example.org, konuda “Invoice” geçiyor
+      ! Birch yanıt vermiyor. Alfonso bu adresi o bilgisayardan kontrol eder.
+    - repairs@example.com >
+      Tüm yeni e-postalar
+      ! Birch yanıt vermiyor. Alfonso bu adresi o bilgisayardan kontrol eder.
+    [Adres ata…]
+
+a problem: Mail is closed
+    E-posta
+    Mira bu adreslere gelen yeni e-postalardan haberdar olur ve bunları okuyabilir.
+    - billing@example.com >
+      Kimden: ada@example.org, konuda “Invoice” geçiyor
+      Son kontrol: 09:41
+    - repairs@example.com >
+      Tüm yeni e-postalar
+      ! Birch bilgisayarında Mail uygulaması kapalı. O bilgisayarda Mail’i açıp yeni e-postaları almasını bekleyin.
+    [Adres ata…]
+
+a problem: the limit, until tomorrow
+    E-posta
+    Mira bu adreslere gelen yeni e-postalardan haberdar olur ve bunları okuyabilir.
+    - billing@example.com >
+      Kimden: ada@example.org, konuda “Invoice” geçiyor
+      ! Google’ın günlük sınırına ulaşıldı. Alfonso’nun bir sonraki kontrolü yarın, saat 09:41.
+    - repairs@example.com >
+      Tüm yeni e-postalar
+      Son kontrol: 09:41
+    [Adres ata…]
+
+a problem: Mira works elsewhere now
+    E-posta
+    Mira bu adreslere gelen yeni e-postalardan haberdar olur ve bunları okuyabilir.
+    - billing@example.com >
+      Kimden: ada@example.org, konuda “Invoice” geçiyor
+      ! Mira artık Oak bilgisayarında çalışıyor. Bu e-postalar yalnızca Birch bilgisayarındaki Gmail’de var.
+    - repairs@example.com >
+      Tüm yeni e-postalar
+      Son kontrol: 09:41
+    [Adres ata…]
+
+a problem: macOS doesn't allow it
+    E-posta
+    Mira bu adreslere gelen yeni e-postalardan haberdar olur ve bunları okuyabilir.
+    - billing@example.com >
+      Kimden: ada@example.org, konuda “Invoice” geçiyor
+      Son kontrol: 09:41
+    - repairs@example.com >
+      Tüm yeni e-postalar
+      !! Birch bilgisayarında macOS henüz e-postaları okuma izni vermedi. O bilgisayarda Alfonso’yu açıp izin verin.
+    [Adres ata…]
+
+mail may have been missed
+    E-posta
+    Mira bu adreslere gelen yeni e-postalardan haberdar olur ve bunları okuyabilir.
+    - billing@example.com >
+      Kimden: ada@example.org, konuda “Invoice” geçiyor
+      ! Alfonso bazı e-postaları kaçırmış olabilir.
+      [Gmail’i aç]
+      [Kontrol ettim]
+    - repairs@example.com >
+      Tüm yeni e-postalar
+      ! Alfonso bazı e-postaları kaçırmış olabilir.
+      [Kontrol ettim]
+    [Adres ata…]
+
+the limit waits for a computer that is off
+    E-posta
+    Mira bu adreslere gelen yeni e-postalardan haberdar olur ve bunları okuyabilir.
+    ! Alfonso bağlantı kuramıyor: Oak. Erişim kısıtlaması orada doğrulanana kadar Mira posta kutularını hâlâ bütünüyle okuyabilir.
+    - billing@example.com >
+      Tüm yeni e-postalar
+      ! Bekliyor. Tamamlamak için açın: Oak
+    [Adres ata…]
+
+the limit waits for two updates
+    E-posta
+    Mira bu adreslere gelen yeni e-postalardan haberdar olur ve bunları okuyabilir.
+    ! CortexKit güncellenmeli: Oak ve studio. Erişim kısıtlaması orada doğrulanana kadar Mira posta kutularını hâlâ bütünüyle okuyabilir.
+    - billing@example.com >
+      Tüm yeni e-postalar
+      ! Bekliyor. Tamamlamak için CortexKit’i güncelleyin: Oak ve studio
+    [Adres ata…]
+
+the limit waits for a computer that this phone doesn't know
+    E-posta
+    Mira bu adreslere gelen yeni e-postalardan haberdar olur ve bunları okuyabilir.
+    ! Başka bir bilgisayar erişim kısıtlamasını henüz doğrulamadı. O zamana kadar Mira oradaki posta kutularını hâlâ bütünüyle okuyabilir.
+    - billing@example.com >
+      Tüm yeni e-postalar
+      ! Bekliyor. Başka bir bilgisayar bunu birazdan doğrulayacak.
+    [Adres ata…]
+
+the list to pick from
+    Adres ata
+    search: Adres ara
+    - billing@example.com >
+    - billing@example.com
+      Birch bilgisayarındakini kullanın
+    - billing@example.com
+      Gmail’dekini kullanın
+    - garden@example.net
+      Mira Birch bilgisayarında çalışıyor. Bu e-postalar yalnızca Oak bilgisayarındaki Mail uygulamasında var.
+    - office@example.net
+      Birch bilgisayarındaki Mail uygulamasında iki kez var
+    - office@example.net
+      Birch bilgisayarındaki Mail uygulamasında iki kez var
+    - only@example.com
+      Mira Birch bilgisayarında çalışıyor. Bu e-postalar yalnızca Oak bilgisayarındaki Gmail’de var.
+    - reason0@example.com
+      Birch bilgisayarında Mail uygulaması kapalı
+    - reason1@example.com
+      Bu adres okunamıyor
+    - reason2@example.com
+      Birch bilgisayarına ulaşılamıyor
+    - reason3@example.com
+      Birch bilgisayarında CortexKit yazılımını güncelleyin
+    - reason4@example.com
+      Daha sonraki bir sürümle gelecek
+    - reason5@example.com
+      Bu adres kontrol edilemiyor
+    - repairs@example.com
+      Bu adres zaten Mira için atanmış
+    - shared@example.net >
+      Office · Birch
+    - shared@example.net >
+      Orders · Birch
+    - studio@example.com >
+      Şu anda Cedar bildirim alıyor
+    Birch bilgisayarındaki Mail uygulamasında bu adresi kullanan “Office” adlı iki hesap var. Mail uygulamasında birine başka bir ad verin, sonra onu burada seçin.
+    [E-posta hesabı bağla…]
+    Apple Mail için hesabı Birch bilgisayarındaki Mail uygulamasına ekleyin.
+
+the list to pick from: closed, not allowed, not readable
+    Adres ata
+    search: Adres ara
+    - billing@example.com >
+    Mail uygulaması kapalı: Birch. Bu yüzden oradaki adresler listede yok. Mail’i orada açın.
+    macOS henüz e-postaları okuma izni vermedi: Oak. Orada Alfonso’yu açıp izin verin.
+    Alfonso adresleri kontrol edemedi: studio.
+    [E-posta hesabı bağla…]
+    Apple Mail için hesabı Birch bilgisayarındaki Mail uygulamasına ekleyin.
+
+a new address with a rule, its end seen
+    Mira için adres ata
+    billing@example.com
+    | *Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.*
+    | Tarayıcı, dosyalar, komutlar ve kendi eklediğiniz sunucular bu kısıtlamadan etkilenmez. Mira adlı Fonsonun sohbetlerindeki e-postalar orada kalır.
+    Gelen e-posta kuralı [Hangi e-postalar sayılır?]
+    Kimden: (ada@example.org x) Adres ekle
+    Konuda geçen: Invoice
+    Alfonso bu adrese gelen, göndereni ada@example.org olan ve konusunda “Invoice” geçen yeni bir e-posta bulduğunda Mira haberdar olur ve e-postayı okuyabilir. Bu kural, aynı adrese gelen diğer e-postalar için bildirim veya okuma izni vermez. Ekler dahil değil.
+    [Erişimi sınırla ve ata ✓]
+
+a new address that another Fonso has, and the access gets limited
+    Mira için adres ata
+    billing@example.com
+    | Şu anda bu e-postalardan Cedar haberdar oluyor. Adresi yeniden atadığınızda Cedar bu e-postalardan artık haberdar olmaz ve bunları açamaz. Sohbetlerinde zaten olanlar kalır.
+    | *Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.*
+    | Tarayıcı, dosyalar, komutlar ve kendi eklediğiniz sunucular bu kısıtlamadan etkilenmez. Mira adlı Fonsonun sohbetlerindeki e-postalar orada kalır.
+    Gelen e-posta kuralı [Hangi e-postalar sayılır?]
+    [Kural ekle: Kimden / Konuda geçen]
+    Alfonso bu adrese gelen yeni bir e-posta bulduğunda Mira haberdar olur ve e-postayı okuyabilir. Ekler dahil değil.
+    [Mira adlı Fonsoya ata ✓]
+
+the answer got lost
+    Mira için adres ata
+    billing@example.com
+    | *Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.*
+    | Tarayıcı, dosyalar, komutlar ve kendi eklediğiniz sunucular bu kısıtlamadan etkilenmez. Mira adlı Fonsonun sohbetlerindeki e-postalar orada kalır.
+    Gelen e-posta kuralı [Hangi e-postalar sayılır?]
+    [Kural ekle: Kimden / Konuda geçen]
+    Alfonso bu adrese gelen yeni bir e-posta bulduğunda Mira haberdar olur ve e-postayı okuyabilir. Ekler dahil değil.
+    Bu değişiklik yapılmamış olabilir. Alfonso kontrol ediyor.
+    (Erişimi sınırla ve ata ✓)
+
+nobody could say what became of it
+    Mira için adres ata
+    billing@example.com
+    | *Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.*
+    | Tarayıcı, dosyalar, komutlar ve kendi eklediğiniz sunucular bu kısıtlamadan etkilenmez. Mira adlı Fonsonun sohbetlerindeki e-postalar orada kalır.
+    Gelen e-posta kuralı [Hangi e-postalar sayılır?]
+    [Kural ekle: Kimden / Konuda geçen]
+    Alfonso bu adrese gelen yeni bir e-posta bulduğunda Mira haberdar olur ve e-postayı okuyabilir. Ekler dahil değil.
+    Alfonso bu değişikliğin yapılıp yapılmadığını bilmiyor.
+    [Yeniden kontrol et]
+    (Erişimi sınırla ve ata ✓)
+
+an assigned address with a problem
+    E-posta
+    repairs@example.com
+    ! Birch bilgisayarında Mail uygulaması kapalı. O bilgisayarda Mail’i açıp yeni e-postaları almasını bekleyin.
+    Son kontrol: 09:41
+    Gelen e-posta kuralı [Hangi e-postalar sayılır?]
+    [Kural ekle: Kimden / Konuda geçen]
+    Alfonso bu adrese gelen yeni bir e-posta bulduğunda Mira haberdar olur ve e-postayı okuyabilir. Ekler dahil değil.
+    [Atamayı kaldır…]
+
+unassign while the computer that looks doesn't answer
+    billing@example.com adresinin ataması kaldırılsın mı?
+    Mira bu adrese gelen e-postalardan artık haberdar olmaz ve bunları açamaz. Sohbetlerinde zaten olanlar kalır. Posta kutusunun tamamına erişimi kendiliğinden geri gelmez.
+    Birch bunu yeniden bağlandığında öğrenir.
+    [Atamayı kaldır]
+    [Vazgeç]
+
+what counts
+    Bu adres “Kime” veya “Cc” alanında olmalıdır.
+    “Kimden” alanındaki bilgi e-postanın kendisinden gelir. E-postayı kimin yazdığını kanıtlamaz.
+    Alfonso konu kuralı için e-postanın içeriğine değil, konu satırına bakar.
+    Bir e-posta daha eskilerini alıntılayabilir. Mira bu alıntıları da görür.
+    Gelen kutusuna taşınan bir e-posta yeni sayılabilir. Alfonso kontrol etmeden başka yere taşınan bir e-posta ise kaçırılabilir.
+    Google her e-postayı erişime açmaz.
+    Bu kurallar Alfonso’nun kendi e-posta araçları için geçerlidir. Tarayıcı, dosyalar, komutlar ve kendi eklediğiniz sunucular için geçerli değildir.
+

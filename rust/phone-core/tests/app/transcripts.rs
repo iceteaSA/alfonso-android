@@ -1,6 +1,6 @@
 //! The transcript of a work: a chat that can only be read, among everything else that a person does.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
 use phone_chat::fakes::Chat;
 use phone_chat::phone_display::{Opens, Shows as Part};
@@ -411,8 +411,9 @@ fn a_reading_of_the_works_that_brings_nothing_is_no_button_and_no_second_try() {
     assert_eq!((buttons(&world).len(), asked(&mut world)), (0, 1));
 }
 
-/// What always holds while transcripts are opened among everything else.
-fn check(world: &mut World, works: &[OpenTranscript]) {
+/// A runner restart can discard the live reply. Until the next transcript update
+/// arrives, the phone can still show the last verified page of this same work.
+fn check(world: &mut World, works: &[OpenTranscript], last: &mut BTreeMap<String, Vec<u64>>) {
     if !world.has_a_core() || world.is_stopped() || world.is_slow || world.storage_hangs {
         return;
     }
@@ -444,11 +445,42 @@ fn check(world: &mut World, works: &[OpenTranscript]) {
             _ => {}
         }
     }
+    let current = page.facts.is_current;
     let words = world.words_on_the_page();
     let its: BTreeSet<u64> = world.words_of_the_work(&work).into_iter().collect();
     let once: BTreeSet<u64> = words.iter().copied().collect();
     assert_eq!(once.len(), words.len(), "a word is there twice: {words:?}");
-    assert!(once.is_subset(&its), "{words:?} aren't all of {its:?}");
+    if once.is_subset(&its) {
+        last.insert(work.session, words);
+    } else {
+        assert!(!current, "{words:?} aren't all of {its:?}");
+        assert_eq!(last.get(&work.session), Some(&words), "{work:?}");
+    }
+}
+
+#[test]
+fn a_restart_discards_live_words_only_when_the_transcript_is_read_again() {
+    let (mut world, ids) = talking(1, 1, 4);
+    let work = world.gives_work(&ids[0]);
+    world.opens_the_work(&work);
+    world.run(3 * SECOND);
+    let previous = world.words_on_the_page();
+    assert_eq!(previous.len(), 2);
+    assert!(facts(&world).is_current);
+    let mut last = BTreeMap::new();
+    let works = std::slice::from_ref(&work);
+    check(&mut world, works, &mut last);
+    world.delay = 100;
+    world.chats_restart(0, true);
+    world.run(350);
+    assert!(!facts(&world).is_current);
+    assert_eq!(world.words_on_the_page(), previous);
+    check(&mut world, works, &mut last);
+    world.run(MINUTE);
+    assert!(facts(&world).is_current);
+    assert_eq!(world.words_of_the_work(&work), previous[..1]);
+    assert_eq!(world.words_on_the_page(), previous[..1]);
+    check(&mut world, works, &mut last);
 }
 
 fn something_with_a_work(world: &mut World, ids: &[String], works: &mut Vec<OpenTranscript>) {
@@ -485,6 +517,7 @@ fn transcripts_are_opened_among_everything_else_and_do_nothing_but_show() {
     cases(name, 40, |case| {
         let (mut world, ids) = talking(2, 2, 700 + case);
         let mut works = vec![world.gives_work(&ids[0]), world.gives_work(&ids[1])];
+        let mut last = BTreeMap::new();
         for _ in 0..120 {
             if world.random.once_in(3) {
                 something_with_a_work(&mut world, &ids, &mut works);
@@ -500,7 +533,7 @@ fn transcripts_are_opened_among_everything_else_and_do_nothing_but_show() {
             world.settles_what_was_deleted();
             world.goes_on_with_edits();
             world.check_the_chat();
-            check(&mut world, &works);
+            check(&mut world, &works, &mut last);
         }
         ends_well(&mut world, &ids);
         for work in &works {
@@ -508,7 +541,7 @@ fn transcripts_are_opened_among_everything_else_and_do_nothing_but_show() {
             world.run(10 * SECOND);
             world.does_in_the_chat(OnChat::Shows(Level::Everything));
             world.run(10 * SECOND);
-            check(&mut world, &works);
+            check(&mut world, &works, &mut last);
             let page = facts(&world);
             assert!(page.is_current && page.below == Edge::Whole, "{page:?}");
             let shown = world.words_on_the_page();

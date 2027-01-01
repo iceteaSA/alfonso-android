@@ -13,6 +13,7 @@
 //! `caller` is somebody who calls a Fonso, with Android, the providers of voices, and what the computers note about each call.
 //! `speaker` is somebody who speaks instead of typing, with the recorder and the services that make text of it.
 //! `jobs` is Android, which starts the app for what still waits while nobody looks.
+//! `removals` is the account's service for somebody who has lost a computer.
 //! `slash` has the commands with "/": their service, and a person who runs them.
 
 mod agree;
@@ -32,8 +33,10 @@ mod chats;
 mod commands;
 mod comparing;
 mod computer;
+mod consent;
 mod costs;
 mod deleting;
+mod departing;
 mod desk;
 mod devices;
 mod dock;
@@ -46,6 +49,7 @@ mod features;
 mod frozen;
 mod guards;
 mod histories;
+mod in_calls;
 mod jobs;
 mod joining;
 mod joining_promises;
@@ -57,6 +61,7 @@ mod naming;
 mod net;
 mod networks;
 mod next_model;
+mod noticing;
 mod noting;
 mod numbers;
 mod over;
@@ -70,14 +75,18 @@ mod pictures;
 mod presence;
 mod promises;
 mod proposals;
+mod providers;
 mod rest;
 mod sites;
 mod slash;
 mod slashing;
 mod webs;
 // The service with the reviews is the one that `phone-notes` is tested with.
+mod adding;
 mod caller;
 mod calling;
+mod removals;
+mod removing;
 #[allow(dead_code)]
 #[path = "../../../phone-notes/tests/behaviour/computer.rs"]
 mod reviews;

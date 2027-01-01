@@ -1,0 +1,21 @@
+sheet “Çalışma alanı”  0,64 360x756
+button “Kapat”  302,96 44x44
+heading “Çalışma alanı”  117.3,105.7 125x24.3
+    117.3,105.7 125x24.3 Çalışma alanı
+field “Pick a workspace, ”  16,146 328x48
+    16,146 200x37 
+    60,150 218.3x40.3 Pick a workspace
+button “Yeni çalışma alanı…”  16,208 328x61
+    66,220 248.3x37 Yeni çalışma alanı…
+button “Harbour, 2 projects”  16,281 328x95.7
+    66,293 102.7x37 Harbour
+    66,330 110.7x34.7 2 projects
+box “Home, 1 project”, on  16,376.7 328x95.7
+    66,388.7 75x37 Home
+    66,425.7 97.7x34.7 1 project
+button “No workspace, 3 projects”  16,472.3 328x95.7
+    66,484.3 179.3x37 No workspace
+    66,521.3 110.7x34.7 3 projects
+button “Head of Harbour, Leads every project in Harbour, reports to you”  16,580 328x130.3
+    66,592 208x37 Head of Harbour
+    66,629 262x69.3 in 2 lines Leads every project in Harbour, reports to you

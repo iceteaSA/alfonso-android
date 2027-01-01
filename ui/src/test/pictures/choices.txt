@@ -5,10 +5,8 @@ tab “Sign-ins & keys”, chosen  16,94 164x44
     49,108 98x16.3 Sign-ins & keys
 tab “Secrets”, not chosen  180,94 164x44
     238,108 48.3x16.3 Secrets
-tab “Tools”, not chosen  16,146 19.3x36
-    -16,156 34.3x16.3 Tools
-tab “Flows”, not chosen  35.3,146 71.3x36
-    52.7,156 37x16.3 Flows
+tab “Automations”, not chosen  16,146 90.7x36
+    8.3,156 81.3x16.3 Automations
 tab “Skills”, not chosen  106.7,146 68.7x36
     124,156 34.3x16.3 Skills
 tab “Workers”, not chosen  175.3,146 86.7x36
@@ -29,10 +27,10 @@ one of several “Plugins”, not chosen  71,291 71.3x34
     84,298.3 45.3x19.3 Plugins
 one of several “Skills”, not chosen  149.3,291 57.3x34
     162.3,298.3 31.3x19.3 Skills
-one of several “Flows”, not chosen  213.7,291 61.7x34
-    226.7,298.3 35.7x19.3 Flows
-one of several “Personas”, not chosen  282.3,291 77.7x34
-    295.3,298.3 57.3x19.3 Personas
+one of several “Automations”, not chosen  213.7,291 108x34
+    226.7,298.3 82x19.3 Automations
+one of several “Personas”, not chosen  328.7,291 31.3x34
+    341.7,298.3 57.3x19.3 Personas
 text “Release notes”  32,346 102x21
     32,346 102x21 Release notes
 one of several “Off”, not chosen  32,374 98.7x34

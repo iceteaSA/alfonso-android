@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-catalog/src/computers.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-catalog/src/computers.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.catalog
 
 import io.cortexkit.alfonso.bridge.ComputerKey

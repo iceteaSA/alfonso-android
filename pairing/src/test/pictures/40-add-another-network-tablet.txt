@@ -1,0 +1,25 @@
+sheet “Add “Test Mac” to your computers?”  300,64 600x736
+heading “Add “Test Mac” to your computers?”  334,110 532x25
+    334,110 532x25 Add “Test Mac” to your computers?
+text “It isn’t in this phone’s network.”, is said when it changes  334,142 217.7x21
+    334,142 217.7x21 It isn’t in this phone’s network.
+text “CortexKit sees it near Frankfurt, Germany. Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.”, is said when it changes  334,170 532x46
+    334,170 532x46 in 2 lines CortexKit sees it near Frankfurt, Germany. Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+heading “It works together with, IT WORKS TOGETHER WITH”  322,252 189.7x18
+    322,252 189.7x18 IT WORKS TOGETHER WITH
+text “mac-studio, on now”, is said when it changes  316,278 568x52
+    332,293.7 266.7x21 mac-studio
+    825.7,295 42.3x18 on now
+text “Test VM, when it’s on again”, is said when it changes  316,330 568x52
+    332,345.7 266.7x21 Test VM
+    764.7,347 103.3x18 when it’s on again
+text “This phone”, is said when it changes  316,382 568x52
+    332,397.7 536x21 This phone
+text “It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.”, is said when it changes  300,446 600x50
+    324,446 552x36 in 2 lines It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+text “Your other computers let it in after ten minutes. Until then you can still remove it.”, is said when it changes  300,496 512x32
+    324,496 464x18 Your other computers let it in after ten minutes. Until then you can still remove it.
+button “Add it anyway”, is said when it changes  316,642 568x52
+    550,657.7 100.3x21 Add it anyway
+button “Don’t add”, is said when it changes  316,704 568x52
+    566.3,719.7 67.3x21 Don’t add

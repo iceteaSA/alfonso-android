@@ -146,7 +146,11 @@ data class ModuleEffect(
     val waitsForDaemon: Boolean,
     /** Settings that could take effect at once and wait with the rest. */
     val held: List<String>,
-    /** The computer's own words about it. Plain text, perhaps with line breaks. */
+    /**
+     * The computer's own words about it, in English and for developers. **A page leaves them out:** each transition
+     * that can be read here has its own sentence in `approval-words`, which says the same in the person's language. A
+     * plan with another transition can't be read at all.
+     */
     val explanation: String,
 )
 

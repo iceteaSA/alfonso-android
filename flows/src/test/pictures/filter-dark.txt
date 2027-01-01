@@ -1,0 +1,22 @@
+sheet “Filter”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Filter”  160,108 40x19.7
+    160,108 40x19.7 Filter
+button “Clear all”  22,164 51.7x20
+    22,164 51.7x20 Clear all
+heading “Fonsos, FONSOS”  22,214 57.7x18
+    22,214 57.7x18 FONSOS
+box “Harbour”, off  16,240 328x56
+    76,257.7 59x21 Harbour
+box “Juniper”, on  16,296 328x56
+    76,313.7 55x21 Juniper
+box “Moss”, off  16,352 328x56
+    76,369.7 39.7x21 Moss
+box “Tally”, off  16,408 328x56
+    76,425.7 34.3x21 Tally
+heading “Workspaces, WORKSPACES”  22,492 96.3x18
+    22,492 96.3x18 WORKSPACES
+box “Harbour walk”, on  16,518 328x50
+    32,532.7 96.3x21 Harbour walk
+box “Sign shop”, off  16,568 328x50
+    32,582.7 71.7x21 Sign shop

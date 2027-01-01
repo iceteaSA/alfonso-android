@@ -15,6 +15,7 @@ import io.cortexkit.alfonso.bridge.flat.InSetupModel as FlatInSetupModel
 import io.cortexkit.alfonso.bridge.flat.InSetupModelList as FlatInSetupModelList
 import io.cortexkit.alfonso.bridge.flat.InSetupModelListVariant as FlatInSetupModelListVariant
 import io.cortexkit.alfonso.bridge.flat.InSetupMoveCard as FlatInSetupMoveCard
+import io.cortexkit.alfonso.bridge.flat.InSetupMoveExplanation as FlatInSetupMoveExplanation
 import io.cortexkit.alfonso.bridge.flat.InSetupMoveQuestion as FlatInSetupMoveQuestion
 import io.cortexkit.alfonso.bridge.flat.InSetupMoveSheet as FlatInSetupMoveSheet
 import io.cortexkit.alfonso.bridge.flat.InSetupMoveSheetVariant as FlatInSetupMoveSheetVariant
@@ -71,6 +72,7 @@ import io.cortexkit.alfonso.bridge.setup.Member as MemberOfSetup
 import io.cortexkit.alfonso.bridge.setup.Model as ModelOfSetup
 import io.cortexkit.alfonso.bridge.setup.ModelList as ModelListOfSetup
 import io.cortexkit.alfonso.bridge.setup.MoveCard as MoveCardOfSetup
+import io.cortexkit.alfonso.bridge.setup.MoveExplanation as MoveExplanationOfSetup
 import io.cortexkit.alfonso.bridge.setup.MoveQuestion as MoveQuestionOfSetup
 import io.cortexkit.alfonso.bridge.setup.MoveSheet as MoveSheetOfSetup
 import io.cortexkit.alfonso.bridge.setup.MoveState as MoveStateOfSetup
@@ -794,6 +796,15 @@ internal class SetupDownWriter(private val all: DownWriter, to: FlatBufferBuilde
         FlatInSetupMoveQuestion.addHasChanged(to, from.hasChanged)
         FlatInSetupMoveQuestion.addCanConfirm(to, from.canConfirm)
         return FlatInSetupMoveQuestion.endInSetupMoveQuestion(to)
+    }
+
+    fun inSetupMoveExplanation(from: MoveExplanationOfSetup): Int {
+        val says = all.sentences.inSentencesSentence(from.says)
+        val help = from.help?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatInSetupMoveExplanation.startInSetupMoveExplanation(to)
+        FlatInSetupMoveExplanation.addSays(to, says)
+        FlatInSetupMoveExplanation.addHelp(to, help)
+        return FlatInSetupMoveExplanation.endInSetupMoveExplanation(to)
     }
 
     fun inSetupZone(from: ZoneOfSetup): Int {

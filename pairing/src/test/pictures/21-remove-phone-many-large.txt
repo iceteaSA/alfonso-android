@@ -15,9 +15,9 @@ text “To Moss: Number 4”  30,530 226x37.3
     30,530 226x37.3 To Moss: Number 4
 text “To Moss: Number 5”  30,572.3 226x37.3
     30,572.3 226x37.3 To Moss: Number 5
-text “To Moss: Number 6”  30,614.7 226x28.3
+text “To Moss: Number 6”  30,614.7 226x17.3
     30,614.7 226x37.3 To Moss: Number 6
-button “Remove this phone”  16,662 328x52
-    58,669.7 241x37 Remove this phone
-button “Keep it”  16,724 328x52
-    136.7,731.7 86.7x37 Keep it
+button “Remove this phone”  16,632 328x67
+    58,647 241x37 Remove this phone
+button “Keep it”  16,709 328x67
+    136.7,724 86.7x37 Keep it

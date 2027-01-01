@@ -1,0 +1,28 @@
+button “Back”  14,30 44x44
+heading “Updates”  128.3,42 63.3x19.7
+    128.3,42 63.3x19.7 Updates
+heading “Your computers, YOUR COMPUTERS”  22,100 130x18
+    22,100 130x18 YOUR COMPUTERS
+text “Birch, 2 updates”  16,126 288x50
+    52,140.7 38x21 Birch
+    226,141.7 62x19 2 updates
+text “Oak server, 4 updates”  16,176 288x50
+    52,190.7 78.3x21 Oak server
+    226,191.7 62x19 4 updates
+text “Willow, Not answering · last seen 21h ago, 9 updates”  16,226 288x81
+    52,238 47.7x21 Willow
+    52,259 162x36 in 2 lines Not answering · last seen 21h ago
+    226,257 62x19 9 updates
+heading “What’s new, WHAT’S NEW”  22,335 90.3x18
+    22,335 90.3x18 WHAT’S NEW
+button “CortexKit, 0.25.73 → 0.25.80”, folded  16,361 288x50
+    32,375.7 68x21 CortexKit
+    147.7,376.7 115.3x19 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, unfolded  16,411 288x66
+    32,423 119.7x42 in 2 lines Agent Coordination
+    163.7,434.3 99.3x19 0.1.18 → 0.1.22
+text “0.1.22”  32,477 40x16.3
+    32,477 40x16.3 0.1.22
+text “bullet, A question that you answered on the phone goes on at once. / bullet, Rooms keep their place when a Fonso writes.”  32,495.3 256x84
+text “0.1.21”  32,591.3 40x0.7
+    32,591.3 40x16.3 0.1.21

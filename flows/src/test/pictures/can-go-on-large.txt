@@ -1,0 +1,16 @@
+button “Back”  14,38 44x44
+heading “Can go on”  133.3,47.7 93x24.3
+    133.3,47.7 93x24.3 Can go on
+text “Off since studio was brought back. They go on from now when you switch them back on.”  22,92 316x149.3
+    22,92 316x149.3 in 4 lines Off since studio was brought back. They go on from now when you switch them back on.
+button “Tidy Juniper’s board, Keeps forgotten work and dates in order., Off · Reaches Juniper”  16,255.3 328x213
+    73,268.3 257x37 Tidy Juniper’s board
+    73,307.3 257x74.7 in 2 lines Keeps forgotten work and dates in order.
+    89,388 241x67.3 in 2 lines Off · Reaches Juniper
+button “Tidy Harbour’s board, Keeps forgotten work and dates in order., Off · Reaches Harbour”  16,478.3 328x250
+    73,491.3 257x74 in 2 lines Tidy Harbour’s board
+    73,567.3 257x74.7 in 2 lines Keeps forgotten work and dates in order.
+    89,648 241x67.3 in 2 lines Off · Reaches Harbour
+button “Tidy Moss’s board, Keeps forgotten work and dates in order., Off · Reaches Moss”  16,738.3 328x81.7
+    73,751.3 257x37 Tidy Moss’s board
+    73,790.3 257x74.7 in 2 lines Keeps forgotten work and dates in order.

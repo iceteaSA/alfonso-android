@@ -1,0 +1,42 @@
+button “Back”  14,38 44x44
+heading “What Ada is made of”  100.7,50 158.3x19.7
+    100.7,50 158.3x19.7 What Ada is made of
+text “SWE head persona”  22,88 316x20
+    22,88 316x20 SWE head persona
+tab “Automations”, not chosen  16,124 4.7x36
+tab “Skills”, not chosen  20.7,124 68.7x36
+    38,134 34.3x16.3 Skills
+tab “Workers”, not chosen  89.3,124 86.7x36
+    106.7,134 52.3x16.3 Workers
+tab “Plugins”, not chosen  176,124 82x36
+    193.3,134 47.7x16.3 Plugins
+tab “Abilities”, chosen  258,124 86x36
+    275.3,134 51.7x16.3 Abilities
+heading “On studio, ON STUDIO, 1 of 3 on”  22,186 132.3x18
+    22,186 78.3x18 ON STUDIO
+    106.3,186 48x18 1 of 3 on
+text “Choose what Ada can access. To turn an ability on, verify it’s you.”  24,212 312x36
+    24,212 312x36 in 2 lines Choose what Ada can access. To turn an ability on, verify it’s you.
+box “Calendar, @cortexkit · version 1.0.0 · It can read.”, off  16,262 328x63
+    64,274 64.7x21 Calendar
+    64,295 220.7x18 @cortexkit · version 1.0.0 · It can read.
+box “Contacts”, on  18,350.7 48x48
+button “Contacts, @cortexkit · version 1.0.0 · It can read and make changes., Reads: Family, Team”, unfolded  66,325 278x99
+    66,337 64.3x21 Contacts
+    66,358 237x36 in 2 lines @cortexkit · version 1.0.0 · It can read and make changes.
+    66,394 117.7x18 Reads: Family, Team
+box “It can make changes, Only in the groups you picked. Ada asks first, unless you allowed that kind of change before.”, on  16,424.7 328x99
+    64,436.7 149x21 It can make changes
+    64,457.7 264x54 in 3 lines Only in the groups you picked. Ada asks first, unless you allowed that kind of change before.
+text “Groups, Choose 1 to 64”  28,523.7 304x50
+    44,538.3 52.3x21 Groups
+    222,539.3 94x19 Choose 1 to 64
+box “Family, iCloud”, on  28,573.7 304x63
+    76,585.7 48x21 Family
+    76,606.7 36.3x18 iCloud
+box “Team, iCloud”, on  28,636.7 304x63
+    76,648.7 40.7x21 Team
+    76,669.7 36.3x18 iCloud
+box “Reminders, @cortexkit · version 1.0.0 · It can read.”, off  16,711.7 328x63
+    64,723.7 78.3x21 Reminders
+    64,744.7 220.7x18 @cortexkit · version 1.0.0 · It can read.

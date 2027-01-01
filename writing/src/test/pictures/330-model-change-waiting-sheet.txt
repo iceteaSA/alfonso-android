@@ -1,0 +1,17 @@
+sheet “GPT-5.6 at the end of the turn”  0,337 360x483
+heading “GPT-5.6 at the end of the turn”  22,363 252.7x25
+    22,363 252.7x25 GPT-5.6 at the end of the turn
+text “Juniper’s thoughts so far are lost, because GPT-5.6 can’t read them. What it said and did stays.”  42,404 296x60
+    42,404 296x60 in 3 lines Juniper’s thoughts so far are lost, because GPT-5.6 can’t read them. What it said and did stays.
+text “The conversation is read again once: up to 654,000 tokens of your plan.”  42,472 296x40
+    42,472 296x40 in 2 lines The conversation is read again once: up to 654,000 tokens of your plan.
+text “GPT-5.6 can’t read 3 pictures in this chat.”  42,520 252.7x20
+    42,520 252.7x20 GPT-5.6 can’t read 3 pictures in this chat.
+button “Apply now, The step that’s running now finishes first., The thoughts about the work in hand are lost, too.”  16,551 328x101
+    143,562 74.3x21 Apply now
+    61.3,585 237.7x18 The step that’s running now finishes first.
+    61,605 238x36 in 2 lines The thoughts about the work in hand are lost, too.
+button “Keep Claude Opus 5.6”  16,662 328x52
+    100.3,677.7 159.3x21 Keep Claude Opus 5.6
+button “Close”  16,724 328x52
+    159.7,739.7 40.7x21 Close

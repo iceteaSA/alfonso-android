@@ -10,7 +10,7 @@ publish.workspace = true
 phone-documents = { path = "../phone-documents" }
 phone-link = { path = "../phone-link" }
 # For the clocks.
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]

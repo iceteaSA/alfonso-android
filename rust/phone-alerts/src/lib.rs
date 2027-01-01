@@ -112,6 +112,8 @@ pub enum Tells {
     Account,
     /// An alert about answers in the review with this id.
     Review(String),
+    /// An alert that another device has added a computer.
+    Additions,
 }
 
 /// What to do with a message.
@@ -171,7 +173,7 @@ pub enum AlertText {
     /// Phrases read in the app's language, with the original where a phrase did not replace it.
     Read {
         /// The rendered service phrases.
-        text: phone_causes::filed::NoticeText,
+        text: card_words::filed::NoticeText,
         /// The title to use if the reader did not replace it.
         written_title: String,
         /// The body to use if the reader did not replace it.
@@ -186,6 +188,8 @@ pub enum Fixed {
     App,
     /// The account has a security action to review.
     Security,
+    /// A computer was added to the account.
+    ComputerAdded,
     /// A question or approval needs the person to decide.
     Decision,
     /// A question has changed.
@@ -967,7 +971,16 @@ impl Alerts {
     /// The notifications of the account itself that arrived before this moment on the clock of [`Now::steady`]. When the account was
     /// asked at that moment and nothing waits there, they are over. Some of them may have left the screen long ago.
     pub fn of_the_account(&self, before: Millis) -> Result<Vec<Gone>, Error> {
-        let shown = self.store.shown_for(&Target::Account.to_text())?;
+        self.shown_for(&Target::Account, before)
+    }
+
+    /// The same for the alerts that a computer was added, when the account's list was read at that moment and no addition waits.
+    pub fn of_additions(&self, before: Millis) -> Result<Vec<Gone>, Error> {
+        self.shown_for(&Target::Additions, before)
+    }
+
+    fn shown_for(&self, target: &Target, before: Millis) -> Result<Vec<Gone>, Error> {
+        let shown = self.store.shown_for(&target.to_text())?;
         let old = shown
             .into_iter()
             .filter(|(_, _, arrived)| *arrived < before);
@@ -1013,6 +1026,7 @@ impl fmt::Debug for Tells {
         f.write_str(match self {
             Self::Account => "Account",
             Self::Review(_) => "Review(..)",
+            Self::Additions => "Additions",
         })
     }
 }

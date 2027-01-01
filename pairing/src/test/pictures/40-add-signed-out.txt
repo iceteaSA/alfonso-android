@@ -1,0 +1,9 @@
+sheet “Add a computer”  0,64 360x756
+heading “Add a computer”  34,110 292x25
+    34,110 292x25 Add a computer
+text “Sign in first. Then use the code once more.”, is said when it changes  34,142 292x46
+    34,142 292x46 in 2 lines Sign in first. Then use the code once more.
+button “Sign in”, is said when it changes  16,662 328x52
+    155.3,677.7 49.7x21 Sign in
+button “Close”, is said when it changes  16,724 328x52
+    159.7,739.7 40.7x21 Close

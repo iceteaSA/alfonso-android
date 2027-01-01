@@ -447,6 +447,8 @@ pub struct Summary {
     pub stands: SummaryStands,
     /// The computer's own words about why a summary is waiting or paused. To be shown as they are.
     pub message: Option<Arc<str>>,
+    /// Codes explaining why a summary is waiting or paused, in the order the computer gave them.
+    pub reasons: Option<phone_causes::Reasons>,
     /// "34 of 120" messages.
     pub progress: Option<Progress>,
     /// So many messages wait for a summary. Only while Magic Context does it on its own, without a number to reach.
@@ -472,6 +474,10 @@ pub enum SummaryStands {
     WaitsForSignIn,
     /// It waits for a model to be free.
     WaitsForModel,
+    /// A spending limit prevents the summary from running.
+    WaitsForSpendLimit,
+    /// The spending limit could not be checked; it might still have room.
+    WaitsForSpendCheck,
     /// It waits for something else.
     Waits,
     /// It's paused and goes on with the next message. Nothing has failed.

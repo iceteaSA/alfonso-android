@@ -130,6 +130,64 @@ fn agent_coordination_explains_why_a_task_could_not_start() {
 }
 
 #[test]
+fn failed_work_uses_the_reasons_advice_without_changing_other_pages() {
+    let at = View {
+        module: "prefrontal",
+        ..view()
+    };
+    let first = json!({"code": "no_model_available", "group": "other"});
+    let second = json!({
+        "module": "colliculus", "code": "provider_credit_used_up", "group": "provider",
+        "values": {"provider": {"id": "openai"}}
+    });
+    let only = Reasons::in_list(&json!([first.clone()]))
+        .unwrap()
+        .show_known(&at)
+        .unwrap();
+    let both = Reasons::in_list(&json!([first.clone(), second.clone()])).unwrap();
+    let ordinary = both.show(&at, None).unwrap();
+    assert_eq!(ordinary.help, only.help);
+    assert_eq!(ordinary.step, only.step);
+    assert!(ordinary.details.is_none());
+
+    let failure = both
+        .show_failed_work(&at, Some("Original explanation."))
+        .unwrap();
+    let remedy = Reasons::in_list(&json!([second]))
+        .unwrap()
+        .show_known(&at)
+        .unwrap();
+    assert_eq!(text(&failure.says), "No model was available for this task.");
+    assert_eq!(failure.reason, Some(remedy.says));
+    assert_ne!(failure.help, ordinary.help);
+    assert_eq!(failure.help, remedy.help);
+    assert!(matches!(&failure.step, Some(Leads::Provider { company, .. }) if company == "OpenAI"));
+    assert_eq!(failure.step, remedy.step);
+    assert!(failure.code.is_none());
+    let copied = failure.details.unwrap();
+    for wanted in [
+        "prefrontal: no_model_available (other)",
+        "colliculus: provider_credit_used_up (provider)",
+        "openai",
+        "Original explanation.",
+        "Computer: studio",
+        "App version: 1.2.3",
+    ] {
+        assert!(copied.contains(wanted), "{copied}");
+    }
+
+    let unknown = json!({"code": "future_reason", "group": "other"});
+    let first_unknown = Reasons::in_list(&json!([unknown.clone(), first.clone()])).unwrap();
+    assert!(first_unknown.show_failed_work(&at, None).is_none());
+    let second_unknown = Reasons::in_list(&json!([first, unknown])).unwrap();
+    let failure = second_unknown.show_failed_work(&at, None).unwrap();
+    assert_eq!(failure.help, only.help);
+    assert_eq!(failure.step, only.step);
+    assert!(failure.reason.is_none());
+    assert!(failure.details.unwrap().contains("future_reason"));
+}
+
+#[test]
 fn every_shared_step_has_a_phone_destination_or_none() {
     use Step::*;
     let cases = [
@@ -183,6 +241,7 @@ fn every_shared_step_has_a_phone_destination_or_none() {
         (OpenFonsos, None),
         (OpenAutomations, Some(Leads::Automations)),
         (RepairRoom, None),
+        (OpenComputers, Some(Leads::Computers)),
     ];
     let input = |values| {
         Reasons::in_value(&json!({"causes": [{
@@ -246,4 +305,22 @@ fn a_provider_opens_only_at_the_address_of_the_shared_rules() {
     };
     assert_eq!(company, "OpenAI");
     assert_eq!(page, "https://chatgpt.com/codex/settings/usage");
+}
+
+#[test]
+fn each_id_of_a_provider_leads_to_the_name_of_its_company() {
+    for (id, name) in [
+        ("openai", "OpenAI"),
+        ("openai-platform", "OpenAI"),
+        ("codex", "OpenAI"),
+        ("google", "Google"),
+        ("anthropic-platform", "Anthropic"),
+        ("elevenlabs", "ElevenLabs"),
+        ("quiet-harbour", "Quiet-harbour"),
+        ("quiet-harbour-platform", "Quiet-harbour-platform"),
+        ("élan", "Élan"),
+        ("", ""),
+    ] {
+        assert_eq!(crate::company(id), name, "{id}");
+    }
 }

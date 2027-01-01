@@ -21,6 +21,7 @@ fn a_tap_that_the_storage_cant_write_says_so_and_never_leaves() {
             call,
             order: phone_changes::Order::Now,
             check: None,
+            once: false,
         });
         let tap = FeatureTap {
             number: 7,
@@ -29,7 +30,7 @@ fn a_tap_that_the_storage_cant_write_says_so_and_never_leaves() {
             tap,
             until: None,
         };
-        bench.does(|doing, now| doing.taps_for_a_feature(tap, now));
+        bench.does(|doing, now| doing.taps_for_a_feature(tap, true, now));
         assert_eq!(bench.said(), ["line feature.tap"]);
         bench.storage_says(&Err(error));
         let end = format!("tap 7 of a feature: NotStored(full: {is_full})");
@@ -59,7 +60,7 @@ fn the_guard_of_a_saved_reset_is_written_as_soon_as_its_computer_goes() {
         tap: phone_changes::Tap::UseSavedReset(phone_changes::UseSavedReset::new(reset, None)),
         until: None,
     };
-    bench.does(|doing, now| doing.taps_for_a_feature(tap, now));
+    bench.does(|doing, now| doing.taps_for_a_feature(tap, true, now));
     bench.change_ends(ChangeEnd::Unknown(UnknownCause::DeadlinePassed));
     bench.waits(5_000);
     bench.said();

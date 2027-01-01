@@ -131,4 +131,18 @@ data class SearchNews(
     val hits: List<Hit>,
     /** "More results" can stand there. */
     val hasMore: Boolean,
+    /** What to say when some older messages couldn't be searched. */
+    val gap: SearchGapWords?,
 )
+
+/** A quiet note about what the search couldn't reach, never a retry prompt. */
+sealed interface SearchGapWords {
+    /** The shared catalog has a sentence for the service's reason. */
+    data class Explained(val sentence: io.cortexkit.alfonso.bridge.sentences.Sentence) : SearchGapWords
+
+    /** Only the service has words for the reason. */
+    data class Quoted(val quoted: io.cortexkit.alfonso.bridge.causes.Quoted) : SearchGapWords
+
+    /** The service didn't give a readable reason. */
+    data object Unexplained : SearchGapWords
+}

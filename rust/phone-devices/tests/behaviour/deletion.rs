@@ -102,6 +102,27 @@ impl Phone {
     }
 }
 
+#[test]
+fn setup_requests_cannot_open_over_a_pending_account_deletion() {
+    let rows = [joins(1, 1)];
+    let mut phone = Phone::ready(&rows);
+    assert!(phone.devices.setup_request(|_| false).is_some());
+
+    let number = read_in(&phone.does(Event::SetupAlertTapped)).unwrap();
+    let actions = phone.does(Event::Read(
+        number,
+        Private(Ok(listed(&rows))),
+        Box::new(Ok(Some(view(deletion(2))))),
+    ));
+    assert!(
+        !actions
+            .iter()
+            .any(|action| matches!(action, Action::Show(_)))
+    );
+    assert!(phone.devices.page().is_none());
+    assert!(phone.devices.setup_request(|_| false).is_none());
+}
+
 // What the account answers
 
 fn case<'a>(file: &'a Value, name: &str) -> &'a Value {

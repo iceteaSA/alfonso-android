@@ -1,0 +1,23 @@
+sheet “Project”  0,64 320x576
+button “Close”  262,96 44x44
+heading “Project”  132.3,108 55.3x19.7
+    132.3,108 55.3x19.7 Project
+field “Pick a project, or type a new one’s name, ”  16,146 288x48
+    16,146 113.3x21 
+    60,147 244x46 in 2 lines Pick a project, or type a new one’s name
+box “No project”, on  16,208 288x50
+    66,222.7 75x21 No project
+button “New project…”  16,258 288x50
+    66,272.7 98.3x21 New project…
+heading “Harbour, HARBOUR”  22,336 68.3x18
+    22,336 68.3x18 HARBOUR
+button “Boats Has a head: the new Fonso joins under Juniper, Boats”  16,362 288x50
+    66,376.7 41.7x21 Boats
+button “Harbour walk Has a head: the new Fonso joins under Juniper, Harbour walk”  16,412 288x50
+    66,426.7 96.3x21 Harbour walk
+heading “Other projects, OTHER PROJECTS”  22,490 123.7x18
+    22,490 123.7x18 OTHER PROJECTS
+button “Garden No head yet: the new Fonso becomes its head, Garden”  16,516 288x50
+    66,530.7 52.3x21 Garden
+button “Letters, In Home, no head yet: the new Fonso becomes its head”  16,566 288x16
+    66,578 51x21 Letters

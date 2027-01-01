@@ -28,26 +28,32 @@ public final class InFeaturesOnRestore extends Table {
   public InFeaturesOnRestore __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String id() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
-  public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
-  public boolean done() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String run() { int o = __offset(6); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer runAsByteBuffer() { return __vector_as_bytebuffer(6, 1); }
+  public ByteBuffer runInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
+  public String id() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public boolean done() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesOnRestore(FlatBufferBuilder builder,
       int variant,
+      int runOffset,
       int idOffset,
       boolean done) {
-    builder.startTable(3);
+    builder.startTable(4);
     InFeaturesOnRestore.addId(builder, idOffset);
+    InFeaturesOnRestore.addRun(builder, runOffset);
     InFeaturesOnRestore.addDone(builder, done);
     InFeaturesOnRestore.addVariant(builder, variant);
     return InFeaturesOnRestore.endInFeaturesOnRestore(builder);
   }
 
-  public static void startInFeaturesOnRestore(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInFeaturesOnRestore(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
-  public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(1, idOffset, 0); }
-  public static void addDone(FlatBufferBuilder builder, boolean done) { builder.addBoolean(2, done, false); }
+  public static void addRun(FlatBufferBuilder builder, int runOffset) { builder.addOffset(1, runOffset, 0); }
+  public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(2, idOffset, 0); }
+  public static void addDone(FlatBufferBuilder builder, boolean done) { builder.addBoolean(3, done, false); }
   public static int endInFeaturesOnRestore(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

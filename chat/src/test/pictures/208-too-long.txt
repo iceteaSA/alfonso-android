@@ -1,8 +1,8 @@
-sheet “Couldn’t be sent”  44,448 300x207
-text “Couldn’t be sent”  85,462 116x21
-    85,462 116x21 Couldn’t be sent
-text “Too long: 77 KB, and this computer takes up to 64 KB. Put the text into a file and attach it.”  60,489 268x60
-    60,489 268x60 in 3 lines Too long: 77 KB, and this computer takes up to 64 KB. Put the text into a file and attach it.
+sheet “Couldn’t be sent”  44,468 300x187
+text “Couldn’t be sent”  85,482 116x21
+    85,482 116x21 Couldn’t be sent
+text “Too long: 77 KB, and studio takes up to 64 KB. Put the text into a file and attach it.”  60,509 268x40
+    60,509 268x40 in 2 lines Too long: 77 KB, and studio takes up to 64 KB. Put the text into a file and attach it.
 button “Edit”  60,559 50.3x34
     73,568 24.3x16.3 Edit
 button “Send again”  118.3,559 96.7x34

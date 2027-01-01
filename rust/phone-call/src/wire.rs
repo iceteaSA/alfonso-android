@@ -35,6 +35,7 @@ fn request(service: &'static str, operation: &'static str, params: &Value) -> Re
         service,
         operation,
         params: params.to_string(),
+        without_language: None,
     }
 }
 
@@ -68,6 +69,7 @@ pub(crate) fn token(
     engine: &Engine,
     kind: Kind,
     offer: Option<&Sdp>,
+    language: Option<&str>,
 ) -> Request {
     let mut params = json!({
         "agent_id": fonso,
@@ -80,7 +82,119 @@ pub(crate) fn token(
     if let Some(offer) = offer {
         params["offer_sdp"] = json!(offer.0);
     }
-    request(COLLICULUS, "realtime.token", &params)
+    let mut request = request(COLLICULUS, "realtime.token", &params);
+    if let Some(tag) = language {
+        params["languages"] = json!([tag]);
+        request.without_language = Some(std::mem::replace(&mut request.params, params.to_string()));
+    }
+    request
+}
+
+/// Keeps only the part of an Android locale that helps the voice choose what to speak.
+pub(crate) fn language(tag: &str) -> Option<String> {
+    let letters = |part: &str| part.bytes().all(|byte| byte.is_ascii_alphabetic());
+    let digits = |part: &str| part.bytes().all(|byte| byte.is_ascii_digit());
+    let variant =
+        |part: &str| part.len() >= 5 || part.len() == 4 && part.as_bytes()[0].is_ascii_digit();
+    if tag.len() > 35 {
+        return None;
+    }
+    let mut parts = tag.split(['-', '_']).peekable();
+    let primary = parts.next()?;
+    if !(2..=3).contains(&primary.len()) || !letters(primary) || primary.eq_ignore_ascii_case("und")
+    {
+        return None;
+    }
+    if parts.clone().any(|part| {
+        !(1..=8).contains(&part.len()) || !part.bytes().all(|byte| byte.is_ascii_alphanumeric())
+    }) {
+        return None;
+    }
+    for _ in 0..3 {
+        if parts
+            .peek()
+            .is_some_and(|part| part.len() == 3 && letters(part))
+        {
+            parts.next();
+        }
+    }
+    let script = parts.next_if(|part| part.len() == 4 && letters(part));
+    let region =
+        parts.next_if(|part| part.len() == 2 && letters(part) || part.len() == 3 && digits(part));
+    let mut variants = Vec::<&str>::new();
+    while let Some(part) = parts.next_if(|part| variant(part)) {
+        if variants.iter().any(|seen| seen.eq_ignore_ascii_case(part)) {
+            return None;
+        }
+        variants.push(part);
+    }
+    let mut extensions = 0u64;
+    while let Some(single) = parts.next() {
+        if single.len() != 1 {
+            return None;
+        }
+        if single.eq_ignore_ascii_case("x") {
+            parts.next()?;
+            break;
+        }
+        let bit = 1 << single.chars().next()?.to_digit(36)?;
+        if extensions & bit != 0 {
+            return None;
+        }
+        extensions |= bit;
+        parts.next_if(|part| part.len() >= 2)?;
+        while parts.next_if(|part| part.len() >= 2).is_some() {}
+    }
+
+    let primary = primary.to_ascii_lowercase();
+    if primary == "zh" {
+        // A region can imply a writing system without being sent itself.
+        let writing = match (
+            script.map(str::to_ascii_lowercase).as_deref(),
+            region.map(str::to_ascii_uppercase).as_deref(),
+        ) {
+            (Some("hans"), _) | (None, Some("CN" | "SG")) => Some("zh-Hans"),
+            (Some("hant"), _) | (None, Some("TW" | "HK" | "MO")) => Some("zh-Hant"),
+            _ => None,
+        };
+        if let Some(writing) = writing {
+            return Some(writing.to_owned());
+        }
+    }
+    Some(primary)
+}
+
+#[test]
+fn call_language_keeps_only_the_language_and_chinese_writing_system() {
+    for (tag, expected) in [
+        ("tr-TR", Some("tr")),
+        ("nl_NL", Some("nl")),
+        ("zh-Hant-TW", Some("zh-Hant")),
+        ("zh-hans-TW", Some("zh-Hans")),
+        ("zh-TW", Some("zh-Hant")),
+        ("zh-HK", Some("zh-Hant")),
+        ("zh-MO", Some("zh-Hant")),
+        ("zh-CN", Some("zh-Hans")),
+        ("zh-SG", Some("zh-Hans")),
+        ("zh", Some("zh")),
+        ("sr-Latn-RS", Some("sr")),
+        ("EN-us-u-ca-gregory", Some("en")),
+        ("", None),
+        ("und", None),
+        ("und-Latn", None),
+        ("nonsense", None),
+        ("tr--TR", None),
+        ("tr-TR-TR", None),
+        ("tr-TR-!", None),
+        ("en-u", None),
+        ("en-x", None),
+        ("en-u-ca-U-nu", None),
+        ("en-fonipa-FONIPA", None),
+        ("en-abcde-abcde-abcde-abcde-abcde-abcde", None),
+    ] {
+        assert_eq!(language(tag).as_deref(), expected, "{tag}");
+    }
+    assert_eq!(language(&"x".repeat(10_000)), None);
 }
 
 /// Says that Google's side of the call has begun. From then on the computer counts what it costs and answers its questions.
@@ -118,6 +232,7 @@ pub(crate) fn tool_call(
         service: COLLICULUS,
         operation: "realtime.tool_call",
         params: text(&params),
+        without_language: None,
     }
 }
 
@@ -127,6 +242,7 @@ pub(crate) fn call_report(call: &str, report: &str) -> Request {
         service: COLLICULUS,
         operation: "realtime.call_report",
         params: format!(r#"{{"call_id":{},{}"#, text(&call), &report[1..]),
+        without_language: None,
     }
 }
 
@@ -142,6 +258,7 @@ pub(crate) fn call_ended_with<'a>(call: &str, reports: impl Iterator<Item = &'a 
         service: COLLICULUS,
         operation: "realtime.call_ended",
         params,
+        without_language: None,
     }
 }
 
@@ -213,16 +330,21 @@ pub(crate) fn is_granted(bytes: &[u8], call: &str, fonso: &str) -> bool {
 pub(crate) struct Engine {
     pub decision: String,
     pub model: String,
-    /// Whose voices these are, as far as the provider's name says it.
-    pub kind: Kind,
+    /// The company that hears the call, by its name.
+    pub provider: String,
+    /// The kinds of calls that this provider has. The first one is what the phone asks for.
+    pub kinds: &'static [Kind],
+    pub expires_at: Option<Millis>,
 }
 
-/// Reads which model speaks. `None` when it's no engine of the computer's Voice and Media, which alone can begin a call.
+/// Reads which model speaks. `None` when it's no engine of the computer's Voice and Media, which alone can begin a call, and when its provider
+/// isn't one of those that this version can talk with. One without a name could be anybody.
 pub(crate) fn read_engine(bytes: &[u8]) -> Option<Engine> {
     #[derive(Deserialize)]
     struct Selected {
         decision_id: String,
         engine: Its,
+        expires_at_ms: Option<Millis>,
     }
     #[derive(Deserialize)]
     struct Its {
@@ -231,21 +353,29 @@ pub(crate) fn read_engine(bytes: &[u8]) -> Option<Engine> {
         provider: Option<String>,
         #[serde(default)]
         caller_local: bool,
+        #[serde(default)]
+        local: bool,
     }
     let Selected {
         decision_id,
         engine,
+        expires_at_ms,
     } = body(bytes).and_then(object)?;
-    let is_ours = engine.module == COLLICULUS && !engine.caller_local;
+    let provider = engine.provider?;
+    let kinds: &[Kind] = match provider.as_str() {
+        // Computers have two names for OpenAI's voices.
+        "openai" | "openai-platform" => &[Kind::OpenAi],
+        "google" => &[Kind::Google],
+        _ => return None,
+    };
+    let is_ours = engine.module == COLLICULUS && !engine.caller_local && !engine.local;
     let is_whole = !decision_id.is_empty() && !engine.model.is_empty();
     (is_ours && is_whole).then_some(Engine {
         decision: decision_id,
         model: engine.model,
-        kind: if engine.provider.as_deref() == Some("google") {
-            Kind::Google
-        } else {
-            Kind::OpenAi
-        },
+        provider: phone_causes::company(&provider),
+        kinds,
+        expires_at: expires_at_ms,
     })
 }
 

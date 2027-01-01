@@ -3,9 +3,11 @@
     {
       "kind": "status",
       "status": {
+        "blocks_update": true,
         "recent": [],
         "run": {
           "alive": true,
+          "backup_made_at_ms": 1798289940000,
           "can": [
             "stop"
           ],
@@ -43,9 +45,11 @@
     {
       "kind": "status",
       "status": {
+        "blocks_update": true,
         "recent": [],
         "run": {
           "alive": false,
+          "backup_made_at_ms": 1798289940000,
           "can": [
             "stop"
           ],
@@ -83,20 +87,16 @@
     {
       "kind": "status",
       "status": {
+        "blocks_update": true,
         "recent": [],
         "run": {
           "alive": false,
+          "backup_made_at_ms": 1798289940000,
           "can": [
             "try_again",
             "dismiss"
           ],
-          "causes": [
-            {
-              "code": "spending_history_here",
-              "group": "limit",
-              "module": "astrocyte"
-            }
-          ],
+          "causes": [],
           "changed": false,
           "confirmed_at_ms": 1798290000000,
           "ended_at_ms": 1798290001000,
@@ -126,19 +126,21 @@
           "run": "rr_9da95001c17845e88500869270afb3aa",
           "started_at_ms": 1798289999000,
           "state": "stopped",
-          "summary": "There are spending records on this computer."
+          "summary": "The restore stopped before it finished."
         }
       }
     },
     {
       "kind": "status",
       "status": {
+        "blocks_update": true,
         "recent": [],
         "run": {
           "alive": false,
+          "backup_made_at_ms": 1798289940000,
           "can": [
             "try_again",
-            "undo"
+            "dismiss"
           ],
           "causes": [
             {
@@ -171,11 +173,7 @@
           "run": "rr_9da95001c17845e88500869270afb3aa",
           "started_at_ms": 1798289999000,
           "state": "stopped",
-          "step": {
-            "module": "example",
-            "phase": "prepare"
-          },
-          "summary": "The account entry was removed, but the backup is no longer ready."
+          "summary": "The restore stopped after removing the old computer."
         }
       }
     },
@@ -185,18 +183,13 @@
         "recent": [],
         "run": {
           "alive": false,
+          "backup_made_at_ms": 1798289940000,
           "can": [
             "try_again",
             "undo",
             "dismiss"
           ],
-          "causes": [
-            {
-              "code": "update_required",
-              "group": "update",
-              "module": "example"
-            }
-          ],
+          "causes": [],
           "changed": true,
           "confirmed_at_ms": 1798290000000,
           "ended_at_ms": 1798290120000,
@@ -228,27 +221,23 @@
           "run": "rr_9da95001c17845e88500869270afb3aa",
           "started_at_ms": 1798289999000,
           "state": "partial",
-          "summary": "One module needs an update and is still held."
+          "summary": "Some modules weren't brought back."
         }
       }
     },
     {
       "kind": "status",
       "status": {
+        "blocks_update": true,
         "recent": [],
         "run": {
           "alive": false,
+          "backup_made_at_ms": 1798289940000,
           "can": [
             "undo",
             "dismiss"
           ],
-          "causes": [
-            {
-              "code": "update_required",
-              "group": "update",
-              "module": "example"
-            }
-          ],
+          "causes": [],
           "changed": true,
           "confirmed_at_ms": 1798290000000,
           "ended_at_ms": 1798290120000,
@@ -280,26 +269,22 @@
           "run": "rr_9da95001c17845e88500869270afb3aa",
           "started_at_ms": 1798289999000,
           "state": "expired",
-          "summary": "The restore expired. One module is still held."
+          "summary": "The restore expired."
         }
       }
     },
     {
       "kind": "status",
       "status": {
+        "blocks_update": true,
         "recent": [],
         "run": {
           "alive": true,
+          "backup_made_at_ms": 1798289940000,
           "can": [
             "stop"
           ],
-          "causes": [
-            {
-              "code": "update_required",
-              "group": "update",
-              "module": "example"
-            }
-          ],
+          "causes": [],
           "changed": true,
           "confirmed_at_ms": 1798290000000,
           "expires_at_ms": 1798894800000,
@@ -341,8 +326,10 @@
     {
       "kind": "status",
       "status": {
+        "prior_undo_confirmed_at_ms": 1798290000000,
         "recent": [
           {
+            "backup_made_at_ms": 1798289940000,
             "changed": true,
             "ended_at_ms": 1798290180000,
             "lost": {
@@ -354,6 +341,37 @@
             "state": "done"
           }
         ],
+        "run": {
+          "alive": false,
+          "backup_made_at_ms": 1798289940000,
+          "can": [
+            "undo",
+            "dismiss"
+          ],
+          "causes": [],
+          "changed": true,
+          "confirmed_at_ms": 1798290000000,
+          "ended_at_ms": 1798290180000,
+          "expires_at_ms": 1798894800000,
+          "lost": {
+            "name": "Fern Study",
+            "this_computer": false
+          },
+          "lost_removed": true,
+          "modules": [
+            {
+              "module": "example",
+              "state": "back"
+            },
+            {
+              "module": "astrocyte",
+              "state": "back"
+            }
+          ],
+          "run": "rr_9da95001c17845e88500869270afb3aa",
+          "started_at_ms": 1798289999000,
+          "state": "done"
+        },
         "todo": {
           "rows": [
             {

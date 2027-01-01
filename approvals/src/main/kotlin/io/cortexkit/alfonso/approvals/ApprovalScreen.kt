@@ -40,6 +40,7 @@ import io.cortexkit.alfonso.bridge.approval.TicksAllow
 import io.cortexkit.alfonso.bridge.approval.Version
 import io.cortexkit.alfonso.bridge.approval.Who
 import io.cortexkit.alfonso.bridge.approvalwords.Shown
+import io.cortexkit.alfonso.bridge.approvalwords.VaultHoldWords
 import io.cortexkit.alfonso.bridge.signed.Lasts
 import io.cortexkit.alfonso.ui.Asking
 import io.cortexkit.alfonso.ui.Failed
@@ -68,6 +69,7 @@ import kotlinx.coroutines.launch
 /** Where an approval leads, and what it wants from Android. Everything else goes to the core, as [OnApproval]. */
 sealed interface ToApproval {
     data object Close : ToApproval
+    data object Computer : ToApproval
 
     /** The card that has taken the place of this one, on the same computer. */
     data class Newer(val id: String) : ToApproval
@@ -90,14 +92,15 @@ sealed interface ToApproval {
  *
  * @param text what has to be read before a yes, as `ApprovalPage.text` has it. It's on the screen for exactly as long as it's there.
  * @param face the Fonso's that asks, or for whose worker it is.
- * @param means with what this phone checks the person.
+ * @param means with what this phone checks the person. Null as long as nobody knows it.
  * @param faces the face of a Fonso by its id, for lists of Fonsos to tick. Null for one that this phone doesn't know.
  */
 @Composable
 fun ApprovalScreen(
-    page: Page, text: OpenedText?, face: Face, means: Means, faces: (String) -> Face?, does: (OnApproval) -> Unit, goes: (ToApproval) -> Unit,
+    page: Page, text: OpenedText?, face: Face, means: Means?, faces: (String) -> Face?, does: (OnApproval) -> Unit, goes: (ToApproval) -> Unit,
     words: Shown,
     computerRefusesPhone: Boolean = false,
+    vaultHold: VaultHoldWords? = null,
 ) {
     OnlyThisWindow()
     // From the moment on in which such a text could come, and not only when it's there: Android draws its picture for the list of apps at any time.
@@ -106,7 +109,7 @@ fun ApprovalScreen(
         val now by rememberUpdatedState(does)
         val taps = remember(seen) { Taps(seen) { now(it) } }
         CompositionLocalProvider(LocalApprovalCard provides words.card) {
-            Approval(page, words, text, face, faces, taps, goes, computerRefusesPhone)
+            Approval(page, words, text, face, means, faces, taps, goes, computerRefusesPhone, vaultHold)
         }
     }
 }
@@ -118,6 +121,8 @@ fun ApprovalScreen(
 @Stable
 internal class Taps(private val seen: () -> Page, private val does: (OnApproval) -> Unit) {
     fun option(id: String) = seen().let { does(OnApproval.Tap(Tap(it.version, it.choices, id))) }
+
+    fun chooseFolder(id: String) = does(OnApproval.ChooseFolder(seen().version, id))
 
     fun fieldChanged(version: Version, bytes: Int) = does(OnApproval.FieldChanged(version, bytes.toLong()))
 
@@ -163,7 +168,10 @@ internal val Page.computer: ComputerName
     )
 
 @Composable
-private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit, computerRefusesPhone: Boolean) {
+private fun Approval(
+    page: Page, words: Shown, text: OpenedText?, face: Face, means: Means?, faces: (String) -> Face?, taps: Taps, goes: (ToApproval) -> Unit,
+    computerRefusesPhone: Boolean, vaultHold: VaultHoldWords?,
+) {
     // A newer settings request or a different language needs another look from the top.
     val language = LocalResources.current.getString(R.string.app_language) to words.head.title.language
     val state = rememberPage(page.id to language)
@@ -176,7 +184,7 @@ private fun Approval(page: Page, words: Shown, text: OpenedText?, face: Face, fa
     val field = page.what?.field
     val editor = remember(page.id, field?.version) { field?.let { SecretEditor() } }
     val end = endOfAsked(page)
-    val foot = Foot(page, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) }, words, computerRefusesPhone)
+    val foot = Foot(page, taps, goes, !state.waitsFor(end), { scope.launch { state.goOn() } }, { sheet = it }, { taps.answer(it, field?.version, editor) }, words, means, computerRefusesPhone, vaultHold)
     io.cortexkit.alfonso.ui.Page(
         title = null, onBack = { goes(ToApproval.Close) }, back = say(R.string.page_close), asks = asking(page, words, face, faces),
         foot = if (hasCard && foot.hasFoot) ({ foot.Answers() }) else null,

@@ -750,7 +750,14 @@ impl Makeup {
         self.starting.retain(can_be_on);
         self.choose_anew.retain(can_be_on);
         self.open.retain(can_be_on);
-        self.ability_notes.retain(|id, _| now.find(id).is_some());
+        self.ability_notes.retain(|id, note| {
+            now.find(id).is_some_and(|row| match note {
+                AbilityNote::ChangesStillOff => {
+                    self.saving.is_some() && row.access == Access::On && row.changes == Some(false)
+                }
+                _ => true,
+            })
+        });
         self.choosing.retain(|id, _| now.find(id).is_some());
         for row in &now.rows {
             let is_on = row.access == Access::On;
@@ -788,7 +795,11 @@ impl Makeup {
         if self.starting.remove(id) {
             let choosing = Choosing::new(choices, &saved, true);
             self.open_alone(id);
-            return self.wants(&row, choosing);
+            return self.wants(
+                &row,
+                choosing,
+                row.changes.map(|on| on && row.access == Access::On),
+            );
         }
         let is_anew = self.choose_anew.remove(id);
         let grant = self
@@ -803,7 +814,9 @@ impl Makeup {
         };
         // The answer was lost, and this is what was sent. The list alone doesn't say it, because an ability can be on with another
         // choice.
-        let is_there = row.access == Access::On && Choosing::is_same(&saved, &grant.picks);
+        let is_there = row.access == Access::On
+            && row.changes == grant.changes
+            && Choosing::is_same(&saved, &grant.picks);
         if is_there && self.doubts.contains(&Doubt::Ability(id.clone())) {
             self.draft.abilities.remove(id);
             self.choosing
@@ -818,7 +831,7 @@ impl Makeup {
         };
         let choosing = Choosing::new(choices, &picks, false);
         let is_as_chosen = Choosing::is_same(&choosing.picks(), &grant.picks);
-        self.wants(&row, choosing);
+        self.wants(&row, choosing, grant.changes);
         if is_as_chosen {
             return;
         }
@@ -837,15 +850,16 @@ impl Makeup {
     }
 
     /// The choice of an ability is this one now. If that is what the computer has, it's no change.
-    fn wants(&mut self, row: &Ability, choosing: Choosing) {
+    fn wants(&mut self, row: &Ability, choosing: Choosing, changes: Option<bool>) {
         let picks = choosing.picks();
         let saved = choosing.choices.picks.clone().unwrap_or_default();
-        if row.access == Access::On && Choosing::is_same(&picks, &saved) {
+        if row.access == Access::On && changes == row.changes && Choosing::is_same(&picks, &saved) {
             self.draft.abilities.remove(&row.id);
         } else {
             let grant = Grant {
                 reach_digest: choosing.choices.reach_digest.clone(),
                 picks,
+                changes,
             };
             let wish = AbilityWish {
                 name: row.title.clone(),
@@ -905,6 +919,7 @@ impl Makeup {
             }
             Tap::Plugin { package, on } => self.switches_plugin(&package, on),
             Tap::Ability { id, on } => self.switches_ability(&id, on),
+            Tap::AbilityChanges { id, on } => self.switches_changes(&id, on),
             Tap::Pick {
                 ability,
                 section,
@@ -976,6 +991,46 @@ impl Makeup {
         }
     }
 
+    pub(crate) fn chosen_changes(&self, row: &Ability) -> Option<bool> {
+        row.changes.map(|saved| {
+            self.draft
+                .abilities
+                .get(&row.id)
+                .and_then(|wish| wish.grant.as_ref()?.changes)
+                .unwrap_or(saved)
+        })
+    }
+
+    pub(crate) fn can_edit_changes(&self, row: &Ability) -> bool {
+        self.can_switch_ability(row)
+            && row.unavailable.is_none()
+            && row.changes.is_some()
+            && self.is_ability_on(row)
+            && !self.starting.contains(&row.id)
+            && !self.choose_anew.contains(&row.id)
+            && self.choosing.contains_key(&row.id)
+    }
+
+    fn switches_changes(&mut self, id: &Arc<str>, on: bool) -> bool {
+        let row = self
+            .reading
+            .abilities
+            .as_ref()
+            .and_then(|rows| rows.find(id));
+        let Some(row) = row.filter(|row| self.can_edit_changes(row)).cloned() else {
+            return false;
+        };
+        let Some(choosing) = self.choosing.get(id).cloned() else {
+            return false;
+        };
+        if self.chosen_changes(&row) == Some(on) {
+            return false;
+        }
+        self.ability_notes.remove(id);
+        self.wants(&row, choosing, Some(on));
+        true
+    }
+
     fn switches_ability(&mut self, id: &Arc<str>, on: bool) -> bool {
         let row = (self.reading.abilities.as_ref()).and_then(|abilities| abilities.find(id));
         let Some(row) = row.filter(|row| self.can_switch_ability(row)).cloned() else {
@@ -1034,7 +1089,7 @@ impl Makeup {
             return false;
         }
         self.ability_notes.remove(id);
-        self.wants(&row, choosing);
+        self.wants(&row, choosing, self.chosen_changes(&row));
         true
     }
 
@@ -1666,7 +1721,7 @@ impl Makeup {
 
     fn configuration_ended(&mut self, request: Request, became: Became) {
         match became {
-            Became::Saved { revision } => {
+            Became::Saved { revision, .. } => {
                 self.is_taken(&request);
                 for item in request.items.keys() {
                     self.draft.items.remove(item);
@@ -1805,10 +1860,18 @@ impl Makeup {
 
     fn grants_ended(&mut self, grants: &[(Arc<str>, Grant)], became: Became) {
         match became {
-            Became::Saved { .. } => {
-                for (id, grant) in grants {
+            Became::Saved { changes, .. } => {
+                for ((id, grant), changes) in grants.iter().zip(changes) {
                     self.draft.abilities.remove(id);
-                    self.set_access(id, Access::On);
+                    self.set_access(id, Access::On, changes);
+                    if grant.changes == Some(true) && changes == Some(false) {
+                        self.ability_notes
+                            .insert(id.clone(), AbilityNote::ChangesStillOff);
+                        if let Some(saving) = &mut self.saving {
+                            // A general "Saved" would also sound as if making changes was allowed.
+                            saving.has_failed = true;
+                        }
+                    }
                     if let Some(choices) = self.reading.choices.get_mut(id) {
                         choices.picks = Some(grant.picks.clone());
                         let choosing =
@@ -1843,8 +1906,7 @@ impl Makeup {
         }
     }
 
-    /// Nothing of a refused request was saved. If it was about several abilities, that is said once, and only those that the refusal
-    /// names say something themselves.
+    /// A refusal can say that the result is in doubt, that the person must start from a new list, or that nothing was saved.
     fn grants_were_refused(
         &mut self,
         grants: &[(Arc<str>, Grant)],
@@ -1853,6 +1915,25 @@ impl Makeup {
     ) {
         let has_changed = &**code == "ability_changed";
         let mut about: Vec<Arc<str>> = grants.iter().map(|(id, _)| id.clone()).collect();
+        if &**code == "save_unconfirmed" {
+            for id in about {
+                self.doubts.insert(Doubt::Ability(id.clone()));
+                self.ability_notes.insert(id, AbilityNote::SaveUnconfirmed);
+            }
+            return;
+        }
+        if &**code == "ability_changes_required" {
+            if let Some(named) = detail.abilities.as_ref().filter(|ids| !ids.is_empty()) {
+                about.clone_from(named);
+            }
+            for id in about {
+                // The old draft couldn't show the choice that is saved now. Start again from the next list.
+                self.draft.abilities.remove(&id);
+                let note = not_saved(Some(code.clone()), detail, true);
+                self.ability_notes.insert(id, AbilityNote::NotSaved(note));
+            }
+            return;
+        }
         if about.len() > 1 {
             let is_a_check = matches!(
                 &**code,
@@ -1890,7 +1971,7 @@ impl Makeup {
         match became {
             Became::Saved { .. } => {
                 self.draft.abilities.remove(id);
-                self.set_access(id, Access::Off);
+                self.set_access(id, Access::Off, None);
                 self.reading.choices.remove(id);
                 self.choosing.remove(id);
                 self.open.remove(id);
@@ -1920,7 +2001,7 @@ impl Makeup {
         }
     }
 
-    fn set_access(&mut self, id: &str, access: Access) {
+    fn set_access(&mut self, id: &str, access: Access, changes: Option<bool>) {
         let rows = self
             .reading
             .abilities
@@ -1928,6 +2009,10 @@ impl Makeup {
             .flat_map(|abilities| &mut abilities.rows);
         for row in rows.filter(|row| *row.id == *id) {
             let row = Arc::make_mut(row);
+            row.changes = match access {
+                Access::On => changes,
+                _ => row.changes.map(|_| false),
+            };
             row.access = access.clone();
             row.may_still_finish = false;
             row.message = None;

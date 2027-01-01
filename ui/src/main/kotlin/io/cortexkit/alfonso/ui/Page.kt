@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -25,7 +26,6 @@ import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
@@ -57,6 +57,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.isTraversalGroup
@@ -73,6 +74,7 @@ import io.cortexkit.alfonso.design.TextLook
 import io.cortexkit.alfonso.words.Line
 import io.cortexkit.alfonso.words.Sentence
 import io.cortexkit.alfonso.words.Texts
+import java.util.Locale
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
@@ -101,7 +103,7 @@ class PageState internal constructor(internal val list: LazyListState) {
     fun beginsAnew() = list.requestScrollToItem(0)
 
     /**
-     * A finger is on the list of a [ListSheet], from its going down until whatever it has pressed was done. A list whose rows come and go by
+     * A finger is on the list of a [ListSheet], or of a [Page] that `tellsTouch`, from its going down until whatever it has pressed was done. A list whose rows come and go by
      * themselves waits with that until the finger has gone, so that nobody presses another row than the one that they saw.
      */
     var isTouched by mutableStateOf(false)
@@ -121,6 +123,54 @@ class PageState internal constructor(internal val list: LazyListState) {
      * most pages are short: what stands for it at the foot would only flash there.
      */
     fun waitsFor(key: Any) = wasDrawn && key !in drawn
+
+    /** The pieces whose first line was seen, and those whose last line was, as long as the other one wasn't. */
+    internal var begun by mutableStateOf(emptySet<Any>())
+    internal var ended by mutableStateOf(emptySet<Any>())
+    internal var ways by mutableStateOf(emptyMap<Any, Way>())
+
+    /**
+     * Where the part of this watched piece lies that nobody has seen yet, for one with a [Watched.place]. Null once all of it was seen, and before the page was
+     * drawn with it.
+     */
+    fun wayTo(key: Any): Way? = if (key in drawn) null else ways[key]
+
+    /** Scrolls towards that part: up to the beginning of the piece, or one screen down. Its beginning stays clear of what fades at the upper edge. */
+    suspend fun goesTo(watched: Watched) {
+        val place = watched.place
+        if (wayTo(watched.key) == Way.Up && place != null) list.animateScrollToItem(place, -fade) else goOn()
+    }
+
+    /** How high the fade at the upper edge is, in pixels. */
+    internal var fade = 0
+
+    /** Called while the page is drawn. What it reads draws the page once more when it changes, so nothing is missed when the page comes to rest. */
+    internal fun looksAt(one: Watched) {
+        if (one.place == null) {
+            if (list.hasEndOf(one.key) && (!one.needsRest || isAtRest)) drawn += one.key
+            return
+        }
+        val now = list.layoutInfo
+        val piece = now.visibleItemsInfo.find { it.key == one.key }
+        val bottom = now.viewportEndOffset - now.afterContentPadding
+        // A page that isn't scrolled fades nothing at its upper edge.
+        val top = if (isAtStart) 0 else fade / 2
+        if (piece != null && (!one.needsRest || isAtRest)) {
+            if (piece.offset in top..<bottom && one.key !in begun) begun += one.key
+            if (piece.offset + piece.size in 1..bottom && one.key !in ended) ended += one.key
+        }
+        if (one.key in begun && one.key in ended) {
+            drawn += one.key
+            return
+        }
+        val isAbove = when {
+            piece == null -> (now.visibleItemsInfo.firstOrNull()?.index ?: 0) > one.place
+            one.key !in begun -> piece.offset < top
+            else -> piece.offset + piece.size < 1
+        }
+        val way = if (isAbove) Way.Up else Way.Down
+        if (ways[one.key] != way) ways += one.key to way
+    }
 
     /** How wide the page itself is, in pixels, without the room beside it. 0 until it was measured. */
     internal var width by mutableIntStateOf(0)
@@ -226,11 +276,17 @@ fun InSight(page: PageState, onRest: (keys: List<Any>) -> Unit) {
  * A piece of a page that has to be read before something can be done.
  *
  * @property key the piece's key in the page. For another text it has to be another one.
+ * @property needsRest it only counts while nothing moves the page, so that a fling past it isn't taken for reading. Only on a [Page].
+ * @property place where it stands in the page, for a piece that can come above what is in sight. Its first line has to be seen as well then, though not in the
+ *   same moment as the last one, and [PageState.wayTo] says where it lies. Only on a [Page].
  * @property onSeen its last line was really drawn in the visible part, and not below the foot, a sheet or the edge. Said once for each [key]. That
  *   the page grows afterwards changes nothing: what stands above it now stood there already, or is new and none of this piece.
  */
 @Immutable
-data class Watched(val key: Any, val onSeen: () -> Unit)
+data class Watched(val key: Any, val needsRest: Boolean = false, val place: Int? = null, val onSeen: () -> Unit)
+
+/** Where somebody has to scroll to. */
+enum class Way { Up, Down }
 
 /** What can stand on a [Page]. Each piece is an item of a list, so only what is seen is made. */
 interface PageScope {
@@ -264,8 +320,9 @@ interface PageScope {
      * A card with a row for each of these, and of any length: only the rows that are seen are made.
      *
      * @param key what a row is about. It has to stay the same while the row changes.
+     * @param hasLine whether a line parts a row from the one above it. Not for a piece that belongs to the row above.
      */
-    fun <T> rowsCard(rows: List<T>, key: (T) -> Any, row: @Composable (T) -> Unit)
+    fun <T> rowsCard(rows: List<T>, key: (T) -> Any, hasLine: (T) -> Boolean = { true }, row: @Composable (T) -> Unit)
 
     /**
      * A card of its own for each of these, and any number of them: only those that are seen are made. For things that say too much for a
@@ -331,6 +388,7 @@ data class Heading(val title: Words, val second: Words?, val face: FaceOf? = nul
  * @param pull for a page that nobody keeps up to date: pulled down, it's read anew.
  * @param above what stays below the bar while the page is scrolled: the [Tabs] of its parts. As little as possible, because it takes its room from
  *   the page on every phone.
+ * @param tellsTouch [PageState.isTouched] says when a finger is on what is scrolled.
  * @param editorAtEnd give the footer room for both answers while the focused editor scrolls into the space above them.
  */
 @Composable
@@ -338,7 +396,7 @@ fun Page(
     title: Words?, onBack: (() -> Unit)?, back: Words, about: Named? = null, isOver: Boolean = false, asks: Asking? = null,
     actions: (@Composable () -> Unit)? = null, foot: (@Composable ColumnScope.() -> Unit)? = null, last: (@Composable ColumnScope.() -> Unit)? = null,
     state: PageState = rememberPage(), watches: List<Watched> = emptyList(), hasCome: Boolean = true, pull: Pull? = null, heads: Heading? = null,
-    above: (@Composable ColumnScope.() -> Unit)? = null, editorAtEnd: Boolean = false, content: PageScope.() -> Unit,
+    above: (@Composable ColumnScope.() -> Unit)? = null, editorAtEnd: Boolean = false, tellsTouch: Boolean = false, content: PageScope.() -> Unit,
 ) {
     val texts = LocalLook.current.texts
     if (state.isEndDrawn) LaunchedEffect(state) { state.endWasSeen = true }
@@ -346,7 +404,8 @@ fun Page(
         val seen by rememberUpdatedState(one.onSeen)
         LaunchedEffect(state) { seen() }
     }
-    val unseen = watches.map { it.key } - state.drawn
+    val unseen = watches.filter { it.key !in state.drawn }
+    state.fade = with(LocalDensity.current) { FADE.roundToPx() }
     Frame(
         bar = {
             if (above == null) TheBar(title, onBack, back, about, isOver, asks, heads, actions)
@@ -362,13 +421,13 @@ fun Page(
         onDrawn = if (!hasCome || state.isEndDrawn && unseen.isEmpty()) null else ({
             if (!state.isEndDrawn && state.list.isAtEnd()) state.isEndDrawn = true
             if (unseen.isNotEmpty() && !state.wasDrawn) state.wasDrawn = true
-            for (piece in unseen) if (piece !in state.drawn && state.list.hasEndOf(piece)) state.drawn += piece
+            for (one in unseen) if (one.key !in state.drawn) state.looksAt(one)
         }),
     ) { bottom ->
         if (!hasCome) return@Frame ComesLate()
         val room = remember(bottom, state) { InTheMiddle(top = 4.dp, bottom) { state.width = it } }
         val list = @Composable { modifier: Modifier ->
-            LazyColumn(modifier.fillMaxSize().then(room.measures), state.list, room) { OnPage(this, texts).content() }
+            LazyColumn(modifier.fillMaxSize().then(if (tellsTouch) Modifier.tells(state) else Modifier).then(room.measures), state.list, room) { OnPage(this, texts).content() }
         }
         if (pull == null) list(Modifier) else Pulled(pull, list)
     }
@@ -415,11 +474,11 @@ internal class OnPage(private val list: LazyListScope, private val texts: Texts)
         else -> Piece.Middle
     }
 
-    override fun <T> rowsCard(rows: List<T>, key: (T) -> Any, row: @Composable (T) -> Unit) {
+    override fun <T> rowsCard(rows: List<T>, key: (T) -> Any, hasLine: (T) -> Boolean, row: @Composable (T) -> Unit) {
         if (rows.isEmpty()) return
         list.items(rows.size, { key(rows[it]) }, { "row" }) { at ->
             val piece = pieceOf(at, rows.size)
-            val line = if (at == 0) Modifier else Modifier.lineAbove(colors.hairline)
+            val line = if (at == 0 || !hasLine(rows[at])) Modifier else Modifier.lineAbove(colors.hairline)
             Box(
                 Modifier.padding(start = 16.dp, end = 16.dp, bottom = if (piece.isLast) 12.dp else 0.dp)
                     .fillMaxWidth().cardBack(LocalLook.current, piece = piece).then(line),
@@ -437,11 +496,12 @@ internal class OnPage(private val list: LazyListScope, private val texts: Texts)
  * @param foot the buttons. They stay at the lower edge.
  * @param action a round button above the title, kept in view without taking room from the title's line.
  * @param beforeTitle content that scrolls with the title but needs to be read before it.
+ * @param compact use smaller gaps when a code needs to stay above the buttons at large text sizes.
  */
 @Composable
 fun FullPage(
     title: Words?, foot: (@Composable ColumnScope.() -> Unit)? = null, action: (@Composable () -> Unit)? = null,
-    beforeTitle: (@Composable ColumnScope.() -> Unit)? = null, content: @Composable ColumnScope.() -> Unit,
+    beforeTitle: (@Composable ColumnScope.() -> Unit)? = null, compact: Boolean = false, content: @Composable ColumnScope.() -> Unit,
 ) {
     val scroll = rememberScrollState()
     Frame(
@@ -450,10 +510,10 @@ fun FullPage(
         fades = { Fades(minOf(1f, scroll.value / FADE.toPx()), if (scroll.canScrollForward) 1f else 0f) },
         onDrawn = null,
     ) { bottom ->
-        val top = if (action == null) 36.dp else 12.dp
+        val top = if (compact) 8.dp else if (action == null) 36.dp else 12.dp
         Column(Modifier.fillMaxSize().verticalScroll(scroll).wrapContentWidth().widthIn(max = WIDEST).fillMaxWidth().padding(top = top, bottom = bottom)) {
             beforeTitle?.invoke(this)
-            if (title != null) Text(title, TextLook.fullTitle, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp).semantics { heading() })
+            if (title != null) Text(title, TextLook.fullTitle, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = if (compact) 8.dp else 14.dp).semantics { heading() })
             content()
         }
     }
@@ -461,8 +521,20 @@ fun FullPage(
 
 /** A paragraph of a [FullPage]. */
 @Composable
-fun FullWords(words: Words, marks: List<Mark> = emptyList()) =
-    Text(words, marks, TextLook.body, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = 16.dp))
+fun FullWords(words: Words, marks: List<Mark> = emptyList(), compact: Boolean = false) =
+    Text(words, marks, TextLook.body, colors.ink, Modifier.padding(start = 22.dp, end = 22.dp, bottom = if (compact) 8.dp else 16.dp))
+
+/**
+ * The words in capitals, for a heading. TalkBack reads capitals letter by letter, so it gets the words as they are.
+ *
+ * The app's own words follow its language: in Turkish the capital of "i" is "İ", and "BILGISAYAR" would be a mistake. A name can be of any
+ * language, so it gets the capitals that most have.
+ */
+@Composable
+internal fun Words.inCapitals(): Words {
+    val locale = if (isOwn) Locale.ROOT else LocalConfiguration.current.locales[0]
+    return Words(shown.uppercase(locale), said, isOwn = isOwn)
+}
 
 /**
  * The heading of a part of a page. On a [Page] it's [PageScope.section].
@@ -474,8 +546,7 @@ fun FullWords(words: Words, marks: List<Mark> = emptyList()) =
 fun Section(words: Words, count: Long? = null, action: SectionAction? = null, tone: Tone = Tone.Soft, figure: Words? = null, end: (@Composable () -> Unit)? = null) {
     val name = @Composable {
         HeadingAndFigure(Modifier.padding(top = 16.dp, bottom = 8.dp).semantics(mergeDescendants = true) { heading() }) {
-            // TalkBack reads words in capitals letter by letter, so it gets the words as they are.
-            Text(Words(words.shown.uppercase(), words.said, isOwn = words.isOwn), TextLook.section, tone.color(colors))
+            Text(words.inCapitals(), TextLook.section, tone.color(colors))
             (figure ?: count?.let { own(it.toString()) })?.let { Text(it, TextLook.meta, if (tone == Tone.Soft) colors.faint else tone.color(colors)) }
         }
     }
@@ -520,8 +591,11 @@ fun FormLabel(words: Words) {
 
 /** Small words below a card, about that card. On a [Page] it's [PageScope.note]. */
 @Composable
-fun Note(words: Words, marks: List<Mark> = emptyList()) =
-    Text(words, marks, TextLook.toolDetail, colors.soft, Modifier.padding(start = 24.dp, end = 24.dp, bottom = 14.dp))
+fun Note(words: Words, marks: List<Mark> = emptyList()) {
+    // At double text size, narrower notes split the last option of the command for pairing a phone.
+    val inset = if (marks.any { it.isCode } && LocalDensity.current.fontScale > 1.3f) 16.dp else 24.dp
+    Text(words, marks, TextLook.toolDetail, colors.soft, Modifier.padding(start = inset, end = inset, bottom = 14.dp))
+}
 
 @Composable
 internal fun Bar(

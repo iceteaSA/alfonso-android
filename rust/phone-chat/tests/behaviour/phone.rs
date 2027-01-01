@@ -220,14 +220,34 @@ impl Phone {
         if is_loud() {
             eprintln!("{} outbox <- {event:?}", self.now.display);
         }
-        if !self.sender.tell(event, self.now) {
-            return Vec::new();
+        let changed = self.sender.tell(event, self.now);
+        let pairs = self
+            .sender
+            .outbox
+            .retry_pairs()
+            .map(|(chat, id, new)| {
+                (
+                    Address {
+                        computer: Some(crate::sender::number(&chat.computer)),
+                        harness: chat.harness.clone(),
+                        session: chat.session.clone(),
+                    },
+                    id.clone(),
+                    new.clone(),
+                )
+            })
+            .collect();
+        if !changed {
+            return self.give(Event::RetryPairs(pairs));
         }
+        let mut orders = self.give(Event::Settled(self.sender.settled()));
         let messages = self.sender.messages(PAGE);
-        self.give(Event::Own {
+        orders.extend(self.give(Event::Own {
             page: PAGE.into(),
             messages,
-        })
+        }));
+        orders.extend(self.give(Event::RetryPairs(pairs)));
+        orders
     }
 
     fn keep(&mut self, kept: Kept) {
@@ -583,7 +603,16 @@ pub fn line(row: &Row) -> String {
         Says::Own(own) if own.taking_back.is_some() => {
             format!("own: {} (being taken back)", own.text)
         }
-        Says::Own(own) => format!("own: {}{}", own.text, crate::sender::state(&own.state)),
+        Says::Own(own) => {
+            use phone_causes::outbox::MessageLook;
+            let stands = match own.standing.stands {
+                MessageLook::OnItsWay => " …",
+                MessageLook::Waiting => " (waits)",
+                MessageLook::Taken => " (taken)",
+                MessageLook::Stopped => " (not sent)",
+            };
+            format!("own: {}{}", own.text, stands)
+        }
         Says::Words(words) if words.bubble => {
             format!("said: {}{}", text(row), grows(&words.flow))
         }

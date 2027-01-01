@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.createBitmap
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.fonsoName
 import org.junit.Assert.assertEquals
@@ -40,7 +41,7 @@ class PackagesTest : ScreenTest() {
                 // A green square stands for the picture that a publisher has made.
                 val picture = remember { mutableStateOf<androidx.compose.ui.graphics.ImageBitmap?>(createBitmap(8, 4).apply { eraseColor(0xff4f9c8a.toInt()) }.asImageBitmap()) }
                 RowsCard {
-                    PackageRow(PackageSign(Sign.Flow), own("Tidy the board"), {}, ours, own("Keeps a Fonso’s board true: finds forgotten work."), own("Flow · Used by 4 Fonsos"), own("Update available"))
+                    PackageRow(PackageSign(Sign.Flow), own("Tidy the board"), {}, ours, own("Keeps a Fonso’s board true: finds forgotten work."), own("Automation · Used by 4 Fonsos"), own("Update available"))
                     PackageRow(PackageSign(Sign.Plug, picture), own("Tide tables"), {}, Publisher(own("@samira-k")), own("Looks up the tides of any harbour."), own("Plugin · Not installed"))
                     PackageRow(PackageSign(Sign.Box, remember { mutableStateOf(null) }), own("@samira-k/something-with-a-long-name"), {})
                 }
@@ -78,8 +79,8 @@ class PackagesTest : ScreenTest() {
     @Test
     fun `a sheet with a long list and buttons`() = looks("sheet-foot", displays) {
         Page(own("Tidy the board"), {}, say(R.string.page_back)) {}
-        ListSheet({}, own("Update this flow?"), isAboutOne = true, foot = {
-            MainButton(own("Update with your fingerprint"), {}, sign = Sign.Finger)
+        ListSheet({}, own("Update this automation?"), isAboutOne = true, foot = {
+            MainButton(own("Update"), {}, check = Means.Fingerprint)
             MainButton(own("Cancel"), {}, look = ButtonLook.Plain)
         }) {
             item("head") { PackageHead(PackageSign(Sign.Flow), own("Tidy the board"), Publisher(own("CortexKit · 4.8.0 → 5.0.0"), seal), null) }

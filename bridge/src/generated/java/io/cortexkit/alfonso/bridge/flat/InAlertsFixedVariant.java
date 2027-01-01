@@ -7,25 +7,26 @@ public final class InAlertsFixedVariant {
   private InAlertsFixedVariant() { }
   public static final int App = 0;
   public static final int Security = 1;
-  public static final int Decision = 2;
-  public static final int Update = 3;
-  public static final int Mention = 4;
-  public static final int Notice = 5;
-  public static final int Notices = 6;
-  public static final int Confirmation = 7;
-  public static final int Something = 8;
-  public static final int InRoom = 9;
-  public static final int AForm = 10;
-  public static final int OnQuestion = 11;
-  public static final int Repository = 12;
-  public static final int Settings = 13;
-  public static final int EscapeBy = 14;
-  public static final int Approve = 15;
-  public static final int Replied = 16;
-  public static final int NoticesFrom = 17;
-  public static final int UnsentTo = 18;
+  public static final int ComputerAdded = 2;
+  public static final int Decision = 3;
+  public static final int Update = 4;
+  public static final int Mention = 5;
+  public static final int Notice = 6;
+  public static final int Notices = 7;
+  public static final int Confirmation = 8;
+  public static final int Something = 9;
+  public static final int InRoom = 10;
+  public static final int AForm = 11;
+  public static final int OnQuestion = 12;
+  public static final int Repository = 13;
+  public static final int Settings = 14;
+  public static final int EscapeBy = 15;
+  public static final int Approve = 16;
+  public static final int Replied = 17;
+  public static final int NoticesFrom = 18;
+  public static final int UnsentTo = 19;
 
-  public static final String[] names = { "App", "Security", "Decision", "Update", "Mention", "Notice", "Notices", "Confirmation", "Something", "InRoom", "AForm", "OnQuestion", "Repository", "Settings", "EscapeBy", "Approve", "Replied", "NoticesFrom", "UnsentTo", };
+  public static final String[] names = { "App", "Security", "ComputerAdded", "Decision", "Update", "Mention", "Notice", "Notices", "Confirmation", "Something", "InRoom", "AForm", "OnQuestion", "Repository", "Settings", "EscapeBy", "Approve", "Replied", "NoticesFrom", "UnsentTo", };
 
   public static String name(int e) { return names[e]; }
 }

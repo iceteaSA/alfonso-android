@@ -2,30 +2,29 @@ sheet “harbour-walk #14”  0,64 320x576
 heading “harbour-walk #14”  22,100 230x25
     22,100 230x25 harbour-walk #14
 button “Close”  262,92 44x44
-text “github-watch_1d40e2f9a7b3”  22,142 183.3x19
-    22,142 183.3x19 github-watch_1d40e2f9a7b3
-text “Doesn’t run here”  22,169 113.7x18
-    38,169 97.7x18 Doesn’t run here
-text “Its key isn’t kept on Studio yet. Allow the key on Studio to let it run.”  22,195 276x40
-    22,195 276x40 in 2 lines Its key isn’t kept on Studio yet. Allow the key on Studio to let it run.
-text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,243 276x40
-    22,243 276x40 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
-text “Came from, Made from GitHub watches by Juniper”  32,311 256x44
-    32,313 64.7x18 Came from
-    142,311 146x44 in 2 lines Made from GitHub watches by Juniper
-text “Reaches, Juniper”  32,362 256x22
-    32,364 49.3x18 Reaches
-    142,362 50x22 Juniper
-text “Runs on, A pull request gets feedback”  32,391 256x44
-    32,393 47.3x18 Runs on
-    142,391 146x44 in 2 lines A pull request gets feedback
-text “Computer, home-pc”  32,442 256x22
-    32,444 57.3x18 Computer
-    142,442 58.3x22 home-pc
-text “Current version, 3”  32,471 256x22
-    32,473 88.3x18 Current version
-    142,471 8.3x22 3
-text “Its runs show here once it’s installed.”  24,519 212.7x18
-    24,519 212.7x18 Its runs show here once it’s installed.
-button “Pause”  16,551 288x31
-    137.7,566.7 45x21 Pause
+text “Doesn’t run here”  22,142 113.7x18
+    38,142 97.7x18 Doesn’t run here
+text “Its key isn’t kept on Studio yet. Allow the key on Studio to let it run.”  22,168 276x40
+    22,168 276x40 in 2 lines Its key isn’t kept on Studio yet. Allow the key on Studio to let it run.
+text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,216 276x40
+    22,216 276x40 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+text “Wakes, Juniper”  16,270 288x50
+    32,286 41.3x20 Wakes
+    233,284.7 55x21 Juniper
+text “When, A pull request gets feedback”  16,320 288x50
+    32,335.7 35x20 When
+    82,334.3 206x21 A pull request gets feedback
+text “Set up by, Juniper”  16,370 288x50
+    32,386 57.3x20 Set up by
+    233,384.7 55x21 Juniper
+text “Computer, home-pc”  16,420 288x50
+    32,435.7 61.7x20 Computer
+    223.7,434.3 64.3x21 home-pc
+text “Its runs show here once it’s installed.”  24,482 212.7x18
+    24,482 212.7x18 Its runs show here once it’s installed.
+button “Pause”  16,516 139x44
+    64.7,528 41.7x20 Pause
+button “Remove…”  165,516 139x44
+    201.7,528 65.7x20 Remove…
+text “Pausing also stops a run that’s under way.”  24,570 272x12
+    24,570 272x18 Pausing also stops a run that’s under way.

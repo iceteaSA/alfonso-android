@@ -18,6 +18,7 @@ fn the_reply_that_was_synced_last_counts_whole() {
     let shown = phone.shown();
     assert_eq!((phone.today(), &*shown.computer.name), (Some(5), "attic"));
     assert_eq!((shown.read_at, shown.synced_at), (NOW, Some(300)));
+    assert_eq!(shown.read_at_steady, phone.now.steady);
     let events: Vec<usize> = (phone.open.iter())
         .filter(|asked| asked.operation == EVENTS)
         .map(|asked| asked.computer)

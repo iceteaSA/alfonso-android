@@ -14,6 +14,9 @@ import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeUp
+import io.cortexkit.alfonso.bridge.AboutPermission
+import io.cortexkit.alfonso.bridge.PermissionTrouble
+import io.cortexkit.alfonso.bridge.permissions.RowKey
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -67,6 +70,24 @@ class ManyTest : ScreenTest() {
             shown = page(changed = MANY - 1)
             waitForIdle()
             assertEquals("the one from before is itself again, and the other is out of sight", 2, made)
+        }
+    }
+
+    @Test
+    fun `a reason on one card makes no other one anew`() {
+        counts()
+        var reasons by mutableStateOf(Reasons(emptyList(), null), neverEqualPolicy())
+        // The list ends with the page, so a card that grows moves none into sight.
+        val shown = of(List(4) { permission("p$it", "Permission $it", null, place(home)) })
+        screen({ HolderScreen(shown, faces[juniper], null, {}, {}, reasons) }) {
+            fun one() = Reasons(listOf(PermissionTrouble(AboutPermission.Place(RowKey("p2"), home.key), ReasonsTest.damaged)), null)
+            made = 0
+            reasons = one()
+            waitForIdle()
+            assertEquals("the one that it's about", 1, made)
+            reasons = one()
+            waitForIdle()
+            assertEquals("the same reason again", 1, made)
         }
     }
 

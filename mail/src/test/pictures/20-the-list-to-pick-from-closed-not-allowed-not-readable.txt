@@ -1,0 +1,18 @@
+button “Back”  14,38 44x44
+heading “Assign an address”  109.3,50 141.3x19.7
+    109.3,50 141.3x19.7 Assign an address
+field “Search addresses, ”  16,88 328x48
+    16,88 113.3x21 
+    60,100.7 126.7x23 Search addresses
+button “billing@example.com”  16,150 328x62
+    82,170.7 156x21 billing@example.com
+text “Mail is closed on Birch, so its addresses aren’t listed. Open it there.”  24,224 312x36
+    24,224 312x36 in 2 lines Mail is closed on Birch, so its addresses aren’t listed. Open it there.
+text “macOS on Oak hasn’t allowed its mail to be read yet. Turn it on in Alfonso there.”  24,274 312x36
+    24,274 312x36 in 2 lines macOS on Oak hasn’t allowed its mail to be read yet. Turn it on in Alfonso there.
+text “Alfonso couldn’t check addresses on studio.”  24,324 255x18
+    24,324 255x18 Alfonso couldn’t check addresses on studio.
+button “Connect a mail account…”  16,356 328x50
+    32,370.7 181.3x21 Connect a mail account…
+text “For Apple Mail, add the account in Mail on Birch.”  24,418 277.3x18
+    24,418 277.3x18 For Apple Mail, add the account in Mail on Birch.

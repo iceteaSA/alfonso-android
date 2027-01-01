@@ -1,11 +1,11 @@
-sheet “Remove this phone from your account?”  0,291.3 360x528.7
-heading “Remove this phone from your account?”  22,317.3 316x84.7
-    22,317.3 316x84.7 in 2 lines Remove this phone from your account?
-text “It stops getting asks and notifications until it’s added again.”  22,409 316x119
-    22,409 316x119 in 3 lines It stops getting asks and notifications until it’s added again.
-text “Still on the way. This phone won’t hear what comes of it: 2 approvals.”  24,544 312x104
-    24,544 312x104 in 3 lines Still on the way. This phone won’t hear what comes of it: 2 approvals.
-button “Remove this phone”  16,662 328x52
-    58,669.7 241x37 Remove this phone
-button “Keep it”  16,724 328x52
-    136.7,731.7 86.7x37 Keep it
+sheet “Remove this phone from your account?”  0,261.3 360x558.7
+heading “Remove this phone from your account?”  22,287.3 316x84.7
+    22,287.3 316x84.7 in 2 lines Remove this phone from your account?
+text “It stops getting asks and notifications until it’s added again.”  22,379 316x119
+    22,379 316x119 in 3 lines It stops getting asks and notifications until it’s added again.
+text “Still on the way. This phone won’t hear what comes of it: 2 approvals.”  24,514 312x104
+    24,514 312x104 in 3 lines Still on the way. This phone won’t hear what comes of it: 2 approvals.
+button “Remove this phone”  16,632 328x67
+    58,647 241x37 Remove this phone
+button “Keep it”  16,709 328x67
+    136.7,724 86.7x37 Keep it

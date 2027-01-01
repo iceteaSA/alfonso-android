@@ -217,6 +217,7 @@ impl Phone {
     pub fn session(&mut self, computer: &str, features: &[&str]) {
         self.does(Event::SessionUp {
             computer: computer.to_owned(),
+            session: 1,
             features: features.iter().map(|&name| name.to_owned()).collect(),
             offers_watch: true,
         });

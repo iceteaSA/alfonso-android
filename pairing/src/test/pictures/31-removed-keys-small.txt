@@ -1,0 +1,21 @@
+sheet “Anna’s laptop is removed from your account”  0,64 320x576
+heading “Anna’s laptop is removed from your account”  22,90 276x50
+    22,90 276x50 in 2 lines Anna’s laptop is removed from your account
+text “It has lost its connection to your other devices.”  22,147 276x44
+    22,147 276x44 in 2 lines It has lost its connection to your other devices.
+heading “Change the keys and passwords that it had”  30,219 251.3x18
+    30,219 251.3x18 Change the keys and passwords that it had
+text “Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.”  30,242 260x80
+    30,242 260x80 in 4 lines Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.
+text “OpenAI, API key”  30,331 260x55
+    30,339 53x21 OpenAI
+    30,360 43.3x18 API key
+text “Google, Sign-in”  30,386 260x55
+    30,394 51x21 Google
+    30,415 39.3x18 Sign-in
+text “sudo, Password on Studio”  30,441 260x17
+    30,449 35.3x21 sudo
+button “Open the list”  16,458 288x52
+    114.7,473.7 91x21 Open the list
+button “Done”  16,520 288x52
+    141.7,535.7 37x21 Done

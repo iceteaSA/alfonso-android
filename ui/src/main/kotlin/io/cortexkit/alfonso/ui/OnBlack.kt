@@ -96,7 +96,8 @@ fun BlackPage(
     start: @Composable () -> Unit, end: @Composable RowScope.() -> Unit, foot: @Composable () -> Unit, above: @Composable ColumnScope.() -> Unit = {},
     content: @Composable (BlackRoom) -> Unit,
 ) {
-    LightSigns()
+    val taken = LocalTakenAbove.current
+    LightSigns(isAtTop = taken.height == 0)
     val room = remember { BlackRoom() }
     val bars = WindowInsets.systemBars.union(WindowInsets.displayCutout)
     val keyboard = WindowInsets.ime
@@ -136,7 +137,8 @@ fun BlackPage(
         val inside = constraints.copy(minWidth = 0, minHeight = 0, maxWidth = maxOf(0, constraints.maxWidth - left - right))
         val upper = top.measure(inside.copy(minWidth = inside.maxWidth))
         val lower = low.measure(inside)
-        val upperFrom = bars.getTop(this)
+        // A line above all pages keeps clear of the status bar already.
+        val upperFrom = maxOf(0, bars.getTop(this) - taken.height)
         val lowest = constraints.maxHeight - bars.getBottom(this) - lower.height
         val lowerFrom = minOf(lowest, constraints.maxHeight - keyboard.getBottom(this) - lower.height)
         val gap = 10.dp.roundToPx()
@@ -248,12 +250,16 @@ fun BlackNote(words: Words) = Box(
 private fun Modifier.touched(role: Role, isAble: Boolean, corner: Dp, onPress: () -> Unit) =
     clickable(null, remember(corner) { PressedIndication(Color.White, corner) }, isAble, role = role, onClick = onPress)
 
-/** White clock and signs in Android's bars for as long as a page on black is there. */
+/**
+ * White clock and signs in Android's bars for as long as a page on black is there.
+ *
+ * @param isAtTop nothing stands above the page. Otherwise the clock stands on that and not on the black.
+ */
 @Composable
-private fun LightSigns() {
+private fun LightSigns(isAtTop: Boolean) {
     val activity = LocalActivity.current ?: return
-    DisposableEffect(activity) {
-        Bars.come(activity)
+    DisposableEffect(activity, isAtTop) {
+        Bars.come(activity, isAtTop)
         onDispose { Bars.go(activity) }
     }
 }
@@ -264,14 +270,15 @@ private object Bars {
     /** Two such pages can be there at once while one comes after the other. */
     private val before = WeakHashMap<Window, Before>()
 
-    fun come(activity: Activity) {
+    fun come(activity: Activity, isAtTop: Boolean) {
         val window = activity.window
         before[window]?.let {
             it.count++
             return
         }
-        before[window] = Before(signs(window), 1)
-        set(window, 0)
+        val were = signs(window)
+        before[window] = Before(were, 1)
+        set(window, if (isAtTop) 0 else were and OF_STATUS_BAR)
     }
 
     fun go(activity: Activity) {
@@ -280,6 +287,10 @@ private object Bars {
         before.remove(activity.window)
         set(activity.window, its.signs)
     }
+
+    /** The bit for the bar at the top, in the newer and in the older form. */
+    @Suppress("DEPRECATION")
+    private val OF_STATUS_BAR = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) APPEARANCE_LIGHT_STATUS_BARS else View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR
 
     /** The bits that ask for dark signs. */
     private fun signs(window: Window): Int =

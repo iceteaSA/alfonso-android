@@ -26,6 +26,7 @@ import io.cortexkit.alfonso.bridge.connections.RuleAction
 import io.cortexkit.alfonso.bridge.connections.RuleEffect
 import io.cortexkit.alfonso.bridge.connections.RuleRow
 import io.cortexkit.alfonso.bridge.connections.RuleSentence
+import io.cortexkit.alfonso.bridge.connections.RuleSheet
 import io.cortexkit.alfonso.bridge.connections.Seen
 import io.cortexkit.alfonso.bridge.connections.SettingChoice
 import io.cortexkit.alfonso.bridge.connections.SettingFrom
@@ -56,6 +57,15 @@ import io.cortexkit.alfonso.bridge.features.ConnectionsAt
 import io.cortexkit.alfonso.bridge.features.ConnectionsPage
 import io.cortexkit.alfonso.bridge.features.FaceOf
 import io.cortexkit.alfonso.bridge.features.OpenConnection
+import io.cortexkit.alfonso.bridge.permissions.ComputerName as SheetComputer
+import io.cortexkit.alfonso.bridge.permissions.HolderKey
+import io.cortexkit.alfonso.bridge.permissions.QuestionId
+import io.cortexkit.alfonso.bridge.permissions.Sheet
+import io.cortexkit.alfonso.bridge.permissions.SheetPart
+import io.cortexkit.alfonso.bridge.permissions.SheetState
+import io.cortexkit.alfonso.bridge.permissions.SignedChange
+import io.cortexkit.alfonso.bridge.signed.Computer
+import io.cortexkit.alfonso.bridge.signed.PermissionLine
 
 // The invented connections of the approved pictures.
 
@@ -120,7 +130,25 @@ internal val teamdocs = gmail.copy(
 
 internal fun at(key: ConnectionKey) = OpenConnection(key, connections.find { it.key == key }?.seen)
 internal fun connections(one: ConnectionPage? = null, at: ConnectionsAt = one?.let { ConnectionsAt.One(at(it.key)) } ?: ConnectionsAt.List, list: ListPage = allConnections) =
-    ConnectionsPage(at, list, one, null, null, null, null, false, false, fonsos.map { FaceOf(it.id, face(it.id.text)) })
+    ConnectionsPage(
+        at = at,
+        list = list,
+        one = one,
+        problemExplanation = null,
+        changeExplanation = null,
+        draftExplanation = null,
+        tools = null,
+        history = null,
+        draft = null,
+        onlyHere = null,
+        ruleSheet = null,
+        cannotSign = null,
+        sharing = null,
+        oneUse = null,
+        isChanging = false,
+        isAdding = false,
+        faces = fonsos.map { FaceOf(it.id, face(it.id.text)) },
+    )
 
 private fun tool(name: String, label: ToolLabel, standing: ToolStanding, description: String? = null, switch: ToolSwitch? = ToolSwitch.Off) =
     ToolRow(ToolKey(name, "r1"), words(name), description?.let(::words), label, standing, null, switch, false)
@@ -153,3 +181,25 @@ internal val emptyDraft = draft.copy(who = null, action = null, kind = null, kin
 
 /** With one rule that names no address, because the action has none. */
 internal val readsEveryTime = gmail.copy(policies = PartOfPolicies.Is(policies.copy(rules = listOf(mayMail.copy(action = RuleAction.One(words("Read mail")), reach = Reach.Everything)))))
+
+/** A rule for one action without a target: the only kind that can count on all computers. */
+internal val anyPage = draft.copy(
+    kind = null, kindChoices = emptyList(), text = "", wholeDomain = false, canBeWholeDomain = false, asksThePerson = false, rule = RuleSentence(juniper, RuleEffect.Allow, opens.action, null, Reach.Everything),
+)
+
+private fun computer(name: String, needsId: Boolean = false) = Computer(name.padEnd(32, '0'), name, name, name.take(4), needsId)
+
+/** The sheet over [anyPage]. */
+internal fun asks(id: Long = 5, lines: Int = 1, takesATap: Boolean = false, hasChanged: Boolean = false, state: SheetState = SheetState.Ready, needsId: Boolean = false) = RuleSheet(
+    Sheet(
+        QuestionId(id), SignedChange.Confirm, SheetComputer(studio.key, "studio", null), HolderKey.Fonso(fonsos[0].id), "Juniper", needsId,
+        listOf(
+            SheetPart(
+                (1..lines).map { PermissionLine("Juniper may use “Open pages” of Webreader without asking" + if (lines == 1) "." else ", part $it.", listOf("@cortexkit/plugin-webreader")) },
+                listOf(computer("studio"), computer("home-pc"), computer("attic"), computer("boat")), AT + 30 * DAY,
+            ),
+        ),
+        false, null, emptyList(), false, emptyList(), emptyList(), state,
+    ),
+    hasChanged, takesATap,
+)

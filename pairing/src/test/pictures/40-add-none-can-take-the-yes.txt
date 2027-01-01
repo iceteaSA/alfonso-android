@@ -1,0 +1,13 @@
+sheet “Add “Test Mac” to your computers?”  0,64 360x756
+heading “Add “Test Mac” to your computers?”  34,110 292x50
+    34,110 292x50 in 2 lines Add “Test Mac” to your computers?
+text “Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.”, is said when it changes  34,167 292x46
+    34,167 292x46 in 2 lines Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+text “This phone can use it at once and answer its questions.”, is said when it changes  0,241 360x50
+    24,241 312x36 in 2 lines This phone can use it at once and answer its questions.
+text “Not connected with mac-studio, Test VM, server and den. You can do that on each of them later.”, is said when it changes  0,291 360x50
+    24,291 312x36 in 2 lines Not connected with mac-studio, Test VM, server and den. You can do that on each of them later.
+button “Add, with your fingerprint, Add”, is said when it changes  16,662 328x52
+    179.7,677.7 28.7x21 Add
+button “Don’t add”, is said when it changes  16,724 328x52
+    146.3,739.7 67.3x21 Don’t add

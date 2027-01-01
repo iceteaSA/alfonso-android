@@ -36,20 +36,18 @@ public final class InAutomationsTemplatePage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InAutomationsAsksFor.Vector asksForVector() { return asksForVector(new io.cortexkit.alfonso.bridge.flat.InAutomationsAsksFor.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsAsksFor.Vector asksForVector(io.cortexkit.alfonso.bridge.flat.InAutomationsAsksFor.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean asksForSame() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey groups(int j) { return groups(new io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey groups(io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int groupsLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey.Vector groupsVector() { return groupsVector(new io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey.Vector groupsVector(io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public String kind() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer kindAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer kindInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
 
   public static int createInAutomationsTemplatePage(FlatBufferBuilder builder,
       int cardOffset,
       boolean cardSame,
       int asksForOffset,
       boolean asksForSame,
-      int groupsOffset) {
+      int kindOffset) {
     builder.startTable(5);
-    InAutomationsTemplatePage.addGroups(builder, groupsOffset);
+    InAutomationsTemplatePage.addKind(builder, kindOffset);
     InAutomationsTemplatePage.addAsksFor(builder, asksForOffset);
     InAutomationsTemplatePage.addCard(builder, cardOffset);
     InAutomationsTemplatePage.addAsksForSame(builder, asksForSame);
@@ -64,9 +62,7 @@ public final class InAutomationsTemplatePage extends Table {
   public static int createAsksForVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startAsksForVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addAsksForSame(FlatBufferBuilder builder, boolean asksForSame) { builder.addBoolean(3, asksForSame, false); }
-  public static void addGroups(FlatBufferBuilder builder, int groupsOffset) { builder.addOffset(4, groupsOffset, 0); }
-  public static int createGroupsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
-  public static void startGroupsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(4, kindOffset, 0); }
   public static int endInAutomationsTemplatePage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

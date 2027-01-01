@@ -1,0 +1,21 @@
+button “Back”  14,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, chosen  16,94 164x44
+    49,108 98x16.3 Sign-ins & keys
+tab “Secrets”, not chosen  180,94 164x44
+    238,108 48.3x16.3 Secrets
+field “Search sign-ins and keys, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 175.7x23 Search sign-ins and keys
+text “Confirm this phone on studio first. Until then, its secrets can’t be used from this phone. On studio, open Computers and allow vault use for this phone, or run the command below.”  32,212 296x80
+    32,212 296x80 in 4 lines Confirm this phone on studio first. Until then, its secrets can’t be used from this phone. On studio, open Computers and allow vault use for this phone, or run the command below.
+text “ck callosum vault-hold clear 0123456789abcdef0123456789abcdef”  32,292 296x58
+    32,292 276x38 in 2 lines ck callosum vault-hold clear 0123456789abcdef0123456789abcdef
+button “Copy”  32,357 84.3x34
+    71,366 32.3x16.3 Copy
+button “Try again, Confirm this phone on studio first. Until then, its secrets can’t be used from this phone. On studio, open Computers and allow vault use for this phone, or run the command below., Try again”  32,405 85x34
+    45,414 59x16.3 Try again
+button “Connections, The services your Fonsos can use”  16,472 328x63
+    32,484 90.3x21 Connections
+    32,505 195.7x18 The services your Fonsos can use

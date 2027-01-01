@@ -460,6 +460,10 @@ pub fn find_field<'a>(page: &'a Page, field: &Field) -> Option<&'a TextField> {
     match field {
         Field::Back => page.back.as_ref(),
         Field::Note => page.note.as_ref(),
+        Field::AgainNote => match page.closed_actions.as_ref()? {
+            phone_question::ClosedActions::Offered { note, .. } => note.as_ref(),
+            phone_question::ClosedActions::Blocked(_) => None,
+        },
         Field::Words => match &page.answering {
             Some(Answering::Plain { words, .. }) => Some(words),
             _ => None,

@@ -14,10 +14,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
@@ -73,7 +75,9 @@ import io.cortexkit.alfonso.bridge.join.ProxyTrouble
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.words.Target as LinkTarget
 import io.cortexkit.alfonso.navigation.Pane
+import io.cortexkit.alfonso.ui.AlfonsoLook
 import io.cortexkit.alfonso.ui.Card
+import io.cortexkit.alfonso.ui.Faces
 import io.cortexkit.alfonso.ui.ListOfFonso
 import io.cortexkit.alfonso.ui.Moments
 import io.cortexkit.alfonso.ui.Page
@@ -100,6 +104,11 @@ class HomeTest : ScreenTest() {
 
     @Test
     fun home() = looks("01-home", Display.all) { Shown(homeOf(), board(juniper, handout, signs)) }
+
+    @Test
+    fun `paused page says why`() = looks("paused-page", listOf(Display.Light, Display.Large, Display.Small)) {
+        Shown(homeOf(all.map { if (it == juniper) pausedJuniper else it }, pausedJuniper), board(pausedJuniper))
+    }
 
     @Test
     fun `a thread opened`() = looks("02-thread", Display.all) { Shown(homeOf(), board(juniper, handoutAsks, signs)) }
@@ -212,6 +221,8 @@ class HomeTest : ScreenTest() {
     @Test
     fun `how it stands otherwise`() {
         fun one(name: String, on: List<Display> = listOf(Display.Light), row: io.cortexkit.alfonso.bridge.HomeRow, board: Board? = null) = looks(name, on) { Shown(homeOf(listOf(row), row), board) }
+        one("admission-wait", Display.all, juniper.copy(standing = Standing.Admission(true)))
+        one("admission-ended", row = juniper.copy(standing = Standing.Admission(false)))
         one("held", row = juniper.copy(standing = Standing.Held(HeldBack.NeedsPermission, "Juniper needs the module “Tide tables”, and you haven’t allowed it yet.", approval), lanes = Lanes.NotReadYet))
         one("asleep", row = juniper.copy(quiet = Quiet.Asleep, standing = Standing.Idle(now - 26 * HOUR), unsent = Unsent.Waits), board = board(juniper, signs))
         one("disturbed", row = juniper.copy(quiet = Quiet.DoNotDisturb, unsent = Unsent.Stopped, unreadableParts = listOf(RowPart.Board, RowPart.Work)), board = board(juniper))
@@ -263,6 +274,21 @@ class HomeTest : ScreenTest() {
         val proxy = AccountTrouble.Proxy(ProxyTrouble.Refuses)
         looks("reading-proxy") { Shown(homeOf(emptyList(), null, namesRead = false), trouble = proxy) }
         looks("proxy-with-fonsos", Display.all) { Shown(homeOf(chosen = moss), board(moss, signs), trouble = proxy) }
+    }
+
+    @Test
+    fun `a creature in the dock that is still being read has the same circle as a Fonso without a picture`() {
+        fun inTheMiddle(file: String?): Int {
+            val row = fonso("Juniper", file = file)
+            var color = 0
+            screen({
+                val its = faces
+                val reading = remember(its) { object : Faces by its { override fun picture(file: String) = mutableStateOf<ImageBitmap?>(null) } }
+                AlfonsoLook(Moments({ now }, { steady }), reading) { Shown(homeOf(listOf(row), row)) }
+            }) { color = colorAt(180, 766) }
+            return color
+        }
+        assertEquals(inTheMiddle(file = null), inTheMiddle(file = "juniper.png"))
     }
 
     @Test
@@ -319,7 +345,7 @@ class HomeTest : ScreenTest() {
     /** Grey places where the details will be. */
     @Composable
     private fun Details(frame: InFrame) = ListOfFonso(frame.room) {
-        item("head") { frame.head() }
+        item("head") { frame.Head() }
         note(own("Details of ${frame.fonso.text}"))
         for (at in 1..8) item(at) { Spacer(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth().height(90.dp).background(colors.chosen)) }
     }
@@ -687,4 +713,5 @@ internal object Silent : DockHears {
     override fun touched(isOn: Boolean) = Unit
     override fun looksDifferent() = Unit
     override fun moves() = Unit
+    override fun opens() = Unit
 }

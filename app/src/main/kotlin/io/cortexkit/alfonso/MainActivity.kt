@@ -4,6 +4,7 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.os.Build
 import android.os.Bundle
@@ -15,11 +16,19 @@ import android.view.Menu
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.cortexkit.alfonso.page.Pages
+import io.cortexkit.alfonso.bridge.Kind
+import io.cortexkit.alfonso.bridge.OnAccount
 import io.cortexkit.alfonso.ui.AlfonsoLook
 import io.cortexkit.alfonso.ui.LocalWindowLayout
 import io.cortexkit.alfonso.ui.windowLayout
@@ -27,6 +36,19 @@ import io.cortexkit.alfonso.ui.windowLayout
 /** The only screen of the app. All pages live in it, see [AppScreens]. */
 class MainActivity : ComponentActivity() {
     internal var deskKeys: DeskKeys? = null
+    internal var hasSetupAndroidPage by mutableStateOf(false)
+    private val setupAndroidPage = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { hasSetupAndroidPage = false }
+
+    /** A chooser or system settings can stop this activity without the person leaving setup. */
+    internal fun showsSetupAndroidPage(intent: Intent) {
+        hasSetupAndroidPage = true
+        try {
+            setupAndroidPage.launch(intent)
+        } catch (error: ActivityNotFoundException) {
+            hasSetupAndroidPage = false
+            throw error
+        }
+    }
 
     // Android lets every screen take the keys first. The library only marks its own version of this function as its own.
     @SuppressLint("RestrictedApi")
@@ -39,7 +61,7 @@ class MainActivity : ComponentActivity() {
 
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(newBase)
-        (newBase.applicationContext as AlfonsoApplication).nightMode.ofOldAndroid()?.let(::applyOverrideConfiguration)
+        (newBase.applicationContext as AlfonsoApplication).nightMode.overrides()?.let(::applyOverrideConfiguration)
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -55,8 +77,10 @@ class MainActivity : ComponentActivity() {
             val size = LocalWindowInfo.current.containerSize
             val layout = with(LocalDensity.current) { windowLayout(size.width.toDp(), size.height.toDp()) }
             if (size.width > 0 && size.height > 0) SideEffect { screens.laysOut(layout) }
+            val isDemo by app.core.isDemo.collectAsStateWithLifecycle()
+            LaunchedEffect(isDemo) { if (!isDemo && app.nightMode.forgetsDemo()) recreate() }
             CompositionLocalProvider(LocalWindowLayout provides layout) {
-                AlfonsoLook(screens.moments, screens.faces, above = { CallAbove(app.core, screens.callPlace) }) {
+                AlfonsoLook(screens.moments, screens.faces, above = { if (isDemo) DemoAbove(app.core) else CallAbove(app.core, screens.callPlace) }) {
                     WithOffers(app.core) {
                         CallsOver(app.core, screens.navigator, app.calls, screens.callPlace) { AppScreens(app.core, screens.navigator, screens.open, screens.says, screens.putOff, screens.lastTime) }
                     }
@@ -70,7 +94,10 @@ class MainActivity : ComponentActivity() {
 
     override fun onSaveInstanceState(outState: Bundle) {
         super.onSaveInstanceState(outState)
-        (application as AlfonsoApplication).screens.keeps(outState)
+        val app = application as AlfonsoApplication
+        if (!app.core.isDemo.value) return app.screens.keeps(outState)
+        // Android keeps this when it ends the app, and the demo is over then. Nothing of it may come back, also no word in a field.
+        if (!isChangingConfigurations) outState.clear()
     }
 
     /** A tapped alert, while this page is there already. */
@@ -93,8 +120,9 @@ class MainActivity : ComponentActivity() {
         super.onStart()
         val app = application as AlfonsoApplication
         app.screens.isUp = true
+        app.screens.navigator.returnsToSetup()?.let { app.core.command(Kind.Account(OnAccount.SetupReturned(it))) }
         Pages.appShows = true
-        app.exchange.shortcuts.again()
+        if (!app.core.isDemo.value) app.exchange.shortcuts.again()
         app.screens.says.look()
         looksAtLock()
     }
@@ -104,12 +132,15 @@ class MainActivity : ComponentActivity() {
         app.screens.isUp = false
         Pages.appShows = false
         app.screens.callPlace.isLeft()
+        // Nobody sees the question before a call any more. A turn of the phone only makes this page anew.
+        if (!isChangingConfigurations) app.screens.callPlace.run { consent?.let(::declines) }
         super.onStop()
         // While Android shows a page for the core, such as one for choosing a file, the person is about to come back with an answer. And a display
         // that has gone dark is still this app's. During a call the app goes on in the back, and a change of its icon could end both.
         val isBusy = app.core.sheets.value.isNotEmpty() || app.screens.callPlace.page != null
         val hasLeft = !isChangingConfigurations && !isBusy && getSystemService(PowerManager::class.java).isInteractive
-        if (hasLeft) app.screens.settings.leaves()
+        app.screens.navigator.setupWentBehind(hasLeft && !hasSetupAndroidPage)
+        if (hasLeft && !app.core.isDemo.value) app.screens.settings.leaves()
     }
 
     /** Whoever unlocks the phone over the page of a call never leaves the page. Android's own page for it takes the focus, and gives it back. */
@@ -118,8 +149,11 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) looksAtLock()
     }
 
-    private fun looksAtLock() =
-        (application as AlfonsoApplication).screens.callPlace.looks(getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+    private fun looksAtLock() {
+        val app = application as AlfonsoApplication
+        // Only a call lies over a locked phone, and the demo has none.
+        if (!app.core.isDemo.value) app.screens.callPlace.looks(getSystemService(KeyguardManager::class.java).isKeyguardLocked)
+    }
 }
 
 /**

@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso
 
+import io.cortexkit.alfonso.bridge.AddingFacts
 import io.cortexkit.alfonso.bridge.AllTold
 import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.AppPart
@@ -25,11 +26,11 @@ class OfferedTest {
 
     private fun facts(paired: List<ComputerKey>, lacks: List<Lacks> = emptyList()) = AppFacts(
         Stage.Ready, computers = paired.map { PairedRow(it, ComputerName(it.text, null), Reach.Answering, 1, Proof.NotKnownYet, alerts = true) }, storageFull = false, lost = null, joining = null,
-        offersDemo = false, leaving = null, accountTrouble = null, signedOut = null, alertsCantReach = false, untold = emptyList(), waits = null, settled = emptyList(), done = emptyList(),
-        told = AllTold(technical = null, asks = emptyList(), personas = emptyList()), ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = lacks,
+        offersDemo = false, leaving = null, removal = noRemoval, adding = AddingFacts(false, null, null, emptyList(), emptyList(), null, before = null), accountTrouble = null, signedOut = null, alertsCantReach = false, untold = emptyList(), waits = null, departureWork = null, settled = emptyList(), done = emptyList(),
+        told = AllTold(technical = null, asks = emptyList(), personas = emptyList()), ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = lacks, hasVaultHold = false,
     )
 
-    private fun menu(facts: AppFacts?) = Around(Way.entries.toSet()).shown(offersOf(facts))
+    private fun menu(facts: AppFacts?) = Around(Way.entries.toSet(), facts?.hasVaultHold == true).shown(offersOf(facts))
 
     @Test
     fun `the menu has no entry that no computer offers, and has it again with one that does`() {
@@ -44,6 +45,15 @@ class OfferedTest {
     fun `what is about one computer asks only that one`() {
         val offers = offersOf(facts(listOf(studio, homePc), lacks = listOf(Lacks(studio, listOf(AppPart.Shells)))))
         assertEquals(listOf(false, true, true), listOf(studio, homePc, null).map { offers.has(AppPart.Shells, it) })
+    }
+
+    @Test
+    fun `a vault hold keeps sign-ins reachable without changing the offered parts`() {
+        val withoutVault = facts(listOf(studio), lacks = listOf(Lacks(studio, listOf(AppPart.SignIns, AppPart.Secrets, AppPart.Flows))))
+        val held = withoutVault.copy(hasVaultHold = true)
+        assertEquals(Way.entries - Way.SignIns - Way.Flows, menu(withoutVault))
+        assertEquals(Way.entries - Way.Flows, menu(held))
+        assertEquals(offersOf(withoutVault), offersOf(held))
     }
 
     /** The screens are made anew for another object only, and the facts come many times a minute. */

@@ -6,7 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # For the name of the service. The tests hold every call against its list of operations.
 phone-wire = { path = "../phone-wire" }
 serde = { workspace = true, features = ["rc"] }

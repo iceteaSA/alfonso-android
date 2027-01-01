@@ -606,6 +606,7 @@ impl Makeup {
     fn ability_row(&self, ability: &Ability) -> AbilityRow {
         let id = &ability.id;
         let on = self.is_ability_on(ability);
+        let checked = (!matches!(ability.access, Access::Other(_))).then_some(on);
         let wish = self.draft.abilities.get(id);
         let is_reading = self.reading.is_out(&What::Choices(id.clone()))
             && (self.starting.contains(id) || !self.choosing.contains_key(id));
@@ -621,7 +622,12 @@ impl Makeup {
             title: ability.title.clone(),
             version: ability.version.clone(),
             acts: ability.acts,
-            checked: (!matches!(ability.access, Access::Other(_))).then_some(on),
+            checked,
+            saved_changes: ability.access == Access::On && ability.changes == Some(true),
+            changes: checked
+                .filter(|on| *on)
+                .and_then(|_| self.chosen_changes(ability)),
+            can_edit_changes: self.can_edit_changes(ability),
             can_change: self.can_switch_ability(ability),
             is_changed: wish.is_some(),
             unavailable: ability.unavailable.clone(),

@@ -33,8 +33,8 @@ public final class RoomPageRow extends Table {
   public int agreement() { int o = __offset(8); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InRoomsRowKey place() { return place(new io.cortexkit.alfonso.bridge.flat.InRoomsRowKey()); }
   public io.cortexkit.alfonso.bridge.flat.InRoomsRowKey place(io.cortexkit.alfonso.bridge.flat.InRoomsRowKey obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxMessage post() { return post(new io.cortexkit.alfonso.bridge.flat.InOutboxMessage()); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxMessage post(io.cortexkit.alfonso.bridge.flat.InOutboxMessage obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.RoomPost post() { return post(new io.cortexkit.alfonso.bridge.flat.RoomPost()); }
+  public io.cortexkit.alfonso.bridge.flat.RoomPost post(io.cortexkit.alfonso.bridge.flat.RoomPost obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InWordsWritten written() { return written(new io.cortexkit.alfonso.bridge.flat.InWordsWritten()); }
   public io.cortexkit.alfonso.bridge.flat.InWordsWritten written(io.cortexkit.alfonso.bridge.flat.InWordsWritten obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InRoomsAnswers answers() { return answers(new io.cortexkit.alfonso.bridge.flat.InRoomsAnswers()); }

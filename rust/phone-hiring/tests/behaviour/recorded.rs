@@ -4,13 +4,14 @@ use std::collections::BTreeMap;
 
 use phone_causes::fakes::without_causes;
 use phone_hiring::{
-    CannotHire, Ended, Exists, Heard, HireFacts, HireNow, HirePage, Names, PersonaShown, Proposal,
-    Proposed, Stage, Standing, read_personas,
+    CannotHire, Ended, Exists, Field, Heard, HireFacts, HireNow, HirePage, Names, PersonaShown,
+    Proposal, Proposed, Stage, Standing, read_personas,
 };
 use serde_json::Value;
 
 use crate::support::{
-    APP, PERSONA, Phone, asker, bytes, change_first, names, params, sample, samples,
+    APP, PERSONA, Phone, asker, bytes, change_first, names, opening, params, sample, samples,
+    without_a_head,
 };
 
 /// What an answer to a hire comes to, in one line: how it's read, the key when nothing was known before, the key after a lost
@@ -435,6 +436,31 @@ fn the_recorded_delivery_is_visible_and_sent_back_unchanged() {
         request["configuration"][1],
         serde_json::json!({"delivery": "pinned", "id": "@cortexkit/review-skill", "kind": "skill"})
     );
+}
+
+/// The first Fonso of a project is hired by the project's id alone, as a computer has it on record.
+#[test]
+fn the_first_fonso_of_a_project_is_hired_as_recorded() {
+    let recorded = sample(APP, "hire-rootless-project-head");
+    let mut phone = Phone::ready(opening(without_a_head()));
+    phone.types(Field::Name, "Kestrel");
+    let sent = params(&phone.presses().expect("it goes without a purpose"));
+    let theirs = &recorded["request"]["params"];
+    assert_eq!(sent["placement"], theirs["placement"]);
+    assert_eq!(
+        sent["placement"],
+        serde_json::json!({ "project_id": "project-cove" })
+    );
+    assert_eq!(sent["purpose"], serde_json::Value::Null);
+    // Everything else has the same members as the recorded one, and the picture, which that computer has drawn itself.
+    let members = |its: &serde_json::Value| -> std::collections::BTreeSet<String> {
+        its.as_object().expect("members").keys().cloned().collect()
+    };
+    let mut expected = members(theirs);
+    expected.insert("avatar".into());
+    assert_eq!(members(&sent), expected);
+    let heard = Heard::read(&bytes(&recorded["reply"]));
+    assert_eq!(heard.fonso().expect("a Fonso").as_str(), "agent_00000003");
 }
 
 /// The cases that no part of this crate reads, each with whose they are.

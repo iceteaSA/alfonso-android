@@ -19,6 +19,8 @@ use crate::support::{MINUTE, SECOND, cases};
 use crate::truth::key_of;
 use crate::world::World;
 
+mod numbered;
+
 /// Words that the person has written, so that they can be looked for in the files.
 const DRAFT: &str = "Something for later, and much more than eighty characters of it, because a page only needs to say how it began";
 const POST: &str = "A post that waits";
@@ -36,6 +38,55 @@ impl World {
     fn leaves(&mut self, step: OnLeaving) {
         self.command(Kind::Leave(step));
         self.settle();
+    }
+
+    pub(crate) fn review(&self) -> u64 {
+        match self.step() {
+            Some(LeavingStep::Reviewed { review, .. }) => review,
+            step => panic!("expected a reviewed removal, got {step:?}"),
+        }
+    }
+
+    pub(crate) fn remove_phone(&mut self) -> Option<End> {
+        self.leaving_input(Kind::RemovePhone(self.review()))
+    }
+
+    fn leaving_input(&mut self, kind: Kind) -> Option<End> {
+        let id = self.command(kind);
+        self.settle();
+        self.screens.ends.get(&id).cloned()
+    }
+
+    fn sign_out_anyway(&mut self) {
+        self.leaves(OnLeaving::Anyway(self.anyway()));
+    }
+
+    fn anyway(&self) -> u64 {
+        self.leaving()
+            .and_then(|facts| facts.anyway)
+            .expect("the sheet offers local sign-out")
+    }
+
+    fn prepared_reviews(&self) -> Vec<u64> {
+        self.entrance
+            .orders
+            .iter()
+            .filter_map(|order| match order {
+                Order::PrepareLeave(review) => Some(*review),
+                _ => None,
+            })
+            .collect()
+    }
+
+    fn confirmed_reviews(&self) -> Vec<u64> {
+        self.entrance
+            .orders
+            .iter()
+            .filter_map(|order| match order {
+                Order::ConfirmLeave(review) => Some(*review),
+                _ => None,
+            })
+            .collect()
     }
 
     fn unpairs(&mut self, at: usize, step: OnLeaving) -> Option<End> {
@@ -201,20 +252,20 @@ fn waiting_after_approval() -> World {
     world.run(SECOND);
     assert_waiting(&world, Stopping::AlreadyIn);
     assert!(!world.membership.signed_in);
-    assert!(!world.has_ordered(&Order::Leave));
+    assert!(world.confirmed_reviews().is_empty());
     world
 }
 
 #[test]
 fn waiting_for_approval_cannot_sign_out() {
     let mut world = waiting_on_approval();
-    for tap in [OnLeaving::Ask, OnLeaving::Yes, OnLeaving::Anyway] {
+    for tap in [OnLeaving::Ask, OnLeaving::Yes, OnLeaving::Anyway(1)] {
         world.leaves(tap);
         assert_eq!(world.step(), None);
     }
     world.run(SECOND);
     assert_waiting(&world, Stopping::No);
-    assert!(!world.has_ordered(&Order::Leave));
+    assert!(world.confirmed_reviews().is_empty());
     assert_eq!(world.started_over, 0);
 }
 
@@ -222,16 +273,17 @@ fn waiting_for_approval_cannot_sign_out() {
 fn waiting_after_approval_can_sign_out_or_keep_the_request() {
     let mut world = waiting_after_approval();
     world.leaves(OnLeaving::Ask);
-    assert_eq!(world.step(), Some(LeavingStep::Asks));
+    let first = world.review();
     world.leaves(OnLeaving::Keep);
     assert_eq!(world.step(), None);
     assert_waiting(&world, Stopping::AlreadyIn);
-    assert!(!world.has_ordered(&Order::Leave));
+    assert!(world.confirmed_reviews().is_empty());
+    assert!(world.has_ordered(&Order::ForgetLeave(first)));
 
     world.leaves(OnLeaving::Ask);
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     assert_eq!(world.step(), Some(LeavingStep::UnderWay));
-    assert!(world.has_ordered(&Order::Leave));
+    assert_eq!(world.confirmed_reviews().len(), 1);
     world.run(SECOND);
     assert_eq!(world.started_over, 1);
     assert_eq!(world.stage(), Stage::SignedOut);
@@ -246,11 +298,11 @@ fn waiting_after_approval_can_sign_out_anyway_with_new_keys() {
     let old = id(&world).expect("the request has a device key");
     world.entrance.leaves = Leaving::NotConfirmed;
     world.leaves(OnLeaving::Ask);
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     world.run(SECOND);
     assert_eq!(world.step(), Some(LeavingStep::NotConfirmed));
     assert_eq!(id(&world).as_deref(), Some(old.as_str()));
-    world.leaves(OnLeaving::Anyway);
+    world.sign_out_anyway();
     world.run(SECOND);
     assert_eq!(world.started_over, 1);
     assert!(matches!(world.joining(), Some(Page::SignIn { .. })));
@@ -280,7 +332,7 @@ fn waiting_after_approval_can_sign_out_even_if_joined_in_between() {
     );
     assert_waiting(&world, Stopping::AlreadyIn);
 
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     assert_eq!(world.step(), Some(LeavingStep::UnderWay));
     world.run(SECOND);
     assert_eq!(world.joining(), Some(&Page::NoComputer { after_all: true }));
@@ -300,9 +352,9 @@ fn waiting_after_approval_can_find_its_way_out_after_the_app_ends() {
             Leaving::NotConfirmed
         };
         world.leaves(OnLeaving::Ask);
-        world.leaves(OnLeaving::Yes);
+        world.remove_phone();
         assert_eq!(world.step(), Some(LeavingStep::UnderWay));
-        assert!(world.has_ordered(&Order::Leave));
+        assert_eq!(world.confirmed_reviews().len(), 1);
         world.end_core();
 
         // The first poll can't tell whether the removal took effect. Cancellation asks again once the service is back.
@@ -314,13 +366,13 @@ fn waiting_after_approval_can_find_its_way_out_after_the_app_ends() {
         world.entrance.is_away = false;
         world.does(OnJoining::StopWaiting);
         world.run(SECOND);
-        assert!(!world.has_ordered(&Order::Leave));
+        assert!(world.confirmed_reviews().is_empty());
         if removed {
             assert!(matches!(world.joining(), Some(Page::SignIn { .. })));
         } else {
             assert_waiting(&world, Stopping::AlreadyIn);
             world.leaves(OnLeaving::Ask);
-            assert_eq!(world.step(), Some(LeavingStep::Asks));
+            assert!(matches!(world.step(), Some(LeavingStep::Reviewed { .. })));
         }
     }
 }
@@ -333,7 +385,11 @@ fn the_page_names_everything_that_would_be_lost_and_keep_it_changes_nothing() {
     let facts = LeavingFacts {
         what: Leaves::Phone,
         lost: what_is_open(&fonso, &question),
-        step: LeavingStep::Asks,
+        step: LeavingStep::Reviewed {
+            review: 1,
+            warned: false,
+        },
+        anyway: None,
     };
     assert_eq!(world.leaving(), Some(&facts));
     let text = format!("{facts:?}");
@@ -344,7 +400,7 @@ fn the_page_names_everything_that_would_be_lost_and_keep_it_changes_nothing() {
     assert_eq!(world.leaving(), None);
     // While the page isn't there, a yes does nothing: the person can't have read what would be lost.
     world.leaves(OnLeaving::Yes);
-    world.leaves(OnLeaving::Anyway);
+    world.leaves(OnLeaving::Anyway(1));
     world.come_back(0);
     world.run(MINUTE);
     assert_eq!(world.started_over, 0);
@@ -358,7 +414,7 @@ fn after_signing_out_nothing_of_the_old_account_is_anywhere() {
     let pictures = world.cache.path().join("pictures");
     assert!(fs::read_dir(&pictures).is_ok_and(|mut files| files.next().is_some()));
     world.leaves(OnLeaving::Ask);
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     assert_eq!(world.step(), Some(LeavingStep::UnderWay));
     world.run(SECOND);
     assert_eq!(world.started_over, 1);
@@ -409,7 +465,7 @@ fn signing_out_deletes_every_key_of_the_proof() {
     assert_eq!(keys.len(), 2);
     world.leaves(OnLeaving::Ask);
     world.storage_hangs = true;
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     world.run(SECOND);
     assert_eq!(world.screens.proof_keys, keys);
     world.storage_hangs = false;
@@ -424,7 +480,7 @@ fn from_the_yes_on_nothing_new_goes_out() {
     world.entrance.leaves = Leaving::NotConfirmed;
     world.leaves(OnLeaving::Ask);
     world.delay = 5 * SECOND;
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     world.forget_the_past();
     // The account's service takes ten seconds. Meanwhile the computer that the post is for is there again.
     world.delay = 100;
@@ -460,11 +516,11 @@ fn what_is_written_after_the_question_is_named_before_it_goes() {
     let posts = |world: &World| world.leaving().map(|facts| facts.lost.posts.len());
     assert_eq!(posts(&world), Some(1));
     assert_eq!(world.posts(1, "written since"), Some(End::Done));
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     // They haven't read it yet.
-    let step = (world.step(), posts(&world));
-    assert_eq!(step, (Some(LeavingStep::Asks), Some(2)));
-    world.leaves(OnLeaving::Yes);
+    assert!(world.review() > 0);
+    assert_eq!(posts(&world), Some(2));
+    world.remove_phone();
     assert_eq!(world.step(), Some(LeavingStep::UnderWay));
 }
 
@@ -474,11 +530,11 @@ fn the_same_words_once_more_are_named_before_they_go() {
     let (mut world, _) = with_words();
     world.leaves(OnLeaving::Ask);
     assert_eq!(world.posts(0, POST), Some(End::Done));
-    world.leaves(OnLeaving::Yes);
-    assert_eq!(world.step(), Some(LeavingStep::Asks));
+    world.remove_phone();
+    assert!(matches!(world.step(), Some(LeavingStep::Reviewed { .. })));
     let posts = world.leaving().map(|facts| facts.lost.posts.len());
     assert_eq!(posts, Some(2));
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     assert_eq!(world.step(), Some(LeavingStep::UnderWay));
 }
 
@@ -495,17 +551,18 @@ fn without_a_word_from_the_account_the_person_can_leave_all_the_same() {
         world.entrance.leaves = end;
         world.leaves(OnLeaving::Ask);
         // "Sign out anyway" is offered only after the account hasn't confirmed it, so here it does nothing.
-        world.leaves(OnLeaving::Anyway);
-        assert_eq!(world.step(), Some(LeavingStep::Asks));
-        world.leaves(OnLeaving::Yes);
+        world.leaves(OnLeaving::Anyway(world.review()));
+        assert!(matches!(world.step(), Some(LeavingStep::Reviewed { .. })));
+        world.remove_phone();
         world.run(SECOND);
         assert_eq!(world.step(), Some(step));
         assert_eq!(world.started_over, 0);
         // Another try can go well.
         world.leaves(OnLeaving::Yes);
+        world.remove_phone();
         world.run(SECOND);
         assert_eq!(world.started_over, 0);
-        world.leaves(OnLeaving::Anyway);
+        world.sign_out_anyway();
         world.run(SECOND);
         assert_eq!(world.started_over, 1);
         let told = SignedOut {
@@ -545,7 +602,7 @@ fn an_account_that_ends_asks_nobody_and_says_afterwards_what_was_open() {
             let (mut world, _) = with_words();
             if is_leaving {
                 world.leaves(OnLeaving::Ask);
-                world.leaves(OnLeaving::Yes);
+                world.remove_phone();
             }
             world.report(Report::AccountEnded(end));
             world.run(SECOND);
@@ -591,7 +648,7 @@ fn a_removal_without_an_answer_ends_as_signing_out_when_the_account_says_so() {
     let (mut world, _) = with_words();
     world.entrance.leaves = Leaving::NotConfirmed;
     world.leaves(OnLeaving::Ask);
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     world.run(SECOND);
     assert_eq!(world.step(), Some(LeavingStep::NotConfirmed));
     world.report(Report::AccountEnded(AccountEnd::DeviceRemoved));
@@ -623,11 +680,16 @@ fn a_post_without_an_answer_isnt_called_lost() {
 
 impl World {
     /// The person has said yes, and the account wants to have it signed.
-    fn leaves_with_a_signature(&mut self) {
+    fn leaves_with_a_signature(&mut self) -> u64 {
         self.leaves(OnLeaving::Ask);
-        self.leaves(OnLeaving::Yes);
-        self.report(Report::LeavingToSign(Private(b"to be signed".to_vec())));
+        let review = self.review();
+        self.remove_phone();
+        self.report(Report::LeavingToSign(
+            review,
+            Private(b"to be signed".to_vec()),
+        ));
         self.settle();
+        review
     }
 
     fn has_ordered(&self, order: &Order) -> bool {
@@ -641,8 +703,8 @@ impl World {
     }
 }
 
-fn signed(end: Result<Vec<u8>, SignerError>) -> Order {
-    Order::SignLeaving(Private(end))
+fn signed(review: u64, end: Result<Vec<u8>, SignerError>) -> Order {
+    Order::SignLeaving(review, Private(end))
 }
 
 /// The account lets a phone with an approval key go only with a signature of that key.
@@ -655,38 +717,37 @@ fn the_person_signs_with_the_approval_key_that_the_phone_leaves() {
         (Answer::Failed, Err(SignerError::Failed)),
     ] {
         let (mut world, _) = with_words();
-        world.leaves_with_a_signature();
+        let review = world.leaves_with_a_signature();
         let (_, key, what, message) = world.screens.prompts[0].clone();
         assert!(key.starts_with("approval-"));
         assert_eq!(what, Prompt::Account(PromptFor::Leave));
         assert_eq!(message, b"to be signed");
         world.signs(answer);
-        assert!(world.has_ordered(&signed(end.clone())), "{end:?}");
+        assert!(world.has_ordered(&signed(review, end.clone())), "{end:?}");
     }
 }
 
 #[test]
-fn a_person_who_closes_the_prompt_is_back_where_they_were() {
+fn a_person_who_closes_the_prompt_gets_a_new_review_unless_an_earlier_attempt_is_uncertain() {
     let (mut world, _) = with_words();
     world.entrance.leaves = Leaving::Cancelled;
-    world.leaves_with_a_signature();
+    let review = world.leaves_with_a_signature();
     world.signs(Answer::Cancelled);
     world.run(SECOND);
-    assert_eq!(world.step(), Some(LeavingStep::Asks));
+    let next = world.review();
+    assert!(next > review);
     // Nothing has failed, so there's no way around the account's word either.
-    world.leaves(OnLeaving::Anyway);
+    world.leaves(OnLeaving::Anyway(next));
     world.run(SECOND);
-    assert_eq!(
-        (world.step(), world.started_over),
-        (Some(LeavingStep::Asks), 0)
-    );
+    assert_eq!((world.review(), world.started_over), (next, 0));
     // The same after a try that had failed.
     world.entrance.leaves = Leaving::NotConfirmed;
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     world.run(SECOND);
     assert_eq!(world.step(), Some(LeavingStep::NotConfirmed));
     world.entrance.leaves = Leaving::Cancelled;
     world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     world.run(SECOND);
     assert_eq!(world.step(), Some(LeavingStep::NotConfirmed));
     world.leaves(OnLeaving::Keep);
@@ -713,19 +774,45 @@ fn the_prompt_closes_when_the_leaving_has_its_end() {
     );
 }
 
+#[test]
+fn a_different_review_cannot_displace_the_pending_leaving_prompt() {
+    let (mut world, _) = with_words();
+    world.entrance.leaves = Leaving::Cancelled;
+    let review = world.leaves_with_a_signature();
+    let original = world.screens.prompts.clone();
+    assert_eq!(original.len(), 1);
+    world.report(Report::LeavingToSign(
+        review + 1,
+        Private(b"from another review".to_vec()),
+    ));
+    world.report(Report::Left(review + 1, Leaving::Gone));
+    world.settle();
+    assert!(world.has_ordered(&signed(review + 1, Err(SignerError::Failed))));
+    assert_eq!(world.screens.prompts, original);
+    assert_eq!(world.step(), Some(LeavingStep::UnderWay));
+    world.signs(Answer::Cancelled);
+    assert!(world.has_ordered(&signed(review, Err(SignerError::Cancelled))));
+    world.run(SECOND);
+    assert!(world.review() > review);
+}
+
 /// An answer is owed in any case. Otherwise the driver would wait for it.
 #[test]
 fn a_question_for_a_signature_that_nobody_expects_is_answered() {
     let (mut world, _) = with_words();
-    world.report(Report::LeavingToSign(Private(b"to be signed".to_vec())));
+    let review = 17;
+    world.report(Report::LeavingToSign(
+        review,
+        Private(b"to be signed".to_vec()),
+    ));
     world.settle();
     assert_eq!(world.screens.prompts, []);
-    assert!(world.has_ordered(&signed(Err(SignerError::Failed))));
+    assert!(world.has_ordered(&signed(review, Err(SignerError::Failed))));
 }
 
 /// While the approval key is being registered, nobody can say which key has to sign.
 #[test]
-fn a_registration_that_isnt_signed_is_dropped_before_the_phone_leaves() {
+fn a_registration_prompt_can_be_closed_without_abandoning_the_phone_sheet() {
     let (mut world, _) = with_words();
     world.command(Kind::Account(OnAccount::SetUp));
     world.settle();
@@ -734,14 +821,26 @@ fn a_registration_that_isnt_signed_is_dropped_before_the_phone_leaves() {
         Prompt::Account(PromptFor::SetUp)
     );
     world.leaves(OnLeaving::Ask);
-    world.leaves(OnLeaving::Yes);
-    assert_eq!(world.screens.prompts, []);
-    assert!(world.registering.is_none(), "the driver has dropped it");
-    assert!(world.has_ordered(&Order::Leave));
+    assert_eq!(world.step(), Some(LeavingStep::Checking));
+    assert_eq!(world.screens.prompts.len(), 1);
+    assert!(!world.has_ordered(&Order::PrepareLeave(1)));
+    world.leaves(OnLeaving::Keep);
+    assert_eq!(world.step(), None);
+    assert_eq!(world.screens.prompts.len(), 1);
+    world.leaves(OnLeaving::Ask);
+    assert_eq!(world.step(), Some(LeavingStep::Checking));
+    world.signs(Answer::Cancelled);
+    assert!(
+        world.registering.is_none(),
+        "the registration prompt was cancelled"
+    );
+    let review = world.review();
     // None begins now either.
     world.command(Kind::Account(OnAccount::SetUp));
     world.settle();
     assert_eq!(world.screens.prompts, []);
+    assert_eq!(world.remove_phone(), Some(End::Done));
+    assert_eq!(world.confirmed_reviews(), [review]);
 }
 
 #[test]
@@ -752,18 +851,42 @@ fn a_registration_that_is_signed_has_its_end_before_the_phone_leaves() {
     world.settle();
     world.signs(Answer::Signed(vec![1, 2, 3]));
     world.leaves(OnLeaving::Ask);
-    world.leaves(OnLeaving::Yes);
     world.run(SECOND);
-    assert_eq!(world.step(), Some(LeavingStep::UnderWay));
-    assert!(!world.has_ordered(&Order::Leave));
+    assert_eq!(world.step(), Some(LeavingStep::Checking));
+    assert!(!world.has_ordered(&Order::PrepareLeave(1)));
     // The account has taken it. The storage has the key before the driver looks which one has to sign.
     world.storage_hangs = true;
     world.finishes_the_registration();
     world.settle();
-    assert!(!world.has_ordered(&Order::Leave));
+    assert!(!world.has_ordered(&Order::PrepareLeave(1)));
     world.storage_hangs = false;
     world.settle();
-    assert!(world.has_ordered(&Order::Leave));
+    assert!(world.has_ordered(&Order::PrepareLeave(world.review())));
+    let library = world.net.library().expect("there is a driver");
+    assert!(library.approval_key().expect("it can be read").is_some());
+}
+
+#[test]
+fn returning_while_the_registration_write_waits_does_not_prepare_with_the_old_key() {
+    let (mut world, _) = with_words();
+    world.holds_registrations = true;
+    world.command(Kind::Account(OnAccount::SetUp));
+    world.settle();
+    world.signs(Answer::Signed(vec![1, 2, 3]));
+    world.leaves(OnLeaving::Ask);
+    world.go_back();
+    world.settle();
+    world.storage_hangs = true;
+    world.finishes_the_registration();
+    world.settle();
+
+    world.go_front();
+    world.settle();
+    assert_eq!(world.step(), Some(LeavingStep::Checking));
+    assert!(world.prepared_reviews().is_empty());
+    world.storage_hangs = false;
+    world.settle();
+    assert_eq!(world.prepared_reviews(), [world.review()]);
     let library = world.net.library().expect("there is a driver");
     assert!(library.approval_key().expect("it can be read").is_some());
 }
@@ -812,7 +935,7 @@ fn the_app_can_end_at_every_step_of_signing_out() {
         let (mut world, _) = with_words();
         world.random = crate::support::Random::new(case);
         world.leaves(OnLeaving::Ask);
-        let yes = world.command(Kind::Leave(OnLeaving::Yes));
+        let yes = world.command(Kind::RemovePhone(world.review()));
         for _ in 0..case % 20 {
             world.half_settle(1);
             if world.screens.starts_over {
@@ -857,14 +980,18 @@ fn the_app_can_end_at_every_step_of_signing_out() {
 fn a_yes_that_is_given_to_the_next_core_asks_again() {
     let (mut world, question) = with_words();
     let fonso = first_fonso(&world);
-    for step in [OnLeaving::Yes, OnLeaving::Anyway] {
+    for kind in [
+        Kind::Leave(OnLeaving::Yes),
+        Kind::Leave(OnLeaving::Anyway(1)),
+        Kind::RemovePhone(1),
+    ] {
         let command = Command {
             again: true,
-            ..world.screens.new_command(Kind::Leave(step))
+            ..world.screens.new_command(kind)
         };
         world.give(command);
         world.run(SECOND);
-        assert_eq!(world.step(), Some(LeavingStep::Asks));
+        assert!(matches!(world.step(), Some(LeavingStep::Reviewed { .. })));
         let lost = world.leaving().map(|facts| facts.lost.clone());
         assert_eq!(lost, Some(what_is_open(&fonso, &question)));
         world.leaves(OnLeaving::Keep);
@@ -876,7 +1003,7 @@ fn a_yes_that_is_given_to_the_next_core_asks_again() {
 fn the_leaving_screen_explains_a_failed_store_replacement_and_retries() {
     let (mut world, _) = with_words();
     world.leaves(OnLeaving::Ask);
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     assert_eq!(world.step(), Some(LeavingStep::UnderWay));
     world.core().storage_fails(Some(Error::Full));
     world.run(SECOND);
@@ -906,7 +1033,7 @@ fn a_driver_that_doesnt_end_stops_the_core_after_five_seconds() {
     let (mut world, _) = with_words();
     world.net.never_ends(true);
     world.leaves(OnLeaving::Ask);
-    world.leaves(OnLeaving::Yes);
+    world.remove_phone();
     world.run(4 * SECOND);
     assert_eq!(world.started_over, 0);
     let ends = AssertUnwindSafe(|| world.run(2 * SECOND));
@@ -936,6 +1063,7 @@ fn removing_a_computer_names_what_waits_there_and_leaves_the_other_one_alone() {
         what: Leaves::Computer(key_of(0).into()),
         lost: what_is_open(&fonso, &question),
         step: LeavingStep::Asks,
+        anyway: None,
     };
     assert_eq!(world.leaving(), Some(&facts));
     assert_eq!(
@@ -1013,8 +1141,17 @@ fn a_removed_computer_can_be_paired_again_and_the_last_one_leaves_the_page_of_an
             world.account,
             "still signed in, and the next pairing needs the list"
         );
-        assert!(world.screens.proof_keys.is_empty(), "{keys:?} are over");
+        assert!(!keys.is_empty());
+        assert_eq!(
+            world.screens.proof_keys, keys,
+            "the departure may still need the old proof"
+        );
         world.pairs(0);
+        world.run(SECOND);
+        assert!(
+            world.screens.proof_keys.is_disjoint(&keys),
+            "the new pairing retires the old proof"
+        );
     }
 }
 
@@ -1056,7 +1193,7 @@ fn the_driver_is_told_of_a_removal_and_never_of_what_isnt_its_own() {
     let last = orders.find(|order| !listens(order));
     assert!(matches!(last, Some(Order::MembersChanged)), "{last:?}");
     let malformed = world.command(Kind::Unpair(OnLeaving::Ask));
-    let anyway = world.command_at(0, Kind::Unpair(OnLeaving::Anyway));
+    let anyway = world.command_at(0, Kind::Unpair(OnLeaving::Anyway(1)));
     world.settle();
     for id in [malformed, anyway] {
         let refused = End::Refused(Refused::Malformed);

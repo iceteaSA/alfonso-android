@@ -8,6 +8,8 @@
     <string name="page_leave">Cerrar</string>
     <string name="page_share">Compartir</string>
     <string name="page_save">Guardar</string>
+    <string name="page_demo">Esto es una demo. Nada sale de este teléfono.</string>
+    <string name="page_demo_leave">Salir</string>
     <string name="page_preparing">Preparando la página en %1$s</string>
     <string name="page_cannot_show">Esta página no se puede mostrar.</string>
     <string name="page_not_prepared">No se pudo preparar esta página.</string>

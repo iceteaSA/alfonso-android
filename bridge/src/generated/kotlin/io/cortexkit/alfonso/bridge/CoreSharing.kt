@@ -3,7 +3,6 @@ package io.cortexkit.alfonso.bridge
 
 import io.cortexkit.alfonso.bridge.files.File
 import io.cortexkit.alfonso.bridge.outbox.FileId
-import io.cortexkit.alfonso.bridge.outbox.Why
 
 /** To whom something is shared, as the rows of the sheet name them. */
 sealed interface ShareTo {
@@ -111,7 +110,12 @@ sealed interface Became {
      * It was refused, or it can't go. It stands in the chat with its reason and its files, and never goes again by
      * itself.
      */
-    data class Refused(val why: Why) : Became
+    data class Refused(
+        /** The reason only: the person can act on it in the chat or room, not in this sheet. */
+        val why: io.cortexkit.alfonso.bridge.sentences.Sentence?,
+        /** A room that has ended can't take the post again. */
+        val roomHasEnded: Boolean,
+    ) : Became
 
     /** Nobody can find out whether it has arrived. */
     data object MayHaveArrived : Became

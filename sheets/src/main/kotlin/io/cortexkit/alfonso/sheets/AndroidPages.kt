@@ -16,8 +16,9 @@ import io.cortexkit.alfonso.bridge.AskAndroid
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.OnJoining
-import io.cortexkit.alfonso.bridge.PersonSheet
 import io.cortexkit.alfonso.bridge.PromptSheet
+import io.cortexkit.alfonso.bridge.Prompt
+import io.cortexkit.alfonso.bridge.devices.PromptFor
 import io.cortexkit.alfonso.bridge.Sheet
 import io.cortexkit.alfonso.bridge.approval.NoCheck
 import io.cortexkit.alfonso.bridge.join.Ask
@@ -130,7 +131,11 @@ class AndroidPages(application: Application, private val core: Core, googleClien
     }
 
     private fun errand(sheet: Sheet): Errand<Activity> = when (sheet) {
-        is PromptSheet -> FingerErrand(sheet.number, kindOf(sheet), sheet.forFinger(), finger) { wordsOf(sheet, it) }
+        is PromptSheet -> {
+            // A removal can only ask again from its own page, not from an Android retry of the old check.
+            val retry = (sheet as? Sheet.SignApproval)?.what != Prompt.Account(PromptFor.RemoveComputer)
+            FingerErrand(sheet.number, kindOf(sheet), sheet.forFinger(), finger, retryInterruptions = retry) { wordsOf(sheet, it) }
+        }
         is Sheet.SignIn -> when (val ask = sheet.ask) {
             is Ask.Passkey -> AccountErrand(sheet.number, AccountAsk.Passkey(ask.options), accounts, sheet::answer)
             is Ask.Google -> AccountErrand(sheet.number, AccountAsk.Google(ask.nonce), accounts, sheet::answer)
@@ -146,6 +151,7 @@ class AndroidPages(application: Application, private val core: Core, googleClien
 
 private fun kindOf(sheet: PromptSheet) = when (sheet) {
     is Sheet.CheckPerson -> "check"
+    is Sheet.CheckAdding -> "check for a new computer"
     is Sheet.CheckFor -> "check for a page"
     is Sheet.CheckToRun -> "check to run"
     is Sheet.SignApproval -> "signature"
@@ -168,14 +174,8 @@ private fun PromptSheet.forFinger() = object : FingerSheet {
     override fun confirmed(signature: Signature) = this@forFinger.confirmed(signature)
     override fun cancelled() = this@forFinger.cancelled()
     override fun failed() = this@forFinger.failed()
-    override fun noScreenLock() = notPossible(NoCheck.NoScreenLock)
-    override fun notNow() = notPossible(NoCheck.Other)
-
-    /** A signature of the approval key has no answer of its own for it. */
-    private fun notPossible(why: NoCheck) = when (val sheet = this@forFinger) {
-        is PersonSheet -> sheet.notPossible(why)
-        is Sheet.SignApproval -> sheet.failed()
-    }
+    override fun noScreenLock() = this@forFinger.notPossible(NoCheck.NoScreenLock)
+    override fun notNow() = this@forFinger.notPossible(NoCheck.Other)
 }
 
 /**

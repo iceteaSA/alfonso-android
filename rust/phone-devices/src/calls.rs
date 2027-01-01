@@ -8,7 +8,9 @@ use cortexkit_fed_client::approvals::{
     Answer, ApprovalError, Card, CardNow, Outcome, P256PublicKey, PhoneRegistration, SignerError,
 };
 use cortexkit_fed_client::renewal::TerminalReason;
+use remove_computer::{Keyed, Lock, Refusal};
 
+use crate::account_removal::Correlation;
 use crate::cards;
 use crate::events::{Action, CallId, Millis, NoKey, PromptFor, ToAnswer};
 use crate::facts::{CardId, Ended, How, Key, Line, SetUpLine, Step};
@@ -69,9 +71,22 @@ pub(crate) struct SetUp {
     number: CallId,
     /// The key, once Android has made it.
     key: Option<P256PublicKey>,
-    /// It was begun on the page of a card, and ends with it.
-    is_on_page: bool,
+    /// Whether a devices page needs this call, and whether it is the page of a card.
+    is_on_page: Option<bool>,
+    removal: Option<Correlation>,
     phase: Phase,
+}
+
+impl SetUp {
+    pub fn removal_waiting_for(&self, call: CallId) -> Option<Correlation> {
+        self.removal.filter(|_| self.number == call)
+    }
+
+    fn tells_removal(&self, keyed: Keyed, turn: &mut Turn) {
+        if let Some(removal) = self.removal {
+            turn.act(Action::RemovalKeyed(removal, keyed));
+        }
+    }
 }
 
 impl Known {
@@ -187,13 +202,9 @@ impl Known {
             .into_iter()
             .partition(|call| is_overdue(&call.phase));
         self.calls = rest;
-        if self
-            .set_up
-            .as_ref()
-            .is_some_and(|set_up| is_overdue(&set_up.phase))
-        {
-            self.set_up = None;
+        if let Some(set_up) = self.set_up.take_if(|set_up| is_overdue(&set_up.phase)) {
             self.set_up_line = Some(SetUpLine::MayNotHaveFinished);
+            set_up.tells_removal(Keyed::Unreached, turn);
         }
         let overdue: Vec<Call> = overdue;
         for call in overdue {
@@ -409,26 +420,93 @@ impl Known {
         if self.key != Key::ToSetUp || self.set_up.is_some() || has_unsigned {
             return;
         }
+        self.start_set_up(Some(self.open.is_some()), None, turn);
+    }
+
+    pub fn begin_removal_set_up(
+        &mut self,
+        correlation: Correlation,
+        register_again: bool,
+        turn: &mut Turn,
+    ) {
+        if let Some(set_up) = &mut self.set_up {
+            set_up.removal = Some(correlation);
+        } else if self.key == Key::Ready && !register_again {
+            turn.act(Action::RemovalKeyed(correlation, Keyed::Made));
+        } else if self.key == Key::Elsewhere
+            || (self.registration.is_some() && self.key != Key::Ready)
+        {
+            turn.act(Action::RemovalKeyed(
+                correlation,
+                Keyed::Refused(Refusal::NoKey),
+            ));
+        } else if self.calls.iter().any(|call| !call.phase.is_signed()) {
+            turn.act(Action::RemovalKeyed(correlation, Keyed::Stopped));
+        } else {
+            self.start_set_up(None, Some(correlation), turn);
+        }
+    }
+
+    fn start_set_up(
+        &mut self,
+        is_on_page: Option<bool>,
+        removal: Option<Correlation>,
+        turn: &mut Turn,
+    ) {
         let number = CallId(turn.number());
         self.set_up_line = None;
+        // Android checks that a key it finds was made for this membership. Removal can reuse
+        // a public key from an earlier setup or one that matches the active registration.
+        let key = removal.and_then(|_| self.approval_public.clone());
+        turn.act(match &key {
+            Some(key) => Action::Register(number, key.clone()),
+            None => Action::MakeKey(number),
+        });
         self.set_up = Some(SetUp {
             number,
-            key: None,
-            is_on_page: self.open.is_some(),
+            key,
+            is_on_page,
+            removal,
             phase: Phase::Preparing,
         });
-        turn.act(Action::MakeKey(number));
     }
 
     /// The page on which it was begun is left.
     pub fn leave_set_up(&mut self, is_page_of_a_card: bool, turn: &mut Turn) {
         self.set_up_line = None;
-        if let Some(set_up) = &self.set_up
-            && !set_up.phase.is_signed()
-            && (set_up.is_on_page || !is_page_of_a_card)
+        if let Some(set_up) = &mut self.set_up
+            && set_up
+                .is_on_page
+                .is_some_and(|is_on_page| is_on_page || !is_page_of_a_card)
         {
+            set_up.is_on_page = None;
+            self.drop_unobserved_set_up(turn);
+        }
+    }
+
+    pub fn leave_removal_set_up(&mut self, correlation: Correlation, turn: &mut Turn) {
+        if let Some(set_up) = &mut self.set_up
+            && set_up.removal == Some(correlation)
+        {
+            set_up.removal = None;
+            self.drop_unobserved_set_up(turn);
+        }
+    }
+
+    fn drop_unobserved_set_up(&mut self, turn: &mut Turn) {
+        if self
+            .set_up
+            .as_ref()
+            .is_some_and(|set_up| set_up.removal.is_none() && set_up.is_on_page.is_none())
+        {
+            self.drop_unsigned_set_up(turn);
+        }
+    }
+
+    pub fn drop_unsigned_set_up(&mut self, turn: &mut Turn) {
+        // After the signature leaves the phone, keep a confirmed registration even if the page closes.
+        if let Some(set_up) = self.set_up.take_if(|set_up| !set_up.phase.is_signed()) {
             set_up.phase.drop_call(set_up.number, turn);
-            self.set_up = None;
         }
     }
 
@@ -441,12 +519,22 @@ impl Known {
         }
         match end {
             Ok(key) => {
+                self.approval_public = Some(key.clone());
                 turn.act(Action::Register(number, key.clone()));
                 set_up.key = Some(key);
             }
             Err(why) => {
-                self.set_up = None;
+                let set_up = self.set_up.take().unwrap();
+                let keyed = match why {
+                    NoKey::Stopped => Keyed::Stopped,
+                    NoKey::NoScreenLock | NoKey::NoFinger | NoKey::NoSensor => {
+                        Keyed::NoLock(Lock::ScreenLock)
+                    }
+                    NoKey::Failed => Keyed::Refused(Refusal::NoKey),
+                };
+                set_up.tells_removal(keyed, turn);
                 match why {
+                    NoKey::Stopped => {}
                     NoKey::NoScreenLock => self.key = Key::NoScreenLock,
                     NoKey::NoFinger => self.key = Key::NoFinger,
                     NoKey::NoSensor => self.key = Key::NoSensor,
@@ -474,6 +562,11 @@ impl Known {
                 && (set_up.key.as_ref())
                     .is_some_and(|key| key.to_hex() == registration.p256_pubkey_hex)
         };
+        let keyed = match &end {
+            Ok(registration) if is_ours(registration) => Keyed::Made,
+            Ok(_) => Keyed::Refused(Refusal::NoKey),
+            Err(error) => key_failure(error),
+        };
         self.set_up_line = match end {
             Ok(registration) if is_ours(&registration) => {
                 self.registration = Some((*registration).clone());
@@ -485,13 +578,37 @@ impl Known {
                 Some(SetUpLine::Mismatch)
             }
             Err(ApprovalError::RegistrationUnconfirmed) => Some(SetUpLine::MayNotHaveFinished),
-            // Nothing is registered yet, so the next tap can make another key.
+            // A retry can only register the same key; the service may already have it.
             Err(ApprovalError::Signer(SignerError::KeyLost)) => Some(SetUpLine::NoKey),
             Err(error) => match self.failed(&error, turn) {
                 Some(Line::CouldNotSign) => Some(SetUpLine::NoKey),
                 line => line.map(SetUpLine::Same),
             },
         };
+        set_up.tells_removal(keyed, turn);
+    }
+}
+
+fn key_failure(error: &ApprovalError) -> Keyed {
+    match error {
+        ApprovalError::Signer(SignerError::Cancelled) => Keyed::Stopped,
+        ApprovalError::Signer(_)
+        | ApprovalError::WrongSignature
+        | ApprovalError::DeviceKey
+        | ApprovalError::InvalidRegistration
+        | ApprovalError::AccountMismatch => Keyed::Refused(Refusal::NoKey),
+        ApprovalError::Refused(no) if no.code == "phone_action_key_conflict" => {
+            Keyed::Refused(Refusal::NoKey)
+        }
+        ApprovalError::Refused(no) => Keyed::Refused(Refusal::of(no.status, no.code)),
+        ApprovalError::Terminal(TerminalReason::DeviceRemoved) => {
+            Keyed::Refused(Refusal::PhoneRemoved)
+        }
+        ApprovalError::TooLate => Keyed::Refused(Refusal::TooLate),
+        ApprovalError::Transport
+        | ApprovalError::RegistrationUnconfirmed
+        | ApprovalError::InvalidReply => Keyed::Unreached,
+        _ => Keyed::Refused(Refusal::Other),
     }
 }
 

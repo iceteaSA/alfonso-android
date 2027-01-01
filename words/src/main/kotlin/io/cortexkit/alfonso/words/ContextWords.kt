@@ -131,6 +131,11 @@ object ContextWords {
             moment?.let { clock.near(it, now) }?.let { Timed(say(words, Filling.Time(it.text)), it.changesAt) } ?: say(otherwise).always()
 
         fun heading(title: Timed, text: Sentence? = null) = Heading(title.words, text, title.changesAt)
+        fun retry(title: Int): Heading {
+            val next = summary.nextTry?.let { clock.near(it, now) }
+            val text = next?.let { say(R.string.context_summary_again, Filling.Time(it.text)) }
+            return Heading(say(title), text, next?.changesAt)
+        }
         return when (summary.stands) {
             SummaryStands.Running -> {
                 val began = summary.beganAt?.let { clock.near(it, now) }
@@ -141,15 +146,13 @@ object ContextWords {
             SummaryStands.WaitsForAccount -> heading(at(summary.nextTry, R.string.context_summary_until, R.string.context_summary_account))
             SummaryStands.WaitsForSignIn -> Heading(say(R.string.context_summary_sign_in))
             SummaryStands.WaitsForModel -> Heading(say(R.string.context_summary_model))
+            SummaryStands.WaitsForSpendLimit -> retry(R.string.command_spend_limit)
+            SummaryStands.WaitsForSpendCheck -> retry(R.string.command_spend_check)
             SummaryStands.Waits -> Heading(say(R.string.context_summary_waits))
             // What the person can do says the computer itself, see `summaryMessage`.
             SummaryStands.NoModel -> Heading(say(R.string.context_summary_paused))
             SummaryStands.Paused -> Heading(say(R.string.context_summary_paused), say(R.string.context_summary_next))
-            SummaryStands.PausedAfterFailure -> {
-                val next = summary.nextTry?.let { clock.near(it, now) }
-                val text = next?.let { say(R.string.context_summary_again, Filling.Time(it.text)) }
-                Heading(say(R.string.context_summary_failed), text, next?.changesAt)
-            }
+            SummaryStands.PausedAfterFailure -> retry(R.string.context_summary_failed)
             SummaryStands.Finished ->
                 heading(at(summary.endedAt, R.string.context_summarized_at, R.string.context_summarized), say(R.string.context_summarized_means))
             SummaryStands.Stopped -> heading(at(summary.endedAt, R.string.context_summary_stopped_at, R.string.context_summary_stopped))

@@ -7,5 +7,5 @@ button “Classify, Claude Haiku 5 · high, Done · 4s”  98,132 164x84
 button “Gather, Claude Sonnet 5.6 · high, Done · 2m, after “Classify””  98,256 164x84
 button “Seat 1, Claude Opus 5.6 · high, Done · 5m, after “Gather””  9,380 164x84
 button “Seat 2, GPT-5.6 · high, Failed · Replaced, after “Gather”, Model Runner had no record of this attempt’s run, so it was replaced.”  187,380 164x84
-button “Seat 2 · attempt 2, GPT-5.6 · high, Running · 3m, after “Seat 2””  187,504 164x84
+button “Seat 2 · attempt 2, GPT-5.6 · high, Failed · 3m, after “Seat 2””  187,504 164x84
 text “Synthesis, Claude Opus 5.6 · high, Not started, after “Seat 1” and “Seat 2 · attempt 2””  98,628 164x84

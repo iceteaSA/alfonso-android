@@ -1,0 +1,34 @@
+sheet ““Test Mac” is added”  0,64 360x756
+heading ““Test Mac” is added”  34,110 292x25
+    34,110 292x25 “Test Mac” is added
+heading “It works together with, IT WORKS TOGETHER WITH”  22,171 189.7x18
+    22,171 189.7x18 IT WORKS TOGETHER WITH
+text “mac-studio, connected”, is said when it changes  16,197 328x52
+    32,212.7 142x21 mac-studio
+    267,214 61x18 connected
+text “Test VM, connects when it’s on again”, is said when it changes  16,249 328x52
+    32,264.7 142x21 Test VM
+    186,257 142x36 in 2 lines connects when it’s on again
+text “den 0, lets it in at 18:42”, is said when it changes  16,301 328x52
+    32,316.7 142x21 den 0
+    232.3,318 95.7x18 lets it in at 18:42
+text “den 1, asks somebody there first”, is said when it changes  16,353 328x52
+    32,368.7 142x21 den 1
+    186,361 142x36 in 2 lines asks somebody there first
+text “den 2, needs an update first”, is said when it changes  16,405 328x52
+    32,420.7 142x21 den 2
+    205.3,422 122.7x18 needs an update first
+text “den 3, on now”, is said when it changes  16,457 328x52
+    32,472.7 142x21 den 3
+    285.7,474 42.3x18 on now
+text “den 4, on now”, is said when it changes  16,509 328x52
+    32,524.7 142x21 den 4
+    285.7,526 42.3x18 on now
+text “This phone”, is said when it changes  16,561 328x52
+    32,576.7 296x21 This phone
+text “It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.”, is said when it changes  0,625 360x3
+    24,625 312x54 in 3 lines It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+button “Done”, is said when it changes  16,662 328x52
+    161.7,677.7 37x21 Done
+button “Open “Test Mac””, is said when it changes  16,724 328x52
+    119.3,739.7 121.3x21 Open “Test Mac”

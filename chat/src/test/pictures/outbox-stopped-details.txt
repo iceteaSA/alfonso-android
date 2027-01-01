@@ -1,0 +1,13 @@
+sheet “Couldn’t be sent”  44,433 300x222
+text “Couldn’t be sent”  85,447 116x21
+    85,447 116x21 Couldn’t be sent
+text “Chat Views is missing a permission.”  60,474 224x20
+    60,474 224x20 Chat Views is missing a permission.
+button “Details”, unfolded  60,497 268x48
+    60,512 268x18 Details
+text “room_refused”  60,545 88x19
+    60,545 88x19 room_refused
+text “occipital: moon_is_full (permission) / phase: "full"”  60,564 204x36
+    60,564 204x36 in 2 lines occipital: moon_is_full (permission) / phase: "full"
+button “Copy details”  60,614 78.3x20
+    60,614 78.3x20 Copy details

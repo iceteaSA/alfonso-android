@@ -112,6 +112,27 @@ fn it_rests_while_the_message_waits_for_long() {
 }
 
 #[test]
+fn a_quota_refusal_or_unknown_outcome_ends_the_thinking_cloud() {
+    for unknown in [false, true] {
+        let mut world = at_rest();
+        world.send("one", "w3");
+        world.run(500);
+        assert!(thinks(&world));
+        world.write(|chat| {
+            assert!(if unknown {
+                chat.loses_sight()
+            } else {
+                chat.gives_up_because(serde_json::json!({
+                    "reason":"error", "runnerCode":"account_limit_exhausted", "retryAfterMs":120000
+                }))
+            });
+        });
+        world.run(500);
+        assert!(!thinks(&world), "unknown: {unknown}");
+    }
+}
+
+#[test]
 fn it_ends_when_the_message_does_not_come_there() {
     let mut refused = at_rest();
     refused.write(|chat| chat.sends.refuses_next = true);

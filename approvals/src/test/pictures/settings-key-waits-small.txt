@@ -1,0 +1,25 @@
+heading “Approval needed, On studio”  16,32.7 242x39
+    16,32.7 121x21 Approval needed
+    35,53.7 55.7x18 On studio
+button “Close”  260,30 44x44
+heading “Code Tools, CODE TOOLS”  22,90 90x18
+    22,90 90x18 CODE TOOLS
+text “Longest output of a command”  32,128 216x21
+    32,128 216x21 Longest output of a command
+text “Before: 100 lines. After: 200 lines.”  32,159 256x55
+    44,167 39.3x18 Before
+    44,185 65x21 100 lines
+    190,167 29.7x18 After
+    190,185 66.7x21 200 lines
+text “Changed by Cedar”  32,222 256x30
+    64,227 114.3x20 Changed by Cedar
+button “Exact values”  22,290 79.3x20
+    22,290 79.3x20 Exact values
+heading “studio asks once about this phone”  30,375 200x18
+    30,375 200x18 studio asks once about this phone
+text “Answer here, then say yes to this phone on studio. After that, your answer counts.”  30,398 260x40
+    30,398 260x40 in 2 lines Answer here, then say yes to this phone on studio. After that, your answer counts.
+button “Approve, with your fingerprint, Approve”  16,462 288x52
+    144.3,477.7 59.7x21 Approve
+button “Undo the change”  16,524 288x52
+    99.3,539.7 121.3x21 Undo the change

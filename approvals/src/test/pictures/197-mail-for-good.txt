@@ -16,15 +16,15 @@ text “anna@harbour-print.example, To”  16,281 328x50
     147.3,296.7 180.7x19 anna@harbour-print.example
 button “Send it once”  16,404 328x52
     135.3,419.7 89.3x21 Send it once
-button “Always allow, Juniper may send email with Gmail to anna@harbour-print.example., On studio and home-pc, Verify it’s you to approve”  16,466 328x121
-    134.7,477 93.7x21 Always allow
-    64,500 235x36 in 2 lines Juniper may send email with Gmail to anna@harbour-print.example.
-    114.3,538 134.3x18 On studio and home-pc
-    111,558 141x18 Verify it’s you to approve
-button “Always allow, Juniper may send email with Gmail to anyone at harbour-print.example., On studio and home-pc, Verify it’s you to approve”  16,597 328x121
-    134.7,608 93.7x21 Always allow
-    64,631 235x36 in 2 lines Juniper may send email with Gmail to anyone at harbour-print.example.
-    114.3,669 134.3x18 On studio and home-pc
-    111,689 141x18 Verify it’s you to approve
+button “Always allow, with your fingerprint, Always allow, Juniper may send email with Gmail to anna@harbour-print.example., On studio and home-pc, Verify it’s you to approve”  16,466 328x121
+    147.3,477 93.7x21 Always allow
+    89,500 210x36 in 2 lines Juniper may send email with Gmail to anna@harbour-print.example.
+    127,538 134.3x18 On studio and home-pc
+    123.7,558 141x18 Verify it’s you to approve
+button “Always allow, with your fingerprint, Always allow, Juniper may send email with Gmail to anyone at harbour-print.example., On studio and home-pc, Verify it’s you to approve”  16,597 328x121
+    147.3,608 93.7x21 Always allow
+    89,631 210x36 in 2 lines Juniper may send email with Gmail to anyone at harbour-print.example.
+    127,669 134.3x18 On studio and home-pc
+    123.7,689 141x18 Verify it’s you to approve
 button “Don’t send”  16,728 328x52
     142.3,743.7 75.7x21 Don’t send

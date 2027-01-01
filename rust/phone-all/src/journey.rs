@@ -52,6 +52,8 @@ pub struct JourneyPage {
     pub name: Option<Arc<str>>,
     /// The row, the sheet and the card.
     pub its: Arc<Page>,
+    /// A known cause in place of the general sentence about the part that stopped the move.
+    pub stopped_explanation: Option<Arc<phone_feature::causes::Trouble>>,
 }
 
 /// What a number of ours stands for. The ids are the crate's own.
@@ -212,6 +214,7 @@ impl Journey {
                     number: self.numbers.give(Ordered::Tap(id)),
                     computer,
                     change: Change::Call {
+                        expects: &[],
                         call: call(its),
                         // The rules send at most one start and one stop for each Fonso at a time. The moves of two Fonsos have nothing to
                         // do with each other, so no tap has to wait for another one.
@@ -336,11 +339,23 @@ impl Journey {
             return orders;
         };
         let name = facts.fonso(&open.fonso).and_then(|its| its.name.clone());
-        let is_shown = |shown: &JourneyPage| shown.name == name && *shown.its == its;
+        let stopped_explanation = its.card.as_ref().and_then(|card| {
+            let (computer, module, reasons) = self.rules.stopped_reasons(card)?;
+            let names = phone_feature::causes::KnownNames::new(facts, computer);
+            let mut view = names.view(module);
+            view.fonso = Some(open.fonso.as_str());
+            reasons.show_explanation(&view, None)
+        });
+        let is_shown = |shown: &JourneyPage| {
+            shown.name == name
+                && *shown.its == its
+                && shown.stopped_explanation.as_deref() == stopped_explanation.as_ref()
+        };
         if !self.shown.as_ref().is_some_and(is_shown) {
             let page = JourneyPage {
                 name,
                 its: Arc::new(its),
+                stopped_explanation: stopped_explanation.map(Arc::new),
             };
             orders.push(Order::Shows(*number, page.clone()));
             self.shown = Some(page);
@@ -424,7 +439,10 @@ impl Feature for Journey {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..) => None,
         };
         orders.extend(self.looks_around(facts, now));

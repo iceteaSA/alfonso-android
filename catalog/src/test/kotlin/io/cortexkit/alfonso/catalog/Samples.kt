@@ -55,7 +55,7 @@ internal val ours = Publisher("@cortexkit", isRepository = false, isCertified = 
 internal fun row(
     kind: Kind, name: String, title: String, summary: String?, used: Used = Used.NotInstalled, update: Boolean = false, publisher: Publisher? = ours, scope: String? = null, soleFonso: String? = null,
     reads: Long? = null, changes: Long? = null,
-) = Row(PackageId(kind.name.lowercase(), name), kind, null, Title(title, scope), publisher, summary, null, used, soleFonso, reads, changes, update)
+) = Row(PackageId(kind.name.lowercase(), name), kind, null, false, null, Title(title, scope), publisher, summary, null, used, soleFonso, reads, changes, update)
 
 internal fun usedBy(fonsos: Long = 0, projects: Long = 0, isAll: Boolean = true) = Used.By(fonsos, projects, emptyList(), isAll)
 
@@ -75,11 +75,31 @@ internal val fresh = Public(isReading = false, trouble = null, readAt = AT, isPa
 internal val isOn = Switch(true, null, null, SwitchId(1), studio)
 internal val anew = View(Filter.All, "", null)
 
+internal val pluginsView = View(Filter.Plugins, "", null)
+
+internal fun plugin(name: String, title: String, topic: String?, used: Used = Used.NotInstalled, reads: Long? = null) =
+    row(Kind.Plugin, "@example/$name", title, null, used, reads = reads).copy(category = topic, toolsFromServer = reads == null)
+
+internal val today = plugin("today", "Today", "tasks", usedBy(fonsos = 3)).copy(summary = "Plan the work for the week.", update = true)
+internal val pluginRows = listOf(
+    plugin("pages", "Paper Shelf", "documents").copy(summary = "Find and update your files."),
+    plugin("inbox", "Inbox Mirror", "communication").copy(publisher = Publisher("@example", false, false), summary = "Read your mail."),
+    plugin("ideas", "Idea Board", "tasks").copy(summary = "Keep a list of things to do.", picture = "idea-logo"),
+    today,
+    plugin("notes", "Week Notes", "tasks", reads = 2).copy(summary = "Read notes for each project."),
+    plugin("calendar", "Day View", "calendar", Used.ByNobody).copy(summary = "See what is on your calendar."),
+    plugin("extra", "Quick Copy", null, Used.NotKnown),
+)
+
+internal fun pluginList(rows: List<Row> = pluginRows, public: Public = fresh, complete: Boolean = true) =
+    listOf(rows, public, switch = null).copy(canCountPlugins = complete)
+
 internal fun listOf(rows: List<Row>, public: Public = fresh, notes: List<Note> = emptyList(), switch: Switch? = isOn, isSurelyEmpty: Boolean = false) =
-    Listed(rows, null, public, notes, switch, isSurelyEmpty)
+    Listed(rows, null, public, notes, switch, isSurelyEmpty, canCountPlugins = false)
 
 internal fun page(list: Listed = listOf(rows), one: PackagePage? = null, faces: List<Pair<FonsoId, Face>> = fonsos.map { it.id to face(it.id.text) }) = CatalogPage(
     list, one, null, null, emptyList(), faces, listOf(studio, homePc, attic).map { it.key to ComputerName(it.name, it.mark) },
+    sampleWords(list, one),
 )
 
 internal val nobody = Users(emptyList(), emptyList(), emptyList(), isAll = true)

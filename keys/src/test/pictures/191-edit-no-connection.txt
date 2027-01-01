@@ -1,0 +1,28 @@
+button “Back”  14,38 44x44
+heading “Edit deploy-key”  120.3,50 119x19.7
+    120.3,50 119x19.7 Edit deploy-key
+heading “Websites, WEBSITES”  22,108 70x18
+    22,108 70x18 WEBSITES
+field “Websites, api.example.com”  18,134 232.7x48
+    18,134 122x21 api.example.com
+button “Remove, api.example.com, Remove”  250.7,141 77.3x34
+    263.7,150 51.3x16.3 Remove
+field “Websites, reports.example.com/v2”  18,182 232.7x48
+    18,182 174.7x21 reports.example.com/v2
+button “Remove, reports.example.com/v2, Remove”  250.7,189 77.3x34
+    263.7,198 51.3x16.3 Remove
+button “Add a website…”  16,230 328x50
+    32,244.7 113.3x21 Add a website…
+text “Fonsos ask before they use the key on a new website. Fonsos can’t use the key there any more. Other computers stop when they receive this change.”  24,292 312x54
+    24,292 312x54 in 3 lines Fonsos ask before they use the key on a new website. Fonsos can’t use the key there any more. Other computers stop when they receive this change.
+heading “Key, KEY”  22,376 26.7x18
+    22,376 26.7x18 KEY
+text “Saved, It’s never shown.”  32,402 96.7x61
+    32,414 39.3x19 Saved
+    32,433 96.7x18 It’s never shown.
+button “Replace…, New key, Replace…”, can't be pressed  240.7,415.3 87.3x34
+    253.7,424.3 61.3x16.3 Replace…
+button “Save websites”, can't be pressed  16,700 328x52
+    128.3,715.7 103.7x21 Save websites
+text “No connection.”  24,758 87.7x18
+    24,758 87.7x18 No connection.

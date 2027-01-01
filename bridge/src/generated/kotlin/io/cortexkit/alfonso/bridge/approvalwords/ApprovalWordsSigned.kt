@@ -36,6 +36,8 @@ data class SignedWords(
     val install: InstallWords?,
     /** The words around what a program would get in the vault. */
     val vault: VaultWords?,
+    /** The checked recovery transfer details, present only when the whole description renders. */
+    val transfer: RecoveryTransferWords?,
 )
 
 /** The words around a request to use a saved item. */
@@ -58,6 +60,8 @@ data class RequestWords(
      * That the computer also presses the sign-in button for this one, when it doesn't for every request on the card.
      */
     val signsIn: Sentence?,
+    /** The labels for a single program that gets a saved password, when the full description can be shown. */
+    val program: RequestProgramWords?,
 )
 
 /** The labels beside every destination. The actual addresses remain whole in the facts. */
@@ -66,6 +70,22 @@ data class DestinationWords(
     val title: Sentence,
     /** Where the key goes in a request, if it is a key. */
     val keyPlace: Sentence?,
+)
+
+/** Words beside a local program's details. Paths and argument lines stay in `Wants::Program`. */
+data class RequestProgramWords(
+    /** Beside the requested program path. */
+    val path: Sentence,
+    /** Beside the resolved file when different from the requested path. */
+    val file: Sentence,
+    /** Above the arguments, or the whole line when there are none. */
+    val arguments: Sentence,
+    /** Beside the working folder. */
+    val folder: Sentence,
+    /** Beside the computer's name. */
+    val computer: Sentence,
+    /** The paired computer's name from the page. */
+    val computerName: Sentence,
 )
 
 /** The words on one signed permission. */
@@ -92,6 +112,12 @@ data class PermissionRow(
     val resource: Sentence?,
     /** The app's word for each ability. */
     val effects: List<Sentence>,
+    /**
+     * What each ability is, in the order of [PermissionRow.effects]. Show it in place of the ability's `label`, which
+     * is signed in English. `null` where the words here wouldn't be sure to say the same: then show the `label` as it
+     * came.
+     */
+    val abilities: List<ApprovalSentenceSlot>,
     /** The limit on the HTTP methods, if one is named. */
     val methods: Sentence?,
     /** Where a saved item may go, if given. */

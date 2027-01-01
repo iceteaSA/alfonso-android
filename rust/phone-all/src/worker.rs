@@ -183,6 +183,7 @@ impl Worker {
                             number: self.numbers.give((page.number, *id, link)),
                             computer,
                             change: Change::Call {
+                                expects: &[],
                                 call: call(
                                     CONTROL,
                                     json!({"worker": execution, "action": action.word()}),

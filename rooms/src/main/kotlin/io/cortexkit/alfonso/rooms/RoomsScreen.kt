@@ -13,13 +13,11 @@ import androidx.compose.ui.Modifier
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.OnMessage
 import io.cortexkit.alfonso.bridge.RoomEntry
-import io.cortexkit.alfonso.bridge.RoomId
 import io.cortexkit.alfonso.bridge.RoomLine
 import io.cortexkit.alfonso.bridge.RoomPart
-import io.cortexkit.alfonso.bridge.outbox.Message
+import io.cortexkit.alfonso.bridge.RoomPost
+import io.cortexkit.alfonso.bridge.causes.MessageLook
 import io.cortexkit.alfonso.bridge.outbox.MessageId
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.To
 import io.cortexkit.alfonso.bridge.rooms.ListedRoom
 import io.cortexkit.alfonso.bridge.rooms.Making
 import io.cortexkit.alfonso.bridge.rooms.MakingState
@@ -35,11 +33,12 @@ import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.Tone
-import io.cortexkit.alfonso.ui.clock
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.timed
-import io.cortexkit.alfonso.words.PostWords
+import io.cortexkit.alfonso.ui.things.OutboxActions
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.RoomWords
 
@@ -49,19 +48,22 @@ import io.cortexkit.alfonso.words.RoomWords
  * @param page null while the core has said nothing.
  */
 @Composable
-fun RoomsScreen(page: RoomsShown?, known: Known, does: (OnPost) -> Unit, goes: (ToRooms) -> Unit) {
+fun RoomsScreen(page: RoomsShown?, does: (OnPost) -> Unit, outboxActions: OutboxActions? = null, goes: (ToRooms) -> Unit) {
     var showsEnded by rememberSaveable { mutableStateOf(false) }
     val rooms = page?.rooms.orEmpty()
     val hasCome = page != null && (page.facts.isRead || rooms.isNotEmpty() || !page.facts.mayCome)
-    val clock = clock()
-    val words = remember(known, clock) { PostWords(known.computers, { null }, known.isOffline, clock) }
-    val unsent = remember(page) { page?.posts?.posts.orEmpty().groupBy(::roomOf) }
+    val unsent = remember(page?.posts) { page?.posts?.posts.orEmpty().groupBy { it.room } }
     // A room that no computer lists any more has no other place for them.
     val homeless = remember(page) { rooms.mapTo(HashSet()) { it.key }.let { listed -> unsent.filterKeys { it !in listed }.values.flatten() } }
-    Page(say(R.string.menu_rooms), { goes(ToRooms.Back) }, say(R.string.page_back), hasCome = hasCome, actions = { RoundButton(Sign.Plus, say(R.string.new_room), { goes(ToRooms.NewRoom) }) }) {
+    // The invented computer of the demo makes no rooms.
+    val adds = WaysOut.areOpen
+    Page(
+        say(R.string.menu_rooms), { goes(ToRooms.Back) }, say(R.string.page_back), hasCome = hasCome,
+        actions = { if (adds) RoundButton(Sign.Plus, say(R.string.new_room), { goes(ToRooms.NewRoom) }) },
+    ) {
         fun part(part: RoomPart) = rooms.filter { it.part == part }
         fun cards(lines: List<RoomLine>) {
-            for (line in lines) item("room ${line.key.text}", "room") { OneRoom(line, unsent[line.key].orEmpty(), words, goes) }
+            for (line in lines) item("room ${line.key.text}", "room") { OneRoom(line, unsent[line.key].orEmpty(), goes) }
         }
         cards(part(RoomPart.Making))
         for (one in listOf(RoomPart.Channels, RoomPart.Meetings)) {
@@ -80,7 +82,7 @@ fun RoomsScreen(page: RoomsShown?, known: Known, does: (OnPost) -> Unit, goes: (
         for (post in homeless) item("post ${post.id.text}", "post") {
             Card {
                 Paragraph(own(post.text), Letters.Body)
-                HowItStands(post, words) { does(OnPost(post.id, it)) }
+                HowItStands(post, outboxActions) { does(OnPost(post.id, it)) }
             }
         }
         for (post in page?.posts?.unreadable.orEmpty()) item("post ${post.text}", "unreadable") { UnreadablePost(post, does) }
@@ -91,23 +93,21 @@ fun RoomsScreen(page: RoomsShown?, known: Known, does: (OnPost) -> Unit, goes: (
     }
 }
 
-private fun roomOf(post: Message): RoomId? = (post.to as? To.Room)?.let { RoomId(it.room.room) }
-
 @Composable
-private fun OneRoom(line: RoomLine, posts: List<Message>, words: PostWords, goes: (ToRooms) -> Unit) = when (val entry = line.room) {
+private fun OneRoom(line: RoomLine, posts: List<RoomPost>, goes: (ToRooms) -> Unit) = when (val entry = line.room) {
     is RoomEntry.Making -> BeingMade(entry.making, line.computer)
-    is RoomEntry.Room -> Listed(entry.room, line, posts, words, goes)
+    is RoomEntry.Room -> Listed(entry.room, line, posts, goes)
 }
 
 @Composable
-private fun Listed(room: ListedRoom, line: RoomLine, posts: List<Message>, words: PostWords, goes: (ToRooms) -> Unit) {
+private fun Listed(room: ListedRoom, line: RoomLine, posts: List<RoomPost>, goes: (ToRooms) -> Unit) {
     val about = timed { now -> RoomWords.about(room, line.computer, now) } ?: return
     // A post that is still being sent needs nothing from the person. One that has stopped waits for them, and they may not know in which room it was.
-    val stopped = posts.find { it.state is State.Stopped }
-    val note = room.fault?.let(RoomWords::fault) ?: stopped?.let { words.state(it, 0)?.title }
+    val stopped = posts.find { it.standing.stands == MessageLook.Stopped }
+    val note = room.fault?.let { say(RoomWords.fault(it)) } ?: stopped?.standing?.says?.title?.let { say(it) }
     val isOver = line.part == RoomPart.Ended
     RoomCard(
-        remember(room.room, isOver) { markOf(room.room, isOver) }, say(RoomWords.title(room.title)), about, note?.let { say(it) },
+        remember(room.room, isOver) { markOf(room.room, isOver) }, say(RoomWords.title(room.title)), about, note,
         room.namesYou?.let { say(RoomWords.namesYou(it)) }, room.unread?.let { say(RoomWords.unread(it)) }, RoomWords.spoken(room.namesYou, room.unread)?.let { say(it) },
         { goes(ToRooms.Room(room.room)) },
     )

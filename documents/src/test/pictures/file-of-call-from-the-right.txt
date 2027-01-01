@@ -1,0 +1,24 @@
+button “Back”  14,40 44x44
+heading “נמל.txt, מפות/תעלות · 20 lines, ‎נמל‎.txt, ‎מפות‎/תעלות‎ · 20 lines”  66,41.3 125.7x41.3
+    66,41.3 54x23.3 ‎נמל‎.txt
+    66,64.7 125.7x18 ‎מפות‎/תעלות‎ · 20 lines
+text “Line 1, // 1”  0,92 360x19
+text “Line 2, // 2”  0,111 360x19
+text “Line 3, // 3”  0,130 360x19
+text “Line 4, // 4”  0,149 360x19
+text “Line 5, // 5”  0,168 360x19
+text “Line 6, // 6”  0,187 360x19
+text “Line 7, // 7”  0,206 360x19
+text “Line 8, // 8”  0,225 360x19
+text “Line 9, // 9”  0,244 360x19
+text “Line 10, // 10”  0,263 360x19
+text “Line 11, // 11”  0,282 360x19
+text “Line 12, // 12”  0,301 360x19
+text “Line 13, // 13”  0,320 360x19
+text “Line 14, // 14”  0,339 360x19
+text “Line 15, // 15”  0,358 360x19
+text “Line 16, // 16”  0,377 360x19
+text “Line 17, // 17”  0,396 360x19
+text “Line 18, // 18”  0,415 360x19
+text “Line 19, // 19”  0,434 360x19
+text “Line 20, // 20”  0,453 360x19

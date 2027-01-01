@@ -27,7 +27,7 @@ text “/usr/bin/make, /opt/tools/bin/pandoc, Programs”  16,598.3 328x54.7
     32,610.3 69.3x23 Programs
     32,633.3 95.3x19 /usr/bin/make
     32,652.3 154x19 /opt/tools/bin/pandoc
-button “Run once, Verify it’s you to approve”  16,655 328x63
+button “Run once, with your fingerprint, Run once, Verify it’s you to approve”  16,655 328x63
     160.7,666 67.3x21 Run once
     123.7,689 141x18 Verify it’s you to approve
 button “Don’t run”  16,728 328x52

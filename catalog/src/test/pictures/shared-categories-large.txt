@@ -1,0 +1,23 @@
+button “Back”  14,38 44x44
+heading “Catalog”  144.3,47.7 71.3x24.3
+    144.3,47.7 71.3x24.3 Catalog
+text “CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.”  32,89.7 296x173.3
+    32,89.7 296x173.3 in 5 lines CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.
+one of several “All”, not chosen  16,287 56.3x50.7
+    29,294 30.3x36.7 All
+one of several “Plugins”, chosen  79.3,287 113.7x50.7
+    92.3,294 87.7x36.7 Plugins
+one of several “Skills”, not chosen  200,287 86.7x50.7
+    213,294 60.7x36.7 Skills
+one of several “Automations”, not chosen  293.7,287 66.3x50.7
+    306.7,294 157x36.7 Automations
+heading “Find a plugin, FIND A PLUGIN”  22,357.7 208x35.3
+    22,357.7 208x35.3 FIND A PLUGIN
+button “Tasks and projects, @cortexkit/plugin-browse-counted, 1”  16,401 328x167.3
+    66,413 210.3x74 in 2 lines Tasks and projects
+    66,487 210.3x69.3 in 2 lines @cortexkit/plugin-browse-counted
+    288.3,467 14.7x35.3 1
+button “Other, @cortexkit/plugin-browse-mcp, @vendor/plugin-browse-bundle, 2”  16,568.3 328x199.7
+    66,580.3 69.7x37 Other
+    66,617.3 210.3x138.7 in 4 lines @cortexkit/plugin-browse-mcp, @vendor/plugin-browse-bundle
+    288.3,650.3 14.7x35.3 2

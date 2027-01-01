@@ -7,8 +7,9 @@ public final class InAlertsTellsVariant {
   private InAlertsTellsVariant() { }
   public static final int Account = 0;
   public static final int Review = 1;
+  public static final int Additions = 2;
 
-  public static final String[] names = { "Account", "Review", };
+  public static final String[] names = { "Account", "Review", "Additions", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -8,8 +8,8 @@ text “I’ve drawn it on the map and put the times beside it.”  16,88 328x10
 text “Good. Is the handout ready?”, You · 14:01  82.7,215.7 247.3x80.7
 text “Yes, both pages are done. I’ve put it into the folder print.”, Juniper · 14:02  16,318.3 328x121
 text “The printer called. They need the size of the back page.”, You · 14:05  82.7,463.3 247.3x121
-button “Waiting for the Credential Vault. It’s locked or still starting on studio. This message goes out after that, at once if Alfonso is open.”, folded  46,598.3 294x99.3
-    46,598.3 294x99.3 in 3 lines Waiting for the Credential Vault. It’s locked or still starting on studio. This message goes out after that, at once if Alfonso is open.
+button “The Credential Vault on studio is locked or still starting. Your message goes out when the vault is ready.”, folded  46,598.3 294x99.3
+    46,598.3 294x99.3 in 3 lines The Credential Vault on studio is locked or still starting. Your message goes out when the vault is ready.
 button “More for Juniper”  12,746 44x44
 field “Message Juniper, ”  64,729.7 284x60.3
     64,729.7 200x40.3 

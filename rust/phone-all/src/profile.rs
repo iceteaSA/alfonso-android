@@ -160,6 +160,7 @@ impl Profile {
                 computer: facts.computer_with_key(&call.computer)?.id,
                 number: self.numbers.give(Ordered::Save(call.id)),
                 change: Change::Call {
+                    expects: &[],
                     call: Call {
                         service: ENTORHINAL,
                         operation: SET,
@@ -423,7 +424,10 @@ impl Feature for Profile {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
         self.tells_the_level(&mut orders);

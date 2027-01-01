@@ -6,26 +6,29 @@ use std::{
     sync::Arc,
 };
 
-use phone_merge::{AccountMembers, ComputerKey, Millis};
+use phone_merge::{AccountMembers, ComputerKey, FonsoId, Millis};
 use phone_wire::{
     operations::{Kind, kind_of},
     services::CLAUSTRUM,
 };
+use sentences::Language;
 use serde::{Deserialize, Serialize};
 use serde_json::value::RawValue;
 
 use crate::{
     beside::Beside,
     delete::{DeleteSheet, Deletion},
+    editing::EditSheet,
     form::Form,
     home::{self, Found, Side},
     keep::{Keep, KeepSheet},
     limits,
     list::List,
     orders::{Call, CallId, End, Order, Params},
+    reported::{Attempt, ReportSheet},
     revoke::{Removal, RevokeSheet},
     rows::{At, Ended, Kept, ListTrouble, RowKey, Said, SavingId, SheetId},
-    saving::Under,
+    saving::{UncheckedSave, Under},
     service::ServiceSheet,
     why::{NoChanges, Why},
     wire::{Refusal, Reply, Unexpected, reply},
@@ -46,6 +49,10 @@ pub struct Computer {
     pub keeps_alone: Option<bool>,
     /// Whether this vault's current session offers deletion of passwords saved on another computer.
     pub deletes_elsewhere: bool,
+    /// Whether it offers `secret.revoke_grant` in its current session. `false` also while that isn't known.
+    pub offers_revoke: bool,
+    /// Whether its vault offers to change a saved key. `None` while that isn't known.
+    pub edits_keys: Option<bool>,
 }
 
 #[derive(Debug)]
@@ -61,6 +68,8 @@ pub(crate) struct Lane {
     pub beside: Beside,
     /// It asks on this phone who is there, and waits for that.
     pub asks_person: bool,
+    /// Counts the beginnings and ends of its sessions, so that a yes from one session never counts in the next.
+    pub session: u64,
 }
 
 /// The last list of the vault that the page lives from.
@@ -80,7 +89,10 @@ pub(crate) enum For {
     /// The key to seal with.
     Keys(SavingId),
     Deposit(SavingId),
+    ServiceList,
     Revoke(RowKey),
+    /// Which report it was about is known by the number of the call.
+    RevokeReported,
     /// The first step of a delete.
     Statement(SheetId),
     /// The second one, with the signature.
@@ -88,12 +100,16 @@ pub(crate) enum For {
     About(SheetId),
     /// A secret is kept on one computer or shared again, by its number.
     Keep(u64),
+    /// The key to seal the new value of a saved key with, for the page and the press that want it.
+    EditKeys(SheetId, key_edit::Attempt),
+    /// A change of a saved key.
+    Edit(SheetId, key_edit::Attempt),
 }
 
 #[derive(Clone, Debug)]
 pub(crate) struct Out {
     pub computer: ComputerKey,
-    operation: &'static str,
+    pub operation: &'static str,
     params: Params,
     pub what: For,
     /// It has gone out before, and the vault didn't know the phone.
@@ -134,9 +150,13 @@ pub(crate) struct Open {
 #[derive(Debug)]
 pub(crate) enum Sheet {
     Revoke(RevokeSheet),
+    RevokeReported(Box<ReportSheet>),
     Delete(DeleteSheet),
     Keep(KeepSheet),
     Add(Box<Form>, Option<Why>),
+    /// A page of its own over the list. **As long as it's open, the page stays with its vault,** or a computer that stops answering would
+    /// take away what somebody has typed.
+    Edit(Box<EditSheet>),
     /// It was opened from the page of an automation, so it doesn't care where the page of the secrets is.
     Service(Box<ServiceSheet>),
 }
@@ -162,18 +182,32 @@ pub struct Secrets {
     pub(crate) search: Vec<String>,
     pub(crate) sheet: Option<Open>,
     pub(crate) removals: Vec<Removal>,
+    /// The reading whose reports count now. `None` as soon as it's over with the session in which they came, or when a later reading
+    /// has brought nothing.
+    pub(crate) reports_from: Option<u64>,
+    /// Requests to end a reported permission, until a later list says how it stands. They aren't written down.
+    pub(crate) attempts: Vec<Attempt>,
+    /// The names of the Fonsos, because reports are searched for by them, too.
+    pub(crate) fonso_names: BTreeMap<FonsoId, Arc<str>>,
     pub(crate) deletions: Vec<Deletion>,
     pub(crate) keeps: Vec<Keep>,
     pub(crate) savings: Vec<Under>,
+    pub(crate) unchecked_saves: Vec<UncheckedSave>,
     pub(crate) said: Vec<Said>,
-    out: BTreeMap<CallId, Out>,
+    /// In what language the shared rules speak.
+    pub(crate) language: Language,
+    /// Changes of a saved key whose page was closed while they were out, each with the sentence that is said about it.
+    pub(crate) left: Vec<(CallId, u64)>,
+    /// A vault has refused a change because another one keeps the secrets. That's found out as soon as the page is closed.
+    pub(crate) looks_for_home: bool,
+    pub(crate) out: BTreeMap<CallId, Out>,
     /// Refused because the vault didn't know the phone. They go again when it does.
     unregistered: Vec<(CallId, Out)>,
     pub(crate) orders: VecDeque<Order>,
     number: u64,
 }
 
-/// What stays for the next start of the app, beside the lines of what is being saved.
+/// What stays for the next start of the app.
 #[derive(Serialize, Deserialize)]
 struct Memory {
     format: u32,
@@ -183,20 +217,26 @@ struct Memory {
 
 const FORMAT: u32 = 1;
 
-/// A date for vault answers and a separate age reading for retries of local saves.
+/// A date for vault answers.
 #[derive(Clone, Copy)]
 pub struct Now {
     /// The date recorded beside a vault answer and compared with vault deadlines.
     pub real: Millis,
-    /// The moment from which this phone counts the age of a pending save.
-    pub lasting: Millis,
 }
 
 impl Secrets {
     /// Names for computers that no current pairing can name.
     pub fn set_account_members(&mut self, members: AccountMembers) {
         self.account_members = members;
+        self.look_at_report(true);
     }
+
+    /// What the Fonsos are called. Two with one name can't be told apart in a report.
+    pub fn set_fonso_names(&mut self, names: BTreeMap<FonsoId, Arc<str>>) {
+        self.fonso_names = names;
+        self.look_at_report(true);
+    }
+
     /// One without computers.
     pub fn new() -> Self {
         Self::default()
@@ -213,7 +253,7 @@ impl Secrets {
     /// whenever one of them, a name or a catalog changes.
     ///
     /// One that is gone takes everything with it, also what was sealed for its vault. Nobody else could open that.
-    pub fn set_computers(&mut self, computers: Vec<Computer>, now: Millis) {
+    pub fn set_computers(&mut self, computers: Vec<Computer>, _now: Millis) {
         if self.lanes.iter().map(|lane| &lane.computer).eq(&computers) {
             return;
         }
@@ -242,6 +282,7 @@ impl Secrets {
                         ..Beside::default()
                     },
                     asks_person: false,
+                    session: 0,
                 },
             });
         }
@@ -256,8 +297,10 @@ impl Secrets {
         if self.is_open {
             self.ask_homes(false);
         }
-        self.look_where(now);
+        self.edit_hears_of_its_vault();
+        self.look_where();
         self.look_at_delete();
+        self.look_at_report(true);
     }
 
     fn unpaired(&mut self, computer: &Computer) {
@@ -265,23 +308,20 @@ impl Secrets {
         self.deletions.retain(|one| one.vault != computer.key);
         self.keeps_are_unpaired(&computer.key);
         self.removals_are_unpaired(&computer.key);
+        self.attempts_are_unpaired(&computer.key);
+        self.edits_are_unpaired();
         if (self.sheet.as_ref()).is_some_and(|open| open.vault == computer.key) {
             self.end_sheet();
         }
     }
 
-    /// Takes over what was written down before the start: the last [`Order::Remember`], and every line of an
-    /// [`Order::Keep`] that hasn't been deleted since. Bytes that this version can't read are as good as none.
-    pub fn restore(&mut self, memory: Option<&[u8]>, lines: Vec<(SavingId, Vec<u8>)>, now: Millis) {
+    /// Takes over the last [`Order::Remember`]. A saving never survives the form it was started in.
+    pub fn restore(&mut self, memory: Option<&[u8]>) {
         let memory: Option<Memory> = memory.and_then(|bytes| serde_json::from_slice(bytes).ok());
         if let Some(memory) = memory.filter(|memory| memory.format == FORMAT) {
             self.last = memory.vault.map(ComputerKey::from);
             self.removals = memory.removals;
         }
-        for (id, bytes) in lines {
-            self.saving_was_found(id, &bytes);
-        }
-        self.tick(now);
     }
 
     pub(crate) fn remembers(&mut self) {
@@ -301,7 +341,7 @@ impl Secrets {
     }
 
     /// The phone has a session with this computer, or has lost it.
-    pub fn session(&mut self, computer: &ComputerKey, is_here: bool, now: Millis) {
+    pub fn session(&mut self, computer: &ComputerKey, is_here: bool, _now: Millis) {
         let Some(lane) = self
             .lanes
             .iter_mut()
@@ -310,7 +350,19 @@ impl Secrets {
             return;
         };
         let was_here = std::mem::replace(&mut lane.is_here, is_here);
+        if was_here != is_here {
+            lane.session += 1;
+            if self.vault.as_ref() == Some(computer) {
+                self.reports_from = None;
+                // A new session reads them again below, and without one nobody can be asked.
+                self.look_at_report(false);
+            }
+        }
+        let Some(lane) = self.lane_mut(computer) else {
+            return;
+        };
         if !is_here {
+            self.edit_hears_of_its_vault();
             self.look_at_delete();
             return;
         }
@@ -319,43 +371,66 @@ impl Secrets {
         }
         // The keys may have been told by now, or the app been proven.
         lane.no_changes = None;
+        self.edit_hears_of_its_vault();
+        let Some(lane) = self.lane_mut(computer) else {
+            return;
+        };
         lane.beside.is_wanted |= lane.beside.held.is_none() || lane.beside.is_silent;
         // One that couldn't tell may be able to now, for example because its vault has started meanwhile.
         let is_silent = matches!(
             lane.said,
             None | Some(home::Said::NoAnswer | home::Said::CantTell)
         );
-        self.saving_can_go(Some(computer), now);
+        self.read_for_savings(computer);
         if self.is_open {
             if is_silent {
                 self.ask_home(computer);
             }
-            if self.vault.as_ref() == Some(computer) && self.trouble.is_some() {
+            let has_old_reports = !self.is_reading()
+                && (self.held.as_ref()).is_some_and(|held| !held.list.reports.is_empty());
+            if self.vault.as_ref() == Some(computer) && (self.trouble.is_some() || has_old_reports)
+            {
                 self.ask_list();
             }
         }
-        self.look_where(now);
+        self.look_where();
         self.read_for_keeps(Some(computer));
+    }
+
+    /// In what language the shared rules speak from now on.
+    pub fn set_language(&mut self, language: Language) {
+        if self.language == language {
+            return;
+        }
+        self.language = language;
+        let member = self.vault.as_ref().map(|vault| self.member_of(vault));
+        if let (Some(held), Some(member)) = (&mut self.held, member) {
+            held.list.tell(language, &member);
+        }
+    }
+
+    fn member_of(&self, computer: &ComputerKey) -> Arc<str> {
+        (self.lane(computer)).map_or_else(|| "".into(), |lane| lane.computer.vault.clone())
     }
 
     // The page
 
     /// The page is there: it was opened, or the app has come back to it.
-    pub fn open(&mut self, now: Millis) {
+    pub fn open(&mut self, _now: Millis) {
         self.is_open = true;
         for lane in &mut self.lanes {
             lane.beside.is_wanted = true;
         }
         self.ask_homes(true);
-        self.saving_can_go(None, now);
-        self.look_where(now);
+        self.look_where();
         if self.vault.is_some() {
             self.ask_list();
         }
+        self.read_saves_beside();
         self.read_for_keeps(None);
     }
 
-    /// The page is closed. A sheet of it closes, too, and what was typed is wiped. What is sealed already goes on.
+    /// The page is closed. Its form closes too, and can send nothing more.
     pub fn close(&mut self) {
         self.is_open = false;
         self.search.clear();
@@ -396,14 +471,23 @@ impl Secrets {
         })
     }
 
-    fn go(&mut self, out: Out) -> CallId {
+    fn go(&mut self, mut out: Out) -> CallId {
         let id = CallId(self.next());
         let call = Call {
             id,
             computer: out.computer.clone(),
             operation: out.operation,
-            params: out.params.clone(),
+            asks_person: matches!(out.what, For::Keep(_) | For::Edit(..)),
+            // A deposit's answer needs only its id, not a second copy of the seal.
+            params: if matches!(out.what, For::Deposit(_) | For::Edit(..)) {
+                std::mem::replace(&mut out.params, empty())
+            } else {
+                out.params.clone()
+            },
         };
+        if out.what == For::List {
+            self.edit_begins_to_read(&out.computer, id);
+        }
         self.out.insert(id, out);
         self.orders
             .push_back(match kind_of(CLAUSTRUM, call.operation) {
@@ -411,6 +495,21 @@ impl Secrets {
                 _ => Order::Change(call),
             });
         id
+    }
+
+    pub(crate) fn forget_call(&mut self, call: CallId) {
+        self.out.remove(&call);
+    }
+
+    /// Whether a queued change is still valid when it is offered to the driver.
+    pub fn may_dispatch(&self, call: CallId) -> bool {
+        match self.out.get(&call).map(|out| &out.what) {
+            Some(For::Deposit(id)) => self.may_send_deposit(id, call),
+            Some(For::RevokeReported) => self.may_dispatch_reported(call),
+            Some(For::Edit(sheet, attempt)) => self.may_dispatch_edit(*sheet, *attempt, call),
+            Some(_) => true,
+            None => false,
+        }
     }
 
     pub(crate) fn next(&mut self) -> u64 {
@@ -426,6 +525,9 @@ impl Secrets {
     /// How a call has ended. Returns why its answer couldn't be read, for the record.
     pub fn ended(&mut self, call: CallId, end: End<'_>, now: Now) -> Option<Unexpected> {
         let out = self.out.remove(&call)?;
+        if let For::Edit(sheet, attempt) = out.what {
+            return self.edit_came_back(call, &out, sheet, attempt, end);
+        }
         let mut unexpected = None;
         let heard = match end {
             End::Answer(bytes) => match reply(bytes) {
@@ -436,6 +538,12 @@ impl Secrets {
                     Heard::Lost
                 }
             },
+            // The vault may have begun before the time was over, and then nobody must say that it hasn't.
+            End::Refused("module_timeout")
+                if matches!(out.what, For::RevokeReported | For::Deposit(_)) =>
+            {
+                Heard::Lost
+            }
             End::Refused(code) if NOT_PASSED_ON.contains(&code) => Heard::NotSent,
             End::Refused(code) => Heard::Refused(Refusal::of(code)),
             End::NotSent => Heard::NotSent,
@@ -457,8 +565,13 @@ impl Secrets {
                     if !out.is_again && !is_waiting {
                         self.orders.push_back(Order::Register(out.computer.clone()));
                     }
-                    // A signed delete never goes a second time, not even now: the person says yes to it anew.
-                    if !out.is_again && !matches!(out.what, For::Delete(_)) {
+                    // A delete, reported revocation or deposit needs another tap even if registration succeeds.
+                    if !out.is_again
+                        && !matches!(
+                            out.what,
+                            For::Delete(_) | For::RevokeReported | For::Deposit(_)
+                        )
+                    {
                         self.unregistered.push((call, out));
                         return None;
                     }
@@ -468,7 +581,8 @@ impl Secrets {
             }
         }
         self.has_ended(call, out, heard, now, &mut unexpected);
-        self.look_where(now.lasting);
+        self.edit_hears_of_its_vault();
+        self.look_where();
         unexpected
     }
 
@@ -501,7 +615,14 @@ impl Secrets {
                     lane.said = Some(said);
                 }
             }
-            For::List => self.has_list(call, &out.computer, heard, now.real, unexpected),
+            For::List => {
+                let raw = match &heard {
+                    Heard::Done(raw) => Some(*raw),
+                    _ => None,
+                };
+                self.has_list(call, &out.computer, heard, now.real, unexpected);
+                self.edit_has_read(call, raw);
+            }
             // The page may live from this computer by now, and then it's the page's list.
             For::Beside
                 if self.vault.as_ref() == Some(&out.computer)
@@ -511,12 +632,17 @@ impl Secrets {
             }
             For::Beside => self.has_list_beside(call, &out.computer, &heard, now.real, unexpected),
             For::Keys(id) => self.has_keys(&id, heard),
-            For::Deposit(id) => self.has_deposited(&id, heard, now.lasting),
+            For::Deposit(id) => self.has_deposited(&id, call, heard),
+            For::ServiceList => {}
             For::Revoke(row) => self.has_revoked(&row, heard, now.real),
+            For::RevokeReported => self.has_revoked_report(call, &heard),
             For::Statement(sheet) => self.has_statement(sheet, heard),
             For::Delete(request) => self.has_deleted(&request, heard),
             For::About(sheet) => self.has_about(sheet, heard),
             For::Keep(id) => self.has_kept(id, &heard),
+            For::EditKeys(sheet, attempt) => self.edit_has_keys(sheet, attempt, &heard),
+            // It never gets here: its whole answer goes to the rules of its page.
+            For::Edit(..) => {}
         }
     }
 
@@ -535,17 +661,12 @@ impl Secrets {
             .partition(|(_, out)| out.computer == *computer);
         self.unregistered = others;
         for (old, mut out) in its {
-            // It may have taken long. What was sealed a day ago doesn't go out any more, not even now.
-            let is_too_late =
-                matches!(&out.what, For::Deposit(id) if self.is_too_late(id, now.lasting));
             match end {
-                Ok(()) if is_too_late => {
-                    self.has_ended(old, out, Heard::NotSent, now, &mut None);
-                }
                 Ok(()) => {
                     out.is_again = true;
                     let what = out.what.clone();
                     let id = self.go(out);
+                    self.edit_reads_no_more(old);
                     match what {
                         For::List => self.asked = id.0,
                         For::Beside => {
@@ -571,7 +692,8 @@ impl Secrets {
                 }
             }
         }
-        self.look_where(now.lasting);
+        self.edit_hears_of_its_vault();
+        self.look_where();
     }
 
     // Which vault
@@ -604,7 +726,10 @@ impl Secrets {
     }
 
     /// Looks which vault the page lives from, with everything that is known now.
-    fn look_where(&mut self, now: Millis) {
+    pub(crate) fn look_where(&mut self) {
+        if self.is_editing() {
+            return;
+        }
         let index = |key: &Option<ComputerKey>| {
             let key = key.as_ref()?;
             self.lanes.iter().position(|lane| lane.computer.key == *key)
@@ -651,7 +776,6 @@ impl Secrets {
             self.goes_over(vault);
         }
         self.ask_those_beside();
-        self.tick(now);
     }
 
     /// The page lives from another vault now, or from none. Whatever was opened from the list of the old one ends.
@@ -659,7 +783,7 @@ impl Secrets {
         // A sheet about a secret that is kept on a third computer has nothing to do with it.
         let is_of_the_page = |open: &Open| match open.what {
             Sheet::Service(_) => false,
-            Sheet::Add(..) | Sheet::Keep(_) => true,
+            Sheet::Add(..) | Sheet::Keep(_) | Sheet::RevokeReported(_) | Sheet::Edit(_) => true,
             Sheet::Revoke(_) | Sheet::Delete(_) => {
                 let its = Some(&open.vault);
                 self.vault.as_ref() == its || vault.as_ref() == its || vault.is_none()
@@ -669,6 +793,7 @@ impl Secrets {
             self.end_sheet();
         }
         self.held = None;
+        self.reports_from = None;
         self.trouble = None;
         self.deletions_are_out_of_sight();
         if let Some(old) = self.vault.clone()
@@ -731,6 +856,7 @@ impl Secrets {
             return;
         }
         self.heard = call.0;
+        self.reports_from = None;
         if !matches!(heard, Heard::Done(_)) && call.0 == self.asked {
             self.keeps_werent_told(computer, call.0, &heard.why());
         }
@@ -738,10 +864,12 @@ impl Secrets {
             Heard::Done(raw) => List::read(raw),
             Heard::Refused(refusal) => {
                 self.trouble = Some(ListTrouble::Refused(Why::of(refusal)));
+                self.look_at_report(false);
                 return;
             }
             Heard::NotSent | Heard::NotStored | Heard::Lost => {
                 self.trouble = Some(ListTrouble::NoAnswer);
+                self.look_at_report(false);
                 // Another vault may have the same list.
                 if let Some(lane) = self.lane_mut(computer) {
                     lane.said = Some(home::Said::NoAnswer);
@@ -753,20 +881,22 @@ impl Secrets {
             Err(why) => {
                 *unexpected = Some(why);
                 self.trouble = Some(ListTrouble::Unreadable);
+                self.look_at_report(false);
                 self.keeps_werent_told(computer, call.0, &Why::NoAnswer);
             }
-            Ok(list) => {
+            Ok(mut list) => {
+                list.tell(self.language, &self.member_of(computer));
                 self.trouble = None;
                 if let Some(lane) = self.lane_mut(computer) {
                     // One that was asked for earlier can still come, after the page has left this computer.
                     lane.beside.heard = lane.beside.heard.max(call.0);
                 }
                 self.settle(computer, &list, call.0);
+                self.has_reports(computer, &list, call.0);
                 self.held = Some(Held {
                     list,
                     checked_at: now,
                 });
-                self.settle_savings(call.0);
                 self.look_at_sheet();
             }
         }
@@ -777,6 +907,7 @@ impl Secrets {
         self.settle_removals(computer, list, asked);
         self.settle_deletions(computer, list, asked);
         self.settle_keeps(computer, list, asked);
+        self.settle_savings(computer, list, asked);
     }
 
     // Small things
@@ -822,11 +953,14 @@ impl Secrets {
         id
     }
 
-    /// The person has closed the sheet, or doesn't want to. What was typed into it is wiped. What is sealed already goes on, and
-    /// a delete that was signed, too.
+    /// Wipes the form and withdraws a deposit that hasn't left yet. A signed delete goes on.
     pub fn dismiss(&mut self, sheet: SheetId) {
         if self.sheet.as_ref().is_some_and(|open| open.id == sheet) {
             self.end_sheet();
+            if std::mem::take(&mut self.looks_for_home) {
+                self.ask_homes(true);
+            }
+            self.look_where();
         }
     }
 
@@ -839,35 +973,26 @@ impl Secrets {
             self.orders.push_back(Order::Wipe);
             self.saving_is_left(open.id);
         }
+        if let Sheet::Edit(sheet) = open.what {
+            self.edit_is_left(&open.vault, *sheet);
+        }
     }
 
     /// The list is another one, so the question on the sheet may be, too.
     pub(crate) fn look_at_sheet(&mut self) {
         match self.sheet.as_ref().map(|open| &open.what) {
             Some(Sheet::Revoke(_)) => self.look_at_revoke(),
+            // It's looked at right after a reading, so there's nothing newer to be read.
+            Some(Sheet::RevokeReported(_)) => self.look_at_report(false),
             Some(Sheet::Delete(_)) => self.look_at_delete(),
             Some(Sheet::Keep(_)) => self.look_at_keep(),
             _ => {}
         }
     }
-
-    /// The time has gone on. It's to be called at the moment of [`wake_at`](Self::wake_at), and nothing happens if it's called
-    /// more often.
-    pub fn tick(&mut self, now: Millis) {
-        self.savings_are_too_old(now);
-    }
-
-    /// When [`tick`](Self::tick) has something to do. For the rows of the page that's in
-    /// [`Page::changes_at`](crate::Page::changes_at).
-    pub fn wake_at(&self) -> Option<Millis> {
-        (self.savings.iter())
-            .filter_map(|saving| saving.ends_at())
-            .min()
-    }
 }
 
 /// Codes with which a computer says that it couldn't pass a call on to its vault.
-const NOT_PASSED_ON: [&str; 5] = [
+pub(crate) const NOT_PASSED_ON: [&str; 5] = [
     "provider_unavailable",
     "module_warming",
     "module_reloading",

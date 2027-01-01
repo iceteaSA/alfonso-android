@@ -41,74 +41,98 @@ public final class InChatOwn extends Table {
   public int filesLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InChatFile.Vector filesVector() { return filesVector(new io.cortexkit.alfonso.bridge.flat.InChatFile.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InChatFile.Vector filesVector(io.cortexkit.alfonso.bridge.flat.InChatFile.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxState state() { return state(new io.cortexkit.alfonso.bridge.flat.InOutboxState()); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxState state(io.cortexkit.alfonso.bridge.flat.InOutboxState obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxAddress refusedBy() { return refusedBy(new io.cortexkit.alfonso.bridge.flat.InOutboxAddress()); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxAddress refusedBy(io.cortexkit.alfonso.bridge.flat.InOutboxAddress obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasTakingBack() { return 0 != __offset(16); }
-  public int takingBack() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean showsState() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String accountWait() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer accountWaitAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
-  public ByteBuffer accountWaitInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxOffers offers() { return offers(new io.cortexkit.alfonso.bridge.flat.InOutboxOffers()); }
-  public io.cortexkit.alfonso.bridge.flat.InOutboxOffers offers(io.cortexkit.alfonso.bridge.flat.InOutboxOffers obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean offersModels() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String time() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer timeAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
-  public ByteBuffer timeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesMessageStanding standing() { return standing(new io.cortexkit.alfonso.bridge.flat.InCausesMessageStanding()); }
+  public io.cortexkit.alfonso.bridge.flat.InCausesMessageStanding standing(io.cortexkit.alfonso.bridge.flat.InCausesMessageStanding obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String helpOn() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer helpOnAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer helpOnInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InChatProgramCard programCard() { return programCard(new io.cortexkit.alfonso.bridge.flat.InChatProgramCard()); }
+  public io.cortexkit.alfonso.bridge.flat.InChatProgramCard programCard(io.cortexkit.alfonso.bridge.flat.InChatProgramCard obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasTakingBack() { return 0 != __offset(18); }
+  public int takingBack() { int o = __offset(18); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean showsState() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String accountWait() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer accountWaitAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer accountWaitInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public boolean showsWaitStrip() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean showsWaitSummary() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean takeBackFirst() { int o = __offset(28); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean finishEdit() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean editFirst() { int o = __offset(32); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean warnTwoCopies() { int o = __offset(34); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean offersModels() { int o = __offset(36); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String time() { int o = __offset(38); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer timeAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
+  public ByteBuffer timeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
 
   public static int createInChatOwn(FlatBufferBuilder builder,
       int idOffset,
       int textOffset,
       int quoteOffset,
       int filesOffset,
-      int stateOffset,
-      int refusedByOffset,
+      int standingOffset,
+      int helpOnOffset,
+      int programCardOffset,
       int takingBack,
       boolean showsState,
       int accountWaitOffset,
-      int offersOffset,
+      boolean showsWaitStrip,
+      boolean showsWaitSummary,
+      boolean takeBackFirst,
+      boolean finishEdit,
+      boolean editFirst,
+      boolean warnTwoCopies,
       boolean offersModels,
       int timeOffset) {
-    builder.startTable(12);
+    builder.startTable(18);
     InChatOwn.addTime(builder, timeOffset);
-    InChatOwn.addOffers(builder, offersOffset);
     InChatOwn.addAccountWait(builder, accountWaitOffset);
-    InChatOwn.addRefusedBy(builder, refusedByOffset);
-    InChatOwn.addState(builder, stateOffset);
+    InChatOwn.addProgramCard(builder, programCardOffset);
+    InChatOwn.addHelpOn(builder, helpOnOffset);
+    InChatOwn.addStanding(builder, standingOffset);
     InChatOwn.addFiles(builder, filesOffset);
     InChatOwn.addQuote(builder, quoteOffset);
     InChatOwn.addText(builder, textOffset);
     InChatOwn.addId(builder, idOffset);
     InChatOwn.addOffersModels(builder, offersModels);
+    InChatOwn.addWarnTwoCopies(builder, warnTwoCopies);
+    InChatOwn.addEditFirst(builder, editFirst);
+    InChatOwn.addFinishEdit(builder, finishEdit);
+    InChatOwn.addTakeBackFirst(builder, takeBackFirst);
+    InChatOwn.addShowsWaitSummary(builder, showsWaitSummary);
+    InChatOwn.addShowsWaitStrip(builder, showsWaitStrip);
     InChatOwn.addShowsState(builder, showsState);
     InChatOwn.addTakingBack(builder, takingBack);
     return InChatOwn.endInChatOwn(builder);
   }
 
-  public static void startInChatOwn(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startInChatOwn(FlatBufferBuilder builder) { builder.startTable(18); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(1, textOffset, 0); }
   public static void addQuote(FlatBufferBuilder builder, int quoteOffset) { builder.addOffset(2, quoteOffset, 0); }
   public static void addFiles(FlatBufferBuilder builder, int filesOffset) { builder.addOffset(3, filesOffset, 0); }
   public static int createFilesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFilesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(4, stateOffset, 0); }
-  public static void addRefusedBy(FlatBufferBuilder builder, int refusedByOffset) { builder.addOffset(5, refusedByOffset, 0); }
-  public static void addTakingBack(FlatBufferBuilder builder, int takingBack) { builder.addByte(6, (byte) takingBack, (byte) 0); }
-  public static void addShowsState(FlatBufferBuilder builder, boolean showsState) { builder.addBoolean(7, showsState, false); }
-  public static void addAccountWait(FlatBufferBuilder builder, int accountWaitOffset) { builder.addOffset(8, accountWaitOffset, 0); }
-  public static void addOffers(FlatBufferBuilder builder, int offersOffset) { builder.addOffset(9, offersOffset, 0); }
-  public static void addOffersModels(FlatBufferBuilder builder, boolean offersModels) { builder.addBoolean(10, offersModels, false); }
-  public static void addTime(FlatBufferBuilder builder, int timeOffset) { builder.addOffset(11, timeOffset, 0); }
+  public static void addStanding(FlatBufferBuilder builder, int standingOffset) { builder.addOffset(4, standingOffset, 0); }
+  public static void addHelpOn(FlatBufferBuilder builder, int helpOnOffset) { builder.addOffset(5, helpOnOffset, 0); }
+  public static void addProgramCard(FlatBufferBuilder builder, int programCardOffset) { builder.addOffset(6, programCardOffset, 0); }
+  public static void addTakingBack(FlatBufferBuilder builder, int takingBack) { builder.addByte(7, (byte) takingBack, (byte) 0); }
+  public static void addShowsState(FlatBufferBuilder builder, boolean showsState) { builder.addBoolean(8, showsState, false); }
+  public static void addAccountWait(FlatBufferBuilder builder, int accountWaitOffset) { builder.addOffset(9, accountWaitOffset, 0); }
+  public static void addShowsWaitStrip(FlatBufferBuilder builder, boolean showsWaitStrip) { builder.addBoolean(10, showsWaitStrip, false); }
+  public static void addShowsWaitSummary(FlatBufferBuilder builder, boolean showsWaitSummary) { builder.addBoolean(11, showsWaitSummary, false); }
+  public static void addTakeBackFirst(FlatBufferBuilder builder, boolean takeBackFirst) { builder.addBoolean(12, takeBackFirst, false); }
+  public static void addFinishEdit(FlatBufferBuilder builder, boolean finishEdit) { builder.addBoolean(13, finishEdit, false); }
+  public static void addEditFirst(FlatBufferBuilder builder, boolean editFirst) { builder.addBoolean(14, editFirst, false); }
+  public static void addWarnTwoCopies(FlatBufferBuilder builder, boolean warnTwoCopies) { builder.addBoolean(15, warnTwoCopies, false); }
+  public static void addOffersModels(FlatBufferBuilder builder, boolean offersModels) { builder.addBoolean(16, offersModels, false); }
+  public static void addTime(FlatBufferBuilder builder, int timeOffset) { builder.addOffset(17, timeOffset, 0); }
   public static int endInChatOwn(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // id
     builder.required(o, 6);  // text
-    builder.required(o, 12);  // state
-    builder.required(o, 22);  // offers
-    builder.required(o, 26);  // time
+    builder.required(o, 12);  // standing
+    builder.required(o, 38);  // time
     return o;
   }
 

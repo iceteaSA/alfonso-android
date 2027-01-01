@@ -10,7 +10,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class NoticesTest : ScreenTest() {
-    private val moss = SentBy(FaceOf(null), own("Moss"), own("2 hr ago"), unread = own("Unread"))
+    private val moss = SentBy(FaceOf("moss.png"), own("Moss"), own("2 hr ago"), unread = own("Unread"))
     private val price = own("The price for the wider sign has arrived.")
     private val says = own("148 euros for one, 270 for two. The offer ends on Friday, and the printer needs the sizes by four o’clock today or the sign comes after the holidays.")
 

@@ -4,20 +4,18 @@ heading “Removed”  123.7,42 72.3x19.7
 heading “home-pc, 369”  20,90 280x21
     20,90 64.3x21 home-pc
     279.3,92.7 20.7x16 369
-button “Watch the tide office 1, Removed · Reaches Harbour”  16,119 288x71
-    73,132 217x21 Watch the tide office 1
-    89,159 165x18 Removed · Reaches Harbour
-button “Watch the tide office 2, Removed · Reaches Harbour”  16,200 288x71
-    73,213 217x21 Watch the tide office 2
-    89,240 165x18 Removed · Reaches Harbour
-text “Showing the newest 2 of 369.”  24,281 171x18
-    24,281 171x18 Showing the newest 2 of 369.
-button “Show more”  16,313 288x52
-    119.3,328.7 81.3x21 Show more
-heading “studio, 369”  20,381 280x21
-    20,381 45x21 studio
-    279.3,383.7 20.7x16 369
-text “Couldn’t read more.”  32,413.3 126x43
-    32,425.3 126x19 Couldn’t read more.
-button “Try again, Couldn’t read more., Try again”  203,418 85x34
-    216,427 59x16.3 Try again
+button “Watch the tide office 1”  16,119 288x52
+    76,134.7 162x21 Watch the tide office 1
+button “Watch the tide office 2”  16,171 288x52
+    76,186.7 162x21 Watch the tide office 2
+text “Showing the newest 2 of 369.”  24,235 171x18
+    24,235 171x18 Showing the newest 2 of 369.
+button “Show more”  16,267 288x52
+    119.3,282.7 81.3x21 Show more
+heading “studio, 369”  20,335 280x21
+    20,335 45x21 studio
+    279.3,337.7 20.7x16 369
+text “Couldn’t read more.”  32,367.3 126x43
+    32,379.3 126x19 Couldn’t read more.
+button “Try again, Couldn’t read more., Try again”  203,372 85x34
+    216,381 59x16.3 Try again

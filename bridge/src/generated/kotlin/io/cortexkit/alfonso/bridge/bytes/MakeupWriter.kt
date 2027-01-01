@@ -82,6 +82,14 @@ internal class MakeupWriter(private val all: UpWriter, to: FlatBufferBuilder) : 
             FlatInMakeupTap.addOn(to, from.on)
             FlatInMakeupTap.endInMakeupTap(to)
         }
+        is TapOfMakeup.AbilityChanges -> {
+            val id = text(from.id)
+            FlatInMakeupTap.startInMakeupTap(to)
+            FlatInMakeupTap.addVariant(to, FlatInMakeupTapVariant.AbilityChanges)
+            FlatInMakeupTap.addId(to, id)
+            FlatInMakeupTap.addOn(to, from.on)
+            FlatInMakeupTap.endInMakeupTap(to)
+        }
         is TapOfMakeup.Pick -> {
             val ability = text(from.ability)
             val section = text(from.section)

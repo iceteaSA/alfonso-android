@@ -8,12 +8,11 @@ use std::sync::Arc;
 
 use alfonso_chat::chat_levels::Kind;
 use alfonso_chat::list::follow::{Screen, Sees, Target};
-use alfonso_chat::list::now::Now as Stands;
 use alfonso_chat::list::screens::{Drawn, Draws, Part, Reading};
 use alfonso_chat::list::shared::{Held, View as Entries};
 use alfonso_chat::list::shown::Shown;
 use alfonso_chat::rows::steps::{ChangeSet, Part as Part_, View, ViewChange};
-use alfonso_chat::transcript::{Key as ChatKey, NoFacts, moving_words};
+use alfonso_chat::transcript::Key as ChatKey;
 
 use crate::cards::{Near, Seen};
 use crate::events::{
@@ -325,8 +324,15 @@ impl Page {
     /* ------------------------------------------------------------ the rows */
 
     /// Brings the rows up to what is drawn now. `anew` says that it's from something else than before: another part of the chat,
-    /// another view or another chat. Rows that both have stay as they are.
-    pub fn draw(&mut self, draft: Draft, anew: bool, now: Now, language: sentences::Language) {
+    /// another view or another chat. Rows that both have stay as they are. `works` says whether the Fonso works at this moment.
+    pub fn draw(
+        &mut self,
+        draft: Draft,
+        anew: bool,
+        works: bool,
+        now: Now,
+        language: sentences::Language,
+    ) {
         let drawn = draft.drawn;
         let parts = drawn.shown().making().parts();
         let changed_language = self.language != language;
@@ -349,6 +355,11 @@ impl Page {
         #[cfg(feature = "counts")]
         {
             self.list.work.entries += touched.messages as u64;
+        }
+        if anew || !changed_language {
+            // The rows have to know it before the first step of a turn comes, or that one joins a line that the person has folded.
+            self.works = works && drawn.shown().below() != Edge::More;
+            self.view.works_from_now(self.works);
         }
         if anew {
             self.change(ViewChange::Level(self.detail.clone()), draft, now);
@@ -411,11 +422,11 @@ impl Page {
         }
     }
 
-    /// Takes what the page says beside its rows.
+    /// Takes what the page says beside its rows. `doing` is what the line at the chat's end says of the Fonso.
     pub fn set_facts(
         &mut self,
         facts: Facts,
-        stands: Option<&Stands>,
+        doing: Option<String>,
         draft: Option<Draft>,
         now: Now,
     ) {
@@ -426,18 +437,12 @@ impl Page {
             self.works = works;
             self.change(ViewChange::Working(works), draft, now);
         }
-        let doing = stands.map(|stands| {
-            moving_words(
-                stands.running(),
-                &stands.call_facts(&NoFacts),
-                self.language,
-            )
-        });
         self.list.set_doing(doing.unwrap_or_default());
         self.facts = Facts {
             whose: self.facts.whose.clone(),
             level: self.facts.level,
             fonsos: self.facts.fonsos.clone(),
+            admission: self.facts.admission.clone(),
             ..facts
         };
     }
@@ -789,11 +794,14 @@ impl Page {
         let parts = draft.parts();
         let mut view = View::new(self.detail.clone(), self.language);
         let mut list = List::like(&self.list);
-        let changes = std::iter::once(ViewChange::Working(self.works)).chain(
-            self.folds()
-                .into_iter()
-                .map(|(key, open)| ViewChange::Opened { key, open }),
-        );
+        // What the person has opened comes first, because it counts for more than what the view remembers.
+        let opened = self.folds().into_iter();
+        let changes = opened
+            .map(|(key, open)| ViewChange::Opened { key, open })
+            .chain([
+                ViewChange::Remembers(self.view.memory()),
+                ViewChange::Working(self.works),
+            ]);
         for change in changes {
             let changes = view.set(parts, change);
             list.take(changes.changes, draft.sources(&view), 0);

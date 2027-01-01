@@ -18,11 +18,9 @@ import io.cortexkit.alfonso.bridge.features.HireOf
 import io.cortexkit.alfonso.bridge.features.HiringAt
 import io.cortexkit.alfonso.bridge.features.HiringPage
 import io.cortexkit.alfonso.bridge.features.MakingNow
-import io.cortexkit.alfonso.bridge.features.PlacesPage
 import io.cortexkit.alfonso.bridge.features.ProposalNow
 import io.cortexkit.alfonso.bridge.features.ReadNow
 import io.cortexkit.alfonso.bridge.features.SetupPage
-import io.cortexkit.alfonso.bridge.hiring.AlsoOn
 import io.cortexkit.alfonso.bridge.hiring.CannotHire
 import io.cortexkit.alfonso.bridge.hiring.Ended
 import io.cortexkit.alfonso.bridge.hiring.Exists
@@ -30,6 +28,7 @@ import io.cortexkit.alfonso.bridge.hiring.Field
 import io.cortexkit.alfonso.bridge.hiring.FormPage
 import io.cortexkit.alfonso.bridge.hiring.From
 import io.cortexkit.alfonso.bridge.hiring.HirePage
+import io.cortexkit.alfonso.bridge.hiring.InWorkspace
 import io.cortexkit.alfonso.bridge.hiring.MadeOf
 import io.cortexkit.alfonso.bridge.hiring.Mark
 import io.cortexkit.alfonso.bridge.hiring.ModelRow
@@ -39,7 +38,6 @@ import io.cortexkit.alfonso.bridge.hiring.PersonaNow
 import io.cortexkit.alfonso.bridge.hiring.PersonaRow
 import io.cortexkit.alfonso.bridge.hiring.Place
 import io.cortexkit.alfonso.bridge.hiring.PlaceKind
-import io.cortexkit.alfonso.bridge.hiring.PlaceRow
 import io.cortexkit.alfonso.bridge.hiring.Reason
 import io.cortexkit.alfonso.bridge.hiring.ReportsTo
 import io.cortexkit.alfonso.bridge.hiring.Runner
@@ -104,7 +102,7 @@ internal object LastPageSamples {
         val cardIs: CardPage,
         val openingWords: io.cortexkit.alfonso.bridge.recovery.OpeningPage.Words,
     ) {
-        val asker: Asker get() = (projectPlace.kind as PlaceKind.Project).head
+        val asker: Asker get() = checkNotNull((projectPlace.kind as PlaceKind.Project).head)
     }
 
     private val templates: Templates by lazy {
@@ -122,20 +120,11 @@ internal object LastPageSamples {
                         if (b.hire == null && f.form.hire != null) b.hire = f.form.hire
                     }
                     p.hires.firstOrNull()?.let { h -> if (b.hire == null) b.hire = h.page }
-                    (p.at as? HiringAt.Hire)?.hire?.let { h -> if (b.hire == null) b.hire = h.page }
-                    val at = p.at
-                    if (at is HiringAt.Places) {
-                        at.placesPage.rows.forEach { r ->
-                            when (r.place.kind) {
-                                is PlaceKind.Project -> if (b.projectPlace == null) b.projectPlace = r.place
-                                is PlaceKind.Workspace -> if (b.workspacePlace == null) b.workspacePlace = r.place
-                            }
-                        }
-                    }
                     (p.at as? HiringAt.Form)?.form?.place?.let { pl ->
                         when (pl.kind) {
-                            is PlaceKind.Project -> if (b.projectPlace == null) b.projectPlace = pl
+                            is PlaceKind.Project -> if (b.projectPlace == null && (pl.kind as PlaceKind.Project).head != null) b.projectPlace = pl
                             is PlaceKind.Workspace -> if (b.workspacePlace == null) b.workspacePlace = pl
+                            is PlaceKind.New -> Unit
                         }
                     }
                 }
@@ -201,43 +190,34 @@ internal object LastPageSamples {
     // ---- Hiring ----
 
     private fun readHiringPage(sink: Sink, page: HiringPage) {
-        HiringWords.hireRowNotes(page).forEach(sink::sentence)
         page.hires.forEach { sink.sentence(HiringWords.hireRowNote(it)) }
         when (val at = page.at) {
-            is HiringAt.Places -> readPlaces(sink, at.placesPage)
             is HiringAt.Proposal -> {
                 sink.sentence(HiringWords.proposalNow(at.proposal, studio))
                 sink.sentence(HiringWords.proposalNow(at.proposal, null))
             }
             is HiringAt.Form -> {
                 readForm(sink, at.form)
+                sink.sentence(HiringWords.workspaceNow(at.place.workspace))
+                at.place.computers.forEach { sink.sentence(HiringWords.computerName(it.name)) }
+                at.picker?.let { picker ->
+                    sink.sentence(HiringWords.nothingThere(picker.typed))
+                    picker.computers.forEach { sink.sentence(HiringWords.computerPlaceNote(it)) }
+                }
                 for (r in io.cortexkit.alfonso.bridge.features.ReadNow.entries) {
                     sink.sentence(HiringWords.modelsNote(r, at.form.computer))
                     sink.sentence(HiringWords.modelsNote(r, null))
                 }
             }
-            is HiringAt.Hire -> at.hire?.let { h ->
-                sink.sentence(HiringWords.titleOf(h))
-                readHire(sink, h.page, h.on)
-            } ?: sink.sentence(HiringWords.titleOf(null))
         }
-    }
-
-    private fun readPlaces(sink: Sink, places: PlacesPage) {
-        places.rows.forEach { row ->
-            sink.sentence(HiringWords.placeTitle(row.place))
-            sink.sentence(HiringWords.placeSubtitle(row.place))
-            HiringWords.placeRowNote(row).forEach(sink::sentence)
-        }
-        places.computers.forEach { sink.sentence(HiringWords.computerPlaceNote(it)) }
     }
 
     private fun readForm(sink: Sink, form: FormPage) {
-        sink.sentence(HiringWords.formTitle(form))
-        sink.sentence(HiringWords.placeTitle(form.place))
-        sink.sentence(HiringWords.placeSubtitle(form.place))
-        sink.sentence(HiringWords.formComputerLine(form))
-        sink.sentence(HiringWords.folderNote(form.place))
+        sink.sentence(HiringWords.projectNow(form))
+        sink.sentence(HiringWords.workspaceNow(form.workspace))
+        sink.sentence(HiringWords.computerName(form.computer))
+        sink.sentence(HiringWords.worksIn(form))
+        sink.sentence(HiringWords.reportsToNow(form))
         Field.entries.forEach { sink.sentence(HiringWords.field(it)) }
         sink.sentence(HiringWords.knownAs(form))
         sink.sentence(HiringWords.personaTitle(form.persona))
@@ -250,7 +230,6 @@ internal object LastPageSamples {
         }
         sink.sentence(HiringWords.madeOf(form.madeOf))
         HiringWords.formChanges(form).forEach(sink::sentence)
-        sink.sentence(HiringWords.reportsToNow(form.reportsTo))
         form.reportsTo?.heads?.forEach { sink.sentence(HiringWords.headChoice(it)) }
         form.runners.forEach { sink.sentence(HiringWords.runnerName(it.runner)) }
         sink.sentence(HiringWords.chosenRunner(form))
@@ -265,7 +244,6 @@ internal object LastPageSamples {
             sink.sentence(HiringWords.cannotYet(can.why, form.name.most))
         }
         NotYet.entries.forEach { sink.sentence(HiringWords.cannotYet(it, form.name.most)) }
-        HiringWords.folders(form).forEach(sink::line)
         sink.sentence(HiringWords.hireButton(form))
         form.hire?.let { readHire(sink, it, form.computer) }
     }
@@ -288,17 +266,10 @@ internal object LastPageSamples {
         val project = t.projectPlace
         val workspace = t.workspacePlace
 
-        // Places
-        listOf(project, workspace).forEach { place ->
-            sink.sentence(HiringWords.placeTitle(place))
-            sink.sentence(HiringWords.placeSubtitle(place))
-            sink.sentence(HiringWords.folderNote(place))
-        }
-        val basePlaceRow = PlaceRow(project, ComputerKey("k"), studio, true, emptyList())
-        for (chosen in listOf(true, false)) {
-            placeRowNotes(sink, basePlaceRow.copy(canBeChosen = chosen))
-            placeRowNotes(sink, basePlaceRow.copy(canBeChosen = chosen, alsoOn = listOf(AlsoOn("attic", true), AlsoOn("cabin", false), AlsoOn(null, false), AlsoOn(null, true))))
-        }
+        // Where it works
+        for (its in listOf(null, InWorkspace.Unknown, InWorkspace.Nowhere, InWorkspace.In("w", "Harbour"), InWorkspace.In("w", "  "))) sink.sentence(HiringWords.workspaceNow(its))
+        for (name in listOf(studio, ComputerName(" \n", null), null)) sink.sentence(HiringWords.computerName(name))
+        for (typed in listOf("", "  ", "harbour")) sink.sentence(HiringWords.nothingThere(typed))
         for (computer in listOf(studio, ComputerName(" \n", null))) {
             for (read in ReadNow.entries) for (cannot in listOf(false, true)) {
                 sink.sentence(HiringWords.computerPlaceNote(ComputerOfPlaces(ComputerKey("k"), computer, read, cannot)))
@@ -307,9 +278,11 @@ internal object LastPageSamples {
 
         // Form variants
         val baseForm = t.form
-        for (place in listOf(project, workspace)) {
-            readForm(sink, baseForm.copy(place = place, folders = emptyList()))
-            readForm(sink, baseForm.copy(place = place, folders = listOf("/Users/mila/harbour-walk")))
+        val withoutHead = project.copy(kind = PlaceKind.Project("p", null), hasOwnFolder = true)
+        for (place in listOf(project, workspace, withoutHead, project.copy(name = "  "), workspace.copy(name = "  "), null)) {
+            for (folders in listOf(emptyList(), listOf("~/harbour-walk"), listOf("~/harbour-walk", "~/maps", "~/maps"))) {
+                readForm(sink, baseForm.copy(place = place, folders = folders))
+            }
         }
         for (title in listOf<String?>(null, "SWE head", "@scope/persona", "   ")) {
             for (from in listOf<From?>(null, From.BuiltIn, From.Publisher("@samira"))) {
@@ -346,7 +319,13 @@ internal object LastPageSamples {
             proposedPersona = "@scope/p",
             reportsTo = ReportsTo(null, listOf(t.asker)),
         )
+        // The eight of today's library, and one of a library that is newer than the app.
+        for (kind in listOf("wild", "wild-plus", "sprouts", "pixel-critters", "knitted-toys", "small-robots", "drawn-heads", "folded-paper", "glass-beads")) {
+            sink.sentence(HiringWords.look("creature.$kind"))
+        }
         readForm(sink, richForm)
+        readForm(sink, richForm.copy(place = workspace, reportsTo = ReportsTo(t.asker.fonso, listOf(t.asker))))
+        readForm(sink, richForm.copy(place = workspace))
         for (r in io.cortexkit.alfonso.bridge.features.ReadNow.entries) {
             sink.sentence(HiringWords.modelsNote(r, studio))
             sink.sentence(HiringWords.modelsNote(r, null))
@@ -359,7 +338,6 @@ internal object LastPageSamples {
         for (n in listOf("Harbour-letters", "", "  ")) {
             sink.sentence(HiringWords.hireButton(baseForm.copy(name = baseForm.name.copy(text = io.cortexkit.alfonso.bridge.hiring.Words(n)))))
         }
-        sink.sentence(HiringWords.titleOf(null))
 
         for (n in listOf(0L, 1L, 2L, 5L)) sink.sentence(HiringWords.madeOf(MadeOf(n, n, n)))
         sink.sentence(HiringWords.madeOf(null))
@@ -416,18 +394,12 @@ internal object LastPageSamples {
             }
         }
         val hp = HiringPage(
-            HiringAt.Hire(HireOf("k", studio, baseHire.copy(rests = false))),
+            HiringAt.Proposal(ProposalNow.NotAHire),
             listOf(HireOf("k", studio, baseHire.copy(rests = false)), HireOf("k2", studio, baseHire)),
             emptyList(),
             refused = null,
         )
         readHiringPage(sink, hp)
-    }
-
-    private fun placeRowNotes(sink: Sink, row: PlaceRow) {
-        sink.sentence(HiringWords.placeTitle(row.place))
-        sink.sentence(HiringWords.placeSubtitle(row.place))
-        HiringWords.placeRowNote(row).forEach(sink::sentence)
     }
 
     private val HIRE_REASON_CODES = listOf(
@@ -627,6 +599,7 @@ internal object LastPageSamples {
         making.page.line?.let { sink.sentence(RecoveryWords.line(it, card.name)) }
         (making.page.stage as? io.cortexkit.alfonso.bridge.recovery.Stage.Over)?.let { over ->
             sink.sentence(RecoveryWords.end(over.end, card))
+            sink.sentence(RecoveryWords.askAgainOn(card.name))
         }
     }
 
@@ -941,7 +914,6 @@ internal object LastPageSamples {
         sink.sentence(RecoveryWords.notSavedOutside())
         for (name in listOf(null, "backup.ckrec", "my backup.ckrec")) sink.heading(RecoveryWords.leftBehind(name))
         io.cortexkit.alfonso.bridge.recovery.Touch.entries.forEach { sink.sentence(RecoveryWords.button(it)) }
-        Means.entries.forEach { sink.sentence(RecoveryWords.make(it)) }
         sink.sentence(RecoveryWords.verifyNote(io.cortexkit.alfonso.bridge.recovery.Make.Works))
         sink.sentence(RecoveryWords.verifyNote(io.cortexkit.alfonso.bridge.recovery.Make.Past))
         RecoveryMark.entries.forEach { sink.sentence(RecoveryWords.mark(it)) }

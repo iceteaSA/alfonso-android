@@ -199,8 +199,9 @@ class WholeBridgeTest {
 
         val first = core.pages.home.value!!.core
         assertEquals(End.Done, endOf(Kind.Leave(OnLeaving.Ask)))
-        eventually("the page says what would be lost") { core.pages.app.value?.facts?.leaving?.step == LeavingStep.Asks }
-        core.command(Kind.Leave(OnLeaving.Yes))
+        eventually("the page says what would be lost") { core.pages.app.value?.facts?.leaving?.step is LeavingStep.Reviewed }
+        val shown = core.pages.app.value!!
+        core.command(Kind.RemovePhone((shown.facts.leaving!!.step as LeavingStep.Reviewed).review), seen = shown)
         eventually("the next account may come") { core.leftAccounts.value == 1 }
         eventually("the page for signing in") { joining is Joining.SignIn }
         assertTrue(core.pages.app.value!!.core > first)

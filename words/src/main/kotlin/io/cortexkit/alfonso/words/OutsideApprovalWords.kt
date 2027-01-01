@@ -26,12 +26,8 @@ object OutsideApprovalWords {
     /** "On studio and home-pc". With more than three it's "On studio, home-pc and 2 more", and a tap shows all of them. Never "all". */
     fun computers(permission: ForGood, areAll: Boolean = false): Sentence? = on(permission.permission.computers, areAll)
 
-    /** What stands on the main button when it has no words of the card. It names what this phone has. */
-    fun allowWith(means: Means): Sentence = when (means) {
-        Means.Fingerprint -> say(R.string.check_allow_fingerprint)
-        Means.Face -> say(R.string.check_allow_face)
-        Means.ScreenLock -> say(R.string.check_allow_screen_lock)
-    }
+    /** What stands on the main button when it has no words of the card. */
+    fun allow(): Sentence = say(R.string.conn_effect_allow)
 
     /** That earlier permissions end with this one. Null when none does. */
     fun replaces(permission: Permission): Sentence? =
@@ -61,7 +57,7 @@ object OutsideApprovalWords {
         return say(R.string.perm_sheet_on_and_more, name(computers[0]), name(computers[1]), number((computers.size - 2).toLong()))
     }
 
-    internal fun where(computers: List<Computer>): Filling? = listed(computers.map(::name))
+    private fun where(computers: List<Computer>): Filling? = listed(computers.map(::name))
 
     private fun name(computer: Computer) = calledComputerName(computer.name, computer.shortId.takeIf { computer.needsId })
 
@@ -78,7 +74,8 @@ object OutsideApprovalWords {
         NotHere.VaultTakesNoPhones -> aboutComputer(vault ?: computer, R.string.here_no_phones, R.string.here_no_phones_unknown)
         NotHere.VaultRefusesThisPhone -> say(R.string.here_refused)
         // The command for it stands below, with this phone's fingerprint.
-        is NotHere.VaultWantsAWord -> aboutComputer(vault ?: computer, R.string.here_confirm, R.string.here_confirm_unknown)
+        // Pages without the vault command shouldn't tell the person to run it.
+        is NotHere.VaultWantsAWord -> aboutComputer(vault ?: computer, R.string.here_not_accepted, R.string.here_not_accepted_unknown)
         NotHere.VaultIsElsewhere -> say(R.string.here_elsewhere)
         NotHere.VaultIsAway -> aboutComputer(vault, R.string.here_away, R.string.here_away_unknown)
     }
@@ -152,6 +149,3 @@ object OutsideApprovalWords {
     private fun aboutComputer(computer: ComputerName?, named: Int, unknown: Int): Sentence =
         if (computer == null) say(unknown) else say(named, computer.calledComputer())
 }
-
-/** With what this phone finds out whether it's the person. Only Android knows it. */
-enum class Means { Fingerprint, Face, ScreenLock }

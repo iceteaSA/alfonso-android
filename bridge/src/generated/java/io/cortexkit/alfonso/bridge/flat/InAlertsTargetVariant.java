@@ -16,8 +16,9 @@ public final class InAlertsTargetVariant {
   public static final int Notices = 8;
   public static final int Bell = 9;
   public static final int Account = 10;
+  public static final int Additions = 11;
 
-  public static final String[] names = { "Question", "Approval", "Review", "Room", "Message", "Chat", "Confirmation", "Notice", "Notices", "Bell", "Account", };
+  public static final String[] names = { "Question", "Approval", "Review", "Room", "Message", "Chat", "Confirmation", "Notice", "Notices", "Bell", "Account", "Additions", };
 
   public static String name(int e) { return names[e]; }
 }

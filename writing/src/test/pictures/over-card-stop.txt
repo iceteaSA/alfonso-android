@@ -1,6 +1,7 @@
 sheet “Stop everything”  14,571 332x151
-heading “Stop everything  Agent Coordination”  30,585 232.7x21
-    30,585 232.7x21 Stop everything  Agent Coordination
+heading “Stop everything, Agent Coordination”  30,585 233x21
+    30,585 113.3x21 Stop everything
+    151.3,587.7 111.7x18 Agent Coordination
 text “Ends the reply and stops everything this chat started. What is already done stays done.”  30,615 300x40
     30,615 300x40 in 2 lines Ends the reply and stops everything this chat started. What is already done stays done.
 text “Replies being written, 1”  30,665 143x39

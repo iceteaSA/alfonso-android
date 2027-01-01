@@ -1,0 +1,15 @@
+sheet “Claude Code doesn’t work”  44,402 300x253
+text “Claude Code doesn’t work”  85,416 186.7x21
+    85,416 186.7x21 Claude Code doesn’t work
+text “This chat needs Claude Code, and the copy on studio doesn’t work. Your message stays here.”  60,443 268x60
+    60,443 268x60 in 3 lines This chat needs Claude Code, and the copy on studio doesn’t work. Your message stays here.
+text “Claude Code 2.1.9 has a known fault, so it isn’t used.”  60,509 268x40
+    60,509 268x40 in 2 lines Claude Code 2.1.9 has a known fault, so it isn’t used.
+button “Install…”  60,559 75.3x34
+    73,568 49.3x16.3 Install…
+button “Edit”  143.3,559 50.3x34
+    156.3,568 24.3x16.3 Edit
+button “Delete”  201.7,559 66.3x34
+    214.7,568 40.3x16.3 Delete
+button “Details”, folded  60,600 268x48
+    60,615 268x18 Details

@@ -1,10 +1,10 @@
-sheet “Note”  0,357.3 360x462.7
-button “Discard”  16,385.3 102x44
-    34,394.3 66x26 Discard
-button “Done”  263.3,385.3 80.7x44
-    281.3,394.3 44.7x26 Done
-heading “Note”  131,392.3 48x30
-    131,392.3 48x30 Note
+sheet “Note”  0,355.3 360x464.7
+button “Discard”  16,381.3 102x50
+    34,393.3 66x26 Discard
+button “Done”  263.3,381.3 80.7x50
+    281.3,393.3 44.7x26 Done
+heading “Note”  131,391.3 48x30
+    131,391.3 48x30 Note
 text “The upper path follows the cliff garden”  30,466.3 300x79.3
     30,466.3 300x79.3 in 2 lines The upper path follows the cliff garden
 one of several “Comment”, chosen  16,568.7 148.3x50.7

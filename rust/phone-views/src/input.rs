@@ -329,6 +329,8 @@ pub enum Input {
     },
     /// All posts that the outbox has now, for whichever room.
     Posts(Vec<Message>),
+    /// Presentation facts that can change the words of a pending post.
+    OutboxWords(phone_causes::outbox::Words),
     /// The person has tapped that they agree to a post, or that has come to nothing. When it's done, the room shows it.
     Agrees {
         /// The room.
@@ -349,6 +351,8 @@ pub enum Input {
     ReadIsTold(Vec<u8>),
     /// A computer has refused a [`MarkRead`] for this room for good.
     ReadIsRefused(RoomId),
+    /// The person has read all notices of this computer with one tap, or this is what has become of that.
+    NoticesRead(ComputerKey, NoticesRead),
     /// The page of this Fonso's history is shown from now on, or that of none.
     ShownDetails(Option<FonsoId>),
     /// The person has done something on that page.
@@ -429,6 +433,8 @@ pub enum Input {
     Account(OfTheAccount),
     /// What waits at the pages of features: always all of it.
     AtFeatures(Vec<WaitsKey>),
+    /// What has actually been shown of reviews and attachment versions in this account.
+    ReviewSeen(Option<std::sync::Arc<crate::ReviewSeen>>),
     /// What was settled from this phone, the whole of it. No page shows these versions any more, whatever the lists of the
     /// computers still say.
     Settled(Settled),
@@ -442,6 +448,17 @@ pub enum Input {
     Leaving,
     /// The moment of [`Output::wake_at`] has come, or the phone's time of day was changed.
     Tick,
+}
+
+/// How far it is that all notices of a computer were read. See [`BellFacts::notices`](crate::BellFacts::notices).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum NoticesRead {
+    /// They count as read here, and the computer hasn't heard it.
+    Here,
+    /// The computer has done it. The number that it says after this counts again.
+    Heard,
+    /// It has refused, or can't hear it any more. The number that it said last counts again.
+    NotAtAll,
 }
 
 /// What the person does with the dock.

@@ -4,6 +4,7 @@
 //! has said that it's the person. What stands here can only stop one: when the phone was locked meanwhile, or when its ten
 //! seconds are over.
 
+use std::collections::BTreeSet;
 use std::sync::Arc;
 
 use phone_approval::{
@@ -21,9 +22,9 @@ use super::facts::Number;
 use super::spending::NamesOf;
 use super::taps::{Owner, PageTap};
 use super::{Do, Doing, SeenApprovals, SeenComputer, SignFor};
-use crate::calls::Call;
+use crate::calls::{APPROVAL_DRAWS, Call};
 use crate::driver::LookNumber;
-use crate::kotlin::{ApprovalCheck, Ask, Note, PhoneSpeech, Refused, SigningNote};
+use crate::kotlin::{Ask, Note, PhoneSpeech, Refused, SigningNote};
 use crate::pages::PageNumber;
 
 /// A reading of a card gets so long.
@@ -86,7 +87,7 @@ impl Approvals {
     pub fn new(now: Now) -> Self {
         Self {
             speech: PhoneSpeech::default(),
-            machine: Approval::new(of_approval(now)),
+            machine: Approval::with_draws(of_approval(now), APPROVAL_DRAWS),
             own_device: None,
             open: None,
             spending_names: Default::default(),
@@ -238,10 +239,34 @@ pub(super) fn mark_in(id: u64) -> u32 {
 }
 
 impl Doing {
+    pub(crate) fn settings_standing_front(
+        &self,
+    ) -> Option<(ComputerKey, approval_standing::Front)> {
+        let computer = self.approvals.machine.needs_standing()?;
+        let (_, page) = self.approvals.page()?;
+        Some((
+            computer.into(),
+            approval_standing::Front::Settings {
+                card: page.id.clone(),
+            },
+        ))
+    }
+
+    pub(crate) fn approval_standing(
+        &mut self,
+        computer: &ComputerKey,
+        standing: approval_standing::Standing,
+        now: Now,
+    ) {
+        let computer = computer.as_str().to_owned();
+        self.tell_approval(Event::Standing { computer, standing }, now);
+    }
+
     pub fn changes_app_language(&mut self, language: phone_feature::causes::Language) {
         if self.language != language {
             self.language = language;
             self.approvals.has_news |= self.approvals.page.is_some();
+            self.questions.has_news |= self.questions.page().is_some();
         }
     }
     /// Once for this card, and only for the lists its unnamed spending subjects need.
@@ -297,6 +322,36 @@ impl Doing {
             self.look_for_spending_names(computer, which, call, READING);
         }
         is_reading
+    }
+
+    /// The same for a chat that is paused at the spending limit of this sign-in, as long as nobody knows what the person calls it. Returns
+    /// whether the list is read now.
+    pub fn asks_for_a_sign_in(
+        &mut self,
+        computer: &ComputerKey,
+        id: &str,
+        facts: &phone_feature::Facts,
+    ) -> bool {
+        let its = facts.computer_with_key(computer);
+        let Some((session, its)) = its.and_then(|its| Some((its.session?, its))) else {
+            return false;
+        };
+        let call = NamesOf::Saved.call();
+        let known = &mut self.approvals.spending_names;
+        let is_named = (known.saved.get(computer)).is_some_and(|names| names.contains_key(id));
+        if is_named || its.offers.of(call.service, call.operation) != phone_feature::Offer::Yes {
+            return false;
+        }
+        let asked = known.asked_for_chats.entry(computer.clone());
+        let (asked_in, ids) = asked.or_default();
+        if *asked_in != session {
+            (*asked_in, *ids) = (session, BTreeSet::new());
+        }
+        if !ids.insert(id.to_owned()) {
+            return false;
+        }
+        self.look_for_spending_names(computer.clone(), NamesOf::Saved, call, READING);
+        true
     }
 
     pub(super) fn spending_names_were_read(
@@ -388,15 +443,9 @@ impl Doing {
                 .get(id)
                 .map(ToString::to_string)
         };
-        let check = match self.approvals.speech.check {
-            Some(ApprovalCheck::Fingerprint) => approval_words::CheckBy::Fingerprint,
-            Some(ApprovalCheck::Face) => approval_words::CheckBy::Face,
-            Some(ApprovalCheck::ScreenLock) => approval_words::CheckBy::ScreenLock,
-            None => approval_words::CheckBy::ThenVerify,
-        };
         show(&approval_words::App {
             language: self.language,
-            check,
+            check: check_by(self.approvals.speech),
             device: approval_words::Device::AndroidPhone,
             computer: &computer,
             fonso: &fonso,
@@ -405,6 +454,36 @@ impl Doing {
             provider: &provider,
             saved: &saved,
         })
+    }
+
+    /// A signed approval can be held by its vault, which is not necessarily on the card's computer.
+    pub(super) fn vault_hold_words(
+        &self,
+        page: &phone_approval::Page,
+    ) -> Option<approval_words::standing::VaultWords> {
+        use phone_approval::{NoYes, NotHere};
+
+        let signed = page.signed.as_ref()?;
+        let Some(NoYes::NotHere(NotHere::VaultWantsAWord { phone })) = &signed.no_yes else {
+            return None;
+        };
+        let named = signed
+            .vault
+            .as_ref()
+            .and_then(|vault| vault.name.as_deref());
+        let computer = self.approvals.wanted();
+        let home = self
+            .seen
+            .computers
+            .iter()
+            .find(|its| Some(&its.key) == computer.as_ref());
+        let home = home.map(name_of);
+        Some(approval_words::standing::vault(
+            named.or(home.as_deref()).unwrap_or_default(),
+            phone,
+            approval_words::Device::AndroidPhone,
+            self.language,
+        ))
     }
 
     /// What the computers call this phone. `None` as long as nobody knows it.
@@ -512,6 +591,10 @@ impl Doing {
         }
     }
 
+    pub fn session_proven(&self, computer: &ComputerKey) -> bool {
+        self.approvals.app_proofs.get(computer) == Some(&phone_approval::AppProof::Proven)
+    }
+
     pub(super) fn forget_approval_app_proof(&mut self, computer: &ComputerKey) {
         self.approvals.app_proofs.remove(computer);
     }
@@ -611,7 +694,7 @@ impl Doing {
                     sealed,
                     now,
                 ),
-                Action::Sign(sign) => self.asks_for_the_yes(*sign),
+                Action::Sign(sign) => self.asks_for_the_yes(*sign, now),
                 Action::EndSign(number) => self.needs_no_signature(SignFor::Card(number)),
                 Action::SignByTap(sign) => self.signs_by_tap(*sign),
                 Action::Introduce(its) => self.introduces_the_second_key(*its),
@@ -966,6 +1049,15 @@ pub(super) fn name_of(its: &SeenComputer) -> String {
         // Two computers with one name have to be told apart, here more than anywhere.
         Some(mark) => format!("{} ({mark})", its.name.name),
         None => its.name.name.to_string(),
+    }
+}
+
+/// How the words on a button speak of Android's check of the person. Once Android has said which check it uses, the app draws its sign on the
+/// button, and the words say only what the button does. Until then there's no sign, so the words have to say that a check comes.
+pub(crate) fn check_by(speech: PhoneSpeech) -> approval_words::CheckBy {
+    match speech.check {
+        Some(_) => approval_words::CheckBy::Icon,
+        None => approval_words::CheckBy::ThenVerify,
     }
 }
 

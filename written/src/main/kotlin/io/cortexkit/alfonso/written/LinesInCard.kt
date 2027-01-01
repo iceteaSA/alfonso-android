@@ -2,7 +2,10 @@ package io.cortexkit.alfonso.written
 
 import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.gestures.ScrollableState
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.scrollable
+import androidx.compose.foundation.gestures.waitForUpOrCancellation
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -32,11 +35,14 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.input.pointer.PointerInputScope
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.customActions
+import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
@@ -44,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.graphics.withClip
 import io.cortexkit.alfonso.ui.CardPiece
 import io.cortexkit.alfonso.ui.Ground
+import io.cortexkit.alfonso.ui.StandsClose
 import io.cortexkit.alfonso.ui.colors
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.ReadingWords
@@ -143,12 +150,13 @@ sealed interface BeforeLine {
  * One line of the text, as a piece of a card.
  *
  * @param on what is marked in the text, from [rememberWordsOnPage]. One for each text.
+ * @param onTap what a tap on the line opens. A long press still marks its words.
  * @param stand the ground that the card has, and [isInside] whether it lies inside of another card.
  */
 @Composable
 fun LineInCard(
     its: LinesInCard, number: Long, on: WordsOnPage, isFirst: Boolean, isLast: Boolean, before: BeforeLine = BeforeLine.Nothing, ground: LineGround = LineGround.None, stand: Ground = Ground.Card,
-    isInside: Boolean = false,
+    isInside: Boolean = false, onTap: (() -> Unit)? = null,
 ) {
     DisposableEffect(its, number) {
         its.comes(number)
@@ -157,24 +165,32 @@ fun LineInCard(
     val letters = rememberLetters()
     val sizes = remember(letters, before.columns, before.last) { InCard(letters, before) }
     val lines = its.lines
-    SideEffect { its.whole = { sizes.text + lines.widest + sizes.end } }
+    SideEffect {
+        its.whole = { sizes.text + lines.widest + sizes.end }
+        // Without its text the marking finds no word below a long press.
+        on.marking.follows(lines)
+    }
     val look = colors
     val above = if (isFirst) sizes.edge else 0
     val below = if (isLast) sizes.edge else 0
     val height = with(LocalDensity.current) { (sizes.line + above + below).toDp() }
+    var isPressed by remember { mutableStateOf(false) }
+    val opens by rememberUpdatedState(onTap)
     CardPiece(isFirst, isLast, stand, isInside) {
         Spacer(
             Modifier.fillMaxWidth().height(height).onSizeChanged { its.width = it.width }
-                .touchedLines(on) { at -> lines.shown(number)?.drawn?.letterAt(at.x - sizes.text + its.sideways, at.y - above, number, Around.Nothing)?.let { number to it } }
+                .touchedLines(on, onTap) { at -> lines.shown(number)?.drawn?.letterAt(at.x - sizes.text + its.sideways, at.y - above, number, Around.Nothing)?.let { number to it } }
+                .then(if (onTap == null) Modifier else Modifier.pointerInput(Unit) { showsPress { isPressed = it } })
                 .scrollable(its.moves, Orientation.Horizontal)
                 .then(Modifier.marked(on, lines, number, above) { sizes.text - its.sideways })
                 .drawBehind {
                     on.seesMarks()
+                    if (isPressed) cornered(isFirst, isLast, sizes.corner.toFloat()) { drawRect(look.chosen) }
                     if (ground != LineGround.None) cornered(isFirst, isLast, sizes.corner.toFloat()) {
                         clip(above.toFloat(), size.height - below) { ground(ground, look) }
                     }
                     line(number, lines.shown(number), sizes, above, its.sideways, before, on, letters)
-                }.says(lines, number, before, ground, on, letters),
+                }.says(lines, number, before, ground, on, letters, if (onTap == null) null else ({ opens?.invoke() })),
         )
     }
 }
@@ -186,6 +202,26 @@ private fun DrawScope.clip(top: Float, bottom: Float, does: DrawScope.() -> Unit
     does()
     canvas.restore()
 }
+
+/** Says while a finger is on it, once it's clear that the finger isn't moving the page. */
+private suspend fun PointerInputScope.showsPress(says: (Boolean) -> Unit) = awaitEachGesture {
+    awaitFirstDown(requireUnconsumed = false)
+    try {
+        val isOver = withTimeoutOrNull(SHOWS_PRESS) {
+            waitForUpOrCancellation()
+            true
+        }
+        if (isOver == null) {
+            says(true)
+            waitForUpOrCancellation()
+        }
+    } finally {
+        says(false)
+    }
+}
+
+/** As long as Android waits before it shows a press in a list. */
+private const val SHOWS_PRESS = 100L
 
 /** Keeps a color inside of the round corners of the first and the last line. */
 private fun DrawScope.cornered(isFirst: Boolean, isLast: Boolean, corner: Float, does: DrawScope.() -> Unit) {
@@ -221,7 +257,9 @@ private fun DrawScope.line(number: Long, line: MeasuredLine?, sizes: InCard, abo
 }
 
 /** What TalkBack says of a line. */
-private fun Modifier.says(lines: SourceLines, number: Long, before: BeforeLine, ground: LineGround, on: WordsOnPage, letters: Letters): Modifier {
+private fun Modifier.says(
+    lines: SourceLines, number: Long, before: BeforeLine, ground: LineGround, on: WordsOnPage, letters: Letters, onTap: (() -> Unit)?,
+): Modifier {
     // Read here as well, so that TalkBack hears of a line that comes later.
     val its = lines.shown(number)?.of ?: lines.line(number)
     val words = its?.text?.trim()?.ifEmpty { null }
@@ -238,6 +276,13 @@ private fun Modifier.says(lines: SourceLines, number: Long, before: BeforeLine, 
     if (said.isEmpty()) return clearAndSetSemantics {}
     return semantics {
         text = AnnotatedString(said)
+        if (onTap != null) {
+            onClick(letters.string(R.string.written_open)) {
+                onTap()
+                true
+            }
+            this[StandsClose] = true
+        }
         if (words != null) customActions = listOf(
             CustomAccessibilityAction(letters.string(R.string.written_mark)) {
                 val isMarked = on.hands?.begin(Spot(number, 0, 0)) == true

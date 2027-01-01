@@ -1,0 +1,22 @@
+button “Back”  14,30 44x44
+heading “Assign to Mira”  104.3,42 111.3x19.7
+    104.3,42 111.3x19.7 Assign to Mira
+heading “billing@example.com”  22,84 234.7x38
+    72,90.7 184.7x25 billing@example.com
+text “This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.”  30,144 260x63
+    30,144 260x63 in 3 lines This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.
+text “It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.”  30,212 260x54
+    30,212 260x54 in 3 lines It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+heading “Receiving”  22,303.3 70.7x21
+    22,303.3 70.7x21 Receiving
+button “What counts?”  211.7,304 86.3x20
+    211.7,304 86.3x20 What counts?
+button “Remove this rule, From”  256,343 48x40
+text “ada@example.org”  44,399 114.7x16.3
+    44,399 114.7x16.3 ada@example.org
+button “Remove ada@example.org”  158.7,383 34x48
+field “From, ”  32,431 256x48
+    32,431 113.3x21 
+button “Remove this rule, Subject contains”  256,483 48x39
+button “Limit access and assign, with your fingerprint, Limit access and assign”  16,524 288x52
+    85.3,539.7 173.7x21 Limit access and assign

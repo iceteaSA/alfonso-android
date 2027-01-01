@@ -26,6 +26,6 @@ What a text must not have: real people, brand names, addresses outside of `examp
 
 **A chat begins with two notices.** The first has the list. The second has what changes and so can't stand in a list: whether the Fonso works, and the step that is running.
 
-**Cedar's work begins with the first call of `fleet.status`** and not with a step of the index. Only what follows a call can add to a list.
+**Cedar's work begins with the first call of `agent.fleet_identity`** and not with a step of the index. Only what follows a call can add to a list, and every app needs the Fonsos' names when it opens. Their state is no good beginning: an app that only watches `fleet.status_watch` never calls `fleet.status`.
 
 **The watch of the Fonsos begins with one notice for each Fonso.** Each of them can be in several states at the same time, such as working, quiet and waiting for an answer. One file for all three would need a file for each combination.

@@ -18,8 +18,8 @@ text “Why, in Tally’s words”  32,400 117x18
     32,400 117x18 Why, in Tally’s words
 text “The printer’s driver needs it to read PDF files.”  32,422 296x10
     32,422 296x46.3 in 2 lines The printer’s driver needs it to read PDF files.
-text “Confirm this phone on home-pc first. Until then, its secrets can’t be used from this phone. On home-pc, open Computers and allow vault use for this phone, or run the command below.”  32,448 296x108
-    59,452 269x100 in 5 lines Confirm this phone on home-pc first. Until then, its secrets can’t be used from this phone. On home-pc, open Computers and allow vault use for this phone, or run the command below.
+text “Confirm this phone on studio first. Until then, its secrets can’t be used from this phone. On studio, open Computers and allow vault use for this phone, or run the command below.”  32,448 296x108
+    59,452 269x100 in 5 lines Confirm this phone on studio first. Until then, its secrets can’t be used from this phone. On studio, open Computers and allow vault use for this phone, or run the command below.
 text “ck callosum vault-hold clear 5f1c 22aa 90be”  32,596 296x58
     32,596 276x38 in 2 lines ck callosum vault-hold clear 5f1c 22aa 90be
 button “Copy”  32,661 84.3x34

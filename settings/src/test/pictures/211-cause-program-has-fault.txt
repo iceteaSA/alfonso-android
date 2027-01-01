@@ -1,0 +1,19 @@
+sheet “Install a Claude Code that works on studio?”  0,268 360x552
+heading “Install a Claude Code that works on studio?”  22,294 316x50
+    22,294 316x50 in 2 lines Install a Claude Code that works on studio?
+text “The Claude Code 2.1.9 on studio doesn’t work with CortexKit.”  22,360 316x40
+    22,360 316x40 in 2 lines The Claude Code 2.1.9 on studio doesn’t work with CortexKit.
+text “Claude Code 2.1.9 has a known fault, so it isn’t used.”  22,410 316x40
+    22,410 316x40 in 2 lines Claude Code 2.1.9 has a known fault, so it isn’t used.
+text “studio downloads a version that CortexKit has tested. Only CortexKit uses it.”  22,460 316x40
+    22,460 316x40 in 2 lines studio downloads a version that CortexKit has tested. Only CortexKit uses it.
+text “Yours stays as it is.”  22,510 120x20
+    22,510 120x20 Yours stays as it is.
+button “Anthropic’s terms apply.”  22,554 151x20
+    22,554 151x20 Anthropic’s terms apply.
+button “Copy details”  22,612 78.3x20
+    22,612 78.3x20 Copy details
+button “Install”  16,662 328x52
+    157.7,677.7 44.7x21 Install
+button “Not now”  16,724 328x52
+    150.3,739.7 59.3x21 Not now

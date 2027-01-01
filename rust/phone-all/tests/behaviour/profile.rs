@@ -23,7 +23,7 @@ use crate::by_hand::{Phone, computer, facts, later};
 const WHOLE: &str = include_str!("../../../phone-profile/fixtures/user-profile-v1.2/set-name.json");
 const UNCHANGED: &str =
     include_str!("../../../phone-profile/fixtures/user-profile-v1.2/get-unchanged.json");
-const LISTS: &str = include_str!("../../../phone-folders/fixtures/projects-place-v1.16/list.json");
+const LISTS: &str = include_str!("../../fixtures/projects-place-v1.16/list.json");
 
 /// A zone that the computers don't know, as in the sample of its refusal.
 const NO_ZONE: &str = "Future/Unlisted_City";

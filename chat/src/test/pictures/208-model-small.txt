@@ -1,8 +1,8 @@
 sheet “Couldn’t be sent”  16,196 288x255
 text “Couldn’t be sent”  57,210 116x21
     57,210 116x21 Couldn’t be sent
-text “No key or sign-in for Anthropic is left on studio. Add one there or choose another model, then send again.”  32,237 256x60
-    32,237 256x60 in 3 lines No key or sign-in for Anthropic is left on studio. Add one there or choose another model, then send again.
+text “No key or sign-in for Claude is left on studio. Add one there or choose another model, then send again.”  32,237 256x60
+    32,237 256x60 in 3 lines No key or sign-in for Claude is left on studio. Add one there or choose another model, then send again.
 button “Choose a model…”  32,307 138.3x34
     45,316 112.3x16.3 Choose a model…
 button “Send again”  178.3,307 96.7x34

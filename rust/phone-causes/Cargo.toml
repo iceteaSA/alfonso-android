@@ -11,7 +11,8 @@ fakes = []
 
 [dependencies]
 cause-words.workspace = true
-card-words.workspace = true
+chat-outbox.workspace = true
+outbox-words.workspace = true
 sentences.workspace = true
 serde_json.workspace = true
 

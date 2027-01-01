@@ -1,0 +1,16 @@
+button “Back”  14,38 44x44
+heading “Computers”  137.7,50 84.7x19.7
+    137.7,50 84.7x19.7 Computers
+heading “Paired, PAIRED, 2”  22,108 63.3x18
+    22,108 50.7x18 PAIRED
+    78.7,108 6.7x16 2
+button “studio, Connected · 2 Fonsos”  16,134 328x63
+    52,146 45x21 studio
+    52,167 126x18 Connected · 2 Fonsos
+button “Test Mac, Connecting…, Press Continue there”  16,209 328x81
+    52,221 66.7x21 Test Mac
+    52,242 74.7x18 Connecting…
+    52,260 121.3x18 Press Continue there
+button “Add a computer, Scan the code it shows”  16,302 328x63
+    66,314 114.7x21 Add a computer
+    66,335 133.3x18 Scan the code it shows

@@ -20,12 +20,12 @@ button “Agent basics, Talks to you, asks you, keeps its board.”  16,294.7 32
 button “Notes and memory, Remembers what matters for the project.”  16,425 328x202
     66,437 237x74 in 2 lines Notes and memory
     66,511 237x104 in 3 lines Remembers what matters for the project.
-button “Files, Reads and changes files in the project.”  16,627 328x66
+button “Files, Reads and changes files in the project.”  16,627 328x54
     66,639 59.3x37 Files
     66,676 237x69.3 in 2 lines Reads and changes files in the project.
-text “2 changes”  22,695 129.3x37
-    22,695 129.3x37 2 changes
-button “Cancel”  16,736 118.7x48
-    34,742 82.7x36 Cancel
-button “Save”  143.7,736 200.3x48
-    214.3,742 59x36 Save
+text “2 changes”  22,683 129.3x37
+    22,683 129.3x37 2 changes
+button “Cancel”  16,724 118.7x60
+    34,736 82.7x36 Cancel
+button “Save”  143.7,724 200.3x60
+    214.3,736 59x36 Save

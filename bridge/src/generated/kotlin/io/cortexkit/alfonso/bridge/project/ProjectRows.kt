@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-project/src/rows.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-project/src/rows.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.project
 
 import io.cortexkit.alfonso.bridge.FonsoId

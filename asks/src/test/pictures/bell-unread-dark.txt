@@ -1,0 +1,40 @@
+sheet “Needs you”  0,64 360x756
+button “Newest first”  252,96 44x44
+button “Close”  302,96 44x44
+heading “Needs you”  139.3,108 81.3x19.7
+    139.3,108 81.3x19.7 Needs you
+one of several “All 6”, chosen  16,153 53x34
+    29,160.3 27x19.3 All 6
+one of several “Approvals 1”, not chosen  76,153 98.3x34
+    89,160.3 72.3x19.3 Approvals 1
+one of several “Asks 3”, not chosen  181.3,153 66x34
+    194.3,160.3 40x19.3 Asks 3
+one of several “Notices 2”, not chosen  254.3,153 84.7x34
+    267.3,160.3 58.7x19.3 Notices 2
+heading “1”  18,203.7 92.7x32
+    105.7,211.7 5x16 1
+text “Moss”  18,203.7 80.7x32
+    59,209.3 39.7x21 Moss
+button “Which paper should the sign be printed on?, Hard to undo, 3h”  16,242.7 328x100.3
+    30,255.7 300x46.3 in 2 lines Which paper should the sign be printed on?
+    39,310 79.3x18 Hard to undo
+    293,310 14x18 3h
+heading “Unread notices, UNREAD NOTICES, 2”  22,377 136x18
+    22,377 123.3x18 UNREAD NOTICES
+    151.3,377 6.7x16 2
+button “Mark all notices read, Mark all read”  255.7,355 82.3x48
+    255.7,377 82.3x20 Mark all read
+button “Unread, Moss, 2 hr ago, The price for the wider sign has arrived., 148 euros for one, 270 for two. The offer ends on Friday.”  16,403 328x116
+    72,422.7 35x16.3 Moss
+    281.7,422 47.3x18 2 hr ago
+    31,455 287.3x21 The price for the wider sign has arrived.
+    31,479 298x40 in 2 lines 148 euros for one, 270 for two. The offer ends on Friday.
+button “Offer from the printer”  31,523 165.3x48
+    62,538 123.3x18 Offer from the printer
+button “Urgent, Unread, Alfonso, 3 hr ago, Juniper’s work on the tide table has stopped moving., Nothing has changed for 40 minutes.”  16,586 328x130
+    72,605.7 49.3x16.3 Alfonso
+    281.7,605 47.3x18 3 hr ago
+    31,638 298x42 in 2 lines Juniper’s work on the tide table has stopped moving.
+    31,683 230x20 Nothing has changed for 40 minutes.
+button “All notices”  12,726 77.3x48
+    20,741 61.3x18 All notices

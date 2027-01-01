@@ -14,7 +14,7 @@ use phone_views::Millis;
 
 use super::folder::clear;
 use super::text::{self, Opened, Place};
-use super::{RowsFrom, Shown, TextNumber, TextRows};
+use super::{Begins, RowsFrom, Shown, TextNumber, TextRows};
 use crate::kotlin::CommandId;
 use crate::left::Left;
 use crate::storage_page::Round;
@@ -115,7 +115,7 @@ pub(crate) enum Job {
         text: TextNumber,
         path: PathBuf,
         is_markdown: bool,
-        line: Option<u64>,
+        at: Begins,
         is_over: IsOver,
     },
     /// The same for what "Show all" opens.
@@ -239,11 +239,11 @@ impl Reader {
                 text,
                 path,
                 is_markdown,
-                line,
+                at,
                 is_over,
             } => {
                 let bytes = Bytes::open(&path).map(|bytes| bytes.until(&is_over));
-                let opened = bytes.and_then(|mut its| text::open(&mut its, is_markdown, line));
+                let opened = bytes.and_then(|mut its| text::open(&mut its, is_markdown, &at));
                 Done::Opened(text, opened.ok())
             }
             Job::OpenCopy(text, copy) => Done::Opened(text, text::open_copy(&copy).ok()),

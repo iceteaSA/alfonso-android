@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.features
 
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.recovery.OpeningPage
 import io.cortexkit.alfonso.bridge.recovery.PageId
 
@@ -81,6 +82,8 @@ data class MakingNow(
     val passkey: String?,
     /** The vault has refused and named another computer that can do something about it, and that one is paired. */
     val remedy: ComputerName?,
+    /** Why the file couldn't be made, when the vault sent a known cause in place of a general refusal. */
+    val explanation: Trouble?,
 )
 
 /** "Vault recovery". */

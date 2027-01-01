@@ -11,7 +11,7 @@ base64 = "0.22"
 cortexkit-occipital-blocks.workspace = true
 # For the headers inside an archive, which stand anywhere in up to 64 MB.
 memchr = "2"
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # What a computer says about a page of the web that a Fonso has made.
 phone-wire = { path = "../phone-wire" }
 # What a link leads to, and the form in which words in Markdown go to a screen.

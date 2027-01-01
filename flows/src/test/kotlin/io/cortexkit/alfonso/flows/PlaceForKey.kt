@@ -17,7 +17,7 @@ private val id = SheetId::class.java.getDeclaredMethod("box-impl", Long::class.j
 
 /** What the core says when the place for the key of an invented service is open. */
 internal val placeForKey = SecretsPage(
-    null, "",
+    null, emptyList(), "",
     Sheet.Service(
         ServicePage(
             id, At(pc, "home-pc"), About("Tide Tables", "https://tides.example/keys", "Tide Tables keeps what you ask for 30 days.", false), null,

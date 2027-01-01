@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-install/src/growth.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-install/src/growth.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.install
 
 /** An operation named by Automations in the comparison of access. */
@@ -94,7 +94,7 @@ sealed interface More {
     /** Mark notices as needing attention. */
     data object AttentionNotices : More
 
-    /** Wake this recipient during Do not disturb. */
+    /** Wake this recipient during their quiet hours. */
     data class BreakThrough(val recipient: Recipient) : More
 
     /** Mention additional Fonsos in this room. */

@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use chat_outbox::{
     Action, Address, Answer, Change, ChatShows, Command, ComputerId, Event, Found, Kept, Line,
-    MessageId, Now, Outbox, Outcome, Record, Request, State,
+    MessageId, Now, Outbox, Outcome, Record, Request,
 };
 use phone_chat::{OwnMessage, Shown};
 
@@ -57,15 +57,6 @@ pub fn refused(failure: &phone_chat::Failure) -> Outcome {
     }
 }
 
-pub fn state(state: &State) -> &'static str {
-    match state {
-        State::OnItsWay => " …",
-        State::Waiting { .. } => " (waits)",
-        State::Taken { .. } => " (taken)",
-        State::Stopped { .. } => " (not sent)",
-    }
-}
-
 impl Sender {
     /// Goes on with what is on the storage.
     pub fn new(disk: BTreeMap<MessageId, Record>, steady: i64, real: i64) -> Self {
@@ -101,13 +92,7 @@ impl Sender {
             steady: now.steady,
             real: now.real,
         };
-        if let Event::Send(letter)
-        | Event::TakeOver {
-            letter,
-            new_id: Some(_),
-            ..
-        } = &event
-        {
+        if let Event::Send(letter) = &event {
             self.new.insert(letter.id.clone());
         }
         let actions = self.outbox.handle(event, now);
@@ -127,6 +112,7 @@ impl Sender {
                         }
                         match change {
                             Change::Begin { id, record, .. }
+                            | Change::TakeIn { id, record, .. }
                             | Change::Keep { id, record }
                             | Change::Bare { id, record }
                             | Change::HandBack { id, record, .. } => {

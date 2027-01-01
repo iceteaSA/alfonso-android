@@ -37,33 +37,23 @@ public final class InAutomationsMarks extends Table {
   public int doesLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsMark.Vector doesVector() { return doesVector(new io.cortexkit.alfonso.bridge.flat.InAutomationsMark.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsMark.Vector doesVector(io.cortexkit.alfonso.bridge.flat.InAutomationsMark.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsMark words(int j) { return words(new io.cortexkit.alfonso.bridge.flat.InAutomationsMark(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsMark words(io.cortexkit.alfonso.bridge.flat.InAutomationsMark obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int wordsLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsMark.Vector wordsVector() { return wordsVector(new io.cortexkit.alfonso.bridge.flat.InAutomationsMark.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsMark.Vector wordsVector(io.cortexkit.alfonso.bridge.flat.InAutomationsMark.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInAutomationsMarks(FlatBufferBuilder builder,
       int nameOffset,
-      int doesOffset,
-      int wordsOffset) {
-    builder.startTable(3);
-    InAutomationsMarks.addWords(builder, wordsOffset);
+      int doesOffset) {
+    builder.startTable(2);
     InAutomationsMarks.addDoes(builder, doesOffset);
     InAutomationsMarks.addName(builder, nameOffset);
     return InAutomationsMarks.endInAutomationsMarks(builder);
   }
 
-  public static void startInAutomationsMarks(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInAutomationsMarks(FlatBufferBuilder builder) { builder.startTable(2); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(0, nameOffset, 0); }
   public static int createNameVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startNameVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addDoes(FlatBufferBuilder builder, int doesOffset) { builder.addOffset(1, doesOffset, 0); }
   public static int createDoesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startDoesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(2, wordsOffset, 0); }
-  public static int createWordsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
-  public static void startWordsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInAutomationsMarks(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

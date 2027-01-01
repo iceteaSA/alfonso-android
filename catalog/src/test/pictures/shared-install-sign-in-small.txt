@@ -1,0 +1,22 @@
+sheet “Review installation”  0,64 320x576
+heading “Review installation”  22,90 276x25
+    22,90 276x25 Review installation
+tab “Overview”, not chosen  16,127 144x44
+    59,141 58.3x16.3 Overview
+tab “Details”, chosen  160,127 144x44
+    210.3,141 43.7x16.3 Details
+text “Sign-in, https://Mcp.example.com/Team-A/mcp”  16,181 288x26
+    156,156 132x40 in 2 lines https://Mcp.example.com/Team-A/mcp
+heading “Connect what it needs, CONNECT WHAT IT NEEDS”  22,235 180.7x18
+    22,235 180.7x18 CONNECT WHAT IT NEEDS
+text “https://Mcp.example.com/Team-A/mcp, @cortexkit/plugin-server-listed · 2.3.4”  16,261 288x84
+    66,273 222x42 in 2 lines https://Mcp.example.com/Team-A/mcp
+    66,315 216x18 @cortexkit/plugin-server-listed · 2.3.4
+text “You can approve before connecting. Each one starts working once it’s connected.”  24,357 272x36
+    24,357 272x36 in 2 lines You can approve before connecting. Each one starts working once it’s connected.
+button “Install”  16,396 288x52
+    137.7,411.7 44.7x21 Install
+button “Check again”  16,458 288x52
+    115.7,473.7 88.7x21 Check again
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

@@ -14,6 +14,7 @@ pub(crate) struct Outlet(Mutex<Way>);
 struct Way {
     /// The work loop has dropped the driver and must hear nothing any more.
     is_silent: bool,
+    content_reports_stopped: bool,
     reports: Option<Reports>,
 }
 
@@ -21,13 +22,17 @@ impl Outlet {
     pub fn new(reports: Reports) -> Self {
         Self(Mutex::new(Way {
             is_silent: false,
+            content_reports_stopped: false,
             reports: Some(reports),
         }))
     }
 
     /// Tells the work loop. It never waits: the other side is a list without an end.
     pub fn tell(&self, report: Report) {
-        let way = self.way();
+        let mut way = self.way();
+        if matches!(report, Report::AccountEnded(_)) {
+            way.content_reports_stopped = true;
+        }
         if let (false, Some(reports)) = (way.is_silent, &way.reports) {
             reports.send(report);
         }
@@ -36,6 +41,15 @@ impl Outlet {
     /// No report comes after this has returned.
     pub fn silence(&self) {
         self.way().is_silent = true;
+    }
+
+    pub fn stop_content_reports(&self) {
+        self.way().content_reports_stopped = true;
+    }
+
+    pub fn permits_content_report(&self) -> bool {
+        let way = self.way();
+        !way.is_silent && !way.content_reports_stopped
     }
 
     /// Gives up the only copy of the way.

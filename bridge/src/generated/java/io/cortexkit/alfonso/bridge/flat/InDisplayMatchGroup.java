@@ -35,30 +35,35 @@ public final class InDisplayMatchGroup extends Table {
   public ByteBuffer detailInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
   public io.cortexkit.alfonso.bridge.flat.InDisplayOpens opens() { return opens(new io.cortexkit.alfonso.bridge.flat.InDisplayOpens()); }
   public io.cortexkit.alfonso.bridge.flat.InDisplayOpens opens(io.cortexkit.alfonso.bridge.flat.InDisplayOpens obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InDisplayInFile file() { return file(new io.cortexkit.alfonso.bridge.flat.InDisplayInFile()); }
+  public io.cortexkit.alfonso.bridge.flat.InDisplayInFile file(io.cortexkit.alfonso.bridge.flat.InDisplayInFile obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine lines(int j) { return lines(new io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine lines(io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine obj, int j) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int linesLength() { int o = __offset(10); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine lines(io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int linesLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine.Vector linesVector() { return linesVector(new io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine.Vector linesVector(io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine.Vector linesVector(io.cortexkit.alfonso.bridge.flat.InDisplayNumberedLine.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInDisplayMatchGroup(FlatBufferBuilder builder,
       int titleOffset,
       int detailOffset,
       int opensOffset,
+      int fileOffset,
       int linesOffset) {
-    builder.startTable(4);
+    builder.startTable(5);
     InDisplayMatchGroup.addLines(builder, linesOffset);
+    InDisplayMatchGroup.addFile(builder, fileOffset);
     InDisplayMatchGroup.addOpens(builder, opensOffset);
     InDisplayMatchGroup.addDetail(builder, detailOffset);
     InDisplayMatchGroup.addTitle(builder, titleOffset);
     return InDisplayMatchGroup.endInDisplayMatchGroup(builder);
   }
 
-  public static void startInDisplayMatchGroup(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startInDisplayMatchGroup(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(0, titleOffset, 0); }
   public static void addDetail(FlatBufferBuilder builder, int detailOffset) { builder.addOffset(1, detailOffset, 0); }
   public static void addOpens(FlatBufferBuilder builder, int opensOffset) { builder.addOffset(2, opensOffset, 0); }
-  public static void addLines(FlatBufferBuilder builder, int linesOffset) { builder.addOffset(3, linesOffset, 0); }
+  public static void addFile(FlatBufferBuilder builder, int fileOffset) { builder.addOffset(3, fileOffset, 0); }
+  public static void addLines(FlatBufferBuilder builder, int linesOffset) { builder.addOffset(4, linesOffset, 0); }
   public static int createLinesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startLinesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInDisplayMatchGroup(FlatBufferBuilder builder) {

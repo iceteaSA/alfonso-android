@@ -12,7 +12,7 @@ use alfonso_chat::list::shared::{Held, State};
 use alfonso_chat::rows::steps::{Change as SharedChange, Parts, Row as SharedRow};
 use phone_display::Row as Drawn;
 
-use super::made::{self, Beside, Long};
+use super::made::{self, Beside, Fetched, Long};
 use super::text::{self, TOO_SMALL};
 use super::unclosed::set_words;
 use super::whole::{AllOf, RowCopy};
@@ -57,7 +57,7 @@ struct Told {
     /// Somebody is known by a name in it now, and the row has to be made anew for that.
     is_stale: bool,
     card: Option<Arc<Drawn>>,
-    account_wait: Option<String>,
+    account_wait: Option<account_wait::Timed>,
 }
 
 #[derive(Debug)]
@@ -79,7 +79,7 @@ struct Entry {
     grown: Since,
     /// What the maker of the tool says about how it looks. `None` until that was asked.
     card: Option<Arc<Drawn>>,
-    account_wait: Option<String>,
+    account_wait: Option<account_wait::Timed>,
 }
 
 fn set_account_candidate(places: &mut BTreeSet<Place>, place: Place, entry: &mut Entry) {
@@ -184,7 +184,8 @@ pub(crate) struct List {
     /// The undelivered messages of which the list has only the beginning, by their ids.
     cut: BTreeMap<Place, String>,
     /// Those of them whose other words were read apart from the list.
-    whole: BTreeSet<Key>,
+    whole: BTreeMap<Key, Fetched>,
+    retrying: BTreeSet<Key>,
     /// Who is named in the rows.
     fonsos: Fonsos,
     pub work: Work,
@@ -224,7 +225,8 @@ impl List {
             is_new_to_cards: false,
             questions: BTreeMap::new(),
             cut: BTreeMap::new(),
-            whole: BTreeSet::new(),
+            whole: BTreeMap::new(),
+            retrying: BTreeSet::new(),
             fonsos: Fonsos::default(),
             work: Work::default(),
         }
@@ -544,7 +546,7 @@ impl List {
     /// but for those that have arrived: their rows keep the words and the files that were sent.
     ///
     /// The shared rules put the rows in their places. Here only what a row says is made anew.
-    pub fn set_own(&mut self, own: Vec<Arc<OwnRow>>) {
+    pub fn set_own(&mut self, own: Vec<Arc<OwnRow>>, held: Option<&Held>) -> bool {
         let new: HashMap<Key, Arc<OwnRow>> =
             own.into_iter().map(|own| (own.key.clone(), own)).collect();
         let old = std::mem::take(&mut self.own);
@@ -559,15 +561,25 @@ impl List {
                 continue;
             }
             let line = self.places.get(&key).and_then(|at| self.rows.get(at));
+            let arrived = held.is_some_and(|held| {
+                crate::own::stands(held, own.says.id.as_str()) == Some(chat_outbox::Shows::Arrived)
+            });
             if matches!(line.map(|entry| &entry.row), Some(Line::Sent(..))) {
                 self.own.insert(key, own);
+            } else if arrived {
+                // The outbox can settle an arrival before the list draws its first committed row.
+                self.own
+                    .insert(crate::own::key_of(own.says.id.as_str()), own);
+                again.push(key);
             } else {
                 again.push(key);
             }
         }
+        let changed = !again.is_empty();
         for key in again {
             self.make_anew(&key);
         }
+        changed
     }
 
     /// The person has given these messages up, by the keys of their rows, and their computer hasn't heard of it yet.
@@ -631,6 +643,7 @@ impl List {
             given_up: other.given_up.clone(),
             deletes: other.deletes.clone(),
             whole: other.whole.clone(),
+            retrying: other.retrying.clone(),
             names: Names::like(&other.names),
             released: other.released.clone(),
             unclosed: other.unclosed.clone(),
@@ -945,21 +958,44 @@ impl List {
         rows.into_iter().flatten().map(|(_, id)| &**id)
     }
 
+    /// Keep a listed message in place, without any actions that could race its replacement.
+    pub fn set_retrying(&mut self, keys: BTreeSet<Key>) {
+        let previous = std::mem::replace(&mut self.retrying, keys);
+        let changed: Vec<_> = previous
+            .symmetric_difference(&self.retrying)
+            .cloned()
+            .collect();
+        for key in changed {
+            self.actions_changed(&key);
+        }
+    }
+
+    /// An unchanged chat entry can have different actions after a local read or write.
+    fn actions_changed(&mut self, key: &Key) {
+        let Some(place) = self.places.get(key).copied() else {
+            return;
+        };
+        if let Some(told) = self.rows.get_mut(&place).and_then(|it| it.told.as_mut()) {
+            told.is_stale = true;
+        }
+        self.owe(place);
+    }
+
     /// All words of these messages are there, although the list has only their beginning.
-    pub fn set_whole(&mut self, whole: BTreeSet<Key>) {
+    pub fn set_whole(&mut self, whole: BTreeMap<Key, Fetched>) {
         if self.whole == whole {
             return;
         }
         let old = std::mem::replace(&mut self.whole, whole);
-        let differ: Vec<Key> = self.whole.symmetric_difference(&old).cloned().collect();
+        let changed = self
+            .whole
+            .iter()
+            .filter(|(k, v)| old.get(*k) != Some(*v))
+            .map(|(k, _)| k);
+        let missing = old.keys().filter(|k| !self.whole.contains_key(*k));
+        let differ: Vec<Key> = changed.chain(missing).cloned().collect();
         for key in differ {
-            let Some(place) = self.places.get(&key).copied() else {
-                continue;
-            };
-            if let Some(told) = (self.rows.get_mut(&place)).and_then(|it| it.told.as_mut()) {
-                told.is_stale = true;
-            }
-            self.owe(place);
+            self.actions_changed(&key);
         }
     }
 
@@ -1236,7 +1272,7 @@ impl List {
             typed: to,
             ..Long::default()
         };
-        let rest_was_read = self.whole.contains(entry.row.key());
+        let fetched = self.whole.get(entry.row.key()).copied();
         let beside = Beside {
             at: entry.at,
             grows: entry.grows,
@@ -1244,11 +1280,11 @@ impl List {
             around: &around,
             card: entry.card.as_deref(),
             peer: entry.peer.as_ref(),
-            is_cut: entry.is_cut && !rest_was_read,
-            rest_was_read,
+            is_cut: entry.is_cut && fetched.is_none(),
+            fetched,
             unanswered: entry.unanswered,
-            is_only_read: self.is_only_read,
-            account_wait: entry.account_wait.as_deref(),
+            is_only_read: self.is_only_read || self.retrying.contains(entry.row.key()),
+            account_wait: entry.account_wait.as_ref(),
         };
         self.names.asks_anew(entry.row.key());
         let Some(row) = made::row(&entry.row, long, beside) else {
@@ -1287,7 +1323,7 @@ impl List {
             card: None,
             peer: None,
             is_cut: false,
-            rest_was_read: false,
+            fetched: None,
             unanswered: false,
             is_only_read: self.is_only_read,
             account_wait: None,
@@ -1565,7 +1601,7 @@ impl List {
         rows.filter_map(|entry| {
             let key = entry.row.key();
             let around = self.names.for_row(key);
-            let rest_was_read = self.whole.contains(key);
+            let fetched = self.whole.get(key).copied();
             let beside = Beside {
                 at: entry.at,
                 grows: entry.grows,
@@ -1573,11 +1609,11 @@ impl List {
                 around: &around,
                 card: entry.card.as_deref(),
                 peer: entry.peer.as_ref(),
-                is_cut: entry.is_cut && !rest_was_read,
-                rest_was_read,
+                is_cut: entry.is_cut && fetched.is_none(),
+                fetched,
                 unanswered: entry.unanswered,
-                is_only_read: self.is_only_read,
-                account_wait: entry.account_wait.as_deref(),
+                is_only_read: self.is_only_read || self.retrying.contains(key),
+                account_wait: entry.account_wait.as_ref(),
             };
             let released = self.released.get(key).copied().unwrap_or(0);
             let long = Long {

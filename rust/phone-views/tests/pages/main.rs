@@ -10,6 +10,7 @@ mod filter;
 mod fonso;
 mod mood;
 mod now;
+mod paused;
 mod random;
 mod readings;
 mod recorded;

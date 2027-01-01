@@ -176,6 +176,49 @@ CLOSED [ask_foreign] "Which design?": Answered Some("Secret"), at Some(900)
 older asks: Nothing, unreadable 0
 older events: Nothing, unreadable 0
 
+== agent-details-v1/omit-prompt.json
+runs Some(3), running Some(3), paused Some(1), kinds [(Mason, Some(1)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
+RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
+    asked: NotRead
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+RUNNING Consult [ct_athena] Some("Design review of the rich UI design note…"): Running, since 150
+    asked: NotRead
+    session None, None, None: no way in
+    session None, None, None: no way in
+    session None, None, None: no way in
+RUNNING Campaign [ct_spec] Some("Example library refire"): Running, since 100
+    asked: NotRead
+PAUSED Mason [wi_bg_broca] Some("Fix retry handling"): Paused Some("Review the routing switch before continuing"), like that since 700, can be opened
+    asked: NotRead
+    by "Deepseek V3" of Some("Fixture"), effort Some("high")
+    transcript broca/broca/alfonso:session-bg_broca
+    session None, None, None: no way in
+    session None, None, None: alfonso:session-bg_broca
+OTHERS Sidekick [sk_research] Some("Find the design constraints for the agent page."): Ended(Done), took 100, day 250, can be opened
+    asked: NotRead
+    by "Reader" of Some("Fixture"), effort None
+    transcript broca/broca/alfonso:sidekick-lead
+    session Some("Repository worktree: /fixture/repo Find the design constraints for the agent pa…"), None, None: alfonso:sidekick-lead
+older work: Nothing, unreadable 0
+CLOSED [ask_text] "Which design?": Answered Some("Use the smaller design"), at Some(600)
+CLOSED [ask_answered] "Which design?": Answered Some("Ship it"), at Some(600)
+CLOSED [ask_dismissed] "Which design?": Dismissed None, at Some(500)
+CLOSED [ask_expired] "Which design?": Expired None, at Some(400)
+older asks: Nothing, unreadable 0
+EVENT [b11.0] at 1699999999800: Said(OwnWords("Starting the next release"))
+EVENT [b10.0] at 1699999999800: LaneAdded { title: Some(OwnWords("Next release")), items: Some(0) }
+EVENT [b9.0] at 1699999999700: LaneRetired { title: Some(OwnWords("App delivery")) }
+EVENT [b8.0] at 1699999999600: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Reopened, bead: Active }
+EVENT [b7.0] at 1699999999500: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Removed, bead: Unknown }
+EVENT [b6.0] at 1699999999400: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("second review")))), bead: WaitsForOther }
+EVENT [b5.0] at 1699999999300: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Waits(Some(Described(OwnWords("first review")))), bead: WaitsForOther }
+EVENT [b4.0] at 1699999999200: Item { text: Some(OwnWords("Ship the app")), lane: Some(OwnWords("App delivery")), change: Done, bead: Done }
+EVENT [b3.0] at 1699999999100: Item { text: Some(OwnWords("Review the app")), lane: Some(OwnWords("App delivery")), change: Added, bead: Unknown }
+EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery")), items: Some(1) }
+EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
+older events: Nothing, unreadable 0
+
 == agent-details-v1/paused-consults-and-campaigns.json
 runs Some(1), running Some(1), paused Some(3), kinds [(Mason, Some(1)), (Sidekick, Some(0)), (Consult, Some(0)), (Campaign, Some(0))]
 RUNNING Mason [wi_bg_native] Some("Port the timeline cursor tests to the shared scratch root."): Running, since 200
@@ -615,6 +658,12 @@ EVENT [b2.0] at 1699999999000: LaneAdded { title: Some(OwnWords("App delivery"))
 EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
 older events: Nothing, unreadable 0
 
+== agent-details-v1/start-failed.json
+runs Some(0), running Some(0), paused Some(0), kinds []
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
 == agent-details-v1/timeline-first.json
 runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(2)), (Sidekick, Some(0)), (Consult, Some(1)), (Campaign, Some(1))]
 RUNNING Mason [wi_bg_broca] Some("Fix retry handling"): Running, since 300, can be opened
@@ -690,6 +739,104 @@ older asks: Nothing, unreadable 0
 EVENT [b1.0] at 1684448000000: Said(OwnWords("An early status post"))
 older events: Nothing, unreadable 0
 
+== agent-details-v1/waiting-launch-concurrency.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(3)), (Sidekick, Some(1)), (Campaign, Some(1))]
+active Some(5), waiting Some(1)
+RUNNING Sidekick [sk_c_running] Some("Find every caller of the store module."): Running, since 340
+    asked: Nothing
+RUNNING Mason [wi_bg_c_asking] Some("Rename the retry helper"): Running, since 310
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Mason [wi_bg_c_running] Some("Port the cursor tests"): Running, since 300
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Campaign [ct_c_spec] Some("Split the store into smaller modules."): Running, since 200
+    asked: Nothing
+WAITING Mason [wi_bg_c_queued] Some("Split the store module"): Waiting, like that since 1700000099000
+    says: Waits because its model already runs as many tasks as its account allows.
+    next try at 1800000060000
+    asked: Nothing
+OTHERS Mason [wi_c_s1v] Some("Verify slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+OTHERS Mason [wi_c_s1] Some("Slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/waiting-launch-limit.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(3)), (Sidekick, Some(1)), (Campaign, Some(1))]
+active Some(5), waiting Some(1)
+RUNNING Sidekick [sk_c_running] Some("Find every caller of the store module."): Running, since 340
+    asked: Nothing
+RUNNING Mason [wi_bg_c_asking] Some("Rename the retry helper"): Running, since 310
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Mason [wi_bg_c_running] Some("Port the cursor tests"): Running, since 300
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Campaign [ct_c_spec] Some("Split the store into smaller modules."): Running, since 200
+    asked: Nothing
+WAITING Mason [wi_bg_c_queued] Some("Split the store module"): Waiting, like that since 1700000099000
+    says: Waits for a model.
+    next try at 1800000020000
+    asked: Nothing
+OTHERS Mason [wi_c_s1v] Some("Verify slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+OTHERS Mason [wi_c_s1] Some("Slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/waiting-launch-started.json
+runs Some(5), running Some(5), paused Some(0), kinds [(Mason, Some(3)), (Sidekick, Some(1)), (Campaign, Some(1))]
+RUNNING Sidekick [sk_c_running] Some("Find every caller of the store module."): Running, since 340
+    asked: Nothing
+RUNNING Mason [wi_bg_c_queued] Some("Split the store module"): Running, since 1700000100000
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Mason [wi_bg_c_asking] Some("Rename the retry helper"): Running, since 310
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Mason [wi_bg_c_running] Some("Port the cursor tests"): Running, since 300
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Campaign [ct_c_spec] Some("Split the store into smaller modules."): Running, since 200
+    asked: Nothing
+OTHERS Mason [wi_c_s1v] Some("Verify slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+OTHERS Mason [wi_c_s1] Some("Slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
+== agent-details-v1/waiting-launch.json
+runs Some(4), running Some(4), paused Some(0), kinds [(Mason, Some(3)), (Sidekick, Some(1)), (Campaign, Some(1))]
+active Some(5), waiting Some(1)
+RUNNING Sidekick [sk_c_running] Some("Find every caller of the store module."): Running, since 340
+    asked: Nothing
+RUNNING Mason [wi_bg_c_asking] Some("Rename the retry helper"): Running, since 310
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Mason [wi_bg_c_running] Some("Port the cursor tests"): Running, since 300
+    asked: Nothing
+    session None, None, None: no way in
+RUNNING Campaign [ct_c_spec] Some("Split the store into smaller modules."): Running, since 200
+    asked: Nothing
+WAITING Mason [wi_bg_c_queued] Some("Split the store module"): Waiting, like that since 1700000099000
+    says: Waits for your decision about a pay-per-use key.
+    next try at 1700000999000
+    asked: Nothing
+OTHERS Mason [wi_c_s1v] Some("Verify slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+OTHERS Mason [wi_c_s1] Some("Slice one"): Waiting, no time, in "Split the store into smaller modules.", day 200
+    asked: Nothing
+older work: Nothing, unreadable 0
+older asks: Nothing, unreadable 0
+older events: Nothing, unreadable 0
+
 == agent-details-v1/workspace-head.json
 runs Some(0), running Some(0), paused Some(0), kinds []
 older work: Nothing, unreadable 0
@@ -751,11 +898,14 @@ OTHERS Mason [wi_bg_f_delivered] Some("Update the readme"): Ended(Done), took 50
     asked: Nothing
     by "Worker" of Some("Fixture"), effort None
     session None, None, None: no way in
-OTHERS Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50, day 400
+OTHERS Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50, day 400, cause: This task ended with an error and delivered nothing.
+    says: This task ended with an error and delivered nothing.
     asked: Nothing
     by "Worker" of Some("Fixture"), effort None
     session None, None, None: no way in
-OTHERS Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50, day 300
+OTHERS Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50, day 300, cause: OpenAI’s rules stopped this task.
+    says: OpenAI’s rules stopped this task.
+    help: Ask for it in other words, or with another model.
     asked: Nothing
     by "Worker" of Some("Fixture"), effort None
     session None, None, None: no way in
@@ -858,6 +1008,16 @@ CLOSED [ask_foreign] "Which design?": Answered Some("Secret"), at Some(900)
 older asks: Nothing, unreadable 0
 older events: Nothing, unreadable 0
 
+== work-row-program-cause-0110/worker-failed-effort-unavailable.json
+asked for with {"id":"wi_bg_f_silent"}
+Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50, cause: The model’s work on this task ended with an error.
+    says: The model’s work on this task ended with an error.
+    reason: OpenCode 2 could not use xhigh with claude-opus-5-6 on Anthropic Platform.
+    help: Choose another effort.
+    asked: Nothing
+    by "Claude Opus 5.6" of Some("Anthropic-platform"), effort Some("xhigh")
+    session None, None, None: no way in
+
 == work-row-v1/athena-consult.json
 asked for with {"id":"ct_athena"}
 Consult [ct_athena] Some("Design review of the rich UI design note…"): Other("classify"), no time
@@ -941,14 +1101,37 @@ Mason [wi_bg_f_delivered] Some("Update the readme"): Ended(Done), took 50
 
 == work-row-v1/worker-failed-no-detail.json
 asked for with {"id":"wi_bg_f_silent"}
-Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50
+Mason [wi_bg_f_silent] Some("Rename the module"): Ended(Failed), took 50, cause: This task ended with an error and delivered nothing.
+    says: This task ended with an error and delivered nothing.
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+
+== work-row-v1/worker-failed-project-provider-not-allowed.json
+asked for with {"id":"wi_bg_f_refused"}
+Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50, cause: No model was available for this task.
+    says: No model was available for this task.
+    reason: This project doesn’t allow this task to use Example Keyless.
+    help: Look at which providers the project’s settings allow.
+    asked: Nothing
+    by "Worker" of Some("Fixture"), effort None
+    session None, None, None: no way in
+
+== work-row-v1/worker-failed-project-provider-rule-unusable.json
+asked for with {"id":"wi_bg_f_refused"}
+Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50, cause: No model was available for this task.
+    says: No model was available for this task.
+    reason: AI Model Routing can’t use this project’s list of allowed providers.
+    help: Look at the list in the project’s settings, and correct it.
     asked: Nothing
     by "Worker" of Some("Fixture"), effort None
     session None, None, None: no way in
 
 == work-row-v1/worker-failed.json
 asked for with {"id":"wi_bg_f_refused"}
-Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50
+Mason [wi_bg_f_refused] Some("Port the parser"): Ended(Failed), took 50, cause: OpenAI’s rules stopped this task.
+    says: OpenAI’s rules stopped this task.
+    help: Ask for it in other words, or with another model.
     asked: Nothing
     by "Worker" of Some("Fixture"), effort None
     session None, None, None: no way in

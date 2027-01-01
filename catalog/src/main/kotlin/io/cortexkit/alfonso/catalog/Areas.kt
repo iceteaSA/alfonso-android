@@ -17,6 +17,7 @@ import io.cortexkit.alfonso.bridge.features.ConnectionsAt
 import io.cortexkit.alfonso.bridge.features.ConnectionsPage
 import io.cortexkit.alfonso.bridge.features.OnCatalog
 import io.cortexkit.alfonso.bridge.features.OnConnections
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.words.Means
 
 // The core has one page for the whole catalog and one for all connections, and the app has a page for each thing that lies over another one. So
@@ -31,7 +32,7 @@ class Around(
     val isOnTop: Boolean,
     /** Another number when the core began anew. It then knows only what the area was opened with. */
     val core: Long,
-    val means: Means,
+    val means: Means?,
     val fonsos: List<KnownFonso>,
     /** Whether the page on which something is turned on for one Fonso can be opened. */
     val leadsToMadeOf: Boolean,
@@ -68,7 +69,7 @@ private fun TheList(page: CatalogPage?, pictures: Pictures, around: Around, does
     CatalogScreen(page, view, pictures, { what ->
         if (what is OnCatalog.Looks) view = what.view
         does(what)
-    }, goes)
+    }, goes, isOnTop = around.isOnTop)
 }
 
 private val ViewSaver = listSaver<View, String?>(
@@ -86,7 +87,7 @@ sealed interface ToConnections {
 
 /** One of the pages of the connections, by what it's about. */
 @Composable
-fun ConnectionsArea(about: ConnectionsAt, page: ConnectionsPage?, around: Around, does: (OnConnections) -> Unit, goes: (ToConnections) -> Unit) {
+fun ConnectionsArea(about: ConnectionsAt, page: ConnectionsPage?, around: Around, does: (OnConnections) -> Unit, actions: TroubleActions? = null, goes: (ToConnections) -> Unit) {
     if (around.isOnTop && page != null) LaunchedEffect(page.at == about, around.core) { if (page.at != about) does(OnConnections.Goes(about)) }
     val back = { goes(ToConnections.Back) }
     if (about == ConnectionsAt.List) return ConnectionsScreen(page, does, goes)
@@ -94,8 +95,8 @@ fun ConnectionsArea(about: ConnectionsAt, page: ConnectionsPage?, around: Around
     if (page != null && (page.at == about || last == null && page.one?.key == keyOf(about))) last = page
     val shown = last
     when (about) {
-        is ConnectionsAt.One -> ConnectionScreen(shown, around.isOnTop, around.means, does, goes)
-        is ConnectionsAt.Tools -> ToolsScreen(shown, around.means, does, back)
+        is ConnectionsAt.One -> ConnectionScreen(shown, around.isOnTop, around.means, does, goes, actions)
+        is ConnectionsAt.Tools -> ToolsScreen(shown, around.means, does, back, actions)
         is ConnectionsAt.History -> ConnectionHistoryScreen(shown, does, back)
     }
 }

@@ -381,6 +381,45 @@ fn a_rule_that_could_never_count_is_refused_with_the_words_of_the_computer() {
 }
 
 #[test]
+fn connection_causes_explain_a_refused_rule_without_changing_the_draft() {
+    let sample: Value = serde_json::from_str(include_str!(
+        "../../fixtures/reasons-v1.1/rules-add-stopped.json"
+    ))
+    .unwrap();
+    let refusal = &sample["reply"]["body"];
+    let settle = |detail: &Value| {
+        let mut bench = started(&list());
+        edits(
+            &mut bench,
+            [Edit::AnyFonso, Edit::Text("bob@x.test".into())],
+        );
+        bench.adds();
+        let call = bench.goes_out(&row("a"));
+        bench.does(Event::Ended(
+            call.id,
+            End::Refused {
+                code: refusal["code"].as_str().unwrap(),
+                detail: Some(detail.to_string().as_bytes()),
+                message: refusal["message"].as_str(),
+            },
+        ));
+        bench
+    };
+    let old = settle(&json!({"rule_id": refusal["detail"]["rule_id"]}));
+    let with = settle(&refusal["detail"]);
+    assert_eq!(old.draft(), with.draft());
+    let view = crate::recorded::cause_view("en");
+    assert!(old.all.change_explanation(&view, true).is_none());
+    let cause = with
+        .all
+        .change_explanation(&view, true)
+        .expect("the known rule refusal");
+    let details = cause.details.expect("the service's original message");
+    assert!(details.contains("forbidden_here"));
+    assert!(details.contains(refusal["message"].as_str().unwrap()));
+}
+
+#[test]
 fn a_rule_that_was_there_already_is_said_and_not_added_again() {
     let mut bench = started(&list());
     edits(

@@ -9,12 +9,12 @@ text “Saved chats, 48.2 MB, Copies of your chats, so they open instantly. Chat
     32,226.3 144.3x35 Saved chats
     32,261.3 92.3x34.7 48.2 MB
     32,296 196.7x242.7 in 7 lines Copies of your chats, so they open instantly. Chats load again from paired computers when opened.
-button “Clear, Saved chats, Clear”  240.7,361 87.3x42.3
+button “Clear, Saved chats, Clear”  240.7,359 87.3x46.3
     253.7,367 61.3x30.3 Clear
 text “Pictures and files, 43.4 MB, Copies from your computers. They load again when shown.”  32,550.7 196.7x267.3
     32,562.7 196.7x70 in 2 lines Pictures and files
     32,632.7 92.3x34.7 43.4 MB
     32,667.3 196.7x138.7 in 4 lines Copies from your computers. They load again when shown.
-button “Clear, Pictures and files, Clear”  240.7,663 87.3x42.3
+button “Clear, Pictures and files, Clear”  240.7,661 87.3x46.3
     253.7,669 61.3x30.3 Clear
 text “Rooms and boards, 4.1 MB, The last copy of each room and board. They load again when opened.”  32,818 196.7x2

@@ -367,3 +367,34 @@ fn a_clarification_is_found_by_its_words_and_its_time() {
         assert_eq!(look(other), crate::support::LOOKED);
     }
 }
+#[test]
+fn reopening_a_closed_question_never_resends_on_doubt() {
+    use phone_changes::{AgainQuestion, End, Event, Tap};
+
+    use crate::support::{LOST, MAC, Phone, sends};
+
+    for (park, operation) in [(false, "ask.reopen"), (true, "ask.keep_for_later")] {
+        let mut phone = Phone::connected();
+        let change = AgainQuestion {
+            question: "ask-1".into(),
+            revision: 3,
+            note: Some("Read it first.".into()),
+        };
+        phone.tap(if park {
+            Tap::ParkClosed(change)
+        } else {
+            Tap::OpenAgain(change)
+        });
+        let (id, call, _) = phone.sent();
+        assert_eq!(call.operation, operation);
+        let params: serde_json::Value = serde_json::from_str(&call.params).unwrap();
+        assert_eq!(
+            params,
+            serde_json::json!({"id": "ask-1", "revision": 3, "note": "Read it first."})
+        );
+        assert!(sends(phone.ends(id, LOST)).is_empty());
+        assert!(matches!(phone.replied(), End::MaybeArrived { .. }));
+        phone.event(Event::SessionDown(MAC));
+        assert!(sends(phone.event(Event::SessionUp(MAC))).is_empty());
+    }
+}

@@ -1,18 +1,18 @@
-sheet “Model”  10,453.3 340x332.7
-button “Back”  12,455.3 48x48
-heading “Model”  60,460.3 76x38
-    60,460.3 76x38 Model
-one of several “Claude Opus 5.6”, chosen  16,508.3 328x77
-    54,515.3 199x38 Claude Opus 5.6
-one of several “medium”, not chosen  28,585.3 201x52.7
-    39,593.3 100.7x36.7 medium
-    143.7,595.7 74.3x32 default
-one of several “high”, chosen  235,585.3 75.3x52.7
-    246,593.3 53.3x36.7 high
-one of several “Standard”, chosen  28,638 134.3x52.7
-    39,646 112.3x36.7 Standard
-one of several “Fast”, not chosen  168.3,638 72.3x52.7
-    179.3,646 50.3x36.7 Fast
-one of several “Harbour 2, Pay per token”, not chosen  16,700.7 328x80.3
+sheet “Model”  10,489.3 340x296.7
+button “Back”  12,491.3 48x48
+heading “Model”  60,496.3 76x38
+    60,496.3 76x38 Model
+one of several “Claude Opus 5.6”, chosen  16,544.3 328x48
+    54,552.3 199x38 Claude Opus 5.6
+one of several “medium”, not chosen  28,592.3 201x52.7
+    39,600.3 100.7x36.7 medium
+    143.7,602.7 74.3x32 default
+one of several “high”, chosen  235,592.3 75.3x52.7
+    246,600.3 53.3x36.7 high
+one of several “Standard”, chosen  28,645 134.3x52.7
+    39,653 112.3x36.7 Standard
+one of several “Fast”, not chosen  168.3,645 72.3x52.7
+    179.3,653 50.3x36.7 Fast
+one of several “Harbour 2, Pay per token”, not chosen  16,707.7 328x73.3
     54,707.7 121x38 Harbour 2
     54,745.7 160.3x35.3 Pay per token

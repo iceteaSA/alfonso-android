@@ -6,21 +6,29 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InFeaturesOnHiringVariant {
   private InFeaturesOnHiringVariant() { }
   public static final int Look = 0;
-  public static final int Choose = 1;
-  public static final int ToPlaces = 2;
-  public static final int Typed = 3;
-  public static final int Persona = 4;
-  public static final int ProposedPersona = 5;
-  public static final int ReportsTo = 6;
-  public static final int Runner = 7;
-  public static final int Model = 8;
-  public static final int Another = 9;
-  public static final int Hire = 10;
-  public static final int TryAgain = 11;
-  public static final int Back = 12;
-  public static final int Seen = 13;
+  public static final int Search = 1;
+  public static final int Project = 2;
+  public static final int Workspace = 3;
+  public static final int WorkspaceHead = 4;
+  public static final int Make = 5;
+  public static final int Computer = 6;
+  public static final int Typed = 7;
+  public static final int Persona = 8;
+  public static final int ProposedPersona = 9;
+  public static final int ReportsTo = 10;
+  public static final int Runner = 11;
+  public static final int Model = 12;
+  public static final int Another = 13;
+  public static final int Looks = 14;
+  public static final int Kind = 15;
+  public static final int Hire = 16;
+  public static final int TryAgain = 17;
+  public static final int Back = 18;
+  public static final int Seen = 19;
+  public static final int TryAgainOf = 20;
+  public static final int SeenOf = 21;
 
-  public static final String[] names = { "Look", "Choose", "ToPlaces", "Typed", "Persona", "ProposedPersona", "ReportsTo", "Runner", "Model", "Another", "Hire", "TryAgain", "Back", "Seen", };
+  public static final String[] names = { "Look", "Search", "Project", "Workspace", "WorkspaceHead", "Make", "Computer", "Typed", "Persona", "ProposedPersona", "ReportsTo", "Runner", "Model", "Another", "Looks", "Kind", "Hire", "TryAgain", "Back", "Seen", "TryAgainOf", "SeenOf", };
 
   public static String name(int e) { return names[e]; }
 }

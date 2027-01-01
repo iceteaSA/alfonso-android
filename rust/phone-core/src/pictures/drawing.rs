@@ -1,6 +1,8 @@
 //! The library that draws, `cortexkit-avatar`.
 
-use phone_pictures::{Color, Drawing, Kind};
+use std::sync::{Arc, LazyLock};
+
+use phone_pictures::{Color, Drawing, Kind, Offered};
 use phone_views::Mood;
 
 /// Draws. In the app it's always the [`Library`]; a test can have another one that hangs or panics.
@@ -20,9 +22,9 @@ pub trait Painter: Send + Sync {
 pub struct Library;
 
 impl Library {
-    /// Everything that the library draws. Its own list has only what is offered for new Fonsos. Two kinds can be missing there: the
-    /// oldest, which isn't offered any more but which some Fonsos still have, and the newest, which every app learns to draw before it's
-    /// offered. A Fonso that got it from another app would have no picture here without it.
+    /// Everything that the library draws. Its own list has only what is offered for new Fonsos. Some can be missing there: the
+    /// oldest, which isn't offered any more but which some Fonsos still have, and the newest ones, which every app learns to draw before
+    /// they're offered. A Fonso that got one of these from another app would have no picture here otherwise.
     pub fn kinds() -> Vec<Kind> {
         let offered = avatar::types().iter();
         let mut kinds: Vec<Kind> = offered
@@ -31,7 +33,8 @@ impl Library {
                 versions: kind.versions.into(),
             })
             .collect();
-        for (name, version) in [(avatar::FOLDED_PAPER, 1), (avatar::CLASSIC, 2)] {
+        let learned = [avatar::FOLDED_PAPER, avatar::ABSTRACT].map(|name| (name, 1));
+        for (name, version) in learned.into_iter().chain([(avatar::CLASSIC, 2)]) {
             if kinds.iter().all(|kind| *kind.name != *name) {
                 kinds.push(Kind {
                     name: name.into(),
@@ -49,6 +52,19 @@ impl Library {
         let wild = kinds.find(|kind| kind.wire == avatar::WILD);
         // The library has had it from the beginning.
         wild.map_or((avatar::WILD, 1), |kind| (kind.wire, kind.current_version))
+    }
+
+    /// All kinds that a new Fonso can get, in the order of the library. It's the same list each time, so nobody has to compare it.
+    pub fn for_new_fonsos() -> Arc<[Offered]> {
+        static ALL: LazyLock<Arc<[Offered]>> = LazyLock::new(|| {
+            let kinds = avatar::types().iter().map(|kind| Offered {
+                kind: kind.wire.into(),
+                version: kind.current_version,
+                versions: kind.versions.into(),
+            });
+            kinds.collect()
+        });
+        ALL.clone()
     }
 }
 
@@ -141,10 +157,36 @@ mod tests {
         assert_ne!(draws(1), draws(2));
     }
 
+    /// One seed gives a creature of each kind that is offered, so that the person compares only the kinds.
+    #[test]
+    fn every_kind_that_is_offered_is_drawn_from_one_seed() {
+        let all = Library::for_new_fonsos();
+        let (usual, version) = Library::for_a_new_fonso();
+        assert!(
+            (all.iter()).any(|its| (&*its.kind, its.version) == (usual, version)),
+            "the usual kind is one of them"
+        );
+        let mut seen = std::collections::HashSet::new();
+        for its in all.iter() {
+            assert!(its.versions.contains(&its.version), "{}", its.kind);
+            let creature = phone_pictures::Creature {
+                kind: its.kind.clone(),
+                version: its.version,
+                seed: [5; 32],
+            };
+            let one = Drawing {
+                genome: creature.genome(),
+                ..drawing(&its.kind, its.version)
+            };
+            let pixels = Library.draw(&one).expect("it's drawn");
+            assert!(seen.insert(pixels), "{} looks like another one", its.kind);
+        }
+    }
+
     #[test]
     fn every_kind_that_is_named_is_drawn_in_every_mood_and_the_next_version_isnt() {
         let kinds = Library::kinds();
-        assert_eq!(kinds.len(), 9);
+        assert_eq!(kinds.len(), 10);
         for Kind { name, versions } in kinds {
             for version in &versions {
                 let mut one = drawing(&name, *version);

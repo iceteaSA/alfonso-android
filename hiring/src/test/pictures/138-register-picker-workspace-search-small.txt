@@ -1,0 +1,10 @@
+sheet “Workspace”  0,64 320x576
+button “Close”  262,96 44x44
+heading “Workspace”  117,108 85.7x19.7
+    117,108 85.7x19.7 Workspace
+field “Holiday flats”  16,146 288x48
+    16,146 113.3x21 Holiday flats
+button “Clear”  271,161 18x18
+button “Create workspace “Holiday flats”, Next, make its first project”  16,208 288x84
+    66,220 222x42 in 2 lines Create workspace “Holiday flats”
+    66,262 151.7x18 Next, make its first project

@@ -13,6 +13,7 @@ internal class PicturesWriter(private val all: UpWriter, to: FlatBufferBuilder) 
         FlatSizes.addSheet(to, from.sheet)
         FlatSizes.addList(to, from.list)
         FlatSizes.addCall(to, from.call)
+        FlatSizes.addLook(to, from.look)
         return FlatSizes.endSizes(to)
     }
 }

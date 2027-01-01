@@ -1,0 +1,24 @@
+button “Kapat”  14,38 44x44
+heading “Yeni Fonso”  128.7,47.7 102.3x24.3
+    128.7,47.7 102.3x24.3 Yeni Fonso
+button “Görünümü değiştir”  31,139 46x46
+field “Ad, Harbour-letters”  90,102 240x71.7
+    90,102 200x37 Harbour-letters
+button “Başka görünüm”  90,179 184x37.3
+    90,179 184x37.3 Başka görünüm
+button “Proje, Harbour walk”  16,243.7 328x61
+    32,255.7 66.3x37 Proje
+    149.7,256.3 153.3x35.3 Harbour walk
+button “Çalışma alanı, Harbour”  16,304.7 328x98
+    32,316.7 165.3x74 in 2 lines Çalışma alanı
+    209.3,336 93.7x35.3 Harbour
+text “Bilgisayar, studio”  16,402.7 328x61
+    32,414.7 124.3x37 Bilgisayar
+    256,415.3 72x35.3 studio
+text “Çalışacağı yer: studio bilgisayarında ~/harbour-walk.”  24,475.7 312x104
+    24,475.7 312x104 in 3 lines Çalışacağı yer: studio bilgisayarında ~/harbour-walk.
+field “Hangi işlerden sorumlu?, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,593.7 328x80.3
+    16,593.7 300x185 in 5 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,593.7 274x34.7 Hangi işlerden sorumlu?
+button “İşe al: Harbour-letters”  16,676 328x104
+    61,691 238x74 in 2 lines İşe al: Harbour-letters

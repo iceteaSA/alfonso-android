@@ -25,7 +25,7 @@ heading “From now on, FROM NOW ON”  22,582.3 105x18
 text “/Users/mila/gаrden, Project”  16,608.3 328x44.7
     32,623 51.3x21 Project
     205.3,624 122.7x19 /Users/mila/gаrden
-button “Run once, Verify it’s you to approve”  16,655 328x63
+button “Run once, with your fingerprint, Run once, Verify it’s you to approve”  16,655 328x63
     160.7,666 67.3x21 Run once
     123.7,689 141x18 Verify it’s you to approve
 button “Don’t run”  16,728 328x52

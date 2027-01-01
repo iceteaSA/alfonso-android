@@ -8,7 +8,7 @@ use crate::world::World;
 
 #[test]
 fn photos_go_with_a_question_back_and_with_an_answer() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.has_a_question();
     let mut script = paired(&world, &folder);
     script.does("wait", json!({"until": {"questions": 1}}));

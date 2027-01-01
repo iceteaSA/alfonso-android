@@ -1,20 +1,20 @@
 sheet “Add a key for App Store Connect”  0,64 360x756
-button “Cancel”  16,133 98x37
-    22,133 86x37 Cancel
-button “Save”, can't be pressed  249,90 95x48
-    267,96 59x36 Save
-text “Something is still missing.”  120,144 218x69.3
-    120,144 218x69.3 in 2 lines Something is still missing.
-heading “Add a key for App Store Connect”  22,221.3 316x84.7
-    22,221.3 316x84.7 in 2 lines Add a key for App Store Connect
-field “Issuer ID, 70251c6e-91d4-4b0e-8a63-000000000000”  16,320 328x100.7
-    16,320 529.3x37 70251c6e-91d4-4b0e-8a63-000000000000
-    22,320 100x34.7 Issuer ID
-button “Hide”  310,380.3 20x20
-field “Key ID, 7Q2M4X9R1T”  16,432.7 328x100.7
-    16,432.7 200x37 7Q2M4X9R1T
-    22,432.7 72x34.7 Key ID
-button “Hide”  310,493 20x20
-button “Private key (.p8), Choose file…”, wrong: Couldn’t read this file. Choose a key file up to 4 KB.  16,585 328x53
-text “Sealed on this phone. Only studio can open it, and Fonsos never see it.”  24,721.3 312x64.7
-    24,721.3 312x104 in 3 lines Sealed on this phone. Only studio can open it, and Fonsos never see it.
+button “Cancel”  16,101.3 98x37
+    22,101.3 86x37 Cancel
+button “Save”, can't be pressed  249,90 95x60
+    267,102 59x36 Save
+text “Something is still missing.”  120,156 218x69.3
+    120,156 218x69.3 in 2 lines Something is still missing.
+heading “Add a key for App Store Connect”  22,233.3 316x84.7
+    22,233.3 316x84.7 in 2 lines Add a key for App Store Connect
+field “Issuer ID, 70251c6e-91d4-4b0e-8a63-000000000000”  16,332 328x100.7
+    16,332 529.3x37 70251c6e-91d4-4b0e-8a63-000000000000
+    22,332 100x34.7 Issuer ID
+button “Hide”  310,392.3 20x20
+field “Key ID, 7Q2M4X9R1T”  16,444.7 328x100.7
+    16,444.7 200x37 7Q2M4X9R1T
+    22,444.7 72x34.7 Key ID
+button “Hide”  310,505 20x20
+button “Private key (.p8), Choose file…”, wrong: Couldn’t read this file. Choose a key file up to 4 KB.  16,597 328x53
+text “Sealed on this phone. Only studio can open it, and Fonsos never see it.”  24,733.3 312x52.7
+    24,733.3 312x104 in 3 lines Sealed on this phone. Only studio can open it, and Fonsos never see it.

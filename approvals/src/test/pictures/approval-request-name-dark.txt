@@ -2,37 +2,39 @@ heading “Juniper asks, On studio”  16,40.7 282x39
     64,40.7 93x21 Juniper asks
     83,61.7 55.7x18 On studio
 button “Close”  300,38 44x44
-text “printer-site”  66,107.3 81.3x45
-    66,119.3 81.3x21 printer-site
-switch “printer-site”, on  281,116.3 46x27
-text “Sent only to api.printer.example”  32,155 296x28
-    59,159 269x20 Sent only to api.printer.example
-text “Key goes in the Authorization header, as a bearer token”  32,183 296x48
-    59,187 269x40 in 2 lines Key goes in the Authorization header, as a bearer token
-text “tide-table”  66,245.3 69.7x45
-    66,257.3 69.7x21 tide-table
-switch “tide-table”, on  281,254.3 46x27
-text “Sent only to tides.example:8443/v2”  32,293 296x28
-    59,297 269x20 Sent only to tides.example:8443/v2
-text “Key goes in the Authorization header, as a bearer token”  32,321 296x48
-    59,325 269x40 in 2 lines Key goes in the Authorization header, as a bearer token
-heading “How long, HOW LONG”  22,409 78.3x18
-    22,409 78.3x18 HOW LONG
-one of several “Once”, chosen  16,442 60x34
-    29,449.3 34x19.3 Once
-one of several “For an hour”, not chosen  83,442 99x34
-    96,449.3 73x19.3 For an hour
-one of several “For a day”, not chosen  189,442 84x34
-    202,449.3 58x19.3 For a day
-one of several “Until you revoke it”, not chosen  16,490 139.7x34
-    29,497.3 113.7x19.3 Until you revoke it
-text “Covers only this Fonso, not its workers.”  20,539 320x28
-    47,543 293x20 Covers only this Fonso, not its workers.
-text “Only on studio”  20,567 320x28
-    47,571 293x20 Only on studio
-text “The request calls itself “Harbour”.”  24,608 193.7x18
-    24,608 193.7x18 The request calls itself “Harbour”.
-button “Allow both with your fingerprint”  16,666 328x52
-    72.3,681.7 226.7x21 Allow both with your fingerprint
+heading “Juniper wants to use 2 secrets”  30,104 261x25
+    30,104 261x25 Juniper wants to use 2 secrets
+text “The Fonso never sees them. The computer adds them to the Fonso’s requests.”  30,134 300x40
+    30,134 300x40 in 2 lines The Fonso never sees them. The computer adds them to the Fonso’s requests.
+text “Expires in 9 min”  30,179 300x28
+    57,183 273x20 Expires in 9 min
+text “printer-site”  66,233.3 81.3x45
+    66,245.3 81.3x21 printer-site
+switch “printer-site”, on  281,242.3 46x27
+text “Sent only to api.printer.example”  32,281 296x28
+    59,285 269x20 Sent only to api.printer.example
+text “Key goes in the Authorization header, as a bearer token”  32,309 296x48
+    59,313 269x40 in 2 lines Key goes in the Authorization header, as a bearer token
+text “tide-table”  66,371.3 69.7x45
+    66,383.3 69.7x21 tide-table
+switch “tide-table”, on  281,380.3 46x27
+text “Sent only to tides.example:8443/v2”  32,419 296x28
+    59,423 269x20 Sent only to tides.example:8443/v2
+text “Key goes in the Authorization header, as a bearer token”  32,447 296x48
+    59,451 269x40 in 2 lines Key goes in the Authorization header, as a bearer token
+heading “How long, HOW LONG”  22,535 78.3x18
+    22,535 78.3x18 HOW LONG
+one of several “Once”, chosen  16,568 60x34
+    29,575.3 34x19.3 Once
+one of several “For an hour”, not chosen  83,568 99x34
+    96,575.3 73x19.3 For an hour
+one of several “For a day”, not chosen  189,568 84x34
+    202,575.3 58x19.3 For a day
+one of several “Until you revoke it”, not chosen  16,616 139.7x12
+    29,623.3 113.7x19.3 Until you revoke it
+text “Scroll to the end to see what you allow.”  24,630 312x28
+    51,634 285x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
 button “Decline”  16,728 328x52
     153.3,743.7 53.7x21 Decline

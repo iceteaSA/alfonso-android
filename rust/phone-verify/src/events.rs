@@ -27,6 +27,8 @@ pub enum Event {
     SessionUp {
         /// Which computer.
         computer: String,
+        /// The connection's number, which changes when this computer reconnects.
+        session: u64,
         /// What it lists in the hello of this session. This crate knows the names that count.
         features: Vec<String>,
         /// It offers the watch to this phone.
@@ -41,12 +43,36 @@ pub enum Event {
     },
     /// The session has ended.
     SessionDown(String),
+    /// A change from this phone has left on this session and may ask one of these questions.
+    Expects {
+        /// Which computer the change was sent to.
+        computer: String,
+        /// The connection on which the change was sent.
+        session: u64,
+        /// The caller's unique number for this change.
+        call: u64,
+        /// Module and code of each question the change may ask.
+        questions: &'static [(&'static str, &'static str)],
+    },
+    /// The change is no longer waiting for an answer. Silence doesn't prove it has stopped asking.
+    ExpectsNoMore {
+        /// Which computer the change was sent to.
+        computer: String,
+        /// The connection on which the change was sent.
+        session: u64,
+        /// The number used in [`Self::Expects`].
+        call: u64,
+        /// The computer answered the change, possibly with a refusal.
+        answered: bool,
+    },
     /// The phone isn't paired with this computer any more. Everything of it goes.
     Unpaired(String),
     /// Whether this phone may sign for this computer in this session, and with what. To be said after each
     /// [`SessionUp`](Self::SessionUp) and whenever it changes. A yes here goes to the computer itself and never to a vault, so the
     /// vault's part of a registration doesn't count.
     Key(String, SigningHere),
+    /// What this computer says about whether approvals from the phone count.
+    Standing(String, approval_standing::Standing),
     /// By how much the clock of this computer is ahead of [`Now::steady`](phone_approval::Now::steady). It stays known without
     /// a session.
     Clock(String, Millis),
@@ -78,6 +104,8 @@ pub enum Event {
     Locked(bool),
     /// Android's check is open for something else, for example a card.
     CheckElsewhere(bool),
+    /// Another feature has an Android check open. Only an automatic check has to wait for it.
+    AutomaticCheckBusy(bool),
 
     /// The person has tapped "A confirmation is waiting". The app is in front by then.
     AlertTapped {
@@ -187,6 +215,8 @@ pub enum Action {
 /// Bytes to be signed.
 #[derive(Clone, PartialEq, Eq)]
 pub struct Sign {
+    /// The one call that could ask this question, if there was no touch.
+    pub(crate) expected_call: Option<u64>,
     /// The number.
     pub id: SignId,
     /// The sheet on which it was asked for. Everything that the person signs stands there.

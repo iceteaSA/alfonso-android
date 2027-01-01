@@ -1,0 +1,738 @@
+the scanner
+  title   Add a computer
+  text    Point the camera at the code on the new computer.
+  field   Scanner
+  button  Type the code instead
+  button  Cancel
+
+the camera is forbidden
+  title   Add a computer
+  text    Alfonso may not use the camera. Allow it in Settings, or type the code.
+  button  Open Settings
+  button  Type the code
+
+the digits
+  title   Add a computer
+  text    Type the 12 digits that the new computer shows.
+  field   Digits
+  button  Continue
+  button  Cancel
+
+looking
+  title   Add a computer
+  text    Looking for the computer…
+  button  Cancel
+
+the same network
+  title   Add “Test Mac” to your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  check   Add
+  button  Don’t add
+
+another network
+  title   Add “Test Mac” to your computers?
+  strong  It isn’t in this phone’s network.
+  text    CortexKit sees it near Frankfurt, Germany. Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   Your other computers let it in after ten minutes. Until then you can still remove it.
+  button  Add it anyway
+  button  Don’t add
+
+another network, no place
+  title   Add “Test Mac” to your computers?
+  strong  It isn’t in this phone’s network.
+  text    Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   Your other computers let it in after ten minutes. Until then you can still remove it.
+  button  Add it anyway
+  button  Don’t add
+
+another network, only the country
+  title   Add “Test Mac” to your computers?
+  strong  It isn’t in this phone’s network.
+  text    CortexKit sees it in this country: Germany. Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   Your other computers let it in after ten minutes. Until then you can still remove it.
+  button  Add it anyway
+  button  Don’t add
+
+another network, after the first press
+  title   Add “Test Mac” to your computers?
+  strong  It isn’t in this phone’s network.
+  text    CortexKit sees it near Frankfurt, Germany. Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   Your other computers let it in after ten minutes. Until then you can still remove it.
+  check   Press again to add it
+  button  Don’t add
+
+the first computer of a phone, the same network
+  title   Add “Test Mac” to your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  below   It’s this phone’s first computer. This phone can use it at once and answer its questions.
+  check   Add
+  button  Don’t add
+
+the first computer of a phone, another network
+  title   Add “Test Mac” to your computers?
+  strong  It isn’t in this phone’s network.
+  text    Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  below   It’s this phone’s first computer. This phone can use it after ten minutes and answer its questions. Until then you can still remove it.
+  button  Add it anyway
+  button  Don’t add
+
+a very long name
+  title   Add “The big old computer from the office on the second floor by the…” to your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    The big old computer from the office on the second floor by the window
+             on now
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  check   Add
+  button  Don’t add
+
+one computer
+  title   Add “M” to your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  check   Add
+  button  Don’t add
+
+one that can’t take the yes
+  title   Add “Test Mac” to your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    den
+             on now
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   Not connected with server. You can do that there later.
+  check   Add
+  button  Don’t add
+
+two that can’t take the yes
+  title   Add “Test Mac” to your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   Not connected with server and den. You can do that on each of them later.
+  check   Add
+  button  Don’t add
+
+none can take the yes
+  title   Add “Test Mac” to your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  below   This phone can use it at once and answer its questions.
+  below   Not connected with mac-studio, Test VM, server and den. You can do that on each of them later.
+  check   Add
+  button  Don’t add
+
+none can take the yes, another network
+  title   Add “Test Mac” to your computers?
+  strong  It isn’t in this phone’s network.
+  text    Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  below   This phone can use it after ten minutes and answer its questions. Until then you can still remove it.
+  below   Not connected with mac-studio, Test VM, server and den. You can do that on each of them later.
+  button  Add it anyway
+  button  Don’t add
+
+none can take the yes, it only gets connected
+  title   Connect “Test Mac” with your computers?
+  strong  It isn’t in this phone’s network.
+  text    Connect it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  below   This phone can use it after ten minutes and answer its questions.
+  below   Not connected with mac-studio, Test VM, server and den. You can do that on each of them later.
+  button  Connect it anyway
+  button  Not now
+
+an earlier entry
+  title   Add “Test Mac” to your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   It replaces the earlier entry “Test VM”.
+  check   Add
+  button  Don’t add
+
+only connect
+  title   Connect “Test Mac” with your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  check   Connect
+  button  Not now
+
+only connect, another network
+  title   Connect “Test Mac” with your computers?
+  strong  It isn’t in this phone’s network.
+  text    CortexKit sees it near Frankfurt, Germany. Connect it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   Your other computers let it in after ten minutes.
+  button  Connect it anyway
+  button  Not now
+
+only connect, another network, after the first press
+  title   Connect “Test Mac” with your computers?
+  strong  It isn’t in this phone’s network.
+  text    CortexKit sees it near Frankfurt, Germany. Connect it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   Your other computers let it in after ten minutes.
+  check   Press again to connect it
+  button  Not now
+
+only connect, only the country
+  title   Connect “Test Mac” with your computers?
+  strong  It isn’t in this phone’s network.
+  text    CortexKit sees it in this country: Germany. Connect it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   Your other computers let it in after ten minutes.
+  button  Connect it anyway
+  button  Not now
+
+only connect, the first computer, another network
+  title   Connect “Test Mac” with your computers?
+  strong  It isn’t in this phone’s network.
+  text    Connect it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  below   It’s this phone’s first computer. This phone can use it after ten minutes and answer its questions.
+  button  Connect it anyway
+  button  Not now
+
+the check is open
+  title   Add “Test Mac” to your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  gray    Add
+  button  Don’t add
+
+the check couldn’t reach the service
+  title   Add “Test Mac” to your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  note    This phone can’t reach CortexKit.
+  check   Add
+  button  Don’t add
+
+the device has no lock
+  title   Add “Test Mac” to your computers?
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  note    This phone has no passcode, so it can’t check that it’s you. Set one up in Settings first.
+  check   Add
+  button  Don’t add
+
+adding
+  title   Adding “Test Mac”…
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  gray    Add
+  button  Close
+
+adding, another network
+  title   Adding “Test Mac”…
+  strong  It isn’t in this phone’s network.
+  text    CortexKit sees it near Frankfurt, Germany. Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   Your other computers let it in after ten minutes. Until then you can still remove it.
+  gray    Add it anyway
+  button  Close
+
+almost done
+  title   Adding “Test Mac”…
+  text    Almost done. This phone still has to reach CortexKit.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   Your other computers let it in after ten minutes. Until then you can still remove it.
+  gray    Add it anyway
+  button  Close
+
+connecting
+  title   Connecting “Test Mac”…
+  text    Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  gray    Connect
+  button  Close
+
+can connect
+  title   “Test Mac” can connect now
+  text    Now press Continue on “Test Mac”. It works together with your computers after that.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             connects when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  button  Done
+  button  Open “Test Mac”
+
+done
+  title   “Test Mac” is added
+  text    Now press Continue on “Test Mac”. It works together with your computers after that.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             connects when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  button  Done
+  button  Open “Test Mac”
+
+done, after “Continue”
+  title   “Test Mac” is added
+  heading It works together with
+     -    mac-studio
+             connected
+     -    Test VM
+             connects when it’s on again
+     -    den 0
+             lets it in at 18:42
+     -    den 1
+             asks somebody there first
+     -    den 2
+             needs an update first
+     -    den 3
+             on now
+     -    den 4
+             on now
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  button  Done
+  button  Open “Test Mac”
+
+done, and four didn’t take it
+  title   “Test Mac” is added
+  heading It works together with
+     -    mac-studio
+             didn’t take it
+     -    Test VM
+             didn’t take it
+     -    den 0
+             didn’t take it
+     -    den 1
+             didn’t take it
+     -    den 2
+             on now
+     -    den 3
+             on now
+     -    den 4
+             on now
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   mac-studio didn’t take “Test Mac”: somebody removed it there.
+  below   Test VM didn’t take “Test Mac”: it’s paired with that machine already.
+  below   den 0 didn’t take “Test Mac”: it took too long.
+  below   den 1 didn’t take “Test Mac”.
+  button  Done
+  button  Open “Test Mac”
+
+done, the first computer, another network
+  title   “Test Mac” is added
+  text    Now press Continue on “Test Mac”.
+  below   This phone can use it from 18:42. Until then you can still remove it.
+  button  Done
+  button  Remove
+
+removing, the first computer
+  title   Removing “Test Mac”…
+  below   This phone can use it from 18:42.
+  button  Close
+  gray    Remove
+
+done, another network
+  title   “Test Mac” is added
+  text    Now press Continue on “Test Mac”.
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             connects when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   It works with your other computers from 18:42. Until then you can still remove it.
+  button  Done
+  button  Remove
+
+removing
+  title   Removing “Test Mac”…
+  heading It works together with
+     -    mac-studio
+             on now
+     -    Test VM
+             connects when it’s on again
+     -    This phone
+  below   It can then use your sign-ins, your saved keys and your Fonsos. This phone can use it and answer its questions, and Alfonso there shows your Fonsos.
+  below   It works with your other computers from 18:42.
+  button  Close
+  gray    Remove
+
+removed
+  title   “Test Mac” was removed
+  text    Nothing has happened on your computers.
+  button  Close
+
+NoMatch
+  title   Add a computer
+  text    That code didn’t match. Use the one that the new computer shows now.
+  button  Scan again
+  button  Close
+
+CodeOver
+  title   Add a computer
+  text    That code is no longer good. The new computer shows a new one.
+  button  Scan again
+  button  Close
+
+NoCode
+  title   Add a computer
+  text    That isn’t a code for adding a computer. Use the one that the new computer shows.
+  button  Scan again
+  button  Close
+
+OtherUse
+  title   Add a computer
+  text    That code is for something else. Use the one that the new computer shows.
+  button  Scan again
+  button  Close
+
+NoAnswer
+  title   Add a computer
+  text    The new computer didn’t answer. Use the code that it shows now.
+  button  Scan again
+  button  Close
+
+TooManyWrong
+  title   Add a computer
+  text    Too many codes that didn’t match.
+  button  Scan again
+  button  Close
+
+TooOften
+  title   Add a computer
+  text    Too many tries in a short time.
+  button  Scan again
+  button  Close
+
+UpdateHere
+  title   Add a computer
+  text    Update Alfonso on this phone. Then use the code that the new computer shows.
+  button  Scan again
+  button  Close
+
+UpdateThere
+  title   Add a computer
+  text    The new computer needs a newer CortexKit.
+  button  Scan again
+  button  Close
+
+Full
+  title   Add a computer
+  text    Your account has as many computers as it can have. Remove one first.
+  button  Scan again
+  button  Close
+
+Elsewhere
+  title   Add a computer
+  text    “Test Mac” belongs to another account. Take it out there first.
+  button  Scan again
+  button  Close
+
+Here
+  title   Add a computer
+  text    “Test Mac” is in your account already.
+  button  Scan again
+  button  Close
+
+KeyRetired
+  title   Add a computer
+  text    “Test Mac” can’t be added like this. Start again there.
+  button  Scan again
+  button  Close
+
+Deleting
+  title   Add a computer
+  text    Your account is being deleted. Cancel that first.
+  button  Scan again
+  button  Close
+
+ThreeFar
+  title   Add a computer
+  text    You have added three computers from other networks in the last 24 hours.
+  button  Scan again
+  button  Close
+
+SignedOut
+  title   Add a computer
+  text    Sign in first. Then use the code once more.
+  button  Scan again
+  button  Close
+
+NoKey
+  title   Add a computer
+  text    This phone can’t approve anything for your account yet.
+  button  Scan again
+  button  Close
+
+SwitchedOff
+  title   Add a computer
+  text    Computers can’t be added to your account like this yet.
+  button  Scan again
+  button  Close
+
+Busy
+  title   Add a computer
+  text    CortexKit can’t add a computer at the moment.
+  button  Scan again
+  button  Close
+
+NotReached
+  title   Add a computer
+  text    This phone can’t reach CortexKit.
+  button  Scan again
+  button  Close
+
+Refused
+  title   Add a computer
+  text    CortexKit refused this. Start again with a new code.
+  button  Scan again
+  button  Close
+
+AccountNotAccepted
+  title   Add a computer
+  text    “Test Mac” didn’t accept the account. Start again there.
+  button  Scan again
+  button  Close
+
+Storage
+  title   Add a computer
+  text    “Test Mac” couldn’t save it. See whether its disk is full.
+  button  Scan again
+  button  Close
+
+NotStoredHere
+  title   Add a computer
+  text    This phone couldn’t save it. See whether it has any space left.
+  button  Scan again
+  button  Close
+
+NoScreenLock
+  title   Add a computer
+  text    This phone has no passcode, so it can’t check that it’s you. Set one up in Settings first.
+  button  Scan again
+  button  Close
+
+TooLong
+  title   Add a computer
+  text    It took too long. The new computer shows a new code.
+  button  Scan again
+  button  Close
+
+NotConfirmed
+  title   Add a computer
+  text    “Test Mac” wasn’t added. It didn’t confirm in time.
+  button  Scan again
+  button  Close
+
+NotConfirmedConnect
+  title   Add a computer
+  text    “Test Mac” wasn’t connected. It didn’t confirm in time.
+  button  Scan again
+  button  Close
+
+AddedUnknown
+  title   Add a computer
+  text    It isn’t known whether “Test Mac” was added. Look at the list of your computers.
+  button  Scan again
+  button  Close
+
+ConnectedUnknown
+  title   Add a computer
+  text    It isn’t known whether “Test Mac” can connect. Look at the list of your computers.
+  button  Scan again
+  button  Close
+
+RemovedUnknown
+  title   Add a computer
+  text    It isn’t known whether “Test Mac” was removed. Look at the list of your computers.
+  button  Scan again
+  button  Close
+
+NotListed
+  title   Add a computer
+  text    It isn’t known how it stands with “Test Mac”. Look at the list of your computers.
+  button  Scan again
+  button  Close
+
+SignInFirst
+  title   Add a computer
+  text    Sign in first.
+  button  Scan again
+  button  Close
+
+NotNow
+  title   Add a computer
+  text    CortexKit can’t do that at the moment. Try again later.
+  button  Scan again
+  button  Close
+
+Joined
+  title   Add a computer
+  text    “Test Mac” is in your account by now. Remove it in the list of your computers.
+  button  Scan again
+  button  Close
+
+when to try again
+  title   Add a computer
+  text    Try again at 18:42.
+  text    Try again tomorrow at 08:42.
+  text    Try again later.
+  text    Or do it in the same network.
+  button  Scan again
+  button  Close
+
+a full account
+  title   Add a computer
+  text    Your account has as many computers as it can have. Remove one first.
+  button  Open the list of computers
+  button  Close
+
+signed out
+  title   Add a computer
+  text    Sign in first. Then use the code once more.
+  button  Sign in
+  button  Close
+
+the card on another device
+  title   A computer was added
+  text    “Test Mac” is in your account, allowed on Juniper’s iPhone.
+  text    It works with your other computers from 18:42.
+  button  That wasn’t me: remove it
+  button  Done
+
+the card, nothing was sent
+  title   A computer was added
+  text    “Test Mac” is in your account.
+  text    It works with your other computers from 18:42.
+  note    This phone hasn’t removed it yet. You can try again.
+  button  That wasn’t me: remove it
+  button  Done
+
+the card, the answer got lost
+  title   A computer was added
+  text    “Test Mac” is in your account.
+  text    It works with your other computers from 18:42.
+  text    It isn’t known yet whether it was removed. You can try again.
+  note    This phone can’t reach CortexKit.
+  button  That wasn’t me: remove it
+  button  Done

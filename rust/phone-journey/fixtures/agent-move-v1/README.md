@@ -68,13 +68,49 @@ separate `agent.where` and `agent.move_status` replies.
   `lease_acquiring` rather than the original participant error. `operator-abort`,
   `status-operator-aborted`, and `moves-operator-aborted` record an operator
   abort before sealing, without a participant refusal.
+- `import-participant-failed.json`: receiver and source status and list reads
+  after a destination `agent_data.import` refusal with `code: "participant_failed"`,
+  `detail: {"reason": "move_provider_missing:word-guard"}`, and a plain-language
+  message.
 - `diverged-advanced-reason.json`: receiver and source status and list reads after an `advanced` divergence with a participant reason.
 - `diverged-advanced.json`: receiver and source status and list reads after an `advanced` divergence without a participant reason.
+- `diverged-import-local-advanced.json`: receiver and source status and list reads
+  after an `at_cut` answer followed by a `local_advanced` import refusal with a
+  message and one ref.
+- `diverged-import-local-advanced-no-ref.json`: the same refusal for multiple
+  refs, with no `detail.ref` in either machine's status or list.
 - `diverged-unknown.json`: receiver and source status and list reads after an `unknown` divergence without a participant reason.
+- `moves-list.json`: a paired phone starts a move, replays the same request
+  without prompting again, and aborts before the boundary. The phone cannot
+  retry a stuck abort; a Direct retry finishes cleanup before the next move starts.
+  The phone reads the next move's checkpoint and the list containing both the
+  open and aborted source entries, each with its original `request_key`.
+  `phone-move-declined` shows a refusal when the operator declines the prompt.
+  The `phone-*` cases use a daemon-stamped federated `phone` scope on the
+  recorded `reserved:callosum` principal.
+- `receiver-hold.json`: while A is still at `published`, B reports a
+  `receiver_disk_full` hold at `cut.takeover`. B publishes its current holds,
+  keyed by cut ID, in the signed hub KV record `nodehold.<box_id>`. A's
+  `agent.where`, `agent.where_many`, `agent.move_status`, and `agent.moves`
+  replies show the hold with `module_id: "entorhinal"` and no `message`. After
+  B's retry succeeds, B publishes an empty `holds` map. `agent.where` then omits
+  `moving.hold` and `agent.moves` returns `moves[0].hold: null`, even though A is
+  still at `published`.
+- `targets.json`: paired-phone `agent.archive_targets` reads for a live Fonso.
+  The first reply shows a compatible member (`can_take: true`), an untested
+  format pair (`version_pair_untested`), and a member with no cached record
+  (`unknown`). When the last member publishes its record, its missing modules
+  report `waits_for_module` without clearing `can_take`, because the whole
+  fleet supports waiting data.
+- `folder-missing.json`: paired-phone moves refused before confirmation because
+  the target has no folder for the Fonso's project or workspace. The respective
+  `project_not_checked_out` and `workspace_not_checked_out` details carry the
+  project or workspace id and name, plus `peer` and `peer_name`.
 
-When present, `detail.reason` is participant-written plain text. The agent-data
-contract validates it to contain no control characters and stay within a length
-limit. Display it as text, never markup.
+Display `detail.reason` as text, never markup. The agent-data contract validates
+`agent_data.diverged` reasons for length and control characters. For a
+`local_advanced` import refusal, Entorhinal uses the trimmed refusal message or
+a fallback sentence if the participant supplies no non-blank message.
 
 `agent.move` never answers `operator_approval_stale`. If a post-confirmation
 check finds a change, it returns that check's refusal (for example `not_holder`,
@@ -86,7 +122,7 @@ becomes busy during the confirmation prompt, and the reply is `agent_busy`.
 From the repository root:
 
 ```sh
-ENTO_WRITE_SERVED_VECTORS=1 cargo test --workspace --all-targets --locked -- served_agent_move_v1_records_match_published_files
+UPDATE_VECTORS=1 cargo test --workspace --all-targets --locked -- served_agent_move_v1_records_match_published_files
 cargo test --workspace --all-targets --locked -- served_agent_move_v1_records_match_published_files
 ```
 

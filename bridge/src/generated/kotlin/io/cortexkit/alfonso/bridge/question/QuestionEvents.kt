@@ -29,4 +29,7 @@ sealed interface Field {
 
     /** The note of a question that is kept for later. */
     data object Note : Field
+
+    /** The note of an action on a closed question. */
+    data object AgainNote : Field
 }

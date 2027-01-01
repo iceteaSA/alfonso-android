@@ -65,6 +65,7 @@ data class Showing(val sign: Sign, val name: Words, val second: Words?)
  * A page whose content is something that somebody else has made. It says at the beginning of its bar what that is, and is closed with a cross at the end.
  * What's shown begins below a line and not in a fade, because it can have a background of its own.
  *
+ * @param isBack it lies over the page that it came from, like a page of the app: the way back is an arrow at the beginning of the bar, without the sign.
  * @param strip what stands below the bar and doesn't scroll: a choice between two forms, earlier versions.
  * @param floats lies over the end of the content, above Android's bar.
  * @param isWide the content uses the whole width of the page, also on a tablet. Text doesn't, because lines that long can't be read.
@@ -73,14 +74,14 @@ data class Showing(val sign: Sign, val name: Words, val second: Words?)
 @Composable
 fun ReadingPage(
     shows: Showing?, onClose: () -> Unit, close: Words, actions: (@Composable () -> Unit)? = null, strip: (@Composable () -> Unit)? = null,
-    foot: (@Composable ColumnScope.() -> Unit)? = null, floats: (@Composable () -> Unit)? = null, isWide: Boolean = false, content: @Composable (room: PaddingValues) -> Unit,
+    foot: (@Composable ColumnScope.() -> Unit)? = null, floats: (@Composable () -> Unit)? = null, isWide: Boolean = false, isBack: Boolean = false, content: @Composable (room: PaddingValues) -> Unit,
 ) {
     val room = remember { BelowFloating() }
     Frame(
         bar = {
             val line = colors.hairline
             Column(Modifier.fillMaxWidth().drawBehind { drawRect(line, Offset(0f, size.height - 0.75.dp.toPx()), Size(size.width, 0.75.dp.toPx())) }) {
-                ShowingBar(shows, onClose, close, actions)
+                ShowingBar(shows, onClose, close, isBack, actions)
                 strip?.invoke()
             }
         },
@@ -115,12 +116,13 @@ private class BelowFloating : PaddingValues {
 }
 
 @Composable
-private fun ShowingBar(shows: Showing?, onClose: () -> Unit, close: Words, actions: (@Composable () -> Unit)?) {
+private fun ShowingBar(shows: Showing?, onClose: () -> Unit, close: Words, isBack: Boolean, actions: (@Composable () -> Unit)?) {
     CompositionLocalProvider(LocalDensity provides barDensity()) {
-        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = 18.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+        Row(Modifier.fillMaxWidth().heightIn(min = 60.dp).padding(start = if (isBack) 12.dp else 18.dp, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (isBack) Box(Modifier.padding(end = 6.dp)) { RoundButton(Sign.Back, close, onClose) }
             Row(Modifier.weight(1f), Arrangement.spacedBy(11.dp), Alignment.CenterVertically) {
                 if (shows == null) return@Row
-                Drawn(shows.sign, 21.dp, colors.soft)
+                if (!isBack) Drawn(shows.sign, 21.dp, colors.soft)
                 Column(Modifier.semantics(mergeDescendants = true) { heading() }) {
                     val name = remember(shows.name) { shows.name.withoutMiddle() }
                     Text(name, TextLook.pageTitle, colors.ink)
@@ -129,7 +131,7 @@ private fun ShowingBar(shows: Showing?, onClose: () -> Unit, close: Words, actio
             }
             Row(Modifier.padding(start = 6.dp), Arrangement.spacedBy(2.dp)) {
                 actions?.invoke()
-                RoundButton(Sign.Close, close, onClose)
+                if (!isBack) RoundButton(Sign.Close, close, onClose)
             }
         }
     }

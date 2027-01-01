@@ -24,6 +24,7 @@ import io.cortexkit.alfonso.bridge.features.OnContext
 import io.cortexkit.alfonso.bridge.features.OnJourney
 import io.cortexkit.alfonso.bridge.features.OnSetup
 import io.cortexkit.alfonso.bridge.features.SetupPage
+import io.cortexkit.alfonso.bridge.mail.MailContent
 import io.cortexkit.alfonso.bridge.makeup.Summary
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.setup.Place
@@ -36,6 +37,7 @@ import io.cortexkit.alfonso.ui.Tabs
 import io.cortexkit.alfonso.ui.colors
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.ui.things.rememberOffers
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.words.R
@@ -54,6 +56,9 @@ sealed interface ToBehind {
 
     /** What the Fonso is made of. */
     data object MadeOf : ToBehind
+
+    /** The addresses whose mail it hears of. */
+    data object Mail : ToBehind
 
     /** The form for one more Fonso, begun at this one. Where the new one belongs, the core says there. */
     data object Hire : ToBehind
@@ -75,13 +80,16 @@ private val tabs = listOf(Place.Team, Place.Setup, Place.Context)
  * @param context the third tab. It's only needed while that one is in front.
  * @param journey the move to another computer, for the tab "Setup".
  *   Otherwise it only says that the summary is paused.
+ * @param mail the row that leads to its addresses. The core says whether it's there at all. Null until it has.
  * @param computer the one that the Fonso is on, for what is offered there. Null when nobody knows it.
  */
 @Composable
 fun BehindChatScreen(
     page: SetupPage?, madeOf: Summary?, context: ContextPage?, journey: JourneyPage?, does: (OnSetup) -> Unit, doesContext: (OnContext) -> Unit,
     doesJourney: (OnJourney) -> Unit, goes: (ToBehind) -> Unit, computer: ComputerKey? = null,
+    troubleActions: TroubleActions? = null,
     opensProgram: (ComputerKey, Program) -> Unit = { _, _ -> },
+    mail: MailContent? = null,
 ) {
     // Each tab keeps its place while another one is in front.
     val states = tabs.map { key(it) { rememberPage() } }
@@ -114,8 +122,8 @@ fun BehindChatScreen(
         if (page == null) return@Page
         when (page.place) {
             Place.Team -> if (its != null) team(page, its, hasProject = has(AppPart.Project), hires = has(AppPart.Hiring), goes)
-            Place.Setup -> if (its != null) setup(page, its, madeOf, journey, has, does, doesJourney, { quiet = it }, goes)
-            Place.Context -> if (context != null) context(context, doesContext)
+            Place.Setup -> if (its != null) setup(page, its, madeOf, mail, journey, has, does, doesJourney, troubleActions, { quiet = it }, goes)
+            Place.Context -> if (context != null) context(context, doesContext, troubleActions)
             Place.Chat, Place.Panel -> Unit
         }
     }

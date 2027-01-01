@@ -4,7 +4,9 @@ use std::sync::Arc;
 
 use alfonso_chat::list::follow::Failure;
 use alfonso_chat::list::shared::Entry;
-use alfonso_chat::list::words::{is_forbidden, is_gone, trouble};
+use alfonso_chat::list::words::{
+    Names, held_for_restore, is_forbidden, is_gone, over_rows, trouble, words,
+};
 use alfonso_chat::module_names::{made_of_id, plain};
 use alfonso_chat::refusal::{Refusal, moved_away, not_offered};
 use alfonso_chat::transcript::{NOT_BACKED_UP, Restoring, Unlocking, archived_chat_id};
@@ -30,6 +32,10 @@ impl Explanation {
         else {
             return None;
         };
+        // The chat has a sentence of its own for it.
+        if held_for_restore(failure) {
+            return None;
+        }
         let reasons = detail.as_ref().and_then(Reasons::in_value);
         let old_code = reasons.is_none();
         Some(Self {
@@ -92,7 +98,13 @@ pub enum Why {
 }
 
 impl Why {
-    pub(crate) fn of(failure: &Failure, language: sentences::Language) -> Self {
+    /// `computer` is what the phone calls the computer that has refused. Without a name, the sentence for one that is being brought back
+    /// speaks only of the chat.
+    pub(crate) fn of(
+        failure: &Failure,
+        computer: Option<&str>,
+        language: sentences::Language,
+    ) -> Self {
         let Failure::Refused {
             code,
             message,
@@ -101,6 +113,21 @@ impl Why {
         else {
             return Self::Unreachable;
         };
+        if held_for_restore(failure) {
+            let says = match computer {
+                // This sentence doesn't name the Fonso.
+                Some(computer) => words(
+                    failure,
+                    Names {
+                        fonso: "",
+                        computer,
+                    },
+                    language,
+                ),
+                None => over_rows(None, Some(failure), language),
+            };
+            return Self::Restoring(says.into());
+        }
         let refusal = ErrorBody {
             code: code.clone(),
             message: message.clone(),
@@ -182,7 +209,6 @@ fn program_that_is_off(refusal: &ErrorBody, language: sentences::Language) -> Op
 
 #[cfg(test)]
 mod tests {
-    use alfonso_chat::list::words::{Names, words};
     use sentences::Language::English;
     use serde_json::json;
 
@@ -214,7 +240,7 @@ mod tests {
         ] {
             let body: ErrorBody = serde_json::from_slice(bytes).expect("a recorded refusal");
             let failure = refused(body.code, body.message, body.detail);
-            assert_eq!(Why::of(&failure, English), Why::Private);
+            assert_eq!(Why::of(&failure, None, English), Why::Private);
             let trouble = Explanation::from_failure(&failure)
                 .unwrap()
                 .show(&view)
@@ -308,16 +334,41 @@ mod tests {
         ] {
             failures.push(refused("provider_unavailable", "no", Some(detail)));
         }
+        // A computer that is being brought back from a backup says so itself, or another device passes it on. Everything else with these
+        // codes says only that a service isn't there.
+        for (code, detail) in [
+            ("target_unavailable", json!({"reason": "restoring"})),
+            (
+                "fed_target_unavailable",
+                json!({"host_reason": "restoring", "host_refusal": "target_unavailable"}),
+            ),
+            ("target_unavailable", json!({"host_reason": "restoring"})),
+            ("fed_target_unavailable", json!({"reason": "restoring"})),
+            (
+                "fed_target_unavailable",
+                json!({"host_reason": "a_later_one"}),
+            ),
+            (
+                "fed_target_unavailable",
+                json!({"host_refusal": "target_unavailable"}),
+            ),
+            ("fed_busy", json!({"host_reason": "restoring"})),
+        ] {
+            failures.push(refused(code, "no", Some(detail)));
+        }
+        failures.push(refused("target_unavailable", "no", None));
+        failures.push(refused("fed_target_unavailable", "no", None));
         failures.push(Failure::RouteDead);
         failures.push(Failure::Other("no answer in time".into()));
         let names = Names {
             fonso: "Ada",
             computer: "studio",
         };
+        let of = |failure: &Failure| Why::of(failure, Some(names.computer), English);
         for one in &failures {
             for other in &failures {
                 assert_eq!(
-                    Why::of(one, English) == Why::of(other, English),
+                    of(one) == of(other),
                     words(one, names, English) == words(other, names, English),
                     "{one:?} and {other:?}"
                 );
@@ -329,7 +380,7 @@ mod tests {
         };
         let off = failures
             .iter()
-            .filter_map(|its| Some((named(&Why::of(its, English))?, its)));
+            .filter_map(|its| Some((named(&of(its))?, its)));
         let off: Vec<_> = off.collect();
         assert_eq!(off.len(), 3);
         for (program, failure) in off {
@@ -341,8 +392,43 @@ mod tests {
             );
         }
         let old = refused("unknown_method", "no", None);
-        assert_eq!(Why::of(&old, English), Why::TooOld);
+        assert_eq!(of(&old), Why::TooOld);
         let sentence = "Update CortexKit on studio to read this chat.";
         assert_eq!(words(&old, names, English), sentence);
+    }
+
+    #[test]
+    fn only_the_two_explicit_refusals_say_that_the_computer_is_being_brought_back() {
+        let named = "Bringing studio back. You can go on writing when it\u{2019}s done.";
+        let unnamed = "This chat is being brought back from the backup.";
+        for (code, detail) in [
+            ("target_unavailable", json!({"reason": "restoring"})),
+            (
+                "fed_target_unavailable",
+                json!({"host_reason": "restoring"}),
+            ),
+        ] {
+            let failure = refused(code, "Written for the log.", Some(detail));
+            let why = Why::of(&failure, Some("studio"), English);
+            assert_eq!(why, Why::Restoring(named.into()), "{code}");
+            let why = Why::of(&failure, None, English);
+            assert_eq!(why, Why::Restoring(unnamed.into()), "{code}");
+            assert_eq!(Explanation::from_failure(&failure), None, "{code}");
+        }
+        for (code, detail) in [
+            ("target_unavailable", None),
+            ("fed_target_unavailable", None),
+            ("target_unavailable", Some(json!({"reason": "stopped"}))),
+            (
+                "fed_target_unavailable",
+                Some(json!({"host_refusal": "target_unavailable"})),
+            ),
+            ("fed_target_unavailable", Some(json!("restoring"))),
+            ("fed_busy", Some(json!({"host_reason": "restoring"}))),
+        ] {
+            let failure = refused(code, "The computer is being restored.", detail);
+            let why = Why::of(&failure, Some("studio"), English);
+            assert!(!matches!(why, Why::Restoring(_)), "{failure:?}");
+        }
     }
 }

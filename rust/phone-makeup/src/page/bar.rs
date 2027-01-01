@@ -239,7 +239,9 @@ impl Makeup {
             said: self.said.clone(),
             can_save: self.can_save(),
             is_saving: self.saving.is_some(),
-            needs_check: self.draft.needs_check(),
+            needs_check: self
+                .draft
+                .needs_check(self.reading.abilities.as_ref(), &self.reading.choices),
             can_leave: !self.has_sent_a_step(),
         }
     }

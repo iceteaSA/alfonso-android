@@ -11,6 +11,7 @@ import io.cortexkit.alfonso.bridge.Lane
 import io.cortexkit.alfonso.bridge.Lanes
 import io.cortexkit.alfonso.bridge.Older
 import io.cortexkit.alfonso.bridge.PairedRow
+import io.cortexkit.alfonso.bridge.PauseWords
 import io.cortexkit.alfonso.bridge.Quiet
 import io.cortexkit.alfonso.bridge.Reach
 import io.cortexkit.alfonso.bridge.RowPart
@@ -50,6 +51,7 @@ object HomeWords {
         Standing.Unreadable -> say(R.string.standing_unreadable).always()
         is Standing.MovedAway -> Ages.ago(standing.at, now).inside { say(R.string.standing_moved, it) }
         is Standing.NotRunning -> since(standing.endedAt, now, R.string.standing_not_running, R.string.standing_not_running_since)
+        is Standing.Admission -> say(if (standing.temporary) R.string.standing_no_messages_yet else R.string.standing_no_messages).always()
         // The computer's own sentence about it, `says`, stands where the Fonso's words are otherwise.
         is Standing.Held -> when (standing.why) {
             HeldBack.NeedsPermission -> say(R.string.standing_waits_permission)
@@ -57,11 +59,20 @@ object HomeWords {
             HeldBack.Starting -> say(R.string.standing_starting_chat)
             HeldBack.CouldntStart -> say(R.string.standing_couldnt_start)
         }.always()
+        is Standing.Paused -> pauseSentence(standing.words).always()
         Standing.Working -> say(R.string.standing_working).always()
         Standing.Blocked -> say(R.string.standing_blocked).always()
         is Standing.Failed -> Ages.short(standing.at, now).inside { say(R.string.standing_failed_since, it) }
         is Standing.Idle -> since(standing.since, now, R.string.standing_idle, R.string.standing_idle_since)
     }
+
+    /** The pause text is already written in the app's language. */
+    fun pauseLine(words: PauseWords): Sentence = pauseText(words.line)
+
+    fun pauseSentence(words: PauseWords): Sentence = pauseText(words.sentence)
+
+    private fun pauseText(written: String): Sentence = if (written.isBlank()) say(R.string.standing_idle)
+        else say(R.string.name_alone, Filling.Exact(written))
 
     /** Whether a computer answers: on the page of the computers, and wherever else one stands. */
     fun reach(reach: Reach, on: ComputerName?, now: Long): Timed = when (reach) {

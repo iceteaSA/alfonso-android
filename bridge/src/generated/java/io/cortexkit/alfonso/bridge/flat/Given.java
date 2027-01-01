@@ -43,25 +43,28 @@ public final class Given extends Table {
   public io.cortexkit.alfonso.bridge.flat.InDevicesPlace place(io.cortexkit.alfonso.bridge.flat.InDevicesPlace obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.GoTo goTo() { return goTo(new io.cortexkit.alfonso.bridge.flat.GoTo()); }
   public io.cortexkit.alfonso.bridge.flat.GoTo goTo(io.cortexkit.alfonso.bridge.flat.GoTo obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String feature() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer featureAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
-  public ByteBuffer featureInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public long life() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.AddingDestination destination() { return destination(new io.cortexkit.alfonso.bridge.flat.AddingDestination()); }
+  public io.cortexkit.alfonso.bridge.flat.AddingDestination destination(io.cortexkit.alfonso.bridge.flat.AddingDestination obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String feature() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer featureAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer featureInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
   public io.cortexkit.alfonso.bridge.flat.InAlertsGone gone(int j) { return gone(new io.cortexkit.alfonso.bridge.flat.InAlertsGone(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InAlertsGone gone(io.cortexkit.alfonso.bridge.flat.InAlertsGone obj, int j) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int goneLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InAlertsGone gone(io.cortexkit.alfonso.bridge.flat.InAlertsGone obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int goneLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InAlertsGone.Vector goneVector() { return goneVector(new io.cortexkit.alfonso.bridge.flat.InAlertsGone.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InAlertsGone.Vector goneVector(io.cortexkit.alfonso.bridge.flat.InAlertsGone.Vector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InAlertsGone.Vector goneVector(io.cortexkit.alfonso.bridge.flat.InAlertsGone.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InAlertsShow show() { return show(new io.cortexkit.alfonso.bridge.flat.InAlertsShow()); }
-  public io.cortexkit.alfonso.bridge.flat.InAlertsShow show(io.cortexkit.alfonso.bridge.flat.InAlertsShow obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public long receipt() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String keys(int j) { int o = __offset(30); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int keysLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InAlertsShow show(io.cortexkit.alfonso.bridge.flat.InAlertsShow obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long receipt() { int o = __offset(32); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public String keys(int j) { int o = __offset(34); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int keysLength() { int o = __offset(34); return o != 0 ? __vector_len(o) : 0; }
   public StringVector keysVector() { return keysVector(new StringVector()); }
-  public StringVector keysVector(StringVector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean stoppedGone() { int o = __offset(32); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String why() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer whyAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
-  public ByteBuffer whyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  public StringVector keysVector(StringVector obj) { int o = __offset(34); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean stoppedGone() { int o = __offset(36); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String why() { int o = __offset(38); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer whyAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
+  public ByteBuffer whyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
 
   public static int createGiven(FlatBufferBuilder builder,
       int variant,
@@ -73,6 +76,8 @@ public final class Given extends Table {
       int callOrderOffset,
       int placeOffset,
       int goToOffset,
+      long life,
+      int destinationOffset,
       int featureOffset,
       int goneOffset,
       int showOffset,
@@ -80,14 +85,16 @@ public final class Given extends Table {
       int keysOffset,
       boolean stoppedGone,
       int whyOffset) {
-    builder.startTable(16);
+    builder.startTable(18);
     Given.addReceipt(builder, receipt);
+    Given.addLife(builder, life);
     Given.addTakeBackQuestion(builder, takeBackQuestion);
     Given.addWhy(builder, whyOffset);
     Given.addKeys(builder, keysOffset);
     Given.addShow(builder, showOffset);
     Given.addGone(builder, goneOffset);
     Given.addFeature(builder, featureOffset);
+    Given.addDestination(builder, destinationOffset);
     Given.addGoTo(builder, goToOffset);
     Given.addPlace(builder, placeOffset);
     Given.addCallOrder(builder, callOrderOffset);
@@ -100,7 +107,7 @@ public final class Given extends Table {
     return Given.endGiven(builder);
   }
 
-  public static void startGiven(FlatBufferBuilder builder) { builder.startTable(16); }
+  public static void startGiven(FlatBufferBuilder builder) { builder.startTable(18); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addQuestion(FlatBufferBuilder builder, int questionOffset) { builder.addOffset(1, questionOffset, 0); }
   public static void addTakeBackQuestion(FlatBufferBuilder builder, long takeBackQuestion) { builder.addLong(2, takeBackQuestion, 0L); }
@@ -110,17 +117,19 @@ public final class Given extends Table {
   public static void addCallOrder(FlatBufferBuilder builder, int callOrderOffset) { builder.addOffset(6, callOrderOffset, 0); }
   public static void addPlace(FlatBufferBuilder builder, int placeOffset) { builder.addOffset(7, placeOffset, 0); }
   public static void addGoTo(FlatBufferBuilder builder, int goToOffset) { builder.addOffset(8, goToOffset, 0); }
-  public static void addFeature(FlatBufferBuilder builder, int featureOffset) { builder.addOffset(9, featureOffset, 0); }
-  public static void addGone(FlatBufferBuilder builder, int goneOffset) { builder.addOffset(10, goneOffset, 0); }
+  public static void addLife(FlatBufferBuilder builder, long life) { builder.addLong(9, life, 0L); }
+  public static void addDestination(FlatBufferBuilder builder, int destinationOffset) { builder.addOffset(10, destinationOffset, 0); }
+  public static void addFeature(FlatBufferBuilder builder, int featureOffset) { builder.addOffset(11, featureOffset, 0); }
+  public static void addGone(FlatBufferBuilder builder, int goneOffset) { builder.addOffset(12, goneOffset, 0); }
   public static int createGoneVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startGoneVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addShow(FlatBufferBuilder builder, int showOffset) { builder.addOffset(11, showOffset, 0); }
-  public static void addReceipt(FlatBufferBuilder builder, long receipt) { builder.addLong(12, receipt, 0L); }
-  public static void addKeys(FlatBufferBuilder builder, int keysOffset) { builder.addOffset(13, keysOffset, 0); }
+  public static void addShow(FlatBufferBuilder builder, int showOffset) { builder.addOffset(13, showOffset, 0); }
+  public static void addReceipt(FlatBufferBuilder builder, long receipt) { builder.addLong(14, receipt, 0L); }
+  public static void addKeys(FlatBufferBuilder builder, int keysOffset) { builder.addOffset(15, keysOffset, 0); }
   public static int createKeysVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startKeysVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addStoppedGone(FlatBufferBuilder builder, boolean stoppedGone) { builder.addBoolean(14, stoppedGone, false); }
-  public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(15, whyOffset, 0); }
+  public static void addStoppedGone(FlatBufferBuilder builder, boolean stoppedGone) { builder.addBoolean(16, stoppedGone, false); }
+  public static void addWhy(FlatBufferBuilder builder, int whyOffset) { builder.addOffset(17, whyOffset, 0); }
   public static int endGiven(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

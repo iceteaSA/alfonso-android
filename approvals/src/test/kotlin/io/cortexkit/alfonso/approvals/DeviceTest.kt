@@ -103,11 +103,11 @@ class DeviceTest : AllowingTest() {
             page = joins.copy(state = State.Typing(Entry.TooMany))
             waitForIdle()
             heard.clear()
-            onNodeWithText("Approve with your fingerprint").assertIsNotEnabled().performTouchInput { click() }
+            onNodeWithText("Approve").assertIsNotEnabled().performTouchInput { click() }
             assertEquals(emptyList<OnDevice>(), heard)
             page = joins.copy(state = State.Typing(Entry.Right))
             waitForIdle()
-            onNodeWithText("Approve with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Approve").performTouchInput { click() }
             assertEquals(listOf<OnDevice>(OnDevice.Card(OnCard.Confirm(Version(4)))), heard)
             runOnUiThread { activity!!.onBackPressedDispatcher.onBackPressed() }
             assertEquals("back closes the field and not the page", OnDevice.Card(OnCard.CloseField), heard.last())

@@ -4,6 +4,8 @@
 # servers keep between runs.
 /target/
 build/
+# Source files of the shared rules, while scripts/rules-from-disk.sh has them here. A build server gets only what isn't ignored.
+!/rules-from-disk/crates/*/build/
 .gradle/
 .kotlin/
 local.properties

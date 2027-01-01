@@ -3,11 +3,14 @@
 use std::sync::Arc;
 use std::time::Duration;
 
-use cortexkit_fed_client::{OriginCallError, OriginSession, Terminal};
+use cortexkit_fed_client::{ClientStore as _, OriginCallError, OriginSession, Terminal};
 use fed_core::frame::CallSurface;
 use futures_util::StreamExt as _;
 use futures_util::stream::FuturesUnordered;
-use phone_core::{Call, LookNumber, Millis, ReadingId, Report, Said};
+use phone_core::{Call, LookNumber, Millis, ReadingId, Report, Said, SessionId};
+use phone_store::{ExactPairing, PairingBinding};
+use phone_wire::COMPUTER_PAGE_READ;
+use phone_wire::services::CALLOSUM;
 use tokio::time::{Instant, timeout_at};
 use tokio_util::sync::CancellationToken;
 
@@ -90,8 +93,8 @@ pub(crate) fn begin(
             end: match &result {
                 Ok(_) => "Answered".to_owned(),
                 Err(_) if is_session_over => "SessionOver".to_owned(),
-                // Without the code: nothing says yet that it's no private text.
-                Err(NoAnswer::Refused(refusal, _)) => format!("Refused({refusal:?})"),
+                // The code and reason may contain private text. Record only the refusal category.
+                Err(NoAnswer::Refused(refusal, ..)) => format!("Refused({refusal:?})"),
                 Err(end) => format!("{end:?}"),
             },
             took: since(begun),
@@ -101,7 +104,9 @@ pub(crate) fn begin(
         }
         shared.outlet.tell(match result {
             Ok(answers) => Report::Answered(reading, answers),
-            Err(NoAnswer::Refused(refusal, code)) => Report::Refused(reading, refusal, code),
+            Err(NoAnswer::Refused(refusal, code, why)) => {
+                Report::Refused(reading, refusal, code, why)
+            }
             Err(NoAnswer::TooSlow) => Report::TooSlow(reading),
             Err(NoAnswer::Failed | NoAnswer::SessionOver) => Report::Failed(reading),
         });
@@ -149,6 +154,7 @@ pub(crate) fn look(
     call: Call,
     time: Millis,
     who: Who,
+    session: Option<SessionId>,
 ) {
     let given_up = CancellationToken::new();
     lock(&shared.looks).insert(look, given_up.clone());
@@ -159,9 +165,11 @@ pub(crate) fn look(
         let answer = tokio::select! {
             biased;
             () = given_up.cancelled() => return,
-            answer = look_for(&shared, &computer, &call, deadline(time), who, #[cfg(feature = "traffic")] look) => answer,
+            answer = look_for(&shared, &computer, &call, deadline(time), who, session, #[cfg(feature = "traffic")] look) => answer,
         };
         lock(&shared.looks).remove(&look);
+        let not_sent = answer.is_err();
+        let (answer, session) = answer.ok().flatten().unzip();
         shared.note(Line::Called {
             computer: computer.number,
             operation: call.operation,
@@ -173,9 +181,16 @@ pub(crate) fn look(
             .to_owned(),
             took: since(begun),
         });
-        shared.outlet.tell(Report::Looked(look, answer));
+        let report = if not_sent {
+            Report::LookNotSent(look)
+        } else {
+            Report::Looked(look, answer, session)
+        };
+        shared.outlet.tell(report);
     });
 }
+
+struct NotSent;
 
 async fn look_for(
     shared: &Shared,
@@ -183,15 +198,56 @@ async fn look_for(
     its: &Call,
     time: u64,
     who: Who,
+    session: Option<SessionId>,
     #[cfg(feature = "traffic")] look: LookNumber,
-) -> Option<Said> {
-    let session = computer.session()?;
+) -> Result<Option<(Said, SessionId)>, NotSent> {
+    let pairing_page =
+        session.is_some() && its.service == CALLOSUM && its.operation == COMPUTER_PAGE_READ;
+    let before_send = if session.is_some() {
+        Err(NotSent)
+    } else {
+        Ok(None)
+    };
+    // A replacement session may already be installed before the work loop hears SessionUp.
+    // Identify the wire we actually use, not the one current when the order was issued or the reply delivered.
+    let current = match session {
+        Some(asked_in) => computer.session_with(asked_in),
+        None => computer.session(),
+    };
+    let Some(session) = current else {
+        return before_send;
+    };
     let until = Instant::now() + Duration::from_millis(time);
+    let mut handed_to_wire = false;
     let result = async {
         // The wait for a place counts, too: afterwards nobody needs the answer.
         let _place = timeout_at(until, computer.places.take(who)).await.ok()?;
+        if pairing_page {
+            // The local pairing may have changed while this look waited, even on a live session.
+            let number = session.pairing?;
+            let peer = computer.peer;
+            let check = shared.with_store(move |store| {
+                let Ok(identity) = store.local_identity() else {
+                    return false;
+                };
+                matches!(
+                    store.pairing_binding(&ExactPairing {
+                        file_name: identity.incarnation,
+                        computer: peer,
+                        number,
+                    }),
+                    Ok(PairingBinding::Missing)
+                )
+            });
+            let binding_missing = timeout_at(until, check).await.ok()??;
+            if !binding_missing || Instant::now() >= until {
+                return None;
+            }
+            computer.session_with(session.id)?;
+        }
         let left = until.saturating_duration_since(Instant::now());
         let left = deadline(left.as_millis().try_into().unwrap_or(Millis::MAX));
+        handed_to_wire = true;
         Some(
             call(
                 shared,
@@ -206,11 +262,18 @@ async fn look_for(
     };
     let result = tokio::select! {
         biased;
-        () = session.over() => return None,
-        result = result => result?,
+        () = session.over() => None,
+        result = result => result,
+    };
+    let Some(result) = result else {
+        return if handed_to_wire {
+            Ok(None)
+        } else {
+            before_send
+        };
     };
     if let Err(OriginCallError::SessionClosed) = result {
         session.lose();
     }
-    meanings::look(result)
+    Ok(meanings::look(result).map(|answer| (answer, session.id)))
 }

@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.run.Card
 import io.cortexkit.alfonso.bridge.run.Picture
 import io.cortexkit.alfonso.ui.Found
+import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.colors
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberCardBack
@@ -458,7 +459,8 @@ private fun Stops(hand: RunHand, density: Float, opens: (Card) -> Unit) {
 /** "Seat 2, Claude Opus 5.6 · high, Running · 4m, after “Gather”", and that a double tap opens its chat. */
 @Composable
 private fun Stop(card: Card, picture: Picture, canPress: Boolean, onPress: () -> Unit) {
-    val status = timed { now -> RunWords.spokenStatus(card, now) } ?: return
+    val clock = clock()
+    val status = timed { now -> RunWords.spokenStatus(card, now, clock) } ?: return
     val all = listOfNotNull(
         say(RunWords.name(card)), RunWords.model(card)?.let { say(it) }, status, RunWords.detail(card)?.let { say(it) }, RunWords.after(card, picture)?.let { say(it) },
         // These two are whole sentences, so nothing follows them.

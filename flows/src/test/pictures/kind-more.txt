@@ -1,0 +1,37 @@
+button “Back”  14,38 44x44
+heading “Processor watches”  106.7,50 146.7x19.7
+    106.7,50 146.7x19.7 Processor watches
+text “Wakes the owner when a program works too hard for five minutes or longer. It looks every five minutes, and says which program it is and since when.”  22,92 316x80
+    22,92 316x80 in 4 lines Wakes the owner when a program works too hard for five minutes or longer. It looks every five minutes, and says which program it is and since when.
+button “Web server, Failed 2 min ago.”, Needs you  16,186 328x57
+    76,195 81.3x21 Web server
+    76,216 98.7x18 Failed 2 min ago.
+button “Mail, 2 min ago”  16,243 328x52
+    76,258.7 31.3x21 Mail
+    241.3,259.7 61.7x19 2 min ago
+button “Search, 2 min ago”  16,295 328x52
+    76,310.7 50.7x21 Search
+    241.3,311.7 61.7x19 2 min ago
+button “Database, 2 min ago”  16,347 328x52
+    76,362.7 67.7x21 Database
+    241.3,363.7 61.7x19 2 min ago
+button “Calendar, 3 min ago”  16,399 328x52
+    76,414.7 64.7x21 Calendar
+    241.3,415.7 61.7x19 3 min ago
+button “Pictures, 3 min ago”  16,451 328x52
+    76,466.7 60.3x21 Pictures
+    241.3,467.7 61.7x19 3 min ago
+button “Voice, 3 min ago”  16,503 328x52
+    76,518.7 40.3x21 Voice
+    241.3,519.7 61.7x19 3 min ago
+button “Updates, 4 min ago”  16,555 328x52
+    76,570.7 59.7x21 Updates
+    241.3,571.7 61.7x19 4 min ago
+button “Translations, 4 min ago”  16,607 328x52
+    76,622.7 90.3x21 Translations
+    241.3,623.7 61.7x19 4 min ago
+heading “PAUSED”  22,687 54.3x18
+    22,687 54.3x18 PAUSED
+button “Printer, Paused by Tally”  16,713 328x57
+    76,722 49.7x21 Printer
+    76,743 89.7x18 Paused by Tally

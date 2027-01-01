@@ -10,19 +10,21 @@ heading “Code Tools, CODE TOOLS”  22,219 90x18
     22,219 90x18 CODE TOOLS
 text “Longest output of a command”  32,257 216x21
     32,257 216x21 Longest output of a command
-text “100 lines, 200 lines”  32,278 141.7x20
-    32,278 56.3x20 100 lines
-    117.3,278 56.3x20 200 lines
-text “Changed by Cedar”  32,302 296x30
-    64,307 114.3x20 Changed by Cedar
-text “Changed while a command of Maple ran., Maple wrote: “Tidy up the settings””  32,332 296x49
-    64,337 254.7x20 Changed while a command of Maple ran.
-    64,357 216x20 Maple wrote: “Tidy up the settings”
-text “A person or another program changed it, too.”  64,385 264x40
-    64,385 264x40 in 2 lines A person or another program changed it, too.
-button “Exact values”  22,467 79.3x20
-    22,467 79.3x20 Exact values
-button “Approve with your fingerprint”  16,666 328x52
-    89,681.7 210x21 Approve with your fingerprint
+text “Before: 100 lines. After: 200 lines.”  32,288 296x55
+    44,296 39.3x18 Before
+    44,314 65x21 100 lines
+    210,296 29.7x18 After
+    210,314 66.7x21 200 lines
+text “Changed by Cedar”  32,351 296x30
+    64,356 114.3x20 Changed by Cedar
+text “Changed while a command of Maple ran., Maple wrote: “Tidy up the settings””  32,381 296x49
+    64,386 254.7x20 Changed while a command of Maple ran.
+    64,406 216x20 Maple wrote: “Tidy up the settings”
+text “A person or another program changed it, too.”  64,434 264x40
+    64,434 264x40 in 2 lines A person or another program changed it, too.
+button “Exact values”  22,516 79.3x20
+    22,516 79.3x20 Exact values
+button “Approve, with your fingerprint, Approve”  16,666 328x52
+    164.3,681.7 59.7x21 Approve
 button “Undo the change”  16,728 328x52
     119.3,743.7 121.3x21 Undo the change

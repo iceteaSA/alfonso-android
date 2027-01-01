@@ -72,7 +72,7 @@ pub struct Row {
     /// The beginning of its body as one paragraph.
     pub text: Option<Arc<str>>,
     /// The title and body made from the service's phrases, if they could be read.
-    pub read: Option<Arc<phone_causes::filed::NoticeText>>,
+    pub read: Option<Arc<card_words::filed::NoticeText>>,
     /// The plain text falls back to English, not to the app's chosen language.
     pub filed_in_english: bool,
     /// It's a sentence that the Fonso has said in its chat. It has three lines in bold type, and everything else two.
@@ -94,6 +94,8 @@ pub struct Row {
 pub struct Resolved {
     /// What its sender says to that.
     pub words: Option<Arc<str>>,
+    /// The same made from the service's phrases, if there are some.
+    pub read: Option<card_words::filed::Paragraphs>,
 }
 
 /// Something that a notice brings along.
@@ -207,6 +209,18 @@ pub enum Told {
     },
 }
 
+/// How far the notices of one computer are read with "Mark all read".
+///
+/// The page says it, and a tap on the words gives back what stood there when they were drawn. So a notice that comes while the finger is
+/// still down stays unread.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReadUpTo {
+    /// The computer.
+    pub computer: ComputerKey,
+    /// When the newest of all notices that it has served had changed last, by its own clock.
+    pub through: Millis,
+}
+
 /// The page.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Page {
@@ -214,6 +228,8 @@ pub struct Page {
     pub rows: Arc<[Arc<Row>]>,
     /// The first unread ones of them, three at most.
     pub first_unread: Arc<[Arc<Row>]>,
+    /// What "Mark all read" stands for: one for each computer with an unread notice among the [`rows`](Self::rows). Empty without one.
+    pub read_all: Arc<[ReadUpTo]>,
     /// There are older ones at a computer that can be asked.
     pub more: bool,
     /// A computer is being read for the first time, or older notices are on their way.
@@ -237,6 +253,8 @@ pub enum Does {
     Open(NoticeKey),
     /// They go back to the list.
     Back,
+    /// "Mark all read", with the [`Page::read_all`] that they saw.
+    ReadAll(Vec<ReadUpTo>),
     /// "Dismiss".
     Dismiss(NoticeKey),
     /// "Mute", for the notices like this one.

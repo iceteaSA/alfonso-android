@@ -8,9 +8,8 @@ text “Juniper wants to read the tide table for the handout.”  30,134 300x40
     30,134 300x40 in 2 lines Juniper wants to read the tide table for the handout.
 text “tides.example/harbour/october”  32,208 296x28
     59,212 269x20 tides.example/harbour/october
-text “You allowed it, Waiting for the Fonso to act on it., 2 min ago”  16,570 328x81
-    66,582 101x21 You allowed it
-    66,603 192.3x18 Waiting for the Fonso to act on it.
+text “You allowed it, 2 min ago”  16,588 328x63
+    66,600 101x21 You allowed it
     66,621 57.3x18 2 min ago
 text “Always allowed”  32,663 111.3x21
     32,663 111.3x21 Always allowed

@@ -1,0 +1,26 @@
+button “Back”  14,38 44x44
+heading “@cortexkit/plugin-browse-counted”  68,35.7 272x48.7
+    68,35.7 272x48.7 in 2 lines @cortexkit/plugin-browse-counted
+text “Plugin”  22,92 104.7x38
+    50,92 76.7x38 Plugin
+text “Verified first-party version, CortexKit”  22,132 123.7x34.7
+    42,132 103.7x34.7 CortexKit
+heading “@cortexkit/plugin-browse-counted”  22,175.7 316x84.7
+    22,175.7 316x84.7 in 2 lines @cortexkit/plugin-browse-counted
+text “A plugin with action counts.”  22,264.3 316x80.7
+    22,264.3 316x80.7 in 2 lines A plugin with action counts.
+text “@cortexkit/plugin-browse-counted”  22,350 316x74.7
+    22,350 316x74.7 in 2 lines @cortexkit/plugin-browse-counted
+text “Version 1.0.0”  24,436.7 146x34.7
+    24,436.7 146x34.7 Version 1.0.0
+text “Publisher, CortexKit”  32,499.3 296x74.3
+    32,499.3 103.7x34.7 Publisher
+    32,534 112x39.7 CortexKit
+text “Latest version, 1.0.0, published Oct 8, 2030”  32,580.7 296x114
+    32,580.7 157x34.7 Latest version
+    32,615.3 296x79.3 in 2 lines 1.0.0, published Oct 8, 2030
+text “Here, Not installed”  32,701.7 296x74.3
+    32,701.7 53x34.7 Here
+    32,736.3 152.7x39.7 Not installed
+heading “What it can do, WHAT IT CAN DO”  22,818 235.3x2
+    22,818 235.3x35.3 WHAT IT CAN DO

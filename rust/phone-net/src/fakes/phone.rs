@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use cortexkit_fed_client::{ClientStore as _, CredentialStore as _};
@@ -75,9 +75,12 @@ impl Drop for Folder {
     }
 }
 
-fn library(sent: &Arc<Sent>) -> Arc<LibraryStore> {
-    // A day in December 2026.
-    let clock = Arc::new(|| 1_798_000_000_000);
+/// A day in December 2026.
+const TODAY: i64 = 1_798_000_000_000;
+
+fn library(sent: &Arc<Sent>, time: &Arc<AtomicI64>) -> Arc<LibraryStore> {
+    let time = time.clone();
+    let clock = Arc::new(move || time.load(Ordering::Relaxed));
     Arc::new(LibraryStore::new(sent.clone(), clock))
 }
 
@@ -89,8 +92,11 @@ pub struct FakePhone {
     pub store: Arc<LibraryStore>,
     /// Everything that the driver has written into the record.
     pub record: Arc<Mutex<Vec<Line>>>,
+    /// The time of day by its own clock, in Unix milliseconds. It stands still.
+    time: Arc<AtomicI64>,
     key: Option<PublicKey>,
     service: RendezvousConfig,
+    signing_keys: crate::SigningKeys,
     sign_in: String,
     /// Where the computers on this machine are, each by its key. Neither a code nor a list can name such an address.
     found: Arc<Mutex<BTreeMap<String, String>>>,
@@ -114,13 +120,16 @@ impl FakePhone {
     pub fn empty(service: &FakeService, inside: &Path) -> Self {
         let folder = Arc::new(Folder::new(inside));
         let sent = Arc::new(folder.open().expect("a new store can be opened"));
+        let time = Arc::new(AtomicI64::new(TODAY));
         Self {
-            store: library(&sent),
+            store: library(&sent, &time),
             sent,
             record: Arc::default(),
+            time,
             key: None,
             service: RendezvousConfig::for_service(&service.url(), true)
                 .expect("it's the address of a service"),
+            signing_keys: service.signing_keys(),
             sign_in: service.url(),
             found: Arc::default(),
             folder,
@@ -141,9 +150,9 @@ impl FakePhone {
         // The files are free only when nobody has them open any more, this one included.
         let elsewhere = Folder::new(self.folder.0.parent().expect("it's in a folder"));
         for folder in [&elsewhere, &*self.folder] {
-            self.store = library(&self.sent);
+            self.store = library(&self.sent, &self.time);
             self.sent = Arc::new(open(folder).expect("the files are free"));
-            self.store = library(&self.sent);
+            self.store = library(&self.sent, &self.time);
         }
     }
 
@@ -155,6 +164,11 @@ impl FakePhone {
             let opened = key().and_then(|key| self.sent.unlock(key));
             opened.expect("it's the right key");
         }
+    }
+
+    /// Its clock goes on by so many milliseconds, as over days in a drawer.
+    pub fn passes(&self, milliseconds: i64) {
+        self.time.fetch_add(milliseconds, Ordering::Relaxed);
     }
 
     /// Signs in with this token, in place of an earlier one.
@@ -220,6 +234,7 @@ impl FakePhone {
         Parts {
             store: self.store.clone(),
             service: self.service.clone(),
+            signing_keys: self.signing_keys.clone(),
             sign_in: self.sign_in.clone(),
             more_addresses: Arc::new(move || lock(&found).values().cloned().collect()),
             record: Arc::new(move |line| lock(&record).push(line)),

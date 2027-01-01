@@ -2,11 +2,12 @@
 
 use std::time::Duration;
 
-use phone_core::{Away, Carries, ChangeEnd, Older, Order, Report, UnknownCause};
+use phone_core::{Away, Carries, ChangeEnd, Older, Order, PairingIdentity, Report, UnknownCause};
 use phone_net::fakes::{Offer, Reply, Seen};
 use phone_net::{Lacks, Line, LinkLine};
+use phone_wire::COMPUTER_PAGE_READ;
 use phone_wire::operations::{Kind, OPERATIONS};
-use phone_wire::services::{AFT, PREFRONTAL};
+use phone_wire::services::{AFT, CALLOSUM, PREFRONTAL};
 
 use crate::scene::*;
 
@@ -189,6 +190,47 @@ fn catalog_words_reach_the_core_again_when_only_the_words_change() {
 }
 
 #[test]
+fn the_recorded_call_language_catalog_enables_the_word() {
+    use phone_wire::services::{COLLICULUS, Extras, ServiceWords};
+    use serde_json::{Value, json};
+
+    let recorded: Value = serde_json::from_str(include_str!(
+        "../../../phone-call/fixtures/call-language-v1/catalog-provides.json"
+    ))
+    .unwrap();
+    let vectors: Value = serde_json::from_str(include_str!(
+        "../../fixtures/catalog-provides-v1/cases.json"
+    ))
+    .unwrap();
+    // The sample records only `provides`; place those words in a catalog module before sending it.
+    let mut module = vectors["cases"][2]["body"]["modules"][0].clone();
+    module["module_id"] = json!(COLLICULUS);
+    module["module_version"] = json!("0.2.18");
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    let send = |module: &Value| {
+        at.computer
+            .sends_catalog(serde_json::to_vec(&json!({"modules": [module]})).unwrap());
+    };
+    send(&module);
+    assert_eq!(scene.next(), Report::OperationsChanged(at.link));
+    scene.nothing();
+    module["provides"] = recorded["provides"].clone();
+    send(&module);
+
+    let heard = scene.next();
+    let Report::ServiceWords(session, words) = heard else {
+        panic!("the recorded word must reach core, not {heard:?}")
+    };
+    assert_eq!(session, at.session);
+    assert_eq!(
+        words,
+        ServiceWords::from([(COLLICULUS.into(), ["realtime-languages/v1".into()].into())])
+    );
+    assert!(Extras::of(&words).realtime_languages);
+}
+
+#[test]
 fn only_known_service_words_reach_the_core() {
     use phone_wire::services::{Extras, ServiceWords, WAKES_SLEEPING, Word, wakes_sleeping};
     use serde_json::{Value, json};
@@ -237,8 +279,53 @@ fn only_known_service_words_reach_the_core() {
             budget_screen: true,
             usage_steps_summary: true,
             deletes_elsewhere: true,
+            edits_keys: true,
+            names_copies: true,
+            realtime_languages: true,
+            mail_delivery: true,
+            mail_notices: true,
+            gmail_addresses: true,
+            computer_read: true,
         }
     );
+}
+
+#[test]
+fn pairing_page_offers_report_the_exact_link_pairing() {
+    let mut scene = Scene::still();
+    let another = scene.computer();
+    scene.phone.pairs(&another);
+    let computer = scene.computer();
+    let offer = Offer::Reads(CALLOSUM, COMPUTER_PAGE_READ);
+    computer.offers(&[offer]);
+    let key = scene.phone.pairs(&computer);
+    let pairing = scene
+        .phone
+        .store
+        .computers()
+        .unwrap()
+        .into_iter()
+        .find(|saved| saved.key == computer.key())
+        .unwrap()
+        .pairing;
+    let link = scene.connect(&key);
+    let session = scene.up(link);
+
+    let identity = Report::PairingIdentity(
+        session,
+        PairingIdentity {
+            peer: key,
+            pairing,
+            computer: computer.key().fingerprint(),
+            phone: scene.phone.key().fingerprint(),
+        },
+    );
+    assert_eq!(scene.next(), identity);
+    computer.offers(&[]);
+    assert_eq!(scene.next(), Report::OperationsChanged(link));
+    computer.offers(&[offer]);
+    assert_eq!(scene.next(), identity);
+    assert_eq!(scene.next(), Report::OperationsChanged(link));
 }
 
 /// A call of the wrong kind never arrives at a real computer, and nobody would know why. So the record says it.
@@ -261,6 +348,13 @@ fn the_record_says_what_a_computer_offers_differently() {
     });
     let all: Vec<Offer> = all.collect();
     at.computer.offers(&all);
+    let Report::PairingIdentity(session, identity) = scene.next() else {
+        panic!("the offered page has scoped SDK identity");
+    };
+    assert_eq!(session, at.session);
+    assert_eq!(identity.peer, at.key);
+    assert_eq!(identity.computer, at.computer.key().fingerprint());
+    assert_eq!(identity.phone, scene.phone.key().fingerprint());
     assert_eq!(scene.next(), Report::OperationsChanged(at.link));
     // The computer takes photos for questions and recordings, and says nothing about their bytes.
     let photos = Carries::PhotosForQuestions(None);
@@ -277,6 +371,7 @@ fn the_record_says_what_a_computer_offers_differently() {
         {
             false
         }
+        Offer::Reads(CALLOSUM, COMPUTER_PAGE_READ) => false,
         Offer::Changes(_, name) => *name != "page.bundle" && *name != "dnd.set",
         _ => true,
     });
@@ -285,7 +380,11 @@ fn the_record_says_what_a_computer_offers_differently() {
     other.push(Offer::Reads(PREFRONTAL, "something.else"));
     at.computer.offers(&other);
     assert_eq!(scene.next(), Report::OperationsChanged(at.link));
-    let changed = [("dnd.set", None), ("page.bundle", Some(Kind::Question))];
+    let changed = [
+        (COMPUTER_PAGE_READ, None),
+        ("dnd.set", None),
+        ("page.bundle", Some(Kind::Question)),
+    ];
     let expected = Lacks {
         services: vec![AFT],
         operations: changed.to_vec(),

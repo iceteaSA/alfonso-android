@@ -1,30 +1,25 @@
-button “Back”  14,30 44x44
-heading “Hire a Fonso”  111.3,42 97x19.7
-    111.3,42 97x19.7 Hire a Fonso
-heading “Runs on”  22,84 47.7x18
-    22,84 47.7x18 Runs on
-button “Runner, Model Runner”  16,107 288x63
-    32,119 41.3x18 Runner
-    32,137 101x21 Model Runner
-text “Needs OpenCode 2, which isn’t on studio.”  32,170 168.7x62
-    32,182 168.7x38 in 2 lines Needs OpenCode 2, which isn’t on studio.
-button “Install…, Needs OpenCode 2, which isn’t on studio., Install…”  212.7,184 75.3x34
-    225.7,193 49.3x16.3 Install…
-text “Only models Model Runner can run are listed.”  24,244 261.7x18
-    24,244 261.7x18 Only models Model Runner can run are listed.
-heading “Avatar”  22,276 38x18
-    22,276 38x18 Avatar
-button “Another”  16,299 288x62
-    239,320.7 49x19 Another
-heading “Works in”  22,373 51x18
-    22,373 51x18 Works in
-text “/Users/mila/harbour-walk”  16,396 288x50
-    32,410.7 187.7x21 /Users/mila/harbour-walk
-text “The project’s folders. It changes code through workers, as Juniper does.”  24,458 272x36
-    24,458 272x36 in 2 lines The project’s folders. It changes code through workers, as Juniper does.
-button “Cancel”  16,508 81.7x44
-    34,520 45.7x20 Cancel
-button “Hire Harbour-letters”, can't be pressed  107.7,508 196.3x44
-    138.7,520 134.7x20 Hire Harbour-letters
-text “Choose a model first.”  113.7,560 122.7x18
-    113.7,560 122.7x18 Choose a model first.
+button “Close”  14,30 44x44
+heading “New Fonso”  117.3,42 85x19.7
+    117.3,42 85x19.7 New Fonso
+text “Computer, studio”  16,80 288x29
+    32,73.7 71.3x21 Computer
+    249,74.7 39x19 studio
+text “It works in ~/harbour-walk on studio.”  24,121 212.7x18
+    24,121 212.7x18 It works in ~/harbour-walk on studio.
+field “What is it in charge of?, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,153 288x131
+    16,153 260x84 in 4 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,153 133.3x18 What is it in charge of?
+button “Kind, SWE head”  16,296 288x50
+    32,310.7 32.7x21 Kind
+    200.3,311.7 62.7x19 SWE head
+text “Needs OpenCode 2, which isn’t on studio.”  32,346 168.7x62
+    32,358 168.7x38 in 2 lines Needs OpenCode 2, which isn’t on studio.
+button “Install…, Needs OpenCode 2, which isn’t on studio., Install…”  212.7,360 75.3x34
+    225.7,369 49.3x16.3 Install…
+text “Reports to, Juniper”  16,408 288x50
+    32,422.7 75.3x21 Reports to
+    241.7,423.7 46.3x19 Juniper
+button “Hire Harbour-letters”, can't be pressed  16,496 288x52
+    87,511.7 146.3x21 Hire Harbour-letters
+text “Choose a model first.”  24,554 122.7x18
+    24,554 122.7x18 Choose a model first.

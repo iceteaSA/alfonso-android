@@ -1,0 +1,738 @@
+the scanner
+  title   Ajouter un ordinateur
+  text    Dirigez l’appareil photo vers le code affiché sur le nouvel ordinateur.
+  field   Scanner
+  button  Saisir plutôt le code
+  button  Annuler
+
+the camera is forbidden
+  title   Ajouter un ordinateur
+  text    Alfonso ne peut pas utiliser l’appareil photo. Autorisez l’accès à l’appareil photo dans Réglages ou saisissez le code.
+  button  Ouvrir Réglages
+  button  Saisir le code
+
+the digits
+  title   Ajouter un ordinateur
+  text    Saisissez les 12 chiffres affichés sur le nouvel ordinateur.
+  field   Digits
+  button  Continuer
+  button  Annuler
+
+looking
+  title   Ajouter un ordinateur
+  text    Recherche de l’ordinateur…
+  button  Annuler
+
+the same network
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  check   Ajouter
+  button  Ne pas ajouter
+
+another network
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    D’après CortexKit, le nouvel ordinateur se trouve aux environs de cette ville : Frankfurt, Germany. Ne l’ajoutez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Vos autres ordinateurs l’acceptent au bout de dix minutes. D’ici là, vous pouvez encore le retirer.
+  button  Ajouter quand même
+  button  Ne pas ajouter
+
+another network, no place
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    Ne l’ajoutez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Vos autres ordinateurs l’acceptent au bout de dix minutes. D’ici là, vous pouvez encore le retirer.
+  button  Ajouter quand même
+  button  Ne pas ajouter
+
+another network, only the country
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    CortexKit le voit dans ce pays : Germany. Ne l’ajoutez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Vos autres ordinateurs l’acceptent au bout de dix minutes. D’ici là, vous pouvez encore le retirer.
+  button  Ajouter quand même
+  button  Ne pas ajouter
+
+another network, after the first press
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    D’après CortexKit, le nouvel ordinateur se trouve aux environs de cette ville : Frankfurt, Germany. Ne l’ajoutez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Vos autres ordinateurs l’acceptent au bout de dix minutes. D’ici là, vous pouvez encore le retirer.
+  check   Appuyer encore pour l’ajouter
+  button  Ne pas ajouter
+
+the first computer of a phone, the same network
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  below   C’est le premier ordinateur de ce téléphone. Ce téléphone peut l’utiliser tout de suite et répondre à ses questions.
+  check   Ajouter
+  button  Ne pas ajouter
+
+the first computer of a phone, another network
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    Ne l’ajoutez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  below   C’est le premier ordinateur de ce téléphone. Ce téléphone peut l’utiliser au bout de dix minutes et répondre à ses questions. D’ici là, vous pouvez encore le retirer.
+  button  Ajouter quand même
+  button  Ne pas ajouter
+
+a very long name
+  title   Ajouter « The big old computer from the office on the second floor by the… » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    The big old computer from the office on the second floor by the window
+             allumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  check   Ajouter
+  button  Ne pas ajouter
+
+one computer
+  title   Ajouter « M » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  check   Ajouter
+  button  Ne pas ajouter
+
+one that can’t take the yes
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    den
+             allumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Pas de connexion avec server. Vous pourrez établir la connexion plus tard sur cet ordinateur.
+  check   Ajouter
+  button  Ne pas ajouter
+
+two that can’t take the yes
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Pas de connexion avec server et den. Vous pourrez établir la connexion plus tard sur chacun d’eux.
+  check   Ajouter
+  button  Ne pas ajouter
+
+none can take the yes
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  below   Ce téléphone peut l’utiliser tout de suite et répondre à ses questions.
+  below   Pas de connexion avec mac-studio, Test VM, server et den. Vous pourrez établir la connexion plus tard sur chacun d’eux.
+  check   Ajouter
+  button  Ne pas ajouter
+
+none can take the yes, another network
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    Ne l’ajoutez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  below   Ce téléphone peut l’utiliser au bout de dix minutes et répondre à ses questions. D’ici là, vous pouvez encore le retirer.
+  below   Pas de connexion avec mac-studio, Test VM, server et den. Vous pourrez établir la connexion plus tard sur chacun d’eux.
+  button  Ajouter quand même
+  button  Ne pas ajouter
+
+none can take the yes, it only gets connected
+  title   Connecter « Test Mac » à vos ordinateurs ?
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    Ne le connectez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  below   Ce téléphone peut l’utiliser au bout de dix minutes et répondre à ses questions.
+  below   Pas de connexion avec mac-studio, Test VM, server et den. Vous pourrez établir la connexion plus tard sur chacun d’eux.
+  button  Connecter quand même
+  button  Pas maintenant
+
+an earlier entry
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Il remplace l’ancienne entrée « Test VM ».
+  check   Ajouter
+  button  Ne pas ajouter
+
+only connect
+  title   Connecter « Test Mac » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  check   Connecter
+  button  Pas maintenant
+
+only connect, another network
+  title   Connecter « Test Mac » à vos ordinateurs ?
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    D’après CortexKit, le nouvel ordinateur se trouve aux environs de cette ville : Frankfurt, Germany. Ne le connectez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Vos autres ordinateurs l’acceptent au bout de dix minutes.
+  button  Connecter quand même
+  button  Pas maintenant
+
+only connect, another network, after the first press
+  title   Connecter « Test Mac » à vos ordinateurs ?
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    D’après CortexKit, le nouvel ordinateur se trouve aux environs de cette ville : Frankfurt, Germany. Ne le connectez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Vos autres ordinateurs l’acceptent au bout de dix minutes.
+  check   Appuyer encore pour le connecter
+  button  Pas maintenant
+
+only connect, only the country
+  title   Connecter « Test Mac » à vos ordinateurs ?
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    CortexKit le voit dans ce pays : Germany. Ne le connectez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Vos autres ordinateurs l’acceptent au bout de dix minutes.
+  button  Connecter quand même
+  button  Pas maintenant
+
+only connect, the first computer, another network
+  title   Connecter « Test Mac » à vos ordinateurs ?
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    Ne le connectez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  below   C’est le premier ordinateur de ce téléphone. Ce téléphone peut l’utiliser au bout de dix minutes et répondre à ses questions.
+  button  Connecter quand même
+  button  Pas maintenant
+
+the check is open
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  gray    Ajouter
+  button  Ne pas ajouter
+
+the check couldn’t reach the service
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  note    Ce téléphone ne peut pas joindre CortexKit.
+  check   Ajouter
+  button  Ne pas ajouter
+
+the device has no lock
+  title   Ajouter « Test Mac » à vos ordinateurs ?
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  note    Ce téléphone n’a pas de code et ne peut donc pas confirmer que c’est vous. Définissez-en d’abord un dans Réglages.
+  check   Ajouter
+  button  Ne pas ajouter
+
+adding
+  title   Ajout de « Test Mac »…
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  gray    Ajouter
+  button  Fermer
+
+adding, another network
+  title   Ajout de « Test Mac »…
+  strong  Il n’est pas sur le réseau de ce téléphone.
+  text    D’après CortexKit, le nouvel ordinateur se trouve aux environs de cette ville : Frankfurt, Germany. Ne l’ajoutez que si vous l’installez vous-même. Si quelqu’un vous a envoyé ce code, ne le faites pas.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Vos autres ordinateurs l’acceptent au bout de dix minutes. D’ici là, vous pouvez encore le retirer.
+  gray    Ajouter quand même
+  button  Fermer
+
+almost done
+  title   Ajout de « Test Mac »…
+  text    C’est presque terminé. Ce téléphone doit encore joindre CortexKit.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Vos autres ordinateurs l’acceptent au bout de dix minutes. D’ici là, vous pouvez encore le retirer.
+  gray    Ajouter quand même
+  button  Fermer
+
+connecting
+  title   Connexion de « Test Mac »…
+  text    Seulement s’il est à vous et que vous êtes en train de l’installer. Il est sur le réseau de ce téléphone.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  gray    Connecter
+  button  Fermer
+
+can connect
+  title   « Test Mac » peut maintenant se connecter
+  text    Sur l’ordinateur « Test Mac », appuyez maintenant sur « Continuer ». Il fonctionnera ensuite avec vos ordinateurs.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             se connecte quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  button  Terminé
+  button  Ouvrir « Test Mac »
+
+done
+  title   L’ordinateur « Test Mac » a été ajouté
+  text    Sur l’ordinateur « Test Mac », appuyez maintenant sur « Continuer ». Il fonctionnera ensuite avec vos ordinateurs.
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             se connecte quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  button  Terminé
+  button  Ouvrir « Test Mac »
+
+done, after “Continue”
+  title   L’ordinateur « Test Mac » a été ajouté
+  heading Il fonctionne avec
+     -    mac-studio
+             connecté
+     -    Test VM
+             se connecte quand il sera rallumé
+     -    den 0
+             l’accepte à 18:42
+     -    den 1
+             demande d’abord à quelqu’un sur place
+     -    den 2
+             doit d’abord être mis à jour
+     -    den 3
+             allumé
+     -    den 4
+             allumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  button  Terminé
+  button  Ouvrir « Test Mac »
+
+done, and four didn’t take it
+  title   L’ordinateur « Test Mac » a été ajouté
+  heading Il fonctionne avec
+     -    mac-studio
+             ne l’a pas accepté
+     -    Test VM
+             ne l’a pas accepté
+     -    den 0
+             ne l’a pas accepté
+     -    den 1
+             ne l’a pas accepté
+     -    den 2
+             allumé
+     -    den 3
+             allumé
+     -    den 4
+             allumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   mac-studio n’a pas accepté « Test Mac » : quelqu’un l’a retiré là-bas.
+  below   Test VM n’a pas accepté « Test Mac » : les deux ordinateurs sont déjà associés.
+  below   den 0 n’a pas accepté « Test Mac » : cela a pris trop de temps.
+  below   den 1 n’a pas accepté « Test Mac ».
+  button  Terminé
+  button  Ouvrir « Test Mac »
+
+done, the first computer, another network
+  title   L’ordinateur « Test Mac » a été ajouté
+  text    Sur l’ordinateur « Test Mac », appuyez maintenant sur « Continuer ».
+  below   Ce téléphone peut l’utiliser à partir de 18:42. D’ici là, vous pouvez encore le retirer.
+  button  Terminé
+  button  Retirer
+
+removing, the first computer
+  title   Retrait de « Test Mac »…
+  below   Ce téléphone peut l’utiliser à partir de 18:42.
+  button  Fermer
+  gray    Retirer
+
+done, another network
+  title   L’ordinateur « Test Mac » a été ajouté
+  text    Sur l’ordinateur « Test Mac », appuyez maintenant sur « Continuer ».
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             se connecte quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Il fonctionne avec vos autres ordinateurs à partir de 18:42. D’ici là, vous pouvez encore le retirer.
+  button  Terminé
+  button  Retirer
+
+removing
+  title   Retrait de « Test Mac »…
+  heading Il fonctionne avec
+     -    mac-studio
+             allumé
+     -    Test VM
+             se connecte quand il sera rallumé
+     -    Ce téléphone
+  below   Le nouvel ordinateur pourra alors utiliser vos sessions, vos clés enregistrées et vos Fonsos. Ce téléphone peut l’utiliser et répondre à ses questions. Alfonso affiche vos Fonsos sur le nouvel ordinateur.
+  below   Il fonctionne avec vos autres ordinateurs à partir de 18:42.
+  button  Fermer
+  gray    Retirer
+
+removed
+  title   L’ordinateur « Test Mac » a été retiré
+  text    Rien ne s’est passé sur vos ordinateurs.
+  button  Fermer
+
+NoMatch
+  title   Ajouter un ordinateur
+  text    Ce code ne correspond pas. Utilisez celui que le nouvel ordinateur affiche maintenant.
+  button  Scanner à nouveau
+  button  Fermer
+
+CodeOver
+  title   Ajouter un ordinateur
+  text    Ce code n’est plus valable. Le nouvel ordinateur en affiche un autre.
+  button  Scanner à nouveau
+  button  Fermer
+
+NoCode
+  title   Ajouter un ordinateur
+  text    Ce n’est pas un code pour ajouter un ordinateur. Utilisez celui que le nouvel ordinateur affiche.
+  button  Scanner à nouveau
+  button  Fermer
+
+OtherUse
+  title   Ajouter un ordinateur
+  text    Ce code sert à autre chose. Utilisez celui que le nouvel ordinateur affiche.
+  button  Scanner à nouveau
+  button  Fermer
+
+NoAnswer
+  title   Ajouter un ordinateur
+  text    Le nouvel ordinateur n’a pas répondu. Utilisez le code qu’il affiche maintenant.
+  button  Scanner à nouveau
+  button  Fermer
+
+TooManyWrong
+  title   Ajouter un ordinateur
+  text    Trop de codes ne correspondaient pas.
+  button  Scanner à nouveau
+  button  Fermer
+
+TooOften
+  title   Ajouter un ordinateur
+  text    Il y a eu trop de tentatives en peu de temps.
+  button  Scanner à nouveau
+  button  Fermer
+
+UpdateHere
+  title   Ajouter un ordinateur
+  text    Mettez Alfonso à jour sur ce téléphone. Utilisez ensuite le code que le nouvel ordinateur affiche.
+  button  Scanner à nouveau
+  button  Fermer
+
+UpdateThere
+  title   Ajouter un ordinateur
+  text    Le nouvel ordinateur a besoin d’une version plus récente de CortexKit.
+  button  Scanner à nouveau
+  button  Fermer
+
+Full
+  title   Ajouter un ordinateur
+  text    Votre compte a atteint son nombre maximal d’ordinateurs. Retirez-en d’abord un.
+  button  Scanner à nouveau
+  button  Fermer
+
+Elsewhere
+  title   Ajouter un ordinateur
+  text    « Test Mac » appartient à un autre compte. Retirez-le d’abord de ce compte.
+  button  Scanner à nouveau
+  button  Fermer
+
+Here
+  title   Ajouter un ordinateur
+  text    « Test Mac » est déjà dans votre compte.
+  button  Scanner à nouveau
+  button  Fermer
+
+KeyRetired
+  title   Ajouter un ordinateur
+  text    Impossible d’ajouter l’ordinateur « Test Mac » de cette façon. Recommencez sur le nouvel ordinateur.
+  button  Scanner à nouveau
+  button  Fermer
+
+Deleting
+  title   Ajouter un ordinateur
+  text    Votre compte est en cours de suppression. Arrêtez d’abord la suppression.
+  button  Scanner à nouveau
+  button  Fermer
+
+ThreeFar
+  title   Ajouter un ordinateur
+  text    Vous avez ajouté trois ordinateurs d’autres réseaux au cours des dernières 24 heures.
+  button  Scanner à nouveau
+  button  Fermer
+
+SignedOut
+  title   Ajouter un ordinateur
+  text    Connectez-vous d’abord. Utilisez ensuite le code encore une fois.
+  button  Scanner à nouveau
+  button  Fermer
+
+NoKey
+  title   Ajouter un ordinateur
+  text    Ce téléphone ne peut encore rien approuver pour votre compte.
+  button  Scanner à nouveau
+  button  Fermer
+
+SwitchedOff
+  title   Ajouter un ordinateur
+  text    Il n’est pas encore possible d’ajouter ainsi des ordinateurs à votre compte.
+  button  Scanner à nouveau
+  button  Fermer
+
+Busy
+  title   Ajouter un ordinateur
+  text    CortexKit ne peut pas ajouter d’ordinateur pour le moment.
+  button  Scanner à nouveau
+  button  Fermer
+
+NotReached
+  title   Ajouter un ordinateur
+  text    Ce téléphone ne peut pas joindre CortexKit.
+  button  Scanner à nouveau
+  button  Fermer
+
+Refused
+  title   Ajouter un ordinateur
+  text    CortexKit a refusé. Recommencez avec un nouveau code.
+  button  Scanner à nouveau
+  button  Fermer
+
+AccountNotAccepted
+  title   Ajouter un ordinateur
+  text    « Test Mac » n’a pas accepté le compte. Recommencez sur le nouvel ordinateur.
+  button  Scanner à nouveau
+  button  Fermer
+
+Storage
+  title   Ajouter un ordinateur
+  text    « Test Mac » n’a pas pu l’enregistrer. Vérifiez si son disque est plein.
+  button  Scanner à nouveau
+  button  Fermer
+
+NotStoredHere
+  title   Ajouter un ordinateur
+  text    Ce téléphone n’a pas pu l’enregistrer. Vérifiez s’il reste de l’espace.
+  button  Scanner à nouveau
+  button  Fermer
+
+NoScreenLock
+  title   Ajouter un ordinateur
+  text    Ce téléphone n’a pas de code et ne peut donc pas confirmer que c’est vous. Définissez-en d’abord un dans Réglages.
+  button  Scanner à nouveau
+  button  Fermer
+
+TooLong
+  title   Ajouter un ordinateur
+  text    Cela a pris trop de temps. Le nouvel ordinateur affiche un nouveau code.
+  button  Scanner à nouveau
+  button  Fermer
+
+NotConfirmed
+  title   Ajouter un ordinateur
+  text    L’ordinateur « Test Mac » n’a pas été ajouté. Sa confirmation n’est pas arrivée à temps.
+  button  Scanner à nouveau
+  button  Fermer
+
+NotConfirmedConnect
+  title   Ajouter un ordinateur
+  text    L’ordinateur « Test Mac » n’a pas été connecté. Sa confirmation n’est pas arrivée à temps.
+  button  Scanner à nouveau
+  button  Fermer
+
+AddedUnknown
+  title   Ajouter un ordinateur
+  text    On ignore si l’ordinateur « Test Mac » a été ajouté. Regardez la liste de vos ordinateurs.
+  button  Scanner à nouveau
+  button  Fermer
+
+ConnectedUnknown
+  title   Ajouter un ordinateur
+  text    On ignore si « Test Mac » peut se connecter. Regardez la liste de vos ordinateurs.
+  button  Scanner à nouveau
+  button  Fermer
+
+RemovedUnknown
+  title   Ajouter un ordinateur
+  text    On ignore si l’ordinateur « Test Mac » a été retiré. Regardez la liste de vos ordinateurs.
+  button  Scanner à nouveau
+  button  Fermer
+
+NotListed
+  title   Ajouter un ordinateur
+  text    On ignore l’état actuel de l’ordinateur « Test Mac ». Regardez la liste de vos ordinateurs.
+  button  Scanner à nouveau
+  button  Fermer
+
+SignInFirst
+  title   Ajouter un ordinateur
+  text    Connectez-vous d’abord.
+  button  Scanner à nouveau
+  button  Fermer
+
+NotNow
+  title   Ajouter un ordinateur
+  text    CortexKit ne peut pas le faire pour le moment. Réessayez plus tard.
+  button  Scanner à nouveau
+  button  Fermer
+
+Joined
+  title   Ajouter un ordinateur
+  text    « Test Mac » est maintenant dans votre compte. Retirez-le dans la liste de vos ordinateurs.
+  button  Scanner à nouveau
+  button  Fermer
+
+when to try again
+  title   Ajouter un ordinateur
+  text    Réessayez à 18:42.
+  text    Réessayez demain à 08:42.
+  text    Réessayez plus tard.
+  text    Ou faites-le sur le même réseau.
+  button  Scanner à nouveau
+  button  Fermer
+
+a full account
+  title   Ajouter un ordinateur
+  text    Votre compte a atteint son nombre maximal d’ordinateurs. Retirez-en d’abord un.
+  button  Ouvrir la liste des ordinateurs
+  button  Fermer
+
+signed out
+  title   Ajouter un ordinateur
+  text    Connectez-vous d’abord. Utilisez ensuite le code encore une fois.
+  button  Se connecter
+  button  Fermer
+
+the card on another device
+  title   Un ordinateur a été ajouté
+  text    « Test Mac » est dans votre compte. L’autorisation a été donnée sur « Juniper’s iPhone ».
+  text    Il fonctionne avec vos autres ordinateurs à partir de 18:42.
+  button  Ce n’était pas moi : le retirer
+  button  Terminé
+
+the card, nothing was sent
+  title   Un ordinateur a été ajouté
+  text    « Test Mac » est dans votre compte.
+  text    Il fonctionne avec vos autres ordinateurs à partir de 18:42.
+  note    Ce téléphone ne l’a pas encore retiré. Vous pouvez réessayer.
+  button  Ce n’était pas moi : le retirer
+  button  Terminé
+
+the card, the answer got lost
+  title   Un ordinateur a été ajouté
+  text    « Test Mac » est dans votre compte.
+  text    Il fonctionne avec vos autres ordinateurs à partir de 18:42.
+  text    On ignore encore s’il a été retiré. Vous pouvez réessayer.
+  note    Ce téléphone ne peut pas joindre CortexKit.
+  button  Ce n’était pas moi : le retirer
+  button  Terminé

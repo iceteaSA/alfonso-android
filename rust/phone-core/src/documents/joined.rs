@@ -10,6 +10,7 @@ use std::sync::atomic::Ordering;
 use std::sync::mpsc::Sender;
 
 use phone_changes::{Answer as Said, Order as Sequence};
+use phone_chat::phone_display::Spot;
 use phone_chat::{Copied, RowCopy};
 use phone_colors::Language;
 use phone_documents::{
@@ -25,9 +26,9 @@ use super::folder::{self, FOLDER};
 use super::player::{Stands, Video, Videos};
 use super::reading::{self, COPY_LIVES, IsOver, WriteText};
 use super::{
-    Bench, CopyIs, DocumentNews, DocumentText, DocumentWork, Offers, OnDocument, PictureShows,
-    Place, RowShows, RowsFrom, RowsNews, Shown, ShownVersion, TextColors, TextNumber, TextRows,
-    TextStands, is_a_name,
+    Begins, Bench, CopyIs, DocumentNews, DocumentText, DocumentWork, Offers, OnDocument,
+    PictureShows, Place, RowShows, RowsFrom, RowsNews, Shown, ShownVersion, TextColors, TextNumber,
+    TextRows, TextStands, is_a_name,
 };
 use crate::calls::Call;
 use crate::chatting::SeenComputer;
@@ -72,6 +73,8 @@ struct OpenPage {
     /// `None` for what "Show all" has opened. The rules know nothing of that.
     source: Option<Source>,
     whole: Option<Whole>,
+    /// For a file that the page of a call has named.
+    in_call: Option<InCall>,
     copied: Option<Copied>,
     text: Option<OpenText>,
     copy: CopyIs,
@@ -81,6 +84,14 @@ struct OpenPage {
     /// The screen has nothing of it.
     is_new: bool,
     is_over: IsOver,
+}
+
+/// What the page of a call knows of a file that it names.
+pub(crate) struct InCall {
+    /// The folder, for the head of the page.
+    pub folder: String,
+    /// Where the tap leads. `None` for the file as a whole.
+    pub spot: Option<Spot>,
 }
 
 /// What "Show all" opens.
@@ -430,6 +441,8 @@ impl Documenting {
                 };
                 self.list.push(if is_a_change {
                     ForDriver::Change {
+                        report_handoff: false,
+                        session: None,
                         change: ChangeNumber(look.0),
                         computer,
                         sequence: Sequence::PAGES,
@@ -918,6 +931,7 @@ impl Documenting {
         number: PageNumber,
         opening: Opening,
         words: Option<Arc<str>>,
+        in_call: Option<InCall>,
         now: Now,
     ) {
         self.closes(now);
@@ -926,6 +940,7 @@ impl Documenting {
             page: None,
             source: Some(opening.source.clone()),
             whole: None,
+            in_call,
             copied: None,
             text: None,
             copy: CopyIs::None,
@@ -973,6 +988,7 @@ impl Documenting {
             page: Some(page),
             source: None,
             whole: Some(whole),
+            in_call: None,
             copied: None,
             text: None,
             copy: CopyIs::None,
@@ -1206,6 +1222,17 @@ impl Documenting {
                 ..
             }
         );
+        let at = match &open.in_call {
+            Some(call) => Begins {
+                line: call.spot.as_ref().map(|spot| spot.line),
+                is_of_a_call: true,
+                found: (call.spot.as_ref()).and_then(|spot| Some(spot.found.as_deref()?.into())),
+            },
+            None => Begins {
+                line,
+                ..Begins::default()
+            },
+        };
         let language = language_of(open.source.as_ref(), open.whole.as_ref(), page);
         let language = language.filter(|_| !is_change);
         self.last_text += 1;
@@ -1234,7 +1261,7 @@ impl Documenting {
             text: self.last_text,
             path,
             is_markdown,
-            line,
+            at,
             is_over,
         });
     }
@@ -1311,6 +1338,31 @@ impl Documenting {
         }
     }
 
+    /// The open document can be handed out as shown, not merely downloaded or identified.
+    pub fn ready_for_a_read(&self) -> Option<PageNumber> {
+        let open = self.open.as_ref()?;
+        let State::Ready {
+            kind,
+            growing: false,
+            ..
+        } = open.page.as_ref()?.state
+        else {
+            return None;
+        };
+        match kind {
+            Kind::Markdown | Kind::Text | Kind::Change => self.shown_version()?,
+            Kind::Picture { .. } | Kind::Pdf | Kind::Video => return Some(open.number),
+            Kind::Other(_) | Kind::AppPackage => return None,
+        };
+        Some(open.number)
+    }
+
+    pub fn shows_again(&mut self) {
+        if let Some(open) = &mut self.open {
+            open.has_news = true;
+        }
+    }
+
     pub fn has_news(&self) -> bool {
         (self.open.as_ref()).is_some_and(|open| open.has_news && open.page.is_some())
     }
@@ -1340,6 +1392,7 @@ impl Documenting {
             number: open.number,
             is_whole: std::mem::take(&mut open.is_new),
             page,
+            folder: open.in_call.as_ref().map(|call| call.folder.clone()),
             offers,
             copy: open.copy.clone(),
             text,

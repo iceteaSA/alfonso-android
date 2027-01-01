@@ -30,42 +30,50 @@ public final class InFeaturesSecretsPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSecretsPage list() { return list(new io.cortexkit.alfonso.bridge.flat.InSecretsPage()); }
   public io.cortexkit.alfonso.bridge.flat.InSecretsPage list(io.cortexkit.alfonso.bridge.flat.InSecretsPage obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean listSame() { int o = __offset(6); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String search() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer searchAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer searchInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold vaultHolds(int j) { return vaultHolds(new io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold vaultHolds(io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int vaultHoldsLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold.Vector vaultHoldsVector() { return vaultHoldsVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold.Vector vaultHoldsVector(io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean vaultHoldsSame() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String search() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer searchAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer searchInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
   public io.cortexkit.alfonso.bridge.flat.InSecretsSheet sheet() { return sheet(new io.cortexkit.alfonso.bridge.flat.InSecretsSheet()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsSheet sheet(io.cortexkit.alfonso.bridge.flat.InSecretsSheet obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean sheetSame() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsSheet sheet(io.cortexkit.alfonso.bridge.flat.InSecretsSheet obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean sheetSame() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso fonsos(int j) { return fonsos(new io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso fonsos(io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso obj, int j) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int fonsosLength() { int o = __offset(14); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso fonsos(io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int fonsosLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso.Vector fonsosVector() { return fonsosVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso.Vector fonsosVector(io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso.Vector obj) { int o = __offset(14); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean fonsosSame() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso.Vector fonsosVector(io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean fonsosSame() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName computers(int j) { return computers(new io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName(), j); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName computers(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName obj, int j) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int computersLength() { int o = __offset(18); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName computers(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName obj, int j) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int computersLength() { int o = __offset(22); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector computersVector() { return computersVector(new io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector computersVector(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector obj) { int o = __offset(18); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean computersSame() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector computersVector(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndComputerName.Vector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean computersSame() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalNotHere cantSign() { return cantSign(new io.cortexkit.alfonso.bridge.flat.InApprovalNotHere()); }
-  public io.cortexkit.alfonso.bridge.flat.InApprovalNotHere cantSign(io.cortexkit.alfonso.bridge.flat.InApprovalNotHere obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalNotHere cantSign(io.cortexkit.alfonso.bridge.flat.InApprovalNotHere obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere cantSignBeside(int j) { return cantSignBeside(new io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere(), j); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere cantSignBeside(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere obj, int j) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int cantSignBesideLength() { int o = __offset(24); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere cantSignBeside(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int cantSignBesideLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere.Vector cantSignBesideVector() { return cantSignBesideVector(new io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere.Vector cantSignBesideVector(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere.Vector obj) { int o = __offset(24); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean cantSignBesideSame() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere.Vector cantSignBesideVector(io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean cantSignBesideSame() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InProgramsLine savedPrograms(int j) { return savedPrograms(new io.cortexkit.alfonso.bridge.flat.InProgramsLine(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InProgramsLine savedPrograms(io.cortexkit.alfonso.bridge.flat.InProgramsLine obj, int j) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int savedProgramsLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsLine savedPrograms(io.cortexkit.alfonso.bridge.flat.InProgramsLine obj, int j) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int savedProgramsLength() { int o = __offset(32); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InProgramsLine.Vector savedProgramsVector() { return savedProgramsVector(new io.cortexkit.alfonso.bridge.flat.InProgramsLine.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InProgramsLine.Vector savedProgramsVector(io.cortexkit.alfonso.bridge.flat.InProgramsLine.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean savedProgramsSame() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsLine.Vector savedProgramsVector(io.cortexkit.alfonso.bridge.flat.InProgramsLine.Vector obj) { int o = __offset(32); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean savedProgramsSame() { int o = __offset(34); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesSecretsPage(FlatBufferBuilder builder,
       int listOffset,
       boolean listSame,
+      int vaultHoldsOffset,
+      boolean vaultHoldsSame,
       int searchOffset,
       int sheetOffset,
       boolean sheetSame,
@@ -78,7 +86,7 @@ public final class InFeaturesSecretsPage extends Table {
       boolean cantSignBesideSame,
       int savedProgramsOffset,
       boolean savedProgramsSame) {
-    builder.startTable(14);
+    builder.startTable(16);
     InFeaturesSecretsPage.addSavedPrograms(builder, savedProgramsOffset);
     InFeaturesSecretsPage.addCantSignBeside(builder, cantSignBesideOffset);
     InFeaturesSecretsPage.addCantSign(builder, cantSignOffset);
@@ -86,42 +94,48 @@ public final class InFeaturesSecretsPage extends Table {
     InFeaturesSecretsPage.addFonsos(builder, fonsosOffset);
     InFeaturesSecretsPage.addSheet(builder, sheetOffset);
     InFeaturesSecretsPage.addSearch(builder, searchOffset);
+    InFeaturesSecretsPage.addVaultHolds(builder, vaultHoldsOffset);
     InFeaturesSecretsPage.addList(builder, listOffset);
     InFeaturesSecretsPage.addSavedProgramsSame(builder, savedProgramsSame);
     InFeaturesSecretsPage.addCantSignBesideSame(builder, cantSignBesideSame);
     InFeaturesSecretsPage.addComputersSame(builder, computersSame);
     InFeaturesSecretsPage.addFonsosSame(builder, fonsosSame);
     InFeaturesSecretsPage.addSheetSame(builder, sheetSame);
+    InFeaturesSecretsPage.addVaultHoldsSame(builder, vaultHoldsSame);
     InFeaturesSecretsPage.addListSame(builder, listSame);
     return InFeaturesSecretsPage.endInFeaturesSecretsPage(builder);
   }
 
-  public static void startInFeaturesSecretsPage(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startInFeaturesSecretsPage(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(0, listOffset, 0); }
   public static void addListSame(FlatBufferBuilder builder, boolean listSame) { builder.addBoolean(1, listSame, false); }
-  public static void addSearch(FlatBufferBuilder builder, int searchOffset) { builder.addOffset(2, searchOffset, 0); }
-  public static void addSheet(FlatBufferBuilder builder, int sheetOffset) { builder.addOffset(3, sheetOffset, 0); }
-  public static void addSheetSame(FlatBufferBuilder builder, boolean sheetSame) { builder.addBoolean(4, sheetSame, false); }
-  public static void addFonsos(FlatBufferBuilder builder, int fonsosOffset) { builder.addOffset(5, fonsosOffset, 0); }
+  public static void addVaultHolds(FlatBufferBuilder builder, int vaultHoldsOffset) { builder.addOffset(2, vaultHoldsOffset, 0); }
+  public static int createVaultHoldsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startVaultHoldsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addVaultHoldsSame(FlatBufferBuilder builder, boolean vaultHoldsSame) { builder.addBoolean(3, vaultHoldsSame, false); }
+  public static void addSearch(FlatBufferBuilder builder, int searchOffset) { builder.addOffset(4, searchOffset, 0); }
+  public static void addSheet(FlatBufferBuilder builder, int sheetOffset) { builder.addOffset(5, sheetOffset, 0); }
+  public static void addSheetSame(FlatBufferBuilder builder, boolean sheetSame) { builder.addBoolean(6, sheetSame, false); }
+  public static void addFonsos(FlatBufferBuilder builder, int fonsosOffset) { builder.addOffset(7, fonsosOffset, 0); }
   public static int createFonsosVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFonsosVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addFonsosSame(FlatBufferBuilder builder, boolean fonsosSame) { builder.addBoolean(6, fonsosSame, false); }
-  public static void addComputers(FlatBufferBuilder builder, int computersOffset) { builder.addOffset(7, computersOffset, 0); }
+  public static void addFonsosSame(FlatBufferBuilder builder, boolean fonsosSame) { builder.addBoolean(8, fonsosSame, false); }
+  public static void addComputers(FlatBufferBuilder builder, int computersOffset) { builder.addOffset(9, computersOffset, 0); }
   public static int createComputersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startComputersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addComputersSame(FlatBufferBuilder builder, boolean computersSame) { builder.addBoolean(8, computersSame, false); }
-  public static void addCantSign(FlatBufferBuilder builder, int cantSignOffset) { builder.addOffset(9, cantSignOffset, 0); }
-  public static void addCantSignBeside(FlatBufferBuilder builder, int cantSignBesideOffset) { builder.addOffset(10, cantSignBesideOffset, 0); }
+  public static void addComputersSame(FlatBufferBuilder builder, boolean computersSame) { builder.addBoolean(10, computersSame, false); }
+  public static void addCantSign(FlatBufferBuilder builder, int cantSignOffset) { builder.addOffset(11, cantSignOffset, 0); }
+  public static void addCantSignBeside(FlatBufferBuilder builder, int cantSignBesideOffset) { builder.addOffset(12, cantSignBesideOffset, 0); }
   public static int createCantSignBesideVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startCantSignBesideVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addCantSignBesideSame(FlatBufferBuilder builder, boolean cantSignBesideSame) { builder.addBoolean(11, cantSignBesideSame, false); }
-  public static void addSavedPrograms(FlatBufferBuilder builder, int savedProgramsOffset) { builder.addOffset(12, savedProgramsOffset, 0); }
+  public static void addCantSignBesideSame(FlatBufferBuilder builder, boolean cantSignBesideSame) { builder.addBoolean(13, cantSignBesideSame, false); }
+  public static void addSavedPrograms(FlatBufferBuilder builder, int savedProgramsOffset) { builder.addOffset(14, savedProgramsOffset, 0); }
   public static int createSavedProgramsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSavedProgramsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addSavedProgramsSame(FlatBufferBuilder builder, boolean savedProgramsSame) { builder.addBoolean(13, savedProgramsSame, false); }
+  public static void addSavedProgramsSame(FlatBufferBuilder builder, boolean savedProgramsSame) { builder.addBoolean(15, savedProgramsSame, false); }
   public static int endInFeaturesSecretsPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
-    builder.required(o, 8);  // search
+    builder.required(o, 12);  // search
     return o;
   }
 

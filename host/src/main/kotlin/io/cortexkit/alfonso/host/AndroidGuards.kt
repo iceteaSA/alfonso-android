@@ -16,9 +16,13 @@ import android.os.Bundle
 internal class AndroidGuards(private val application: Application, private val signals: PhoneSignals) {
     private val lock = application.getSystemService(KeyguardManager::class.java)
 
+    /** See [Host.rests]. */
+    @Volatile var isResting = false
+
     private val display = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) = when (intent.action) {
-            Intent.ACTION_USER_PRESENT -> signals.lockIsOpen()
+        override fun onReceive(context: Context, intent: Intent) = when {
+            isResting -> Unit
+            intent.action == Intent.ACTION_USER_PRESENT -> signals.lockIsOpen()
             // Without a screen lock, a dark display keeps nobody from using the app, so there is nothing to tell.
             else -> if (lock.isDeviceSecure) signals.displayIsDark() else Unit
         }
@@ -27,6 +31,7 @@ internal class AndroidGuards(private val application: Application, private val s
     private val screens = object : Application.ActivityLifecycleCallbacks {
         /** Android's question about a permission lies over the screen, and so do the settings. After both, this comes. */
         override fun onActivityResumed(activity: Activity) {
+            if (isResting) return
             signals.localNetworkIs(isLocalNetworkAllowed())
             looksAtTheLock()
         }
@@ -41,7 +46,7 @@ internal class AndroidGuards(private val application: Application, private val s
 
     /** A call can bring the app to the front over a closed lock. */
     private fun looksAtTheLock() {
-        if (!lock.isKeyguardLocked) signals.lockIsOpen()
+        if (!isResting && !lock.isKeyguardLocked) signals.lockIsOpen()
     }
 
     fun listen() {

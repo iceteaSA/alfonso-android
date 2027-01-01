@@ -327,7 +327,9 @@ internal class OpenPages(
 
     /** This one has come into the middle of the dock, above which the board is seen. The core shows its page, and chooses it when it stays there. */
     fun passes(fonso: FonsoId) {
-        if (isChosen(fonso)) return
+        // The dock also turns by itself to whoever was asked for, for example when an alert has opened their chat. The core knows that already. Told once
+        // more, it would show the board, and the rows that the chat waits for would never come.
+        if (isChosen(fonso) || fonso == asked) return
         asks(fonso)
         core.send(Kind.Dock(DockCommand.Passes(fonso)))
         shown = Needs.OfCore(Kind.Show(View.Fonso(fonso)))

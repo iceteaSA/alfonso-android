@@ -51,6 +51,7 @@ import io.cortexkit.alfonso.ui.Sheet
 import io.cortexkit.alfonso.ui.SheetTop
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
+import io.cortexkit.alfonso.ui.SpokenFields
 import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.clock
@@ -98,7 +99,7 @@ private fun Bar.canBeSent() = !toSend.isNothing
 // ---- What lies over the document ----
 
 @Composable
-internal fun NoteSheets(notes: Notes, noting: Noting, around: AroundPaper, does: (OnPaper) -> Unit) {
+internal fun NoteSheets(notes: Notes, noting: Noting, around: AroundPaper, does: (OnPaper) -> Unit, speaks: SpokenFields<InNote>?) {
     val note: (OnNotes) -> Unit = { does(OnPaper.Notes(it)) }
     when (val sheet = noting.sheet) {
         null -> Unit
@@ -108,8 +109,8 @@ internal fun NoteSheets(notes: Notes, noting: Noting, around: AroundPaper, does:
             when {
                 // It has gone meanwhile: discarded on another device, or the document is about another review.
                 row == null -> LaunchedEffect(Unit) { noting.closes() }
-                row.stands == Stands.Draft -> WriteSheet(notes, row, noting, around, note)
-                else -> NoteSheet(notes, row, noting, around, note)
+                row.stands == Stands.Draft -> WriteSheet(notes, row, noting, around, note, speaks)
+                else -> NoteSheet(notes, row, noting, around, note, speaks)
             }
         }
         is OpenSheet.AVersion -> VersionSheet(notes, sheet, noting, around, note)
@@ -164,7 +165,7 @@ internal fun quoteOf(row: Note, isWhole: Boolean = false) = row.quote?.let { quo
 private val kinds = listOf(Writes.Comment to Kind.Comment, Writes.Question to Kind.Question, Writes.Change to Kind.Change)
 
 @Composable
-private fun WriteSheet(notes: Notes, row: Note, noting: Noting, around: AroundPaper, does: (OnNotes) -> Unit) {
+private fun WriteSheet(notes: Notes, row: Note, noting: Noting, around: AroundPaper, does: (OnNotes) -> Unit, speaks: SpokenFields<InNote>?) {
     val title = say(R.string.note_title)
     // Everything that is typed is with the core already, so nothing asks before the sheet closes.
     Sheet(noting::closes, title, top = {
@@ -187,7 +188,7 @@ private fun WriteSheet(notes: Notes, row: Note, noting: Noting, around: AroundPa
             Field(
                 say(R.string.note_new_wording), FromCore(opening, row.edition, wording), { text, edition -> does(OnNotes.Typed(InNote.Wording(row.key), edition, text)) },
                 note = say(R.string.note_wording_hint), wrong = problem.takeIf { (row.problem as? Problem.TooLong)?.what == io.cortexkit.alfonso.bridge.notes.TooLong.Wording },
-                isLong = true, isFirst = true,
+                isLong = true, isFirst = true, speaks = speaks?.into(InNote.Wording(row.key)),
             )
         }
         val isWhy = wording != null
@@ -197,6 +198,7 @@ private fun WriteSheet(notes: Notes, row: Note, noting: Noting, around: AroundPa
                 say(if (isWhy) R.string.note_why else R.string.note_title), FromCore(opening, row.edition, row.text), { text, edition -> does(OnNotes.Typed(InNote.Words(row.key), edition, text)) },
                 hint = if (isWhy) null else say(if (row.kind == Kind.Question) R.string.note_hint_question else R.string.note_hint),
                 wrong = problem.takeIf { !isWhy || (row.problem as? Problem.TooLong)?.what != io.cortexkit.alfonso.bridge.notes.TooLong.Wording }, isLong = true, isLabelSeen = isWhy, isFirst = !isWhy,
+                speaks = speaks?.into(InNote.Words(row.key)),
             )
         }
         NoteWords.kept(notes.news.about.kept)?.let { SmallWords(say(it)) }
@@ -209,12 +211,12 @@ private fun openingOf(notes: Notes): Long = notes.news.number
 // ---- A note that was sent, with its answers ----
 
 @Composable
-private fun NoteSheet(notes: Notes, row: Note, noting: Noting, around: AroundPaper, does: (OnNotes) -> Unit) {
+private fun NoteSheet(notes: Notes, row: Note, noting: Noting, around: AroundPaper, does: (OnNotes) -> Unit, speaks: SpokenFields<InNote>?) {
     // Said again when something new comes while it's open.
     LaunchedEffect(row.key, row.isNew) { if (row.isNew) does(OnNotes.Saw(row.key)) }
     val title = say(NoteWords.kind(row.kind))
     val isOpen = (row.ownMark?.state ?: row.mark.state) == State.Open
-    val answering = rememberSaveable(row.key.text, saver = Answering.Saver) { Answering(newId().text, false) }
+    val answering = rememberSaveable(row.key.text, saver = Answering.Saver) { Answering(row.freeAnswer(null), false) }
     Sheet(noting::closes, title, top = {
         SheetTop(
             title, { Button44(say(R.string.page_close), noting::closes) },
@@ -243,6 +245,8 @@ private fun NoteSheet(notes: Notes, row: Note, noting: Noting, around: AroundPap
         for (answer in row.answers) {
             // The words that stand in the field aren't said twice.
             if (answer.draft != null && answer.draft?.text == answering.draft) continue
+            // It has no words yet, and there's nothing to read. The field takes it when it's free again.
+            if (answer.isBlankDraft()) continue
             SaidCard(answer.author == Author.Person, authorOf(NoteWords.author(answer, around.fonso), answer.at)) {
                 Paragraph(own(answer.text), Letters.Body)
                 answer.problem?.let { Paragraph(say(NoteWords.problem(it, around.computer)), Letters.Small, Tone.Brick) }
@@ -255,7 +259,7 @@ private fun NoteSheet(notes: Notes, row: Note, noting: Noting, around: AroundPap
         }
         if (row.canAnswer) {
             val written = row.answers.firstOrNull { it.draft?.text == answering.draft }
-            key(answering.draft) { Answer(notes, row, written, answering, does) }
+            key(answering.draft) { Answer(notes, row, written, answering, does, speaks) }
             SmallWords(say(NoteWords.goesAlong(around.fonso)))
         }
     }
@@ -289,8 +293,8 @@ private class Answering(draft: String, isEditing: Boolean) {
         isEditing = true
     }
 
-    fun next() {
-        draft = newId().text
+    fun next(free: String) {
+        draft = free
         isEditing = false
     }
 
@@ -299,10 +303,25 @@ private class Answering(draft: String, isEditing: Boolean) {
     }
 }
 
+private fun AnswerRow.isBlankDraft() = draft != null && stands == Stands.Draft && text.isBlank()
+
+/**
+ * The draft for the next answer. One without words is only there because something was said for it that isn't text yet, so the person finds that again.
+ *
+ * @param without the one that is just being left.
+ */
+private fun Note.freeAnswer(without: String?): String = (answers.firstOrNull { it.isBlankDraft() && it.draft?.text != without }?.draft ?: newId()).text
+
 @Composable
-private fun Answer(notes: Notes, row: Note, written: AnswerRow?, answering: Answering, does: (OnNotes) -> Unit) {
+private fun Answer(notes: Notes, row: Note, written: AnswerRow?, answering: Answering, does: (OnNotes) -> Unit, speaks: SpokenFields<InNote>?) {
     val id = DraftId(answering.draft)
     var hasBegun by rememberSaveable { mutableStateOf(written != null) }
+    // The core knows only a field that is there, and only such a one can say whether somebody can speak into it. So the draft is begun before its first
+    // word. Without any it's never written down or sent, and it goes with the sheet. Another core doesn't know it any more, and is told anew.
+    if (speaks != null) LaunchedEffect(notes.opening) {
+        if (written == null) does(OnNotes.Answer(id, row.key))
+        hasBegun = true
+    }
     AnswerField(
         say(R.string.note_answer), FromCore(openingOf(notes), written?.edition ?: 0, written?.text.orEmpty()),
         { text, edition ->
@@ -310,8 +329,8 @@ private fun Answer(notes: Notes, row: Note, written: AnswerRow?, answering: Answ
                 hasBegun = true
                 does(OnNotes.Answer(id, row.key))
             }
-            if (hasBegun) does(OnNotes.Typed(InNote.Answer(id), edition, text))
+            if (hasBegun || written != null) does(OnNotes.Typed(InNote.Answer(id), edition, text))
         },
-        say(R.string.note_add_answer), answering::next, Press.Yes, answering.isEditing,
+        say(R.string.note_add_answer), { answering.next(row.freeAnswer(answering.draft)) }, Press.Yes, answering.isEditing, speaks?.into(InNote.Answer(id)),
     )
 }

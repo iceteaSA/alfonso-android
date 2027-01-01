@@ -2,14 +2,14 @@ heading “Add a computer”  22,68 257.7x45
     22,68 257.7x45 Add a computer
 text “A pairing with home-pc didn’t finish”  32,127 296x94
     32,139 296x70 in 2 lines A pairing with home-pc didn’t finish
-button “Check again, A pairing with home-pc didn’t finish, Check again”  32,223.7 170.3x42.3
+button “Check again, A pairing with home-pc didn’t finish, Check again”  32,221.7 170.3x46.3
     45,229.7 144.3x30.3 Check again
 text “On the computer you’re adding, open Alfonso and choose Computers, then Add a phone. Then scan the code, or copy and paste it here.”  22,281 316x242
     22,281 316x242 in 6 lines On the computer you’re adding, open Alfonso and choose Computers, then Add a phone. Then scan the code, or copy and paste it here.
-text “No Alfonso app there? Run ck callosum pair --qr”  24,539 312x104
-    24,539 312x104 in 3 lines No Alfonso app there? Run ck callosum pair --qr
-button “Scan the code”  16,657 328x52
-    91,664.7 178x37 Scan the code
-button “Paste the code”  16,719 328x7
-button “Sign out”  16,728 328x52
-    128,735.7 104.3x37 Sign out
+text “No Alfonso app there? Run ck callosum pair --qr”  16,539 328x69.3
+    16,539 328x69.3 in 2 lines No Alfonso app there? Run ck callosum pair --qr
+button “Scan the code”  16,622.3 328x67
+    91,637.3 178x37 Scan the code
+button “Paste the code”  16,699.3 328x11.7
+button “Sign out”  16,713 328x67
+    128,728 104.3x37 Sign out

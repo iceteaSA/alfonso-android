@@ -217,6 +217,8 @@ pub(crate) struct SeenComputer {
     pub key: ComputerKey,
     pub name: Arc<ComputerName>,
     pub reach: Reach,
+    pub reopen: bool,
+    pub park_closed: bool,
     /// What its own machine is called, by its pairing. Signed permissions name it so. **What the computer says of itself isn't here at all:**
     /// nobody who sees this may take it for the machine that is signed for.
     pub machine: Option<String>,

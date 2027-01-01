@@ -7,6 +7,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.assertCountEquals
@@ -35,13 +36,19 @@ import io.cortexkit.alfonso.bridge.features.JourneyPage
 import io.cortexkit.alfonso.bridge.features.NameOfModel
 import io.cortexkit.alfonso.bridge.features.OnSetup
 import io.cortexkit.alfonso.bridge.features.SetupPage
+import io.cortexkit.alfonso.bridge.mail.MailContent
+import io.cortexkit.alfonso.bridge.mailrules.RowWords
 import io.cortexkit.alfonso.bridge.makeup.Summary
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.programs.ModelsWhy
 import io.cortexkit.alfonso.bridge.programs.InstallKind
 import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
 import io.cortexkit.alfonso.bridge.programs.OpenWith
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.programs.Says
+import io.cortexkit.alfonso.bridge.sentences.TimeForm
 import io.cortexkit.alfonso.bridge.setup.Also
 import io.cortexkit.alfonso.bridge.setup.ApplyButton
 import io.cortexkit.alfonso.bridge.setup.Begins
@@ -54,6 +61,7 @@ import io.cortexkit.alfonso.bridge.setup.Member
 import io.cortexkit.alfonso.bridge.setup.Model
 import io.cortexkit.alfonso.bridge.setup.ModelList
 import io.cortexkit.alfonso.bridge.setup.MoveCard
+import io.cortexkit.alfonso.bridge.setup.MoveExplanation
 import io.cortexkit.alfonso.bridge.setup.MoveQuestion
 import io.cortexkit.alfonso.bridge.setup.MoveSheet
 import io.cortexkit.alfonso.bridge.setup.MoveState
@@ -95,6 +103,7 @@ import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.ui.things.LocalOffers
 import io.cortexkit.alfonso.ui.things.Offers
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** Team and setup behind a chat, with their sheets. */
@@ -120,6 +129,7 @@ class BehindChatTest : ScreenTest() {
     private val page = SetupPage(
         Place.Setup, "Juniper", Face("juniper.png", Rgb(0x4f9c8a)), ComputerName("studio", null), false, its,
         listOf("juniper", "tally", "wren", "ember").map { FaceOf(FonsoId(it), Face("$it.png", null)) }, names, modelsTrouble = null, refused = emptyList(),
+        stoppedExplanation = null,
     )
     private val madeOf = Summary(24, 3, 2)
 
@@ -195,7 +205,7 @@ class BehindChatTest : ScreenTest() {
         looks("119-harnesses", content = shows(with(tab.copy(moveSheet = MoveSheet.Harnesses(harnesses)))))
         looks("119-models", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, ModelList.Models(listOf(opus, Model("anthropic", "claude-sonnet-5", null, null))))))))
         looks("119-models-none", content = shows(with(tab.copy(moveSheet = MoveSheet.Models(claudeCode, ModelList.NothingToChoose(ModelsWhy.NoLoginFits))))))
-        val openCodeLine = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null)
+        val openCodeLine = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null, null)
         looks(
             "119-models-program", Display.all,
             content = shows(with(tab.copy(moveSheet = MoveSheet.Models(Harness("opencode2", "OpenCode 2", Program.OpenCode), ModelList.NothingToChoose(ModelsWhy.Program(openCodeLine)))))),
@@ -206,7 +216,7 @@ class BehindChatTest : ScreenTest() {
 
     @Test
     fun `a move sheet for a missing program opens the sheet over it and keeps the move open`() {
-        val line = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null)
+        val line = ProgramLine(ComputerKey("studio"), Program.OpenCode, Says.Found, InstallKind.SetUp("1.2"), OpenWith.SetUp, null, null)
         val harness = Harness("opencode2", "OpenCode 2", Program.OpenCode)
         var moveSheet by mutableStateOf<MoveSheet>(MoveSheet.Models(harness, ModelList.NothingToChoose(ModelsWhy.Program(line))))
         val opened = ArrayList<Pair<ComputerKey, Program>>()
@@ -268,6 +278,39 @@ class BehindChatTest : ScreenTest() {
     }
 
     @Test
+    fun `a stopped move keeps its heading and steps and says what to do before starting a new move`() {
+        val help = "Raise the limit or wait for it to reset before starting a new move."
+        val explanation = MoveExplanation(
+            Sentence(Language.English, listOf(
+                Piece.Words("The Fonso’s chat needed a summary first, but a spending limit is reached. Nothing moved. Limit reset: "),
+                Piece.Time(1_700_007_200_000L, TimeForm.Moment), Piece.Words("."),
+            )),
+            Sentence(Language.English, listOf(Piece.Words(help))),
+        )
+        fun withMove(card: MoveCard) = with(tab.copy(plan = null, canMove = false, card = card))
+        val stopped = moving.copy(
+            state = MoveState.Stopped(false, StepName.Summarize, null), canStop = false,
+            steps = moving.steps.map { if (it.name == StepName.Summarize) it.copy(state = StepState.Failed, count = null) else it },
+        )
+        var current by mutableStateOf(withMove(moving))
+        screen({ shows(current)() }) {
+            onNodeWithText("Moving to Claude Code").assertExists()
+            runOnUiThread { current = withMove(stopped) }
+            onNodeWithText("It stopped while summarizing its history.").assertExists()
+            runOnUiThread { current = current.copy(stoppedExplanation = explanation) }
+            onNodeWithText("The move stopped.", substring = true).assertExists()
+            val reason = onNodeWithText("Nothing moved. Limit reset:", substring = true).fetchSemanticsNode()
+            val written = reason.config[SemanticsProperties.Text].joinToString()
+            assertTrue(written, Regex("""\b\d{1,2}:\d{2}\b""").containsMatchIn(written))
+            onNodeWithText(help).assertExists()
+            onNodeWithText("Summarizing its history").assertExists()
+            onNodeWithText("It stopped while summarizing its history.").assertDoesNotExist()
+            onNodeWithText("Try again").assertDoesNotExist()
+            onNodeWithText("Stop the move").assertDoesNotExist()
+        }
+    }
+
+    @Test
     fun sleep() {
         fun opens(row: String): AndroidComposeUiTest<*>.() -> Unit = {
             onNode(hasScrollToNodeAction()).performScrollToNode(hasText(row))
@@ -299,7 +342,7 @@ class BehindChatTest : ScreenTest() {
 
     @Test
     fun `a way is only there where the Fonso's computer offers it, or hasn't said yet`() {
-        val journey = JourneyPage("Juniper", io.cortexkit.alfonso.bridge.journey.Page(juniper, io.cortexkit.alfonso.bridge.journey.Row(canOpen = true), null, null, null, null))
+        val journey = JourneyPage("Juniper", io.cortexkit.alfonso.bridge.journey.Page(juniper, io.cortexkit.alfonso.bridge.journey.Row(canOpen = true), null, null, null, null), null)
         val ways = listOf(
             Triple(Place.Setup, "Made of", AppPart.MadeOf), Triple(Place.Setup, "Move to another computer…", AppPart.Move), Triple(Place.Setup, "Context", AppPart.Context),
             Triple(Place.Team, "Hire a Fonso…", AppPart.Hiring),
@@ -315,6 +358,25 @@ class BehindChatTest : ScreenTest() {
             assertEquals("$words, on a computer without it", false, isThere(place, words, offers(part)))
             assertEquals("$words, on one that has it", true, isThere(place, words, offers(*(ways.map { it.third } - part).toTypedArray())))
             assertEquals("$words, and nobody knows yet", true, isThere(place, words, offers()))
+        }
+    }
+
+    private fun words(text: String) = Sentence(Language.English, listOf(Piece.Words(text)))
+
+    /** What the core says of the row that leads to the addresses of the Fonso. */
+    private fun mail(isShown: Boolean, addresses: Long?) =
+        MailContent(io.cortexkit.alfonso.bridge.mailrules.Row(isShown, addresses), RowWords(words("Mail"), addresses?.let { words("$it addresses") }), null, null, null)
+
+    @Test
+    fun `the row with the addresses is there when the core says so`() {
+        val heard = ArrayList<Any>()
+        fun row(mail: MailContent?): @Composable () -> Unit = { BehindChatScreen(page, madeOf, null, null, {}, {}, {}, { heard += it }, mail = mail) }
+        looks("117-setup-mail", Display.all) { row(mail(isShown = true, 2))() }
+        for (hidden in listOf(null, mail(isShown = false, 2))) screen(row(hidden)) { onNodeWithText("Mail").assertDoesNotExist() }
+        // Nobody has read how many there are, and the row leads there all the same.
+        screen(row(mail(isShown = true, null))) {
+            onNodeWithText("Mail").performTouchInput { click() }
+            assertEquals(listOf<Any>(ToBehind.Mail), heard)
         }
     }
 

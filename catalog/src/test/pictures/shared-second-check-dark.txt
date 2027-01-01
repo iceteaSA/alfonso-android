@@ -1,0 +1,35 @@
+sheet “Review installation”  0,64 360x756
+heading “Review installation”  22,90 316x25
+    22,90 316x25 Review installation
+tab “Overview”, chosen  16,127 164x44
+    69,141 58.3x16.3 Overview
+tab “Details”, not chosen  180,127 164x44
+    240.3,141 43.7x16.3 Details
+text “@example/flow-board-tidy, @example, @example/flow-board-tidy, Test-vector flow; only its id and version are exercised”  22,185 316x97
+    54,185 193x21 @example/flow-board-tidy
+    54,206 60.7x18 @example
+    54,224 176x19 @example/flow-board-tidy
+    54,246 284x36 in 2 lines Test-vector flow; only its id and version are exercised
+text “This package is from an outside publisher.”  58,306 262.3x20
+    58,306 262.3x20 This package is from an outside publisher.
+text “@example/flow-board-tidy”  58,331 176x19
+    58,331 176x19 @example/flow-board-tidy
+text “Keep the project board tidy.”  16,374 328x50
+    32,388.7 197.7x21 Keep the project board tidy.
+text “Can read, Project board”  16,424 328x42
+    64,435 84x20 Can read
+    156,435 84x20 Project board
+text “Can change, Nothing”  16,466 328x42
+    64,477 84x20 Can change
+    156,477 49.3x20 Nothing
+button “Calendars this pack may read”  16,520 328x2
+button “Install”, can't be pressed  16,522 328x52
+    157.7,537.7 44.7x21 Install
+text “Choose at least 1 in “Calendars this pack may read””  24,580 296.7x18
+    24,580 296.7x18 Choose at least 1 in “Calendars this pack may read”
+text “studio then asks once more, because not all of this comes from CortexKit.”  24,612 312x36
+    24,612 312x36 in 2 lines studio then asks once more, because not all of this comes from CortexKit.
+button “Check again”  16,662 328x52
+    135.7,677.7 88.7x21 Check again
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

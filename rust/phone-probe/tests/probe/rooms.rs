@@ -48,7 +48,7 @@ fn takes_rooms(world: &World) -> Arc<Mutex<Vec<(&'static str, Value)>>> {
 
 #[test]
 fn a_room_is_made_changed_and_ended() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let taken = takes_rooms(&world);
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());

@@ -719,7 +719,16 @@ impl World {
                 card.is_some_and(|card| card.ends_at.is_none_or(|end| end > self.real()))
             }
             (Some(About::Post(room, seq)), _) => {
-                (self.alerting.read.get(room)).is_none_or(|through| through < seq)
+                // The computer also reports a read position after the person posts, even without an explicit read from the room page.
+                self.alerting
+                    .read
+                    .get(room)
+                    .is_none_or(|through| through < seq)
+                    && self
+                        .truth
+                        .read
+                        .get(room)
+                        .is_none_or(|through| through < seq)
             }
             _ => true,
         }
@@ -971,6 +980,22 @@ fn with_alerts(computers: usize) -> World {
     world.comes_to_rest();
     world.check_alerts();
     world
+}
+
+#[test]
+fn posting_in_a_room_clears_its_read_mentions_without_a_read_command() {
+    let mut world = with_alerts(1);
+    let room = crate::talks::ROOM;
+    world.talk(0, room, 5);
+    let tag = world.alert(0, About::Post(room.into(), 5)).unwrap();
+    world.show_room(room);
+    world.run(MINUTE);
+    assert!(world.screens.on_screen.contains_key(&tag));
+
+    world.post(0, room);
+    world.run(MINUTE);
+    assert!(world.truth.read[room] > 5);
+    assert!(!world.screens.on_screen.contains_key(&tag));
 }
 
 fn ask(world: &mut World, id: &str) -> About {
@@ -1910,7 +1935,7 @@ fn after_signing_out_alerts_work_for_the_next_account() {
     world.alert(0, About::Card("one".to_owned()));
     world.command(Kind::Leave(OnLeaving::Ask));
     world.settle();
-    world.command(Kind::Leave(OnLeaving::Yes));
+    world.remove_phone();
     world.alerting.is_unpaired(0);
     world.run(MINUTE);
     assert_eq!(world.started_over, 1);

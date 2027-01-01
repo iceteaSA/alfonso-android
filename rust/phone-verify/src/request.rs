@@ -262,21 +262,25 @@ impl Request {
             }
             _ => Back::Closes,
         };
-        Some(Sheet {
-            id,
-            computer: self.computer.clone(),
-            asked_by: asked.asked_by.clone(),
-            asks: asked.asks.clone(),
-            scope: asked.scope,
-            ends_at: self.time.ends,
-            stage,
-            approve: self.approve(asked, stage, computer, is_checked_elsewhere),
-            decline,
-            close,
-            back,
-            failure: self.failure.clone(),
-            works_from: since.saturating_add(NEW_BUTTONS_WAIT),
-        })
+        Some(
+            Sheet {
+                id,
+                computer: self.computer.clone(),
+                asked_by: asked.asked_by.clone(),
+                asks: asked.asks.clone(),
+                scope: asked.scope,
+                ends_at: self.time.ends,
+                stage,
+                key_note: None,
+                approve: self.approve(asked, stage, computer, is_checked_elsewhere),
+                decline,
+                close,
+                back,
+                failure: self.failure.clone(),
+                works_from: since.saturating_add(NEW_BUTTONS_WAIT),
+            }
+            .with_standing(computer.standing),
+        )
     }
 
     fn stage(&self, now: Millis) -> Stage {

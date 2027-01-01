@@ -800,6 +800,9 @@ internal class MakeupDownWriter(private val all: DownWriter, to: FlatBufferBuild
         FlatInMakeupAbilityRow.addVersion(to, version)
         FlatInMakeupAbilityRow.addActs(to, from.acts)
         from.checked?.let { present { FlatInMakeupAbilityRow.addChecked(to, it) } }
+        FlatInMakeupAbilityRow.addSavedChanges(to, from.savedChanges)
+        from.changes?.let { present { FlatInMakeupAbilityRow.addChanges(to, it) } }
+        FlatInMakeupAbilityRow.addCanEditChanges(to, from.canEditChanges)
         FlatInMakeupAbilityRow.addCanChange(to, from.canChange)
         FlatInMakeupAbilityRow.addIsChanged(to, from.isChanged)
         FlatInMakeupAbilityRow.addUnavailable(to, unavailable)
@@ -836,6 +839,16 @@ internal class MakeupDownWriter(private val all: DownWriter, to: FlatBufferBuild
         AbilityNoteOfMakeup.ChooseAgain -> {
             FlatInMakeupAbilityNote.startInMakeupAbilityNote(to)
             FlatInMakeupAbilityNote.addVariant(to, FlatInMakeupAbilityNoteVariant.ChooseAgain)
+            FlatInMakeupAbilityNote.endInMakeupAbilityNote(to)
+        }
+        AbilityNoteOfMakeup.ChangesStillOff -> {
+            FlatInMakeupAbilityNote.startInMakeupAbilityNote(to)
+            FlatInMakeupAbilityNote.addVariant(to, FlatInMakeupAbilityNoteVariant.ChangesStillOff)
+            FlatInMakeupAbilityNote.endInMakeupAbilityNote(to)
+        }
+        AbilityNoteOfMakeup.SaveUnconfirmed -> {
+            FlatInMakeupAbilityNote.startInMakeupAbilityNote(to)
+            FlatInMakeupAbilityNote.addVariant(to, FlatInMakeupAbilityNoteVariant.SaveUnconfirmed)
             FlatInMakeupAbilityNote.endInMakeupAbilityNote(to)
         }
         AbilityNoteOfMakeup.NotKnown -> {

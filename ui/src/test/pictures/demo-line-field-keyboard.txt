@@ -1,0 +1,12 @@
+text “This is a demo. Nothing leaves this phone.”  18,28 225.3x36
+    18,28 225.3x36 in 2 lines This is a demo. Nothing leaves this phone.
+button “Leave”  255.3,26 58.7x40
+    267.3,37 34.7x18 Leave
+sheet “Your answer”  0,128 320x512
+heading “Your answer”  22,154 106.3x25
+    22,154 106.3x25 Your answer
+field “Your answer, The later one”  16,195 288x71
+    16,195 113.3x21 The later one
+    22,195 72.7x18 Your answer
+button “Send”  16,278 288x52
+    141.7,293.7 36.7x21 Send

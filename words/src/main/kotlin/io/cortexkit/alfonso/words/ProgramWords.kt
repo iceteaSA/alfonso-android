@@ -6,6 +6,7 @@ import io.cortexkit.alfonso.bridge.programs.Broken
 import io.cortexkit.alfonso.bridge.programs.Button
 import io.cortexkit.alfonso.bridge.programs.Card
 import io.cortexkit.alfonso.bridge.programs.DownloadConnection
+import io.cortexkit.alfonso.bridge.programs.ExplanationPlace
 import io.cortexkit.alfonso.bridge.programs.FailedWhy
 import io.cortexkit.alfonso.bridge.programs.InstallKind
 import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
@@ -195,7 +196,7 @@ class ProgramWords(private val computer: ComputerName?) {
         is Page.Runs -> listOf(bar(page.bar, sheet.kind, sheet.program), say(R.string.programs_goes_on))
         Page.Ready -> listOfNotNull(ready(sheet.program))
         is Page.Failed -> listOfNotNull(failed(page.why, sheet.program))
-        is Page.Refused -> listOfNotNull(refused(page.refusal, sheet.program))
+        is Page.Refused -> if (sheet.explanation?.place == ExplanationPlace.Heading) emptyList() else listOfNotNull(refused(page.refusal, sheet.program))
         Page.NotSent -> listOf(say(R.string.programs_not_sent, computer.calledComputer()))
         Page.NotConfirmed -> listOf(say(R.string.programs_not_confirmed, computer.calledComputer()))
         is Page.NoInstall -> listOf(noInstall(page.noInstall, sheet.program))

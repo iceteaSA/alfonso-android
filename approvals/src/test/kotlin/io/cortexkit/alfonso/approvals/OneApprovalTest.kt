@@ -33,7 +33,7 @@ class OneApprovalTest : AllowingTest() {
                 "urgency": "normal", "requesterLabel": "reserved:cerebellum", "requesterName": "Browser and Computer Use", "target": {"kind": "browser", "label": "Browser"},
                 "subject": {"agentId": "agent_juniper", "headAgentId": "agent_juniper", "label": "Juniper"},
                 "options": [{"id": "once", "label": "Allow once", "effect": "grant"}, {"id": "no", "label": "Not now", "effect": "decline"}]}""",
-            "fed-computer:${"1".repeat(32)}", now, steady,
+            "fed-computer:${"1".repeat(32)}", now, steady, language = "en",
         ),
     )
 
@@ -123,7 +123,7 @@ class OneApprovalTest : AllowingTest() {
         val recording = System.getProperty("alfonso.cards").split(File.pathSeparator).asSequence()
             .map { File(it, "sealed-text-v1.2/phone-card-reply.json") }.first { it.isFile }
         val raw = JSONObject(recording.readText()).getJSONObject("result")
-        val card = checkNotNull(pageOfRecordedCard(raw.toString(), "fed-computer:${"1".repeat(32)}", raw.getLong("createdAtMs") + 1_000, steady))
+        val card = checkNotNull(pageOfRecordedCard(raw.toString(), "fed-computer:${"1".repeat(32)}", raw.getLong("createdAtMs") + 1_000, steady, language = "en"))
         opened = card.opened
         newest = card
         shown {

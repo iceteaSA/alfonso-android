@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+button “Add a secret”  302,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, not chosen  16,94 164x44
+    49,108 98x16.3 Sign-ins & keys
+tab “Secrets”, chosen  180,94 164x44
+    238,108 48.3x16.3 Secrets
+field “Search secrets, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 105.3x23 Search secrets
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,198 312x72
+    24,198 312x72 in 4 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “מפתח-פריסה, API key”  32,297 296x50.3
+    32,297 296x26.3 מפתח-פריסה
+    41,326.3 43.7x18 API key
+text “Used on api.example.com, every path”  32,349.3 296x28
+    59,353.3 269x20 Used on api.example.com, every path
+text “Used on old.example.com, every path”  32,379.3 296x28
+    59,383.3 269x20 Used on old.example.com, every path
+text “Key goes in the Authorization header, as a bearer token”  32,409.3 296x40
+    32,409.3 296x40 in 2 lines Key goes in the Authorization header, as a bearer token
+text “מפתח-פריסה, ⁨מחשב נייד⁩ still has the old one., ⁨מחשב נייד⁩ still has the old one.”  32,451.3 175.3x18
+    32,451.3 175.3x18 ⁨מחשב נייד⁩ still has the old one.
+text “Moss, Until revoked”  82,482.3 75x61
+    82,494.3 35.3x19 Moss
+    82,513.3 75x18 Until revoked
+button “Revoke, Moss, Revoke”  255.3,495.7 72.7x34
+    268.3,504.7 46.7x16.3 Revoke
+button “Edit…, מפתח-פריסה, Edit…”  32,555.3 60.7x34
+    45,564.3 34.7x16.3 Edit…
+button “Keep only on studio”  100.7,555.3 150.7x34
+    113.7,564.3 124.7x16.3 Keep only on studio
+button “Delete “⁨מפתח-פריסה⁩””  32,602.7 191.3x35
+    71,610.7 139.3x19 Delete “⁨מפתח-פריסה⁩”

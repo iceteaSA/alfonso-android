@@ -25,8 +25,8 @@ one of several “Plugins”, not chosen  79.3,340 113.7x50.7
     92.3,347 87.7x36.7 Plugins
 one of several “Skills”, not chosen  200,340 86.7x50.7
     213,347 60.7x36.7 Skills
-one of several “Flows”, not chosen  293.7,340 66.3x50.7
-    306.7,347 68.3x36.7 Flows
+one of several “Automations”, not chosen  293.7,340 66.3x50.7
+    306.7,347 157x36.7 Automations
 text “Release notes”  32,404.7 177x37
     32,404.7 177x37 Release notes
 one of several “Off”, not chosen  32,442.3 68.7x46.3

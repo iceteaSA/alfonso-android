@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.ui
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
@@ -13,6 +14,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -23,6 +25,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
@@ -41,11 +44,12 @@ data class CardMark(val words: Words, val tone: Tone = Tone.Soft)
  * @param by who asks, when it isn't the Fonso whose name stands above the card.
  * @param end what time does to it: "Goes ahead in 3h".
  * @param why it can't be opened. Then the card leads nowhere.
+ * @param reviewNews a reply to the person's notes, a new document version, or both.
  */
 @Composable
 fun AskCard(
     question: Words, onTap: (() -> Unit)?, age: Words? = null, marks: List<CardMark> = emptyList(), by: Words? = null, end: Words? = null, why: Words? = null,
-    margin: PaddingValues = WAIT_CARD_MARGIN,
+    margin: PaddingValues = WAIT_CARD_MARGIN, reviewNews: Words? = null,
 ) {
     val look = LocalLook.current
     Column(
@@ -55,6 +59,7 @@ fun AskCard(
     ) {
         if (by != null) Text(by, TextLook.meta, look.colors.soft)
         Text(question, TextLook.questionInList, look.colors.ink, Modifier.across(question))
+        if (reviewNews != null) Text(reviewNews, TextLook.toolDetail, look.colors.amber, Modifier.across(reviewNews))
         if (why != null) Text(why, TextLook.toolDetail, look.colors.soft)
         Foot(marks, end, age, onTap != null)
     }
@@ -66,11 +71,12 @@ fun AskCard(
  * @param by who asks, and on which computer: "Tally · home-pc".
  * @param end when it ends: "Expires in 9 min".
  * @param sign another one than the shield, for something that isn't an approval of a Fonso.
+ * @param shortWhy stands in the place of [why] where that is too long for one line.
  */
 @Composable
 fun ApprovalCard(
     by: Words?, question: Words, onTap: (() -> Unit)?, end: Words? = null, age: Words? = null, marks: List<CardMark> = emptyList(), why: Words? = null, sign: Sign = Sign.Shield,
-    margin: PaddingValues = WAIT_CARD_MARGIN,
+    margin: PaddingValues = WAIT_CARD_MARGIN, shortWhy: Words? = null,
 ) {
     val look = LocalLook.current
     Row(
@@ -82,10 +88,20 @@ fun ApprovalCard(
         Column(Modifier.weight(1f), Arrangement.spacedBy(5.dp)) {
             if (by != null) Text(by, TextLook.meta, look.colors.soft)
             Text(question, TextLook.questionInList, look.colors.ink, Modifier.across(question))
-            if (why != null) Text(why, TextLook.toolDetail, look.colors.soft)
+            if (why != null && shortWhy != null) InOneLine(why, shortWhy) else if (why != null) Text(why, TextLook.toolDetail, look.colors.soft)
             Foot(marks, end, age, onTap != null)
         }
     }
+}
+
+@Composable
+private fun InOneLine(words: Words, short: Words) = BoxWithConstraints {
+    val look = LocalLook.current
+    val style = look.style(TextLook.toolDetail)
+    val measurer = rememberTextMeasurer(cacheSize = 0)
+    val room = constraints.maxWidth
+    val fits = remember(words, style, room, measurer) { measurer.measure(words.shown, style, maxLines = 1, softWrap = false).size.width <= room }
+    Text(if (fits) words else short, TextLook.toolDetail, look.colors.soft)
 }
 
 val WAIT_CARD_MARGIN = PaddingValues(start = 16.dp, end = 16.dp, bottom = 12.dp)

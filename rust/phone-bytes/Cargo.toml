@@ -7,15 +7,23 @@ publish.workspace = true
 
 [features]
 # Makes one value of every kind and random ones, with a text of each. For the tests on both sides of the border.
-examples = []
+examples = ["dep:permission-words", "phone-feature/world"]
 
 [dependencies]
 phone-flat = { path = "../phone-flat" }
 serde_json = { workspace = true, features = ["raw_value"] }
+permission-words = { workspace = true, optional = true }
 # From here to the end mark, scripts/mirror.sh writes the lines: every crate whose types cross.
+add-computer-page.workspace = true
+approval-standing.workspace = true
 approval-words.workspace = true
 card-words.workspace = true
+chat-files.workspace = true
 chat-outbox.workspace = true
+key-edit.workspace = true
+mail-page.workspace = true
+outbox-words.workspace = true
+package-words.workspace = true
 phone-alerts = { path = "../phone-alerts" }
 phone-all = { path = "../phone-all" }
 phone-approval.workspace = true
@@ -24,11 +32,12 @@ phone-automations = { path = "../phone-automations" }
 phone-board = { path = "../phone-board" }
 phone-budgets = { path = "../phone-budgets" }
 phone-call = { path = "../phone-call" }
-phone-catalog = { path = "../phone-catalog" }
+phone-catalog.workspace = true
 phone-causes = { path = "../phone-causes" }
 phone-changes = { path = "../phone-changes" }
 phone-chat = { path = "../phone-chat" }
 phone-commands = { path = "../phone-commands" }
+phone-computers = { path = "../phone-computers" }
 phone-connections = { path = "../phone-connections" }
 phone-context = { path = "../phone-context" }
 phone-core = { path = "../phone-core" }
@@ -38,30 +47,29 @@ phone-devices = { path = "../phone-devices" }
 phone-display = { path = "../phone-display" }
 phone-documents = { path = "../phone-documents" }
 phone-feature = { path = "../phone-feature" }
-phone-files = { path = "../phone-files" }
-phone-folders = { path = "../phone-folders" }
+phone-folders.workspace = true
 phone-hiring = { path = "../phone-hiring" }
-phone-history = { path = "../phone-history" }
-phone-install = { path = "../phone-install" }
+phone-history.workspace = true
+phone-install.workspace = true
 phone-join = { path = "../phone-join" }
 phone-journey = { path = "../phone-journey" }
 phone-link = { path = "../phone-link" }
+phone-mail = { path = "../phone-mail" }
 phone-makeup = { path = "../phone-makeup" }
 phone-members = { path = "../phone-members" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 phone-notes = { path = "../phone-notes" }
 phone-notices = { path = "../phone-notices" }
 phone-panel = { path = "../phone-panel" }
-phone-permissions = { path = "../phone-permissions" }
+phone-permissions.workspace = true
 phone-pictures = { path = "../phone-pictures" }
 phone-profile = { path = "../phone-profile" }
 phone-programs = { path = "../phone-programs" }
-phone-project = { path = "../phone-project" }
+phone-project.workspace = true
 phone-question = { path = "../phone-question" }
 phone-quotas = { path = "../phone-quotas" }
 phone-reach = { path = "../phone-reach" }
 phone-recovery = { path = "../phone-recovery" }
-phone-restore = { path = "../phone-restore" }
 phone-rooms = { path = "../phone-rooms" }
 phone-run = { path = "../phone-run" }
 phone-secrets = { path = "../phone-secrets" }
@@ -77,6 +85,7 @@ phone-voice = { path = "../phone-voice" }
 phone-wire = { path = "../phone-wire" }
 phone-words = { path = "../phone-words" }
 phone-worker.workspace = true
+remove-computer.workspace = true
 sentences.workspace = true
 tick-list.workspace = true
 # The end mark.

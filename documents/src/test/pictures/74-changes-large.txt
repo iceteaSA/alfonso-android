@@ -1,14 +1,14 @@
 sheet “Your notes · 1:20 PM”  0,64 360x756
-button “Close”  16,92 85x44
-    34,101 49x26 Close
-heading “Your notes · 1:20 PM”  114,99 210.3x30
-    114,99 210.3x30 Your notes · 1:20 PM
-one of several “As it was”, not chosen  16,152 131.7x50.7
-    29,159 105.7x36.7 As it was
-one of several “Changes since”, chosen  16,202.7 202.7x50.7
-    29,209.7 176.7x36.7 Changes since
-text “Line 5, ## Two ways round”  0,261.3 360x41.3
-text “Line 6”  0,302.7 360x41.3
-text “Line 7, - The lower quay path runs beside the water.”  0,344 360x116
-text “Removed line 8, - The upper path follows the cliff garden above the harbour.”  0,460 360x153.3
-text “New line 8, - The upper path has no steps. It follows the cliff garden above the harbour.”  0,613.3 360x172.7
+button “Close”  16,90 85x50
+    34,102 49x26 Close
+heading “Your notes · 1:20 PM”  114,100 210.3x30
+    114,100 210.3x30 Your notes · 1:20 PM
+one of several “As it was”, not chosen  16,154 131.7x50.7
+    29,161 105.7x36.7 As it was
+one of several “Changes since”, chosen  16,204.7 202.7x50.7
+    29,211.7 176.7x36.7 Changes since
+text “Line 5, ## Two ways round”  0,263.3 360x41.3
+text “Line 6”  0,304.7 360x41.3
+text “Line 7, - The lower quay path runs beside the water.”  0,346 360x116
+text “Removed line 8, - The upper path follows the cliff garden above the harbour.”  0,462 360x153.3
+text “New line 8, - The upper path has no steps. It follows the cliff garden above the harbour.”  0,615.3 360x170.7

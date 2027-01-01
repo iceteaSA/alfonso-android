@@ -32,6 +32,8 @@ pub enum OnFeature {
     /// This page of a feature lies uppermost now, or, with `None`, a page of the core. To be said after each change, also after a page
     /// was opened. What the person looks at goes before everything else of the features.
     OnTop(Option<PageNumber>),
+    /// The window has reopened every form Android gave it, including forms behind other pages.
+    Restored,
 }
 
 /// Without what the person has done, as in the core.
@@ -43,6 +45,7 @@ impl fmt::Debug for OnFeature {
             Self::Input(..) => f.write_str("Input(..)"),
             Self::Close(_) => f.write_str("Close(..)"),
             Self::OnTop(_) => f.write_str("OnTop(..)"),
+            Self::Restored => f.write_str("Restored"),
         }
     }
 }
@@ -58,6 +61,7 @@ impl OnFeature {
             Self::Input(page, input) => phone_core::OnFeature::Input(page, input.parcel()),
             Self::Close(page) => phone_core::OnFeature::Close(page),
             Self::OnTop(page) => phone_core::OnFeature::OnTop(page),
+            Self::Restored => phone_core::OnFeature::Restored,
         }
     }
 
@@ -75,6 +79,7 @@ impl OnFeature {
             ),
             phone_core::OnFeature::Close(page) => Self::Close(*page),
             phone_core::OnFeature::OnTop(page) => Self::OnTop(*page),
+            phone_core::OnFeature::Restored => Self::Restored,
         }
     }
 }
@@ -92,11 +97,11 @@ pub enum OfFeature {
         /// The revision of the page that this one is compared with. A piece that is the same as there is left out. `None` when nothing is
         /// left out.
         follows: Option<u64>,
-        /// The page.
-        page: Page,
+        /// The page. Both are large and of different size, so each stands by itself.
+        page: Box<Page>,
     },
     /// For [`Given::Opens`].
-    Opens(Open),
+    Opens(Box<Open>),
 }
 
 impl Down {
@@ -111,10 +116,12 @@ impl Down {
                 let page = page.clone().and_then(|page| Page::of(name, page));
                 page.map(|page| OfFeature::Page {
                     follows: None,
-                    page,
+                    page: Box::new(page),
                 })
             }
-            Given::Opens { feature, what } => Open::of(feature, what.clone()).map(OfFeature::Opens),
+            Given::Opens { feature, what } => {
+                Open::of(feature, what.clone()).map(|open| OfFeature::Opens(Box::new(open)))
+            }
             _ => None,
         };
         Self {

@@ -173,5 +173,6 @@ fn puts(sent: &Sent, say: &Say) -> Result<Became, Error> {
             })?;
             Ok(Became::Stands(None))
         }
+        Place::Feature { .. } => Ok(Became::FieldIsGone),
     }
 }

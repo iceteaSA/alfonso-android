@@ -60,7 +60,10 @@ pub fn computer(number: u32, name: &str, session: Option<Session>) -> Computer {
         marks_presence: false,
         words_presence: false,
         signing: SigningHere::Not(NotHere::Preparing),
+        session_proven: false,
+        tap_key: None,
         signs_at_vault: SigningHere::Not(NotHere::Preparing),
+        vault_held: false,
         clock_ahead: None,
         key,
     }
@@ -80,6 +83,8 @@ pub fn fonso(id: impl Into<FonsoId>, name: &str, on: Option<ComputerId>) -> Fons
         project_id: None,
         leads: false,
         row: None,
+        pause: None,
         next_model: None,
+        model_change: None,
     }
 }

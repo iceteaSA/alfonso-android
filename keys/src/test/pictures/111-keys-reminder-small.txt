@@ -1,0 +1,28 @@
+button “Back”  14,30 44x44
+heading “Sign-ins & keys”  100,42 119.7x19.7
+    100,42 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, chosen  16,86 144x44
+    39,100 98x16.3 Sign-ins & keys
+tab “Secrets”, not chosen  160,86 144x44
+    208,100 48.3x16.3 Secrets
+field “Search sign-ins and keys, ”  16,132 288x48
+    16,132 113.3x21 
+    60,144.7 175.7x23 Search sign-ins and keys
+button “5 keys and passwords to change, Anna’s laptop had them.”  16,190 288x65
+    30,202 190.3x18 5 keys and passwords to change
+    30,223 149.3x20 Anna’s laptop had them.
+heading “AI models, AI MODELS”  22,283 77.7x18
+    22,283 77.7x18 AI MODELS
+button “Claude, home-pc, studio · mila@example.com, Max 20x”, Works  16,309 288x81
+    82,321 50x21 Claude
+    82,342 115.7x36 in 2 lines home-pc, studio · mila@example.com
+    209.7,340 53.3x19 Max 20x
+button “ChatGPT, studio · mila@example.com, Needs a new sign-in · Sign in again on studio”  16,390 288x99
+    82,402 64.7x21 ChatGPT
+    82,423 159.7x18 studio · mila@example.com
+    82,441 181x36 in 2 lines Needs a new sign-in · Sign in again on studio
+button “Google Gemini, home-pc, studio · API key · added Dec 11”, Works  16,489 288x81
+    82,501 106.3x21 Google Gemini
+    82,522 181x36 in 2 lines home-pc, studio · API key · added Dec 11
+button “Cerebras, home-pc · API key · added Nov 3, Signed out”  16,570 288x22
+    82,582 65.3x21 Cerebras

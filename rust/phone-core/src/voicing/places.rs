@@ -15,6 +15,15 @@ pub enum WritingField {
     Question(QuestionId, QuestionField),
     /// A field of a note or an answer on a document.
     Note(Document, NoteField),
+    /// A named field on a form whose identity survives an Android restart.
+    Feature {
+        /// The feature that owns the form.
+        feature: String,
+        /// The identity of this form in its restored state.
+        form: String,
+        /// The field's name within the form.
+        name: String,
+    },
 }
 
 /// The same for the core, which also has to find it when no page is open.
@@ -23,6 +32,11 @@ pub(crate) enum Place {
     Message(Field),
     Question(QuestionId, SpokenInto),
     Note(Document, NoteField),
+    Feature {
+        feature: String,
+        form: String,
+        name: String,
+    },
 }
 
 impl From<&Place> for WritingField {
@@ -31,6 +45,15 @@ impl From<&Place> for WritingField {
             Place::Message(field) => Self::Message(field.clone()),
             Place::Question(question, into) => Self::Question(question.clone(), into.field.clone()),
             Place::Note(document, field) => Self::Note(document.clone(), field.clone()),
+            Place::Feature {
+                feature,
+                form,
+                name,
+            } => Self::Feature {
+                feature: feature.clone(),
+                form: form.clone(),
+                name: name.clone(),
+            },
         }
     }
 }
@@ -50,6 +73,11 @@ impl Place {
                 };
                 json!(["note", document.key(), kind, id])
             }
+            Self::Feature {
+                feature,
+                form,
+                name,
+            } => json!(["feature", feature, form, name]),
         };
         phone_voice::Field::new(name.to_string())
     }
@@ -76,6 +104,11 @@ impl Place {
                 };
                 Self::Note(Document::from_key(id)?, field)
             }
+            "feature" if parts.len() == 4 => Self::Feature {
+                feature: id.into(),
+                form: text(2)?.into(),
+                name: text(3)?.into(),
+            },
             _ => return None,
         })
     }
@@ -100,6 +133,11 @@ mod tests {
             Place::Note(document.clone(), NoteField::Words("n".into())),
             Place::Note(document.clone(), NoteField::Wording("n".into())),
             Place::Note(document, NoteField::Answer("d".into())),
+            Place::Feature {
+                feature: "hiring".into(),
+                form: "f-1".into(),
+                name: "purpose".into(),
+            },
         ];
         for place in places {
             assert_eq!(Place::read(&place.name()), Some(place));

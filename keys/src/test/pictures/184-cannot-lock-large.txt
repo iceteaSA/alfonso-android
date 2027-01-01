@@ -7,9 +7,9 @@ text “Make a recovery passkey file”  22,108.7 316x84.7
 text “This passkey can’t lock a recovery file, Some password managers can’t do it. Try another one, or make a password file on studio instead.”  16,205.3 328x271.3
     66,217.3 262x74 in 2 lines This passkey can’t lock a recovery file
     66,291.3 262x173.3 in 5 lines Some password managers can’t do it. Try another one, or make a password file on studio instead.
-text “No file was made. The passkey “CortexKit recovery 3f9ca1d2” may still be in your password manager. You can delete it there.”  24,488.7 312x141.3
+text “No file was made. The passkey “CortexKit recovery 3f9ca1d2” may still be in your password manager. You can delete it there.”  24,488.7 312x71.3
     24,488.7 312x173.3 in 5 lines No file was made. The passkey “CortexKit recovery 3f9ca1d2” may still be in your password manager. You can delete it there.
-button “Try another password manager”  16,632 328x86
-    36,638 263x74 in 2 lines Try another password manager
-button “Decline”  16,728 328x52
-    133.3,735.7 93.3x37 Decline
+button “Try another password manager”  16,562 328x141
+    61,577 238x111 in 3 lines Try another password manager
+button “Decline”  16,713 328x67
+    133.3,728 93.3x37 Decline

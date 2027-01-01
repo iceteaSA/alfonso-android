@@ -226,6 +226,13 @@ pub struct Pending {
 pub enum JoinFailure {
     /// The service couldn't be reached, or had a fault of its own (5xx, too many requests).
     NoConnection,
+    /// The service is temporarily unavailable and named a minimum wait in milliseconds.
+    ServiceBusy {
+        /// Minimum delay before asking again, in milliseconds.
+        wait: Millis,
+    },
+    /// The reply didn't prove that its account key comes from CortexKit.
+    AccountKeyUnproven,
     /// The proxy prevented the call from reaching the account.
     Proxy(ProxyTrouble),
     /// The service takes no calls from an app this old any more. Nothing is lost: what waits there still waits, and the updated app

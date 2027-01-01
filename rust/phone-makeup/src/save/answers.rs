@@ -5,7 +5,7 @@ use std::sync::Arc;
 
 use serde_json::{Value, value::RawValue};
 
-use super::End;
+use super::{End, Grant};
 use crate::json::{Member, Members};
 
 /// What an answer to a change says.
@@ -13,6 +13,8 @@ use crate::json::{Member, Members};
 pub(super) enum Said {
     /// It's done. `revision` is that of the configuration, for a change to it.
     Done { revision: Option<i64> },
+    /// What actually holds for making changes, in request order.
+    Granted(Vec<Option<bool>>),
     Refused {
         code: Arc<str>,
         /// What belongs to it, or `null`.
@@ -134,22 +136,34 @@ pub(super) fn plugin_on(end: &End<'_>) -> Said {
 }
 
 /// The answer to `ability_access.grant` for these abilities, in the order of the request.
-pub(super) fn abilities_on(end: &End<'_>, asked: &[Arc<str>]) -> Said {
-    if asked.len() == 1 {
-        return is_now(end, GRANTED);
-    }
+pub(super) fn abilities_on(end: &End<'_>, asked: &[(Arc<str>, Grant)]) -> Said {
     unless_refused(end, |answer| {
-        let items = answer.list("items")?;
-        // An item may say more about what was saved in a later version. That never takes the saving back, but a refusal does.
-        let is_ours = |(raw, id): (&&RawValue, &Arc<str>)| {
-            Members::of(raw).is_some_and(|item| {
-                item.text("ability").as_ref() == Some(id)
-                    && item.text("state").as_deref() == Some(GRANTED)
-                    && matches!(item.get::<&RawValue>("refusal"), Member::Absent)
-            })
+        let saved = |item: &Members<'_>, wanted: &Grant| {
+            if item.text("state").as_deref() != Some(GRANTED)
+                || !matches!(item.get::<&RawValue>("refusal"), Member::Absent)
+            {
+                return None;
+            }
+            let changes = item.get("changes").unless_broken()?;
+            // An older reply need not report changes. A reply to a request that names them must say what held.
+            (changes.is_some() || wanted.changes.is_none() && !item.has("changes"))
+                .then_some(changes)
         };
-        let are_all = items.len() == asked.len() && items.iter().zip(asked).all(is_ours);
-        are_all.then_some(Said::Done { revision: None })
+        if let [(_, wanted)] = asked {
+            return Some(Said::Granted(vec![saved(answer, wanted)?]));
+        }
+        let items = answer.list("items")?;
+        if items.len() != asked.len() {
+            return None;
+        }
+        let granted = items.iter().zip(asked).map(|(raw, (id, wanted))| {
+            let item = Members::of(raw)?;
+            if item.text("ability").as_ref() != Some(id) {
+                return None;
+            }
+            saved(&item, wanted)
+        });
+        Some(Said::Granted(granted.collect::<Option<_>>()?))
     })
 }
 

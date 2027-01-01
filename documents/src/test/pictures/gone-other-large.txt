@@ -9,7 +9,7 @@ heading “handout.docx”  73.7,384.3 212.7x47.3
     73.7,384.3 212.7x47.3 handout.docx
 text “Alfonso doesn’t show this kind of file. Another app on your phone can.”  32,439.7 296x119
     32,439.7 296x119 in 3 lines Alfonso doesn’t show this kind of file. Another app on your phone can.
-button “Open with…”  16,666 328x52
-    107,673.7 146.3x37 Open with…
-button “Share”  16,728 328x52
-    143.3,735.7 73.3x37 Share
+button “Open with…”  16,636 328x67
+    107,651 146.3x37 Open with…
+button “Share”  16,713 328x67
+    143.3,728 73.3x37 Share

@@ -16,6 +16,32 @@ const LIMIT: Duration = Duration::from_secs(60);
 pub struct Folder(PathBuf);
 
 impl Folder {
+    /// A phone and the public trust files of the service it will join.
+    pub fn with_world(world: super::world::World) -> (super::world::World, Self) {
+        let folder = Self::new();
+        let root = world.service.signing_root();
+        let public_key: String = root
+            .public_key
+            .as_bytes()
+            .iter()
+            .map(|byte| format!("{byte:02x}"))
+            .collect();
+        std::fs::write(
+            folder.0.with_extension("root.json"),
+            json!({
+                "key_id": root.key_id, "public_key": public_key,
+            })
+            .to_string(),
+        )
+        .unwrap();
+        std::fs::write(
+            folder.0.with_extension("keys.json"),
+            world.service.signing_list(1),
+        )
+        .unwrap();
+        (world, folder)
+    }
+
     pub fn new() -> Self {
         static NEXT: AtomicU64 = AtomicU64::new(0);
         let number = NEXT.fetch_add(1, Ordering::Relaxed);
@@ -37,6 +63,8 @@ impl Drop for Folder {
         let _ = std::fs::remove_dir_all(&self.0);
         let _ = std::fs::remove_dir_all(self.0.with_extension("files"));
         let _ = std::fs::remove_file(self.log());
+        let _ = std::fs::remove_file(self.0.with_extension("root.json"));
+        let _ = std::fs::remove_file(self.0.with_extension("keys.json"));
     }
 }
 
@@ -56,7 +84,16 @@ pub struct Script {
 impl Script {
     /// Starts the program without a line.
     pub fn starts(folder: &Folder) -> Self {
-        let mut process = Command::new(env!("CARGO_BIN_EXE_phone-probe"))
+        let mut command = Command::new(env!("CARGO_BIN_EXE_phone-probe"));
+        let root = folder.0.with_extension("root.json");
+        if root.exists() {
+            command
+                .arg("--root")
+                .arg(root)
+                .arg("--keys")
+                .arg(folder.0.with_extension("keys.json"));
+        }
+        let mut process = command
             .arg("--log")
             .arg(folder.log())
             .stdin(Stdio::piped())

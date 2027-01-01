@@ -21,6 +21,7 @@ import io.cortexkit.alfonso.bridge.signed.Entry
 import io.cortexkit.alfonso.bridge.signed.ModuleStart
 import io.cortexkit.alfonso.bridge.signed.Policy
 import io.cortexkit.alfonso.bridge.signed.Settings
+import io.cortexkit.alfonso.ui.BeforeAndAfter
 import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.Fact
 import io.cortexkit.alfonso.ui.Face
@@ -77,7 +78,7 @@ internal fun PageScope.settings(signed: Signed, settings: Settings, isExact: Boo
         section(rows[at].words?.module?.let { own(it.written()) } ?: shared?.changes?.getOrNull(at)?.module?.let { say(it.applicationSentence()) } ?: say(partName(module)))
         rowsCard(some, { "change ${rows[it].change}" }) { position ->
             val row = rows[position]
-            AChange(row, settings.changes.getOrNull(row.change.toInt()), isExact, faces, shared?.changes?.getOrNull(position))
+            AChange(row, settings.changes.getOrNull(row.change.toInt()), isExact, faces, shared?.changes?.getOrNull(position), shared?.beforeAndAfter)
         }
         at = end
     }
@@ -97,17 +98,21 @@ internal fun List<Part>.written() = joinToString("") {
         is Part.Lookalike -> it.text
     }
 }
+
+/** Its value before and after stands in the two boxes once. What only explains that, such as the exact values and where they come from, stays quiet. */
 @Composable
-private fun AChange(row: ChangeRow, change: Change?, isExact: Boolean, faces: (String) -> Face?, shared: ChangeWords?) = Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
+private fun AChange(
+    row: ChangeRow, change: Change?, isExact: Boolean, faces: (String) -> Face?, shared: ChangeWords?, labels: Pair<Sentence, Sentence>?,
+) = Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
     val words = row.words
     if (words != null) {
-        Paragraph(own(words.title.written()), Letters.Title)
-        FromTo(own(words.from.written()), own(words.to.written()))
+        Paragraph(shared?.title?.let { say(it) } ?: own(words.title.written()), Letters.Title)
+        FromTo(shared?.from?.let { say(it) } ?: own(words.from.written()), shared?.to?.let { say(it) } ?: own(words.to.written()), labels)
     }
     if (change != null && (words == null || isExact)) {
         // Without the computer's words nothing else says which module it is, if the app has no name for it.
         Paragraph(if (words == null) exact(change.moduleId) + exact(change.path) else exact(change.path), Letters.Code, if (words == null) Tone.Ink else Tone.Soft)
-        shared?.values?.let { (from, to) -> FromTo(value(from), value(to)) }
+        shared?.values?.let { (from, to) -> FromTo(value(from), value(to), labels.takeIf { words == null }) }
         shared?.sources?.let { (from, to) -> FromTo(say(from), say(to), isSmall = true) }
         shared?.applies?.let { Paragraph(say(it), Letters.Small) }
         change.projectId?.let { Fact(Sign.Folder, exact(it)) }
@@ -163,13 +168,20 @@ private fun value(value: SettingValue): Words = when (value) {
     is SettingValue.Own -> exact(value.text)
 }
 
-/** The value before and the one after it, as one thing for TalkBack. */
+/**
+ * The value before and the one after it, as one thing for TalkBack.
+ *
+ * @param labels what stands above the two when they are what the page is about. Without them it's one quiet line, about something else on the page.
+ */
 @Composable
-private fun FromTo(from: Words, to: Words, isSmall: Boolean = false) = Column(Modifier.semantics(mergeDescendants = true) {}) {
-    InLine {
-        Paragraph(from, if (isSmall) Letters.Small else Letters.Second)
-        SignOf(Sign.Arrow, 13.dp, Tone.Faint)
-        Paragraph(to, if (isSmall) Letters.Small else Letters.Second, if (isSmall) Tone.Soft else Tone.Ink)
+private fun FromTo(from: Words, to: Words, labels: Pair<Sentence, Sentence>? = null, isSmall: Boolean = false) {
+    if (labels != null) return BeforeAndAfter(say(labels.first), from, say(labels.second), to, Modifier.padding(top = 10.dp, bottom = 4.dp))
+    Column(Modifier.semantics(mergeDescendants = true) {}) {
+        InLine {
+            Paragraph(from, if (isSmall) Letters.Small else Letters.Second)
+            SignOf(Sign.Arrow, 13.dp, Tone.Faint)
+            Paragraph(to, if (isSmall) Letters.Small else Letters.Second, if (isSmall) Tone.Soft else Tone.Ink)
+        }
     }
 }
 
@@ -188,10 +200,12 @@ private fun PageScope.also(settings: Settings, words: SharedSettings?) {
             }
         }
     }
+    // Beside changed settings a policy only says what else comes along. Without any it's what the page is about.
+    val labels = words?.beforeAndAfter.takeIf { settings.changes.isEmpty() }
     settings.policies.forEachIndexed { at, policy ->
         val said = words?.policies?.getOrNull(at)
         said?.title?.let { section(say(it.applicationSentence())) }
-        item("policy $at") { APolicy(policy, said) }
+        item("policy $at") { APolicy(policy, said, labels) }
     }
     if (settings.starts.isNotEmpty()) section(words?.programsTitle?.let { say(it.applicationSentence()) } ?: say(R.string.settings_programs))
     settings.starts.forEachIndexed { at, start -> item("start $at") { AStart(start, words?.starts?.getOrNull(at)) } }
@@ -217,7 +231,6 @@ private fun PageScope.also(settings: Settings, words: SharedSettings?) {
                 said?.first?.let { Paragraph(say(it), Letters.Title) }
                 for (one in said?.second.orEmpty()) Paragraph(say(one))
                 for (one in module.held) Paragraph(exact(one), Letters.Code, Tone.Soft)
-                if (module.explanation.isNotBlank()) Paragraph(own(module.explanation), Letters.Small)
             }
         }
         effect.programs.forEachIndexed { at, one ->
@@ -238,12 +251,12 @@ private fun PageScope.also(settings: Settings, words: SharedSettings?) {
 }
 
 @Composable
-private fun APolicy(policy: Policy, words: PolicyWords?) = Card {
+private fun APolicy(policy: Policy, words: PolicyWords?, labels: Pair<Sentence, Sentence>?) = Card {
     words?.note?.let { Paragraph(say(it), Letters.Body) }
     when (policy) {
-        is Policy.Declaration -> policy.entries.forEachIndexed { at, one -> AnEntry(one, words?.entries?.getOrNull(at)) }
-        is Policy.OwnSettings -> policy.entries.orEmpty().forEachIndexed { at, one -> AnEntry(one, words?.entries?.getOrNull(at)) }
-        is Policy.ReviewedProgram -> words?.programs?.let { (from, to) -> FromTo(value(from), value(to)) }
+        is Policy.Declaration -> policy.entries.forEachIndexed { at, one -> AnEntry(one, words?.entries?.getOrNull(at), labels) }
+        is Policy.OwnSettings -> policy.entries.orEmpty().forEachIndexed { at, one -> AnEntry(one, words?.entries?.getOrNull(at), labels) }
+        is Policy.ReviewedProgram -> words?.programs?.let { (from, to) -> FromTo(value(from), value(to), labels) }
         is Policy.LayerFile -> Unit
     }
     val reason = when (policy) {
@@ -256,12 +269,12 @@ private fun APolicy(policy: Policy, words: PolicyWords?) = Card {
 }
 
 @Composable
-private fun AnEntry(entry: Entry, words: EntryWords?) = Column(Modifier.padding(vertical = 4.dp)) {
+private fun AnEntry(entry: Entry, words: EntryWords?, labels: Pair<Sentence, Sentence>?) = Column(Modifier.padding(vertical = 4.dp)) {
     Paragraph(exact(entry.path.joinToString(".")), Letters.Code)
     if (words != null) {
         val from = words.before?.let { value(it) }
         val to = words.after?.let { value(it) }
-        if (from != null && to != null) FromTo(from, to)
+        if (from != null && to != null) FromTo(from, to, labels)
         else {
             words.title?.let { Paragraph(say(it), Letters.Small) }
             (from ?: to)?.let { Paragraph(it) }

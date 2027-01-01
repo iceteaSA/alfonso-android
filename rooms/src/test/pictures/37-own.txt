@@ -14,8 +14,8 @@ text “Sending…”  287,334 57x18
 text “And the wide one for the pier.”  126,368 207x23
 text “Can’t reach studio”  237.3,404 106.7x18
     237.3,404 106.7x18 Can’t reach studio
-text “Your phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.”  60.3,424 283.7x54
-    60.3,424 283.7x54 in 3 lines Your phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.
+text “This phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.”  60.3,424 283.7x54
+    60.3,424 283.7x54 in 3 lines This phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.
 button “Try now”  135,487 76.3x34
     148,496 50.3x16.3 Try now
 button “Edit”  219.3,487 50.3x34
@@ -25,8 +25,8 @@ button “Delete”  277.7,487 66.3x34
 text “Please order both.”  204,544 129x23
 text “Couldn’t be sent”  247.7,580 96.3x18
     247.7,580 96.3x18 Couldn’t be sent
-text “The room has closed.”  220,600 124x18
-    220,600 124x18 The room has closed.
+text “Harbour walk has closed.”  198.7,600 145.3x18
+    198.7,600 145.3x18 Harbour walk has closed.
 button “Edit”  219.3,627 50.3x34
     232.3,636 24.3x16.3 Edit
 button “Delete”  277.7,627 66.3x34

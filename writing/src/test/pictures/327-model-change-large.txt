@@ -1,0 +1,13 @@
+sheet “Change Juniper to GPT-5.6?”  0,64 360x756
+heading “Change Juniper to GPT-5.6?”  22,90 316x84.7
+    22,90 316x84.7 in 2 lines Change Juniper to GPT-5.6?
+text “Juniper’s thoughts so far are lost, because GPT-5.6 can’t read them. What it said and did stays.”  42,190.7 296x149.3
+    42,190.7 296x149.3 in 4 lines Juniper’s thoughts so far are lost, because GPT-5.6 can’t read them. What it said and did stays.
+text “The conversation is read again once: up to 654,000 tokens of your plan.”  42,348 296x149.3
+    42,348 296x149.3 in 4 lines The conversation is read again once: up to 654,000 tokens of your plan.
+text “GPT-5.6 can’t read 3 pictures in this chat.”  42,505.3 296x74.7
+    42,505.3 296x74.7 in 2 lines GPT-5.6 can’t read 3 pictures in this chat.
+button “Apply now, The step that’s running now finishes first., The thoughts about the work in hand are lost, too.”  16,591 328x195
+    114.7,602 130.7x37 Apply now
+    61,641 238x104 in 3 lines The step that’s running now finishes first.
+    61,747 238x104 in 3 lines The thoughts about the work in hand are lost, too.

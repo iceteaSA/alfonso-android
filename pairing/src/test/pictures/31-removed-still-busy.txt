@@ -1,0 +1,11 @@
+sheet “Anna’s laptop is removed from your account”  0,464 360x356
+heading “Anna’s laptop is removed from your account”  22,490 316x50
+    22,490 316x50 in 2 lines Anna’s laptop is removed from your account
+text “It has lost its connection to your other devices.”  22,547 311x22
+    22,547 311x22 It has lost its connection to your other devices.
+heading “Change the keys and passwords that it had”  30,597 251.3x18
+    30,597 251.3x18 Change the keys and passwords that it had
+text “Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.”  30,620 300x80
+    30,620 300x80 in 4 lines Whoever has the computer may be able to use them. Change each one at the company that gave it to you, then save the new one in Sign-ins & keys.
+button “Open Sign-ins & keys”, can't be pressed, under way  16,724 328x52
+    103,739.7 154.3x21 Open Sign-ins & keys

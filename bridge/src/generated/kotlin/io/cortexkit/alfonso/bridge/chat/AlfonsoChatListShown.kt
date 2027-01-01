@@ -6,7 +6,10 @@ enum class Edge {
     /** Nothing is held of the chat yet. */
     Unknown,
 
-    /** The chat begins, or ends, here. */
+    /**
+     * The chat begins, or ends, here: there is nothing more to load. Older messages that can't be read may stand above
+     * it even so, and then the first row says that.
+     */
     Whole,
     More,
 }

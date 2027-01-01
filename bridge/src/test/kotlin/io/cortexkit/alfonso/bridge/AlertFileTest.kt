@@ -94,6 +94,9 @@ class AlertFileTest {
         assertEquals(AlertText.Fixed(Fixed.Notices) to Target.Bell, dropped.text to file.tap(dropped.ticket!!))
         val account = arrives(Came.Message(listOf("v" to "1", "server_notice" to "device", "id" to "n")))
         assertEquals(Tells.Account to Target.Account, account.tells to account.shows.target)
+        val added = arrives(Came.Message(listOf("v" to "1", "server_notice" to "computer-added-v1", "id" to "c")))
+        assertEquals(Tells.Additions to Target.Additions, added.tells to added.shows.target)
+        assertEquals(AlertText.Fixed(Fixed.ComputerAdded), added.shows.text)
     }
 
     @Test

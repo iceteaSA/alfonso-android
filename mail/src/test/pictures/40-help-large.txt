@@ -1,0 +1,14 @@
+sheet “What counts?”  0,64 360x756
+button “Close”  18,92 44x44
+heading “What counts?”  72,93 195.3x42.3
+    72,93 195.3x42.3 What counts?
+text “This address has to be in To or Cc.”  22,142 316x80.7
+    22,142 316x80.7 in 2 lines This address has to be in To or Cc.
+text “From is what the email says. It doesn’t prove who wrote it.”  22,234.7 316x121
+    22,234.7 316x121 in 3 lines From is what the email says. It doesn’t prove who wrote it.
+text “Alfonso looks at the subject, not at the text.”  22,367.7 316x80.7
+    22,367.7 316x80.7 in 2 lines Alfonso looks at the subject, not at the text.
+text “An email can quote older ones. Mira sees those quotes, too.”  22,460.3 316x121
+    22,460.3 316x121 in 3 lines An email can quote older ones. Mira sees those quotes, too.
+text “An email moved into the inbox can count as new. One that’s moved away before Alfonso looks can be missed.”  22,593.3 316x192.7
+    22,593.3 316x201.7 in 5 lines An email moved into the inbox can count as new. One that’s moved away before Alfonso looks can be missed.

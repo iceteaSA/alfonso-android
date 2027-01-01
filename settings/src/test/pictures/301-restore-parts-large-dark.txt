@@ -1,0 +1,24 @@
+sheet “Bringing back Fern Study”  0,64 360x756
+heading “Bringing back Fern Study”  22,90 316x84.7
+    22,90 316x84.7 in 2 lines Bringing back Fern Study
+text “You can’t write in studio’s chats until it’s done.”  22,181.7 316x79.3
+    22,181.7 316x79.3 in 2 lines You can’t write in studio’s chats until it’s done.
+text “Credential Vault, Back”  6,277 348x61
+    22,289 201x37 Credential Vault
+    280.7,289.7 57.3x35.3 Back
+text “Fonsos and Projects, Ready”  6,338.7 348x98
+    22,350.7 233.3x74 in 2 lines Fonsos and Projects
+    267.3,370 70.7x35.3 Ready
+text “Agent Coordination, 1.2 GB of 2.6 GB, Downloading”  6,437.3 348x131
+    22,449.3 244.7x37 Agent Coordination
+    22,486.3 183x34.7 1.2 GB of 2.6 GB
+    22,521 150.7x35.3 Downloading
+text “Chat Views, Waiting”  6,569 348x61
+    22,581 141x37 Chat Views
+    251,581.7 87x35.3 Waiting
+text “Automations, Waiting”  6,630.7 348x61
+    22,642.7 161.7x37 Automations
+    251,643.3 87x35.3 Waiting
+text “Spending Tracker, Waiting”  6,692.3 348x93.7
+    22,704.3 217x74 in 2 lines Spending Tracker
+    251,723.7 87x35.3 Waiting

@@ -1,0 +1,23 @@
+sheet “Report this”  0,64 320x576
+button “Cancel”  16,92 81.7x44
+    34,104 45.7x20 Cancel
+button “Send”  234,92 70x44
+    252,104 34x20 Send
+heading “Report this”  110.7,101.3 94x25
+    110.7,101.3 94x25 Report this
+text “It’s level apart from one short ramp, and it stays dry at every tide.”  30,162 274x44
+    30,162 274x44 in 2 lines It’s level apart from one short ramp, and it stays dry at every tide.
+heading “What’s wrong with it?”  22,224 152x21
+    22,224 152x21 What’s wrong with it?
+one of several “Sexual content”, not chosen  16,254 288x50
+    64,267.7 105.7x23 Sexual content
+one of several “Hate or harassment”, not chosen  16,304 288x50
+    64,317.7 140.7x23 Hate or harassment
+one of several “Violence or self-harm”, not chosen  16,354 288x50
+    64,367.7 151x23 Violence or self-harm
+one of several “Help with something illegal or dangerous”, not chosen  16,404 288x70
+    64,416 224x46 in 2 lines Help with something illegal or dangerous
+one of several “Deceives people”, chosen  16,474 288x50
+    64,487.7 115.7x23 Deceives people
+one of several “Something else”, not chosen  16,524 288x50
+    64,537.7 110x23 Something else

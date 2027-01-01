@@ -1,0 +1,7 @@
+sheet ““Test Mac” was removed”  0,64 360x756
+heading ““Test Mac” was removed”  34,110 292x25
+    34,110 292x25 “Test Mac” was removed
+text “Nothing has happened on your computers.”, is said when it changes  34,142 292x46
+    34,142 292x46 in 2 lines Nothing has happened on your computers.
+button “Close”, is said when it changes  16,662 328x52
+    159.7,677.7 40.7x21 Close

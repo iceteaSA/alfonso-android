@@ -1,0 +1,21 @@
+heading “ALF asks, On studio, agent-alf”  16,36 282x75.7
+    64,36 82x26.7 ALF asks
+    83,62.7 72.3x24 On studio
+    64,86.7 87x25 agent-alf
+button “Close”  300,52 44x44
+heading “Fonso permission”  30,131.7 256x42.3
+    30,131.7 256x42.3 Fonso permission
+text “ALF wants to change inventory.txt”  30,179 300x74.7
+    30,179 300x74.7 in 2 lines ALF wants to change inventory.txt
+text “If you don’t answer: “Don't allow””  30,258.7 300x69.3
+    30,258.7 300x69.3 in 2 lines If you don’t answer: “Don't allow”
+heading “This request also covers, THIS REQUEST ALSO COVERS”  22,368 316x67.3
+    22,368 316x67.3 in 2 lines THIS REQUEST ALSO COVERS
+text “/Users/alice/Music/week-two-inventory-archive/orchard.txt”  32,451.3 296x92
+    59,455.3 269x112 in 3 lines /Users/alice/Music/week-two-inventory-archive/orchard.txt
+text “Scroll to the end to see what you allow.”  24,545.3 312x82.7
+    51,549.3 285x74.7 in 2 lines Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,636 328x67
+    46,651 253x37 Scroll down to allow
+button “Don't allow”  16,713 328x67
+    112,728 136.3x37 Don't allow

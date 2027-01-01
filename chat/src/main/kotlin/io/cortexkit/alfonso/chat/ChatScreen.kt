@@ -61,7 +61,7 @@ import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.LocalOffers
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.words.ChatWords
-import io.cortexkit.alfonso.words.PostWords
+import io.cortexkit.alfonso.ui.things.OutboxActions
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.ui.things.TroubleLines
@@ -103,7 +103,7 @@ fun ChatScreen(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
     onBack: (() -> Unit)? = null, onNewest: (Boolean) -> Unit = {}, transcriptTitle: String? = null,
     onDetails: (() -> Unit)? = null, retainedPlace: TalkPlace? = null, isLive: Boolean = true, programs: ChatPrograms? = null,
-    troubleActions: TroubleActions? = null, start: @Composable () -> Unit = {},
+    troubleActions: TroubleActions? = null, outboxActions: OutboxActions? = null, start: @Composable () -> Unit = {},
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -114,7 +114,7 @@ fun ChatScreen(
     val zone = clock().zone
     val setting = remember(width, density, letters, zone) { Setting(width, density.density, density.fontScale, letters, zone) }
     InWidth(page, around, offered, remark, covered, pictures, does, goes, onBack, onNewest, start, setting, transcriptTitle, widest, onDetails, retainedPlace, isLive,
-        programs, troubleActions)
+        programs, troubleActions, outboxActions)
 }
 
 /** A work uses the chat's rows, but never opens a message field. */
@@ -133,16 +133,16 @@ private val ReadOnly = OfferedInChat(calls = false, quotes = false, takesBackWai
 @Composable
 fun ChatAtMessage(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit, onBack: () -> Unit, onNewest: () -> Unit,
-    programs: ChatPrograms? = null, troubleActions: TroubleActions? = null,
+    programs: ChatPrograms? = null, troubleActions: TroubleActions? = null, outboxActions: OutboxActions? = null,
 ) = WithBar({ BarButton(say(R.string.chat_to_newest), onNewest) }) { covered ->
-    ChatScreen(page, around, offered, null, covered, pictures, does, goes, onBack, programs = programs, troubleActions = troubleActions)
+    ChatScreen(page, around, offered, null, covered, pictures, does, goes, onBack, programs = programs, troubleActions = troubleActions, outboxActions = outboxActions)
 }
 
 @Composable
 private fun InWidth(
     page: ChatShown?, around: AroundChat, offered: OfferedInChat, remark: Sentence?, covered: Covered?, pictures: ChatPicturesFrom, does: (OnChatPage) -> Unit, goes: (ToChat) -> Unit,
     onBack: (() -> Unit)?, onNewest: (Boolean) -> Unit, start: @Composable () -> Unit, setting: Setting, transcriptTitle: String?,
-    widest: Dp, onDetails: (() -> Unit)?, retainedPlace: TalkPlace?, isLive: Boolean, programs: ChatPrograms?, troubleActions: TroubleActions?,
+    widest: Dp, onDetails: (() -> Unit)?, retainedPlace: TalkPlace?, isLive: Boolean, programs: ChatPrograms?, troubleActions: TroubleActions?, outboxActions: OutboxActions?,
 ) {
     val facts = page?.facts
     val work = (facts?.whose as? Whose.Work)?.title ?: transcriptTitle
@@ -158,8 +158,11 @@ private fun InWidth(
     val texts = rememberWordsInList(
         remember(links) { OpensWhat { it is Target.Web || links[it].let { opens -> opens != null && opens != LinkOpens.Not } } },
         remember(faces) { PeopleOf(faces::face) },
-        if (offered.quotes) quote else UsualBar,
-    )
+    ) { key ->
+        val usual = if (offered.quotes) quote else UsualBar
+        val row = if (offered.reports && work == null) list?.rowOfText(key) else null
+        if (row != null && isReply(row.says)) MarkBar(usual.quotes, atEnd = listOf(MarkBar.Own(REPORT) { _, _, words -> goes(ToChat.Report(words)) })) else usual
+    }
     var lit by remember { mutableStateOf<String?>(null) }
     val last = remember(kept) { arrayOfNulls<ChatList>(1) }
     SideEffect {
@@ -181,11 +184,9 @@ private fun InWidth(
         if (work == null) FollowsOwn(talk, list)
         if (work == null) TellsNewest(talk, list, page.facts, onNewest)
     }
-    val clock = clock()
-    val posts = remember(around, clock) { PostWords(around.computers, { around.name }, around.isOffline, clock, around.computer, around.modelName) }
     val approvals = remember(facts?.approvals) { facts?.approvals.orEmpty().toMap() }
-    val known = remember(around, offered, pictures, faces, texts, slide, posts, talk, does, goes, programs, approvals) {
-        InPieces(around, offered, pictures, faces, texts, slide, posts, talk::keeps, does, goes, programs, approvals)
+    val known = remember(around, offered, pictures, faces, texts, slide, talk, does, goes, programs, approvals, troubleActions, outboxActions) {
+        InPieces(around, offered, pictures, faces, texts, slide, talk::keeps, does, goes, programs, approvals, troubleActions, outboxActions)
     }
     // Not inside of the bar, whose letters grow less than those of the page.
     var choosesLevel by rememberSaveable { mutableStateOf(false) }
@@ -193,7 +194,9 @@ private fun InWidth(
     val shown = facts?.shows
     val why = shown?.why
     val rows = list?.pieces.orEmpty()
-    val instead = (why as? Why.Restoring)?.text?.let(::own) ?: facts?.let { ChatWords.shows(it.shows, around.name, around.computer, rows.isNotEmpty())?.let { words -> say(words) } }
+    // The computer can explain a missing chat before there is a session to read.
+    val explained = facts?.admission != null && work == null && onBack == null && (shown == Shows.Nothing || shown == Shows.NoMessages)
+    val instead = if (explained) null else (why as? Why.Restoring)?.text?.let(::own) ?: facts?.let { ChatWords.shows(it.shows, around.name, around.computer, rows.isNotEmpty())?.let { words -> say(words) } }
     val trouble = facts?.trouble?.takeIf { work == null && rows.isEmpty() }
     val atFoot = why == Why.NotBackedUp && rows.isNotEmpty()
     CompositionLocalProvider(LocalLifts provides rememberLifts()) {
@@ -207,7 +210,7 @@ private fun InWidth(
                 if (trouble != null) TroubleLines(trouble, troubleActions)
                 else if (instead != null) Empty(instead, if (shown == Shows.NoMessages) Sign.Bubble else Sign.Away)
             },
-            hasCome = noTranscript || list != null && (rows.isNotEmpty() || shown != Shows.Nothing),
+            hasCome = explained || noTranscript || list != null && (rows.isNotEmpty() || shown != Shows.Nothing),
             over = if (!noTranscript && (onBack == null || work != null) && (talk.isAway || facts?.below == Edge.More)) ({
                 RoundButton(Sign.Down, say(R.string.chat_to_newest), { if (facts?.below == Edge.More) does(OnChatPage.Chat(OnChat.ToEnd)) else talk.toNewest() })
             }) else null,
@@ -217,6 +220,13 @@ private fun InWidth(
 }
 
 private val UsualBar = MarkBar()
+private val REPORT = Sentence(R.string.report_open, null, emptyList())
+
+/**
+ * Whether these are a Fonso's own words to the person, and so can be reported. That's also so when the person has stopped them halfway. What the person
+ * wrote isn't, and neither is what the Fonso thought or wrote to nobody.
+ */
+internal fun isReply(says: Says): Boolean = says is Says.Words
 
 /** In dp. */
 private const val BELOW_EDGE = 28f

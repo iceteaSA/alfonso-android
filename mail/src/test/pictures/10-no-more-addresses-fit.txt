@@ -1,0 +1,39 @@
+button “Back”  14,38 44x44
+heading “Mail”  163.3,50 33.3x19.7
+    163.3,50 33.3x19.7 Mail
+text “Mira is told about new mail to these addresses and can read it.”  24,92 312x36
+    24,92 312x36 in 2 lines Mira is told about new mail to these addresses and can read it.
+button “a0@example.com, All new mail, Last checked 09:41”  16,142 328x81
+    82,154 129.7x21 a0@example.com
+    82,175 69.3x18 All new mail
+    82,193 112.3x18 Last checked 09:41
+button “a1@example.com, All new mail, Last checked 09:41”  16,223 328x81
+    82,235 129.7x21 a1@example.com
+    82,256 69.3x18 All new mail
+    82,274 112.3x18 Last checked 09:41
+button “a2@example.com, All new mail, Last checked 09:41”  16,304 328x81
+    82,316 129.7x21 a2@example.com
+    82,337 69.3x18 All new mail
+    82,355 112.3x18 Last checked 09:41
+button “a3@example.com, All new mail, Last checked 09:41”  16,385 328x81
+    82,397 129.7x21 a3@example.com
+    82,418 69.3x18 All new mail
+    82,436 112.3x18 Last checked 09:41
+button “a4@example.com, All new mail, Last checked 09:41”  16,466 328x81
+    82,478 129.7x21 a4@example.com
+    82,499 69.3x18 All new mail
+    82,517 112.3x18 Last checked 09:41
+button “a5@example.com, All new mail, Last checked 09:41”  16,547 328x81
+    82,559 129.7x21 a5@example.com
+    82,580 69.3x18 All new mail
+    82,598 112.3x18 Last checked 09:41
+button “a6@example.com, All new mail, Last checked 09:41”  16,628 328x81
+    82,640 129.7x21 a6@example.com
+    82,661 69.3x18 All new mail
+    82,679 112.3x18 Last checked 09:41
+button “a7@example.com, All new mail, Last checked 09:41”  16,709 328x81
+    82,721 129.7x21 a7@example.com
+    82,742 69.3x18 All new mail
+    82,760 112.3x18 Last checked 09:41
+button “a8@example.com, All new mail, Last checked 09:41”  16,790 328x30
+    82,802 129.7x21 a8@example.com

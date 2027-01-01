@@ -24,3 +24,6 @@ private fun plainOrMarked(text: String?, plain: Regex): Filling =
 // Something with a space can be a sentence, and a letter of another alphabet or a sign that nobody sees can look like something else.
 private val PLAIN = Regex("[A-Za-z0-9._-]*[A-Za-z0-9][A-Za-z0-9._-]*")
 private val PLAIN_ADDRESS = Regex("[A-Za-z0-9._:/-]*[A-Za-z0-9][A-Za-z0-9._:/-]*")
+
+/** Somebody else's words alone, between the quotation marks of the app's language, where nothing beside them says whose they are. */
+fun quotedAlone(text: String): Sentence = say(R.string.quoted, Filling.Quoted(text))

@@ -17,7 +17,7 @@ use chat_outbox::ComputerId;
 use phone_feature::causes::Trouble;
 use phone_rooms::{Addresses, RoomKind};
 use phone_store::{Draft, Field};
-use phone_views::{ComputerKey, FonsoId, Input, RoomId};
+use phone_views::{ComputerKey, ComputerName, FonsoId, Input, RoomId};
 use phone_voice::{Offers, Strip};
 
 use crate::clock::Time;
@@ -62,6 +62,10 @@ pub struct FieldFacts {
     pub left: Option<i32>,
     /// How many bytes a chat request exceeds its computer's limit by, if it is too long.
     pub too_many_bytes: Option<usize>,
+    /// The computer for an existing recording, even when a new one would use another computer.
+    pub recording_on: Option<ComputerKey>,
+    /// The name for sentences about that recording, if the phone still knows it.
+    pub recording_computer: Option<Arc<ComputerName>>,
 }
 
 /// What follows from the words in the field of a room. It's as new as the last [`Kind::Draft`](crate::Kind::Draft) or
@@ -174,7 +178,7 @@ impl Fields {
     pub fn edition(&self, place: &Place) -> u32 {
         match place {
             Place::Message(field) => self.editions.get(field).copied().unwrap_or_default(),
-            Place::Question(..) | Place::Note(..) => 0,
+            Place::Question(..) | Place::Note(..) | Place::Feature { .. } => 0,
         }
     }
 

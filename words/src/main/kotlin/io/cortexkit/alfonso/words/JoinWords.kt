@@ -70,6 +70,7 @@ object JoinWords {
         }
         Trouble.DidntWork -> say(R.string.trouble_didnt_work)
         Trouble.NoConnection -> say(R.string.joining_no_connection)
+        Trouble.AccountKeyUnproven -> say(R.string.joining_key_unproven)
         is Trouble.Proxy -> AppWords.proxy(trouble.why)
         Trouble.MaybeAccepted -> say(R.string.trouble_maybe_accepted)
         Trouble.Interrupted -> say(R.string.trouble_interrupted)

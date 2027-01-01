@@ -58,6 +58,7 @@ pub fn there(session: u64) -> Stands {
         session: Some(session),
         details: Offered::Yes,
         models: Offered::Yes,
+        costs: Offered::No,
     }
 }
 
@@ -206,7 +207,7 @@ impl Phone {
 }
 
 fn is_reading(order: &Order, id: AskId) -> bool {
-    matches!(order, Order::ReadDetails { id: its, .. } | Order::ReadModels { id: its, .. } if *its == id)
+    matches!(order, Order::ReadDetails { id: its, .. } | Order::ReadModels { id: its, .. } | Order::ReadCosts { id: its, .. } if *its == id)
 }
 
 pub fn done(changed: bool) -> End {

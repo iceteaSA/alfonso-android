@@ -126,6 +126,7 @@
 //! `notes` and `photos` what goes along with an answer, `hiring` the yes and the no to a proposal, and `show` builds the page. `wire` writes the requests and reads the replies.
 //! `outcome` is for others: how a question stands, for a row that only names it.
 
+mod again;
 mod answer;
 mod events;
 mod form;
@@ -139,12 +140,14 @@ mod outcome;
 mod page;
 mod photos;
 mod record;
+mod review_news;
 mod show;
 mod spoken;
 mod taps;
 mod turn;
 mod wire;
 
+pub use again::{AgainAction, AgainBlocked, ClosedActions, EarlierOutcome, Previous, ReopenedBy};
 pub use answer::{Answer, Given};
 pub use events::{
     Action, AnswerError, Around, Command, Computer, DecimalMark, Event, Field, HalfWritten, Listed,
@@ -154,12 +157,13 @@ pub use events::{
 pub use machine::{Output, Question};
 pub use outcome::{NotARecord, Outcome, OutcomeRecipient, OutcomeStands};
 pub use page::{
-    About, Along, AnsweredBy, Answering, Armed, AskedBy, Attachment, AttachmentKind, Can, Canceled,
-    CannotAnswer, ChosenBy, DocumentNotes, EarlierNotes, Entry, FormField, FormOption, FormRow,
-    HowFar, Kept, Leaves, NoPhoto, NotYet, Notice, Opens, OptionRow, OwnWords, OwnWordsFor, Page,
-    PhotoProblem, PhotoRow, Photos, Problem, QuestionText, Recipient, RecordedAnswer, RecordedItem,
-    RecordedWhole, ReviewedDocument, Round, Says, Sending, Settled, Silence, Speaker, State,
-    TextField, WaitingNotes, Way, What, Who, Why,
+    About, Along, AnsweredBy, Answering, Armed, AskedBy, Attachment, AttachmentKind,
+    AttachmentNews, Can, Canceled, CannotAnswer, ChosenBy, DocumentNotes, EarlierNotes, Entry,
+    FormField, FormOption, FormRow, HowFar, Kept, Leaves, NoPhoto, NotYet, Notice, Opens,
+    OptionRow, OwnWords, OwnWordsFor, Page, PhotoProblem, PhotoRow, Photos, Problem,
+    QuestionReviewNews, QuestionText, Recipient, RecordedAnswer, RecordedItem, RecordedWhole,
+    ReviewedDocument, Round, Says, Sending, Settled, Silence, Speaker, State, TextField,
+    WaitingNotes, Way, What, Who, Why,
 };
 
 pub use photos::{KeptPhotos, Photo, PhotosOf};

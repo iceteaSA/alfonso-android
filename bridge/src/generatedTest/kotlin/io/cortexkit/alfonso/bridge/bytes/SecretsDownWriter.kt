@@ -18,6 +18,8 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsDelete as FlatInSecretsDelete
 import io.cortexkit.alfonso.bridge.flat.InSecretsDeleteQuestion as FlatInSecretsDeleteQuestion
 import io.cortexkit.alfonso.bridge.flat.InSecretsDeleteVariant as FlatInSecretsDeleteVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsDestination as FlatInSecretsDestination
+import io.cortexkit.alfonso.bridge.flat.InSecretsEditButton as FlatInSecretsEditButton
+import io.cortexkit.alfonso.bridge.flat.InSecretsEditPage as FlatInSecretsEditPage
 import io.cortexkit.alfonso.bridge.flat.InSecretsElsewhere as FlatInSecretsElsewhere
 import io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey as FlatInSecretsElsewhereKey
 import io.cortexkit.alfonso.bridge.flat.InSecretsEnded as FlatInSecretsEnded
@@ -54,6 +56,13 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsPlaceVariant as FlatInSecretsPl
 import io.cortexkit.alfonso.bridge.flat.InSecretsProgram as FlatInSecretsProgram
 import io.cortexkit.alfonso.bridge.flat.InSecretsProgramElsewhere as FlatInSecretsProgramElsewhere
 import io.cortexkit.alfonso.bridge.flat.InSecretsProgramVariant as FlatInSecretsProgramVariant
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportKey as FlatInSecretsReportKey
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportQuestion as FlatInSecretsReportQuestion
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportedBy as FlatInSecretsReportedBy
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportedComputer as FlatInSecretsReportedComputer
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportedRow as FlatInSecretsReportedRow
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportedScope as FlatInSecretsReportedScope
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportedSecret as FlatInSecretsReportedSecret
 import io.cortexkit.alfonso.bridge.flat.InSecretsRevokeQuestion as FlatInSecretsRevokeQuestion
 import io.cortexkit.alfonso.bridge.flat.InSecretsRow as FlatInSecretsRow
 import io.cortexkit.alfonso.bridge.flat.InSecretsRowKey as FlatInSecretsRowKey
@@ -65,12 +74,12 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsSavingVariant as FlatInSecretsS
 import io.cortexkit.alfonso.bridge.flat.InSecretsSays as FlatInSecretsSays
 import io.cortexkit.alfonso.bridge.flat.InSecretsSaysVariant as FlatInSecretsSaysVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsSealedField as FlatInSecretsSealedField
+import io.cortexkit.alfonso.bridge.flat.InSecretsSeenEdit as FlatInSecretsSeenEdit
 import io.cortexkit.alfonso.bridge.flat.InSecretsServicePage as FlatInSecretsServicePage
 import io.cortexkit.alfonso.bridge.flat.InSecretsSheet as FlatInSecretsSheet
 import io.cortexkit.alfonso.bridge.flat.InSecretsSheetVariant as FlatInSecretsSheetVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsShown as FlatInSecretsShown
 import io.cortexkit.alfonso.bridge.flat.InSecretsSshKey as FlatInSecretsSshKey
-import io.cortexkit.alfonso.bridge.flat.InSecretsStillSaving as FlatInSecretsStillSaving
 import io.cortexkit.alfonso.bridge.flat.InSecretsTextField as FlatInSecretsTextField
 import io.cortexkit.alfonso.bridge.flat.InSecretsTextTrouble as FlatInSecretsTextTrouble
 import io.cortexkit.alfonso.bridge.flat.InSecretsTextTroubleVariant as FlatInSecretsTextTroubleVariant
@@ -78,6 +87,7 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsUsed as FlatInSecretsUsed
 import io.cortexkit.alfonso.bridge.flat.InSecretsUsedVariant as FlatInSecretsUsedVariant
 import io.cortexkit.alfonso.bridge.flat.InSecretsValueTrouble as FlatInSecretsValueTrouble
 import io.cortexkit.alfonso.bridge.flat.InSecretsValueTroubleVariant as FlatInSecretsValueTroubleVariant
+import io.cortexkit.alfonso.bridge.flat.InSecretsWebsiteField as FlatInSecretsWebsiteField
 import io.cortexkit.alfonso.bridge.flat.InSecretsWhy as FlatInSecretsWhy
 import io.cortexkit.alfonso.bridge.flat.InSecretsWhyVariant as FlatInSecretsWhyVariant
 import io.cortexkit.alfonso.bridge.secrets.About as AboutOfSecrets
@@ -91,6 +101,8 @@ import io.cortexkit.alfonso.bridge.secrets.ChoiceState as ChoiceStateOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Delete as DeleteOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.DeleteQuestion as DeleteQuestionOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Destination as DestinationOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.EditButton as EditButtonOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.EditPage as EditPageOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Elsewhere as ElsewhereOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.ElsewhereKey as ElsewhereKeyOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Ended as EndedOfSecrets
@@ -115,6 +127,13 @@ import io.cortexkit.alfonso.bridge.secrets.Place as PlaceOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.PlaceTrouble as PlaceTroubleOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Program as ProgramOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.ProgramElsewhere as ProgramElsewhereOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportKey as ReportKeyOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportQuestion as ReportQuestionOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportedBy as ReportedByOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportedComputer as ReportedComputerOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportedRow as ReportedRowOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportedScope as ReportedScopeOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportedSecret as ReportedSecretOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.RevokeQuestion as RevokeQuestionOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Row as RowOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.RowKey as RowKeyOfSecrets
@@ -123,15 +142,16 @@ import io.cortexkit.alfonso.bridge.secrets.Said as SaidOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Saving as SavingOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Says as SaysOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.SealedField as SealedFieldOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.SeenEdit as SeenEditOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.ServicePage as ServicePageOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Sheet as SheetOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Shown as ShownOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.SshKey as SshKeyOfSecrets
-import io.cortexkit.alfonso.bridge.secrets.StillSaving as StillSavingOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.TextField as TextFieldOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.TextTrouble as TextTroubleOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Used as UsedOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.ValueTrouble as ValueTroubleOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.WebsiteField as WebsiteFieldOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Why as WhyOfSecrets
 
 /** Each function puts one value into the buffer and returns its place there. */
@@ -140,7 +160,6 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         val kept = inSecretsKept(from.kept)
         val asking = places(from.asking) { inSecretsAt(it) }
         val silent = places(from.silent) { inSecretsAt(it) }
-        val saving = places(from.saving) { inSecretsStillSaving(it) }
         val list = from.list?.let { inSecretsShown(it) } ?: 0
         val trouble = from.trouble?.let { inSecretsListTrouble(it) } ?: 0
         val said = places(from.said) { inSecretsSaid(it) }
@@ -149,7 +168,6 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInSecretsPage.addAsking(to, asking)
         FlatInSecretsPage.addSilent(to, silent)
         from.noChanges?.let { present { FlatInSecretsPage.addNoChanges(to, it.ordinal) } }
-        FlatInSecretsPage.addSaving(to, saving)
         FlatInSecretsPage.addList(to, list)
         FlatInSecretsPage.addIsReading(to, from.isReading)
         FlatInSecretsPage.addTrouble(to, trouble)
@@ -245,17 +263,310 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         }
     }
 
-    fun inSecretsStillSaving(from: StillSavingOfSecrets): Int {
-        val id = text(from.id.text)
+    fun inSecretsShown(from: ShownOfSecrets): Int {
+        val cards = places(from.cards) { inSecretsCard(it) }
+        val sshKeys = places(from.sshKeys) { inSecretsSshKey(it) }
+        val elsewhere = places(from.elsewhere) { inSecretsElsewhere(it) }
+        val programsElsewhere = places(from.programsElsewhere) { inSecretsProgramElsewhere(it) }
+        val reported = places(from.reported) { inSecretsReportedBy(it) }
+        FlatInSecretsShown.startInSecretsShown(to)
+        FlatInSecretsShown.addCheckedAt(to, from.checkedAt)
+        FlatInSecretsShown.addIsCatchingUp(to, from.isCatchingUp)
+        FlatInSecretsShown.addCards(to, cards)
+        FlatInSecretsShown.addSshKeys(to, sshKeys)
+        FlatInSecretsShown.addElsewhere(to, elsewhere)
+        FlatInSecretsShown.addProgramsElsewhere(to, programsElsewhere)
+        FlatInSecretsShown.addReported(to, reported)
+        FlatInSecretsShown.addUnreadable(to, from.unreadable)
+        FlatInSecretsShown.addIsEmpty(to, from.isEmpty)
+        FlatInSecretsShown.addShownGrantsIncomplete(to, from.shownGrantsIncomplete)
+        return FlatInSecretsShown.endInSecretsShown(to)
+    }
+
+    fun inSecretsCard(from: CardOfSecrets): Int {
+        val key = inSecretsCardKey(from.key)
+        val used = inSecretsUsed(from.used)
+        val broken = from.broken?.let { inSecretsBroken(it) } ?: 0
+        val onlyOn = from.onlyOn?.let { inSecretsAt(it) } ?: 0
+        val waiting = places(from.waiting) { all.bytes.waitingOn(it) }
+        val here = places(from.here) { inSecretsRow(it) }
+        val others = places(from.others) { inSecretsOnOther(it) }
+        val onTheWay = places(from.onTheWay) { all.sentences.inSentencesSentence(it) }
+        val edit = from.edit?.let { inSecretsEditButton(it) } ?: 0
+        val keeping = inSecretsKeeping(from.keeping)
+        val delete = inSecretsDelete(from.delete)
+        FlatInSecretsCard.startInSecretsCard(to)
+        FlatInSecretsCard.addKey(to, key)
+        FlatInSecretsCard.addKind(to, from.kind.ordinal)
+        FlatInSecretsCard.addUsed(to, used)
+        FlatInSecretsCard.addBroken(to, broken)
+        FlatInSecretsCard.addOnlyOn(to, onlyOn)
+        FlatInSecretsCard.addIsSilent(to, from.isSilent)
+        FlatInSecretsCard.addIsCatchingUp(to, from.isCatchingUp)
+        FlatInSecretsCard.addWaiting(to, waiting)
+        FlatInSecretsCard.addHere(to, here)
+        FlatInSecretsCard.addOthers(to, others)
+        FlatInSecretsCard.addUnreadable(to, from.unreadable)
+        FlatInSecretsCard.addOnTheWay(to, onTheWay)
+        FlatInSecretsCard.addEdit(to, edit)
+        FlatInSecretsCard.addKeeping(to, keeping)
+        FlatInSecretsCard.addDelete(to, delete)
+        return FlatInSecretsCard.endInSecretsCard(to)
+    }
+
+    fun inSecretsCardKey(from: CardKeyOfSecrets): Int {
         val name = text(from.name)
-        val computer = inSecretsAt(from.computer)
-        val why = from.why?.let { inSecretsWhy(it) } ?: 0
-        FlatInSecretsStillSaving.startInSecretsStillSaving(to)
-        FlatInSecretsStillSaving.addId(to, id)
-        FlatInSecretsStillSaving.addName(to, name)
-        FlatInSecretsStillSaving.addComputer(to, computer)
-        FlatInSecretsStillSaving.addWhy(to, why)
-        return FlatInSecretsStillSaving.endInSecretsStillSaving(to)
+        val incarnation = text(from.incarnation)
+        val vault = text(from.vault.text)
+        FlatInSecretsCardKey.startInSecretsCardKey(to)
+        FlatInSecretsCardKey.addName(to, name)
+        FlatInSecretsCardKey.addIncarnation(to, incarnation)
+        FlatInSecretsCardKey.addVault(to, vault)
+        return FlatInSecretsCardKey.endInSecretsCardKey(to)
+    }
+
+    fun inSecretsUsed(from: UsedOfSecrets): Int = when (from) {
+        is UsedOfSecrets.Key -> {
+            val itsTo = places(from.to) { inSecretsDestination(it) }
+            val place = from.place?.let { inSecretsPlace(it) } ?: 0
+            FlatInSecretsUsed.startInSecretsUsed(to)
+            FlatInSecretsUsed.addVariant(to, FlatInSecretsUsedVariant.Key)
+            FlatInSecretsUsed.addTo(to, itsTo)
+            FlatInSecretsUsed.addPlace(to, place)
+            FlatInSecretsUsed.endInSecretsUsed(to)
+        }
+        is UsedOfSecrets.Login -> {
+            val list = places(from.list) { text(it) }
+            FlatInSecretsUsed.startInSecretsUsed(to)
+            FlatInSecretsUsed.addVariant(to, FlatInSecretsUsedVariant.Login)
+            FlatInSecretsUsed.addList(to, list)
+            FlatInSecretsUsed.endInSecretsUsed(to)
+        }
+        is UsedOfSecrets.Sudo -> {
+            val list = places(from.list) { text(it) }
+            FlatInSecretsUsed.startInSecretsUsed(to)
+            FlatInSecretsUsed.addVariant(to, FlatInSecretsUsedVariant.Sudo)
+            FlatInSecretsUsed.addList(to, list)
+            FlatInSecretsUsed.endInSecretsUsed(to)
+        }
+        UsedOfSecrets.Unreadable -> {
+            FlatInSecretsUsed.startInSecretsUsed(to)
+            FlatInSecretsUsed.addVariant(to, FlatInSecretsUsedVariant.Unreadable)
+            FlatInSecretsUsed.endInSecretsUsed(to)
+        }
+    }
+
+    fun inSecretsDestination(from: DestinationOfSecrets): Int {
+        val address = text(from.address)
+        val path = from.path?.let { text(it) } ?: 0
+        val anyBelow = from.anyBelow?.let { text(it) } ?: 0
+        FlatInSecretsDestination.startInSecretsDestination(to)
+        FlatInSecretsDestination.addAddress(to, address)
+        FlatInSecretsDestination.addPath(to, path)
+        FlatInSecretsDestination.addAnyBelow(to, anyBelow)
+        return FlatInSecretsDestination.endInSecretsDestination(to)
+    }
+
+    fun inSecretsPlace(from: PlaceOfSecrets): Int = when (from) {
+        PlaceOfSecrets.Bearer -> {
+            FlatInSecretsPlace.startInSecretsPlace(to)
+            FlatInSecretsPlace.addVariant(to, FlatInSecretsPlaceVariant.Bearer)
+            FlatInSecretsPlace.endInSecretsPlace(to)
+        }
+        is PlaceOfSecrets.SignIn -> {
+            val text = text(from.text)
+            FlatInSecretsPlace.startInSecretsPlace(to)
+            FlatInSecretsPlace.addVariant(to, FlatInSecretsPlaceVariant.SignIn)
+            FlatInSecretsPlace.addText(to, text)
+            FlatInSecretsPlace.endInSecretsPlace(to)
+        }
+        is PlaceOfSecrets.Header -> {
+            val text = text(from.text)
+            FlatInSecretsPlace.startInSecretsPlace(to)
+            FlatInSecretsPlace.addVariant(to, FlatInSecretsPlaceVariant.Header)
+            FlatInSecretsPlace.addText(to, text)
+            FlatInSecretsPlace.endInSecretsPlace(to)
+        }
+        is PlaceOfSecrets.Query -> {
+            val text = text(from.text)
+            FlatInSecretsPlace.startInSecretsPlace(to)
+            FlatInSecretsPlace.addVariant(to, FlatInSecretsPlaceVariant.Query)
+            FlatInSecretsPlace.addText(to, text)
+            FlatInSecretsPlace.endInSecretsPlace(to)
+        }
+        is PlaceOfSecrets.Json -> {
+            val text = text(from.text)
+            FlatInSecretsPlace.startInSecretsPlace(to)
+            FlatInSecretsPlace.addVariant(to, FlatInSecretsPlaceVariant.Json)
+            FlatInSecretsPlace.addText(to, text)
+            FlatInSecretsPlace.endInSecretsPlace(to)
+        }
+    }
+
+    fun inSecretsBroken(from: BrokenOfSecrets): Int = when (from) {
+        BrokenOfSecrets.CantRead -> {
+            FlatInSecretsBroken.startInSecretsBroken(to)
+            FlatInSecretsBroken.addVariant(to, FlatInSecretsBrokenVariant.CantRead)
+            FlatInSecretsBroken.endInSecretsBroken(to)
+        }
+        BrokenOfSecrets.AddressRefused -> {
+            FlatInSecretsBroken.startInSecretsBroken(to)
+            FlatInSecretsBroken.addVariant(to, FlatInSecretsBrokenVariant.AddressRefused)
+            FlatInSecretsBroken.endInSecretsBroken(to)
+        }
+        BrokenOfSecrets.OtherComputer -> {
+            FlatInSecretsBroken.startInSecretsBroken(to)
+            FlatInSecretsBroken.addVariant(to, FlatInSecretsBrokenVariant.OtherComputer)
+            FlatInSecretsBroken.endInSecretsBroken(to)
+        }
+        is BrokenOfSecrets.Because -> {
+            val text = text(from.text)
+            FlatInSecretsBroken.startInSecretsBroken(to)
+            FlatInSecretsBroken.addVariant(to, FlatInSecretsBrokenVariant.Because)
+            FlatInSecretsBroken.addText(to, text)
+            FlatInSecretsBroken.endInSecretsBroken(to)
+        }
+    }
+
+    fun inSecretsRow(from: RowOfSecrets): Int {
+        val key = inSecretsRowKey(from.key)
+        val holder = inSecretsHolder(from.holder)
+        val methods = places(from.methods) { text(it) }
+        val covers = from.covers?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        val program = from.program?.let { inSecretsProgram(it) } ?: 0
+        val state = inSecretsRowState(from.state)
+        FlatInSecretsRow.startInSecretsRow(to)
+        FlatInSecretsRow.addKey(to, key)
+        FlatInSecretsRow.addHolder(to, holder)
+        FlatInSecretsRow.addLasts(to, from.lasts.ordinal)
+        from.endsAt?.let { present { FlatInSecretsRow.addEndsAt(to, it) } }
+        FlatInSecretsRow.addHasEnded(to, from.hasEnded)
+        from.usedAt?.let { present { FlatInSecretsRow.addUsedAt(to, it) } }
+        FlatInSecretsRow.addMethods(to, methods)
+        FlatInSecretsRow.addCovers(to, covers)
+        FlatInSecretsRow.addSignIn(to, from.signIn)
+        FlatInSecretsRow.addProgram(to, program)
+        FlatInSecretsRow.addState(to, state)
+        FlatInSecretsRow.addCanRevoke(to, from.canRevoke)
+        return FlatInSecretsRow.endInSecretsRow(to)
+    }
+
+    fun inSecretsRowKey(from: RowKeyOfSecrets): Int {
+        val id = text(from.id)
+        val digest = from.digest?.let { text(it) } ?: 0
+        val on = text(from.on)
+        val vault = text(from.vault.text)
+        FlatInSecretsRowKey.startInSecretsRowKey(to)
+        FlatInSecretsRowKey.addId(to, id)
+        FlatInSecretsRowKey.addDigest(to, digest)
+        FlatInSecretsRowKey.addOn(to, on)
+        FlatInSecretsRowKey.addVault(to, vault)
+        return FlatInSecretsRowKey.endInSecretsRowKey(to)
+    }
+
+    fun inSecretsHolder(from: HolderOfSecrets): Int = when (from) {
+        is HolderOfSecrets.Fonso -> {
+            val id = from.id?.let { text(it.text) } ?: 0
+            FlatInSecretsHolder.startInSecretsHolder(to)
+            FlatInSecretsHolder.addVariant(to, FlatInSecretsHolderVariant.Fonso)
+            FlatInSecretsHolder.addId(to, id)
+            FlatInSecretsHolder.addWorkers(to, from.workers)
+            FlatInSecretsHolder.endInSecretsHolder(to)
+        }
+        is HolderOfSecrets.Worker -> {
+            val of = from.of?.let { text(it.text) } ?: 0
+            FlatInSecretsHolder.startInSecretsHolder(to)
+            FlatInSecretsHolder.addVariant(to, FlatInSecretsHolderVariant.Worker)
+            FlatInSecretsHolder.addOf(to, of)
+            FlatInSecretsHolder.endInSecretsHolder(to)
+        }
+        is HolderOfSecrets.Automation -> {
+            val automationId = text(from.id)
+            FlatInSecretsHolder.startInSecretsHolder(to)
+            FlatInSecretsHolder.addVariant(to, FlatInSecretsHolderVariant.Automation)
+            FlatInSecretsHolder.addAutomationId(to, automationId)
+            FlatInSecretsHolder.addVersion(to, from.version)
+            FlatInSecretsHolder.endInSecretsHolder(to)
+        }
+        HolderOfSecrets.Other -> {
+            FlatInSecretsHolder.startInSecretsHolder(to)
+            FlatInSecretsHolder.addVariant(to, FlatInSecretsHolderVariant.Other)
+            FlatInSecretsHolder.endInSecretsHolder(to)
+        }
+    }
+
+    fun inSecretsProgram(from: ProgramOfSecrets): Int = when (from) {
+        is ProgramOfSecrets.Sudo -> {
+            val user = text(from.user)
+            FlatInSecretsProgram.startInSecretsProgram(to)
+            FlatInSecretsProgram.addVariant(to, FlatInSecretsProgramVariant.Sudo)
+            FlatInSecretsProgram.addUser(to, user)
+            FlatInSecretsProgram.endInSecretsProgram(to)
+        }
+        is ProgramOfSecrets.Ssh -> {
+            val user = text(from.user)
+            val address = text(from.address)
+            FlatInSecretsProgram.startInSecretsProgram(to)
+            FlatInSecretsProgram.addVariant(to, FlatInSecretsProgramVariant.Ssh)
+            FlatInSecretsProgram.addUser(to, user)
+            FlatInSecretsProgram.addAddress(to, address)
+            FlatInSecretsProgram.endInSecretsProgram(to)
+        }
+    }
+
+    fun inSecretsRowState(from: RowStateOfSecrets): Int = when (from) {
+        RowStateOfSecrets.Active -> {
+            FlatInSecretsRowState.startInSecretsRowState(to)
+            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.Active)
+            FlatInSecretsRowState.endInSecretsRowState(to)
+        }
+        RowStateOfSecrets.NotYet -> {
+            FlatInSecretsRowState.startInSecretsRowState(to)
+            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.NotYet)
+            FlatInSecretsRowState.endInSecretsRowState(to)
+        }
+        RowStateOfSecrets.NotConfirmed -> {
+            FlatInSecretsRowState.startInSecretsRowState(to)
+            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.NotConfirmed)
+            FlatInSecretsRowState.endInSecretsRowState(to)
+        }
+        RowStateOfSecrets.Revoking -> {
+            FlatInSecretsRowState.startInSecretsRowState(to)
+            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.Revoking)
+            FlatInSecretsRowState.endInSecretsRowState(to)
+        }
+        RowStateOfSecrets.Removing -> {
+            FlatInSecretsRowState.startInSecretsRowState(to)
+            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.Removing)
+            FlatInSecretsRowState.endInSecretsRowState(to)
+        }
+        RowStateOfSecrets.RemovalNotConfirmed -> {
+            FlatInSecretsRowState.startInSecretsRowState(to)
+            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.RemovalNotConfirmed)
+            FlatInSecretsRowState.endInSecretsRowState(to)
+        }
+        RowStateOfSecrets.Removed -> {
+            FlatInSecretsRowState.startInSecretsRowState(to)
+            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.Removed)
+            FlatInSecretsRowState.endInSecretsRowState(to)
+        }
+        RowStateOfSecrets.NotKnown -> {
+            FlatInSecretsRowState.startInSecretsRowState(to)
+            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.NotKnown)
+            FlatInSecretsRowState.endInSecretsRowState(to)
+        }
+        is RowStateOfSecrets.NotRevoked -> {
+            val why = inSecretsWhy(from.why)
+            FlatInSecretsRowState.startInSecretsRowState(to)
+            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.NotRevoked)
+            FlatInSecretsRowState.addWhy(to, why)
+            FlatInSecretsRowState.endInSecretsRowState(to)
+        }
+        RowStateOfSecrets.Other -> {
+            FlatInSecretsRowState.startInSecretsRowState(to)
+            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.Other)
+            FlatInSecretsRowState.endInSecretsRowState(to)
+        }
     }
 
     fun inSecretsWhy(from: WhyOfSecrets): Int = when (from) {
@@ -454,303 +765,6 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         }
     }
 
-    fun inSecretsShown(from: ShownOfSecrets): Int {
-        val cards = places(from.cards) { inSecretsCard(it) }
-        val sshKeys = places(from.sshKeys) { inSecretsSshKey(it) }
-        val elsewhere = places(from.elsewhere) { inSecretsElsewhere(it) }
-        val programsElsewhere = places(from.programsElsewhere) { inSecretsProgramElsewhere(it) }
-        FlatInSecretsShown.startInSecretsShown(to)
-        FlatInSecretsShown.addCheckedAt(to, from.checkedAt)
-        FlatInSecretsShown.addIsCatchingUp(to, from.isCatchingUp)
-        FlatInSecretsShown.addCards(to, cards)
-        FlatInSecretsShown.addSshKeys(to, sshKeys)
-        FlatInSecretsShown.addElsewhere(to, elsewhere)
-        FlatInSecretsShown.addProgramsElsewhere(to, programsElsewhere)
-        FlatInSecretsShown.addUnreadable(to, from.unreadable)
-        FlatInSecretsShown.addIsEmpty(to, from.isEmpty)
-        return FlatInSecretsShown.endInSecretsShown(to)
-    }
-
-    fun inSecretsCard(from: CardOfSecrets): Int {
-        val key = inSecretsCardKey(from.key)
-        val used = inSecretsUsed(from.used)
-        val broken = from.broken?.let { inSecretsBroken(it) } ?: 0
-        val onlyOn = from.onlyOn?.let { inSecretsAt(it) } ?: 0
-        val waiting = places(from.waiting) { all.bytes.waitingOn(it) }
-        val here = places(from.here) { inSecretsRow(it) }
-        val others = places(from.others) { inSecretsOnOther(it) }
-        val keeping = inSecretsKeeping(from.keeping)
-        val delete = inSecretsDelete(from.delete)
-        FlatInSecretsCard.startInSecretsCard(to)
-        FlatInSecretsCard.addKey(to, key)
-        FlatInSecretsCard.addKind(to, from.kind.ordinal)
-        FlatInSecretsCard.addUsed(to, used)
-        FlatInSecretsCard.addBroken(to, broken)
-        FlatInSecretsCard.addOnlyOn(to, onlyOn)
-        FlatInSecretsCard.addIsSilent(to, from.isSilent)
-        FlatInSecretsCard.addIsCatchingUp(to, from.isCatchingUp)
-        FlatInSecretsCard.addWaiting(to, waiting)
-        FlatInSecretsCard.addHere(to, here)
-        FlatInSecretsCard.addOthers(to, others)
-        FlatInSecretsCard.addUnreadable(to, from.unreadable)
-        FlatInSecretsCard.addKeeping(to, keeping)
-        FlatInSecretsCard.addDelete(to, delete)
-        return FlatInSecretsCard.endInSecretsCard(to)
-    }
-
-    fun inSecretsCardKey(from: CardKeyOfSecrets): Int {
-        val name = text(from.name)
-        val incarnation = text(from.incarnation)
-        val vault = text(from.vault.text)
-        FlatInSecretsCardKey.startInSecretsCardKey(to)
-        FlatInSecretsCardKey.addName(to, name)
-        FlatInSecretsCardKey.addIncarnation(to, incarnation)
-        FlatInSecretsCardKey.addVault(to, vault)
-        return FlatInSecretsCardKey.endInSecretsCardKey(to)
-    }
-
-    fun inSecretsUsed(from: UsedOfSecrets): Int = when (from) {
-        is UsedOfSecrets.Key -> {
-            val itsTo = places(from.to) { inSecretsDestination(it) }
-            val place = from.place?.let { inSecretsPlace(it) } ?: 0
-            FlatInSecretsUsed.startInSecretsUsed(to)
-            FlatInSecretsUsed.addVariant(to, FlatInSecretsUsedVariant.Key)
-            FlatInSecretsUsed.addTo(to, itsTo)
-            FlatInSecretsUsed.addPlace(to, place)
-            FlatInSecretsUsed.endInSecretsUsed(to)
-        }
-        is UsedOfSecrets.Login -> {
-            val list = places(from.list) { text(it) }
-            FlatInSecretsUsed.startInSecretsUsed(to)
-            FlatInSecretsUsed.addVariant(to, FlatInSecretsUsedVariant.Login)
-            FlatInSecretsUsed.addList(to, list)
-            FlatInSecretsUsed.endInSecretsUsed(to)
-        }
-        is UsedOfSecrets.Sudo -> {
-            val list = places(from.list) { text(it) }
-            FlatInSecretsUsed.startInSecretsUsed(to)
-            FlatInSecretsUsed.addVariant(to, FlatInSecretsUsedVariant.Sudo)
-            FlatInSecretsUsed.addList(to, list)
-            FlatInSecretsUsed.endInSecretsUsed(to)
-        }
-        UsedOfSecrets.Unreadable -> {
-            FlatInSecretsUsed.startInSecretsUsed(to)
-            FlatInSecretsUsed.addVariant(to, FlatInSecretsUsedVariant.Unreadable)
-            FlatInSecretsUsed.endInSecretsUsed(to)
-        }
-    }
-
-    fun inSecretsDestination(from: DestinationOfSecrets): Int {
-        val address = text(from.address)
-        val path = from.path?.let { text(it) } ?: 0
-        val anyBelow = from.anyBelow?.let { text(it) } ?: 0
-        FlatInSecretsDestination.startInSecretsDestination(to)
-        FlatInSecretsDestination.addAddress(to, address)
-        FlatInSecretsDestination.addPath(to, path)
-        FlatInSecretsDestination.addAnyBelow(to, anyBelow)
-        return FlatInSecretsDestination.endInSecretsDestination(to)
-    }
-
-    fun inSecretsPlace(from: PlaceOfSecrets): Int = when (from) {
-        PlaceOfSecrets.Bearer -> {
-            FlatInSecretsPlace.startInSecretsPlace(to)
-            FlatInSecretsPlace.addVariant(to, FlatInSecretsPlaceVariant.Bearer)
-            FlatInSecretsPlace.endInSecretsPlace(to)
-        }
-        is PlaceOfSecrets.SignIn -> {
-            val text = text(from.text)
-            FlatInSecretsPlace.startInSecretsPlace(to)
-            FlatInSecretsPlace.addVariant(to, FlatInSecretsPlaceVariant.SignIn)
-            FlatInSecretsPlace.addText(to, text)
-            FlatInSecretsPlace.endInSecretsPlace(to)
-        }
-        is PlaceOfSecrets.Header -> {
-            val text = text(from.text)
-            FlatInSecretsPlace.startInSecretsPlace(to)
-            FlatInSecretsPlace.addVariant(to, FlatInSecretsPlaceVariant.Header)
-            FlatInSecretsPlace.addText(to, text)
-            FlatInSecretsPlace.endInSecretsPlace(to)
-        }
-        is PlaceOfSecrets.Query -> {
-            val text = text(from.text)
-            FlatInSecretsPlace.startInSecretsPlace(to)
-            FlatInSecretsPlace.addVariant(to, FlatInSecretsPlaceVariant.Query)
-            FlatInSecretsPlace.addText(to, text)
-            FlatInSecretsPlace.endInSecretsPlace(to)
-        }
-        is PlaceOfSecrets.Json -> {
-            val text = text(from.text)
-            FlatInSecretsPlace.startInSecretsPlace(to)
-            FlatInSecretsPlace.addVariant(to, FlatInSecretsPlaceVariant.Json)
-            FlatInSecretsPlace.addText(to, text)
-            FlatInSecretsPlace.endInSecretsPlace(to)
-        }
-    }
-
-    fun inSecretsBroken(from: BrokenOfSecrets): Int = when (from) {
-        BrokenOfSecrets.CantRead -> {
-            FlatInSecretsBroken.startInSecretsBroken(to)
-            FlatInSecretsBroken.addVariant(to, FlatInSecretsBrokenVariant.CantRead)
-            FlatInSecretsBroken.endInSecretsBroken(to)
-        }
-        BrokenOfSecrets.AddressRefused -> {
-            FlatInSecretsBroken.startInSecretsBroken(to)
-            FlatInSecretsBroken.addVariant(to, FlatInSecretsBrokenVariant.AddressRefused)
-            FlatInSecretsBroken.endInSecretsBroken(to)
-        }
-        BrokenOfSecrets.OtherComputer -> {
-            FlatInSecretsBroken.startInSecretsBroken(to)
-            FlatInSecretsBroken.addVariant(to, FlatInSecretsBrokenVariant.OtherComputer)
-            FlatInSecretsBroken.endInSecretsBroken(to)
-        }
-        is BrokenOfSecrets.Because -> {
-            val text = text(from.text)
-            FlatInSecretsBroken.startInSecretsBroken(to)
-            FlatInSecretsBroken.addVariant(to, FlatInSecretsBrokenVariant.Because)
-            FlatInSecretsBroken.addText(to, text)
-            FlatInSecretsBroken.endInSecretsBroken(to)
-        }
-    }
-
-    fun inSecretsRow(from: RowOfSecrets): Int {
-        val key = inSecretsRowKey(from.key)
-        val holder = inSecretsHolder(from.holder)
-        val methods = places(from.methods) { text(it) }
-        val program = from.program?.let { inSecretsProgram(it) } ?: 0
-        val state = inSecretsRowState(from.state)
-        FlatInSecretsRow.startInSecretsRow(to)
-        FlatInSecretsRow.addKey(to, key)
-        FlatInSecretsRow.addHolder(to, holder)
-        FlatInSecretsRow.addLasts(to, from.lasts.ordinal)
-        from.endsAt?.let { present { FlatInSecretsRow.addEndsAt(to, it) } }
-        FlatInSecretsRow.addHasEnded(to, from.hasEnded)
-        from.usedAt?.let { present { FlatInSecretsRow.addUsedAt(to, it) } }
-        FlatInSecretsRow.addMethods(to, methods)
-        FlatInSecretsRow.addSignIn(to, from.signIn)
-        FlatInSecretsRow.addProgram(to, program)
-        FlatInSecretsRow.addState(to, state)
-        FlatInSecretsRow.addCanRevoke(to, from.canRevoke)
-        return FlatInSecretsRow.endInSecretsRow(to)
-    }
-
-    fun inSecretsRowKey(from: RowKeyOfSecrets): Int {
-        val id = text(from.id)
-        val digest = from.digest?.let { text(it) } ?: 0
-        val on = text(from.on)
-        val vault = text(from.vault.text)
-        FlatInSecretsRowKey.startInSecretsRowKey(to)
-        FlatInSecretsRowKey.addId(to, id)
-        FlatInSecretsRowKey.addDigest(to, digest)
-        FlatInSecretsRowKey.addOn(to, on)
-        FlatInSecretsRowKey.addVault(to, vault)
-        return FlatInSecretsRowKey.endInSecretsRowKey(to)
-    }
-
-    fun inSecretsHolder(from: HolderOfSecrets): Int = when (from) {
-        is HolderOfSecrets.Fonso -> {
-            val id = from.id?.let { text(it.text) } ?: 0
-            FlatInSecretsHolder.startInSecretsHolder(to)
-            FlatInSecretsHolder.addVariant(to, FlatInSecretsHolderVariant.Fonso)
-            FlatInSecretsHolder.addId(to, id)
-            FlatInSecretsHolder.addWorkers(to, from.workers)
-            FlatInSecretsHolder.endInSecretsHolder(to)
-        }
-        is HolderOfSecrets.Worker -> {
-            val of = from.of?.let { text(it.text) } ?: 0
-            FlatInSecretsHolder.startInSecretsHolder(to)
-            FlatInSecretsHolder.addVariant(to, FlatInSecretsHolderVariant.Worker)
-            FlatInSecretsHolder.addOf(to, of)
-            FlatInSecretsHolder.endInSecretsHolder(to)
-        }
-        is HolderOfSecrets.Automation -> {
-            val automationId = text(from.id)
-            FlatInSecretsHolder.startInSecretsHolder(to)
-            FlatInSecretsHolder.addVariant(to, FlatInSecretsHolderVariant.Automation)
-            FlatInSecretsHolder.addAutomationId(to, automationId)
-            FlatInSecretsHolder.addVersion(to, from.version)
-            FlatInSecretsHolder.endInSecretsHolder(to)
-        }
-        HolderOfSecrets.Other -> {
-            FlatInSecretsHolder.startInSecretsHolder(to)
-            FlatInSecretsHolder.addVariant(to, FlatInSecretsHolderVariant.Other)
-            FlatInSecretsHolder.endInSecretsHolder(to)
-        }
-    }
-
-    fun inSecretsProgram(from: ProgramOfSecrets): Int = when (from) {
-        is ProgramOfSecrets.Sudo -> {
-            val user = text(from.user)
-            FlatInSecretsProgram.startInSecretsProgram(to)
-            FlatInSecretsProgram.addVariant(to, FlatInSecretsProgramVariant.Sudo)
-            FlatInSecretsProgram.addUser(to, user)
-            FlatInSecretsProgram.endInSecretsProgram(to)
-        }
-        is ProgramOfSecrets.Ssh -> {
-            val user = text(from.user)
-            val address = text(from.address)
-            FlatInSecretsProgram.startInSecretsProgram(to)
-            FlatInSecretsProgram.addVariant(to, FlatInSecretsProgramVariant.Ssh)
-            FlatInSecretsProgram.addUser(to, user)
-            FlatInSecretsProgram.addAddress(to, address)
-            FlatInSecretsProgram.endInSecretsProgram(to)
-        }
-    }
-
-    fun inSecretsRowState(from: RowStateOfSecrets): Int = when (from) {
-        RowStateOfSecrets.Active -> {
-            FlatInSecretsRowState.startInSecretsRowState(to)
-            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.Active)
-            FlatInSecretsRowState.endInSecretsRowState(to)
-        }
-        RowStateOfSecrets.NotYet -> {
-            FlatInSecretsRowState.startInSecretsRowState(to)
-            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.NotYet)
-            FlatInSecretsRowState.endInSecretsRowState(to)
-        }
-        RowStateOfSecrets.NotConfirmed -> {
-            FlatInSecretsRowState.startInSecretsRowState(to)
-            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.NotConfirmed)
-            FlatInSecretsRowState.endInSecretsRowState(to)
-        }
-        RowStateOfSecrets.Revoking -> {
-            FlatInSecretsRowState.startInSecretsRowState(to)
-            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.Revoking)
-            FlatInSecretsRowState.endInSecretsRowState(to)
-        }
-        RowStateOfSecrets.Removing -> {
-            FlatInSecretsRowState.startInSecretsRowState(to)
-            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.Removing)
-            FlatInSecretsRowState.endInSecretsRowState(to)
-        }
-        RowStateOfSecrets.RemovalNotConfirmed -> {
-            FlatInSecretsRowState.startInSecretsRowState(to)
-            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.RemovalNotConfirmed)
-            FlatInSecretsRowState.endInSecretsRowState(to)
-        }
-        RowStateOfSecrets.Removed -> {
-            FlatInSecretsRowState.startInSecretsRowState(to)
-            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.Removed)
-            FlatInSecretsRowState.endInSecretsRowState(to)
-        }
-        RowStateOfSecrets.NotKnown -> {
-            FlatInSecretsRowState.startInSecretsRowState(to)
-            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.NotKnown)
-            FlatInSecretsRowState.endInSecretsRowState(to)
-        }
-        is RowStateOfSecrets.NotRevoked -> {
-            val why = inSecretsWhy(from.why)
-            FlatInSecretsRowState.startInSecretsRowState(to)
-            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.NotRevoked)
-            FlatInSecretsRowState.addWhy(to, why)
-            FlatInSecretsRowState.endInSecretsRowState(to)
-        }
-        RowStateOfSecrets.Other -> {
-            FlatInSecretsRowState.startInSecretsRowState(to)
-            FlatInSecretsRowState.addVariant(to, FlatInSecretsRowStateVariant.Other)
-            FlatInSecretsRowState.endInSecretsRowState(to)
-        }
-    }
-
     fun inSecretsOnOther(from: OnOtherOfSecrets): Int {
         val computer = from.computer?.let { inSecretsAt(it) } ?: 0
         val rows = places(from.rows) { inSecretsRow(it) }
@@ -760,6 +774,16 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInSecretsOnOther.addRows(to, rows)
         FlatInSecretsOnOther.addUnreadable(to, from.unreadable)
         return FlatInSecretsOnOther.endInSecretsOnOther(to)
+    }
+
+    fun inSecretsEditButton(from: EditButtonOfSecrets): Int {
+        val label = all.sentences.inSentencesSentence(from.label)
+        val why = from.why?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatInSecretsEditButton.startInSecretsEditButton(to)
+        FlatInSecretsEditButton.addLabel(to, label)
+        FlatInSecretsEditButton.addCan(to, from.can)
+        FlatInSecretsEditButton.addWhy(to, why)
+        return FlatInSecretsEditButton.endInSecretsEditButton(to)
     }
 
     fun inSecretsKeeping(from: KeepingOfSecrets): Int {
@@ -968,6 +992,74 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         return FlatInSecretsElsewhereKey.endInSecretsElsewhereKey(to)
     }
 
+    fun inSecretsReportedBy(from: ReportedByOfSecrets): Int {
+        val computer = inSecretsReportedComputer(from.computer)
+        val secrets = places(from.secrets) { inSecretsReportedSecret(it) }
+        FlatInSecretsReportedBy.startInSecretsReportedBy(to)
+        FlatInSecretsReportedBy.addComputer(to, computer)
+        FlatInSecretsReportedBy.addSecrets(to, secrets)
+        return FlatInSecretsReportedBy.endInSecretsReportedBy(to)
+    }
+
+    fun inSecretsReportedComputer(from: ReportedComputerOfSecrets): Int {
+        val member = all.merge.memberComputer(from.member)
+        val mark = from.mark?.let { text(it) } ?: 0
+        FlatInSecretsReportedComputer.startInSecretsReportedComputer(to)
+        FlatInSecretsReportedComputer.addMember(to, member)
+        FlatInSecretsReportedComputer.addMark(to, mark)
+        return FlatInSecretsReportedComputer.endInSecretsReportedComputer(to)
+    }
+
+    fun inSecretsReportedSecret(from: ReportedSecretOfSecrets): Int {
+        val name = text(from.name)
+        val rows = places(from.rows) { inSecretsReportedRow(it) }
+        FlatInSecretsReportedSecret.startInSecretsReportedSecret(to)
+        FlatInSecretsReportedSecret.addName(to, name)
+        FlatInSecretsReportedSecret.addRows(to, rows)
+        return FlatInSecretsReportedSecret.endInSecretsReportedSecret(to)
+    }
+
+    fun inSecretsReportedRow(from: ReportedRowOfSecrets): Int {
+        val key = inSecretsReportKey(from.key)
+        val holder = inSecretsHolder(from.holder)
+        val scope = inSecretsReportedScope(from.scope)
+        FlatInSecretsReportedRow.startInSecretsReportedRow(to)
+        FlatInSecretsReportedRow.addKey(to, key)
+        FlatInSecretsReportedRow.addHolder(to, holder)
+        FlatInSecretsReportedRow.addScope(to, scope)
+        FlatInSecretsReportedRow.addState(to, from.state.ordinal)
+        FlatInSecretsReportedRow.addCanRevoke(to, from.canRevoke)
+        return FlatInSecretsReportedRow.endInSecretsReportedRow(to)
+    }
+
+    fun inSecretsReportKey(from: ReportKeyOfSecrets): Int {
+        val vault = text(from.vault.text)
+        val computer = text(from.computer)
+        val id = text(from.id)
+        val digest = text(from.digest)
+        FlatInSecretsReportKey.startInSecretsReportKey(to)
+        FlatInSecretsReportKey.addVault(to, vault)
+        FlatInSecretsReportKey.addReading(to, from.reading)
+        FlatInSecretsReportKey.addComputer(to, computer)
+        FlatInSecretsReportKey.addId(to, id)
+        FlatInSecretsReportKey.addDigest(to, digest)
+        return FlatInSecretsReportKey.endInSecretsReportKey(to)
+    }
+
+    fun inSecretsReportedScope(from: ReportedScopeOfSecrets): Int {
+        val methods = places(from.methods) { text(it) }
+        val program = from.program?.let { inSecretsProgram(it) } ?: 0
+        val install = from.install?.let { text(it) } ?: 0
+        FlatInSecretsReportedScope.startInSecretsReportedScope(to)
+        FlatInSecretsReportedScope.addLasts(to, from.lasts.ordinal)
+        from.endsAt?.let { present { FlatInSecretsReportedScope.addEndsAt(to, it) } }
+        FlatInSecretsReportedScope.addMethods(to, methods)
+        FlatInSecretsReportedScope.addSignIn(to, from.signIn)
+        FlatInSecretsReportedScope.addProgram(to, program)
+        FlatInSecretsReportedScope.addInstall(to, install)
+        return FlatInSecretsReportedScope.endInSecretsReportedScope(to)
+    }
+
     fun inSecretsListTrouble(from: ListTroubleOfSecrets): Int = when (from) {
         ListTroubleOfSecrets.NoAnswer -> {
             FlatInSecretsListTrouble.startInSecretsListTrouble(to)
@@ -1043,6 +1135,11 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInSecretsEnded.addVariant(to, FlatInSecretsEndedVariant.RevokedBefore)
             FlatInSecretsEnded.endInSecretsEnded(to)
         }
+        EndedOfSecrets.RevocationNotStarted -> {
+            FlatInSecretsEnded.startInSecretsEnded(to)
+            FlatInSecretsEnded.addVariant(to, FlatInSecretsEndedVariant.RevocationNotStarted)
+            FlatInSecretsEnded.endInSecretsEnded(to)
+        }
         EndedOfSecrets.NotSaved -> {
             FlatInSecretsEnded.startInSecretsEnded(to)
             FlatInSecretsEnded.addVariant(to, FlatInSecretsEndedVariant.NotSaved)
@@ -1058,6 +1155,13 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInSecretsEnded.startInSecretsEnded(to)
             FlatInSecretsEnded.addVariant(to, FlatInSecretsEndedVariant.SavingRefused)
             FlatInSecretsEnded.addWhy(to, why)
+            FlatInSecretsEnded.endInSecretsEnded(to)
+        }
+        is EndedOfSecrets.LeftUnclear -> {
+            val sentence = all.sentences.inSentencesSentence(from.sentence)
+            FlatInSecretsEnded.startInSecretsEnded(to)
+            FlatInSecretsEnded.addVariant(to, FlatInSecretsEndedVariant.LeftUnclear)
+            FlatInSecretsEnded.addSentence(to, sentence)
             FlatInSecretsEnded.endInSecretsEnded(to)
         }
         is EndedOfSecrets.KeptOnOne -> {
@@ -1125,6 +1229,13 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInSecretsSheet.addRevokeQuestion(to, revokeQuestion)
             FlatInSecretsSheet.endInSecretsSheet(to)
         }
+        is SheetOfSecrets.RevokeReported -> {
+            val reportQuestion = inSecretsReportQuestion(from.reportQuestion)
+            FlatInSecretsSheet.startInSecretsSheet(to)
+            FlatInSecretsSheet.addVariant(to, FlatInSecretsSheetVariant.RevokeReported)
+            FlatInSecretsSheet.addReportQuestion(to, reportQuestion)
+            FlatInSecretsSheet.endInSecretsSheet(to)
+        }
         is SheetOfSecrets.Delete -> {
             val deleteQuestion = inSecretsDeleteQuestion(from.deleteQuestion)
             FlatInSecretsSheet.startInSecretsSheet(to)
@@ -1144,6 +1255,13 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInSecretsSheet.startInSecretsSheet(to)
             FlatInSecretsSheet.addVariant(to, FlatInSecretsSheetVariant.Add)
             FlatInSecretsSheet.addFormPage(to, formPage)
+            FlatInSecretsSheet.endInSecretsSheet(to)
+        }
+        is SheetOfSecrets.Edit -> {
+            val editPage = inSecretsEditPage(from.editPage)
+            FlatInSecretsSheet.startInSecretsSheet(to)
+            FlatInSecretsSheet.addVariant(to, FlatInSecretsSheetVariant.Edit)
+            FlatInSecretsSheet.addEditPage(to, editPage)
             FlatInSecretsSheet.endInSecretsSheet(to)
         }
         is SheetOfSecrets.Service -> {
@@ -1167,6 +1285,23 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInSecretsRevokeQuestion.addIsHere(to, from.isHere)
         FlatInSecretsRevokeQuestion.addVersions(to, from.versions)
         return FlatInSecretsRevokeQuestion.endInSecretsRevokeQuestion(to)
+    }
+
+    fun inSecretsReportQuestion(from: ReportQuestionOfSecrets): Int {
+        val name = text(from.name)
+        val holder = inSecretsHolder(from.holder)
+        val computer = inSecretsReportedComputer(from.computer)
+        val vault = inSecretsAt(from.vault)
+        val scope = from.scope?.let { inSecretsReportedScope(it) } ?: 0
+        FlatInSecretsReportQuestion.startInSecretsReportQuestion(to)
+        FlatInSecretsReportQuestion.addId(to, from.id.number)
+        FlatInSecretsReportQuestion.addName(to, name)
+        FlatInSecretsReportQuestion.addHolder(to, holder)
+        FlatInSecretsReportQuestion.addComputer(to, computer)
+        FlatInSecretsReportQuestion.addVault(to, vault)
+        FlatInSecretsReportQuestion.addHasSameName(to, from.hasSameName)
+        FlatInSecretsReportQuestion.addScope(to, scope)
+        return FlatInSecretsReportQuestion.endInSecretsReportQuestion(to)
     }
 
     fun inSecretsDeleteQuestion(from: DeleteQuestionOfSecrets): Int {
@@ -1444,11 +1579,38 @@ internal class SecretsDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInSecretsSaving.addWaitsWhy(to, waitsWhy)
             FlatInSecretsSaving.endInSecretsSaving(to)
         }
-        SavingOfSecrets.StartingOver -> {
-            FlatInSecretsSaving.startInSecretsSaving(to)
-            FlatInSecretsSaving.addVariant(to, FlatInSecretsSavingVariant.StartingOver)
-            FlatInSecretsSaving.endInSecretsSaving(to)
-        }
+    }
+
+    fun inSecretsEditPage(from: EditPageOfSecrets): Int {
+        val seen = inSecretsSeenEdit(from.seen)
+        val computer = inSecretsAt(from.computer)
+        val fields = places(from.fields) { inSecretsWebsiteField(it) }
+        val page = all.keyedit.inKeyeditPage(from.page)
+        FlatInSecretsEditPage.startInSecretsEditPage(to)
+        FlatInSecretsEditPage.addSeen(to, seen)
+        FlatInSecretsEditPage.addComputer(to, computer)
+        FlatInSecretsEditPage.addFields(to, fields)
+        FlatInSecretsEditPage.addIsFilled(to, from.isFilled)
+        FlatInSecretsEditPage.addHasTyped(to, from.hasTyped)
+        FlatInSecretsEditPage.addPage(to, page)
+        return FlatInSecretsEditPage.endInSecretsEditPage(to)
+    }
+
+    fun inSecretsSeenEdit(from: SeenEditOfSecrets): Int {
+        FlatInSecretsSeenEdit.startInSecretsSeenEdit(to)
+        FlatInSecretsSeenEdit.addSheet(to, from.sheet.number)
+        FlatInSecretsSeenEdit.addState(to, from.state)
+        return FlatInSecretsSeenEdit.endInSecretsSeenEdit(to)
+    }
+
+    fun inSecretsWebsiteField(from: WebsiteFieldOfSecrets): Int {
+        val text = text(from.text)
+        val problem = from.problem?.let { all.sentences.inSentencesSentence(it) } ?: 0
+        FlatInSecretsWebsiteField.startInSecretsWebsiteField(to)
+        FlatInSecretsWebsiteField.addId(to, from.id.number)
+        FlatInSecretsWebsiteField.addText(to, text)
+        FlatInSecretsWebsiteField.addProblem(to, problem)
+        return FlatInSecretsWebsiteField.endInSecretsWebsiteField(to)
     }
 
     fun inSecretsServicePage(from: ServicePageOfSecrets): Int {

@@ -11,5 +11,5 @@ text “To open it you need this file and the passkey “CortexKit recovery 3f9c
     24,419.3 312x138.7 in 4 lines To open it you need this file and the passkey “CortexKit recovery 3f9ca1d2” in your password manager.
 text “The file holds your recovery key, not your vault. If you lose every computer, you’ll also need a vault backup.”  24,572 312x138.7
     24,572 312x138.7 in 4 lines The file holds your recovery key, not your vault. If you lose every computer, you’ll also need a vault backup.
-button “Done”  16,728 328x52
-    147.7,735.7 65x37 Done
+button “Done”  16,713 328x67
+    147.7,728 65x37 Done

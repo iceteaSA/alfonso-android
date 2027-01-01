@@ -31,19 +31,29 @@ public final class InApprovalwordsTextWords extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence label(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence status() { return status(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
   public io.cortexkit.alfonso.bridge.flat.InSentencesSentence status(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence notes(int j) { return notes(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence notes(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj, int j) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int notesLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector notesVector() { return notesVector(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector notesVector(io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createInApprovalwordsTextWords(FlatBufferBuilder builder,
       int labelOffset,
-      int statusOffset) {
-    builder.startTable(2);
+      int statusOffset,
+      int notesOffset) {
+    builder.startTable(3);
+    InApprovalwordsTextWords.addNotes(builder, notesOffset);
     InApprovalwordsTextWords.addStatus(builder, statusOffset);
     InApprovalwordsTextWords.addLabel(builder, labelOffset);
     return InApprovalwordsTextWords.endInApprovalwordsTextWords(builder);
   }
 
-  public static void startInApprovalwordsTextWords(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInApprovalwordsTextWords(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addLabel(FlatBufferBuilder builder, int labelOffset) { builder.addOffset(0, labelOffset, 0); }
   public static void addStatus(FlatBufferBuilder builder, int statusOffset) { builder.addOffset(1, statusOffset, 0); }
+  public static void addNotes(FlatBufferBuilder builder, int notesOffset) { builder.addOffset(2, notesOffset, 0); }
+  public static int createNotesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startNotesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endInApprovalwordsTextWords(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // label

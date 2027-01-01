@@ -5,5 +5,5 @@ heading “studio’s Spending Tracker isn’t running right now, so this page c
     24,208 312x140.7 in 5 lines studio’s Spending Tracker isn’t running right now, so this page can’t show what was spent. Limits set earlier are not enforced until it runs again.
 button “Try again”  137.7,373.7 85x34
     150.7,382.7 59x16.3 Try again
-button “Quotas”  25.3,458.7 45.3x20
-    25.3,458.7 45.3x20 Quotas
+button “Subscriptions are on Quotas”  24,458.7 179.3x20
+    24,458.7 179.3x20 Subscriptions are on Quotas

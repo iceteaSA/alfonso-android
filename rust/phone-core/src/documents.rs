@@ -98,6 +98,15 @@ pub enum OpenDocument {
         /// What the row says that a tap opens ([`File::opens`](phone_chat::File::opens)), unchanged.
         file: Box<FileOpens>,
     },
+    /// A file that the page of a call names, at the line that was tapped. It's only the text, whatever kind of file it is, and nothing here
+    /// changes it. When the chat has moved to another computer since, it's [`Refused::Gone`](crate::Refused::Gone).
+    InCall {
+        /// The number of the page of the step.
+        page: PageNumber,
+        /// What that page says that a tap opens: an [`Opens::File`](phone_chat::phone_display::Opens::File), unchanged but for the place
+        /// in it. Nothing else is a file of a call.
+        opens: Box<phone_chat::phone_display::Opens>,
+    },
     /// "Show all" at a row of the open chat: a copy of what the row has at that moment. It stays when the chat moves on, and it lies in
     /// memory only, so its [`Page::state`] names [`Stored::Memory`](phone_documents::Stored::Memory). It can be copied and shared as text.
     /// There's no "Open with…", no "Save" and no notes, because it's no file.
@@ -170,6 +179,7 @@ impl fmt::Debug for OpenDocument {
             Self::OnBoard { .. } => "OnBoard(..)",
             Self::Attached { .. } => "Attached(..)",
             Self::InChat { .. } => "InChat(..)",
+            Self::InCall { .. } => "InCall(..)",
             Self::Whole { .. } => "Whole(..)",
             Self::QuestionWhole { .. } => "QuestionWhole(..)",
             Self::RoomWhole { .. } => "RoomWhole(..)",
@@ -281,6 +291,9 @@ pub struct DocumentNews {
     /// [`WebPage::entry`](phone_documents::WebPage::entry) is another number. Which of the files are on the phone already is as it was when
     /// the batch was made, and no batch comes for a change of nothing but that.
     pub page: Page,
+    /// The folder of the file as the call names it, for a page that [`OpenDocument::InCall`] has opened. Empty for a file right in the folder
+    /// of the project.
+    pub folder: Option<String>,
     /// What another app would get, once all of it is there. "Save" needs nothing more: the file of the page is the document.
     pub offers: Option<Offers>,
     /// The copy for another app, since it was last asked for.
@@ -363,6 +376,9 @@ pub enum TextStands {
         section: Range<u64>,
         /// The line that the link points at, if the text has it. The screen begins there and marks it for a moment.
         line: Option<u64>,
+        /// The page of a call has led here, and the line that it had found is neither at its place nor near it. The screen says so above
+        /// the text.
+        has_changed: bool,
     },
     /// It's Markdown, drawn block by block like a Fonso's words. The blocks are counted from zero, and by these numbers the
     /// notes name them, too.
@@ -456,6 +472,17 @@ pub(crate) fn is_a_name(name: &str) -> bool {
 
 /// A text for more than one thread.
 pub(crate) type Shown = Arc<text::Laid>;
+
+/// Where a text begins to be shown.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub(crate) struct Begins {
+    /// The line that somebody has asked for.
+    pub line: Option<u64>,
+    /// It's the line of a call. Then the text also begins there when it's shorter by now.
+    pub is_of_a_call: bool,
+    /// What the call had found in that line.
+    pub found: Option<Arc<str>>,
+}
 
 /// The document that the notes would be on.
 #[derive(Clone, Debug, PartialEq, Eq)]

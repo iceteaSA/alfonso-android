@@ -1,22 +1,21 @@
 sheet “Comment”  0,64 360x756
-button “Close”  16,92 85x44
-    34,101 49x26 Close
-button “Mark done”  215.7,92 128.3x44
-    233.7,101 92.3x26 Mark done
-heading “Comment”  16,138 98.3x30
-    16,138 98.3x30 Comment
-text “The rail is on the harbour side”  30,203 300x79.3
-    30,203 300x79.3 in 2 lines The rail is on the harbour side
-text “Open · 1 answer”  20,305.3 181.3x34.7
-    20,305.3 181.3x34.7 Open · 1 answer
-text “You · 1:20 PM”  30,360 151.7x35.3
-    30,360 151.7x35.3 You · 1:20 PM
-text “Is the rail on the right side?”  30,397.3 300x80.7
-    30,397.3 300x80.7 in 2 lines Is the rail on the right side?
-text “Juniper · 1:26 PM”  30,512 194.7x35.3
-    30,512 194.7x35.3 Juniper · 1:26 PM
-text “Walking down towards the water it is on your left: the harbour side is the left side of the ramp.”  30,549.3 300x201.7
-    30,549.3 300x201.7 in 5 lines Walking down towards the water it is on your left: the harbour side is the left side of the ramp.
-field “Answer, ”  16,773 278x13
-    16,773 200x37 
-    30,785 93.3x40.3 Answer
+button “Close”  16,90 85x50
+    34,102 49x26 Close
+button “Mark done”  215.7,90 128.3x50
+    233.7,102 92.3x26 Mark done
+heading “Comment”  16,140 98.3x30
+    16,140 98.3x30 Comment
+text “The rail is on the harbour side”  30,205 300x79.3
+    30,205 300x79.3 in 2 lines The rail is on the harbour side
+text “Open · 1 answer”  20,307.3 181.3x34.7
+    20,307.3 181.3x34.7 Open · 1 answer
+text “You · 1:20 PM”  30,362 151.7x35.3
+    30,362 151.7x35.3 You · 1:20 PM
+text “Is the rail on the right side?”  30,399.3 300x80.7
+    30,399.3 300x80.7 in 2 lines Is the rail on the right side?
+text “Juniper · 1:26 PM”  30,514 194.7x35.3
+    30,514 194.7x35.3 Juniper · 1:26 PM
+text “Walking down towards the water it is on your left: the harbour side is the left side of the ramp.”  30,551.3 300x201.7
+    30,551.3 300x201.7 in 5 lines Walking down towards the water it is on your left: the harbour side is the left side of the ramp.
+field “Answer, ”  16,775 278x11
+    16,775 200x37 

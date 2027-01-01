@@ -1,0 +1,17 @@
+sheet “Port the parser”  0,400 360x420
+heading “Port the parser”  22,426 128.7x25
+    22,426 128.7x25 Port the parser
+text “Mason, Failed”  16,467 328x50
+    32,481.7 49x21 Mason
+    290.7,482.7 37.3x19 Failed
+text “No model was available for it. This project's settings don't allow the model providers that could do this work.”  16,517 328x87
+    32,529 296x63 in 3 lines No model was available for it. This project's settings don't allow the model providers that could do this work.
+text “Took, <1m, 2:05 PM to 2:06 PM”  16,604 328x50
+    32,618.7 34.7x21 Took
+    171.3,619.7 156.7x19 <1m, 2:05 PM to 2:06 PM
+text “What Juniper asked for”  22,666 134.7x18
+    22,666 134.7x18 What Juniper asked for
+text “What it was asked to do isn’t recorded.”  22,694 239x20
+    22,694 239x20 What it was asked to do isn’t recorded.
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

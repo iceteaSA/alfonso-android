@@ -2,8 +2,7 @@ button “Back”  14,30 44x44
 heading “Juniper, Voice call · 3:41”  0,80 320x52
     122.3,80 75.3x28 Juniper
     107.7,110 104.7x22 Voice call · 3:41
-text “Juniper, I see the sign at the fork. The upper path is the one to the right.”  34,146 252x109
-    138.3,146 43.7x18 Juniper
+text “Juniper, I see the sign at the fork. The upper path is the one to the right.”  34,169 252x86
     34,169 252x78 in 3 lines I see the sign at the fork. The upper path is the one to the right.
 button “Turn to the front camera”  185.3,399.3 32x32
 button “Mute”  16.7,482 62x62

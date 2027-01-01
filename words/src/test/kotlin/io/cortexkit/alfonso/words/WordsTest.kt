@@ -54,12 +54,6 @@ import io.cortexkit.alfonso.bridge.join.PhoneClock
 import io.cortexkit.alfonso.bridge.join.ProofReason
 import io.cortexkit.alfonso.bridge.join.Refusal
 import io.cortexkit.alfonso.bridge.join.Trouble
-import io.cortexkit.alfonso.bridge.outbox.Awaits
-import io.cortexkit.alfonso.bridge.outbox.ForNow
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.To
-import io.cortexkit.alfonso.bridge.outbox.WaitsFor
-import io.cortexkit.alfonso.bridge.outbox.Why
 import io.cortexkit.alfonso.bridge.programs.Program
 import io.cortexkit.alfonso.bridge.question.Problem
 import io.cortexkit.alfonso.bridge.question.RecordedAnswer
@@ -82,6 +76,8 @@ class WordsTest {
 
     @Test
     fun `where a Fonso stands`() {
+        assertEquals("Can’t take messages yet", standing(Standing.Admission(true)))
+        assertEquals("Can’t take messages", standing(Standing.Admission(false)))
         assertEquals("Location unknown", standing(Standing.Unknown))
         assertEquals("Stopped by an error · 5h", standing(Standing.Failed(now - 5 * HOUR)))
         assertEquals("Not running", standing(Standing.NotRunning(null)))
@@ -214,17 +210,16 @@ class WordsTest {
 
     private fun card(state: CardState) = io.cortexkit.alfonso.bridge.approval.Page(
         id = "el_1", version = io.cortexkit.alfonso.bridge.approval.Version(1), choices = io.cortexkit.alfonso.bridge.approval.ChoicesVersion(1),
-        state = state, place = Place.On("home-pc"), who = null, requestCallsItself = null, filedBy = null, what = null,
+        state = state, place = Place.On("home-pc"), who = null, filedBy = null, what = null,
         end = io.cortexkit.alfonso.bridge.approval.End.Never, continueUntil = null, silence = io.cortexkit.alfonso.bridge.approval.Silence.NotSaid,
-        sections = emptyList(), ticksAllow = null, text = null, programs = null, hasLookalikes = false, options = emptyList(), onlyDecline = null,
-        signed = null, line = null,
+        sections = emptyList(), ticksAllow = null, text = null, programs = null, hasLookalikes = false, options = emptyList(), folderChoice = null,
+        onlyDecline = null, signed = null, keyNote = null, line = null,
     )
 
     @Test
-    fun `new approval hints say why without changing the requester's name`() {
-        val page = card(CardState.Open(null)).copy(hasLookalikes = true, requestCallsItself = CardText("Harbour", CardAt.Piece))
+    fun `approval hints explain lookalikes and confirmation`() {
+        val page = card(CardState.Open(null)).copy(hasLookalikes = true)
         assertEquals("it names no button that isn't there", "Underlined characters can look like other characters.", Finished.text(requireNotNull(ApprovalWords.lookalikes(page))))
-        assertEquals("The request calls itself “Harbour”.", Finished.text(requireNotNull(ApprovalWords.requestName(page))))
         val needsConfirmation = io.cortexkit.alfonso.bridge.approval.Line.ConfirmationNowNeeded
         assertEquals("Nothing was approved. This request now needs your confirmation.", Finished.text(ApprovalWords.line(needsConfirmation, page)))
     }
@@ -233,7 +228,7 @@ class WordsTest {
     fun `an approval`() {
         val once = CardText("Allow once", CardAt.Piece)
         assertEquals("You chose: “Allow once” | Done", settled(Ending.Allowed(once), By.ThisPhone, Outcome.Done))
-        assertEquals("Answered on another device: “Allow once” | Waiting for the Fonso to act on it.", settled(Ending.Allowed(once), By.AnotherDevice))
+        assertEquals("Answered on another device: “Allow once” | Waiting for the Fonso to act on it.", settled(Ending.Allowed(once), By.AnotherDevice, Outcome.Awaited))
         assertEquals("You allowed it | Approved, but it didn’t run.", settled(Ending.Allowed(null), By.ThisPhone, Outcome.NotDone("new_reason")))
         assertEquals("nobody can say that it was allowed", "Already answered: a choice this app cannot name", settled(Ending.Unclear(null), By.ThisPhone, Outcome.Done))
         assertEquals("Expired without an answer", settled(Ending.Expired, By.Nobody))
@@ -288,60 +283,6 @@ class WordsTest {
         assertNull(refused(Refusal.TooManyWaiting).changesAt)
     }
 
-    @Test
-    fun `a message that doesn't go out`() {
-        val room = To.Room(io.cortexkit.alfonso.bridge.outbox.Room(ComputerKey("k"), "r"), urgent = false, answers = null)
-        fun post(state: State, to: To = room, isOffline: Boolean = false) = Finished.text(
-            PostWords({ studio }, { "Juniper" }, isOffline, utc)
-                .state(state, to, now),
-        )
-        fun waiting(what: WaitsFor, mayHaveArrived: Boolean = false) = State.Waiting(what, now, mayHaveArrived)
-        val away = waiting(WaitsFor.Computer(ComputerKey("k")))
-        assertEquals("Can’t reach studio | Your phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.", post(away))
-        assertEquals("No internet connection | Your phone is offline. The message sends when you’re back online.", post(away, isOffline = true))
-        assertEquals(
-            "Connection dropped | The connection dropped while this post was sending. Your phone keeps trying, and the post won’t appear twice.",
-            post(away.copy(mayHaveArrived = true)),
-        )
-        val limit = WaitsFor.Refusal(ForNow.AccountLimit, now + HOUR, now + 2 * HOUR)
-        val fonso = To.Fonso(FonsoId("f"), null)
-        val restore = waiting(WaitsFor.Restore(ComputerKey("k")))
-        assertEquals("studio is being brought back from a backup | Your message goes out when that’s done.", post(restore, fonso))
-        val service = waiting(WaitsFor.Service(ComputerKey("k")))
-        assertEquals("studio isn’t ready | A service on studio is starting or busy. The message sends when it’s ready.", post(service, fonso))
-        val missing = PostWords({ null }, { "Juniper" }, false, utc).state(restore, fonso, now)
-        assertEquals("Unnamed computer is being brought back from a backup | Your message goes out when that’s done.", Finished.text(missing))
-        assertEquals("Waiting for an account | The Fonso’s account is at its usage limit. This message sends by itself at 15:06.", post(waiting(limit), fonso))
-        assertEquals(
-            "Waiting for an account | The Fonso’s account is at its usage limit. The app keeps trying to send this message until 25 Dec 2026 at 14:06.",
-            post(waiting(limit.copy(next = null, until = now + 2 * DAY)), fonso),
-        )
-        assertEquals("Didn’t reach Juniper | Juniper was restarting and didn’t come back in time.", post(State.Stopped(Why.NotDelivered("runner_unavailable"), null, 0), fonso))
-        val chat = To.Chat(io.cortexkit.alfonso.bridge.outbox.Address(ComputerKey("k"), "broca", "s"), null)
-        assertEquals(
-            "Couldn’t be sent | This chat needs Claude Code, and it’s switched off on studio. Switch it on in Alfonso there, in the settings under Third-Party Harnesses, then send again. Your message stays here.",
-            post(State.Stopped(Why.ProgramSwitchedOff(Program.ClaudeCode), "harness_broken", 0), chat),
-        )
-        assertEquals("Couldn’t be sent | This chat works in /tmp/project, and that folder isn’t there any more. Put it back, then send again.", post(State.Stopped(Why.NoFolder("/tmp/project"), null, 0), chat))
-        val vault = Awaits("runner", "credential_vault_unavailable", now, now + 5 * MINUTE, null, null)
-        assertEquals("The Credential Vault on studio can’t be reached right now. Your message will start when it’s back.", post(State.Taken(vault), chat))
-        assertEquals(
-            "This waits until Juniper wakes up.",
-            post(State.Taken(vault.copy(withoutEnd = io.cortexkit.alfonso.bridge.outbox.WithoutEnd.Asleep)), fonso),
-        )
-        val restoring = ForNow.Restoring(io.cortexkit.alfonso.bridge.outbox.NotBack.NeedsFolder, "/work/handout")
-        val held = vault.copy(withoutEnd = io.cortexkit.alfonso.bridge.outbox.WithoutEnd.Refusal(restoring))
-        assertEquals(
-            "Waiting for this chat to come back | This chat comes back once its folder is chosen on Unnamed computer. It was /work/handout. Your message goes out when the chat is back.",
-            post(State.Taken(held), fonso),
-        )
-        assertEquals(
-            "Didn’t reach the Fonso | The Credential Vault on studio couldn’t be reached in time. Nothing ran. Send again sends the same words as a new message.",
-            post(State.Stopped(Why.NotDelivered("credential_vault_unavailable"), null, 0), chat),
-        )
-        assertEquals("Couldn’t be sent | Juniper is archived.", post(State.Stopped(Why.Archived, null, 0), fonso))
-        assertEquals("Couldn’t be sent | studio refused this message.", post(State.Stopped(Why.Unknown, "some_new_code", 0)))
-    }
 
     @Test
     fun `what came of a command, with the sentences for do not disturb`() {

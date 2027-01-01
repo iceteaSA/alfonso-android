@@ -44,6 +44,7 @@ internal class BytesUpReader(private val all: UpReader) {
         )
         FlatOnFeatureVariant.Close -> OnFeature.Close(page = from.closePage())
         FlatOnFeatureVariant.OnTop -> OnFeature.OnTop(page = if (from.hasOnTopPage()) from.onTopPage() else null)
+        FlatOnFeatureVariant.Restored -> OnFeature.Restored
         else -> throw BadBytes("OnFeature $variant")
     }
 

@@ -6,13 +6,13 @@ use std::net::IpAddr;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use chat_files::File;
 use chat_outbox::{FileId, FileTrouble};
 use phone_alerts::{Gone, Show};
 use phone_approval::{Check, Checked, OpenedText};
 use phone_changes::{Done, Owed, Tap};
 use phone_devices::{Place, PromptFor};
 use phone_feature::{AndroidEnd, AskAndroid, CheckFor, GoTo, Parcel, Sentence};
-use phone_files::File;
 use phone_join::{AndroidAnswer, GivenNames};
 use phone_link::WatchEnd;
 use phone_pictures::{FileName, Sizes};
@@ -26,6 +26,7 @@ use phone_views::{
 };
 use phone_voice::NotBegun;
 
+use crate::adding::{AddingPrompt, OnAdding};
 use crate::alerts::AlertsNote;
 use crate::app::AppFacts;
 use crate::calling::{CallNumber, CallOrder, CallReport, CallsFacts, OnCall};
@@ -43,6 +44,7 @@ use crate::pages::{
 };
 use crate::permissions::{PermissionsFacts, PermissionsNote};
 use crate::record_page::{OnRecord, RecordFacts};
+use crate::removing::OnRemoval;
 use crate::sharing::{InShare, ShareFacts, ShareNumber, Shortcut, ToShare};
 use crate::storage_page::{StorageFacts, StorageRow};
 use crate::voicing::{OnVoice, RecorderOrder};
@@ -294,6 +296,8 @@ pub enum Signal {
     Alerts(AlertsAre),
     /// An alert of the account itself has come, whether or not it was shown.
     AccountAlert,
+    /// An alert that another device has added a computer has come, whether or not it was shown.
+    AdditionAlert,
     /// An alert about answers to notes has come for this review, whether or not it was shown. If its document is open, the
     /// answers are read at once. To open it from the alert, use [`Kind::Open`] with
     /// [`OpenNotes::Review`](crate::OpenNotes::Review).
@@ -601,15 +605,22 @@ pub enum Kind {
     /// The person signs in, pairs a computer, or goes on with it, see [`AppFacts::joining`]. It's done at once, and what comes of
     /// it is on the page. **It can hold secrets: keep it out of every record.**
     Joining(OnJoining),
-    /// The person signs out, one step after the other. It's done at once, and what comes of it stands in
-    /// [`AppFacts::leaving`]. "Sign in again" is the same.
+    /// Open, refresh or close the phone's sign-out sheet, or take its numbered local sign-out offer.
+    /// "Sign in again" opens the same sheet.
     ///
     /// Given to the next core, a [`Yes`](OnLeaving::Yes) and an [`Anyway`](OnLeaving::Anyway) are only an
     /// [`Ask`](OnLeaving::Ask) again: the person decides about what is true then.
     Leave(OnLeaving),
+    /// Confirm only the phone removal shown by this review. A press repeated to a new core only opens the sheet.
+    RemovePhone(u64),
     /// The same for removing one [`computer`](Command::computer) from the phone. The reply to [`Yes`](OnLeaving::Yes) comes when
     /// it's on the storage; it's [`Refused::Changed`] when the page names something more now.
     Unpair(OnLeaving),
+    /// The person does something about removing a computer from their account, or about a list of the keys that one had, see
+    /// [`AppFacts::removal`]. **Never give it to the next core:** it names what the last one had shown.
+    Removing(OnRemoval),
+    /// An input to the add-computer sheet. It can contain a code: never record or replay it.
+    Adding(OnAdding),
     /// Something about the page of a feature.
     Feature(OnFeature),
     /// "Try again", after the storage or the keys couldn't be opened.
@@ -634,6 +645,58 @@ pub enum Kind {
     Layout(Layout),
     /// What Android knows about how the phone should word its pages. This does not change what an approval can do.
     PhoneSpeech(PhoneSpeech),
+    /// Send only the words and note the person chose to report. This is not a tap on a live row: send it without a computer or page revision.
+    /// Never give it to the next core.
+    ReportContent(ContentReport),
+}
+
+/// A report the person has explicitly submitted. It must not be written to the record or to restart storage.
+#[derive(Clone, PartialEq, Eq)]
+pub struct ContentReport {
+    /// A fresh 16-byte random identifier encoded as 32 lowercase hexadecimal characters.
+    pub id: String,
+    /// The reason the person selected.
+    pub reason: ReportReason,
+    /// The selected text exactly as it is to be sent, at most 2,000 Unicode code points and not blank.
+    pub words: String,
+    /// The optional explanation exactly as entered, at most 1,000 Unicode code points. Empty if none was entered.
+    pub note: String,
+}
+
+impl fmt::Debug for ContentReport {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("ContentReport(..)")
+    }
+}
+
+/// Why the person chose to report the selected text.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReportReason {
+    /// Sexual content.
+    Sexual,
+    /// Hateful content.
+    Hate,
+    /// Violent content.
+    Violence,
+    /// Illegal content.
+    Illegal,
+    /// Deceptive content.
+    Deceptive,
+    /// None of the other reasons fit.
+    Other,
+}
+
+/// The service's answer, without any text from it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReportStatus {
+    /// The service acknowledged the report.
+    Sent,
+    /// The service refused a report with a retry delay of at least one hour.
+    Limited,
+    /// The service is temporarily unavailable or refused a report with no long retry delay.
+    Later,
+    /// The report was not allowed locally, was refused by the service, or was not acknowledged.
+    Failed,
 }
 
 /// Device information used only when writing app sentences.
@@ -729,7 +792,10 @@ impl fmt::Debug for Kind {
             Self::ForgetLost => f.write_str("ForgetLost"),
             Self::Joining(input) => write!(f, "Joining({input:?})"),
             Self::Leave(step) => write!(f, "Leave({step:?})"),
+            Self::RemovePhone(review) => write!(f, "RemovePhone({review})"),
             Self::Unpair(step) => write!(f, "Unpair({step:?})"),
+            Self::Removing(input) => write!(f, "Removing({input:?})"),
+            Self::Adding(_) => f.write_str("Adding(..)"),
             Self::Feature(on) => write!(f, "Feature({on:?})"),
             Self::KeysAgain => f.write_str("KeysAgain"),
             Self::SendWhatWaits => f.write_str("SendWhatWaits"),
@@ -738,6 +804,7 @@ impl fmt::Debug for Kind {
             Self::Malformed => f.write_str("Malformed"),
             Self::Layout(layout) => write!(f, "Layout({layout:?})"),
             Self::PhoneSpeech(speech) => write!(f, "PhoneSpeech({speech:?})"),
+            Self::ReportContent(_) => f.write_str("ReportContent(..)"),
         }
     }
 }
@@ -846,6 +913,8 @@ pub enum Ask {
     },
     /// The same for something on the open page of a feature, with what it's for. The app has a sentence for each.
     CheckFor(CheckFor),
+    /// Check the person for an addition without using the account's signing key.
+    CheckAdding(AddingPrompt),
     /// Open one of Android's own pages for the open page of a feature: a passkey, a new file, or a file that the person chooses. The answer
     /// is an [`Answer::ForAFeature`].
     ///
@@ -955,6 +1024,7 @@ impl fmt::Debug for Ask {
             Self::WrapKey(_) => "WrapKey(..)",
             Self::Check { .. } => "Check(..)",
             Self::CheckFor(_) => "CheckFor(..)",
+            Self::CheckAdding(_) => "CheckAdding(..)",
             Self::ForAFeature(what) => return write!(f, "ForAFeature({what:?})"),
             Self::CheckToRun(_) => "CheckToRun(..)",
             Self::SignIn(ask) => return write!(f, "SignIn({ask:?})"),
@@ -972,10 +1042,13 @@ impl fmt::Debug for Ask {
 }
 
 /// What a signature of the approval key is for. Android's prompt has a sentence of the app for each.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Prompt {
-    /// Something about the account's devices.
+    /// Something about the account's devices, with fixed wording. A device's own
+    /// name could otherwise misrepresent what the person is approving.
     Account(PromptFor),
+    /// The addition is the exception: the remote name is quoted only in the question.
+    Adding(AddingPrompt),
     /// The yes to a card of this kind. What it allows stands on the page behind the prompt. A card takes one prompt, whatever it
     /// asks for.
     Card(CardPrompt),
@@ -1037,6 +1110,8 @@ pub enum End {
         /// A code or a word with which the computer has answered, and which doesn't settle it.
         word: Option<String>,
     },
+    /// The end of an explicit content report, whether or not a request went out.
+    ContentReported(ReportStatus),
 }
 
 /// Why a command was refused. The screens have the sentences.
@@ -1086,6 +1161,8 @@ pub enum Refused {
     Voice(NotBegun),
     /// The same as [`HasArrived`](Self::HasArrived), but it goes on waiting, as far as anybody knows. The person can try again when it's offered.
     NotTakenBack,
+    /// The computer could not recover the complete message. This retry did not send anything.
+    RetryIncomplete,
 }
 
 /// What is new on a page.
@@ -1147,6 +1224,8 @@ pub enum Content {
         page: Box<phone_approval::Page>,
         /// The app's wording, separate from the page's facts and actions.
         words: Box<approval_words::Shown>,
+        /// How to allow this phone to use the vault, when the approval needs that first.
+        vault_hold: Option<approval_words::standing::VaultWords>,
         /// The face of the Fonso that asks, or for whose worker it is. It has nothing to do with the version of the page, so
         /// a new face never refuses a tap.
         face: Face,
@@ -1311,6 +1390,13 @@ pub enum Given {
     /// Go to this page, because the person has tapped something on the page of a feature. It comes once and needs no answer. Opening the
     /// page is a command, as always.
     GoTo(GoTo),
+    /// A place the add-computer sheet leads to. When `destination` is absent, discard any pending place of that life.
+    AddingPlace {
+        /// The addition that requested the move.
+        life: u64,
+        /// Where the app goes next, if the request still stands.
+        destination: Option<AddingDestination>,
+    },
     /// This feature wants its page opened now, over whatever is there. **Open it with a command, [`OnFeature::Open`],** as if the person
     /// had. It comes once.
     Opens {
@@ -1360,6 +1446,17 @@ pub enum Given {
     },
     /// There's no core with this number, or it was closed.
     Closed,
+}
+
+/// Where the app goes when the person leaves the addition sheet by one of its buttons.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AddingDestination {
+    /// Permissions for this app in Android's settings.
+    AndroidSettings,
+    /// The account's list of computers.
+    Computers,
+    /// The page of the exact computer from the addition.
+    Computer(ComputerKey),
 }
 
 /// Something for the record about signed approvals. No signature, no word of a card and no name of a thing is in it.

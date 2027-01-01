@@ -1,0 +1,19 @@
+button “Back”  14,38 44x44
+heading “Computers”  137.7,50 84.7x19.7
+    137.7,50 84.7x19.7 Computers
+heading “Paired, PAIRED, 3”  22,108 63.3x18
+    22,108 50.7x18 PAIRED
+    78.7,108 6.7x16 3
+button “Birch, Connected · 6 Fonsos”  16,134 328x63
+    52,146 38x21 Birch
+    52,167 126x18 Connected · 6 Fonsos
+button “Oak server, Connected · 2 Fonsos”  16,209 328x63
+    52,221 78.3x21 Oak server
+    52,242 126x18 Connected · 2 Fonsos
+button “Willow, Not answering · last seen 21h ago, 0 Fonsos”  16,284 328x81
+    52,296 47.7x21 Willow
+    52,317 196.3x18 Not answering · last seen 21h ago
+    52,335 53.3x18 0 Fonsos
+button “Add a computer, Scan the code it shows”  16,377 328x63
+    66,389 114.7x21 Add a computer
+    66,410 133.3x18 Scan the code it shows

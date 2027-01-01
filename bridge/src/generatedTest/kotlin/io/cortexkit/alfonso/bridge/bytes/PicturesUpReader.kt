@@ -15,5 +15,6 @@ internal class PicturesUpReader(private val all: UpReader) {
         sheet = from.sheet(),
         list = from.list(),
         call = from.call(),
+        look = from.look(),
     )
 }

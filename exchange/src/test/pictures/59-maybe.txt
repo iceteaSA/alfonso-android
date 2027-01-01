@@ -1,5 +1,5 @@
 sheet “Send to”  0,512 360x308
 button “Done”  277.7,544 70.3x44
     295.7,556 34.3x20 Done
-text “It isn’t known whether it reached Wren. Look in the chat.”, is said when it changes  30,612 300x126
-    30,688 300x50 in 2 lines It isn’t known whether it reached Wren. Look in the chat.
+text “It isn’t known whether it reached Wren. Check in Alfonso.”, is said when it changes  30,612 300x126
+    30,688 300x50 in 2 lines It isn’t known whether it reached Wren. Check in Alfonso.

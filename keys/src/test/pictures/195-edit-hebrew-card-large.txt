@@ -1,0 +1,20 @@
+button “Back”  14,38 44x44
+button “Add a secret”  302,38 44x44
+heading “Sign-ins & keys”  108,47.7 143.7x24.3
+    108,47.7 143.7x24.3 Sign-ins & keys
+tab “Sign-ins & keys”, not chosen  16,92.7 204.7x46.3
+    22.3,100.7 181.3x30.3 Sign-ins & keys
+tab “Secrets”, chosen  220.7,92.7 123.3x46.3
+    238,100.7 89x30.3 Secrets
+field “Search secrets, ”  16,140 328x48
+    16,140 200x37 
+    60,144 184.7x40.3 Search secrets
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,198 312x277.3
+    24,198 312x277.3 in 8 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “מפתח-פריסה, API key”  32,502.3 296x85
+    32,502.3 296x43.7 מפתח-פריסה
+    41,549 87.7x35.3 API key
+text “Used on api.example.com, every path”  32,589.3 296x120
+    59,593.3 269x112 in 3 lines Used on api.example.com, every path
+text “Used on old.example.com, every path”  32,711.3 296x108.7
+    59,715.3 269x112 in 3 lines Used on old.example.com, every path

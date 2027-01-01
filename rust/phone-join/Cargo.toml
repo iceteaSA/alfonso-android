@@ -10,7 +10,7 @@ base64 = "0.23"
 # For why a pairing has failed, as far as the library knows it.
 phone-causes = { path = "../phone-causes" }
 # For the keys by which everything names a computer.
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 serde.workspace = true
 # The options of a passkey have to reach Android exactly as the account service wrote them.
 serde_json = { workspace = true, features = ["raw_value"] }

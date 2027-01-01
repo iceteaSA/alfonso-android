@@ -81,12 +81,11 @@ impl OnJoining {
 pub enum OnLeaving {
     /// The person wants to. The page says what would be lost.
     Ask,
-    /// They have read it and still want to. It counts only while the page [asks](LeavingStep::Asks). When something has
-    /// joined what would be lost meanwhile, nothing happens except that the page names it, too.
+    /// Remove one computer after reading the losses, or refresh a failed phone review without removing anything.
     Yes,
     /// Sign out although the phone may stay on the account's list. It counts only after [`LeavingStep::Refused`] or
-    /// [`LeavingStep::NotConfirmed`], and there is no such step for one computer.
-    Anyway,
+    /// [`LeavingStep::NotConfirmed`], with the offer from [`LeavingFacts::anyway`].
+    Anyway(u64),
     /// "Keep it". Nothing has changed.
     Keep,
 }
@@ -100,6 +99,8 @@ pub struct LeavingFacts {
     pub lost: WouldBeLost,
     /// How far it is.
     pub step: LeavingStep,
+    /// The one-use local sign-out action for the losses shown here, when offered.
+    pub anyway: Option<u64>,
 }
 
 /// What goes.
@@ -114,12 +115,20 @@ pub enum Leaves {
 /// How far it is.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum LeavingStep {
-    /// Nothing has happened yet. The person decides.
+    /// The person decides whether to remove a computer.
     Asks,
+    /// The phone is reading the losses or preparing a removal that has not been authorized yet.
+    Checking,
+    /// Both the phone's losses and the service's review are ready for a numbered press.
+    Reviewed {
+        /// The only number that can confirm this review.
+        review: u64,
+        /// The service says removing this phone would leave no device that can approve a new one.
+        warned: bool,
+    },
     /// It's being done. It can't be stopped, and nothing new goes out.
     UnderWay,
-    /// The account's service has said no, or the phone couldn't sign. A person who only closes Android's prompt is back at the step
-    /// before. The word is for the details and no text for a person.
+    /// The account's service has said no, or the phone couldn't sign. The word is for the details and no text for a person.
     /// Nothing has changed.
     Refused(String),
     /// Nobody knows whether the phone is off the account's list: there was no connection, no answer, or the service doesn't know

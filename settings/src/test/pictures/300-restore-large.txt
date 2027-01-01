@@ -1,0 +1,21 @@
+button “Back”  14,38 44x44
+heading “studio”  151,47.7 58x24.3
+    151,47.7 58x24.3 studio
+text “Connected, 2 Fonsos: Moss and Tally”  16,92 328x130.3
+    52,104 135.3x37 Connected
+    52,141 276x69.3 in 2 lines 2 Fonsos: Moss and Tally
+button “Bringing back Fern Study, Downloading · 1.2 GB of 4 GB / It goes on by itself.”  16,234.3 328x221
+    66,246.3 237x74 in 2 lines Bringing back Fern Study
+    66,323.3 237x104 in 3 lines Downloading · 1.2 GB of 4 GB / It goes on by itself.
+heading “Programs, PROGRAMS”  22,483.3 160.3x35.3
+    22,483.3 160.3x35.3 PROGRAMS
+button “Claude Code”  16,526.7 328x61
+    66,538.7 159x37 Claude Code
+button “OpenCode 2”  16,587.7 328x61
+    66,599.7 153.7x37 OpenCode 2
+button “Antigravity”  16,648.7 328x61
+    66,660.7 136.7x37 Antigravity
+button “Pi”  16,709.7 328x61
+    66,721.7 25.3x37 Pi
+text “Alert me when it isn’t answering, When this is off, the bell never lists studio, even while it isn’t answering.”  66,782.7 202x37.3
+    66,794.7 202x111 in 3 lines Alert me when it isn’t answering

@@ -1,0 +1,17 @@
+button “Back”  14,38 44x44
+heading “Assign an address”  94.3,47.7 171.3x24.3
+    94.3,47.7 171.3x24.3 Assign an address
+field “Search addresses, ”  16,88 328x48
+    16,88 200x37 
+    60,92 222x40.3 Search addresses
+button “accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com, accounts.rec….example.com”  16,150 328x98
+    82,162 221x74 in 2 lines accounts.rec….example.com
+button “accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com, accounts.rece…h.example.com, Use the one on the computer below the stairs”, can't be pressed  16,248 328x202
+    82,260 246x74 in 2 lines accounts.rece…h.example.com
+    82,334 246x104 in 3 lines Use the one on the computer below the stairs
+button “accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com, accounts.rece…h.example.com, Use the one from Gmail”, can't be pressed  16,450 328x167.3
+    82,462 246x74 in 2 lines accounts.rece…h.example.com
+    82,536 246x69.3 in 2 lines Use the one from Gmail
+button “garden@example.net, Maximiliane Konstantinopel works on the computer below the stairs. This mail is only in Mail on Oak.”, can't be pressed  16,617.3 328x202.7
+    82,629.3 246x74 in 2 lines garden@example.net
+    82,703.3 246x208 in 6 lines Maximiliane Konstantinopel works on the computer below the stairs. This mail is only in Mail on Oak.

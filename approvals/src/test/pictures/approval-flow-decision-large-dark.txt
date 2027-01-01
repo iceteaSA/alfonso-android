@@ -12,9 +12,7 @@ text “If you don’t answer: “Keep disabled””  30,475.7 300x69.3
     30,475.7 300x69.3 in 2 lines If you don’t answer: “Keep disabled”
 text “host-flow”  32,579 296x45.3
     59,583 269x37.3 host-flow
-text “Disabled at, 2026-05-01 00:00 UTC”  16,634.3 328x29.7
-    32,646.3 140x37 Disabled at
-button “Re-enable the flow”  16,666 328x52
-    62.3,673.7 235.3x37 Re-enable the flow
-button “Keep disabled”  16,728 328x52
-    92,735.7 176x37 Keep disabled
+button “Re-enable the flow”  16,636 328x67
+    62.3,651 235.3x37 Re-enable the flow
+button “Keep disabled”  16,713 328x67
+    92,728 176x37 Keep disabled

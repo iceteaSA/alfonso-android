@@ -43,14 +43,17 @@ public final class Standing extends Table {
   public long at() { int o = __offset(20); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public boolean hasEndedAt() { return 0 != __offset(22); }
   public long endedAt() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public int why() { int o = __offset(24); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String says() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer saysAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
-  public ByteBuffer saysInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  public boolean temporary() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public int why() { int o = __offset(26); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public String says() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer saysAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer saysInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
   public io.cortexkit.alfonso.bridge.flat.ApprovalKey card() { return card(new io.cortexkit.alfonso.bridge.flat.ApprovalKey()); }
-  public io.cortexkit.alfonso.bridge.flat.ApprovalKey card(io.cortexkit.alfonso.bridge.flat.ApprovalKey obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasSince() { return 0 != __offset(30); }
-  public long since() { int o = __offset(30); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.ApprovalKey card(io.cortexkit.alfonso.bridge.flat.ApprovalKey obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.PauseWords words() { return words(new io.cortexkit.alfonso.bridge.flat.PauseWords()); }
+  public io.cortexkit.alfonso.bridge.flat.PauseWords words(io.cortexkit.alfonso.bridge.flat.PauseWords obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasSince() { return 0 != __offset(34); }
+  public long since() { int o = __offset(34); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createStanding(FlatBufferBuilder builder,
       int variant,
@@ -63,21 +66,25 @@ public final class Standing extends Table {
       boolean notPaired,
       long at,
       long endedAt,
+      boolean temporary,
       int why,
       int saysOffset,
       int cardOffset,
+      int wordsOffset,
       long since) {
-    builder.startTable(14);
+    builder.startTable(16);
     Standing.addSince(builder, since);
     Standing.addEndedAt(builder, endedAt);
     Standing.addAt(builder, at);
     Standing.addLastAnswer(builder, lastAnswer);
+    Standing.addWords(builder, wordsOffset);
     Standing.addCard(builder, cardOffset);
     Standing.addSays(builder, saysOffset);
     Standing.addName(builder, nameOffset);
     Standing.addComputer(builder, computerOffset);
     Standing.addProgram(builder, programOffset);
     Standing.addWhy(builder, why);
+    Standing.addTemporary(builder, temporary);
     Standing.addNotPaired(builder, notPaired);
     Standing.addWaiting(builder, waiting);
     Standing.addOlder(builder, older);
@@ -85,7 +92,7 @@ public final class Standing extends Table {
     return Standing.endStanding(builder);
   }
 
-  public static void startStanding(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startStanding(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addLastAnswer(FlatBufferBuilder builder, long lastAnswer) { builder.addLong(1, lastAnswer, 0L); }
   public static void addOlder(FlatBufferBuilder builder, int older) { builder.addByte(2, (byte) older, (byte) 0); }
@@ -96,10 +103,12 @@ public final class Standing extends Table {
   public static void addNotPaired(FlatBufferBuilder builder, boolean notPaired) { builder.addBoolean(7, notPaired, false); }
   public static void addAt(FlatBufferBuilder builder, long at) { builder.addLong(8, at, 0L); }
   public static void addEndedAt(FlatBufferBuilder builder, long endedAt) { builder.addLong(9, endedAt, 0L); }
-  public static void addWhy(FlatBufferBuilder builder, int why) { builder.addByte(10, (byte) why, (byte) 0); }
-  public static void addSays(FlatBufferBuilder builder, int saysOffset) { builder.addOffset(11, saysOffset, 0); }
-  public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(12, cardOffset, 0); }
-  public static void addSince(FlatBufferBuilder builder, long since) { builder.addLong(13, since, 0L); }
+  public static void addTemporary(FlatBufferBuilder builder, boolean temporary) { builder.addBoolean(10, temporary, false); }
+  public static void addWhy(FlatBufferBuilder builder, int why) { builder.addByte(11, (byte) why, (byte) 0); }
+  public static void addSays(FlatBufferBuilder builder, int saysOffset) { builder.addOffset(12, saysOffset, 0); }
+  public static void addCard(FlatBufferBuilder builder, int cardOffset) { builder.addOffset(13, cardOffset, 0); }
+  public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(14, wordsOffset, 0); }
+  public static void addSince(FlatBufferBuilder builder, long since) { builder.addLong(15, since, 0L); }
   public static int endStanding(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

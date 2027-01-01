@@ -1,0 +1,3107 @@
+{
+  "format": "add-computer-v1",
+  "test_only": "All keys and identifiers are test material.",
+  "exchange": "cortexkit-add-computer 0.1.0, add-computer-v1 samples, exchange typed-app-attest",
+  "runs": {
+    "same network, approved on a computer": [
+      {
+        "name": "the new computer asks",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds",
+          "authorization": null,
+          "body": {
+            "request_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "secret_sha256": "f7d63fb8f0869b463457226840bebf131ce45aa817545cb255f86e233a7c3376",
+            "m0": "eyJ2IjoxLCJydW4iOiJzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0FBIiwiZGlnaXRzIjoiVmdjZ2Y2NW5qQlVWdC1rVm5kZEJFOEkwV3N3bnhZakN4MWs5RlVSRk54TSIsInFyIjoibUxkakJKTW9LTG1WN3VNR0dnMVFoQXQ0OG16ekxxM1lUUjBwV2QtV21pTSJ9"
+          }
+        },
+        "reply": {
+          "status": 201,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "find": "4761",
+            "expires_at_ms": "1924953000000",
+            "state": "open"
+          }
+        }
+      },
+      {
+        "name": "the device takes the request up",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/take",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkMiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMTllNGQ1Mjc1YmU3Yjc1ODBlY2ViZDA0MGRhNGQ5MzMwOGI2YmQxOGUyY2FjM2I1YTJiMmI5ZGE3MmQ1Nzc2ZCJ9.7qS3oqxAUXVFNMAnM-1jhvqn2JZwIzvbKvt3fjN-cWA",
+          "body": {
+            "find": "4761"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "m0": "eyJ2IjoxLCJydW4iOiJzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0FBIiwiZGlnaXRzIjoiVmdjZ2Y2NW5qQlVWdC1rVm5kZEJFOEkwV3N3bnhZakN4MWs5RlVSRk54TSIsInFyIjoibUxkakJKTW9LTG1WN3VNR0dnMVFoQXQ0OG16ekxxM1lUUjBwV2QtV21pTSJ9",
+            "expires_at_ms": "1924953000000"
+          }
+        }
+      },
+      {
+        "name": "message 1",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0R1N840F3WM066KHHVDZFFK/messages",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkMiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMTllNGQ1Mjc1YmU3Yjc1ODBlY2ViZDA0MGRhNGQ5MzMwOGI2YmQxOGUyY2FjM2I1YTJiMmI5ZGE3MmQ1Nzc2ZCJ9.7qS3oqxAUXVFNMAnM-1jhvqn2JZwIzvbKvt3fjN-cWA",
+          "body": {
+            "n": 1,
+            "body": "eyJ2IjoxLCJraW5kIjoiZGlnaXRzIiwic2hhcmUiOiJJbUJHVDZXTElLZmozRFdoaHBMeDhRb0IyVlRIV21qV1FpTFhpeTRnQWwwIiwidGFnIjoiQ2I4ZTVYRzE1V29rZ2tOY1B6RDdURzRNOXVMdHc2VHdrR1VQbFJHSHVEUmJ0SWg0M2Z6QlN2dFB6RVp0dDFfWERPVlM0R1lXczQyamp0R0NBUTljOHcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 1
+          }
+        }
+      },
+      {
+        "name": "the new computer reads message 1",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/adds/01R0R1N840F3WM066KHHVDZFFK?after=0&wait_s=20",
+          "authorization": "-6RhfMKoSi8mEu9zeEa6g6jmVgcBPUgdrSoVoU-QNZM",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "state": "taken",
+            "expires_at_ms": "1924953000000",
+            "messages": [
+              {
+                "n": 1,
+                "body": "eyJ2IjoxLCJraW5kIjoiZGlnaXRzIiwic2hhcmUiOiJJbUJHVDZXTElLZmozRFdoaHBMeDhRb0IyVlRIV21qV1FpTFhpeTRnQWwwIiwidGFnIjoiQ2I4ZTVYRzE1V29rZ2tOY1B6RDdURzRNOXVMdHc2VHdrR1VQbFJHSHVEUmJ0SWg0M2Z6QlN2dFB6RVp0dDFfWERPVlM0R1lXczQyamp0R0NBUTljOHcifQ"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "message 2",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds/01R0R1N840F3WM066KHHVDZFFK/messages",
+          "authorization": "-6RhfMKoSi8mEu9zeEa6g6jmVgcBPUgdrSoVoU-QNZM",
+          "body": {
+            "n": 2,
+            "body": "eyJ0YWciOiJnZURMUW9ObkJyemNaTXM2NXhWM1FjaW9rRW44YXBkaHBfM2Zmc3ZwWjJaYWk5SE1Ba0RoNlBTeFQyY0ktcVRwaTZwdkpWR243eHllVGp3cVFrRy1FQSIsInNlYWxlZCI6IlBlTURyVlZLdElSSkc3VElrX2d4d1JMZ3RGa1NPaF9oTldzNjVNN0pGOVN5M2duSjQ1REh6OEMxUXZNR19TUElMYXFxQzRPdTB3ZmE5MTM0NENFUG9aMlBSbzkzMG1OMFRydU5UdVhxNGdLWndHb3lyUUo3aUJQVWNDMTFndnpjY2ZfODZ3Qks2cmVfMWxJY0VMcU9QLW95WU10RFZ5T1hxU0ZxOVJwX0FsYnhGMDFEZlJLT2xVU1hQeWlGakpZY2ZUY3BwejdLWHRIZjBRazdYb21LcjJncDdDRUJvZjJHQWpFT0xHVVJzaWZZM1JLNDd2Mm1KUndaeVZuN0VMNFZKdW4xcmVkcnFTdHBpY1VLTFZkQ0NST2RvWkU2MU1RRDliakg2SGgtVWw5OS1vQXNmRm43MzVxZ2Y3bU03b2xLd2dRYmV0X3IyeGVuOUpKZjY2ZTFCZWdSd1VJT21xQThnRkJjVVdXTFJrR29nQUxRQl9yTmhMaXB1eUVZdVM4ODR6aTM0MXpKbzlUZmtwZDJFdHNwNkd2ZXJwY3NkRnM0emJGZGd2aUhJUEh0WUZRWFZjMGVUYjFsMktKYnJxSDZaTmdlRGcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 2
+          }
+        }
+      },
+      {
+        "name": "the device reads message 2 and the network",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/device/adds/01R0R1N840F3WM066KHHVDZFFK?after=1",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkMiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMTllNGQ1Mjc1YmU3Yjc1ODBlY2ViZDA0MGRhNGQ5MzMwOGI2YmQxOGUyY2FjM2I1YTJiMmI5ZGE3MmQ1Nzc2ZCJ9.7qS3oqxAUXVFNMAnM-1jhvqn2JZwIzvbKvt3fjN-cWA",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "state": "taken",
+            "expires_at_ms": "1924953000000",
+            "messages": [
+              {
+                "n": 2,
+                "body": "eyJ0YWciOiJnZURMUW9ObkJyemNaTXM2NXhWM1FjaW9rRW44YXBkaHBfM2Zmc3ZwWjJaYWk5SE1Ba0RoNlBTeFQyY0ktcVRwaTZwdkpWR243eHllVGp3cVFrRy1FQSIsInNlYWxlZCI6IlBlTURyVlZLdElSSkc3VElrX2d4d1JMZ3RGa1NPaF9oTldzNjVNN0pGOVN5M2duSjQ1REh6OEMxUXZNR19TUElMYXFxQzRPdTB3ZmE5MTM0NENFUG9aMlBSbzkzMG1OMFRydU5UdVhxNGdLWndHb3lyUUo3aUJQVWNDMTFndnpjY2ZfODZ3Qks2cmVfMWxJY0VMcU9QLW95WU10RFZ5T1hxU0ZxOVJwX0FsYnhGMDFEZlJLT2xVU1hQeWlGakpZY2ZUY3BwejdLWHRIZjBRazdYb21LcjJncDdDRUJvZjJHQWpFT0xHVVJzaWZZM1JLNDd2Mm1KUndaeVZuN0VMNFZKdW4xcmVkcnFTdHBpY1VLTFZkQ0NST2RvWkU2MU1RRDliakg2SGgtVWw5OS1vQXNmRm43MzVxZ2Y3bU03b2xLd2dRYmV0X3IyeGVuOUpKZjY2ZTFCZWdSd1VJT21xQThnRkJjVVdXTFJrR29nQUxRQl9yTmhMaXB1eUVZdVM4ODR6aTM0MXpKbzlUZmtwZDJFdHNwNkd2ZXJwY3NkRnM0emJGZGd2aUhJUEh0WUZRWFZjMGVUYjFsMktKYnJxSDZaTmdlRGcifQ"
+              }
+            ],
+            "network": {
+              "kind": "same"
+            }
+          }
+        }
+      },
+      {
+        "name": "the device asks for the text to sign",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0R1N840F3WM066KHHVDZFFK/challenge",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkMiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMTllNGQ1Mjc1YmU3Yjc1ODBlY2ViZDA0MGRhNGQ5MzMwOGI2YmQxOGUyY2FjM2I1YTJiMmI5ZGE3MmQ1Nzc2ZCJ9.7qS3oqxAUXVFNMAnM-1jhvqn2JZwIzvbKvt3fjN-cWA",
+          "body": {
+            "action": "approve",
+            "network": "same",
+            "name": "Juniper studio",
+            "platform": "macos",
+            "x25519_pubkey_hex": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+            "ed25519_pubkey_hex": "c84069fa2216c6edc1d52ca83aa11c267dd5440afa526090ca43ebd0ca86a9cf",
+            "machine_ed25519_pubkey_hex": "88df556413538b002015e9619b01bdb5cc48c7215645792563f5460f7307a763"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R0R1N8405GP0RKWJ9BNHVAQ5",
+            "nonce": "MfhERkpDthMyxRWslkA-LbQx6AHR1Uc_adfjIZi7oaw",
+            "expires_at_ms": "1924952700000",
+            "account": "01R0R1N840F3WM066KHHVDZFF9",
+            "lifecycle_generation": "1",
+            "request_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "m0_sha256": "ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f",
+            "target_approval_fingerprint": "c46a3e98c1731b685ae2fae2b8dff3b5e963891d420a6370fd3a822de1e8dcc3",
+            "network": "same",
+            "wait_ms": "0",
+            "approver_device_id": "19e4d5275be7b7580ecebd040da4d93308b6bd18e2cac3b5a2b2b9da72d5776d",
+            "approver_generation": "1",
+            "actor_key_id": "-",
+            "action": "approve",
+            "name": "Juniper studio",
+            "platform": "macos",
+            "transcript": "ck-device-add-v1|account.cortexkit.io|01R0R1N840F3WM066KHHVDZFF9|1|01R0R1N840F3WM066KHHVDZFFK|ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f|c46a3e98c1731b685ae2fae2b8dff3b5e963891d420a6370fd3a822de1e8dcc3|f20cdb1396784dafb7f514204433461033d094c7b04e94e404276ec4a343063f|same|0|19e4d5275be7b7580ecebd040da4d93308b6bd18e2cac3b5a2b2b9da72d5776d|1|-|01R0R1N8405GP0RKWJ9BNHVAQ5|MfhERkpDthMyxRWslkA-LbQx6AHR1Uc_adfjIZi7oaw|1924952700000"
+          }
+        }
+      },
+      {
+        "name": "an approval before message 4 is refused",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0R1N840F3WM066KHHVDZFFK/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkMiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMTllNGQ1Mjc1YmU3Yjc1ODBlY2ViZDA0MGRhNGQ5MzMwOGI2YmQxOGUyY2FjM2I1YTJiMmI5ZGE3MmQ1Nzc2ZCJ9.7qS3oqxAUXVFNMAnM-1jhvqn2JZwIzvbKvt3fjN-cWA",
+          "body": {
+            "challenge_id": "01R0R1N8405GP0RKWJ9BNHVAQ5",
+            "signature": "6838752145319104c905a3be33f31fbd09d74e1c70b6444241cf15c7363b87751c678eb1355bab43a953b88922b9faa8f8b46571aca96e0865e439addeff8f06"
+          }
+        },
+        "reply": {
+          "status": 409,
+          "retry_after": null,
+          "body": {
+            "error": "add_conflict"
+          }
+        }
+      },
+      {
+        "name": "message 3",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0R1N840F3WM066KHHVDZFFK/messages",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkMiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMTllNGQ1Mjc1YmU3Yjc1ODBlY2ViZDA0MGRhNGQ5MzMwOGI2YmQxOGUyY2FjM2I1YTJiMmI5ZGE3MmQ1Nzc2ZCJ9.7qS3oqxAUXVFNMAnM-1jhvqn2JZwIzvbKvt3fjN-cWA",
+          "body": {
+            "n": 3,
+            "body": "eyJzZWFsZWQiOiI5QnlLODh3TGdrVGpCX0gwN0U3UFBENHNVVldSQ1BmbWdROVpLMWVpbUlnSzExa215WURKb1lHZjhRWk9QRVZWZW1qNk1iS3gtVXkyMG9aUkR2Vl9uT0thYmhWSXRmRjI3Y2kxcngtWmllQmtKcGFiNzJZRVRzSWF5eGctVEFSN012RTJiVkZTemk0SGNhZzNWaXVjTm9rSEliWlNySW5BNF9DdVk3S2pPYWI0UVhiNjV4WHhpY1R2SEIzUUxpdGhneFdMOERiY3Rnald6b3lBZm5mcm5uUE96Y2xqNm5oYm5mLUw0bmkzd1NBVlRlOEEtVkIzZlRmNWV5NE5lNXFNYUlQNW5uN0FHTTJPX0UzZEdfNWZhQVdLcmU2S0NXbVpOcndHVjJHSzhHdXdvdk5MOHc3S29kbnBPempJdXhlMDRpSmtzbUQ2QmFXV2FsR1BzS2VYVzNUcEdTRlR5WFVqb2tKdEQzUUtBNHg0MVpzRTlWTFBpTTRTcmpESmNBeEJ4U0tpR2hxRmpSRHl6dE5FN21HRmhNVjJRVjhJR2FLMUhhbDBiVFA5aHZoRHYtS04yM3pXUHFSc1hTS3NPbVZqVXdNNkdaS0wzTG9BM1dvVXB3VzNid1RjTlpycUhRMXBXb0RiWXo5RkZycDQwY2lnWWd5aDUzQlh5ZXJaNVFPQ3p5Qm1rYnN0YWlBZENHNlJTdEdRV194c0JsOGVKVGlPVHllVXRHeEg3VDNRbmd6b1ZJYWthc25SbGU5SmlaX1RCdkFGTFJkaXBoUUo0WmVWOEM2bjMxUVZaTXRaSmZTMXZiNkRsZlN4ZllQdG1EVV80TS1SMTZQRWxfbVptdFdnWVYtSzdlaHBDNml4YzZZZmVlQmlFN1hFSHZZNlVURDN3YU52SXlNSW4wX0tDWDZvTjNsMm45NG84bU0zVlFIbFJzZDk0RUFOM2JLcERTVjZybGdMYnJ0TjNCZXJINGhTQl91ZE9BUVlKN05LUXNRX1hsQld1bnhQX2p4YzdHRlREbU5wUW84OUVwMVcwcEJnMnVsY0FjMjdNLXZxMFh0dFE3aThfQlp5Z3ZxWGFGc2JPMXQxR3FDMUo5UnNrNW1jWjhGRVhPdzZ0Snh1S2V2LVJaYVBJbkNuSk8tTzZSakdPbVpzSUdZU004VDJCUXRXV2RfYXJqQ0wzd1AyRVp2S1BZUXdqNmZIMHFuV0lxYm5aNmdGOU9fRGYxdmlGRDRQVVFwQmVleUo3N2pCbkU0THNaa0p5LVVWNko4cTE0MUdFczhsSDJIRF9DcW5MYWxOYWRhTGNqSUxpYWJ4NERIaThEajlrZ3V1dTRhOTdUYWNLSU14dGt6VXFfWVhiSEMtUnBycTdiVWx2ZWZ3UGxmWUI4Y3BuWDlzMDVWdFRMNEp5NFNTWk9fODRTU2swa0VraUlRbk1OTi10OTktTDB4QzJQRnhUYzI5dkk1S200MlQ4QTFpZmtmYmhWMWNodEMtcTgyRGlBbDVFVHFKY2o2X1E0d3VmN09TVnFiRmhMOFpxRUhnaHROTkpXZnpWY2cwcUFldHFqWEVtVXlLMS05YjVPWGFqM2pJXzRCV0Y3ZVFmNUlVNFZ4TW5xOEh6SmZvS1lrdEU1eUJnMXdPSE5rIn0"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 3
+          }
+        }
+      },
+      {
+        "name": "message 4",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds/01R0R1N840F3WM066KHHVDZFFK/messages",
+          "authorization": "-6RhfMKoSi8mEu9zeEa6g6jmVgcBPUgdrSoVoU-QNZM",
+          "body": {
+            "n": 4,
+            "body": "eyJzZWFsZWQiOiI0Ukl5c25hZlBrOU53cTgwbWp2LWNnb1lUTFgwZmg1YU9mSU1XNEllbGcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 4
+          }
+        }
+      },
+      {
+        "name": "the device leaves its statement",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0R1N840F3WM066KHHVDZFFK/statement",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkMiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMTllNGQ1Mjc1YmU3Yjc1ODBlY2ViZDA0MGRhNGQ5MzMwOGI2YmQxOGUyY2FjM2I1YTJiMmI5ZGE3MmQ1Nzc2ZCJ9.7qS3oqxAUXVFNMAnM-1jhvqn2JZwIzvbKvt3fjN-cWA",
+          "body": {
+            "statement": "W3sic3RhdGVtZW50IjoiQW4gaW52ZW50ZWQgc3RhdGVtZW50OyBpdHMgcmVhbCBmb3JtIGlzIGluIHRoZSB3aXJlIGNvbnRyYWN0IG9mIENvbm5lY3RlZCBEZXZpY2VzLiIsInNpZ25hdHVyZSI6IuKApiJ9XQ"
+          }
+        },
+        "reply": {
+          "status": 204,
+          "retry_after": null,
+          "body": null
+        }
+      },
+      {
+        "name": "the device approves",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0R1N840F3WM066KHHVDZFFK/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkMiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMTllNGQ1Mjc1YmU3Yjc1ODBlY2ViZDA0MGRhNGQ5MzMwOGI2YmQxOGUyY2FjM2I1YTJiMmI5ZGE3MmQ1Nzc2ZCJ9.7qS3oqxAUXVFNMAnM-1jhvqn2JZwIzvbKvt3fjN-cWA",
+          "body": {
+            "challenge_id": "01R0R1N8405GP0RKWJ9BNHVAQ5",
+            "signature": "6838752145319104c905a3be33f31fbd09d74e1c70b6444241cf15c7363b87751c678eb1355bab43a953b88922b9faa8f8b46571aca96e0865e439addeff8f06"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R0R1N840F3WM066KHHVDZFFK",
+              "account": "01R0R1N840F3WM066KHHVDZFF9",
+              "device_id": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+              "name": "Juniper studio",
+              "platform": "macos",
+              "network": "same",
+              "state": "ready",
+              "approved_at_ms": "1924952400000",
+              "works_at_ms": "1924952400000",
+              "approved_by": {
+                "device_id": "19e4d5275be7b7580ecebd040da4d93308b6bd18e2cac3b5a2b2b9da72d5776d",
+                "name": "Juniper’s laptop"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "the same approval again",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0R1N840F3WM066KHHVDZFFK/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkMiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMTllNGQ1Mjc1YmU3Yjc1ODBlY2ViZDA0MGRhNGQ5MzMwOGI2YmQxOGUyY2FjM2I1YTJiMmI5ZGE3MmQ1Nzc2ZCJ9.7qS3oqxAUXVFNMAnM-1jhvqn2JZwIzvbKvt3fjN-cWA",
+          "body": {
+            "challenge_id": "01R0R1N8405GP0RKWJ9BNHVAQ5",
+            "signature": "6838752145319104c905a3be33f31fbd09d74e1c70b6444241cf15c7363b87751c678eb1355bab43a953b88922b9faa8f8b46571aca96e0865e439addeff8f06"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R0R1N840F3WM066KHHVDZFFK",
+              "account": "01R0R1N840F3WM066KHHVDZFF9",
+              "device_id": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+              "name": "Juniper studio",
+              "platform": "macos",
+              "network": "same",
+              "state": "ready",
+              "approved_at_ms": "1924952400000",
+              "works_at_ms": "1924952400000",
+              "approved_by": {
+                "device_id": "19e4d5275be7b7580ecebd040da4d93308b6bd18e2cac3b5a2b2b9da72d5776d",
+                "name": "Juniper’s laptop"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "the new computer reads that it is approved",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/adds/01R0R1N840F3WM066KHHVDZFFK?after=4",
+          "authorization": "-6RhfMKoSi8mEu9zeEa6g6jmVgcBPUgdrSoVoU-QNZM",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "state": "approved",
+            "expires_at_ms": "1925038800000",
+            "messages": [],
+            "add": {
+              "account": "01R0R1N840F3WM066KHHVDZFF9",
+              "account_name": "01r0r1n840f3wm066khhvdzff9@example.test",
+              "works_at_ms": "1924952400000",
+              "enrollment_authorization": "ckma1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoxOTI0OTUyNzAwMDAwLCJmbG93X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRksiLCJqdGkiOiIwMVIwUjFOODQwMThONzFKTjI1OVMxN1hFViIsImtleV9maW5nZXJwcmludCI6IjhhNmEwNDI0MDg4ZTcwYzc2YWRiN2VlNzNhZWRiY2ZlNjNiYmMzYmI0MzkwYjA0N2MwMzllZjIwYzFiZjcwODIiLCJraWQiOiJ0ZXN0LWF1dGgtMSIsImtpbmQiOiJhZGQiLCJwYWlyIjp0cnVlLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X2F1dGhvcml6YXRpb24iLCJ2IjoxfQ.3u5GZ8kTId1_wvTRgbuyu2UCHMIi0JbNZiP7zlyFeoU",
+              "attestation": "eyJhbGciOiJFZERTQSIsInR5cCI6ImNrLW1hY2hpbmUtZW5yb2xsK2p3dCIsImtpZCI6InRlc3Qta2V5LTEifQ.eyJpc3MiOiJodHRwczovL2FjY291bnQuY29ydGV4a2l0LmlvIiwiYXVkIjoiY29ydGV4a2l0LWFjY291bnQ6bWFjaGluZS1lbnJvbGwiLCJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGwiLCJmbG93IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRksiLCJrZXlfZmluZ2VycHJpbnQiOiI4YTZhMDQyNDA4OGU3MGM3NmFkYjdlZTczYWVkYmNmZTYzYmJjM2JiNDM5MGIwNDdjMDM5ZWYyMGMxYmY3MDgyIiwibGFiZWxfaGFzaCI6IjVkZWYyNjhjYWUyYTg0ZjA4ZTUwYzJlMjE0MzVkMjA1OWViMTI4ZDY2MjRiMDY1YmNkMzU3YjA5NWM0NWE0ZWUiLCJyZXBsYWNlcyI6bnVsbCwiaWF0IjoxOTI0OTUyNDAwLCJleHAiOjE5MjQ5NTI3MDAsImp0aSI6IjAxUjBSMU44NDAxOE43MUpOMjU5UzE3WEVWIn0.3-nX7xFkQ0OWK8O89f0KivIxh5Gr9l8qNvqikpoJxKeG5RUHlHS1kUqfzymq4fJ7CV3EkqUbM1BNPDqji-d5CA"
+            }
+          }
+        }
+      },
+      {
+        "name": "the new computer joins: challenge",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/pair/challenge",
+          "authorization": null,
+          "body": {
+            "enrollment_authorization": "ckma1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoxOTI0OTUyNzAwMDAwLCJmbG93X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRksiLCJqdGkiOiIwMVIwUjFOODQwMThONzFKTjI1OVMxN1hFViIsImtleV9maW5nZXJwcmludCI6IjhhNmEwNDI0MDg4ZTcwYzc2YWRiN2VlNzNhZWRiY2ZlNjNiYmMzYmI0MzkwYjA0N2MwMzllZjIwYzFiZjcwODIiLCJraWQiOiJ0ZXN0LWF1dGgtMSIsImtpbmQiOiJhZGQiLCJwYWlyIjp0cnVlLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X2F1dGhvcml6YXRpb24iLCJ2IjoxfQ.3u5GZ8kTId1_wvTRgbuyu2UCHMIi0JbNZiP7zlyFeoU",
+            "attestation": "eyJhbGciOiJFZERTQSIsInR5cCI6ImNrLW1hY2hpbmUtZW5yb2xsK2p3dCIsImtpZCI6InRlc3Qta2V5LTEifQ.eyJpc3MiOiJodHRwczovL2FjY291bnQuY29ydGV4a2l0LmlvIiwiYXVkIjoiY29ydGV4a2l0LWFjY291bnQ6bWFjaGluZS1lbnJvbGwiLCJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGwiLCJmbG93IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRksiLCJrZXlfZmluZ2VycHJpbnQiOiI4YTZhMDQyNDA4OGU3MGM3NmFkYjdlZTczYWVkYmNmZTYzYmJjM2JiNDM5MGIwNDdjMDM5ZWYyMGMxYmY3MDgyIiwibGFiZWxfaGFzaCI6IjVkZWYyNjhjYWUyYTg0ZjA4ZTUwYzJlMjE0MzVkMjA1OWViMTI4ZDY2MjRiMDY1YmNkMzU3YjA5NWM0NWE0ZWUiLCJyZXBsYWNlcyI6bnVsbCwiaWF0IjoxOTI0OTUyNDAwLCJleHAiOjE5MjQ5NTI3MDAsImp0aSI6IjAxUjBSMU44NDAxOE43MUpOMjU5UzE3WEVWIn0.3-nX7xFkQ0OWK8O89f0KivIxh5Gr9l8qNvqikpoJxKeG5RUHlHS1kUqfzymq4fJ7CV3EkqUbM1BNPDqji-d5CA",
+            "machine_ed25519_pubkey_hex": "88df556413538b002015e9619b01bdb5cc48c7215645792563f5460f7307a763",
+            "x25519_pubkey_hex": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+            "ed25519_pubkey_hex": "c84069fa2216c6edc1d52ca83aa11c267dd5440afa526090ca43ebd0ca86a9cf",
+            "platform": "macos",
+            "capabilities": [
+              "device-approval-v1"
+            ]
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R0R1N840F3WM066KHHVDZFFM",
+            "account": "01R0R1N840F3WM066KHHVDZFF9",
+            "flow_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "nonce": "N4iGQG1ASHx1X0yIflH5ypwuEsXiD5OYZmAz55z6hmk",
+            "server_eph_x25519_pubkey": "8aeddcf48d5a428f33a3d14acceea48ea6bca6ae74c137dbc25c92c8a84ce818",
+            "expires_at_ms": "1924952700000",
+            "pair_approval_fingerprint": "c46a3e98c1731b685ae2fae2b8dff3b5e963891d420a6370fd3a822de1e8dcc3",
+            "metadata_sha256": "99a0426e04e7ccd267b429493e19d5f5ae0e4ef1a381b68faf3e3a8f6e6263d3",
+            "transcript_body": "account.cortexkit.io|01R0R1N840F3WM066KHHVDZFF9|01R0R1N840F3WM066KHHVDZFFK|01R0R1N840F3WM066KHHVDZFFM|N4iGQG1ASHx1X0yIflH5ypwuEsXiD5OYZmAz55z6hmk|1924952700000|8aeddcf48d5a428f33a3d14acceea48ea6bca6ae74c137dbc25c92c8a84ce818|c46a3e98c1731b685ae2fae2b8dff3b5e963891d420a6370fd3a822de1e8dcc3|88df556413538b002015e9619b01bdb5cc48c7215645792563f5460f7307a763|4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b|c84069fa2216c6edc1d52ca83aa11c267dd5440afa526090ca43ebd0ca86a9cf|99a0426e04e7ccd267b429493e19d5f5ae0e4ef1a381b68faf3e3a8f6e6263d3"
+          }
+        }
+      },
+      {
+        "name": "the new computer joins: its three proofs",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/pair",
+          "authorization": null,
+          "body": {
+            "enrollment_authorization": "ckma1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoxOTI0OTUyNzAwMDAwLCJmbG93X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRksiLCJqdGkiOiIwMVIwUjFOODQwMThONzFKTjI1OVMxN1hFViIsImtleV9maW5nZXJwcmludCI6IjhhNmEwNDI0MDg4ZTcwYzc2YWRiN2VlNzNhZWRiY2ZlNjNiYmMzYmI0MzkwYjA0N2MwMzllZjIwYzFiZjcwODIiLCJraWQiOiJ0ZXN0LWF1dGgtMSIsImtpbmQiOiJhZGQiLCJwYWlyIjp0cnVlLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X2F1dGhvcml6YXRpb24iLCJ2IjoxfQ.3u5GZ8kTId1_wvTRgbuyu2UCHMIi0JbNZiP7zlyFeoU",
+            "challenge_id": "01R0R1N840F3WM066KHHVDZFFM",
+            "machine_sig_hex": "d0240eaeb20748582ac05f23f2a4c3c341860851abb23f2bb7a209e00bc99bda6e2fd28e727a0c059d94ac64f0a0322b8d29ce17c9990449cf04be100cd81406",
+            "device_ed25519_sig_hex": "cb7628476796ed3649ae9bb972c04a389c19ec1db0324a2a2ed3832dff3755475af1a4ab868b5d0283093109383ad86963fab47ff24c265047127d4557d08209",
+            "device_x25519_proof_hex": "d1e4e0dfbffddede42838505599c2aedeb73c6cab63e1b21ced21279fb9e597d"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "status": "active",
+            "enrollment": {
+              "enrollment_id": "01R0R1N840F3WM066KHHVDZFFK",
+              "account": "01R0R1N840F3WM066KHHVDZFF9",
+              "roster": "pair",
+              "device_id": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+              "fingerprint": "c46a3e98c1731b685ae2fae2b8dff3b5e963891d420a6370fd3a822de1e8dcc3",
+              "ed25519_pubkey_hex": "c84069fa2216c6edc1d52ca83aa11c267dd5440afa526090ca43ebd0ca86a9cf",
+              "x25519_pubkey_hex": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+              "machine": {
+                "key_id": "01R0R1N840NFAYHXG612N5ASF6",
+                "ed25519_pubkey_hex": "88df556413538b002015e9619b01bdb5cc48c7215645792563f5460f7307a763"
+              },
+              "device_name": "Juniper studio",
+              "platform": "macos",
+              "signin_method": "legacy_unknown",
+              "created_at_ms": "1924952400000",
+              "activate_after_ms": "1925125200000",
+              "state": "active",
+              "state_version": "1",
+              "installation_acknowledged": true,
+              "access_ready": false,
+              "automatic_hold": null,
+              "predecessor": null,
+              "projection_failure": null
+            },
+            "device_enrollment_token": "rdv-enrollment-v1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJhcHByb3ZhbF9nZW5lcmF0aW9uIjoiMSIsImVucm9sbG1lbnRfaWQiOiIwMVIwUjFOODQwRjNXTTA2NktISFZEWkZGSyIsImV4cGlyZXNfYXRfbXMiOiIxOTI1NTU3MjAwMDAwIiwibGlmZWN5Y2xlX2dlbmVyYXRpb24iOiIxIiwib3duZXJfZ2VuZXJhdGlvbiI6IjEifQ.hQ1ej6frFtHUCKpKZtKWGY23KsV7CBAoU-QQRBM42rA",
+            "machine_enrollment_token": "ckme1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJlbnJvbGxtZW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRksiLCJleHBpcmVzX2F0X21zIjoiMTkyNTU1NzIwMDAwMCIsImlzc3VlZF9hdF9tcyI6IjE5MjQ5NTI0MDAwMDAiLCJraWQiOiJ0ZXN0LXRva2VuLTEiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X3Rva2VuIiwidGFyZ2V0X2FwcHJvdmFsX2ZpbmdlcnByaW50IjoiYzQ2YTNlOThjMTczMWI2ODVhZTJmYWUyYjhkZmYzYjVlOTYzODkxZDQyMGE2MzcwZmQzYTgyMmRlMWU4ZGNjMyIsInYiOjF9.H6PXhF-aRhTUCWOpenm2vgWL7Qpz1sCfEJq1K6Hu_io",
+            "retry_after_s": 5
+          }
+        }
+      },
+      {
+        "name": "Connected Devices: collect challenge",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/enrollments/01R0R1N840F3WM066KHHVDZFFK/proof/challenge",
+          "authorization": "rdv-enrollment-v1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJhcHByb3ZhbF9nZW5lcmF0aW9uIjoiMSIsImVucm9sbG1lbnRfaWQiOiIwMVIwUjFOODQwRjNXTTA2NktISFZEWkZGSyIsImV4cGlyZXNfYXRfbXMiOiIxOTI1NTU3MjAwMDAwIiwibGlmZWN5Y2xlX2dlbmVyYXRpb24iOiIxIiwib3duZXJfZ2VuZXJhdGlvbiI6IjEifQ.hQ1ej6frFtHUCKpKZtKWGY23KsV7CBAoU-QQRBM42rA",
+          "body": {
+            "purpose": "collect"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "purpose": "collect",
+            "account": "01R0R1N840F3WM066KHHVDZFF9",
+            "lifecycle_generation": "1",
+            "enrollment_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "enrollment_version": "1",
+            "target_approval_generation": "1",
+            "owner_generation": "1",
+            "target_approval_fingerprint": "c46a3e98c1731b685ae2fae2b8dff3b5e963891d420a6370fd3a822de1e8dcc3",
+            "challenge_id": "01R0R1N840F3WM066KHHVDZFFS",
+            "nonce": "weatgAwD2kg6-19NGHCc0yoxhSZoRYsbIvDvX7KhLyg",
+            "expires_at_ms": "1924952700000",
+            "target_roster": "pair",
+            "target_device_id": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+            "ed25519_pubkey_hex": "c84069fa2216c6edc1d52ca83aa11c267dd5440afa526090ca43ebd0ca86a9cf",
+            "x25519_pubkey_hex": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+            "machine": {
+              "key_id": "01R0R1N840NFAYHXG612N5ASF6",
+              "ed25519_pubkey_hex": "88df556413538b002015e9619b01bdb5cc48c7215645792563f5460f7307a763"
+            },
+            "transcript": "ck-device-collect-v1|account.cortexkit.io|01R0R1N840F3WM066KHHVDZFF9|1|01R0R1N840F3WM066KHHVDZFFK|1|1|1|c46a3e98c1731b685ae2fae2b8dff3b5e963891d420a6370fd3a822de1e8dcc3|01R0R1N840F3WM066KHHVDZFFS|weatgAwD2kg6-19NGHCc0yoxhSZoRYsbIvDvX7KhLyg|1924952700000"
+          }
+        }
+      },
+      {
+        "name": "Connected Devices: collect",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/enrollments/01R0R1N840F3WM066KHHVDZFFK/collect",
+          "authorization": "rdv-enrollment-v1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJhcHByb3ZhbF9nZW5lcmF0aW9uIjoiMSIsImVucm9sbG1lbnRfaWQiOiIwMVIwUjFOODQwRjNXTTA2NktISFZEWkZGSyIsImV4cGlyZXNfYXRfbXMiOiIxOTI1NTU3MjAwMDAwIiwibGlmZWN5Y2xlX2dlbmVyYXRpb24iOiIxIiwib3duZXJfZ2VuZXJhdGlvbiI6IjEifQ.hQ1ej6frFtHUCKpKZtKWGY23KsV7CBAoU-QQRBM42rA",
+          "body": {
+            "challenge_id": "01R0R1N840F3WM066KHHVDZFFS",
+            "ed25519_sig_hex": "914e1f542cb2057e6e5916831d7ffa11da691109af59d6e861a11918cbe0619abd5fd3f61fd67682cd810ee9ef0aa66d8a7dc11dfb4409dcc22ae92ccbe9d100"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "status": "active",
+            "enrollment_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "device_token": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRk4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiNGM4NTFmYzUwNDZhOTQ5M2MwNjk4ZDlhYjdkYTAzNzZiYmI5ZGViNmRiZmNlZGM0ZGM4ODdiNWZmYTI3OWE2YiJ9.-5nURGau4WFD6bpUvwTu4tbwqtNP7RT0myAyGeGTGlk",
+            "token_expires_at_ms": "1932728400000",
+            "account_signing_key": {
+              "key_id": "0f855ac6f2ef087d",
+              "ed25519_pubkey_hex": "c0935a1e148094aa94b8d5af102714bc6f876c6394a0b9e8db10088fedcf7583"
+            },
+            "registry_snapshot": {
+              "type": "signed",
+              "key_id": "0f855ac6f2ef087d",
+              "payload": {
+                "type": "registry_snapshot",
+                "devices": [
+                  {
+                    "x25519_pubkey_hex": "19e4d5275be7b7580ecebd040da4d93308b6bd18e2cac3b5a2b2b9da72d5776d",
+                    "ed25519_pubkey_hex": "89f5dd5df295c07594931204b45064862da91706ff2cfa2656bc84a20ba07054",
+                    "name": "Juniper’s laptop",
+                    "platform": "macos",
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1924952400000",
+                        "expires_at_ms": "1925038800000"
+                      }
+                    ],
+                    "last_seen_ms": "1924952400000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0R1N840F3WM066KHHVDZFFB",
+                    "supersession_generation": "1"
+                  },
+                  {
+                    "x25519_pubkey_hex": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+                    "ed25519_pubkey_hex": "c84069fa2216c6edc1d52ca83aa11c267dd5440afa526090ca43ebd0ca86a9cf",
+                    "name": "Juniper studio",
+                    "platform": "macos",
+                    "capabilities": [
+                      "device-approval-v1"
+                    ],
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1924952400000",
+                        "expires_at_ms": "1925038800000"
+                      }
+                    ],
+                    "last_seen_ms": "1924952400000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0R1N840F3WM066KHHVDZFFK",
+                    "supersession_generation": "1"
+                  },
+                  {
+                    "x25519_pubkey_hex": "6bfd0f58442d012a6a1239ee2090f7b86e8940cc003f5b9963bea2adabc91f02",
+                    "ed25519_pubkey_hex": "3b72f1fc336d274ce39992ef7d31ad20309b481ed90d49f61f0b4562a71ef8fc",
+                    "name": "Kitchen table",
+                    "platform": "linux",
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1924952400000",
+                        "expires_at_ms": "1925038800000"
+                      }
+                    ],
+                    "last_seen_ms": "1924952400000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0R1N840F3WM066KHHVDZFFF",
+                    "supersession_generation": "1"
+                  }
+                ]
+              },
+              "sig_hex": "7f00a194abe2a5491615f5c9a1c4c1cdf7677e6fadff9d634a7d18001a0f2602e714e5242213f64a652b8d7fc53014c5c5cf9f2c524dd13a1ece165ee7013107"
+            }
+          }
+        }
+      },
+      {
+        "name": "account key: collect challenge",
+        "service": "account",
+        "request": {
+          "method": "POST",
+          "path": "/v1/machine/enrollments/01R0R1N840F3WM066KHHVDZFFK/proof/challenge",
+          "authorization": "ckme1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJlbnJvbGxtZW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRksiLCJleHBpcmVzX2F0X21zIjoiMTkyNTU1NzIwMDAwMCIsImlzc3VlZF9hdF9tcyI6IjE5MjQ5NTI0MDAwMDAiLCJraWQiOiJ0ZXN0LXRva2VuLTEiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X3Rva2VuIiwidGFyZ2V0X2FwcHJvdmFsX2ZpbmdlcnByaW50IjoiYzQ2YTNlOThjMTczMWI2ODVhZTJmYWUyYjhkZmYzYjVlOTYzODkxZDQyMGE2MzcwZmQzYTgyMmRlMWU4ZGNjMyIsInYiOjF9.H6PXhF-aRhTUCWOpenm2vgWL7Qpz1sCfEJq1K6Hu_io",
+          "body": {
+            "purpose": "collect"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "purpose": "collect",
+            "challenge_id": "01R0R1N840PGM5XRBX9S67T75M",
+            "nonce": "BJ-3hd4p8DfOY-ezO6v69wMIJKwRHNdsT8BUCEzOZmQ",
+            "expires_at_ms": "1924952700000",
+            "account": "01R0R1N840F3WM066KHHVDZFF9",
+            "lifecycle_generation": "1",
+            "enrollment_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "enrollment_version": "1",
+            "target_approval_generation": "1",
+            "owner_generation": "1",
+            "target_approval_fingerprint": "c46a3e98c1731b685ae2fae2b8dff3b5e963891d420a6370fd3a822de1e8dcc3",
+            "target_roster": "pair",
+            "target_device_id": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+            "ed25519_pubkey_hex": "c84069fa2216c6edc1d52ca83aa11c267dd5440afa526090ca43ebd0ca86a9cf",
+            "x25519_pubkey_hex": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+            "machine": {
+              "key_id": "01R0R1N840NFAYHXG612N5ASF6",
+              "ed25519_pubkey_hex": "88df556413538b002015e9619b01bdb5cc48c7215645792563f5460f7307a763"
+            },
+            "transcript": "cortexkit-machine-collect|v1|account.cortexkit.io|01R0R1N840F3WM066KHHVDZFF9|1|01R0R1N840F3WM066KHHVDZFFK|1|1|1|c46a3e98c1731b685ae2fae2b8dff3b5e963891d420a6370fd3a822de1e8dcc3|01R0R1N840PGM5XRBX9S67T75M|BJ-3hd4p8DfOY-ezO6v69wMIJKwRHNdsT8BUCEzOZmQ|1924952700000"
+          }
+        }
+      },
+      {
+        "name": "account key: collect",
+        "service": "account",
+        "request": {
+          "method": "POST",
+          "path": "/v1/machine/enrollments/01R0R1N840F3WM066KHHVDZFFK/collect",
+          "authorization": "ckme1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJlbnJvbGxtZW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRksiLCJleHBpcmVzX2F0X21zIjoiMTkyNTU1NzIwMDAwMCIsImlzc3VlZF9hdF9tcyI6IjE5MjQ5NTI0MDAwMDAiLCJraWQiOiJ0ZXN0LXRva2VuLTEiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X3Rva2VuIiwidGFyZ2V0X2FwcHJvdmFsX2ZpbmdlcnByaW50IjoiYzQ2YTNlOThjMTczMWI2ODVhZTJmYWUyYjhkZmYzYjVlOTYzODkxZDQyMGE2MzcwZmQzYTgyMmRlMWU4ZGNjMyIsInYiOjF9.H6PXhF-aRhTUCWOpenm2vgWL7Qpz1sCfEJq1K6Hu_io",
+          "body": {
+            "challenge_id": "01R0R1N840PGM5XRBX9S67T75M",
+            "sig_hex": "cd401fe600d0332ff05bd2b588dd6ef3dbe7c0bc104fe7b74b75dc7119b99f0028ff4eceb892856cc1fea2059960908db47640dd4dabf8db7eab989910da9004"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "status": "active",
+            "enrollment_id": "01R0R1N840F3WM066KHHVDZFFK",
+            "key_id": "01R0R1N840NFAYHXG612N5ASF6",
+            "created_at_ms": 1924952400000
+          }
+        }
+      },
+      {
+        "name": "another device lists what was added",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/device/adds",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkciLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiNmJmZDBmNTg0NDJkMDEyYTZhMTIzOWVlMjA5MGY3Yjg2ZTg5NDBjYzAwM2Y1Yjk5NjNiZWEyYWRhYmM5MWYwMiJ9.IAXS8tdc6mxwu1voJioXs6i1MGA9QYqSXWd8Nb4OsK0",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "adds": [
+              {
+                "request_id": "01R0R1N840F3WM066KHHVDZFFK",
+                "account": "01R0R1N840F3WM066KHHVDZFF9",
+                "device_id": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+                "name": "Juniper studio",
+                "platform": "macos",
+                "network": "same",
+                "state": "joined",
+                "approved_at_ms": "1924952400000",
+                "works_at_ms": "1924952400000",
+                "approved_by": {
+                  "device_id": "19e4d5275be7b7580ecebd040da4d93308b6bd18e2cac3b5a2b2b9da72d5776d",
+                  "name": "Juniper’s laptop"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "another device fetches the statements",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/device/statements",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkciLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiNmJmZDBmNTg0NDJkMDEyYTZhMTIzOWVlMjA5MGY3Yjg2ZTg5NDBjYzAwM2Y1Yjk5NjNiZWEyYWRhYmM5MWYwMiJ9.IAXS8tdc6mxwu1voJioXs6i1MGA9QYqSXWd8Nb4OsK0",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "statements": [
+              {
+                "request_id": "01R0R1N840F3WM066KHHVDZFFK",
+                "from_device_id": "19e4d5275be7b7580ecebd040da4d93308b6bd18e2cac3b5a2b2b9da72d5776d",
+                "statement": "W3sic3RhdGVtZW50IjoiQW4gaW52ZW50ZWQgc3RhdGVtZW50OyBpdHMgcmVhbCBmb3JtIGlzIGluIHRoZSB3aXJlIGNvbnRyYWN0IG9mIENvbm5lY3RlZCBEZXZpY2VzLiIsInNpZ25hdHVyZSI6IuKApiJ9XQ",
+                "created_at_ms": "1924952400000"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "the new computer vouches for its Alfonso",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/companion",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRk4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiNGM4NTFmYzUwNDZhOTQ5M2MwNjk4ZDlhYjdkYTAzNzZiYmI5ZGViNmRiZmNlZGM0ZGM4ODdiNWZmYTI3OWE2YiJ9.-5nURGau4WFD6bpUvwTu4tbwqtNP7RT0myAyGeGTGlk",
+          "body": {
+            "x25519_pubkey_hex": "bc8a298d0aa534f658f2f372a135e3eafa68521e2e6d202eba4f6716b91f1139",
+            "ed25519_pubkey_hex": "54005241fe9c9712019eb9f93e9d2d5a51f9104e280eb98bc95057ad21c8ab53",
+            "platform": "macos"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "companion_authorization": "ck-companion-v1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJhZGRfaWQiOiIwMVIwUjFOODQwRjNXTTA2NktISFZEWkZGSyIsImVkMjU1MTlfcHVia2V5X2hleCI6IjU0MDA1MjQxZmU5Yzk3MTIwMTllYjlmOTNlOWQyZDVhNTFmOTEwNGUyODBlYjk4YmM5NTA1N2FkMjFjOGFiNTMiLCJleHBpcmVzX2F0X21zIjoxOTI0OTUyNzAwMDAwLCJob3N0X2RldmljZV9pZCI6IjRjODUxZmM1MDQ2YTk0OTNjMDY5OGQ5YWI3ZGEwMzc2YmJiOWRlYjZkYmZjZWRjNGRjODg3YjVmZmEyNzlhNmIiLCJob3N0X2dlbmVyYXRpb24iOiIxIiwia2lkIjoidGVzdC1hdXRoLTEiLCJwbGF0Zm9ybSI6Im1hY29zIiwicHVycG9zZSI6ImRldmljZV9hZGRfY29tcGFuaW9uIiwidiI6MSwieDI1NTE5X3B1YmtleV9oZXgiOiJiYzhhMjk4ZDBhYTUzNGY2NThmMmYzNzJhMTM1ZTNlYWZhNjg1MjFlMmU2ZDIwMmViYTRmNjcxNmI5MWYxMTM5In0.wVJwzfdVOREHVStoC4nHbco1qzyDawXnhDFXy5ySxsI",
+            "expires_at_ms": "1924952700000"
+          }
+        }
+      },
+      {
+        "name": "the app asks for its challenge",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/enroll/challenge",
+          "authorization": "ck-companion-v1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJhZGRfaWQiOiIwMVIwUjFOODQwRjNXTTA2NktISFZEWkZGSyIsImVkMjU1MTlfcHVia2V5X2hleCI6IjU0MDA1MjQxZmU5Yzk3MTIwMTllYjlmOTNlOWQyZDVhNTFmOTEwNGUyODBlYjk4YmM5NTA1N2FkMjFjOGFiNTMiLCJleHBpcmVzX2F0X21zIjoxOTI0OTUyNzAwMDAwLCJob3N0X2RldmljZV9pZCI6IjRjODUxZmM1MDQ2YTk0OTNjMDY5OGQ5YWI3ZGEwMzc2YmJiOWRlYjZkYmZjZWRjNGRjODg3YjVmZmEyNzlhNmIiLCJob3N0X2dlbmVyYXRpb24iOiIxIiwia2lkIjoidGVzdC1hdXRoLTEiLCJwbGF0Zm9ybSI6Im1hY29zIiwicHVycG9zZSI6ImRldmljZV9hZGRfY29tcGFuaW9uIiwidiI6MSwieDI1NTE5X3B1YmtleV9oZXgiOiJiYzhhMjk4ZDBhYTUzNGY2NThmMmYzNzJhMTM1ZTNlYWZhNjg1MjFlMmU2ZDIwMmViYTRmNjcxNmI5MWYxMTM5In0.wVJwzfdVOREHVStoC4nHbco1qzyDawXnhDFXy5ySxsI",
+          "body": {
+            "x25519_pubkey_hex": "bc8a298d0aa534f658f2f372a135e3eafa68521e2e6d202eba4f6716b91f1139",
+            "ed25519_pubkey_hex": "54005241fe9c9712019eb9f93e9d2d5a51f9104e280eb98bc95057ad21c8ab53",
+            "device_name": "Alfonso on Juniper studio",
+            "platform": "macos"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R0R1N840F3WM066KHHVDZFFT",
+            "nonce": "a651956d2b06559d281064bf44ed8bf9c7568380008aeff4221eb224b78d5998",
+            "server_eph_x25519_pubkey": "5c8890ed574a1b33e9346971cd705a31eaa2758f2928b75f85b74ae3d2d5283a",
+            "expires_at_ms": "1924952460000"
+          }
+        }
+      },
+      {
+        "name": "the app joins",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/enroll",
+          "authorization": "ck-companion-v1.eyJhY2NvdW50IjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJhZGRfaWQiOiIwMVIwUjFOODQwRjNXTTA2NktISFZEWkZGSyIsImVkMjU1MTlfcHVia2V5X2hleCI6IjU0MDA1MjQxZmU5Yzk3MTIwMTllYjlmOTNlOWQyZDVhNTFmOTEwNGUyODBlYjk4YmM5NTA1N2FkMjFjOGFiNTMiLCJleHBpcmVzX2F0X21zIjoxOTI0OTUyNzAwMDAwLCJob3N0X2RldmljZV9pZCI6IjRjODUxZmM1MDQ2YTk0OTNjMDY5OGQ5YWI3ZGEwMzc2YmJiOWRlYjZkYmZjZWRjNGRjODg3YjVmZmEyNzlhNmIiLCJob3N0X2dlbmVyYXRpb24iOiIxIiwia2lkIjoidGVzdC1hdXRoLTEiLCJwbGF0Zm9ybSI6Im1hY29zIiwicHVycG9zZSI6ImRldmljZV9hZGRfY29tcGFuaW9uIiwidiI6MSwieDI1NTE5X3B1YmtleV9oZXgiOiJiYzhhMjk4ZDBhYTUzNGY2NThmMmYzNzJhMTM1ZTNlYWZhNjg1MjFlMmU2ZDIwMmViYTRmNjcxNmI5MWYxMTM5In0.wVJwzfdVOREHVStoC4nHbco1qzyDawXnhDFXy5ySxsI",
+          "body": {
+            "challenge_id": "01R0R1N840F3WM066KHHVDZFFT",
+            "ed25519_sig_hex": "47e6e5aecee390703234ae68c27af07586cf103effda8c341f359f8053a82d6d37ee052e5650d38ec31da1f63686e562340d04624cbf8848154189fd5541370e",
+            "x25519_proof_hex": "697054f474e0971761a0b1a0c434e5ab1eaa19c2a17d02d65a59f53c67672947"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "status": "active",
+            "enrollment_id": "01R0R1N840F3WM066KHHVDZFFV",
+            "device_token": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRlciLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiYmM4YTI5OGQwYWE1MzRmNjU4ZjJmMzcyYTEzNWUzZWFmYTY4NTIxZTJlNmQyMDJlYmE0ZjY3MTZiOTFmMTEzOSJ9.tenZ-dylH52NkdlAAP_UkS0F-lIvr67wXG5_v7TzwLk",
+            "token_expires_at_ms": "1932728400000",
+            "account_signing_key": {
+              "key_id": "0f855ac6f2ef087d",
+              "ed25519_pubkey_hex": "c0935a1e148094aa94b8d5af102714bc6f876c6394a0b9e8db10088fedcf7583"
+            },
+            "registry_snapshot": {
+              "type": "signed",
+              "key_id": "0f855ac6f2ef087d",
+              "payload": {
+                "type": "registry_snapshot",
+                "devices": [
+                  {
+                    "x25519_pubkey_hex": "19e4d5275be7b7580ecebd040da4d93308b6bd18e2cac3b5a2b2b9da72d5776d",
+                    "ed25519_pubkey_hex": "89f5dd5df295c07594931204b45064862da91706ff2cfa2656bc84a20ba07054",
+                    "name": "Juniper’s laptop",
+                    "platform": "macos",
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1924952400000",
+                        "expires_at_ms": "1925038800000"
+                      }
+                    ],
+                    "last_seen_ms": "1924952400000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0R1N840F3WM066KHHVDZFFB",
+                    "supersession_generation": "1"
+                  },
+                  {
+                    "x25519_pubkey_hex": "4c851fc5046a9493c0698d9ab7da0376bbb9deb6dbfcedc4dc887b5ffa279a6b",
+                    "ed25519_pubkey_hex": "c84069fa2216c6edc1d52ca83aa11c267dd5440afa526090ca43ebd0ca86a9cf",
+                    "name": "Juniper studio",
+                    "platform": "macos",
+                    "capabilities": [
+                      "device-approval-v1"
+                    ],
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1924952400000",
+                        "expires_at_ms": "1925038800000"
+                      }
+                    ],
+                    "last_seen_ms": "1924952400000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0R1N840F3WM066KHHVDZFFK",
+                    "supersession_generation": "1"
+                  },
+                  {
+                    "x25519_pubkey_hex": "6bfd0f58442d012a6a1239ee2090f7b86e8940cc003f5b9963bea2adabc91f02",
+                    "ed25519_pubkey_hex": "3b72f1fc336d274ce39992ef7d31ad20309b481ed90d49f61f0b4562a71ef8fc",
+                    "name": "Kitchen table",
+                    "platform": "linux",
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1924952400000",
+                        "expires_at_ms": "1925038800000"
+                      }
+                    ],
+                    "last_seen_ms": "1924952400000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0R1N840F3WM066KHHVDZFFF",
+                    "supersession_generation": "1"
+                  },
+                  {
+                    "x25519_pubkey_hex": "bc8a298d0aa534f658f2f372a135e3eafa68521e2e6d202eba4f6716b91f1139",
+                    "ed25519_pubkey_hex": "54005241fe9c9712019eb9f93e9d2d5a51f9104e280eb98bc95057ad21c8ab53",
+                    "name": "Alfonso on Juniper studio",
+                    "platform": "macos",
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1924952400000",
+                        "expires_at_ms": "1925038800000"
+                      }
+                    ],
+                    "last_seen_ms": "1924952400000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0R1N840F3WM066KHHVDZFFV",
+                    "supersession_generation": "1"
+                  }
+                ]
+              },
+              "sig_hex": "4a7068a57a8530c6e949f583e1f340eec17606dc6576e9135f5f0c4c59ba5e8c7399bcada47d7d2b48647e467d3ed3d2dc32a6f61876dc957b3ced0485a53905"
+            }
+          }
+        }
+      },
+      {
+        "name": "only one app",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/companion",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRk4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiNGM4NTFmYzUwNDZhOTQ5M2MwNjk4ZDlhYjdkYTAzNzZiYmI5ZGViNmRiZmNlZGM0ZGM4ODdiNWZmYTI3OWE2YiJ9.-5nURGau4WFD6bpUvwTu4tbwqtNP7RT0myAyGeGTGlk",
+          "body": {
+            "x25519_pubkey_hex": "142e577e7acff47776e925f78c8091ddbaca0f139bb7b0de1fc89797ef2f0e11",
+            "ed25519_pubkey_hex": "0c51bd10585d29197161789310852a90dd787c19305e7087af1161d8a701316b",
+            "platform": "macos"
+          }
+        },
+        "reply": {
+          "status": 403,
+          "retry_after": null,
+          "body": {
+            "error": "companion_not_allowed"
+          }
+        }
+      },
+      {
+        "name": "a computer that joined in another way",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/companion",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRjkiLCJleHBpcmVzX2F0X21zIjoiMTkzMjcyODQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFIxTjg0MEYzV00wNjZLSEhWRFpGRkciLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiNmJmZDBmNTg0NDJkMDEyYTZhMTIzOWVlMjA5MGY3Yjg2ZTg5NDBjYzAwM2Y1Yjk5NjNiZWEyYWRhYmM5MWYwMiJ9.IAXS8tdc6mxwu1voJioXs6i1MGA9QYqSXWd8Nb4OsK0",
+          "body": {
+            "x25519_pubkey_hex": "bc8a298d0aa534f658f2f372a135e3eafa68521e2e6d202eba4f6716b91f1139",
+            "ed25519_pubkey_hex": "54005241fe9c9712019eb9f93e9d2d5a51f9104e280eb98bc95057ad21c8ab53",
+            "platform": "macos"
+          }
+        },
+        "reply": {
+          "status": 403,
+          "retry_after": null,
+          "body": {
+            "error": "companion_not_allowed"
+          }
+        }
+      }
+    ],
+    "another network, approved on a phone": [
+      {
+        "name": "the new computer asks",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds",
+          "authorization": null,
+          "body": {
+            "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "secret_sha256": "c575ddfd279670c461268b49792c0fc9f2a7686a28368a632fc44b24e05bdefd",
+            "m0": "eyJ2IjoxLCJydW4iOiJzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0FBIiwiZGlnaXRzIjoiVmdjZ2Y2NW5qQlVWdC1rVm5kZEJFOEkwV3N3bnhZakN4MWs5RlVSRk54TSIsInFyIjoibUxkakJKTW9LTG1WN3VNR0dnMVFoQXQ0OG16ekxxM1lUUjBwV2QtV21pTSJ9"
+          }
+        },
+        "reply": {
+          "status": 201,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "find": "8912",
+            "expires_at_ms": "1925039400000",
+            "state": "open"
+          }
+        }
+      },
+      {
+        "name": "the device takes the request up",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/take",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MU4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiOGVhNDdkOWNkYjEyYmFhNTkwYzQwZjIzZTY2NGMzNmQ2NGYwOGU3NzUyODNjNWY4YjNiMWFlOWE3ZjI5Mzk1ZCJ9.06sD0LYArWKEoLbu3l36iQm_PyYAoZZw64Xubej9Zwc",
+          "body": {
+            "find": "8912"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "m0": "eyJ2IjoxLCJydW4iOiJzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0FBIiwiZGlnaXRzIjoiVmdjZ2Y2NW5qQlVWdC1rVm5kZEJFOEkwV3N3bnhZakN4MWs5RlVSRk54TSIsInFyIjoibUxkakJKTW9LTG1WN3VNR0dnMVFoQXQ0OG16ekxxM1lUUjBwV2QtV21pTSJ9",
+            "expires_at_ms": "1925039400000"
+          }
+        }
+      },
+      {
+        "name": "message 1",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0TM1Z40B16BRP3NZXY8B61Y/messages",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MU4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiOGVhNDdkOWNkYjEyYmFhNTkwYzQwZjIzZTY2NGMzNmQ2NGYwOGU3NzUyODNjNWY4YjNiMWFlOWE3ZjI5Mzk1ZCJ9.06sD0LYArWKEoLbu3l36iQm_PyYAoZZw64Xubej9Zwc",
+          "body": {
+            "n": 1,
+            "body": "eyJ2IjoxLCJraW5kIjoiZGlnaXRzIiwic2hhcmUiOiJJbUJHVDZXTElLZmozRFdoaHBMeDhRb0IyVlRIV21qV1FpTFhpeTRnQWwwIiwidGFnIjoiQ2I4ZTVYRzE1V29rZ2tOY1B6RDdURzRNOXVMdHc2VHdrR1VQbFJHSHVEUmJ0SWg0M2Z6QlN2dFB6RVp0dDFfWERPVlM0R1lXczQyamp0R0NBUTljOHcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 1
+          }
+        }
+      },
+      {
+        "name": "the new computer reads message 1",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/adds/01R0TM1Z40B16BRP3NZXY8B61Y?after=0&wait_s=20",
+          "authorization": "rGtdlRbsUZEMwHOwtSUMVfArKNTlIp7jC5CJDnhF8Ek",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "state": "taken",
+            "expires_at_ms": "1925039400000",
+            "messages": [
+              {
+                "n": 1,
+                "body": "eyJ2IjoxLCJraW5kIjoiZGlnaXRzIiwic2hhcmUiOiJJbUJHVDZXTElLZmozRFdoaHBMeDhRb0IyVlRIV21qV1FpTFhpeTRnQWwwIiwidGFnIjoiQ2I4ZTVYRzE1V29rZ2tOY1B6RDdURzRNOXVMdHc2VHdrR1VQbFJHSHVEUmJ0SWg0M2Z6QlN2dFB6RVp0dDFfWERPVlM0R1lXczQyamp0R0NBUTljOHcifQ"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "message 2",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds/01R0TM1Z40B16BRP3NZXY8B61Y/messages",
+          "authorization": "rGtdlRbsUZEMwHOwtSUMVfArKNTlIp7jC5CJDnhF8Ek",
+          "body": {
+            "n": 2,
+            "body": "eyJ0YWciOiJnZURMUW9ObkJyemNaTXM2NXhWM1FjaW9rRW44YXBkaHBfM2Zmc3ZwWjJaYWk5SE1Ba0RoNlBTeFQyY0ktcVRwaTZwdkpWR243eHllVGp3cVFrRy1FQSIsInNlYWxlZCI6IlBlTURyVlZLdElSSkc3VElrX2d4d1JMZ3RGa1NPaF9oTldzNjVNN0pGOVN5M2duSjQ1REh6OEMxUXZNR19TUElMYXFxQzRPdTB3ZmE5MTM0NENFUG9aMlBSbzkzMG1OMFRydU5UdVhxNGdLWndHb3lyUUo3aUJQVWNDMTFndnpjY2ZfODZ3Qks2cmVfMWxJY0VMcU9QLW95WU10RFZ5T1hxU0ZxOVJwX0FsYnhGMDFEZlJLT2xVU1hQeWlGakpZY2ZUY3BwejdLWHRIZjBRazdYb21LcjJncDdDRUJvZjJHQWpFT0xHVVJzaWZZM1JLNDd2Mm1KUndaeVZuN0VMNFZKdW4xcmVkcnFTdHBpY1VLTFZkQ0NST2RvWkU2MU1RRDliakg2SGgtVWw5OS1vQXNmRm43MzVxZ2Y3bU03b2xLd2dRYmV0X3IyeGVuOUpKZjY2ZTFCZWdSd1VJT21xQThnRkJjVVdXTFJrR29nQUxRQl9yTmhMaXB1eUVZdVM4ODR6aTM0MXpKbzlUZmtwZDJFdHNwNkd2ZXJwY3NkRnM0emJGZGd2aUhJUEh0WUZRWFZjMGVUYjFsMktKYnJxSDZaTmdlRGcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 2
+          }
+        }
+      },
+      {
+        "name": "the device reads message 2 and the network",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/device/adds/01R0TM1Z40B16BRP3NZXY8B61Y?after=1",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MU4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiOGVhNDdkOWNkYjEyYmFhNTkwYzQwZjIzZTY2NGMzNmQ2NGYwOGU3NzUyODNjNWY4YjNiMWFlOWE3ZjI5Mzk1ZCJ9.06sD0LYArWKEoLbu3l36iQm_PyYAoZZw64Xubej9Zwc",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "state": "taken",
+            "expires_at_ms": "1925039400000",
+            "messages": [
+              {
+                "n": 2,
+                "body": "eyJ0YWciOiJnZURMUW9ObkJyemNaTXM2NXhWM1FjaW9rRW44YXBkaHBfM2Zmc3ZwWjJaYWk5SE1Ba0RoNlBTeFQyY0ktcVRwaTZwdkpWR243eHllVGp3cVFrRy1FQSIsInNlYWxlZCI6IlBlTURyVlZLdElSSkc3VElrX2d4d1JMZ3RGa1NPaF9oTldzNjVNN0pGOVN5M2duSjQ1REh6OEMxUXZNR19TUElMYXFxQzRPdTB3ZmE5MTM0NENFUG9aMlBSbzkzMG1OMFRydU5UdVhxNGdLWndHb3lyUUo3aUJQVWNDMTFndnpjY2ZfODZ3Qks2cmVfMWxJY0VMcU9QLW95WU10RFZ5T1hxU0ZxOVJwX0FsYnhGMDFEZlJLT2xVU1hQeWlGakpZY2ZUY3BwejdLWHRIZjBRazdYb21LcjJncDdDRUJvZjJHQWpFT0xHVVJzaWZZM1JLNDd2Mm1KUndaeVZuN0VMNFZKdW4xcmVkcnFTdHBpY1VLTFZkQ0NST2RvWkU2MU1RRDliakg2SGgtVWw5OS1vQXNmRm43MzVxZ2Y3bU03b2xLd2dRYmV0X3IyeGVuOUpKZjY2ZTFCZWdSd1VJT21xQThnRkJjVVdXTFJrR29nQUxRQl9yTmhMaXB1eUVZdVM4ODR6aTM0MXpKbzlUZmtwZDJFdHNwNkd2ZXJwY3NkRnM0emJGZGd2aUhJUEh0WUZRWFZjMGVUYjFsMktKYnJxSDZaTmdlRGcifQ"
+              }
+            ],
+            "network": {
+              "kind": "other",
+              "city": "Frankfurt am Main",
+              "country": "DE"
+            }
+          }
+        }
+      },
+      {
+        "name": "the device may not call it the same network",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0TM1Z40B16BRP3NZXY8B61Y/challenge",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MU4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiOGVhNDdkOWNkYjEyYmFhNTkwYzQwZjIzZTY2NGMzNmQ2NGYwOGU3NzUyODNjNWY4YjNiMWFlOWE3ZjI5Mzk1ZCJ9.06sD0LYArWKEoLbu3l36iQm_PyYAoZZw64Xubej9Zwc",
+          "body": {
+            "action": "approve",
+            "network": "same",
+            "name": "Rented server",
+            "platform": "macos",
+            "x25519_pubkey_hex": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+            "ed25519_pubkey_hex": "6b734a8eff246fe734b38d4046c148eee5f04fe87b3a0a423955a77956de066b",
+            "machine_ed25519_pubkey_hex": "0d7550754e0800a5d237eef5826035766b9b3e5a15868a940ab289958788e3b0"
+          }
+        },
+        "reply": {
+          "status": 409,
+          "retry_after": null,
+          "body": {
+            "error": "network_differs"
+          }
+        }
+      },
+      {
+        "name": "the device asks for the text to sign",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0TM1Z40B16BRP3NZXY8B61Y/challenge",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MU4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiOGVhNDdkOWNkYjEyYmFhNTkwYzQwZjIzZTY2NGMzNmQ2NGYwOGU3NzUyODNjNWY4YjNiMWFlOWE3ZjI5Mzk1ZCJ9.06sD0LYArWKEoLbu3l36iQm_PyYAoZZw64Xubej9Zwc",
+          "body": {
+            "action": "approve",
+            "network": "other",
+            "name": "Rented server",
+            "platform": "macos",
+            "x25519_pubkey_hex": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+            "ed25519_pubkey_hex": "6b734a8eff246fe734b38d4046c148eee5f04fe87b3a0a423955a77956de066b",
+            "machine_ed25519_pubkey_hex": "0d7550754e0800a5d237eef5826035766b9b3e5a15868a940ab289958788e3b0"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R0TM1Z40A3A5SXHA6F0R84N8",
+            "nonce": "d79Mp8H87JPo6emHFWpX8mdH63esCz2Xo6Pzr5SpNUw",
+            "expires_at_ms": "1925039100000",
+            "account": "01R0TM1Z40B16BRP3NZXY8B61J",
+            "lifecycle_generation": "1",
+            "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "m0_sha256": "ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f",
+            "target_approval_fingerprint": "a15a1745c0fd613787a5050242e214a044195753a7fed891d5e0788249b82965",
+            "network": "other",
+            "wait_ms": "600000",
+            "approver_device_id": "8ea47d9cdb12baa590c40f23e664c36d64f08e775283c5f8b3b1ae9a7f29395d",
+            "approver_generation": "1",
+            "actor_key_id": "01R0TM1Z40F2TQDBQAM84G2ADV",
+            "action": "approve",
+            "name": "Rented server",
+            "platform": "macos",
+            "transcript": "ck-phone-device-add-v1|account.cortexkit.io|01R0TM1Z40B16BRP3NZXY8B61J|1|01R0TM1Z40B16BRP3NZXY8B61Y|ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f|a15a1745c0fd613787a5050242e214a044195753a7fed891d5e0788249b82965|a518ff46802f1a7d8ce27c1a2ae9e5a847c438e691db0c22dad101f261c79c7f|other|600000|8ea47d9cdb12baa590c40f23e664c36d64f08e775283c5f8b3b1ae9a7f29395d|1|01R0TM1Z40F2TQDBQAM84G2ADV|01R0TM1Z40A3A5SXHA6F0R84N8|d79Mp8H87JPo6emHFWpX8mdH63esCz2Xo6Pzr5SpNUw|1925039100000"
+          }
+        }
+      },
+      {
+        "name": "an approval before message 4 is refused",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0TM1Z40B16BRP3NZXY8B61Y/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MU4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiOGVhNDdkOWNkYjEyYmFhNTkwYzQwZjIzZTY2NGMzNmQ2NGYwOGU3NzUyODNjNWY4YjNiMWFlOWE3ZjI5Mzk1ZCJ9.06sD0LYArWKEoLbu3l36iQm_PyYAoZZw64Xubej9Zwc",
+          "body": {
+            "challenge_id": "01R0TM1Z40A3A5SXHA6F0R84N8",
+            "signature": "2e47eb64c5f635680c49722e8faaf2f7a3bc8d7e3b5ee5829b4236c9c1a13d5d30cf80e42f1a8f0c7ea819652908193b7155ddb0407167fcdb33e103340d3f4b"
+          }
+        },
+        "reply": {
+          "status": 409,
+          "retry_after": null,
+          "body": {
+            "error": "add_conflict"
+          }
+        }
+      },
+      {
+        "name": "message 3",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0TM1Z40B16BRP3NZXY8B61Y/messages",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MU4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiOGVhNDdkOWNkYjEyYmFhNTkwYzQwZjIzZTY2NGMzNmQ2NGYwOGU3NzUyODNjNWY4YjNiMWFlOWE3ZjI5Mzk1ZCJ9.06sD0LYArWKEoLbu3l36iQm_PyYAoZZw64Xubej9Zwc",
+          "body": {
+            "n": 3,
+            "body": "eyJzZWFsZWQiOiI5QnlLODh3TGdrVGpCX0gwN0U3UFBENHNVVldSQ1BmbWdROVpLMWVpbUlnSzExa215WURKb1lHZjhRWk9QRVZWZW1qNk1iS3gtVXkyMG9aUkR2Vl9uT0thYmhWSXRmRjI3Y2kxcngtWmllQmtKcGFiNzJZRVRzSWF5eGctVEFSN012RTJiVkZTemk0SGNhZzNWaXVjTm9rSEliWlNySW5BNF9DdVk3S2pPYWI0UVhiNjV4WHhpY1R2SEIzUUxpdGhneFdMOERiY3Rnald6b3lBZm5mcm5uUE96Y2xqNm5oYm5mLUw0bmkzd1NBVlRlOEEtVkIzZlRmNWV5NE5lNXFNYUlQNW5uN0FHTTJPX0UzZEdfNWZhQVdLcmU2S0NXbVpOcndHVjJHSzhHdXdvdk5MOHc3S29kbnBPempJdXhlMDRpSmtzbUQ2QmFXV2FsR1BzS2VYVzNUcEdTRlR5WFVqb2tKdEQzUUtBNHg0MVpzRTlWTFBpTTRTcmpESmNBeEJ4U0tpR2hxRmpSRHl6dE5FN21HRmhNVjJRVjhJR2FLMUhhbDBiVFA5aHZoRHYtS04yM3pXUHFSc1hTS3NPbVZqVXdNNkdaS0wzTG9BM1dvVXB3VzNid1RjTlpycUhRMXBXb0RiWXo5RkZycDQwY2lnWWd5aDUzQlh5ZXJaNVFPQ3p5Qm1rYnN0YWlBZENHNlJTdEdRV194c0JsOGVKVGlPVHllVXRHeEg3VDNRbmd6b1ZJYWthc25SbGU5SmlaX1RCdkFGTFJkaXBoUUo0WmVWOEM2bjMxUVZaTXRaSmZTMXZiNkRsZlN4ZllQdG1EVV80TS1SMTZQRWxfbVptdFdnWVYtSzdlaHBDNml4YzZZZmVlQmlFN1hFSHZZNlVURDN3YU52SXlNSW4wX0tDWDZvTjNsMm45NG84bU0zVlFIbFJzZDk0RUFOM2JLcERTVjZybGdMYnJ0TjNCZXJINGhTQl91ZE9BUVlKN05LUXNRX1hsQld1bnhQX2p4YzdHRlREbU5wUW84OUVwMVcwcEJnMnVsY0FjMjdNLXZxMFh0dFE3aThfQlp5Z3ZxWGFGc2JPMXQxR3FDMUo5UnNrNW1jWjhGRVhPdzZ0Snh1S2V2LVJaYVBJbkNuSk8tTzZSakdPbVpzSUdZU004VDJCUXRXV2RfYXJqQ0wzd1AyRVp2S1BZUXdqNmZIMHFuV0lxYm5aNmdGOU9fRGYxdmlGRDRQVVFwQmVleUo3N2pCbkU0THNaa0p5LVVWNko4cTE0MUdFczhsSDJIRF9DcW5MYWxOYWRhTGNqSUxpYWJ4NERIaThEajlrZ3V1dTRhOTdUYWNLSU14dGt6VXFfWVhiSEMtUnBycTdiVWx2ZWZ3UGxmWUI4Y3BuWDlzMDVWdFRMNEp5NFNTWk9fODRTU2swa0VraUlRbk1OTi10OTktTDB4QzJQRnhUYzI5dkk1S200MlQ4QTFpZmtmYmhWMWNodEMtcTgyRGlBbDVFVHFKY2o2X1E0d3VmN09TVnFiRmhMOFpxRUhnaHROTkpXZnpWY2cwcUFldHFqWEVtVXlLMS05YjVPWGFqM2pJXzRCV0Y3ZVFmNUlVNFZ4TW5xOEh6SmZvS1lrdEU1eUJnMXdPSE5rIn0"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 3
+          }
+        }
+      },
+      {
+        "name": "message 4",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds/01R0TM1Z40B16BRP3NZXY8B61Y/messages",
+          "authorization": "rGtdlRbsUZEMwHOwtSUMVfArKNTlIp7jC5CJDnhF8Ek",
+          "body": {
+            "n": 4,
+            "body": "eyJzZWFsZWQiOiI0Ukl5c25hZlBrOU53cTgwbWp2LWNnb1lUTFgwZmg1YU9mSU1XNEllbGcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 4
+          }
+        }
+      },
+      {
+        "name": "the device leaves its statement",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0TM1Z40B16BRP3NZXY8B61Y/statement",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MU4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiOGVhNDdkOWNkYjEyYmFhNTkwYzQwZjIzZTY2NGMzNmQ2NGYwOGU3NzUyODNjNWY4YjNiMWFlOWE3ZjI5Mzk1ZCJ9.06sD0LYArWKEoLbu3l36iQm_PyYAoZZw64Xubej9Zwc",
+          "body": {
+            "statement": "W3sic3RhdGVtZW50IjoiQW4gaW52ZW50ZWQgc3RhdGVtZW50OyBpdHMgcmVhbCBmb3JtIGlzIGluIHRoZSB3aXJlIGNvbnRyYWN0IG9mIENvbm5lY3RlZCBEZXZpY2VzLiIsInNpZ25hdHVyZSI6IuKApiJ9XQ"
+          }
+        },
+        "reply": {
+          "status": 204,
+          "retry_after": null,
+          "body": null
+        }
+      },
+      {
+        "name": "the device approves",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0TM1Z40B16BRP3NZXY8B61Y/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MU4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiOGVhNDdkOWNkYjEyYmFhNTkwYzQwZjIzZTY2NGMzNmQ2NGYwOGU3NzUyODNjNWY4YjNiMWFlOWE3ZjI5Mzk1ZCJ9.06sD0LYArWKEoLbu3l36iQm_PyYAoZZw64Xubej9Zwc",
+          "body": {
+            "challenge_id": "01R0TM1Z40A3A5SXHA6F0R84N8",
+            "signature": "2e47eb64c5f635680c49722e8faaf2f7a3bc8d7e3b5ee5829b4236c9c1a13d5d30cf80e42f1a8f0c7ea819652908193b7155ddb0407167fcdb33e103340d3f4b"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+              "account": "01R0TM1Z40B16BRP3NZXY8B61J",
+              "device_id": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+              "name": "Rented server",
+              "platform": "macos",
+              "network": "other",
+              "state": "waiting",
+              "approved_at_ms": "1925038800000",
+              "works_at_ms": "1925039400000",
+              "approved_by": {
+                "device_id": "8ea47d9cdb12baa590c40f23e664c36d64f08e775283c5f8b3b1ae9a7f29395d",
+                "name": "Juniper’s iPhone"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "the same approval again",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0TM1Z40B16BRP3NZXY8B61Y/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MU4iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiOGVhNDdkOWNkYjEyYmFhNTkwYzQwZjIzZTY2NGMzNmQ2NGYwOGU3NzUyODNjNWY4YjNiMWFlOWE3ZjI5Mzk1ZCJ9.06sD0LYArWKEoLbu3l36iQm_PyYAoZZw64Xubej9Zwc",
+          "body": {
+            "challenge_id": "01R0TM1Z40A3A5SXHA6F0R84N8",
+            "signature": "2e47eb64c5f635680c49722e8faaf2f7a3bc8d7e3b5ee5829b4236c9c1a13d5d30cf80e42f1a8f0c7ea819652908193b7155ddb0407167fcdb33e103340d3f4b"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+              "account": "01R0TM1Z40B16BRP3NZXY8B61J",
+              "device_id": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+              "name": "Rented server",
+              "platform": "macos",
+              "network": "other",
+              "state": "waiting",
+              "approved_at_ms": "1925038800000",
+              "works_at_ms": "1925039400000",
+              "approved_by": {
+                "device_id": "8ea47d9cdb12baa590c40f23e664c36d64f08e775283c5f8b3b1ae9a7f29395d",
+                "name": "Juniper’s iPhone"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "the new computer reads how long it waits",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/adds/01R0TM1Z40B16BRP3NZXY8B61Y?after=4",
+          "authorization": "rGtdlRbsUZEMwHOwtSUMVfArKNTlIp7jC5CJDnhF8Ek",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "state": "approved",
+            "expires_at_ms": "1925125800000",
+            "messages": [],
+            "add": {
+              "account": "01R0TM1Z40B16BRP3NZXY8B61J",
+              "account_name": "01r0tm1z40b16brp3nzxy8b61j@example.test",
+              "works_at_ms": "1925039400000"
+            }
+          }
+        }
+      },
+      {
+        "name": "another device lists what was added",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/device/adds",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MVYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiNmViNWYxN2RjYWY4YzMzMzU3NTFmZDQ0ZTExY2ViYjlmYmMwZmU2MWRhYTI5ODU0NzUwZjhiNzNiMmQ4YTY1YyJ9.Fcjp5vcX80yAco79LRGDgPUPKP9wvZ-buTXtCMS59t8",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "adds": [
+              {
+                "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+                "account": "01R0TM1Z40B16BRP3NZXY8B61J",
+                "device_id": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+                "name": "Rented server",
+                "platform": "macos",
+                "network": "other",
+                "state": "waiting",
+                "approved_at_ms": "1925038800000",
+                "works_at_ms": "1925039400000",
+                "approved_by": {
+                  "device_id": "8ea47d9cdb12baa590c40f23e664c36d64f08e775283c5f8b3b1ae9a7f29395d",
+                  "name": "Juniper’s iPhone"
+                }
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "the new computer reads that it is approved",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/adds/01R0TM1Z40B16BRP3NZXY8B61Y?after=4",
+          "authorization": "rGtdlRbsUZEMwHOwtSUMVfArKNTlIp7jC5CJDnhF8Ek",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "state": "approved",
+            "expires_at_ms": "1925125800000",
+            "messages": [],
+            "add": {
+              "account": "01R0TM1Z40B16BRP3NZXY8B61J",
+              "account_name": "01r0tm1z40b16brp3nzxy8b61j@example.test",
+              "works_at_ms": "1925039400000",
+              "enrollment_authorization": "ckma1.eyJhY2NvdW50IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoxOTI1MDM5NzAwMDAwLCJmbG93X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MVkiLCJqdGkiOiIwMVIwVE1NOTIwMUNQUkI0NFdOMkZXQVpLNyIsImtleV9maW5nZXJwcmludCI6Ijc5MDkwMWI4MmE4OWZlNTA1YjVmOThlMmI3YmYyOGUzYTc0ZjlhNDBmMWE1NjFjOWQzNTNmODVmNjFjYzM2YTIiLCJraWQiOiJ0ZXN0LWF1dGgtMSIsImtpbmQiOiJhZGQiLCJwYWlyIjp0cnVlLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X2F1dGhvcml6YXRpb24iLCJ2IjoxfQ.66lJ-o8kwK3N4H0nt4wxZcejOwILe2wclTWEB6YMA64",
+              "attestation": "eyJhbGciOiJFZERTQSIsInR5cCI6ImNrLW1hY2hpbmUtZW5yb2xsK2p3dCIsImtpZCI6InRlc3Qta2V5LTEifQ.eyJpc3MiOiJodHRwczovL2FjY291bnQuY29ydGV4a2l0LmlvIiwiYXVkIjoiY29ydGV4a2l0LWFjY291bnQ6bWFjaGluZS1lbnJvbGwiLCJhY2NvdW50IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGwiLCJmbG93IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MVkiLCJrZXlfZmluZ2VycHJpbnQiOiI3OTA5MDFiODJhODlmZTUwNWI1Zjk4ZTJiN2JmMjhlM2E3NGY5YTQwZjFhNTYxYzlkMzUzZjg1ZjYxY2MzNmEyIiwibGFiZWxfaGFzaCI6ImIwMzYzZjhkYzQ3MzNkZDZmNjI5MGNlM2I3Mzg4YjFiOWIwY2E0NDRhZDdhYjZiOTI0YjVjYzdmYmExMmNlZDkiLCJyZXBsYWNlcyI6bnVsbCwiaWF0IjoxOTI1MDM5NDAwLCJleHAiOjE5MjUwMzk3MDAsImp0aSI6IjAxUjBUTU05MjAxQ1BSQjQ0V04yRldBWks3In0.Av6VhQjkXF9bbpJXjqV22IYb4yZl-sqdo8P_IhmcwzsGdk4-x_Hx3y-uEJOGPKC_T1dayYDbkeWGNv9u0EjqDQ"
+            }
+          }
+        }
+      },
+      {
+        "name": "the new computer joins: challenge",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/pair/challenge",
+          "authorization": null,
+          "body": {
+            "enrollment_authorization": "ckma1.eyJhY2NvdW50IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoxOTI1MDM5NzAwMDAwLCJmbG93X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MVkiLCJqdGkiOiIwMVIwVE1NOTIwMUNQUkI0NFdOMkZXQVpLNyIsImtleV9maW5nZXJwcmludCI6Ijc5MDkwMWI4MmE4OWZlNTA1YjVmOThlMmI3YmYyOGUzYTc0ZjlhNDBmMWE1NjFjOWQzNTNmODVmNjFjYzM2YTIiLCJraWQiOiJ0ZXN0LWF1dGgtMSIsImtpbmQiOiJhZGQiLCJwYWlyIjp0cnVlLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X2F1dGhvcml6YXRpb24iLCJ2IjoxfQ.66lJ-o8kwK3N4H0nt4wxZcejOwILe2wclTWEB6YMA64",
+            "attestation": "eyJhbGciOiJFZERTQSIsInR5cCI6ImNrLW1hY2hpbmUtZW5yb2xsK2p3dCIsImtpZCI6InRlc3Qta2V5LTEifQ.eyJpc3MiOiJodHRwczovL2FjY291bnQuY29ydGV4a2l0LmlvIiwiYXVkIjoiY29ydGV4a2l0LWFjY291bnQ6bWFjaGluZS1lbnJvbGwiLCJhY2NvdW50IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGwiLCJmbG93IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MVkiLCJrZXlfZmluZ2VycHJpbnQiOiI3OTA5MDFiODJhODlmZTUwNWI1Zjk4ZTJiN2JmMjhlM2E3NGY5YTQwZjFhNTYxYzlkMzUzZjg1ZjYxY2MzNmEyIiwibGFiZWxfaGFzaCI6ImIwMzYzZjhkYzQ3MzNkZDZmNjI5MGNlM2I3Mzg4YjFiOWIwY2E0NDRhZDdhYjZiOTI0YjVjYzdmYmExMmNlZDkiLCJyZXBsYWNlcyI6bnVsbCwiaWF0IjoxOTI1MDM5NDAwLCJleHAiOjE5MjUwMzk3MDAsImp0aSI6IjAxUjBUTU05MjAxQ1BSQjQ0V04yRldBWks3In0.Av6VhQjkXF9bbpJXjqV22IYb4yZl-sqdo8P_IhmcwzsGdk4-x_Hx3y-uEJOGPKC_T1dayYDbkeWGNv9u0EjqDQ",
+            "machine_ed25519_pubkey_hex": "0d7550754e0800a5d237eef5826035766b9b3e5a15868a940ab289958788e3b0",
+            "x25519_pubkey_hex": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+            "ed25519_pubkey_hex": "6b734a8eff246fe734b38d4046c148eee5f04fe87b3a0a423955a77956de066b",
+            "platform": "macos",
+            "capabilities": [
+              "device-approval-v1"
+            ]
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R0TMM920YCK6HVMF6CVNTMVH",
+            "account": "01R0TM1Z40B16BRP3NZXY8B61J",
+            "flow_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "nonce": "r-SpDHBCT_6siujgXxQbZm042kP5sLJc-Duawx7e9P0",
+            "server_eph_x25519_pubkey": "2f4acb816c6992fdf2b50d2fdeb900cfeb2ab51b2643dae4d08459721909941a",
+            "expires_at_ms": "1925039700000",
+            "pair_approval_fingerprint": "a15a1745c0fd613787a5050242e214a044195753a7fed891d5e0788249b82965",
+            "metadata_sha256": "df949910328c5cc0dd509157659d9f0a692178df8ef7bd3942a8060973a4bd57",
+            "transcript_body": "account.cortexkit.io|01R0TM1Z40B16BRP3NZXY8B61J|01R0TM1Z40B16BRP3NZXY8B61Y|01R0TMM920YCK6HVMF6CVNTMVH|r-SpDHBCT_6siujgXxQbZm042kP5sLJc-Duawx7e9P0|1925039700000|2f4acb816c6992fdf2b50d2fdeb900cfeb2ab51b2643dae4d08459721909941a|a15a1745c0fd613787a5050242e214a044195753a7fed891d5e0788249b82965|0d7550754e0800a5d237eef5826035766b9b3e5a15868a940ab289958788e3b0|d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409|6b734a8eff246fe734b38d4046c148eee5f04fe87b3a0a423955a77956de066b|df949910328c5cc0dd509157659d9f0a692178df8ef7bd3942a8060973a4bd57"
+          }
+        }
+      },
+      {
+        "name": "the new computer joins: its three proofs",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/pair",
+          "authorization": null,
+          "body": {
+            "enrollment_authorization": "ckma1.eyJhY2NvdW50IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoxOTI1MDM5NzAwMDAwLCJmbG93X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MVkiLCJqdGkiOiIwMVIwVE1NOTIwMUNQUkI0NFdOMkZXQVpLNyIsImtleV9maW5nZXJwcmludCI6Ijc5MDkwMWI4MmE4OWZlNTA1YjVmOThlMmI3YmYyOGUzYTc0ZjlhNDBmMWE1NjFjOWQzNTNmODVmNjFjYzM2YTIiLCJraWQiOiJ0ZXN0LWF1dGgtMSIsImtpbmQiOiJhZGQiLCJwYWlyIjp0cnVlLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X2F1dGhvcml6YXRpb24iLCJ2IjoxfQ.66lJ-o8kwK3N4H0nt4wxZcejOwILe2wclTWEB6YMA64",
+            "challenge_id": "01R0TMM920YCK6HVMF6CVNTMVH",
+            "machine_sig_hex": "b004ba3133343fbe9c9868023649d4ec69cfe1db39a75f1faef02f69d9f30f97578f292ddab1b3a2686605fbca4e218fc1959d556c46526c5d741edbbf39280e",
+            "device_ed25519_sig_hex": "0a7db921ff8ddd70541023ac529af819d923a08bce2188668ffb004def0ff76ef25e394f491e29b8e0a2402611b9d1241926ead624922d0299307a37a2d4aa09",
+            "device_x25519_proof_hex": "4d96e2ce6a84910374f31f27852db7f230252f1c49ddaee7ef7df532184f1344"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "status": "active",
+            "enrollment": {
+              "enrollment_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+              "account": "01R0TM1Z40B16BRP3NZXY8B61J",
+              "roster": "pair",
+              "device_id": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+              "fingerprint": "a15a1745c0fd613787a5050242e214a044195753a7fed891d5e0788249b82965",
+              "ed25519_pubkey_hex": "6b734a8eff246fe734b38d4046c148eee5f04fe87b3a0a423955a77956de066b",
+              "x25519_pubkey_hex": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+              "machine": {
+                "key_id": "01R0TMM920A64C1T7P4HD1R02C",
+                "ed25519_pubkey_hex": "0d7550754e0800a5d237eef5826035766b9b3e5a15868a940ab289958788e3b0"
+              },
+              "device_name": "Rented server",
+              "platform": "macos",
+              "signin_method": "legacy_unknown",
+              "created_at_ms": "1925039400000",
+              "activate_after_ms": "1925212200000",
+              "state": "active",
+              "state_version": "1",
+              "installation_acknowledged": true,
+              "access_ready": false,
+              "automatic_hold": null,
+              "predecessor": null,
+              "projection_failure": null
+            },
+            "device_enrollment_token": "rdv-enrollment-v1.eyJhY2NvdW50IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJhcHByb3ZhbF9nZW5lcmF0aW9uIjoiMSIsImVucm9sbG1lbnRfaWQiOiIwMVIwVE0xWjQwQjE2QlJQM05aWFk4QjYxWSIsImV4cGlyZXNfYXRfbXMiOiIxOTI1NjQ0MjAwMDAwIiwibGlmZWN5Y2xlX2dlbmVyYXRpb24iOiIxIiwib3duZXJfZ2VuZXJhdGlvbiI6IjEifQ.25itP_J1FRSJidoS_0DZJsZl-JwoINC9wrPADaK9wyI",
+            "machine_enrollment_token": "ckme1.eyJhY2NvdW50IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJlbnJvbGxtZW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MVkiLCJleHBpcmVzX2F0X21zIjoiMTkyNTY0NDIwMDAwMCIsImlzc3VlZF9hdF9tcyI6IjE5MjUwMzk0MDAwMDAiLCJraWQiOiJ0ZXN0LXRva2VuLTEiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X3Rva2VuIiwidGFyZ2V0X2FwcHJvdmFsX2ZpbmdlcnByaW50IjoiYTE1YTE3NDVjMGZkNjEzNzg3YTUwNTAyNDJlMjE0YTA0NDE5NTc1M2E3ZmVkODkxZDVlMDc4ODI0OWI4Mjk2NSIsInYiOjF9.Fo5TMidY5KJje4-XLgEuJV3Tf9VlPwL9JDIPd9KN9vE",
+            "retry_after_s": 5
+          }
+        }
+      },
+      {
+        "name": "Connected Devices: collect challenge",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/enrollments/01R0TM1Z40B16BRP3NZXY8B61Y/proof/challenge",
+          "authorization": "rdv-enrollment-v1.eyJhY2NvdW50IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJhcHByb3ZhbF9nZW5lcmF0aW9uIjoiMSIsImVucm9sbG1lbnRfaWQiOiIwMVIwVE0xWjQwQjE2QlJQM05aWFk4QjYxWSIsImV4cGlyZXNfYXRfbXMiOiIxOTI1NjQ0MjAwMDAwIiwibGlmZWN5Y2xlX2dlbmVyYXRpb24iOiIxIiwib3duZXJfZ2VuZXJhdGlvbiI6IjEifQ.25itP_J1FRSJidoS_0DZJsZl-JwoINC9wrPADaK9wyI",
+          "body": {
+            "purpose": "collect"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "purpose": "collect",
+            "account": "01R0TM1Z40B16BRP3NZXY8B61J",
+            "lifecycle_generation": "1",
+            "enrollment_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "enrollment_version": "1",
+            "target_approval_generation": "1",
+            "owner_generation": "1",
+            "target_approval_fingerprint": "a15a1745c0fd613787a5050242e214a044195753a7fed891d5e0788249b82965",
+            "challenge_id": "01R0TMM920YCK6HVMF6CVNTMVP",
+            "nonce": "8Eb6On0Gajhai9-iZh3-bD8qHbxyGtsOCOGuOyaGLKc",
+            "expires_at_ms": "1925039700000",
+            "target_roster": "pair",
+            "target_device_id": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+            "ed25519_pubkey_hex": "6b734a8eff246fe734b38d4046c148eee5f04fe87b3a0a423955a77956de066b",
+            "x25519_pubkey_hex": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+            "machine": {
+              "key_id": "01R0TMM920A64C1T7P4HD1R02C",
+              "ed25519_pubkey_hex": "0d7550754e0800a5d237eef5826035766b9b3e5a15868a940ab289958788e3b0"
+            },
+            "transcript": "ck-device-collect-v1|account.cortexkit.io|01R0TM1Z40B16BRP3NZXY8B61J|1|01R0TM1Z40B16BRP3NZXY8B61Y|1|1|1|a15a1745c0fd613787a5050242e214a044195753a7fed891d5e0788249b82965|01R0TMM920YCK6HVMF6CVNTMVP|8Eb6On0Gajhai9-iZh3-bD8qHbxyGtsOCOGuOyaGLKc|1925039700000"
+          }
+        }
+      },
+      {
+        "name": "Connected Devices: collect",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/enrollments/01R0TM1Z40B16BRP3NZXY8B61Y/collect",
+          "authorization": "rdv-enrollment-v1.eyJhY2NvdW50IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJhcHByb3ZhbF9nZW5lcmF0aW9uIjoiMSIsImVucm9sbG1lbnRfaWQiOiIwMVIwVE0xWjQwQjE2QlJQM05aWFk4QjYxWSIsImV4cGlyZXNfYXRfbXMiOiIxOTI1NjQ0MjAwMDAwIiwibGlmZWN5Y2xlX2dlbmVyYXRpb24iOiIxIiwib3duZXJfZ2VuZXJhdGlvbiI6IjEifQ.25itP_J1FRSJidoS_0DZJsZl-JwoINC9wrPADaK9wyI",
+          "body": {
+            "challenge_id": "01R0TMM920YCK6HVMF6CVNTMVP",
+            "ed25519_sig_hex": "6257ab392be35d0e7d60d23d6192eb2808e5c1d11a0c8a1a7a99e16aebaab62f0b698af941aedafcfb45c21e7dae238dac0697103acbf8b86bc5b5e937ffdc05"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "status": "active",
+            "enrollment_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "device_token": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNTQwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNTTkyMFlDSzZIVk1GNkNWTlRNVkoiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiZDNiYWY1NmNiMDBiZmNiYjQxYTQ1OWJkNjQwZjA1YTc3ZWQ2MTEwODA5YmY1ZjIxYmUxYTA4ZTUxZGZmNzQwOSJ9.0ZoF9bDqseBdBCknyDnhDnF_S7vv28J39zfRltXUwRY",
+            "token_expires_at_ms": "1932815400000",
+            "account_signing_key": {
+              "key_id": "3f4f8cf062d3cb3c",
+              "ed25519_pubkey_hex": "d58f9d4e57724453c1d06bbc3e70cf58625cd31ef5d355e98000a4b57fc316fe"
+            },
+            "registry_snapshot": {
+              "type": "signed",
+              "key_id": "3f4f8cf062d3cb3c",
+              "payload": {
+                "type": "registry_snapshot",
+                "devices": [
+                  {
+                    "x25519_pubkey_hex": "6eb5f17dcaf8c3335751fd44e11cebb9fbc0fe61daa29854750f8b73b2d8a65c",
+                    "ed25519_pubkey_hex": "da0d1125064978859fccdd520710edcfe83944a0ca77d961d6c04877103e1e7b",
+                    "name": "Juniper’s laptop",
+                    "platform": "macos",
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1925038800000",
+                        "expires_at_ms": "1925125200000"
+                      }
+                    ],
+                    "last_seen_ms": "1925038800000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0TM1Z40B16BRP3NZXY8B61T",
+                    "supersession_generation": "1"
+                  },
+                  {
+                    "x25519_pubkey_hex": "8ea47d9cdb12baa590c40f23e664c36d64f08e775283c5f8b3b1ae9a7f29395d",
+                    "ed25519_pubkey_hex": "6217482c84ed38a851abd47325ae0e10727a9d87db48a040eda91c7b128189ce",
+                    "name": "Juniper’s iPhone",
+                    "platform": "ios",
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1925038800000",
+                        "expires_at_ms": "1925125200000"
+                      }
+                    ],
+                    "last_seen_ms": "1925038800000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0TM1Z40B16BRP3NZXY8B61M",
+                    "supersession_generation": "1"
+                  },
+                  {
+                    "x25519_pubkey_hex": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+                    "ed25519_pubkey_hex": "6b734a8eff246fe734b38d4046c148eee5f04fe87b3a0a423955a77956de066b",
+                    "name": "Rented server",
+                    "platform": "macos",
+                    "capabilities": [
+                      "device-approval-v1"
+                    ],
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1925039400000",
+                        "expires_at_ms": "1925125800000"
+                      }
+                    ],
+                    "last_seen_ms": "1925039400000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+                    "supersession_generation": "1"
+                  }
+                ]
+              },
+              "sig_hex": "097f9df1d10c35583d1a554c274135e87014f0f7a1e701f3fead12bf6e72a3d1661b1c3900146dbf49129c863a1e6905bff5ad8ae17df70db79d1c45302bb40e"
+            }
+          }
+        }
+      },
+      {
+        "name": "account key: collect challenge",
+        "service": "account",
+        "request": {
+          "method": "POST",
+          "path": "/v1/machine/enrollments/01R0TM1Z40B16BRP3NZXY8B61Y/proof/challenge",
+          "authorization": "ckme1.eyJhY2NvdW50IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJlbnJvbGxtZW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MVkiLCJleHBpcmVzX2F0X21zIjoiMTkyNTY0NDIwMDAwMCIsImlzc3VlZF9hdF9tcyI6IjE5MjUwMzk0MDAwMDAiLCJraWQiOiJ0ZXN0LXRva2VuLTEiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X3Rva2VuIiwidGFyZ2V0X2FwcHJvdmFsX2ZpbmdlcnByaW50IjoiYTE1YTE3NDVjMGZkNjEzNzg3YTUwNTAyNDJlMjE0YTA0NDE5NTc1M2E3ZmVkODkxZDVlMDc4ODI0OWI4Mjk2NSIsInYiOjF9.Fo5TMidY5KJje4-XLgEuJV3Tf9VlPwL9JDIPd9KN9vE",
+          "body": {
+            "purpose": "collect"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "purpose": "collect",
+            "challenge_id": "01R0TMM920SYHDXZBJHN8C9D72",
+            "nonce": "PaBcnPiVGrhH1To4QUe3JdFEJvibs3HzJvg2_5B4jA8",
+            "expires_at_ms": "1925039700000",
+            "account": "01R0TM1Z40B16BRP3NZXY8B61J",
+            "lifecycle_generation": "1",
+            "enrollment_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "enrollment_version": "1",
+            "target_approval_generation": "1",
+            "owner_generation": "1",
+            "target_approval_fingerprint": "a15a1745c0fd613787a5050242e214a044195753a7fed891d5e0788249b82965",
+            "target_roster": "pair",
+            "target_device_id": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+            "ed25519_pubkey_hex": "6b734a8eff246fe734b38d4046c148eee5f04fe87b3a0a423955a77956de066b",
+            "x25519_pubkey_hex": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+            "machine": {
+              "key_id": "01R0TMM920A64C1T7P4HD1R02C",
+              "ed25519_pubkey_hex": "0d7550754e0800a5d237eef5826035766b9b3e5a15868a940ab289958788e3b0"
+            },
+            "transcript": "cortexkit-machine-collect|v1|account.cortexkit.io|01R0TM1Z40B16BRP3NZXY8B61J|1|01R0TM1Z40B16BRP3NZXY8B61Y|1|1|1|a15a1745c0fd613787a5050242e214a044195753a7fed891d5e0788249b82965|01R0TMM920SYHDXZBJHN8C9D72|PaBcnPiVGrhH1To4QUe3JdFEJvibs3HzJvg2_5B4jA8|1925039700000"
+          }
+        }
+      },
+      {
+        "name": "account key: collect",
+        "service": "account",
+        "request": {
+          "method": "POST",
+          "path": "/v1/machine/enrollments/01R0TM1Z40B16BRP3NZXY8B61Y/collect",
+          "authorization": "ckme1.eyJhY2NvdW50IjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJlbnJvbGxtZW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MVkiLCJleHBpcmVzX2F0X21zIjoiMTkyNTY0NDIwMDAwMCIsImlzc3VlZF9hdF9tcyI6IjE5MjUwMzk0MDAwMDAiLCJraWQiOiJ0ZXN0LXRva2VuLTEiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X3Rva2VuIiwidGFyZ2V0X2FwcHJvdmFsX2ZpbmdlcnByaW50IjoiYTE1YTE3NDVjMGZkNjEzNzg3YTUwNTAyNDJlMjE0YTA0NDE5NTc1M2E3ZmVkODkxZDVlMDc4ODI0OWI4Mjk2NSIsInYiOjF9.Fo5TMidY5KJje4-XLgEuJV3Tf9VlPwL9JDIPd9KN9vE",
+          "body": {
+            "challenge_id": "01R0TMM920SYHDXZBJHN8C9D72",
+            "sig_hex": "b48ebeeb4f655a4d531c1b20d3a1608fa7ca0554147262dcd62ceb24694959ebb8707ea680aca35c85c588fdd9e908e1e2209a1c1146cd3f5072a6c87a61510b"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "status": "active",
+            "enrollment_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+            "key_id": "01R0TMM920A64C1T7P4HD1R02C",
+            "created_at_ms": 1925039400000
+          }
+        }
+      },
+      {
+        "name": "another device lists what was added",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/device/adds",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MUoiLCJleHBpcmVzX2F0X21zIjoiMTkzMjgxNDgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFRNMVo0MEIxNkJSUDNOWlhZOEI2MVYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiNmViNWYxN2RjYWY4YzMzMzU3NTFmZDQ0ZTExY2ViYjlmYmMwZmU2MWRhYTI5ODU0NzUwZjhiNzNiMmQ4YTY1YyJ9.Fcjp5vcX80yAco79LRGDgPUPKP9wvZ-buTXtCMS59t8",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "adds": [
+              {
+                "request_id": "01R0TM1Z40B16BRP3NZXY8B61Y",
+                "account": "01R0TM1Z40B16BRP3NZXY8B61J",
+                "device_id": "d3baf56cb00bfcbb41a459bd640f05a77ed6110809bf5f21be1a08e51dff7409",
+                "name": "Rented server",
+                "platform": "macos",
+                "network": "other",
+                "state": "joined",
+                "approved_at_ms": "1925038800000",
+                "works_at_ms": "1925039400000",
+                "approved_by": {
+                  "device_id": "8ea47d9cdb12baa590c40f23e664c36d64f08e775283c5f8b3b1ae9a7f29395d",
+                  "name": "Juniper’s iPhone"
+                }
+              }
+            ]
+          }
+        }
+      }
+    ],
+    "approved on a phone with one signature over both texts": [
+      {
+        "name": "the new computer asks",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds",
+          "authorization": null,
+          "body": {
+            "request_id": "01R0X71020KDWVT18MECN1YEP8",
+            "secret_sha256": "12c7e0273cea5b8aff4443958e498225219cba6215859c3451b1d1f5687f2774",
+            "m0": "eyJ2IjoxLCJydW4iOiJzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0FBIiwiZGlnaXRzIjoiVmdjZ2Y2NW5qQlVWdC1rVm5kZEJFOEkwV3N3bnhZakN4MWs5RlVSRk54TSIsInFyIjoibUxkakJKTW9LTG1WN3VNR0dnMVFoQXQ0OG16ekxxM1lUUjBwV2QtV21pTSJ9"
+          }
+        },
+        "reply": {
+          "status": 201,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0X71020KDWVT18MECN1YEP8",
+            "find": "7207",
+            "expires_at_ms": "1925126400000",
+            "state": "open"
+          }
+        }
+      },
+      {
+        "name": "the device takes the request up",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/take",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDllMDU4MzdmMTFmYzY2NDZlZGJkNjFiZGExYTYwMjFjNzdlYTBmZDA4ZjhkMjUzZmM5YWJhNjliYmY1NGUxYyJ9.iNgZXiWkvUCMa9CQX5B5deyuJe3CI8LF3OgZlIKp8UI",
+          "body": {
+            "find": "7207"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0X71020KDWVT18MECN1YEP8",
+            "m0": "eyJ2IjoxLCJydW4iOiJzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0FBIiwiZGlnaXRzIjoiVmdjZ2Y2NW5qQlVWdC1rVm5kZEJFOEkwV3N3bnhZakN4MWs5RlVSRk54TSIsInFyIjoibUxkakJKTW9LTG1WN3VNR0dnMVFoQXQ0OG16ekxxM1lUUjBwV2QtV21pTSJ9",
+            "expires_at_ms": "1925126400000"
+          }
+        }
+      },
+      {
+        "name": "message 1",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0X71020KDWVT18MECN1YEP8/messages",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDllMDU4MzdmMTFmYzY2NDZlZGJkNjFiZGExYTYwMjFjNzdlYTBmZDA4ZjhkMjUzZmM5YWJhNjliYmY1NGUxYyJ9.iNgZXiWkvUCMa9CQX5B5deyuJe3CI8LF3OgZlIKp8UI",
+          "body": {
+            "n": 1,
+            "body": "eyJ2IjoxLCJraW5kIjoiZGlnaXRzIiwic2hhcmUiOiJJbUJHVDZXTElLZmozRFdoaHBMeDhRb0IyVlRIV21qV1FpTFhpeTRnQWwwIiwidGFnIjoiQ2I4ZTVYRzE1V29rZ2tOY1B6RDdURzRNOXVMdHc2VHdrR1VQbFJHSHVEUmJ0SWg0M2Z6QlN2dFB6RVp0dDFfWERPVlM0R1lXczQyamp0R0NBUTljOHcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 1
+          }
+        }
+      },
+      {
+        "name": "the new computer reads message 1",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/adds/01R0X71020KDWVT18MECN1YEP8?after=0&wait_s=20",
+          "authorization": "50ZokDA46sqAgS5iMy4xaI5F6gqKWFiw9bE8lpkLZZU",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0X71020KDWVT18MECN1YEP8",
+            "state": "taken",
+            "expires_at_ms": "1925126400000",
+            "messages": [
+              {
+                "n": 1,
+                "body": "eyJ2IjoxLCJraW5kIjoiZGlnaXRzIiwic2hhcmUiOiJJbUJHVDZXTElLZmozRFdoaHBMeDhRb0IyVlRIV21qV1FpTFhpeTRnQWwwIiwidGFnIjoiQ2I4ZTVYRzE1V29rZ2tOY1B6RDdURzRNOXVMdHc2VHdrR1VQbFJHSHVEUmJ0SWg0M2Z6QlN2dFB6RVp0dDFfWERPVlM0R1lXczQyamp0R0NBUTljOHcifQ"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "message 2",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds/01R0X71020KDWVT18MECN1YEP8/messages",
+          "authorization": "50ZokDA46sqAgS5iMy4xaI5F6gqKWFiw9bE8lpkLZZU",
+          "body": {
+            "n": 2,
+            "body": "eyJ0YWciOiJnZURMUW9ObkJyemNaTXM2NXhWM1FjaW9rRW44YXBkaHBfM2Zmc3ZwWjJaYWk5SE1Ba0RoNlBTeFQyY0ktcVRwaTZwdkpWR243eHllVGp3cVFrRy1FQSIsInNlYWxlZCI6IlBlTURyVlZLdElSSkc3VElrX2d4d1JMZ3RGa1NPaF9oTldzNjVNN0pGOVN5M2duSjQ1REh6OEMxUXZNR19TUElMYXFxQzRPdTB3ZmE5MTM0NENFUG9aMlBSbzkzMG1OMFRydU5UdVhxNGdLWndHb3lyUUo3aUJQVWNDMTFndnpjY2ZfODZ3Qks2cmVfMWxJY0VMcU9QLW95WU10RFZ5T1hxU0ZxOVJwX0FsYnhGMDFEZlJLT2xVU1hQeWlGakpZY2ZUY3BwejdLWHRIZjBRazdYb21LcjJncDdDRUJvZjJHQWpFT0xHVVJzaWZZM1JLNDd2Mm1KUndaeVZuN0VMNFZKdW4xcmVkcnFTdHBpY1VLTFZkQ0NST2RvWkU2MU1RRDliakg2SGgtVWw5OS1vQXNmRm43MzVxZ2Y3bU03b2xLd2dRYmV0X3IyeGVuOUpKZjY2ZTFCZWdSd1VJT21xQThnRkJjVVdXTFJrR29nQUxRQl9yTmhMaXB1eUVZdVM4ODR6aTM0MXpKbzlUZmtwZDJFdHNwNkd2ZXJwY3NkRnM0emJGZGd2aUhJUEh0WUZRWFZjMGVUYjFsMktKYnJxSDZaTmdlRGcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 2
+          }
+        }
+      },
+      {
+        "name": "without an approval key only the challenge is refused",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0X71020KDWVT18MECN1YEP8/challenge",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDllMDU4MzdmMTFmYzY2NDZlZGJkNjFiZGExYTYwMjFjNzdlYTBmZDA4ZjhkMjUzZmM5YWJhNjliYmY1NGUxYyJ9.iNgZXiWkvUCMa9CQX5B5deyuJe3CI8LF3OgZlIKp8UI",
+          "body": {
+            "action": "approve",
+            "network": "same",
+            "name": "Juniper studio",
+            "platform": "macos",
+            "x25519_pubkey_hex": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+            "ed25519_pubkey_hex": "12a41592c8b7c17d4059e7b29b61e8ff96c7415f2f803348f2f017e05b9ea1da",
+            "machine_ed25519_pubkey_hex": "34b4d9043156cb6dcf0beb0a2949b7559c940d2bcb6dbe8c53a9b30278e3a746"
+          }
+        },
+        "reply": {
+          "status": 403,
+          "retry_after": null,
+          "body": {
+            "error": "device_approval_required"
+          }
+        }
+      },
+      {
+        "name": "the phone registers its approval key: challenge",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device-action-keys/challenge",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDllMDU4MzdmMTFmYzY2NDZlZGJkNjFiZGExYTYwMjFjNzdlYTBmZDA4ZjhkMjUzZmM5YWJhNjliYmY1NGUxYyJ9.iNgZXiWkvUCMa9CQX5B5deyuJe3CI8LF3OgZlIKp8UI",
+          "body": {
+            "p256_pubkey_hex": "04701a77468577ec54f55f4c1ec9fc22d42ab8f3998e602cf1b8ef4f865e6a40967a4585760477cae9a6eb1041cdcaeac448803f45c3b647f3e68e1d2f34a673c1"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R0X71020ZHFS45SP9A9MEQTT",
+            "nonce": "3nZea8EWS2D5Y6sjlAJq3XyPfYM-zwQ0kW94OfcYYzA",
+            "expires_at_ms": "1925126100000",
+            "account": "01R0X71020KDWVT18MECN1YEP3",
+            "lifecycle_generation": "1",
+            "device_id": "09e05837f11fc6646edbd61bda1a6021c77ea0fd08f8d253fc9aba69bbf54e1c",
+            "approval_generation": "1",
+            "phone_key_id": "01R0X71020KJEDWXFVXPYS6J37",
+            "p256_pubkey_hex": "04701a77468577ec54f55f4c1ec9fc22d42ab8f3998e602cf1b8ef4f865e6a40967a4585760477cae9a6eb1041cdcaeac448803f45c3b647f3e68e1d2f34a673c1"
+          }
+        }
+      },
+      {
+        "name": "the phone registers its approval key",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device-action-keys/register",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDllMDU4MzdmMTFmYzY2NDZlZGJkNjFiZGExYTYwMjFjNzdlYTBmZDA4ZjhkMjUzZmM5YWJhNjliYmY1NGUxYyJ9.iNgZXiWkvUCMa9CQX5B5deyuJe3CI8LF3OgZlIKp8UI",
+          "body": {
+            "challenge_id": "01R0X71020ZHFS45SP9A9MEQTT",
+            "ed25519_sig_hex": "5772b444d66fb59e97e0138b1a0ebe9ffcceba5fd45cbca45faad92475759d8349179aba699b1932aff28174684d82af4f3dc2c1a9a7ec981b2ab9d3df58e702",
+            "p256_sig_hex": "95d81dd9b04fa85c729607144423e7372682ce6d830b801ff2f5ed5d1afe0ac6525be39991c8c82ec7aedfc13ebcef99ed3fdce1294bacad2595afc58a351e69"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "account": "01R0X71020KDWVT18MECN1YEP3",
+            "lifecycle_generation": "1",
+            "device_id": "09e05837f11fc6646edbd61bda1a6021c77ea0fd08f8d253fc9aba69bbf54e1c",
+            "approval_generation": "1",
+            "phone_key_id": "01R0X71020KJEDWXFVXPYS6J37",
+            "p256_pubkey_hex": "04701a77468577ec54f55f4c1ec9fc22d42ab8f3998e602cf1b8ef4f865e6a40967a4585760477cae9a6eb1041cdcaeac448803f45c3b647f3e68e1d2f34a673c1"
+          }
+        }
+      },
+      {
+        "name": "the device asks for the text to sign",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0X71020KDWVT18MECN1YEP8/challenge",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDllMDU4MzdmMTFmYzY2NDZlZGJkNjFiZGExYTYwMjFjNzdlYTBmZDA4ZjhkMjUzZmM5YWJhNjliYmY1NGUxYyJ9.iNgZXiWkvUCMa9CQX5B5deyuJe3CI8LF3OgZlIKp8UI",
+          "body": {
+            "action": "approve",
+            "network": "same",
+            "name": "Juniper studio",
+            "platform": "macos",
+            "x25519_pubkey_hex": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+            "ed25519_pubkey_hex": "12a41592c8b7c17d4059e7b29b61e8ff96c7415f2f803348f2f017e05b9ea1da",
+            "machine_ed25519_pubkey_hex": "34b4d9043156cb6dcf0beb0a2949b7559c940d2bcb6dbe8c53a9b30278e3a746"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R0X710205KA3F9N2ZGCHDR88",
+            "nonce": "6omwy_-ryu5yjqRJzMKQ5gSh72FeyvSOUAvoM7YSZrU",
+            "expires_at_ms": "1925126100000",
+            "account": "01R0X71020KDWVT18MECN1YEP3",
+            "lifecycle_generation": "1",
+            "request_id": "01R0X71020KDWVT18MECN1YEP8",
+            "m0_sha256": "ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f",
+            "target_approval_fingerprint": "447a5e1d979b9d6360d71e8f74dfff8d01c8be95347b61a3a3cbcbbb7fd69460",
+            "network": "same",
+            "wait_ms": "0",
+            "approver_device_id": "09e05837f11fc6646edbd61bda1a6021c77ea0fd08f8d253fc9aba69bbf54e1c",
+            "approver_generation": "1",
+            "actor_key_id": "01R0X71020KJEDWXFVXPYS6J37",
+            "action": "approve",
+            "name": "Juniper studio",
+            "platform": "macos",
+            "transcript": "ck-phone-device-add-v1|account.cortexkit.io|01R0X71020KDWVT18MECN1YEP3|1|01R0X71020KDWVT18MECN1YEP8|ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f|447a5e1d979b9d6360d71e8f74dfff8d01c8be95347b61a3a3cbcbbb7fd69460|f20cdb1396784dafb7f514204433461033d094c7b04e94e404276ec4a343063f|same|0|09e05837f11fc6646edbd61bda1a6021c77ea0fd08f8d253fc9aba69bbf54e1c|1|01R0X71020KJEDWXFVXPYS6J37|01R0X710205KA3F9N2ZGCHDR88|6omwy_-ryu5yjqRJzMKQ5gSh72FeyvSOUAvoM7YSZrU|1925126100000"
+          }
+        }
+      },
+      {
+        "name": "an approval before message 4 is refused",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0X71020KDWVT18MECN1YEP8/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDllMDU4MzdmMTFmYzY2NDZlZGJkNjFiZGExYTYwMjFjNzdlYTBmZDA4ZjhkMjUzZmM5YWJhNjliYmY1NGUxYyJ9.iNgZXiWkvUCMa9CQX5B5deyuJe3CI8LF3OgZlIKp8UI",
+          "body": {
+            "challenge_id": "01R0X710205KA3F9N2ZGCHDR88",
+            "signature": "ef7290d65fc11b3f4a6ffee82281653a7f5218c00d2dada4d6e78bcb16d50ef111c43f69f7c9d581ef38c3eb81e4030b6e6809ea8771004bca71e2f6815e1906",
+            "statement_sha256": "4ff19cc2a5e1529b9608d762e256bfd25811e21bf10cf6f0192046700469e37a"
+          }
+        },
+        "reply": {
+          "status": 409,
+          "retry_after": null,
+          "body": {
+            "error": "add_conflict"
+          }
+        }
+      },
+      {
+        "name": "message 3",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0X71020KDWVT18MECN1YEP8/messages",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDllMDU4MzdmMTFmYzY2NDZlZGJkNjFiZGExYTYwMjFjNzdlYTBmZDA4ZjhkMjUzZmM5YWJhNjliYmY1NGUxYyJ9.iNgZXiWkvUCMa9CQX5B5deyuJe3CI8LF3OgZlIKp8UI",
+          "body": {
+            "n": 3,
+            "body": "eyJzZWFsZWQiOiI5QnlLODh3TGdrVGpCX0gwN0U3UFBENHNVVldSQ1BmbWdROVpLMWVpbUlnSzExa215WURKb1lHZjhRWk9QRVZWZW1qNk1iS3gtVXkyMG9aUkR2Vl9uT0thYmhWSXRmRjI3Y2kxcngtWmllQmtKcGFiNzJZRVRzSWF5eGctVEFSN012RTJiVkZTemk0SGNhZzNWaXVjTm9rSEliWlNySW5BNF9DdVk3S2pPYWI0UVhiNjV4WHhpY1R2SEIzUUxpdGhneFdMOERiY3Rnald6b3lBZm5mcm5uUE96Y2xqNm5oYm5mLUw0bmkzd1NBVlRlOEEtVkIzZlRmNWV5NE5lNXFNYUlQNW5uN0FHTTJPX0UzZEdfNWZhQVdLcmU2S0NXbVpOcndHVjJHSzhHdXdvdk5MOHc3S29kbnBPempJdXhlMDRpSmtzbUQ2QmFXV2FsR1BzS2VYVzNUcEdTRlR5WFVqb2tKdEQzUUtBNHg0MVpzRTlWTFBpTTRTcmpESmNBeEJ4U0tpR2hxRmpSRHl6dE5FN21HRmhNVjJRVjhJR2FLMUhhbDBiVFA5aHZoRHYtS04yM3pXUHFSc1hTS3NPbVZqVXdNNkdaS0wzTG9BM1dvVXB3VzNid1RjTlpycUhRMXBXb0RiWXo5RkZycDQwY2lnWWd5aDUzQlh5ZXJaNVFPQ3p5Qm1rYnN0YWlBZENHNlJTdEdRV194c0JsOGVKVGlPVHllVXRHeEg3VDNRbmd6b1ZJYWthc25SbGU5SmlaX1RCdkFGTFJkaXBoUUo0WmVWOEM2bjMxUVZaTXRaSmZTMXZiNkRsZlN4ZllQdG1EVV80TS1SMTZQRWxfbVptdFdnWVYtSzdlaHBDNml4YzZZZmVlQmlFN1hFSHZZNlVURDN3YU52SXlNSW4wX0tDWDZvTjNsMm45NG84bU0zVlFIbFJzZDk0RUFOM2JLcERTVjZybGdMYnJ0TjNCZXJINGhTQl91ZE9BUVlKN05LUXNRX1hsQld1bnhQX2p4YzdHRlREbU5wUW84OUVwMVcwcEJnMnVsY0FjMjdNLXZxMFh0dFE3aThfQlp5Z3ZxWGFGc2JPMXQxR3FDMUo5UnNrNW1jWjhGRVhPdzZ0Snh1S2V2LVJaYVBJbkNuSk8tTzZSakdPbVpzSUdZU004VDJCUXRXV2RfYXJqQ0wzd1AyRVp2S1BZUXdqNmZIMHFuV0lxYm5aNmdGOU9fRGYxdmlGRDRQVVFwQmVleUo3N2pCbkU0THNaa0p5LVVWNko4cTE0MUdFczhsSDJIRF9DcW5MYWxOYWRhTGNqSUxpYWJ4NERIaThEajlrZ3V1dTRhOTdUYWNLSU14dGt6VXFfWVhiSEMtUnBycTdiVWx2ZWZ3UGxmWUI4Y3BuWDlzMDVWdFRMNEp5NFNTWk9fODRTU2swa0VraUlRbk1OTi10OTktTDB4QzJQRnhUYzI5dkk1S200MlQ4QTFpZmtmYmhWMWNodEMtcTgyRGlBbDVFVHFKY2o2X1E0d3VmN09TVnFiRmhMOFpxRUhnaHROTkpXZnpWY2cwcUFldHFqWEVtVXlLMS05YjVPWGFqM2pJXzRCV0Y3ZVFmNUlVNFZ4TW5xOEh6SmZvS1lrdEU1eUJnMXdPSE5rIn0"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 3
+          }
+        }
+      },
+      {
+        "name": "message 4",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds/01R0X71020KDWVT18MECN1YEP8/messages",
+          "authorization": "50ZokDA46sqAgS5iMy4xaI5F6gqKWFiw9bE8lpkLZZU",
+          "body": {
+            "n": 4,
+            "body": "eyJzZWFsZWQiOiI0Ukl5c25hZlBrOU53cTgwbWp2LWNnb1lUTFgwZmg1YU9mSU1XNEllbGcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 4
+          }
+        }
+      },
+      {
+        "name": "the device leaves its statement",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0X71020KDWVT18MECN1YEP8/statement",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDllMDU4MzdmMTFmYzY2NDZlZGJkNjFiZGExYTYwMjFjNzdlYTBmZDA4ZjhkMjUzZmM5YWJhNjliYmY1NGUxYyJ9.iNgZXiWkvUCMa9CQX5B5deyuJe3CI8LF3OgZlIKp8UI",
+          "body": {
+            "statement": "W3sic3RhdGVtZW50IjoiQW4gaW52ZW50ZWQgc3RhdGVtZW50OyBpdHMgcmVhbCBmb3JtIGlzIGluIHRoZSB3aXJlIGNvbnRyYWN0IG9mIENvbm5lY3RlZCBEZXZpY2VzLiIsInNpZ25hdHVyZSI6ImVmNzI5MGQ2NWZjMTFiM2Y0YTZmZmVlODIyODE2NTNhN2Y1MjE4YzAwZDJkYWRhNGQ2ZTc4YmNiMTZkNTBlZjExMWM0M2Y2OWY3YzlkNTgxZWYzOGMzZWI4MWU0MDMwYjZlNjgwOWVhODc3MTAwNGJjYTcxZTJmNjgxNWUxOTA2IiwiYXBwcm92YWxfc2hhMjU2IjoiYjg3ODU4MTBjMDA2N2I5ODJhZjk0Nzg3MDNjNmFlYzcwMjBmZGE4YzFiZGM0ZTBkYjk1NTVlMTdlNjRkZDAxYSJ9XQ"
+          }
+        },
+        "reply": {
+          "status": 204,
+          "retry_after": null,
+          "body": null
+        }
+      },
+      {
+        "name": "the device approves",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0X71020KDWVT18MECN1YEP8/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDllMDU4MzdmMTFmYzY2NDZlZGJkNjFiZGExYTYwMjFjNzdlYTBmZDA4ZjhkMjUzZmM5YWJhNjliYmY1NGUxYyJ9.iNgZXiWkvUCMa9CQX5B5deyuJe3CI8LF3OgZlIKp8UI",
+          "body": {
+            "challenge_id": "01R0X710205KA3F9N2ZGCHDR88",
+            "signature": "ef7290d65fc11b3f4a6ffee82281653a7f5218c00d2dada4d6e78bcb16d50ef111c43f69f7c9d581ef38c3eb81e4030b6e6809ea8771004bca71e2f6815e1906",
+            "statement_sha256": "4ff19cc2a5e1529b9608d762e256bfd25811e21bf10cf6f0192046700469e37a"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R0X71020KDWVT18MECN1YEP8",
+              "account": "01R0X71020KDWVT18MECN1YEP3",
+              "device_id": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+              "name": "Juniper studio",
+              "platform": "macos",
+              "network": "same",
+              "state": "ready",
+              "approved_at_ms": "1925125800000",
+              "works_at_ms": "1925125800000",
+              "approved_by": {
+                "device_id": "09e05837f11fc6646edbd61bda1a6021c77ea0fd08f8d253fc9aba69bbf54e1c",
+                "name": "Juniper’s Android phone"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "the same approval again",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0X71020KDWVT18MECN1YEP8/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDYiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDllMDU4MzdmMTFmYzY2NDZlZGJkNjFiZGExYTYwMjFjNzdlYTBmZDA4ZjhkMjUzZmM5YWJhNjliYmY1NGUxYyJ9.iNgZXiWkvUCMa9CQX5B5deyuJe3CI8LF3OgZlIKp8UI",
+          "body": {
+            "challenge_id": "01R0X710205KA3F9N2ZGCHDR88",
+            "signature": "ef7290d65fc11b3f4a6ffee82281653a7f5218c00d2dada4d6e78bcb16d50ef111c43f69f7c9d581ef38c3eb81e4030b6e6809ea8771004bca71e2f6815e1906",
+            "statement_sha256": "4ff19cc2a5e1529b9608d762e256bfd25811e21bf10cf6f0192046700469e37a"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R0X71020KDWVT18MECN1YEP8",
+              "account": "01R0X71020KDWVT18MECN1YEP3",
+              "device_id": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+              "name": "Juniper studio",
+              "platform": "macos",
+              "network": "same",
+              "state": "ready",
+              "approved_at_ms": "1925125800000",
+              "works_at_ms": "1925125800000",
+              "approved_by": {
+                "device_id": "09e05837f11fc6646edbd61bda1a6021c77ea0fd08f8d253fc9aba69bbf54e1c",
+                "name": "Juniper’s Android phone"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "the new computer reads that it is approved",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/adds/01R0X71020KDWVT18MECN1YEP8?after=4",
+          "authorization": "50ZokDA46sqAgS5iMy4xaI5F6gqKWFiw9bE8lpkLZZU",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0X71020KDWVT18MECN1YEP8",
+            "state": "approved",
+            "expires_at_ms": "1925212200000",
+            "messages": [],
+            "add": {
+              "account": "01R0X71020KDWVT18MECN1YEP3",
+              "account_name": "01r0x71020kdwvt18mecn1yep3@example.test",
+              "works_at_ms": "1925125800000",
+              "enrollment_authorization": "ckma1.eyJhY2NvdW50IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoxOTI1MTI2MTAwMDAwLCJmbG93X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDgiLCJqdGkiOiIwMVIwWDcxMDIwU0I1OU40WDdUQllYMEcwMCIsImtleV9maW5nZXJwcmludCI6ImY3Yjc2NzZjOTRkZjdlOGZkOTk5OGUzOGY5ZmZmMDRkODU4OGIwMGQxODAxNzY0ZTNmMTg3N2EzZmVhZTQ0NzciLCJraWQiOiJ0ZXN0LWF1dGgtMSIsImtpbmQiOiJhZGQiLCJwYWlyIjp0cnVlLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X2F1dGhvcml6YXRpb24iLCJ2IjoxfQ._d2GZAlkUz10hsOrZhP4xQX_8IqJmDSMeY4GPlMpFIk",
+              "attestation": "eyJhbGciOiJFZERTQSIsInR5cCI6ImNrLW1hY2hpbmUtZW5yb2xsK2p3dCIsImtpZCI6InRlc3Qta2V5LTEifQ.eyJpc3MiOiJodHRwczovL2FjY291bnQuY29ydGV4a2l0LmlvIiwiYXVkIjoiY29ydGV4a2l0LWFjY291bnQ6bWFjaGluZS1lbnJvbGwiLCJhY2NvdW50IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGwiLCJmbG93IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDgiLCJrZXlfZmluZ2VycHJpbnQiOiJmN2I3Njc2Yzk0ZGY3ZThmZDk5OThlMzhmOWZmZjA0ZDg1ODhiMDBkMTgwMTc2NGUzZjE4NzdhM2ZlYWU0NDc3IiwibGFiZWxfaGFzaCI6IjVkZWYyNjhjYWUyYTg0ZjA4ZTUwYzJlMjE0MzVkMjA1OWViMTI4ZDY2MjRiMDY1YmNkMzU3YjA5NWM0NWE0ZWUiLCJyZXBsYWNlcyI6bnVsbCwiaWF0IjoxOTI1MTI1ODAwLCJleHAiOjE5MjUxMjYxMDAsImp0aSI6IjAxUjBYNzEwMjBTQjU5TjRYN1RCWVgwRzAwIn0.kPVzZ7RWduhyjJMyo3kPMsP89XPMAu_NcUWx5leIylzThaPGjCrJ224Z1jXWww5En5FfjTplSARUIkcYBUK-CQ"
+            }
+          }
+        }
+      },
+      {
+        "name": "the new computer joins: challenge",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/pair/challenge",
+          "authorization": null,
+          "body": {
+            "enrollment_authorization": "ckma1.eyJhY2NvdW50IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoxOTI1MTI2MTAwMDAwLCJmbG93X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDgiLCJqdGkiOiIwMVIwWDcxMDIwU0I1OU40WDdUQllYMEcwMCIsImtleV9maW5nZXJwcmludCI6ImY3Yjc2NzZjOTRkZjdlOGZkOTk5OGUzOGY5ZmZmMDRkODU4OGIwMGQxODAxNzY0ZTNmMTg3N2EzZmVhZTQ0NzciLCJraWQiOiJ0ZXN0LWF1dGgtMSIsImtpbmQiOiJhZGQiLCJwYWlyIjp0cnVlLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X2F1dGhvcml6YXRpb24iLCJ2IjoxfQ._d2GZAlkUz10hsOrZhP4xQX_8IqJmDSMeY4GPlMpFIk",
+            "attestation": "eyJhbGciOiJFZERTQSIsInR5cCI6ImNrLW1hY2hpbmUtZW5yb2xsK2p3dCIsImtpZCI6InRlc3Qta2V5LTEifQ.eyJpc3MiOiJodHRwczovL2FjY291bnQuY29ydGV4a2l0LmlvIiwiYXVkIjoiY29ydGV4a2l0LWFjY291bnQ6bWFjaGluZS1lbnJvbGwiLCJhY2NvdW50IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGwiLCJmbG93IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDgiLCJrZXlfZmluZ2VycHJpbnQiOiJmN2I3Njc2Yzk0ZGY3ZThmZDk5OThlMzhmOWZmZjA0ZDg1ODhiMDBkMTgwMTc2NGUzZjE4NzdhM2ZlYWU0NDc3IiwibGFiZWxfaGFzaCI6IjVkZWYyNjhjYWUyYTg0ZjA4ZTUwYzJlMjE0MzVkMjA1OWViMTI4ZDY2MjRiMDY1YmNkMzU3YjA5NWM0NWE0ZWUiLCJyZXBsYWNlcyI6bnVsbCwiaWF0IjoxOTI1MTI1ODAwLCJleHAiOjE5MjUxMjYxMDAsImp0aSI6IjAxUjBYNzEwMjBTQjU5TjRYN1RCWVgwRzAwIn0.kPVzZ7RWduhyjJMyo3kPMsP89XPMAu_NcUWx5leIylzThaPGjCrJ224Z1jXWww5En5FfjTplSARUIkcYBUK-CQ",
+            "machine_ed25519_pubkey_hex": "34b4d9043156cb6dcf0beb0a2949b7559c940d2bcb6dbe8c53a9b30278e3a746",
+            "x25519_pubkey_hex": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+            "ed25519_pubkey_hex": "12a41592c8b7c17d4059e7b29b61e8ff96c7415f2f803348f2f017e05b9ea1da",
+            "platform": "macos",
+            "capabilities": [
+              "device-approval-v1"
+            ]
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R0X71020KDWVT18MECN1YEPB",
+            "account": "01R0X71020KDWVT18MECN1YEP3",
+            "flow_id": "01R0X71020KDWVT18MECN1YEP8",
+            "nonce": "GFK6aoUrJBRDCfM09BR5B_hg7-P4kSbTwnC7yCiEPmY",
+            "server_eph_x25519_pubkey": "192bbf0264cb267fa9a60749ca4e7ce2fb85650710dae1e17cff33c25f8e590c",
+            "expires_at_ms": "1925126100000",
+            "pair_approval_fingerprint": "447a5e1d979b9d6360d71e8f74dfff8d01c8be95347b61a3a3cbcbbb7fd69460",
+            "metadata_sha256": "99a0426e04e7ccd267b429493e19d5f5ae0e4ef1a381b68faf3e3a8f6e6263d3",
+            "transcript_body": "account.cortexkit.io|01R0X71020KDWVT18MECN1YEP3|01R0X71020KDWVT18MECN1YEP8|01R0X71020KDWVT18MECN1YEPB|GFK6aoUrJBRDCfM09BR5B_hg7-P4kSbTwnC7yCiEPmY|1925126100000|192bbf0264cb267fa9a60749ca4e7ce2fb85650710dae1e17cff33c25f8e590c|447a5e1d979b9d6360d71e8f74dfff8d01c8be95347b61a3a3cbcbbb7fd69460|34b4d9043156cb6dcf0beb0a2949b7559c940d2bcb6dbe8c53a9b30278e3a746|da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416|12a41592c8b7c17d4059e7b29b61e8ff96c7415f2f803348f2f017e05b9ea1da|99a0426e04e7ccd267b429493e19d5f5ae0e4ef1a381b68faf3e3a8f6e6263d3"
+          }
+        }
+      },
+      {
+        "name": "the new computer joins: its three proofs",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/pair",
+          "authorization": null,
+          "body": {
+            "enrollment_authorization": "ckma1.eyJhY2NvdW50IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoxOTI1MTI2MTAwMDAwLCJmbG93X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDgiLCJqdGkiOiIwMVIwWDcxMDIwU0I1OU40WDdUQllYMEcwMCIsImtleV9maW5nZXJwcmludCI6ImY3Yjc2NzZjOTRkZjdlOGZkOTk5OGUzOGY5ZmZmMDRkODU4OGIwMGQxODAxNzY0ZTNmMTg3N2EzZmVhZTQ0NzciLCJraWQiOiJ0ZXN0LWF1dGgtMSIsImtpbmQiOiJhZGQiLCJwYWlyIjp0cnVlLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X2F1dGhvcml6YXRpb24iLCJ2IjoxfQ._d2GZAlkUz10hsOrZhP4xQX_8IqJmDSMeY4GPlMpFIk",
+            "challenge_id": "01R0X71020KDWVT18MECN1YEPB",
+            "machine_sig_hex": "d3295d419449cb339c9d795c531dd4c6a92e080f58f569e5d85efb2ab85645f73d51aa5463e3481a8b16379f675ecb62b61d00a22a53d4f07e7402eee9ffe505",
+            "device_ed25519_sig_hex": "25c80c1b9ff87ce423a2af8b551f08346f82ab5248e0604040c26b905d583938a97ff95d23bcad2dbb3741c46f5eeb3e62a881104400e1c7612ad7daf9e56d0c",
+            "device_x25519_proof_hex": "6b8c1339ccf845c27eb2fa2751ce52a8a06641780a9589a2d86d2188f90c90c1"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "status": "active",
+            "enrollment": {
+              "enrollment_id": "01R0X71020KDWVT18MECN1YEP8",
+              "account": "01R0X71020KDWVT18MECN1YEP3",
+              "roster": "pair",
+              "device_id": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+              "fingerprint": "447a5e1d979b9d6360d71e8f74dfff8d01c8be95347b61a3a3cbcbbb7fd69460",
+              "ed25519_pubkey_hex": "12a41592c8b7c17d4059e7b29b61e8ff96c7415f2f803348f2f017e05b9ea1da",
+              "x25519_pubkey_hex": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+              "machine": {
+                "key_id": "01R0X71020NBJR485AP3JQ0CQQ",
+                "ed25519_pubkey_hex": "34b4d9043156cb6dcf0beb0a2949b7559c940d2bcb6dbe8c53a9b30278e3a746"
+              },
+              "device_name": "Juniper studio",
+              "platform": "macos",
+              "signin_method": "legacy_unknown",
+              "created_at_ms": "1925125800000",
+              "activate_after_ms": "1925298600000",
+              "state": "active",
+              "state_version": "1",
+              "installation_acknowledged": true,
+              "access_ready": false,
+              "automatic_hold": null,
+              "predecessor": null,
+              "projection_failure": null
+            },
+            "device_enrollment_token": "rdv-enrollment-v1.eyJhY2NvdW50IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJhcHByb3ZhbF9nZW5lcmF0aW9uIjoiMSIsImVucm9sbG1lbnRfaWQiOiIwMVIwWDcxMDIwS0RXVlQxOE1FQ04xWUVQOCIsImV4cGlyZXNfYXRfbXMiOiIxOTI1NzMwNjAwMDAwIiwibGlmZWN5Y2xlX2dlbmVyYXRpb24iOiIxIiwib3duZXJfZ2VuZXJhdGlvbiI6IjEifQ.7sf25H3Lt3wV4oGpzXAhLp1CJY4jt0hwFKkIUVfAFTw",
+            "machine_enrollment_token": "ckme1.eyJhY2NvdW50IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJlbnJvbGxtZW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDgiLCJleHBpcmVzX2F0X21zIjoiMTkyNTczMDYwMDAwMCIsImlzc3VlZF9hdF9tcyI6IjE5MjUxMjU4MDAwMDAiLCJraWQiOiJ0ZXN0LXRva2VuLTEiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X3Rva2VuIiwidGFyZ2V0X2FwcHJvdmFsX2ZpbmdlcnByaW50IjoiNDQ3YTVlMWQ5NzliOWQ2MzYwZDcxZThmNzRkZmZmOGQwMWM4YmU5NTM0N2I2MWEzYTNjYmNiYmI3ZmQ2OTQ2MCIsInYiOjF9.3iZGm_B8dLgx--aO27bEKSzXmfR1qZ83s0EQp8z8n_o",
+            "retry_after_s": 5
+          }
+        }
+      },
+      {
+        "name": "Connected Devices: collect challenge",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/enrollments/01R0X71020KDWVT18MECN1YEP8/proof/challenge",
+          "authorization": "rdv-enrollment-v1.eyJhY2NvdW50IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJhcHByb3ZhbF9nZW5lcmF0aW9uIjoiMSIsImVucm9sbG1lbnRfaWQiOiIwMVIwWDcxMDIwS0RXVlQxOE1FQ04xWUVQOCIsImV4cGlyZXNfYXRfbXMiOiIxOTI1NzMwNjAwMDAwIiwibGlmZWN5Y2xlX2dlbmVyYXRpb24iOiIxIiwib3duZXJfZ2VuZXJhdGlvbiI6IjEifQ.7sf25H3Lt3wV4oGpzXAhLp1CJY4jt0hwFKkIUVfAFTw",
+          "body": {
+            "purpose": "collect"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "purpose": "collect",
+            "account": "01R0X71020KDWVT18MECN1YEP3",
+            "lifecycle_generation": "1",
+            "enrollment_id": "01R0X71020KDWVT18MECN1YEP8",
+            "enrollment_version": "1",
+            "target_approval_generation": "1",
+            "owner_generation": "1",
+            "target_approval_fingerprint": "447a5e1d979b9d6360d71e8f74dfff8d01c8be95347b61a3a3cbcbbb7fd69460",
+            "challenge_id": "01R0X71020KDWVT18MECN1YEPF",
+            "nonce": "9hSm_kubrNz_uWVbs4NwwTrUYfW4gRGhZuQiScdVIMU",
+            "expires_at_ms": "1925126100000",
+            "target_roster": "pair",
+            "target_device_id": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+            "ed25519_pubkey_hex": "12a41592c8b7c17d4059e7b29b61e8ff96c7415f2f803348f2f017e05b9ea1da",
+            "x25519_pubkey_hex": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+            "machine": {
+              "key_id": "01R0X71020NBJR485AP3JQ0CQQ",
+              "ed25519_pubkey_hex": "34b4d9043156cb6dcf0beb0a2949b7559c940d2bcb6dbe8c53a9b30278e3a746"
+            },
+            "transcript": "ck-device-collect-v1|account.cortexkit.io|01R0X71020KDWVT18MECN1YEP3|1|01R0X71020KDWVT18MECN1YEP8|1|1|1|447a5e1d979b9d6360d71e8f74dfff8d01c8be95347b61a3a3cbcbbb7fd69460|01R0X71020KDWVT18MECN1YEPF|9hSm_kubrNz_uWVbs4NwwTrUYfW4gRGhZuQiScdVIMU|1925126100000"
+          }
+        }
+      },
+      {
+        "name": "Connected Devices: collect",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/enrollments/01R0X71020KDWVT18MECN1YEP8/collect",
+          "authorization": "rdv-enrollment-v1.eyJhY2NvdW50IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJhcHByb3ZhbF9nZW5lcmF0aW9uIjoiMSIsImVucm9sbG1lbnRfaWQiOiIwMVIwWDcxMDIwS0RXVlQxOE1FQ04xWUVQOCIsImV4cGlyZXNfYXRfbXMiOiIxOTI1NzMwNjAwMDAwIiwibGlmZWN5Y2xlX2dlbmVyYXRpb24iOiIxIiwib3duZXJfZ2VuZXJhdGlvbiI6IjEifQ.7sf25H3Lt3wV4oGpzXAhLp1CJY4jt0hwFKkIUVfAFTw",
+          "body": {
+            "challenge_id": "01R0X71020KDWVT18MECN1YEPF",
+            "ed25519_sig_hex": "d5bc41f733985f32dc3eed7f6a0161018c16459ba7d624ad004a65a6136727bb8ddb9deeeb2c76914aad2992cb406f03deda59ab4a27f7d5465c4e82c8bbc20e"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "status": "active",
+            "enrollment_id": "01R0X71020KDWVT18MECN1YEP8",
+            "device_token": "eyJhY2NvdW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJleHBpcmVzX2F0X21zIjoiMTkzMjkwMTgwMDAwMCIsInRva2VuX2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUEMiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiZGE3ODVkOWFhM2NkYzg4YzI0MDE3NjA1MzVhZDVmNDM2ZGM4M2E1NDJlMjk0ZmFhZjA3ZmIyMjUzYjAwOTQxNiJ9.5WAnEuKsVo1BvgOKMCe99ZFjDJ7BPx5KhZk4sIAC0Zo",
+            "token_expires_at_ms": "1932901800000",
+            "account_signing_key": {
+              "key_id": "adfac5f94cf8666c",
+              "ed25519_pubkey_hex": "dda6721e18e4b10ad56a116c246798ab12cf380c485a3795f68e1a46a4378215"
+            },
+            "registry_snapshot": {
+              "type": "signed",
+              "key_id": "adfac5f94cf8666c",
+              "payload": {
+                "type": "registry_snapshot",
+                "devices": [
+                  {
+                    "x25519_pubkey_hex": "09e05837f11fc6646edbd61bda1a6021c77ea0fd08f8d253fc9aba69bbf54e1c",
+                    "ed25519_pubkey_hex": "cdaefb6915648937a3aa70d5d2cb0524757e2c40da04bc7b9cd3143112806f98",
+                    "name": "Juniper’s Android phone",
+                    "platform": "android",
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1925125800000",
+                        "expires_at_ms": "1925212200000"
+                      }
+                    ],
+                    "last_seen_ms": "1925125800000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0X71020KDWVT18MECN1YEP5",
+                    "supersession_generation": "1"
+                  },
+                  {
+                    "x25519_pubkey_hex": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+                    "ed25519_pubkey_hex": "12a41592c8b7c17d4059e7b29b61e8ff96c7415f2f803348f2f017e05b9ea1da",
+                    "name": "Juniper studio",
+                    "platform": "macos",
+                    "capabilities": [
+                      "device-approval-v1"
+                    ],
+                    "candidates": [
+                      {
+                        "kind": "relay",
+                        "provenance": "observed",
+                        "generation": "1",
+                        "observed_at_ms": "1925125800000",
+                        "expires_at_ms": "1925212200000"
+                      }
+                    ],
+                    "last_seen_ms": "1925125800000",
+                    "online": false,
+                    "reenrolled_after_tombstone": false,
+                    "enrollment_id": "01R0X71020KDWVT18MECN1YEP8",
+                    "supersession_generation": "1"
+                  }
+                ]
+              },
+              "sig_hex": "1d03957ae31543120084d28cd9d8f4c8bd5f10b6e73238fde2b1a399ed5ab15c04d10a4a789d2a7d8cd1c710c7056855eddaff1dab3140dfc61a7b3b5ef0c40a"
+            }
+          }
+        }
+      },
+      {
+        "name": "account key: collect challenge",
+        "service": "account",
+        "request": {
+          "method": "POST",
+          "path": "/v1/machine/enrollments/01R0X71020KDWVT18MECN1YEP8/proof/challenge",
+          "authorization": "ckme1.eyJhY2NvdW50IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJlbnJvbGxtZW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDgiLCJleHBpcmVzX2F0X21zIjoiMTkyNTczMDYwMDAwMCIsImlzc3VlZF9hdF9tcyI6IjE5MjUxMjU4MDAwMDAiLCJraWQiOiJ0ZXN0LXRva2VuLTEiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X3Rva2VuIiwidGFyZ2V0X2FwcHJvdmFsX2ZpbmdlcnByaW50IjoiNDQ3YTVlMWQ5NzliOWQ2MzYwZDcxZThmNzRkZmZmOGQwMWM4YmU5NTM0N2I2MWEzYTNjYmNiYmI3ZmQ2OTQ2MCIsInYiOjF9.3iZGm_B8dLgx--aO27bEKSzXmfR1qZ83s0EQp8z8n_o",
+          "body": {
+            "purpose": "collect"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "purpose": "collect",
+            "challenge_id": "01R0X71020436BSZ7BNVGQD6A7",
+            "nonce": "7ph42AsbO4O2SkcBfD7YW1DTiHaacolIXd89j6-gX1U",
+            "expires_at_ms": "1925126100000",
+            "account": "01R0X71020KDWVT18MECN1YEP3",
+            "lifecycle_generation": "1",
+            "enrollment_id": "01R0X71020KDWVT18MECN1YEP8",
+            "enrollment_version": "1",
+            "target_approval_generation": "1",
+            "owner_generation": "1",
+            "target_approval_fingerprint": "447a5e1d979b9d6360d71e8f74dfff8d01c8be95347b61a3a3cbcbbb7fd69460",
+            "target_roster": "pair",
+            "target_device_id": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+            "ed25519_pubkey_hex": "12a41592c8b7c17d4059e7b29b61e8ff96c7415f2f803348f2f017e05b9ea1da",
+            "x25519_pubkey_hex": "da785d9aa3cdc88c2401760535ad5f436dc83a542e294faaf07fb2253b009416",
+            "machine": {
+              "key_id": "01R0X71020NBJR485AP3JQ0CQQ",
+              "ed25519_pubkey_hex": "34b4d9043156cb6dcf0beb0a2949b7559c940d2bcb6dbe8c53a9b30278e3a746"
+            },
+            "transcript": "cortexkit-machine-collect|v1|account.cortexkit.io|01R0X71020KDWVT18MECN1YEP3|1|01R0X71020KDWVT18MECN1YEP8|1|1|1|447a5e1d979b9d6360d71e8f74dfff8d01c8be95347b61a3a3cbcbbb7fd69460|01R0X71020436BSZ7BNVGQD6A7|7ph42AsbO4O2SkcBfD7YW1DTiHaacolIXd89j6-gX1U|1925126100000"
+          }
+        }
+      },
+      {
+        "name": "account key: collect",
+        "service": "account",
+        "request": {
+          "method": "POST",
+          "path": "/v1/machine/enrollments/01R0X71020KDWVT18MECN1YEP8/collect",
+          "authorization": "ckme1.eyJhY2NvdW50IjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDMiLCJlbnJvbGxtZW50X2lkIjoiMDFSMFg3MTAyMEtEV1ZUMThNRUNOMVlFUDgiLCJleHBpcmVzX2F0X21zIjoiMTkyNTczMDYwMDAwMCIsImlzc3VlZF9hdF9tcyI6IjE5MjUxMjU4MDAwMDAiLCJraWQiOiJ0ZXN0LXRva2VuLTEiLCJwdXJwb3NlIjoibWFjaGluZV9lbnJvbGxtZW50X3Rva2VuIiwidGFyZ2V0X2FwcHJvdmFsX2ZpbmdlcnByaW50IjoiNDQ3YTVlMWQ5NzliOWQ2MzYwZDcxZThmNzRkZmZmOGQwMWM4YmU5NTM0N2I2MWEzYTNjYmNiYmI3ZmQ2OTQ2MCIsInYiOjF9.3iZGm_B8dLgx--aO27bEKSzXmfR1qZ83s0EQp8z8n_o",
+          "body": {
+            "challenge_id": "01R0X71020436BSZ7BNVGQD6A7",
+            "sig_hex": "9f0667992c635599f5ffa1e1d9ad4b7ad3f8479ad1752a4b3e11b7d3a4257304dbf5419b62251318a6ebece153cd2656d661c56f303462aad644f0d1aaf9370b"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "status": "active",
+            "enrollment_id": "01R0X71020KDWVT18MECN1YEP8",
+            "key_id": "01R0X71020NBJR485AP3JQ0CQQ",
+            "created_at_ms": 1925125800000
+          }
+        }
+      }
+    ],
+    "taken back with a phone during the ten minutes": [
+      {
+        "name": "the new computer asks",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds",
+          "authorization": null,
+          "body": {
+            "request_id": "01R0ZSDQ20E45BVWT08TPM5R3T",
+            "secret_sha256": "cce94f0be6751cda99e5e0a5b79dc2e751b05b9a4127ae3e8ced2a2ae86f61c5",
+            "m0": "eyJ2IjoxLCJydW4iOiJzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0FBIiwiZGlnaXRzIjoiVmdjZ2Y2NW5qQlVWdC1rVm5kZEJFOEkwV3N3bnhZakN4MWs5RlVSRk54TSIsInFyIjoibUxkakJKTW9LTG1WN3VNR0dnMVFoQXQ0OG16ekxxM1lUUjBwV2QtV21pTSJ9"
+          }
+        },
+        "reply": {
+          "status": 201,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0ZSDQ20E45BVWT08TPM5R3T",
+            "find": "2492",
+            "expires_at_ms": "1925212800000",
+            "state": "open"
+          }
+        }
+      },
+      {
+        "name": "the device takes the request up",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/take",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0UiLCJleHBpcmVzX2F0X21zIjoiMTkzMjk4ODIwMDAwMCIsInRva2VuX2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0giLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODJjMmI3YzFjYmVlOTgyMjMyNDljNDA3YTJmYWU0NmVmYmM0M2Q2YjliMTNlMTQ3MmNhOTA5YWM4OWM0MmUwMCJ9.nMyog7Ui0F4Vuza1KdyYEUMyDF5Ba1qRo3bbZKas4pU",
+          "body": {
+            "find": "2492"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0ZSDQ20E45BVWT08TPM5R3T",
+            "m0": "eyJ2IjoxLCJydW4iOiJzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0FBIiwiZGlnaXRzIjoiVmdjZ2Y2NW5qQlVWdC1rVm5kZEJFOEkwV3N3bnhZakN4MWs5RlVSRk54TSIsInFyIjoibUxkakJKTW9LTG1WN3VNR0dnMVFoQXQ0OG16ekxxM1lUUjBwV2QtV21pTSJ9",
+            "expires_at_ms": "1925212800000"
+          }
+        }
+      },
+      {
+        "name": "message 1",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0ZSDQ20E45BVWT08TPM5R3T/messages",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0UiLCJleHBpcmVzX2F0X21zIjoiMTkzMjk4ODIwMDAwMCIsInRva2VuX2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0giLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODJjMmI3YzFjYmVlOTgyMjMyNDljNDA3YTJmYWU0NmVmYmM0M2Q2YjliMTNlMTQ3MmNhOTA5YWM4OWM0MmUwMCJ9.nMyog7Ui0F4Vuza1KdyYEUMyDF5Ba1qRo3bbZKas4pU",
+          "body": {
+            "n": 1,
+            "body": "eyJ2IjoxLCJraW5kIjoiZGlnaXRzIiwic2hhcmUiOiJJbUJHVDZXTElLZmozRFdoaHBMeDhRb0IyVlRIV21qV1FpTFhpeTRnQWwwIiwidGFnIjoiQ2I4ZTVYRzE1V29rZ2tOY1B6RDdURzRNOXVMdHc2VHdrR1VQbFJHSHVEUmJ0SWg0M2Z6QlN2dFB6RVp0dDFfWERPVlM0R1lXczQyamp0R0NBUTljOHcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 1
+          }
+        }
+      },
+      {
+        "name": "the new computer reads message 1",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/adds/01R0ZSDQ20E45BVWT08TPM5R3T?after=0&wait_s=20",
+          "authorization": "D9Zrqzni7raQcfrMtPNCYo2IU-qR8YonuafKJrUdp5g",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R0ZSDQ20E45BVWT08TPM5R3T",
+            "state": "taken",
+            "expires_at_ms": "1925212800000",
+            "messages": [
+              {
+                "n": 1,
+                "body": "eyJ2IjoxLCJraW5kIjoiZGlnaXRzIiwic2hhcmUiOiJJbUJHVDZXTElLZmozRFdoaHBMeDhRb0IyVlRIV21qV1FpTFhpeTRnQWwwIiwidGFnIjoiQ2I4ZTVYRzE1V29rZ2tOY1B6RDdURzRNOXVMdHc2VHdrR1VQbFJHSHVEUmJ0SWg0M2Z6QlN2dFB6RVp0dDFfWERPVlM0R1lXczQyamp0R0NBUTljOHcifQ"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "message 2",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds/01R0ZSDQ20E45BVWT08TPM5R3T/messages",
+          "authorization": "D9Zrqzni7raQcfrMtPNCYo2IU-qR8YonuafKJrUdp5g",
+          "body": {
+            "n": 2,
+            "body": "eyJ0YWciOiJnZURMUW9ObkJyemNaTXM2NXhWM1FjaW9rRW44YXBkaHBfM2Zmc3ZwWjJaYWk5SE1Ba0RoNlBTeFQyY0ktcVRwaTZwdkpWR243eHllVGp3cVFrRy1FQSIsInNlYWxlZCI6IlBlTURyVlZLdElSSkc3VElrX2d4d1JMZ3RGa1NPaF9oTldzNjVNN0pGOVN5M2duSjQ1REh6OEMxUXZNR19TUElMYXFxQzRPdTB3ZmE5MTM0NENFUG9aMlBSbzkzMG1OMFRydU5UdVhxNGdLWndHb3lyUUo3aUJQVWNDMTFndnpjY2ZfODZ3Qks2cmVfMWxJY0VMcU9QLW95WU10RFZ5T1hxU0ZxOVJwX0FsYnhGMDFEZlJLT2xVU1hQeWlGakpZY2ZUY3BwejdLWHRIZjBRazdYb21LcjJncDdDRUJvZjJHQWpFT0xHVVJzaWZZM1JLNDd2Mm1KUndaeVZuN0VMNFZKdW4xcmVkcnFTdHBpY1VLTFZkQ0NST2RvWkU2MU1RRDliakg2SGgtVWw5OS1vQXNmRm43MzVxZ2Y3bU03b2xLd2dRYmV0X3IyeGVuOUpKZjY2ZTFCZWdSd1VJT21xQThnRkJjVVdXTFJrR29nQUxRQl9yTmhMaXB1eUVZdVM4ODR6aTM0MXpKbzlUZmtwZDJFdHNwNkd2ZXJwY3NkRnM0emJGZGd2aUhJUEh0WUZRWFZjMGVUYjFsMktKYnJxSDZaTmdlRGcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 2
+          }
+        }
+      },
+      {
+        "name": "the device asks for the text to sign",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0ZSDQ20E45BVWT08TPM5R3T/challenge",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0UiLCJleHBpcmVzX2F0X21zIjoiMTkzMjk4ODIwMDAwMCIsInRva2VuX2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0giLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODJjMmI3YzFjYmVlOTgyMjMyNDljNDA3YTJmYWU0NmVmYmM0M2Q2YjliMTNlMTQ3MmNhOTA5YWM4OWM0MmUwMCJ9.nMyog7Ui0F4Vuza1KdyYEUMyDF5Ba1qRo3bbZKas4pU",
+          "body": {
+            "action": "approve",
+            "network": "other",
+            "name": "Somebody’s computer",
+            "platform": "macos",
+            "x25519_pubkey_hex": "199bea70e109c6967244583589615474eb7042a0e8d2ca6ccd8f56c086621f06",
+            "ed25519_pubkey_hex": "ef747fff9b4726c7a4e53504644181d4a700efd6f229444038f47e143fb8c59a",
+            "machine_ed25519_pubkey_hex": "8146640f02493af4fbc54fe33388e75dc2c937ae0b7727cc2b2afb1b75199a3e"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R0ZSDQ2056RYHC0CY1MEF07Y",
+            "nonce": "26uGSeXmJ9ViRHgAtr1ASUp_BdZvC6M6DiQN_zeacKQ",
+            "expires_at_ms": "1925212500000",
+            "account": "01R0ZSDQ20E45BVWT08TPM5R3E",
+            "lifecycle_generation": "1",
+            "request_id": "01R0ZSDQ20E45BVWT08TPM5R3T",
+            "m0_sha256": "ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f",
+            "target_approval_fingerprint": "a81c6d010fb34e2ffca554ccaac2c3bc4dbe95c25503d5cdf0d88d28ee0d8374",
+            "network": "other",
+            "wait_ms": "600000",
+            "approver_device_id": "82c2b7c1cbee98223249c407a2fae46efbc43d6b9b13e1472ca909ac89c42e00",
+            "approver_generation": "1",
+            "actor_key_id": "-",
+            "action": "approve",
+            "name": "Somebody’s computer",
+            "platform": "macos",
+            "transcript": "ck-device-add-v1|account.cortexkit.io|01R0ZSDQ20E45BVWT08TPM5R3E|1|01R0ZSDQ20E45BVWT08TPM5R3T|ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f|a81c6d010fb34e2ffca554ccaac2c3bc4dbe95c25503d5cdf0d88d28ee0d8374|fa82c163b45392c9ae0bd9ac7b77492a442aa08558a448487fe6548020feb853|other|600000|82c2b7c1cbee98223249c407a2fae46efbc43d6b9b13e1472ca909ac89c42e00|1|-|01R0ZSDQ2056RYHC0CY1MEF07Y|26uGSeXmJ9ViRHgAtr1ASUp_BdZvC6M6DiQN_zeacKQ|1925212500000"
+          }
+        }
+      },
+      {
+        "name": "an approval before message 4 is refused",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0ZSDQ20E45BVWT08TPM5R3T/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0UiLCJleHBpcmVzX2F0X21zIjoiMTkzMjk4ODIwMDAwMCIsInRva2VuX2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0giLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODJjMmI3YzFjYmVlOTgyMjMyNDljNDA3YTJmYWU0NmVmYmM0M2Q2YjliMTNlMTQ3MmNhOTA5YWM4OWM0MmUwMCJ9.nMyog7Ui0F4Vuza1KdyYEUMyDF5Ba1qRo3bbZKas4pU",
+          "body": {
+            "challenge_id": "01R0ZSDQ2056RYHC0CY1MEF07Y",
+            "signature": "c8719135ce1013cb836156d8760df7a524f8fbf1ec57405de4bc6edf3a90887eba75245d50de14ed312ce168beaad9c39c9e092d3406d40f40898d4a9f53b506"
+          }
+        },
+        "reply": {
+          "status": 409,
+          "retry_after": null,
+          "body": {
+            "error": "add_conflict"
+          }
+        }
+      },
+      {
+        "name": "message 3",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0ZSDQ20E45BVWT08TPM5R3T/messages",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0UiLCJleHBpcmVzX2F0X21zIjoiMTkzMjk4ODIwMDAwMCIsInRva2VuX2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0giLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODJjMmI3YzFjYmVlOTgyMjMyNDljNDA3YTJmYWU0NmVmYmM0M2Q2YjliMTNlMTQ3MmNhOTA5YWM4OWM0MmUwMCJ9.nMyog7Ui0F4Vuza1KdyYEUMyDF5Ba1qRo3bbZKas4pU",
+          "body": {
+            "n": 3,
+            "body": "eyJzZWFsZWQiOiI5QnlLODh3TGdrVGpCX0gwN0U3UFBENHNVVldSQ1BmbWdROVpLMWVpbUlnSzExa215WURKb1lHZjhRWk9QRVZWZW1qNk1iS3gtVXkyMG9aUkR2Vl9uT0thYmhWSXRmRjI3Y2kxcngtWmllQmtKcGFiNzJZRVRzSWF5eGctVEFSN012RTJiVkZTemk0SGNhZzNWaXVjTm9rSEliWlNySW5BNF9DdVk3S2pPYWI0UVhiNjV4WHhpY1R2SEIzUUxpdGhneFdMOERiY3Rnald6b3lBZm5mcm5uUE96Y2xqNm5oYm5mLUw0bmkzd1NBVlRlOEEtVkIzZlRmNWV5NE5lNXFNYUlQNW5uN0FHTTJPX0UzZEdfNWZhQVdLcmU2S0NXbVpOcndHVjJHSzhHdXdvdk5MOHc3S29kbnBPempJdXhlMDRpSmtzbUQ2QmFXV2FsR1BzS2VYVzNUcEdTRlR5WFVqb2tKdEQzUUtBNHg0MVpzRTlWTFBpTTRTcmpESmNBeEJ4U0tpR2hxRmpSRHl6dE5FN21HRmhNVjJRVjhJR2FLMUhhbDBiVFA5aHZoRHYtS04yM3pXUHFSc1hTS3NPbVZqVXdNNkdaS0wzTG9BM1dvVXB3VzNid1RjTlpycUhRMXBXb0RiWXo5RkZycDQwY2lnWWd5aDUzQlh5ZXJaNVFPQ3p5Qm1rYnN0YWlBZENHNlJTdEdRV194c0JsOGVKVGlPVHllVXRHeEg3VDNRbmd6b1ZJYWthc25SbGU5SmlaX1RCdkFGTFJkaXBoUUo0WmVWOEM2bjMxUVZaTXRaSmZTMXZiNkRsZlN4ZllQdG1EVV80TS1SMTZQRWxfbVptdFdnWVYtSzdlaHBDNml4YzZZZmVlQmlFN1hFSHZZNlVURDN3YU52SXlNSW4wX0tDWDZvTjNsMm45NG84bU0zVlFIbFJzZDk0RUFOM2JLcERTVjZybGdMYnJ0TjNCZXJINGhTQl91ZE9BUVlKN05LUXNRX1hsQld1bnhQX2p4YzdHRlREbU5wUW84OUVwMVcwcEJnMnVsY0FjMjdNLXZxMFh0dFE3aThfQlp5Z3ZxWGFGc2JPMXQxR3FDMUo5UnNrNW1jWjhGRVhPdzZ0Snh1S2V2LVJaYVBJbkNuSk8tTzZSakdPbVpzSUdZU004VDJCUXRXV2RfYXJqQ0wzd1AyRVp2S1BZUXdqNmZIMHFuV0lxYm5aNmdGOU9fRGYxdmlGRDRQVVFwQmVleUo3N2pCbkU0THNaa0p5LVVWNko4cTE0MUdFczhsSDJIRF9DcW5MYWxOYWRhTGNqSUxpYWJ4NERIaThEajlrZ3V1dTRhOTdUYWNLSU14dGt6VXFfWVhiSEMtUnBycTdiVWx2ZWZ3UGxmWUI4Y3BuWDlzMDVWdFRMNEp5NFNTWk9fODRTU2swa0VraUlRbk1OTi10OTktTDB4QzJQRnhUYzI5dkk1S200MlQ4QTFpZmtmYmhWMWNodEMtcTgyRGlBbDVFVHFKY2o2X1E0d3VmN09TVnFiRmhMOFpxRUhnaHROTkpXZnpWY2cwcUFldHFqWEVtVXlLMS05YjVPWGFqM2pJXzRCV0Y3ZVFmNUlVNFZ4TW5xOEh6SmZvS1lrdEU1eUJnMXdPSE5rIn0"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 3
+          }
+        }
+      },
+      {
+        "name": "message 4",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds/01R0ZSDQ20E45BVWT08TPM5R3T/messages",
+          "authorization": "D9Zrqzni7raQcfrMtPNCYo2IU-qR8YonuafKJrUdp5g",
+          "body": {
+            "n": 4,
+            "body": "eyJzZWFsZWQiOiI0Ukl5c25hZlBrOU53cTgwbWp2LWNnb1lUTFgwZmg1YU9mSU1XNEllbGcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 4
+          }
+        }
+      },
+      {
+        "name": "the device leaves its statement",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0ZSDQ20E45BVWT08TPM5R3T/statement",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0UiLCJleHBpcmVzX2F0X21zIjoiMTkzMjk4ODIwMDAwMCIsInRva2VuX2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0giLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODJjMmI3YzFjYmVlOTgyMjMyNDljNDA3YTJmYWU0NmVmYmM0M2Q2YjliMTNlMTQ3MmNhOTA5YWM4OWM0MmUwMCJ9.nMyog7Ui0F4Vuza1KdyYEUMyDF5Ba1qRo3bbZKas4pU",
+          "body": {
+            "statement": "W3sic3RhdGVtZW50IjoiQW4gaW52ZW50ZWQgc3RhdGVtZW50OyBpdHMgcmVhbCBmb3JtIGlzIGluIHRoZSB3aXJlIGNvbnRyYWN0IG9mIENvbm5lY3RlZCBEZXZpY2VzLiIsInNpZ25hdHVyZSI6IuKApiJ9XQ"
+          }
+        },
+        "reply": {
+          "status": 204,
+          "retry_after": null,
+          "body": null
+        }
+      },
+      {
+        "name": "the device approves",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0ZSDQ20E45BVWT08TPM5R3T/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0UiLCJleHBpcmVzX2F0X21zIjoiMTkzMjk4ODIwMDAwMCIsInRva2VuX2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0giLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODJjMmI3YzFjYmVlOTgyMjMyNDljNDA3YTJmYWU0NmVmYmM0M2Q2YjliMTNlMTQ3MmNhOTA5YWM4OWM0MmUwMCJ9.nMyog7Ui0F4Vuza1KdyYEUMyDF5Ba1qRo3bbZKas4pU",
+          "body": {
+            "challenge_id": "01R0ZSDQ2056RYHC0CY1MEF07Y",
+            "signature": "c8719135ce1013cb836156d8760df7a524f8fbf1ec57405de4bc6edf3a90887eba75245d50de14ed312ce168beaad9c39c9e092d3406d40f40898d4a9f53b506"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R0ZSDQ20E45BVWT08TPM5R3T",
+              "account": "01R0ZSDQ20E45BVWT08TPM5R3E",
+              "device_id": "199bea70e109c6967244583589615474eb7042a0e8d2ca6ccd8f56c086621f06",
+              "name": "Somebody’s computer",
+              "platform": "macos",
+              "network": "other",
+              "state": "waiting",
+              "approved_at_ms": "1925212200000",
+              "works_at_ms": "1925212800000",
+              "approved_by": {
+                "device_id": "82c2b7c1cbee98223249c407a2fae46efbc43d6b9b13e1472ca909ac89c42e00",
+                "name": "Juniper’s laptop"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "the same approval again",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0ZSDQ20E45BVWT08TPM5R3T/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0UiLCJleHBpcmVzX2F0X21zIjoiMTkzMjk4ODIwMDAwMCIsInRva2VuX2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0giLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODJjMmI3YzFjYmVlOTgyMjMyNDljNDA3YTJmYWU0NmVmYmM0M2Q2YjliMTNlMTQ3MmNhOTA5YWM4OWM0MmUwMCJ9.nMyog7Ui0F4Vuza1KdyYEUMyDF5Ba1qRo3bbZKas4pU",
+          "body": {
+            "challenge_id": "01R0ZSDQ2056RYHC0CY1MEF07Y",
+            "signature": "c8719135ce1013cb836156d8760df7a524f8fbf1ec57405de4bc6edf3a90887eba75245d50de14ed312ce168beaad9c39c9e092d3406d40f40898d4a9f53b506"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R0ZSDQ20E45BVWT08TPM5R3T",
+              "account": "01R0ZSDQ20E45BVWT08TPM5R3E",
+              "device_id": "199bea70e109c6967244583589615474eb7042a0e8d2ca6ccd8f56c086621f06",
+              "name": "Somebody’s computer",
+              "platform": "macos",
+              "network": "other",
+              "state": "waiting",
+              "approved_at_ms": "1925212200000",
+              "works_at_ms": "1925212800000",
+              "approved_by": {
+                "device_id": "82c2b7c1cbee98223249c407a2fae46efbc43d6b9b13e1472ca909ac89c42e00",
+                "name": "Juniper’s laptop"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "another device asks to take it back",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0ZSDQ20E45BVWT08TPM5R3T/challenge",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0UiLCJleHBpcmVzX2F0X21zIjoiMTkzMjk4ODIwMDAwMCIsInRva2VuX2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM04iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMjEzZjZjYjg1N2NmZjk1OWFiZWQ3ZmI3NjI1Nzg2YTA5YmY0N2JjNmZlMGNhMDQ4YTdjMzJjNTc2OWM2M2YzOSJ9.3WMeOk-DUwdKhptP2h70yi70YLDAP_usFCyzTf6Qxas",
+          "body": {
+            "action": "cancel"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R0ZSDQ20XC0K5JC6EEHVV4E8",
+            "nonce": "3B5GTr_gEDUbRKwoZFY0UPnoKUMjeK73000LiHUH4qo",
+            "expires_at_ms": "1925212500000",
+            "account": "01R0ZSDQ20E45BVWT08TPM5R3E",
+            "lifecycle_generation": "1",
+            "request_id": "01R0ZSDQ20E45BVWT08TPM5R3T",
+            "m0_sha256": "ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f",
+            "target_approval_fingerprint": "a81c6d010fb34e2ffca554ccaac2c3bc4dbe95c25503d5cdf0d88d28ee0d8374",
+            "network": "other",
+            "wait_ms": "600000",
+            "approver_device_id": "213f6cb857cff959abed7fb7625786a09bf47bc6fe0ca048a7c32c5769c63f39",
+            "approver_generation": "1",
+            "actor_key_id": "01R0ZSDQ205EW56GH7TKYTAXYD",
+            "action": "cancel",
+            "name": "Somebody’s computer",
+            "platform": "macos",
+            "transcript": "ck-phone-device-add-cancel-v1|account.cortexkit.io|01R0ZSDQ20E45BVWT08TPM5R3E|1|01R0ZSDQ20E45BVWT08TPM5R3T|ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f|a81c6d010fb34e2ffca554ccaac2c3bc4dbe95c25503d5cdf0d88d28ee0d8374|fa82c163b45392c9ae0bd9ac7b77492a442aa08558a448487fe6548020feb853|other|600000|213f6cb857cff959abed7fb7625786a09bf47bc6fe0ca048a7c32c5769c63f39|1|01R0ZSDQ205EW56GH7TKYTAXYD|01R0ZSDQ20XC0K5JC6EEHVV4E8|3B5GTr_gEDUbRKwoZFY0UPnoKUMjeK73000LiHUH4qo|1925212500000"
+          }
+        }
+      },
+      {
+        "name": "another device takes it back",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R0ZSDQ20E45BVWT08TPM5R3T/cancel",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM0UiLCJleHBpcmVzX2F0X21zIjoiMTkzMjk4ODIwMDAwMCIsInRva2VuX2lkIjoiMDFSMFpTRFEyMEU0NUJWV1QwOFRQTTVSM04iLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMjEzZjZjYjg1N2NmZjk1OWFiZWQ3ZmI3NjI1Nzg2YTA5YmY0N2JjNmZlMGNhMDQ4YTdjMzJjNTc2OWM2M2YzOSJ9.3WMeOk-DUwdKhptP2h70yi70YLDAP_usFCyzTf6Qxas",
+          "body": {
+            "challenge_id": "01R0ZSDQ20XC0K5JC6EEHVV4E8",
+            "signature": "8505a5061b835a9c929257d94e4618b74d7d476c720ebf929d175c5c6c893ac95785f331f032161aeee43198218695dcb1a94200b45dffce38aa06a8f2851b30"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R0ZSDQ20E45BVWT08TPM5R3T",
+              "account": "01R0ZSDQ20E45BVWT08TPM5R3E",
+              "device_id": "199bea70e109c6967244583589615474eb7042a0e8d2ca6ccd8f56c086621f06",
+              "name": "Somebody’s computer",
+              "platform": "macos",
+              "network": "other",
+              "state": "cancelled",
+              "approved_at_ms": "1925212200000",
+              "works_at_ms": "1925212800000",
+              "approved_by": {
+                "device_id": "82c2b7c1cbee98223249c407a2fae46efbc43d6b9b13e1472ca909ac89c42e00",
+                "name": "Juniper’s laptop"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "the new computer hears that it is over",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/adds/01R0ZSDQ20E45BVWT08TPM5R3T",
+          "authorization": "D9Zrqzni7raQcfrMtPNCYo2IU-qR8YonuafKJrUdp5g",
+          "body": null
+        },
+        "reply": {
+          "status": 404,
+          "retry_after": null,
+          "body": {
+            "error": "add_not_found"
+          }
+        }
+      }
+    ],
+    "taken back with a computer during the ten minutes": [
+      {
+        "name": "the new computer asks",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds",
+          "authorization": null,
+          "body": {
+            "request_id": "01R12CCR01Z3QJ067MHAVCEZZS",
+            "secret_sha256": "f3b71924a12a5b9fafa5b9571558feba0b53026602c5fd8f826c2e58f762533d",
+            "m0": "eyJ2IjoxLCJydW4iOiJzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0FBIiwiZGlnaXRzIjoiVmdjZ2Y2NW5qQlVWdC1rVm5kZEJFOEkwV3N3bnhZakN4MWs5RlVSRk54TSIsInFyIjoibUxkakJKTW9LTG1WN3VNR0dnMVFoQXQ0OG16ekxxM1lUUjBwV2QtV21pTSJ9"
+          }
+        },
+        "reply": {
+          "status": 201,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R12CCR01Z3QJ067MHAVCEZZS",
+            "find": "0675",
+            "expires_at_ms": "1925299800001",
+            "state": "open"
+          }
+        }
+      },
+      {
+        "name": "the device takes the request up",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/take",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkYiLCJleHBpcmVzX2F0X21zIjoiMTkzMzA3NTIwMDAwMSIsInRva2VuX2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkoiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODYxYTM2MmRiYzA0ODYzNjk1ZWQzNzI4ODA4NzIwZGU2ZGI5ZDcxNWU4MzBhYmI4MjJiMmFjMTkwNjE3NGM3MSJ9.3yN_ghsurjlXYhOAGbXcqyMW-YrSrcGn4XZ6CPhveGg",
+          "body": {
+            "find": "0675"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R12CCR01Z3QJ067MHAVCEZZS",
+            "m0": "eyJ2IjoxLCJydW4iOiJzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0xDd3NMQ3dzTEN3c0FBIiwiZGlnaXRzIjoiVmdjZ2Y2NW5qQlVWdC1rVm5kZEJFOEkwV3N3bnhZakN4MWs5RlVSRk54TSIsInFyIjoibUxkakJKTW9LTG1WN3VNR0dnMVFoQXQ0OG16ekxxM1lUUjBwV2QtV21pTSJ9",
+            "expires_at_ms": "1925299800001"
+          }
+        }
+      },
+      {
+        "name": "message 1",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R12CCR01Z3QJ067MHAVCEZZS/messages",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkYiLCJleHBpcmVzX2F0X21zIjoiMTkzMzA3NTIwMDAwMSIsInRva2VuX2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkoiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODYxYTM2MmRiYzA0ODYzNjk1ZWQzNzI4ODA4NzIwZGU2ZGI5ZDcxNWU4MzBhYmI4MjJiMmFjMTkwNjE3NGM3MSJ9.3yN_ghsurjlXYhOAGbXcqyMW-YrSrcGn4XZ6CPhveGg",
+          "body": {
+            "n": 1,
+            "body": "eyJ2IjoxLCJraW5kIjoiZGlnaXRzIiwic2hhcmUiOiJJbUJHVDZXTElLZmozRFdoaHBMeDhRb0IyVlRIV21qV1FpTFhpeTRnQWwwIiwidGFnIjoiQ2I4ZTVYRzE1V29rZ2tOY1B6RDdURzRNOXVMdHc2VHdrR1VQbFJHSHVEUmJ0SWg0M2Z6QlN2dFB6RVp0dDFfWERPVlM0R1lXczQyamp0R0NBUTljOHcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 1
+          }
+        }
+      },
+      {
+        "name": "the new computer reads message 1",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/adds/01R12CCR01Z3QJ067MHAVCEZZS?after=0&wait_s=20",
+          "authorization": "RRk8Dl0CRKq0RpTVl1R8lbv5D_Lqka4Td5mmB9Oo6WI",
+          "body": null
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "request_id": "01R12CCR01Z3QJ067MHAVCEZZS",
+            "state": "taken",
+            "expires_at_ms": "1925299800001",
+            "messages": [
+              {
+                "n": 1,
+                "body": "eyJ2IjoxLCJraW5kIjoiZGlnaXRzIiwic2hhcmUiOiJJbUJHVDZXTElLZmozRFdoaHBMeDhRb0IyVlRIV21qV1FpTFhpeTRnQWwwIiwidGFnIjoiQ2I4ZTVYRzE1V29rZ2tOY1B6RDdURzRNOXVMdHc2VHdrR1VQbFJHSHVEUmJ0SWg0M2Z6QlN2dFB6RVp0dDFfWERPVlM0R1lXczQyamp0R0NBUTljOHcifQ"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "message 2",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds/01R12CCR01Z3QJ067MHAVCEZZS/messages",
+          "authorization": "RRk8Dl0CRKq0RpTVl1R8lbv5D_Lqka4Td5mmB9Oo6WI",
+          "body": {
+            "n": 2,
+            "body": "eyJ0YWciOiJnZURMUW9ObkJyemNaTXM2NXhWM1FjaW9rRW44YXBkaHBfM2Zmc3ZwWjJaYWk5SE1Ba0RoNlBTeFQyY0ktcVRwaTZwdkpWR243eHllVGp3cVFrRy1FQSIsInNlYWxlZCI6IlBlTURyVlZLdElSSkc3VElrX2d4d1JMZ3RGa1NPaF9oTldzNjVNN0pGOVN5M2duSjQ1REh6OEMxUXZNR19TUElMYXFxQzRPdTB3ZmE5MTM0NENFUG9aMlBSbzkzMG1OMFRydU5UdVhxNGdLWndHb3lyUUo3aUJQVWNDMTFndnpjY2ZfODZ3Qks2cmVfMWxJY0VMcU9QLW95WU10RFZ5T1hxU0ZxOVJwX0FsYnhGMDFEZlJLT2xVU1hQeWlGakpZY2ZUY3BwejdLWHRIZjBRazdYb21LcjJncDdDRUJvZjJHQWpFT0xHVVJzaWZZM1JLNDd2Mm1KUndaeVZuN0VMNFZKdW4xcmVkcnFTdHBpY1VLTFZkQ0NST2RvWkU2MU1RRDliakg2SGgtVWw5OS1vQXNmRm43MzVxZ2Y3bU03b2xLd2dRYmV0X3IyeGVuOUpKZjY2ZTFCZWdSd1VJT21xQThnRkJjVVdXTFJrR29nQUxRQl9yTmhMaXB1eUVZdVM4ODR6aTM0MXpKbzlUZmtwZDJFdHNwNkd2ZXJwY3NkRnM0emJGZGd2aUhJUEh0WUZRWFZjMGVUYjFsMktKYnJxSDZaTmdlRGcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 2
+          }
+        }
+      },
+      {
+        "name": "the device asks for the text to sign",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R12CCR01Z3QJ067MHAVCEZZS/challenge",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkYiLCJleHBpcmVzX2F0X21zIjoiMTkzMzA3NTIwMDAwMSIsInRva2VuX2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkoiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODYxYTM2MmRiYzA0ODYzNjk1ZWQzNzI4ODA4NzIwZGU2ZGI5ZDcxNWU4MzBhYmI4MjJiMmFjMTkwNjE3NGM3MSJ9.3yN_ghsurjlXYhOAGbXcqyMW-YrSrcGn4XZ6CPhveGg",
+          "body": {
+            "action": "approve",
+            "network": "other",
+            "name": "Somebody’s computer",
+            "platform": "macos",
+            "x25519_pubkey_hex": "cb1b04fb2b34113e75b7e22b6b8058859d0d2a505af21b5fbbf10eff906dde67",
+            "ed25519_pubkey_hex": "8320a51977d8c38ca8a4927c670df5821e449761945e15e9efb26a1509d230ea",
+            "machine_ed25519_pubkey_hex": "750826c281a4f691a41ffb03ef1b4287568ebfc52ec5cca89d953e5a0093abd5"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R12CCR0104VXC0811KK3PN1W",
+            "nonce": "amyqYj6qyvVlN5tZSnXwYzHWD7kP2uyDBjbCoRrTOV0",
+            "expires_at_ms": "1925299500001",
+            "account": "01R12CCR01Z3QJ067MHAVCEZZF",
+            "lifecycle_generation": "1",
+            "request_id": "01R12CCR01Z3QJ067MHAVCEZZS",
+            "m0_sha256": "ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f",
+            "target_approval_fingerprint": "fe4f60b60e02ff7c405a8099345bc8c09c4c24d2c6c213b73ed441ca6b0dd439",
+            "network": "other",
+            "wait_ms": "600000",
+            "approver_device_id": "861a362dbc04863695ed3728808720de6db9d715e830abb822b2ac1906174c71",
+            "approver_generation": "1",
+            "actor_key_id": "-",
+            "action": "approve",
+            "name": "Somebody’s computer",
+            "platform": "macos",
+            "transcript": "ck-device-add-v1|account.cortexkit.io|01R12CCR01Z3QJ067MHAVCEZZF|1|01R12CCR01Z3QJ067MHAVCEZZS|ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f|fe4f60b60e02ff7c405a8099345bc8c09c4c24d2c6c213b73ed441ca6b0dd439|fa82c163b45392c9ae0bd9ac7b77492a442aa08558a448487fe6548020feb853|other|600000|861a362dbc04863695ed3728808720de6db9d715e830abb822b2ac1906174c71|1|-|01R12CCR0104VXC0811KK3PN1W|amyqYj6qyvVlN5tZSnXwYzHWD7kP2uyDBjbCoRrTOV0|1925299500001"
+          }
+        }
+      },
+      {
+        "name": "an approval before message 4 is refused",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R12CCR01Z3QJ067MHAVCEZZS/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkYiLCJleHBpcmVzX2F0X21zIjoiMTkzMzA3NTIwMDAwMSIsInRva2VuX2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkoiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODYxYTM2MmRiYzA0ODYzNjk1ZWQzNzI4ODA4NzIwZGU2ZGI5ZDcxNWU4MzBhYmI4MjJiMmFjMTkwNjE3NGM3MSJ9.3yN_ghsurjlXYhOAGbXcqyMW-YrSrcGn4XZ6CPhveGg",
+          "body": {
+            "challenge_id": "01R12CCR0104VXC0811KK3PN1W",
+            "signature": "bce52d3811ea34028973b5494dad862eb5565b1d26223699146c69a0f6c00852a8efa1afa19ee1ef5b0a1b8a7f2a0546234f1b03825594bb54297f14a170a10e"
+          }
+        },
+        "reply": {
+          "status": 409,
+          "retry_after": null,
+          "body": {
+            "error": "add_conflict"
+          }
+        }
+      },
+      {
+        "name": "message 3",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R12CCR01Z3QJ067MHAVCEZZS/messages",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkYiLCJleHBpcmVzX2F0X21zIjoiMTkzMzA3NTIwMDAwMSIsInRva2VuX2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkoiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODYxYTM2MmRiYzA0ODYzNjk1ZWQzNzI4ODA4NzIwZGU2ZGI5ZDcxNWU4MzBhYmI4MjJiMmFjMTkwNjE3NGM3MSJ9.3yN_ghsurjlXYhOAGbXcqyMW-YrSrcGn4XZ6CPhveGg",
+          "body": {
+            "n": 3,
+            "body": "eyJzZWFsZWQiOiI5QnlLODh3TGdrVGpCX0gwN0U3UFBENHNVVldSQ1BmbWdROVpLMWVpbUlnSzExa215WURKb1lHZjhRWk9QRVZWZW1qNk1iS3gtVXkyMG9aUkR2Vl9uT0thYmhWSXRmRjI3Y2kxcngtWmllQmtKcGFiNzJZRVRzSWF5eGctVEFSN012RTJiVkZTemk0SGNhZzNWaXVjTm9rSEliWlNySW5BNF9DdVk3S2pPYWI0UVhiNjV4WHhpY1R2SEIzUUxpdGhneFdMOERiY3Rnald6b3lBZm5mcm5uUE96Y2xqNm5oYm5mLUw0bmkzd1NBVlRlOEEtVkIzZlRmNWV5NE5lNXFNYUlQNW5uN0FHTTJPX0UzZEdfNWZhQVdLcmU2S0NXbVpOcndHVjJHSzhHdXdvdk5MOHc3S29kbnBPempJdXhlMDRpSmtzbUQ2QmFXV2FsR1BzS2VYVzNUcEdTRlR5WFVqb2tKdEQzUUtBNHg0MVpzRTlWTFBpTTRTcmpESmNBeEJ4U0tpR2hxRmpSRHl6dE5FN21HRmhNVjJRVjhJR2FLMUhhbDBiVFA5aHZoRHYtS04yM3pXUHFSc1hTS3NPbVZqVXdNNkdaS0wzTG9BM1dvVXB3VzNid1RjTlpycUhRMXBXb0RiWXo5RkZycDQwY2lnWWd5aDUzQlh5ZXJaNVFPQ3p5Qm1rYnN0YWlBZENHNlJTdEdRV194c0JsOGVKVGlPVHllVXRHeEg3VDNRbmd6b1ZJYWthc25SbGU5SmlaX1RCdkFGTFJkaXBoUUo0WmVWOEM2bjMxUVZaTXRaSmZTMXZiNkRsZlN4ZllQdG1EVV80TS1SMTZQRWxfbVptdFdnWVYtSzdlaHBDNml4YzZZZmVlQmlFN1hFSHZZNlVURDN3YU52SXlNSW4wX0tDWDZvTjNsMm45NG84bU0zVlFIbFJzZDk0RUFOM2JLcERTVjZybGdMYnJ0TjNCZXJINGhTQl91ZE9BUVlKN05LUXNRX1hsQld1bnhQX2p4YzdHRlREbU5wUW84OUVwMVcwcEJnMnVsY0FjMjdNLXZxMFh0dFE3aThfQlp5Z3ZxWGFGc2JPMXQxR3FDMUo5UnNrNW1jWjhGRVhPdzZ0Snh1S2V2LVJaYVBJbkNuSk8tTzZSakdPbVpzSUdZU004VDJCUXRXV2RfYXJqQ0wzd1AyRVp2S1BZUXdqNmZIMHFuV0lxYm5aNmdGOU9fRGYxdmlGRDRQVVFwQmVleUo3N2pCbkU0THNaa0p5LVVWNko4cTE0MUdFczhsSDJIRF9DcW5MYWxOYWRhTGNqSUxpYWJ4NERIaThEajlrZ3V1dTRhOTdUYWNLSU14dGt6VXFfWVhiSEMtUnBycTdiVWx2ZWZ3UGxmWUI4Y3BuWDlzMDVWdFRMNEp5NFNTWk9fODRTU2swa0VraUlRbk1OTi10OTktTDB4QzJQRnhUYzI5dkk1S200MlQ4QTFpZmtmYmhWMWNodEMtcTgyRGlBbDVFVHFKY2o2X1E0d3VmN09TVnFiRmhMOFpxRUhnaHROTkpXZnpWY2cwcUFldHFqWEVtVXlLMS05YjVPWGFqM2pJXzRCV0Y3ZVFmNUlVNFZ4TW5xOEh6SmZvS1lrdEU1eUJnMXdPSE5rIn0"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 3
+          }
+        }
+      },
+      {
+        "name": "message 4",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/adds/01R12CCR01Z3QJ067MHAVCEZZS/messages",
+          "authorization": "RRk8Dl0CRKq0RpTVl1R8lbv5D_Lqka4Td5mmB9Oo6WI",
+          "body": {
+            "n": 4,
+            "body": "eyJzZWFsZWQiOiI0Ukl5c25hZlBrOU53cTgwbWp2LWNnb1lUTFgwZmg1YU9mSU1XNEllbGcifQ"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "n": 4
+          }
+        }
+      },
+      {
+        "name": "the device leaves its statement",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R12CCR01Z3QJ067MHAVCEZZS/statement",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkYiLCJleHBpcmVzX2F0X21zIjoiMTkzMzA3NTIwMDAwMSIsInRva2VuX2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkoiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODYxYTM2MmRiYzA0ODYzNjk1ZWQzNzI4ODA4NzIwZGU2ZGI5ZDcxNWU4MzBhYmI4MjJiMmFjMTkwNjE3NGM3MSJ9.3yN_ghsurjlXYhOAGbXcqyMW-YrSrcGn4XZ6CPhveGg",
+          "body": {
+            "statement": "W3sic3RhdGVtZW50IjoiQW4gaW52ZW50ZWQgc3RhdGVtZW50OyBpdHMgcmVhbCBmb3JtIGlzIGluIHRoZSB3aXJlIGNvbnRyYWN0IG9mIENvbm5lY3RlZCBEZXZpY2VzLiIsInNpZ25hdHVyZSI6IuKApiJ9XQ"
+          }
+        },
+        "reply": {
+          "status": 204,
+          "retry_after": null,
+          "body": null
+        }
+      },
+      {
+        "name": "the device approves",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R12CCR01Z3QJ067MHAVCEZZS/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkYiLCJleHBpcmVzX2F0X21zIjoiMTkzMzA3NTIwMDAwMSIsInRva2VuX2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkoiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODYxYTM2MmRiYzA0ODYzNjk1ZWQzNzI4ODA4NzIwZGU2ZGI5ZDcxNWU4MzBhYmI4MjJiMmFjMTkwNjE3NGM3MSJ9.3yN_ghsurjlXYhOAGbXcqyMW-YrSrcGn4XZ6CPhveGg",
+          "body": {
+            "challenge_id": "01R12CCR0104VXC0811KK3PN1W",
+            "signature": "bce52d3811ea34028973b5494dad862eb5565b1d26223699146c69a0f6c00852a8efa1afa19ee1ef5b0a1b8a7f2a0546234f1b03825594bb54297f14a170a10e"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R12CCR01Z3QJ067MHAVCEZZS",
+              "account": "01R12CCR01Z3QJ067MHAVCEZZF",
+              "device_id": "cb1b04fb2b34113e75b7e22b6b8058859d0d2a505af21b5fbbf10eff906dde67",
+              "name": "Somebody’s computer",
+              "platform": "macos",
+              "network": "other",
+              "state": "waiting",
+              "approved_at_ms": "1925299200001",
+              "works_at_ms": "1925299800001",
+              "approved_by": {
+                "device_id": "861a362dbc04863695ed3728808720de6db9d715e830abb822b2ac1906174c71",
+                "name": "Juniper’s laptop"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "the same approval again",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R12CCR01Z3QJ067MHAVCEZZS/approve",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkYiLCJleHBpcmVzX2F0X21zIjoiMTkzMzA3NTIwMDAwMSIsInRva2VuX2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkoiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiODYxYTM2MmRiYzA0ODYzNjk1ZWQzNzI4ODA4NzIwZGU2ZGI5ZDcxNWU4MzBhYmI4MjJiMmFjMTkwNjE3NGM3MSJ9.3yN_ghsurjlXYhOAGbXcqyMW-YrSrcGn4XZ6CPhveGg",
+          "body": {
+            "challenge_id": "01R12CCR0104VXC0811KK3PN1W",
+            "signature": "bce52d3811ea34028973b5494dad862eb5565b1d26223699146c69a0f6c00852a8efa1afa19ee1ef5b0a1b8a7f2a0546234f1b03825594bb54297f14a170a10e"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R12CCR01Z3QJ067MHAVCEZZS",
+              "account": "01R12CCR01Z3QJ067MHAVCEZZF",
+              "device_id": "cb1b04fb2b34113e75b7e22b6b8058859d0d2a505af21b5fbbf10eff906dde67",
+              "name": "Somebody’s computer",
+              "platform": "macos",
+              "network": "other",
+              "state": "waiting",
+              "approved_at_ms": "1925299200001",
+              "works_at_ms": "1925299800001",
+              "approved_by": {
+                "device_id": "861a362dbc04863695ed3728808720de6db9d715e830abb822b2ac1906174c71",
+                "name": "Juniper’s laptop"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "another device asks to take it back",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R12CCR01Z3QJ067MHAVCEZZS/challenge",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkYiLCJleHBpcmVzX2F0X21zIjoiMTkzMzA3NTIwMDAwMSIsInRva2VuX2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWlAiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDExZWRjZmVmNzM3YWMzYmI5YmE0MTc2YjAzNTM1YmFhM2UwZDczOGZiMTBjNGQ0ZGQ0ZmY0Y2JhYTIxMDU0YiJ9.I6PA28fADjJ7XKcfjXDvk8RqkdF4O9fkETxGJcXlswM",
+          "body": {
+            "action": "cancel"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "challenge_id": "01R12CCR01TEQWDHP72H1M2AYR",
+            "nonce": "nb4eFlXMhnWH-3sBxVSajRWqEiKfQaOXY3a8B_W4xzE",
+            "expires_at_ms": "1925299500001",
+            "account": "01R12CCR01Z3QJ067MHAVCEZZF",
+            "lifecycle_generation": "1",
+            "request_id": "01R12CCR01Z3QJ067MHAVCEZZS",
+            "m0_sha256": "ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f",
+            "target_approval_fingerprint": "fe4f60b60e02ff7c405a8099345bc8c09c4c24d2c6c213b73ed441ca6b0dd439",
+            "network": "other",
+            "wait_ms": "600000",
+            "approver_device_id": "011edcfef737ac3bb9ba4176b03535baa3e0d738fb10c4d4dd4ff4cbaa21054b",
+            "approver_generation": "1",
+            "actor_key_id": "-",
+            "action": "cancel",
+            "name": "Somebody’s computer",
+            "platform": "macos",
+            "transcript": "ck-device-add-cancel-v1|account.cortexkit.io|01R12CCR01Z3QJ067MHAVCEZZF|1|01R12CCR01Z3QJ067MHAVCEZZS|ce7cdc9424adbe7433c171fa8e2976c385b3de0338b4f56c4509c2ae6e57061f|fe4f60b60e02ff7c405a8099345bc8c09c4c24d2c6c213b73ed441ca6b0dd439|fa82c163b45392c9ae0bd9ac7b77492a442aa08558a448487fe6548020feb853|other|600000|011edcfef737ac3bb9ba4176b03535baa3e0d738fb10c4d4dd4ff4cbaa21054b|1|-|01R12CCR01TEQWDHP72H1M2AYR|nb4eFlXMhnWH-3sBxVSajRWqEiKfQaOXY3a8B_W4xzE|1925299500001"
+          }
+        }
+      },
+      {
+        "name": "another device takes it back",
+        "service": "rendezvous",
+        "request": {
+          "method": "POST",
+          "path": "/v1/device/adds/01R12CCR01Z3QJ067MHAVCEZZS/cancel",
+          "authorization": "eyJhY2NvdW50X2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWkYiLCJleHBpcmVzX2F0X21zIjoiMTkzMzA3NTIwMDAwMSIsInRva2VuX2lkIjoiMDFSMTJDQ1IwMVozUUowNjdNSEFWQ0VaWlAiLCJ0b2tlbl92ZXJzaW9uIjoiMSIsIngyNTUxOV9wdWJrZXlfaGV4IjoiMDExZWRjZmVmNzM3YWMzYmI5YmE0MTc2YjAzNTM1YmFhM2UwZDczOGZiMTBjNGQ0ZGQ0ZmY0Y2JhYTIxMDU0YiJ9.I6PA28fADjJ7XKcfjXDvk8RqkdF4O9fkETxGJcXlswM",
+          "body": {
+            "challenge_id": "01R12CCR01TEQWDHP72H1M2AYR",
+            "signature": "b5a8401a275f915da39c1604dda52f13c74f69d69fc01040552c610b7a2461fcbe1d7b6b3b388d236617d3b01318e9b10ca2a4c9c3341ca9169f11a5f98e5a0d"
+          }
+        },
+        "reply": {
+          "status": 200,
+          "retry_after": null,
+          "body": {
+            "add": {
+              "request_id": "01R12CCR01Z3QJ067MHAVCEZZS",
+              "account": "01R12CCR01Z3QJ067MHAVCEZZF",
+              "device_id": "cb1b04fb2b34113e75b7e22b6b8058859d0d2a505af21b5fbbf10eff906dde67",
+              "name": "Somebody’s computer",
+              "platform": "macos",
+              "network": "other",
+              "state": "cancelled",
+              "approved_at_ms": "1925299200001",
+              "works_at_ms": "1925299800001",
+              "approved_by": {
+                "device_id": "861a362dbc04863695ed3728808720de6db9d715e830abb822b2ac1906174c71",
+                "name": "Juniper’s laptop"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "the new computer hears that it is over",
+        "service": "rendezvous",
+        "request": {
+          "method": "GET",
+          "path": "/v1/adds/01R12CCR01Z3QJ067MHAVCEZZS",
+          "authorization": "RRk8Dl0CRKq0RpTVl1R8lbv5D_Lqka4Td5mmB9Oo6WI",
+          "body": null
+        },
+        "reply": {
+          "status": 404,
+          "retry_after": null,
+          "body": {
+            "error": "add_not_found"
+          }
+        }
+      }
+    ]
+  }
+}

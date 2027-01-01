@@ -79,7 +79,7 @@ internal object Runs {
         of.getJSONArray("running").each { point(getJSONArray(it)) },
     )
 
-    private fun card(id: String, place: Rect) = Card(id, StepKind.Seat, OwnWords(id), null, null, State.Done, WorkTime.Unknown, null, null, null, null, emptyList(), null, place)
+    private fun card(id: String, place: Rect) = Card(id, StepKind.Seat, OwnWords(id), null, null, State.Done, WorkTime.Unknown, null, null, null, null, null, emptyList(), null, place)
 
     private fun time(of: JSONObject) = when {
         of.has("since") -> WorkTime.Since(of.getLong("since"), of.getLong("paused"))

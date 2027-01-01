@@ -39,6 +39,17 @@ pub enum OutboxChange<'a> {
         /// To whom the person writes with it. `None` for one that takes the place of another message.
         written: Option<Written<'a>>,
     },
+    /// The first record of a message from another store. Its files must already be staged; no draft ends.
+    TakeIn {
+        /// The message.
+        id: &'a str,
+        /// The id the source used to stage the files, which may have been taken in the outbox.
+        brought: &'a str,
+        /// What is kept of it.
+        record: &'a [u8],
+        /// The files that become the message's, in their order.
+        files: &'a [&'a str],
+    },
     /// The first record of a message that is one of a share. The draft for whom it's written stays as it is.
     ///
     /// If one of the files isn't in the share, nothing is written. All messages of a share begin in the same write, and an
@@ -128,6 +139,7 @@ impl fmt::Debug for OutboxChange<'_> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             Self::Begin { id, .. } => write!(f, "Begin({id})"),
+            Self::TakeIn { id, .. } => write!(f, "TakeIn({id})"),
             Self::BeginShared { id, share, .. } => write!(f, "BeginShared({id} of {share})"),
             Self::IsShared { share, .. } => write!(f, "IsShared({share})"),
             Self::Keep { id, .. } => write!(f, "Keep({id})"),
@@ -235,6 +247,15 @@ fn apply(transaction: &Transaction, change: &OutboxChange<'_>) -> Result<Vec<Str
             if let Some(written) = written {
                 share::note_written(transaction, written)?;
             }
+        }
+        OutboxChange::TakeIn {
+            id,
+            brought,
+            record,
+            files,
+        } => {
+            keep(transaction, id, record)?;
+            files::take_staged(transaction, id, brought, files)?;
         }
         OutboxChange::BeginShared {
             id,

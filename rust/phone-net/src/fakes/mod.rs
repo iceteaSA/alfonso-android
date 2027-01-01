@@ -17,6 +17,7 @@
 //!   take itself off the account, see [`has_left`](FakeService::has_left). [Somebody can delete the account](FakeService::somebody_deletes),
 //!   and a phone can stop it.
 //! - [`FakeHost`] is a host somewhere in the web, for what is sent to a given address. It answers as the test says.
+//! - [`FakeLeaver`] stands in for the client library's call that tells a removed computer that the phone has left.
 //! - [`FakePhone`] is the store of a phone that is signed in and paired, as the driver needs it, or of
 //!   [an empty one](FakePhone::empty).
 //!
@@ -38,24 +39,29 @@ mod chats;
 mod comparing;
 mod computer;
 mod deleting;
+mod departing;
 mod devices;
 mod host;
 mod leaving;
 mod offering;
 mod pairing;
 mod phone;
+mod removing;
 mod routes;
 mod service;
+mod signing_keys;
 mod talks;
 mod wire;
 
 pub use account::{Instead, MAILED};
 pub use chats::CHATS;
 pub use computer::{Asked, FakeComputer, Offer, Reply, Seen};
+pub use departing::{Dialed, FakeLeaver, LeaverSeen};
 pub use devices::Waiting;
 pub use host::{Arrived, FakeHost, HostSays};
 pub use offering::{CAN_OFFER, Offered};
 pub use pairing::Code;
 pub use phone::{FakePhone, Folder};
 pub use service::{ACCOUNT, Device, FakeService, ServiceSeen};
+pub use signing_keys::{Certificate, KEY_LIST_ROUTE};
 pub use talks::{BEHIND, READABLE};

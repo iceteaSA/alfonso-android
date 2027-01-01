@@ -99,9 +99,11 @@
 //! it, `reading` the lists, and `show` makes the facts. `limits` has every span of
 //! time.
 
+pub mod account_removal;
 mod answers;
 mod calls;
 mod cards;
+pub mod checklist;
 mod code;
 mod deletion;
 mod events;
@@ -112,6 +114,7 @@ mod machine;
 mod notices;
 mod private;
 mod reading;
+mod removing;
 mod show;
 mod turn;
 
@@ -121,13 +124,17 @@ pub use events::{
     Place, PromptFor, ReadId, Tap, ToAnswer,
 };
 pub use facts::{
-    About, Approvals, Arrival, Cancelled, CardId, CardRow, Check, Deletion, DeletionStands, Doubt,
-    Ended, Entry, Hold, How, Key, Kind, Line, Page, Replaced, Row, Section, SetUpLine, SignIn,
-    Silence, Start, State, Step, System, Then, Version, Who, Yes,
+    About, AdditionRow, Approvals, Arrival, Cancelled, CardId, CardRow, Check, Deletion,
+    DeletionStands, Doubt, Ended, Entry, Hold, How, Key, Kind, Line, Page, Replaced, Row, Section,
+    SetUpLine, SignIn, Silence, Start, State, Step, System, Then, Version, Who, Yes,
 };
 pub use machine::Devices;
 pub use notices::{Mark, Notice};
 pub use private::{Digits, Private, Typed};
+pub use removing::{
+    AccountRoster, OtherConnection, RemovalPage, RemovalVisit, RosterDevice, RosterIdentity,
+    RosterPlatform,
+};
 
 /// The library's own types that a caller has to make or read: the public half of the approval key, why there's no signature, and
 /// why the account is over. And what the account says about its deletion.

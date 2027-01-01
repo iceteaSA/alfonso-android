@@ -1,25 +1,24 @@
 sheet “Add a secret”  0,64 360x756
-button “Cancel”  16,95.3 98x37
-    22,95.3 86x37 Cancel
-button “Try again”  195.3,90 148.7x48
-    213.3,96 112.7x36 Try again
-heading “Add a secret”  22,146 180.7x42.3
-    22,146 180.7x42.3 Add a secret
-one of several “API key”, chosen, can't be pressed, under way  16,202.3 114.7x50.7
-    29,209.3 88.7x36.7 API key
-one of several “Site login”, not chosen, can't be pressed, under way  137.7,202.3 139x50.7
-    150.7,209.3 113x36.7 Site login
-one of several “Password for sudo”, not chosen, can't be pressed, under way  16,253 250x50.7
-    29,260 224x36.7 Password for sudo
-field “Name, Fonsos ask for it by this name., printer-api”, can't be pressed  16,303.7 328x109.7
-    16,303.7 200x37 printer-api
-    22,303.7 66.3x34.7 Name
-    22,410.3 316x69.3 in 2 lines Fonsos ask for it by this name.
-text “studio didn’t answer. Try again.”  60,435.3 268x74
-    60,435.3 268x74 in 2 lines studio didn’t answer. Try again.
-button “Try again”  32,517.3 296x48
-    123.7,523.3 112.7x36 Try again
-button “Start over”  32,565.3 296x48
-    120.3,571.3 119.7x36 Start over
+button “Cancel”  16,101.3 98x37
+    22,101.3 86x37 Cancel
+button “Try again”  195.3,90 148.7x60
+    213.3,102 112.7x36 Try again
+heading “Add a secret”  22,158 180.7x42.3
+    22,158 180.7x42.3 Add a secret
+one of several “API key”, chosen, can't be pressed, under way  16,214.3 114.7x50.7
+    29,221.3 88.7x36.7 API key
+one of several “Site login”, not chosen, can't be pressed, under way  137.7,214.3 139x50.7
+    150.7,221.3 113x36.7 Site login
+one of several “Password for sudo”, not chosen, can't be pressed, under way  16,265 250x50.7
+    29,272 224x36.7 Password for sudo
+field “Name, Fonsos ask for it by this name., printer-api”, can't be pressed  16,315.7 328x63.7
+    16,315.7 200x37 printer-api
+    22,315.7 66.3x34.7 Name
+text “studio didn’t answer. Try again.”  60,401.3 268x74
+    60,401.3 268x74 in 2 lines studio didn’t answer. Try again.
+button “Try again”  32,483.3 296x60
+    123.7,495.3 112.7x36 Try again
+button “Start over”  32,553.3 296x60
+    120.3,565.3 119.7x36 Start over
 text “Try again sends the same sealed secret. Start over to change anything; you’ll type the key again.”  32,621.3 296x138.7
     32,621.3 296x138.7 in 4 lines Try again sends the same sealed secret. Start over to change anything; you’ll type the key again.

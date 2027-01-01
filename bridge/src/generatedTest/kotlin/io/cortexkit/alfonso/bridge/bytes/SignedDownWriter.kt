@@ -46,6 +46,7 @@ import io.cortexkit.alfonso.bridge.flat.InSignedProgramFileVariant as FlatInSign
 import io.cortexkit.alfonso.bridge.flat.InSignedReach as FlatInSignedReach
 import io.cortexkit.alfonso.bridge.flat.InSignedReachVariant as FlatInSignedReachVariant
 import io.cortexkit.alfonso.bridge.flat.InSignedRecord as FlatInSignedRecord
+import io.cortexkit.alfonso.bridge.flat.InSignedRecoveryTransfer as FlatInSignedRecoveryTransfer
 import io.cortexkit.alfonso.bridge.flat.InSignedReplacesUnreadable as FlatInSignedReplacesUnreadable
 import io.cortexkit.alfonso.bridge.flat.InSignedRequest as FlatInSignedRequest
 import io.cortexkit.alfonso.bridge.flat.InSignedResource as FlatInSignedResource
@@ -63,6 +64,9 @@ import io.cortexkit.alfonso.bridge.flat.InSignedSubject as FlatInSignedSubject
 import io.cortexkit.alfonso.bridge.flat.InSignedSyncedVersion as FlatInSignedSyncedVersion
 import io.cortexkit.alfonso.bridge.flat.InSignedTakesEffect as FlatInSignedTakesEffect
 import io.cortexkit.alfonso.bridge.flat.InSignedTiming as FlatInSignedTiming
+import io.cortexkit.alfonso.bridge.flat.InSignedTransferEnd as FlatInSignedTransferEnd
+import io.cortexkit.alfonso.bridge.flat.InSignedTransferEndVariant as FlatInSignedTransferEndVariant
+import io.cortexkit.alfonso.bridge.flat.InSignedTransferNames as FlatInSignedTransferNames
 import io.cortexkit.alfonso.bridge.flat.InSignedUse as FlatInSignedUse
 import io.cortexkit.alfonso.bridge.flat.InSignedValue as FlatInSignedValue
 import io.cortexkit.alfonso.bridge.flat.InSignedValueVariant as FlatInSignedValueVariant
@@ -78,6 +82,7 @@ import io.cortexkit.alfonso.bridge.flat.InSignedWants as FlatInSignedWants
 import io.cortexkit.alfonso.bridge.flat.InSignedWantsVariant as FlatInSignedWantsVariant
 import io.cortexkit.alfonso.bridge.flat.InSignedWho as FlatInSignedWho
 import io.cortexkit.alfonso.bridge.flat.InSignedWhoVariant as FlatInSignedWhoVariant
+import io.cortexkit.alfonso.bridge.flat.PairOfI64AndI64 as FlatPairOfI64AndI64
 import io.cortexkit.alfonso.bridge.flat.PairOfTextAndInSignedValue as FlatPairOfTextAndInSignedValue
 import io.cortexkit.alfonso.bridge.signed.Ability as AbilityOfSigned
 import io.cortexkit.alfonso.bridge.signed.Applies as AppliesOfSigned
@@ -110,6 +115,7 @@ import io.cortexkit.alfonso.bridge.signed.ProgramChange as ProgramChangeOfSigned
 import io.cortexkit.alfonso.bridge.signed.ProgramFile as ProgramFileOfSigned
 import io.cortexkit.alfonso.bridge.signed.Reach as ReachOfSigned
 import io.cortexkit.alfonso.bridge.signed.Record as RecordOfSigned
+import io.cortexkit.alfonso.bridge.signed.RecoveryTransfer as RecoveryTransferOfSigned
 import io.cortexkit.alfonso.bridge.signed.ReplacesUnreadable as ReplacesUnreadableOfSigned
 import io.cortexkit.alfonso.bridge.signed.Request as RequestOfSigned
 import io.cortexkit.alfonso.bridge.signed.Resource as ResourceOfSigned
@@ -125,6 +131,8 @@ import io.cortexkit.alfonso.bridge.signed.Subject as SubjectOfSigned
 import io.cortexkit.alfonso.bridge.signed.SyncedVersion as SyncedVersionOfSigned
 import io.cortexkit.alfonso.bridge.signed.TakesEffect as TakesEffectOfSigned
 import io.cortexkit.alfonso.bridge.signed.Timing as TimingOfSigned
+import io.cortexkit.alfonso.bridge.signed.TransferEnd as TransferEndOfSigned
+import io.cortexkit.alfonso.bridge.signed.TransferNames as TransferNamesOfSigned
 import io.cortexkit.alfonso.bridge.signed.Use as UseOfSigned
 import io.cortexkit.alfonso.bridge.signed.Value as ValueOfSigned
 import io.cortexkit.alfonso.bridge.signed.Vault as VaultOfSigned
@@ -138,6 +146,38 @@ import io.cortexkit.alfonso.bridge.signed.Who as WhoOfSigned
 
 /** Each function puts one value into the buffer and returns its place there. */
 internal class SignedDownWriter(private val all: DownWriter, to: FlatBufferBuilder) : Writing(to) {
+    fun inSignedPart(from: PartOfSigned): Int = when (from) {
+        PartOfSigned.Itself -> {
+            FlatInSignedPart.startInSignedPart(to)
+            FlatInSignedPart.addVariant(to, FlatInSignedPartVariant.Itself)
+            FlatInSignedPart.endInSignedPart(to)
+        }
+        PartOfSigned.Worker -> {
+            FlatInSignedPart.startInSignedPart(to)
+            FlatInSignedPart.addVariant(to, FlatInSignedPartVariant.Worker)
+            FlatInSignedPart.endInSignedPart(to)
+        }
+        is PartOfSigned.Other -> {
+            val word = text(from.word)
+            FlatInSignedPart.startInSignedPart(to)
+            FlatInSignedPart.addVariant(to, FlatInSignedPartVariant.Other)
+            FlatInSignedPart.addWord(to, word)
+            FlatInSignedPart.endInSignedPart(to)
+        }
+    }
+
+    fun inSignedNamed(from: NamedOfSigned): Int {
+        val id = text(from.id)
+        val name = from.name?.let { text(it) } ?: 0
+        val namedBy = text(from.namedBy)
+        FlatInSignedNamed.startInSignedNamed(to)
+        FlatInSignedNamed.addId(to, id)
+        FlatInSignedNamed.addName(to, name)
+        FlatInSignedNamed.addNamedBy(to, namedBy)
+        FlatInSignedNamed.addNeedsId(to, from.needsId)
+        return FlatInSignedNamed.endInSignedNamed(to)
+    }
+
     fun inSignedWho(from: WhoOfSigned): Int = when (from) {
         is WhoOfSigned.Plugin -> {
             val name = text(from.name)
@@ -153,6 +193,19 @@ internal class SignedDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInSignedWho.addName(to, name)
             FlatInSignedWho.endInSignedWho(to)
         }
+    }
+
+    fun inSignedTransferNames(from: TransferNamesOfSigned): Int {
+        val sender = text(from.sender)
+        val senderId = text(from.senderId)
+        val receiver = text(from.receiver)
+        val receiverId = text(from.receiverId)
+        FlatInSignedTransferNames.startInSignedTransferNames(to)
+        FlatInSignedTransferNames.addSender(to, sender)
+        FlatInSignedTransferNames.addSenderId(to, senderId)
+        FlatInSignedTransferNames.addReceiver(to, receiver)
+        FlatInSignedTransferNames.addReceiverId(to, receiverId)
+        return FlatInSignedTransferNames.endInSignedTransferNames(to)
     }
 
     fun inSignedPermissionLine(from: PermissionLineOfSigned): Int {
@@ -233,18 +286,6 @@ internal class SignedDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInSignedHolder.addAutomation(to, automation)
             FlatInSignedHolder.endInSignedHolder(to)
         }
-    }
-
-    fun inSignedNamed(from: NamedOfSigned): Int {
-        val id = text(from.id)
-        val name = from.name?.let { text(it) } ?: 0
-        val namedBy = text(from.namedBy)
-        FlatInSignedNamed.startInSignedNamed(to)
-        FlatInSignedNamed.addId(to, id)
-        FlatInSignedNamed.addName(to, name)
-        FlatInSignedNamed.addNamedBy(to, namedBy)
-        FlatInSignedNamed.addNeedsId(to, from.needsId)
-        return FlatInSignedNamed.endInSignedNamed(to)
     }
 
     fun inSignedAutomation(from: AutomationOfSigned): Int {
@@ -535,6 +576,13 @@ internal class SignedDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInSignedFacts.startInSignedFacts(to)
             FlatInSignedFacts.addVariant(to, FlatInSignedFactsVariant.VaultAccess)
             FlatInSignedFacts.addVaultAccess(to, vaultAccess)
+            FlatInSignedFacts.endInSignedFacts(to)
+        }
+        is FactsOfSigned.RecoveryTransfer -> {
+            val recoveryTransfer = inSignedRecoveryTransfer(from.recoveryTransfer)
+            FlatInSignedFacts.startInSignedFacts(to)
+            FlatInSignedFacts.addVariant(to, FlatInSignedFactsVariant.RecoveryTransfer)
+            FlatInSignedFacts.addRecoveryTransfer(to, recoveryTransfer)
             FlatInSignedFacts.endInSignedFacts(to)
         }
     }
@@ -1102,6 +1150,30 @@ internal class SignedDownWriter(private val all: DownWriter, to: FlatBufferBuild
             FlatInSignedWants.addUndoable(to, from.undoable.ordinal)
             FlatInSignedWants.endInSignedWants(to)
         }
+        is WantsOfSigned.Program -> {
+            val name = text(from.name)
+            val secretVersion = text(from.secretVersion)
+            val program = text(from.program)
+            val path = text(from.path)
+            val file = from.file?.let { text(it) } ?: 0
+            val argumentLines = places(from.argumentLines) { text(it) }
+            val folder = text(from.folder)
+            val purpose = text(from.purpose)
+            val expects = text(from.expects)
+            FlatInSignedWants.startInSignedWants(to)
+            FlatInSignedWants.addVariant(to, FlatInSignedWantsVariant.Program)
+            FlatInSignedWants.addName(to, name)
+            FlatInSignedWants.addSecretVersion(to, secretVersion)
+            FlatInSignedWants.addProgram(to, program)
+            FlatInSignedWants.addPath(to, path)
+            FlatInSignedWants.addFile(to, file)
+            FlatInSignedWants.addArgumentLines(to, argumentLines)
+            FlatInSignedWants.addFolder(to, folder)
+            FlatInSignedWants.addPurpose(to, purpose)
+            FlatInSignedWants.addExpects(to, expects)
+            FlatInSignedWants.addUndoable(to, from.undoable.ordinal)
+            FlatInSignedWants.endInSignedWants(to)
+        }
         is WantsOfSigned.Ssh -> {
             val key = text(from.key)
             val keyVersion = text(from.keyVersion)
@@ -1136,26 +1208,6 @@ internal class SignedDownWriter(private val all: DownWriter, to: FlatBufferBuild
         FlatInSignedAsker.addChat(to, chat)
         FlatInSignedAsker.addChatEpoch(to, from.chatEpoch)
         return FlatInSignedAsker.endInSignedAsker(to)
-    }
-
-    fun inSignedPart(from: PartOfSigned): Int = when (from) {
-        PartOfSigned.Itself -> {
-            FlatInSignedPart.startInSignedPart(to)
-            FlatInSignedPart.addVariant(to, FlatInSignedPartVariant.Itself)
-            FlatInSignedPart.endInSignedPart(to)
-        }
-        PartOfSigned.Worker -> {
-            FlatInSignedPart.startInSignedPart(to)
-            FlatInSignedPart.addVariant(to, FlatInSignedPartVariant.Worker)
-            FlatInSignedPart.endInSignedPart(to)
-        }
-        is PartOfSigned.Other -> {
-            val word = text(from.word)
-            FlatInSignedPart.startInSignedPart(to)
-            FlatInSignedPart.addVariant(to, FlatInSignedPartVariant.Other)
-            FlatInSignedPart.addWord(to, word)
-            FlatInSignedPart.endInSignedPart(to)
-        }
     }
 
     fun inSignedVault(from: VaultOfSigned): Int {
@@ -1230,6 +1282,55 @@ internal class SignedDownWriter(private val all: DownWriter, to: FlatBufferBuild
         }
     }
 
+    fun inSignedRecoveryTransfer(from: RecoveryTransferOfSigned): Int {
+        val names = from.names?.let { inSignedTransferNames(it) } ?: 0
+        val statementSha256 = from.statementSha256?.let { text(it) } ?: 0
+        val window = from.window?.let { pairOfI64AndI64(it) } ?: 0
+        val end = from.end?.let { inSignedTransferEnd(it) } ?: 0
+        FlatInSignedRecoveryTransfer.startInSignedRecoveryTransfer(to)
+        FlatInSignedRecoveryTransfer.addState(to, from.state.ordinal)
+        FlatInSignedRecoveryTransfer.addNames(to, names)
+        FlatInSignedRecoveryTransfer.addStatementSha256(to, statementSha256)
+        FlatInSignedRecoveryTransfer.addWindow(to, window)
+        FlatInSignedRecoveryTransfer.addEnd(to, end)
+        FlatInSignedRecoveryTransfer.addListable(to, from.listable)
+        return FlatInSignedRecoveryTransfer.endInSignedRecoveryTransfer(to)
+    }
+
+    fun inSignedTransferEnd(from: TransferEndOfSigned): Int = when (from) {
+        is TransferEndOfSigned.AllowedByDevice -> {
+            val device = text(from.device.text)
+            val envelopeSha256 = text(from.envelopeSha256)
+            FlatInSignedTransferEnd.startInSignedTransferEnd(to)
+            FlatInSignedTransferEnd.addVariant(to, FlatInSignedTransferEndVariant.AllowedByDevice)
+            FlatInSignedTransferEnd.addDevice(to, device)
+            FlatInSignedTransferEnd.addEnvelopeSha256(to, envelopeSha256)
+            FlatInSignedTransferEnd.endInSignedTransferEnd(to)
+        }
+        is TransferEndOfSigned.AllowedAtComputer -> {
+            val envelopeSha256 = text(from.envelopeSha256)
+            FlatInSignedTransferEnd.startInSignedTransferEnd(to)
+            FlatInSignedTransferEnd.addVariant(to, FlatInSignedTransferEndVariant.AllowedAtComputer)
+            FlatInSignedTransferEnd.addEnvelopeSha256(to, envelopeSha256)
+            FlatInSignedTransferEnd.endInSignedTransferEnd(to)
+        }
+        TransferEndOfSigned.Declined -> {
+            FlatInSignedTransferEnd.startInSignedTransferEnd(to)
+            FlatInSignedTransferEnd.addVariant(to, FlatInSignedTransferEndVariant.Declined)
+            FlatInSignedTransferEnd.endInSignedTransferEnd(to)
+        }
+        TransferEndOfSigned.Withdrawn -> {
+            FlatInSignedTransferEnd.startInSignedTransferEnd(to)
+            FlatInSignedTransferEnd.addVariant(to, FlatInSignedTransferEndVariant.Withdrawn)
+            FlatInSignedTransferEnd.endInSignedTransferEnd(to)
+        }
+        TransferEndOfSigned.Expired -> {
+            FlatInSignedTransferEnd.startInSignedTransferEnd(to)
+            FlatInSignedTransferEnd.addVariant(to, FlatInSignedTransferEndVariant.Expired)
+            FlatInSignedTransferEnd.endInSignedTransferEnd(to)
+        }
+    }
+
     fun inSignedChoice(from: ChoiceOfSigned): Int {
         val id = text(from.id)
         val lasts = from.lasts?.let { inSignedLasts(it) } ?: 0
@@ -1283,6 +1384,13 @@ internal class SignedDownWriter(private val all: DownWriter, to: FlatBufferBuild
         FlatInSignedSyncedVersion.addItemId(to, itemId)
         FlatInSignedSyncedVersion.addVersion(to, from.version)
         return FlatInSignedSyncedVersion.endInSignedSyncedVersion(to)
+    }
+
+    private fun pairOfI64AndI64(from: Pair<Long, Long>): Int {
+        FlatPairOfI64AndI64.startPairOfI64AndI64(to)
+        FlatPairOfI64AndI64.addFirst(to, from.first)
+        FlatPairOfI64AndI64.addSecond(to, from.second)
+        return FlatPairOfI64AndI64.endPairOfI64AndI64(to)
     }
 
     private fun pairOfTextAndInSignedValue(from: Pair<String, ValueOfSigned>): Int {

@@ -1,0 +1,11 @@
+button “Settings”  789,34 44x44
+heading “Set up your computer”  147.7,92 232x30
+    147.7,92 232x30 Set up your computer
+text “Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit.”  147.7,136 556x46
+    147.7,136 556x46 in 2 lines Alfonso runs on your own computer, with macOS, Windows or Linux. On that computer, go to cortexkit.io/install and install CortexKit.
+button “Share the link”  141.7,198 568x52
+    376,213.7 99.7x21 Share the link
+button “Copy the link”  141.7,260 568x39
+    379,275.7 93.7x21 Copy the link
+button “Sign out”  141.7,301 568x52
+    396,316.7 59.7x21 Sign out

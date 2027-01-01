@@ -1,0 +1,40 @@
+heading “Juniper asks, On studio”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “Juniper wants to run restic on studio”  30,104 300x50
+    30,104 300x50 in 2 lines Juniper wants to run restic on studio
+text “restic gets the password named “Garden backup”. CortexKit can’t check what restic does with it.”  30,159 300x60
+    30,159 300x60 in 3 lines restic gets the password named “Garden backup”. CortexKit can’t check what restic does with it.
+text “Expires in 9 min”  30,224 300x28
+    57,228 273x20 Expires in 9 min
+text “Program”  32,290 49.7x18
+    32,290 49.7x18 Program
+text “/opt/homebrew/bin/restic”  32,308 176x19
+    32,308 176x19 /opt/homebrew/bin/restic
+text “Actual program file”  32,341 109.3x18
+    32,341 109.3x18 Actual program file
+text “/opt/homebrew/Cellar/restic/0.20.0/bin/restic”  32,359 296x38
+    32,359 296x38 in 2 lines /opt/homebrew/Cellar/restic/0.20.0/bin/restic
+text “Arguments”  32,411 64x18
+    32,411 64x18 Arguments
+text “backup”  32,433 44x19
+    32,433 44x19 backup
+text “"/Users/mila/Garden notes"”  32,456 190.7x19
+    32,456 190.7x19 "/Users/mila/Garden notes"
+text “Folder”  32,489 36.3x18
+    32,489 36.3x18 Folder
+text “/Users/mila”  32,507 80.7x19
+    32,507 80.7x19 /Users/mila
+text “Computer”  32,540 57.3x18
+    32,540 57.3x18 Computer
+text “studio”  32,558 44.3x23
+    32,558 44.3x23 studio
+text “Why, in Juniper’s words”  32,621 134.7x7
+    32,621 134.7x18 Why, in Juniper’s words
+text “Scroll to the end to see what you allow.”  24,630 312x28
+    51,634 285x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

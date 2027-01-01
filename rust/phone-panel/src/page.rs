@@ -2,6 +2,8 @@
 
 use std::sync::Arc;
 
+use phone_causes::Sentence;
+
 use crate::answers::NotChanged;
 use crate::choice::STANDARD;
 use crate::models::Empty;
@@ -15,11 +17,80 @@ pub struct Page {
     pub stands_in: Option<StandsIn>,
     /// The one quiet line below that.
     pub below: Below,
+    /// A waiting change, in the place of the quiet line.
+    pub change: Option<ChangeRow>,
+    /// The open question about changing the model.
+    pub sheet: Option<ChangeSheet>,
     /// The list, also while it isn't open, so that it's there at once.
     pub list: List,
     /// The computer has said all of this since the panel was opened, and nothing more is asked. Names of models can still come. **The
     /// screen shows nothing for it.** It's for whoever has to know that this isn't what was known before.
     pub is_current: bool,
+}
+
+/// Identifies what the person saw, not just which button they pressed.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct DecisionId(pub u64);
+
+/// An accepted change that has not taken effect.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChangeRow {
+    /// What this row was made from.
+    pub seen: DecisionId,
+    /// What it says when read or spoken.
+    pub text: Sentence,
+    /// The change was tried and didn't happen.
+    pub problem: bool,
+    /// The direct action for a screen reader.
+    pub keep: Sentence,
+}
+
+/// The words and actions of the open question.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChangeSheet {
+    /// The version of the question that was drawn, including its costs.
+    pub seen: DecisionId,
+    /// The question or the state of a waiting change.
+    pub title: Sentence,
+    /// Lines shared by the offered actions.
+    pub lines: Vec<ChangeLine>,
+    /// The actions in the order they are shown.
+    pub buttons: Vec<ChangeButton>,
+}
+
+/// A line in the model change sheet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChangeLine {
+    /// What the person reads or hears.
+    pub says: Sentence,
+    /// How to mark the line.
+    pub kind: ChangeLineKind,
+}
+
+/// The mark beside a line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChangeLineKind {
+    /// A reading is in progress.
+    Reading,
+    /// The current model is held by a limit.
+    Holds,
+    /// A model or the reading is unavailable, or a change failed.
+    Problem,
+    /// A consequence of applying the change.
+    Cost,
+}
+
+/// One action in the open question.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ChangeButton {
+    /// The id the screen gives back.
+    pub id: Arc<str>,
+    /// What the button says.
+    pub title: Sentence,
+    /// The consequences or explanations for this action alone.
+    pub below: Vec<Sentence>,
+    /// Whether this action is filled.
+    pub filled: bool,
 }
 
 /// The line of the model.

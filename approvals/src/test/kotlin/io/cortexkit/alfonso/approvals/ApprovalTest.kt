@@ -56,6 +56,10 @@ import io.cortexkit.alfonso.bridge.approval.Version
 import io.cortexkit.alfonso.bridge.approval.Who
 import io.cortexkit.alfonso.bridge.approvalwords.Covers
 import io.cortexkit.alfonso.bridge.approvalwords.SpendsFor
+import io.cortexkit.alfonso.bridge.approvalwords.VaultHoldWords
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.signed.PermissionLine
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.words.Means
@@ -64,11 +68,11 @@ import org.junit.Test
 
 @OptIn(androidx.compose.ui.test.ExperimentalTestApi::class)
 class ApprovalTest : AllowingTest() {
-    private val faces = { id: String -> Face("$id.png", null).takeIf { id != "agent_ember" } }
+    private val faces = { id: String -> Face("$id.png", null) }
 
     @androidx.compose.runtime.Composable
-    private fun Shown(page: Page, text: OpenedText? = null, does: (OnApproval) -> Unit = {}, goes: (ToApproval) -> Unit = {}) =
-        ApprovalScreen(page, text, juniperFace, Means.Fingerprint, faces, does, goes, fixtureWords(page))
+    private fun Shown(page: Page, text: OpenedText? = null, does: (OnApproval) -> Unit = {}, goes: (ToApproval) -> Unit = {}, vaultHold: VaultHoldWords? = null) =
+        ApprovalScreen(page, text, juniperFace, Means.Fingerprint, faces, does, goes, fixtureWords(page), vaultHold = vaultHold)
 
     /** Drawn once before, because only then the page knows whether its end is in sight, and what stands at its foot. */
     private fun looks(name: String, page: Page, text: OpenedText? = null, on: List<Display> = listOf(Display.Light)) = looks(name, on, before = { draw() }) { Shown(page, text) }
@@ -201,6 +205,9 @@ class ApprovalTest : AllowingTest() {
     @Test fun `escape after the first tap`() = looks("85-escape-armed", before = { toTheEnd() }) { Shown(escape(isTicked = true, isArmed = true)) }
     @Test fun `escape with programs that nobody sees`() = looks("escape-hidden", listOf(Display.Long)) { Shown(escape(are = ProgramsAre.NotVisible)) }
     @Test fun `an everyday yes`() = looks("196-site", site)
+
+    /** What the headline names already doesn't stand below it once more. */
+    @Test fun `a headline that names the app`() = looks("196-app", editor)
     @Test fun `mail for good`() = looks("197-mail-for-good", mailForGood)
     @Test fun `fonsos to tick`() = looks("198-ticks", pickingRows(wasRead = true), on = listOf(Display.Light, Display.Large))
     @Test fun `ticks before their end`() = looks("ticks-to-the-end", pickingRows(wasRead = false))
@@ -222,7 +229,7 @@ class ApprovalTest : AllowingTest() {
     @Test fun `a permission`() = looks("permission", grant)
     @Test fun `an automation`() = looks("flow", listOf(Display.Long)) { Shown(flow) }
     @Test fun `access to the vault`() = looks("vault-access", access)
-    @Test fun `changed settings`() = looks("214-settings", settings())
+    @Test fun `changed settings`() = looks("214-settings", settings(), on = Display.all)
     @Test fun `settings and one more`() = looks("215-settings-more", settings(Line.Replaced))
     @Test fun `something newer`() = looks("31-newer", newer)
 
@@ -240,8 +247,14 @@ class ApprovalTest : AllowingTest() {
             screen({ Shown(before.copy(line = Line.NoCheck(check))) }) { onNodeWithText(words, substring = true).assertExists() }
         }
     }
-    @Test fun `a word at the vault first`() =
-        looks("vault-word", sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.VaultWantsAWord("5f1c 22aa 90be")))) })
+    @Test fun `a word at the vault first`() = looks("vault-word", before = { draw() }) {
+        val phone = "5f1c 22aa 90be"
+        val page = sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.VaultWantsAWord(phone)))) }
+        val text = "Confirm this phone on studio first. Until then, its secrets can’t be used from this phone. " +
+            "On studio, open Computers and allow vault use for this phone, or run the command below."
+        val words = VaultHoldWords(Sentence(Language.English, listOf(Piece.Words(text))), "ck callosum vault-hold clear $phone")
+        Shown(page, vaultHold = words)
+    }
     @Test fun `choices that can't be given`() = looks("pale", mailForGood.copy(options = mailForGood.options.map { if (it.signs == null) it else it.copy(pale = Pale.ComputerTooOld, isReady = false) }))
     @Test fun `just now`() = looks("line-changed", site2.copy(line = Line.Changed))
     @Test fun checking() = looks("checking", site2.copy(state = State.Checking("once"), options = emptyList()))
@@ -391,10 +404,10 @@ class ApprovalTest : AllowingTest() {
         val heard = ArrayList<OnApproval>()
         screen({ Shown(sudo(command = longCommand()), does = { heard += it }) }) {
             draw()
-            onNodeWithText("fingerprint", substring = true).assertDoesNotExist()
+            onNodeWithText("Allow once").assertDoesNotExist()
             onNodeWithText("Decline").assertIsDisplayed()
             scrollsToAllow()
-            onNodeWithText("fingerprint", substring = true).performTouchInput { click() }
+            onNodeWithText("Allow once").performTouchInput { click() }
             assertEquals(listOf<OnApproval>(OnApproval.Allow(Allow(Version(1), "once", listOf("r1")))), heard)
         }
     }
@@ -436,7 +449,7 @@ class ApprovalTest : AllowingTest() {
         screen({ Shown(secrets(), does = { heard += it }) }) {
             onNodeWithContentDescription("tide-table").performTouchInput { click() }
             onNodeWithText("For a day").performTouchInput { click() }
-            onNodeWithText("Allow both with your fingerprint").performTouchInput { click() }
+            onNodeWithText("Allow both").performTouchInput { click() }
             onNodeWithText("Decline").performTouchInput { click() }
             assertEquals(
                 listOf(
@@ -506,7 +519,7 @@ class ApprovalTest : AllowingTest() {
 
     @Test
     fun `the exact values of settings are one press away`() {
-        screen({ Shown(settings()) }) {
+        screen({ Shown(settings()) }, Display.Long) {
             onNodeWithText("/clock/interval_minutes").assertDoesNotExist()
             onNodeWithText("Exact values").performTouchInput { click() }
             waitForIdle()
@@ -552,7 +565,11 @@ class ApprovalTest : AllowingTest() {
         screen({ Shown(sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.NoScreenLock))) }, goes = { heard += it }) }) {
             onNodeWithText("Open settings").performTouchInput { click() }
         }
-        screen({ Shown(sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.VaultWantsAWord("ab")))) }, goes = { heard += it }) }) {
+        val held = sudo().let { it.copy(signed = it.signed!!.copy(yes = null, noYes = NoYes.NotHere(NotHere.VaultWantsAWord("ab")))) }
+        val text = "Confirm this phone on studio first."
+        val vaultHold = VaultHoldWords(Sentence(Language.English, listOf(Piece.Words(text))), "ck callosum vault-hold clear ab")
+        screen({ Shown(held, goes = { heard += it }, vaultHold = vaultHold) }) {
+            onNodeWithText(text).assertExists()
             onNodeWithText("Copy").performTouchInput { click() }
         }
         assertEquals(listOf(ToApproval.Newer("el_2"), ToApproval.Close, ToApproval.Permissions, ToApproval.LockSettings, ToApproval.Copy("ck callosum vault-hold clear ab")), heard)

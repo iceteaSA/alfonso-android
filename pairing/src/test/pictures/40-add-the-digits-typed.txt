@@ -1,0 +1,11 @@
+sheet “Add a computer”  0,64 360x756
+heading “Add a computer”  34,110 292x25
+    34,110 292x25 Add a computer
+text “Type the 12 digits that the new computer shows.”, is said when it changes  34,142 292x46
+    34,142 292x46 in 2 lines Type the 12 digits that the new computer shows.
+field “Type the 12 digits that the new computer shows., 4711 8302 5519”  16,216 328x62
+    16,216 212x34 4711 8302 5519
+button “Continue”, is said when it changes  16,662 328x52
+    147.7,677.7 64.7x21 Continue
+button “Cancel”, is said when it changes  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

@@ -110,6 +110,14 @@ sealed interface Tap {
         val on: Boolean,
     ) : Tap
 
+    /** Whether a checked ability may also make changes. */
+    data class AbilityChanges(
+        /** The ability whose access is being edited. */
+        val id: String,
+        /** The person wants to allow changes in the places they chose. */
+        val on: Boolean,
+    ) : Tap
+
     /** Something in a list of an ability. */
     data class Pick(
         /** The ability. */

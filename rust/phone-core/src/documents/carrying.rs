@@ -4,15 +4,16 @@ use std::collections::BTreeMap;
 use std::path::PathBuf;
 use std::sync::Arc;
 
+use phone_chat::phone_display::Opens as FileOrThing;
 use phone_chat::{AllOf, FileKey, FileOpens, RowCopy};
 use phone_documents::{Chat, Kind, Opening, Row, Source, Within};
 use phone_notes::Document;
 use phone_question::{Attachment, Opens, QuestionText};
-use phone_views::{ChatOf, ComputerKey, QuestionId};
+use phone_views::{ChatOf, ComputerKey, QuestionId, ReadDocument};
 use phone_words::Target;
 
 use super::in_rooms::InTheRoom;
-use super::joined::{Whole, computer_of};
+use super::joined::{InCall, Whole, computer_of};
 use super::{
     Bench, Documenting, LinkIn, OnDocument, OpenDocument, RowShows, RowsNews, ShownVersion,
 };
@@ -33,6 +34,9 @@ pub(crate) struct Papers {
     revision: u64,
     /// The notes were told this version last, on this page of theirs.
     said: Option<(PageNumber, ShownVersion)>,
+    question: Option<QuestionId>,
+    attachment: Option<(PageNumber, ReadDocument)>,
+    shown_attachment: Option<PageNumber>,
     /// How often the messages had changed when their photos were last looked at.
     photos_of: Option<u64>,
     /// The links in the posts of the room that is shown.
@@ -48,6 +52,9 @@ impl Papers {
             colors,
             revision: 0,
             said: None,
+            question: None,
+            attachment: None,
+            shown_attachment: None,
             photos_of: None,
             in_the_room: InTheRoom::default(),
             shown_rows: Vec::new(),
@@ -166,7 +173,24 @@ impl Work {
             } => words.clone(),
             _ => None,
         };
+        let in_call = match &open {
+            OpenDocument::InCall { opens, .. } => match &**opens {
+                FileOrThing::File { file, spot } => Some(InCall {
+                    folder: file.folder.clone(),
+                    spot: spot.clone(),
+                }),
+                _ => return Err(Refused::Malformed),
+            },
+            _ => None,
+        };
         let opening = self.opening_of(open)?;
+        let question = match &opening.within {
+            Within::Question(question) => Some(QuestionId::from(question.as_ref())),
+            _ => None,
+        };
+        let attachment = question.as_ref().and_then(|question| {
+            self.question_attachment(question, &opening.source, noted.as_ref())
+        });
         let are_its_notes = (self.doing.as_ref())
             .and_then(|doing| doing.noted_document())
             .is_some_and(|its| Some(&its) == noted.as_ref() || self.is_it(&its, &opening.source));
@@ -179,9 +203,12 @@ impl Work {
         let number = doing.number_for_a_page();
         self.looks_at(View::Document, now);
         self.papers.said = None;
+        self.papers.question = question;
+        self.papers.attachment = attachment.map(|attachment| (number, attachment));
+        self.papers.shown_attachment = None;
         self.papers
             .documenting
-            .opens(number, opening, words, now.now());
+            .opens(number, opening, words, in_call, now.now());
         Ok(())
     }
 
@@ -194,6 +221,9 @@ impl Work {
         let number = doing.number_for_a_page();
         self.looks_at(View::Document, now);
         self.papers.said = None;
+        self.papers.question = None;
+        self.papers.attachment = None;
+        self.papers.shown_attachment = None;
         (self.papers.documenting).opens_whole(number, whole, now.now());
         Ok(())
     }
@@ -242,7 +272,64 @@ impl Work {
 
     /// The person looks at something that has nothing to do with the open document.
     pub(crate) fn closes_the_document(&mut self, now: Time) {
+        self.papers.question = None;
+        self.papers.attachment = None;
+        self.papers.shown_attachment = None;
         self.papers.documenting.closes(now.now());
+    }
+
+    fn question_attachment(
+        &self,
+        question: &QuestionId,
+        source: &Source,
+        noted: Option<&Document>,
+    ) -> Option<ReadDocument> {
+        let Source::Artifact { id, .. } = source else {
+            return None;
+        };
+        let from_page = self
+            .doing
+            .as_ref()
+            .and_then(|doing| doing.asking_fonso(question));
+        let from_list = self
+            .meeting
+            .as_ref()
+            .and_then(|meeting| meeting.asking_fonso(question));
+        let fonso = from_page.or(from_list).cloned().or_else(|| {
+            let doing = self.doing.as_ref()?;
+            let noted = noted?;
+            (doing.noted_document().as_ref() == Some(noted)).then_some(())?;
+            Some(doing.open_review()?.fonso)
+        })?;
+        Some(ReadDocument {
+            fonso,
+            question: question.clone(),
+            artifact: id.to_string(),
+        })
+    }
+
+    pub(crate) fn open_question_document(&self) -> Option<&ReadDocument> {
+        let (number, attachment) = self.papers.attachment.as_ref()?;
+        (self.review_view_is_in_front(&View::Document)
+            && self.papers.shown_attachment == Some(*number)
+            && self.papers.documenting.ready_for_a_read() == Some(*number))
+        .then_some(attachment)
+    }
+
+    pub(crate) fn notes_are_on_the_document(&self) -> bool {
+        let noted = self.doing.as_ref().and_then(|doing| doing.noted_document());
+        noted
+            .as_ref()
+            .zip(self.papers.documenting.source())
+            .is_some_and(|(noted, source)| {
+                if let (Document::Attachment { question, .. }, Some(open)) =
+                    (noted, &self.papers.question)
+                    && question != open
+                {
+                    return false;
+                }
+                self.is_it(noted, source)
+            })
     }
 
     /// Where the document lies.
@@ -346,6 +433,22 @@ impl Work {
                     name: name.map(Into::into),
                     mime: mime.map(Into::into),
                     ..bare(source, Within::Chat(chat))
+                }
+            }
+            OpenDocument::InCall { page, opens } => {
+                let FileOrThing::File { file, spot } = *opens else {
+                    return Err(Refused::Malformed);
+                };
+                let chatting = self.chats.chatting.as_ref();
+                let chat = chatting.and_then(|chatting| chatting.chat_with_file(page, &file));
+                let source = Source::File {
+                    computer: chat.ok_or(Refused::Gone)?.computer,
+                    path: file.path.into(),
+                };
+                Opening {
+                    // With a line, Markdown and pages of the web are shown as the text that they are, too. The call speaks of lines.
+                    line: Some(spot.map_or(1, |spot| spot.line)),
+                    ..bare(source, Within::Elsewhere)
                 }
             }
             // It has a way of its own, because it lies nowhere.
@@ -511,12 +614,28 @@ impl Work {
     }
 
     /// The next batch of the open document, if the app has fetched the last one.
-    pub(crate) fn hand_out_the_document(&mut self) {
+    pub(crate) fn hand_out_the_document(&mut self) -> bool {
+        let in_front = self.review_view_is_in_front(&View::Document);
         let papers = &mut self.papers;
+        let ready = papers.attachment.as_ref().and_then(|(number, _)| {
+            (in_front
+                && papers.shown_attachment != Some(*number)
+                && papers.documenting.ready_for_a_read() == Some(*number))
+            .then_some(*number)
+        });
+        if ready.is_some() && self.shared.has_room(&View::Document) {
+            // A finished batch handed out in the background doesn't count as having shown the document.
+            papers.documenting.shows_again();
+        }
+        let mut showed_attachment = false;
         if papers.documenting.has_news()
             && self.shared.has_room(&View::Document)
             && let Some(news) = papers.documenting.take_news()
         {
+            if ready == Some(news.number) {
+                papers.shown_attachment = ready;
+                showed_attachment = true;
+            }
             papers.revision += 1;
             self.shared.tell(Batch {
                 view: View::Document,
@@ -525,6 +644,7 @@ impl Work {
             });
         }
         papers.documenting.rest();
+        showed_attachment
     }
 }
 

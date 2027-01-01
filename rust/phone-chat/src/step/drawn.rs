@@ -12,8 +12,8 @@ use alfonso_chat::list::thing;
 use alfonso_chat::rows::items::{CallCard, Item};
 use alfonso_chat::rows::steps::Thing;
 use phone_display::{
-    CanOpen, ChatId, Form, Media, Needs, Opens, Page, PageCall, PageCard, Rest, ToolCall,
-    WordContext,
+    CanOpen, ChatId, FileReader, Form, Media, Needs, Opens, Page, PageCall, PageCard, Rest,
+    ToolCall, WordContext,
 };
 use serde_json::{Value, json};
 
@@ -101,6 +101,7 @@ pub(super) struct Told {
     fonsos: Arc<BTreeSet<String>>,
     shells: BTreeSet<String>,
     works: Arc<BTreeSet<String>>,
+    files: FileReader,
     /// How what the page reads beside the call stands, and how often its command has printed something.
     beside: u64,
     rest: Rest,
@@ -115,13 +116,15 @@ pub(super) struct Told {
 }
 
 /// What a chat has to say around a step.
-#[derive(Clone, Copy)]
+#[derive(Clone)]
 pub(crate) struct Around<'a> {
     pub chat: &'a ChatId,
     /// All Fonsos whose page the app can open.
     pub fonsos: &'a Arc<BTreeSet<String>>,
     /// The pieces of work that the app can show of the chat's Fonso.
     pub works: &'a Arc<BTreeSet<String>>,
+    /// Whether the computer of the chat gives files to this phone.
+    pub files: FileReader,
     /// What the phone calls all Fonsos that it knows.
     pub names: &'a Arc<HashMap<String, String>>,
     pub words: Option<&'a WordContext>,
@@ -385,6 +388,7 @@ impl Steps {
             fonsos: around.fonsos.clone(),
             shells: self.shells.all().map(|shell| shell.task.clone()).collect(),
             works: around.works.clone(),
+            files: around.files.clone(),
             beside: shown.beside.version,
             rest,
             live: shown.prints_for_the_page(),
@@ -444,6 +448,7 @@ impl Steps {
                 fonsos: (*told.fonsos).clone(),
                 shells: told.shells.clone(),
                 works: shown.works.clone(),
+                files: told.files.clone(),
             }),
             words: told.words.clone(),
             rest: told.rest,

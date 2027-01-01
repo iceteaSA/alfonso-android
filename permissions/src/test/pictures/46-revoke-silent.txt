@@ -1,18 +1,18 @@
-sheet “Revoke this permission?”  0,379 360x441
-heading “Revoke this permission?”  22,405 208x25
-    22,405 208x25 Revoke this permission?
-text “For: Juniper”  22,437 79.3x22
-    22,437 79.3x22 For: Juniper
-text “The key for the printer’s website”  32,489 231.3x21
-    32,489 231.3x21 The key for the printer’s website
-text “Use it to order prints”  32,510 126x20
-    32,510 126x20 Use it to order prints
-text “Juniper will have to ask again.”  22,556 185.7x20
-    22,556 185.7x20 Juniper will have to ask again.
-text “Still allowed on studio, which can’t be reached.”  22,582 287x20
-    22,582 287x20 Still allowed on studio, which can’t be reached.
-text “Also allowed on work-mac · 5c0e91ab, which this phone isn’t paired with. Revoke it there.”  22,608 316x40
-    22,608 316x40 in 2 lines Also allowed on work-mac · 5c0e91ab, which this phone isn’t paired with. Revoke it there.
+sheet “Revoke this permission?”  0,359 360x461
+heading “Revoke this permission?”  22,385 208x25
+    22,385 208x25 Revoke this permission?
+text “For: Juniper”  22,417 79.3x22
+    22,417 79.3x22 For: Juniper
+text “The key for the printer’s website”  32,469 231.3x21
+    32,469 231.3x21 The key for the printer’s website
+text “Use it to order prints”  32,490 126x20
+    32,490 126x20 Use it to order prints
+text “Juniper will have to ask again.”  22,536 185.7x20
+    22,536 185.7x20 Juniper will have to ask again.
+text “Still allowed on studio, which can’t be reached.”  22,562 287x20
+    22,562 287x20 Still allowed on studio, which can’t be reached.
+text “work-mac · 5c0e91ab: Also allowed, as far as the other computers know · That computer isn’t paired with this phone. Revoke it there.”  22,588 316x60
+    22,588 316x60 in 3 lines work-mac · 5c0e91ab: Also allowed, as far as the other computers know · That computer isn’t paired with this phone. Revoke it there.
 button “Revoke on home-pc”  16,662 328x52
     108.3,677.7 143.3x21 Revoke on home-pc
 button “Cancel”  16,724 328x52

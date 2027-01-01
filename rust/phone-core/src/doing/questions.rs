@@ -42,6 +42,10 @@ pub(super) struct Questions {
     /// The app is in the back.
     pub in_back: bool,
     pub has_news: bool,
+    pub review_seen: Option<std::sync::Arc<phone_views::ReviewSeen>>,
+    /// The reply kept visible for the rest of the same question opening.
+    pub shown_review: Option<(PageNumber, phone_views::ReadReview)>,
+    pub(super) review_page_in_front: bool,
 }
 
 /// A page for which something still has to be read from the storage.
@@ -116,6 +120,9 @@ impl Questions {
             is_unlocked: false,
             in_back,
             has_news: false,
+            review_seen: None,
+            shown_review: None,
+            review_page_in_front: false,
         }
     }
 
@@ -222,6 +229,32 @@ impl Questions {
 }
 
 impl Doing {
+    pub fn review_seen(&mut self, seen: std::sync::Arc<phone_views::ReviewSeen>) {
+        self.questions.review_seen = Some(seen);
+        self.questions.has_news = true;
+    }
+
+    pub fn question_is_in_front(&mut self, in_front: bool) {
+        if in_front && !self.questions.review_page_in_front {
+            self.questions.has_news |= self.questions.page().is_some();
+        }
+        self.questions.review_page_in_front = in_front;
+    }
+
+    pub fn shown_question_review(&self) -> Option<&phone_views::ReadReview> {
+        let (page, review) = self.questions.shown_review.as_ref()?;
+        (self.questions.number() == Some(*page)).then_some(review)
+    }
+
+    pub fn asking_fonso(&self, id: &QuestionId) -> Option<&FonsoId> {
+        self.questions
+            .machines
+            .iter()
+            .find(|it| it.id == *id)?
+            .question
+            .asking_fonso()
+    }
+
     // Opening and closing
 
     pub(super) fn opens_question(
@@ -590,7 +623,7 @@ impl Doing {
         let record = match &end {
             TapEnd::Recorded(phone_question::Recorded::Question(record)) => Some(record),
             TapEnd::Refused { record, .. } | TapEnd::Unknown { record } => record.as_ref(),
-            TapEnd::Recorded(_) | TapEnd::NotSent(_) => None,
+            TapEnd::Recorded(_) | TapEnd::NotSent(_) | TapEnd::AgainBlocked(_) => None,
         };
         if let Some(record) = record.cloned() {
             machine.learns(record.get());
@@ -682,8 +715,11 @@ impl Doing {
             } else {
                 computer.reach
             },
-            // Nobody says which operations a computer offers. A refusal takes the offer back.
-            offers: Offers::ALL,
+            offers: Offers {
+                reopen: computer.reopen,
+                park_closed: computer.park_closed,
+                ..Offers::ALL
+            },
         });
         Around {
             computers: computers.collect(),

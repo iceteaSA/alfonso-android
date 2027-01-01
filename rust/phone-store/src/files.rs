@@ -123,7 +123,7 @@ pub struct KeptFile {
     pub owner: FileOwner,
     /// The file.
     pub file: SentFile,
-    /// What is known of its upload, in the form of `phone-files`. A draft never has one.
+    /// The upload history encoded by `chat-files`. A draft never has one.
     pub upload: Option<Vec<u8>>,
 }
 
@@ -134,7 +134,7 @@ pub enum FileChange<'a> {
     Upload {
         /// The file's id.
         file: &'a str,
-        /// What is kept, in the form of `phone-files`.
+        /// The upload history encoded by `chat-files`.
         upload: &'a [u8],
     },
     /// A smaller photo takes the place of the one that the line has named.
@@ -348,6 +348,15 @@ impl Sent {
         &self,
         change: impl Fn(&Transaction) -> Result<Vec<String>, Error>,
     ) -> Result<(), Error> {
+        self.write_and_free_before_commit(change, |_| Ok(()))
+    }
+
+    /// Run the last statement after counting file references, still in the same transaction.
+    pub(crate) fn write_and_free_before_commit(
+        &self,
+        change: impl Fn(&Transaction) -> Result<Vec<String>, Error>,
+        finish: impl Fn(&Transaction) -> Result<(), Error>,
+    ) -> Result<(), Error> {
         let freed = self.write(|transaction| {
             let mut seen = HashSet::new();
             let mut freed = Vec::new();
@@ -358,6 +367,7 @@ impl Sent {
                     freed.push(name);
                 }
             }
+            finish(transaction)?;
             Ok(freed)
         })?;
         lock(&self.freed).extend(freed);
@@ -418,6 +428,28 @@ pub(crate) fn take_from_share(
         )?;
         if taken != 1 {
             return Err(missing());
+        }
+    }
+    Ok(())
+}
+
+/// A message from another store takes staged files, not files that already belong to a draft or message.
+pub(crate) fn take_staged(
+    transaction: &Transaction,
+    message: &str,
+    brought: &str,
+    files: &[&str],
+) -> Result<(), Error> {
+    for (position, file) in (0_i64..).zip(files) {
+        let taken = transaction.execute(
+            "UPDATE message_files SET kind = 'message', owner = ?1, position = ?2
+             WHERE id = ?3 AND kind = 'staged' AND owner = ?4",
+            params![message, position, file, brought],
+        )?;
+        if taken != 1 {
+            return Err(Error::System(
+                "a file of the imported message isn't staged".into(),
+            ));
         }
     }
     Ok(())

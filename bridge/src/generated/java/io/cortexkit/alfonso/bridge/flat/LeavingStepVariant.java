@@ -6,11 +6,13 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class LeavingStepVariant {
   private LeavingStepVariant() { }
   public static final int Asks = 0;
-  public static final int UnderWay = 1;
-  public static final int Refused = 2;
-  public static final int NotConfirmed = 3;
+  public static final int Checking = 1;
+  public static final int Reviewed = 2;
+  public static final int UnderWay = 3;
+  public static final int Refused = 4;
+  public static final int NotConfirmed = 5;
 
-  public static final String[] names = { "Asks", "UnderWay", "Refused", "NotConfirmed", };
+  public static final String[] names = { "Asks", "Checking", "Reviewed", "UnderWay", "Refused", "NotConfirmed", };
 
   public static String name(int e) { return names[e]; }
 }

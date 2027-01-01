@@ -117,11 +117,8 @@ fun MessageBar(
                     when (instead) {
                         null -> Unit
                         Instead.Closed -> BarWords(say(R.string.room_cant_post))
-                        Instead.MicrophoneOff -> BarWords(say(VoiceWords.micOff())) {
-                            QuietButton(say(VoiceWords.okLabel())) { does(OnBar.LeavesMicrophoneOff) }
-                            SmallButton(say(VoiceWords.settingsLabel()), { does(OnBar.OpensSettings) }, look = ButtonLook.Dark)
-                        }
-                        Instead.Voice -> Spoken(page, levels, does, troubleActions)
+                        Instead.MicrophoneOff -> MicrophoneOff(does)
+                        Instead.Voice -> Spoken(SpokenPage(page.strip, page.offers, page.trouble, page.held, to.computer), levels, does, troubleActions)
                         Instead.Command -> InField(page.card!!, to, does)
                     }
                 }
@@ -236,11 +233,18 @@ internal fun Above.sentence(computer: ComputerName?, fonso: String?): Sentence? 
     }
 }
 
+/** The person has said no to the microphone for good, and only Android's settings help. */
+@Composable
+internal fun MicrophoneOff(does: (OnBar.OnStrip) -> Unit) = BarWords(say(VoiceWords.micOff())) {
+    QuietButton(say(VoiceWords.okLabel())) { does(OnBar.LeavesMicrophoneOff) }
+    SmallButton(say(VoiceWords.settingsLabel()), { does(OnBar.OpensSettings) }, look = ButtonLook.Dark)
+}
+
 /** What stands in the field while something was said for it that isn't text yet. */
 @Composable
-private fun Spoken(page: BarPage, levels: Levels, does: (OnBar) -> Unit, troubleActions: TroubleActions?) {
+internal fun Spoken(page: SpokenPage, levels: Levels, does: (OnBar.OnStrip) -> Unit, troubleActions: TroubleActions?) {
     val strip = page.strip ?: return
-    val computer = page.to.computer
+    val computer = page.computer
     val said = if (strip is Strip.Failed) null else timed(isSteady = true) { now -> VoiceWords.stripSpoken(strip, now, computer) }
     when (strip) {
         is Strip.Recording -> {
@@ -263,8 +267,8 @@ private fun Spoken(page: BarPage, levels: Levels, does: (OnBar) -> Unit, trouble
 
 /** The person decides what becomes of a recording. */
 @Composable
-private fun Waits(strip: Strip, recording: io.cortexkit.alfonso.bridge.voice.RecordingId, page: BarPage, said: Words?, does: (OnBar) -> Unit, troubleActions: TroubleActions?) {
-    val failure = (strip as? Strip.Failed)?.let { VoiceWords.failure(it.failure, page.to.computer, page.trouble) }
+private fun Waits(strip: Strip, recording: io.cortexkit.alfonso.bridge.voice.RecordingId, page: SpokenPage, said: Words?, does: (OnBar.OnStrip) -> Unit, troubleActions: TroubleActions?) {
+    val failure = (strip as? Strip.Failed)?.let { VoiceWords.failure(it.failure, page.computer, page.trouble) }
     val trouble = (failure as? VoiceWords.FailureText.Cause)?.trouble
     val buttons: @Composable () -> Unit = {
         VoiceWords.secondaryButton(strip)?.let { QuietButton(say(it)) { does(OnBar.DiscardsRecording(recording)) } }
@@ -278,7 +282,7 @@ private fun Waits(strip: Strip, recording: io.cortexkit.alfonso.bridge.voice.Rec
         is VoiceWords.FailureText.Cause -> BarContent(buttons) { TroubleLines(failure.trouble, troubleActions, look = TroubleLook.Voice) }
         is VoiceWords.FailureText.Fallback -> BarWords(say(failure.says), say(failure.spoken), end = buttons)
         null -> {
-            val words = say(VoiceWords.stripText(strip, page.to.computer) ?: return)
+            val words = say(VoiceWords.stripText(strip, page.computer) ?: return)
             BarWords(words, said ?: words, end = buttons)
         }
     }

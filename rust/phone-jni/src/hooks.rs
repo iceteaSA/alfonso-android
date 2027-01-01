@@ -13,7 +13,7 @@ use jni::errors::Result;
 use jni::objects::{JByteArray, JObject, JString};
 use jni::sys::{jint, jlong};
 use jni::{Env, EnvUnowned};
-use phone_bytes::examples::{self, Example, FeaturePages, Pages, Random, Up, cards};
+use phone_bytes::examples::{self, Example, FeaturePages, Pages, Random, Up, cards, worded};
 use phone_core::phone_alerts::{OpenKey, PhoneKey, SenderKey, SenderKeys};
 use phone_core::phone_documents::Stored;
 use phone_core::{Alarm, Clock, Filled, Handle, Moment, Time, VideoIsOver};
@@ -400,21 +400,83 @@ extern "system" fn card<'a>(
     real: jlong,
     steady: jlong,
     picks: JByteArray<'a>,
+    language: JByteArray<'a>,
 ) -> JByteArray<'a> {
     env.with_env(|env: &mut Env<'a>| -> Result<_> {
         let card = bytes(env, &card)?;
         let vault = bytes(env, &vault)?;
         let picks = bytes(env, &picks)?;
+        let language = bytes(env, &language)?;
         let recorded = cards::Recorded {
             card: &card,
             vault: &String::from_utf8_lossy(&vault),
             real,
             steady,
             picks: &picks,
+            language: &String::from_utf8_lossy(&language),
         };
         let words = "Dear Anna, the tide tables are ready. ";
         let made = cards::open(&recorded, |size| words.chars().cycle().take(size).collect());
         env.byte_array_from_slice(made.as_ref().map_or(&[][..], |made| &made.bytes))
+    })
+    .resolve::<ExceptionWithoutWords>()
+}
+
+/// A catalog or project picture, replayed through the same feature the app opens.
+#[unsafe(export_name = "Java_io_cortexkit_alfonso_bridge_TestHooks_packagePage")]
+extern "system" fn package_page<'a>(
+    mut env: EnvUnowned<'a>,
+    _: JObject<'a>,
+    which: JByteArray<'a>,
+    plugins: JByteArray<'a>,
+    no_packages: JByteArray<'a>,
+    notes: JByteArray<'a>,
+) -> JByteArray<'a> {
+    env.with_env(|env: &mut Env<'a>| -> Result<_> {
+        let which = bytes(env, &which)?;
+        let plugins = bytes(env, &plugins)?;
+        let no_packages = bytes(env, &no_packages)?;
+        let notes = bytes(env, &notes)?;
+        let page = examples::catalog::page(
+            &String::from_utf8_lossy(&which),
+            &plugins,
+            &no_packages,
+            &notes,
+        );
+        env.byte_array_from_slice(page.as_deref().unwrap_or_default())
+    })
+    .resolve::<ExceptionWithoutWords>()
+}
+
+/// A page that a test has made, with the words that the app has for it.
+#[unsafe(export_name = "Java_io_cortexkit_alfonso_bridge_TestHooks_worded")]
+extern "system" fn in_words<'a>(
+    mut env: EnvUnowned<'a>,
+    _: JObject<'a>,
+    page: JByteArray<'a>,
+) -> JByteArray<'a> {
+    env.with_env(|env: &mut Env<'a>| -> Result<_> {
+        let page = bytes(env, &page)?;
+        env.byte_array_from_slice(&worded::page(&page).bytes)
+    })
+    .resolve::<ExceptionWithoutWords>()
+}
+
+#[unsafe(export_name = "Java_io_cortexkit_alfonso_bridge_TestHooks_removal")]
+extern "system" fn removal<'a>(
+    mut env: EnvUnowned<'a>,
+    _: JObject<'a>,
+    which: JByteArray<'a>,
+    language: JByteArray<'a>,
+) -> JByteArray<'a> {
+    env.with_env(|env: &mut Env<'a>| -> Result<_> {
+        let which = bytes(env, &which)?;
+        let language = bytes(env, &language)?;
+        let page = examples::removal::page(
+            &String::from_utf8_lossy(&which),
+            &String::from_utf8_lossy(&language),
+        );
+        env.byte_array_from_slice(&page)
     })
     .resolve::<ExceptionWithoutWords>()
 }

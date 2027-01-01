@@ -26,6 +26,7 @@ internal class VerifyDownWriter(private val all: DownWriter, to: FlatBufferBuild
         val computer = text(from.computer)
         val askedBy = from.askedBy?.let { text(it) } ?: 0
         val asks = inVerifyAsks(from.asks)
+        val keyNote = from.keyNote?.let { all.approvalwords.inApprovalwordsHeading(it) } ?: 0
         val approve = inVerifyApprove(from.approve)
         val failure = from.failure?.let { inVerifyFailure(it) } ?: 0
         FlatInVerifySheet.startInVerifySheet(to)
@@ -36,6 +37,7 @@ internal class VerifyDownWriter(private val all: DownWriter, to: FlatBufferBuild
         FlatInVerifySheet.addScope(to, from.scope.ordinal)
         from.endsAt?.let { present { FlatInVerifySheet.addEndsAt(to, it) } }
         FlatInVerifySheet.addStage(to, from.stage.ordinal)
+        FlatInVerifySheet.addKeyNote(to, keyNote)
         FlatInVerifySheet.addApprove(to, approve)
         FlatInVerifySheet.addDecline(to, from.decline.ordinal)
         from.close?.let { present { FlatInVerifySheet.addClose(to, it.ordinal) } }

@@ -78,6 +78,8 @@ pub(crate) struct Heard {
     /// Whether the computer has a version that it can install. Older ones don't say it.
     pub can_install: Option<bool>,
     pub reason: Option<TheirWords>,
+    pub reasons: Option<phone_causes::Reasons>,
+    pub is_personal: bool,
     pub target: Target,
     /// The sign-ins that need the program, by the computer's names for them.
     pub sign_ins: Vec<Arc<str>>,
@@ -194,6 +196,8 @@ fn read_row(row: &Map<String, Value>) -> Option<(Program, Heard)> {
         switched_off: row.get("switched_off").and_then(Value::as_bool) == Some(true),
         can_install: row.get("can_install").and_then(Value::as_bool),
         reason,
+        reasons: row.get("causes").and_then(phone_causes::Reasons::in_list),
+        is_personal: source == Some("person"),
         target: Target {
             kind,
             size: count(row, "download_bytes"),

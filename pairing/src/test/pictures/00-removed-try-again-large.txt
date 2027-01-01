@@ -2,5 +2,5 @@ heading “This phone was removed from your account.”  22,68 316x135
     22,68 316x135 in 3 lines This phone was removed from your account.
 text “What it kept from your account couldn’t be deleted yet.”  22,217 316x121
     22,217 316x121 in 3 lines What it kept from your account couldn’t be deleted yet.
-button “Try again”  16,728 328x52
-    121.3,735.7 117.3x37 Try again
+button “Try again”  16,713 328x67
+    121.3,728 117.3x37 Try again

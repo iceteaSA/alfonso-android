@@ -3,11 +3,11 @@ text “Claude Code isn’t installed”  57,218 271x74
     57,218 271x74 in 2 lines Claude Code isn’t installed
 text “This chat needs Claude Code, and studio doesn’t have it. Your message stays here.”  32,298 296x149.3
     32,298 296x149.3 in 4 lines This chat needs Claude Code, and studio doesn’t have it. Your message stays here.
-button “Install…”  32,453 117.7x42.3
+button “Install…”  32,451 117.7x46.3
     45,459 91.7x30.3 Install…
-button “Edit”  157.7,453 71x42.3
+button “Edit”  157.7,451 71x46.3
     170.7,459 45x30.3 Edit
-button “Delete”  32,501 100.7x42.3
+button “Delete”  32,499 100.7x46.3
     45,507 74.7x30.3 Delete
 button “Details”, folded  32,546.3 296x48
     32,552.7 296x35.3 Details

@@ -17,8 +17,8 @@ box “list_comments, Reads the comments of a page., Reads”, on  16,251 328x63
     289,273 39x19 Reads
 text “You added this server yourself, so CortexKit asks you about every new or changed tool.”  24,326 312x36
     24,326 312x36 in 2 lines You added this server yourself, so CortexKit asks you about every new or changed tool.
-button “Approve 2 with your fingerprint”  16,376 328x52
-    75.7,391.7 223.3x21 Approve 2 with your fingerprint
+button “Approve 2, with your fingerprint, Approve 2”  16,376 328x52
+    157.7,391.7 73x21 Approve 2
 heading “In use, IN USE”  22,454 46x18
     22,454 46x18 IN USE
 button “search_pages, Reads”  16,480 328x50

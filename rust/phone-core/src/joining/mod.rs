@@ -38,6 +38,7 @@ use std::collections::VecDeque;
 use chat_outbox::FileId;
 use phone_commands::PressId;
 use phone_devices::CallId;
+use phone_devices::account_removal::Correlation;
 use phone_join::{
     Account, Action, AskId, ConfirmResult, Event, Found, Joining, Looked, Page, PairingId,
     PairingResult, Record,
@@ -54,7 +55,7 @@ use crate::kotlin::{Answer, Ask};
 use crate::storing::Job;
 use crate::work::Work;
 
-pub(crate) use leaving::{Ending, LeavingNow, StillOpen, signed_out};
+pub(crate) use leaving::{Ending, LeavingNow, Pairing, StillOpen, signed_out};
 pub use said::{
     Beginning, Leaves, LeavingFacts, LeavingStep, LostAnswer, LostChange, LostDraft, LostMessage,
     LostNotes, LostPost, OnJoining, OnLeaving, SignedOut, WhySignedOut, WouldBeLost,
@@ -289,7 +290,12 @@ impl Work {
                     // Before whatever the person does next, so the account gets what stands on the page.
                     self.order(Order::Named(name));
                 }
-                Next::Driver(action) => self.order(Order::Joining(action)),
+                Next::Driver(action) => {
+                    if matches!(action, Action::Join { .. }) {
+                        self.uncertain_leave = false;
+                    }
+                    self.order(Order::Joining(action));
+                }
             }
         }
     }
@@ -547,6 +553,8 @@ pub(crate) enum AskedFor {
     SignatureByTap(phone_approval::SignId),
     /// The person's word and a signature, for something of a feature.
     FeatureSignature(u64),
+    /// A signature by the second key, for one feature's permission in this session.
+    FeatureTapSignature(u64, phone_feature::ComputerId, phone_feature::Session),
     /// A check of the person, for something of a feature.
     FeatureCheck(u64),
     /// One of Android's own pages, for a feature.
@@ -556,7 +564,10 @@ pub(crate) enum AskedFor {
     /// The person's word and a signature, for this call about new devices.
     Approval(CallId),
     /// The same, so that the account lets the phone go.
-    LeavingSignature,
+    LeavingSignature(u64),
+    /// The same, so that the account lets another computer go.
+    RemovalSignature(Correlation),
+    Adding(crate::AddingTicket),
 }
 
 impl AskedFor {
@@ -570,7 +581,9 @@ impl AskedFor {
                 | Self::FeatureSignature(_)
                 | Self::FeatureCheck(_)
                 | Self::Approval(_)
-                | Self::LeavingSignature
+                | Self::LeavingSignature(_)
+                | Self::RemovalSignature(_)
+                | Self::Adding(_)
         )
     }
 }

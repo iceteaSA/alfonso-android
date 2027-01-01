@@ -1,0 +1,16 @@
+sheet “How limits work”  0,64 360x756
+heading “How limits work”  22,100 270x42.3
+    22,100 270x42.3 How limits work
+button “Close”  302,92 44x44
+heading “What counts”  22,150.3 146x30.3
+    22,150.3 146x30.3 What counts
+text “Only money that is really charged: API keys, gateways, prepaid credit, paid media and searches. Subscriptions count as $0.”  22,182.7 316x186.7
+    22,182.7 316x186.7 in 5 lines Only money that is really charged: API keys, gateways, prepaid credit, paid media and searches. Subscriptions count as $0.
+text “What you use beyond a plan and pay for counts, too.”  22,371.3 316x112
+    22,371.3 316x112 in 3 lines What you use beyond a plan and pay for counts, too.
+heading “Whose limits these are”  22,497.3 266x30.3
+    22,497.3 266x30.3 Whose limits these are
+text “These limits apply on studio. Totals include spending that other computers reported for the same day or month.”  22,529.7 316x186.7
+    22,529.7 316x186.7 in 5 lines These limits apply on studio. Totals include spending that other computers reported for the same day or month.
+text “Days and months follow Central European Time.”  22,718.3 316x67.7
+    22,718.3 316x74.7 in 2 lines Days and months follow Central European Time.

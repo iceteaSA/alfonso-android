@@ -1,0 +1,35 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x25
+    22,100 270x25 harbour-walk #14
+button “Close”  302,92 44x44
+text “Running · last run 2 min ago”  22,142 176x18
+    38,142 160x18 Running · last run 2 min ago
+text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,168 316x40
+    22,168 316x40 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+text “Wakes, Juniper”  16,222 328x50
+    32,238 41.3x20 Wakes
+    273,236.7 55x21 Juniper
+text “When, A pull request gets feedback”  16,272 328x50
+    32,287.7 35x20 When
+    122,286.3 206x21 A pull request gets feedback
+text “Set up by, Juniper”  16,322 328x50
+    32,338 57.3x20 Set up by
+    273,336.7 55x21 Juniper
+text “Computer, home-pc”  16,372 328x50
+    32,387.7 61.7x20 Computer
+    263.7,386.3 64.3x21 home-pc
+heading “RUNS”  22,450 37.7x18
+    22,450 37.7x18 RUNS
+text “Last 20 runs, All fine”  16,476 328x50
+    32,491.7 77.3x20 Last 20 runs
+    277.3,490.3 50.7x21 All fine
+button “All runs”  16,526 328x50
+    32,540.7 55.7x21 All runs
+button “Pause”  16,590 159x44
+    74.7,602 41.7x20 Pause
+button “Remove…”  185,590 159x44
+    231.7,602 65.7x20 Remove…
+text “Pausing also stops a run that’s under way.”  24,644 312x18
+    24,644 312x18 Pausing also stops a run that’s under way.
+button “Details”  24,688 43.7x20
+    24,688 43.7x20 Details

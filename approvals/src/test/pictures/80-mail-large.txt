@@ -12,9 +12,9 @@ text “Mail, through Service Connections”  32,350.3 296x82.7
     59,354.3 269x74.7 in 2 lines Mail, through Service Connections
 heading “Email · Shown only here, EMAIL · SHOWN ONLY HERE”  22,471 316x67.3
     22,471 316x67.3 in 2 lines EMAIL · SHOWN ONLY HERE
-text “To: office@harbour-print.example”  32,560.3 296x103.7
+text “To: office@harbour-print.example”  32,560.3 296x73.7
     32,560.3 296x112 in 3 lines To: office@harbour-print.example
-button “Scroll down to allow”  16,666 328x52
-    46,673.7 253x37 Scroll down to allow
-button “Don’t send”  16,728 328x52
-    114,735.7 132x37 Don’t send
+button “Scroll down to allow”  16,636 328x67
+    46,651 253x37 Scroll down to allow
+button “Don’t send”  16,713 328x67
+    114,728 132x37 Don’t send

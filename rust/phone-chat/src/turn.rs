@@ -1,6 +1,7 @@
 //! What every part of a chat needs while one event is handled: the time, how the computers stand, and the way out.
 
 use std::collections::BTreeMap;
+use std::sync::Arc;
 
 use phone_link::Patience;
 
@@ -32,9 +33,14 @@ impl Pause {
 /// A computer, as far as chats care.
 #[derive(Debug, Default)]
 pub(crate) struct Computer {
+    /// What the phone calls it. `None` until somebody has said it.
+    pub name: Option<Arc<str>>,
     pub session: Option<Session>,
     pub answers: bool,
     pub refuses_phone: bool,
+    pub retry_available: bool,
+    /// Whether it gives files to this phone.
+    pub files: phone_display::FileReader,
     patience: BTreeMap<Service, Patience>,
     /// When something last came from it.
     pub heard: Millis,
@@ -45,6 +51,7 @@ pub(crate) struct Computer {
 impl Computer {
     pub fn set_session(&mut self, session: Option<Session>) {
         self.session = session;
+        self.retry_available = false;
         self.be_quick();
     }
 

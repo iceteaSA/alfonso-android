@@ -3,5 +3,5 @@ heading “Delete account”  110.3,47.7 139x24.3
     110.3,47.7 139x24.3 Delete account
 text “The account service didn’t answer. Your account may be waiting to be deleted.”  32,106 296x149.3
     32,106 296x149.3 in 4 lines The account service didn’t answer. Your account may be waiting to be deleted.
-button “Check again”  16,728 328x52
-    102.7,735.7 154.7x37 Check again
+button “Check again”  16,713 328x67
+    102.7,728 154.7x37 Check again

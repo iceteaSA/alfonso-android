@@ -6,6 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+phone-causes = { path = "../phone-causes" }
 # One rule for what a worker does, for times, model names and transcripts.
 phone-details = { path = "../phone-details" }
 # For the time that a computer gets for an answer, and the reasons why a watch ends.

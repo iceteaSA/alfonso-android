@@ -8,7 +8,6 @@ mod approval_watch;
 mod approvals;
 mod ask_watch;
 mod asks;
-mod attachments;
 mod consent_key;
 mod fleet_row;
 mod fleet_watch;
@@ -26,7 +25,6 @@ mod sender_keys;
 mod served;
 mod services;
 mod tap_key;
-mod uploads;
 mod vault;
 
 /// A recorded sample, byte for byte.

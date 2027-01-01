@@ -47,6 +47,7 @@ import io.cortexkit.alfonso.step.shown
 import io.cortexkit.alfonso.ui.FaceOf
 import io.cortexkit.alfonso.ui.Named
 import io.cortexkit.alfonso.ui.Said
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.ui.WholePageOver
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.named
@@ -90,8 +91,10 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
     fun now(): StepPage? = core.pages.step.value?.takeIf { application.screens.isStepOf(place, it) }
     val does: (OnStep) -> Unit = remember(core, place) {
         { what ->
-            now()?.let {
-                if (what is OnStep.Copy || what is OnStep.Share) asked = what
+            // The core has the whole text, and what it gives would go to the clipboard or to another app.
+            val leaves = what is OnStep.Copy || what is OnStep.Share
+            if (!leaves || WaysOut.leads()) now()?.let {
+                if (leaves) asked = what
                 core.command(Kind.OnPage(it.number, PageInput.Step(what)))
             }
         }
@@ -128,13 +131,15 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
             computer?.let { Destination.Document(OpenDocument.Linked(chat?.let(LinkIn::Chat) ?: LinkIn.Elsewhere, LinkOpens.Document(Source.Artifact(it, what.id), null, null, null))) }
         }
         is Opens.Fonso -> (core.pages.chat.value?.chat?.computer ?: row?.on)?.let { Destination.Thread(OpenThread(place.fonso, FonsoId(what.id), it, null)) }
+        // It belongs to the page of this one step, whose number the core has given.
+        is Opens.File -> now()?.let { Destination.Document(OpenDocument.InCall(it.number, what)) }
         // Not a page of its own: it's behind the Fonso, below.
         is Opens.Shell -> null
         // Opened on the Fonso's details as a card, rather than as a page of its own.
         is Opens.Work -> null
     }
 
-    fun canOpen(what: Opens) = what is Opens.Shell || what is Opens.Work || destinationOf(what) != null
+    fun canOpen(what: Opens) = what is Opens.File || what is Opens.Shell || what is Opens.Work || destinationOf(what) != null
 
     /** A document only covers the step. Every other page ends the chat for the core, and the step with it, so that one closes first. */
     fun opens(what: Destination) {
@@ -186,7 +191,9 @@ private fun AtStep(place: Destination.Step, core: Core, navigator: Navigator, ho
                 navigator.showFonso(to.fonso)
             }
             is ToStep.Web -> application.linksInTexts.open(to.target)
-            is ToStep.Copies -> said = if (application.exchange.copy(to.text)) DocumentWords.copied(Copied.Text(to.text, 0)) else DocumentWords.notCopied(to.text.length.toLong())
+            is ToStep.Copies -> {
+                if (WaysOut.leads()) said = if (application.exchange.copy(to.text)) DocumentWords.copied(Copied.Text(to.text, 0)) else DocumentWords.notCopied(to.text.length.toLong())
+            }
         }
     }
     said?.let { Said(say(it)) { said = null } }

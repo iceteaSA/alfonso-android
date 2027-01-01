@@ -213,6 +213,7 @@ impl State {
         let value = template.fill(&Filling {
             count: self.count,
             now,
+            phone: world.phone.as_deref(),
             lists: &self.lists,
             params,
             added: Some((place, id.unwrap_or_default())),
@@ -235,6 +236,7 @@ impl State {
                 let filled = template.fill(&Filling {
                     count: self.count,
                     now,
+                    phone: world.phone.as_deref(),
                     lists: &self.lists,
                     params,
                     added: None,

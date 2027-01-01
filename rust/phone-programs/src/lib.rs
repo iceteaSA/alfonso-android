@@ -97,8 +97,9 @@ pub use events::{Call, Came, CardId, End, Event, InstallId, Millis, Offers, Orde
 pub use machine::Programs;
 pub use names::Program;
 pub use show::{
-    Bar, Broken, Button, Card, DownloadConnection, FailedWhy, InstallKind, Line, ModelsWhy, Needs,
-    NoInstall, OpenWith, Page, PageId, ProgramStatus, Refusal, Says, Sheet, TheirWords,
+    Bar, Broken, Button, Card, DownloadConnection, Explanation, ExplanationPlace, FailedWhy,
+    InstallKind, Line, ModelsWhy, Needs, NoInstall, OpenWith, Page, PageId, ProgramStatus, Refusal,
+    Says, Sheet, TheirWords,
 };
 pub use wire::Unexpected;
 
@@ -112,16 +113,42 @@ pub fn status_line(
     computer: ComputerKey,
     program: &Program,
     offers: Option<Offers>,
+    view: Option<&phone_causes::View<'_>>,
 ) -> Option<ProgramStatus> {
-    lane::Lane::status_line(computer, program, body, offers)
+    lane::Lane::status_line(computer, program, body, offers, view)
 }
 
-/// Reads the needs of a sign-in from one answer of `harness.status`, as on the sign-ins page.
-pub fn status_needs(
-    computer: phone_merge::ComputerKey,
-    sign_in: &str,
-    body: &[u8],
-    offers: Option<Offers>,
-) -> Option<Needs> {
-    Some(lane::Lane::from_status(computer, body, offers)?.needs(sign_in))
+/// A parsed `harness.status` answer kept by a sheet that reads it without opening the programs page.
+#[derive(Debug)]
+pub struct CatalogOfPrograms(lane::Lane);
+
+impl CatalogOfPrograms {
+    /// Reads the computer's status without rendering the words of its causes.
+    pub fn read(computer: ComputerKey, body: &[u8], offers: Option<Offers>) -> Option<Self> {
+        lane::Lane::from_status(computer, body, offers).map(Self)
+    }
+
+    /// What the answer establishes about one program, without translating its cause.
+    pub fn status(&self, program: &Program) -> Option<ProgramStatus> {
+        self.0.chosen_status(program, None)
+    }
+
+    /// Keeps only the row whose explanation a model picker could show.
+    pub fn keep_cause_for(mut self, program: &Program) -> Option<Self> {
+        self.0.keep_cause_for(program).then_some(self)
+    }
+
+    /// Explains why the program couldn't be used, in the language of the current page.
+    pub fn explain_line(&self, line: &mut Line, view: &phone_causes::View<'_>) {
+        self.0.explain_line(line, view);
+    }
+
+    /// What a sign-in needs, with the cause words in the current language.
+    pub fn needs(&self, sign_in: &str, view: &phone_causes::View<'_>) -> Needs {
+        let mut needs = self.0.needs(sign_in);
+        for line in &mut needs.lines {
+            self.0.explain_line(line, view);
+        }
+        needs
+    }
 }

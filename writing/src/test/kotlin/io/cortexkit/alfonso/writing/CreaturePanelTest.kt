@@ -6,11 +6,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -30,6 +35,12 @@ import io.cortexkit.alfonso.bridge.context.Tokens
 import io.cortexkit.alfonso.bridge.features.PanelPage
 import io.cortexkit.alfonso.bridge.panel.Apart
 import io.cortexkit.alfonso.bridge.panel.Below
+import io.cortexkit.alfonso.bridge.panel.ChangeButton
+import io.cortexkit.alfonso.bridge.panel.ChangeLine
+import io.cortexkit.alfonso.bridge.panel.ChangeLineKind
+import io.cortexkit.alfonso.bridge.panel.ChangeRow
+import io.cortexkit.alfonso.bridge.panel.ChangeSheet
+import io.cortexkit.alfonso.bridge.panel.DecisionId
 import io.cortexkit.alfonso.bridge.panel.EffortChip
 import io.cortexkit.alfonso.bridge.panel.Empty
 import io.cortexkit.alfonso.bridge.panel.Line
@@ -61,6 +72,96 @@ import org.junit.Test
 /** The panel that the creature's button opens: the model and its list, a plan, the context, and the ways to add something. */
 class CreaturePanelTest : ScreenTest() {
     private val opus = Shown("anthropic", "claude-opus-5-6", "Claude Opus 5.6", "high", null)
+    private val seen = DecisionId::class.java.getDeclaredMethod("box-impl", Long::class.java).invoke(null, 7L) as DecisionId
+
+    private fun changeLine(words: String) = Sentence(Language.English, listOf(Piece.Words(words)))
+
+    @Test
+    fun `pictures of changing a model`() {
+        val german = System.getProperty("alfonso.language") == "de"
+        fun line(en: String, de: String = en) = Sentence(if (german) Language.German else Language.English, listOf(Piece.Words(if (german) de else en)))
+        val title = line("Change Juniper to GPT-5.6?", "Für Juniper zu GPT-5.6 wechseln?")
+        val costs = listOf(
+            ChangeLine(line("Juniper’s thoughts so far are lost, because GPT-5.6 can’t read them. What it said and did stays.", "Die bisherigen Gedanken von Juniper gehen verloren, weil GPT-5.6 sie nicht lesen kann. Was gesagt und getan wurde, bleibt erhalten."), ChangeLineKind.Cost),
+            ChangeLine(line("The conversation is read again once: up to 654,000 tokens of your plan.", "Der Chat wird einmal erneut gelesen: bis zu 654.000 Token aus deinem Abo."), ChangeLineKind.Cost),
+            ChangeLine(line("GPT-5.6 can’t read 3 pictures in this chat.", "GPT-5.6 kann 3 Bilder in diesem Chat nicht lesen."), ChangeLineKind.Cost),
+        )
+        val stepFinishes = line("The step that’s running now finishes first.", "Zuerst wird der laufende Schritt abgeschlossen.")
+        val thoughtsLost = line("The thoughts about the work in hand are lost, too.", "Auch die Gedanken zur laufenden Arbeit gehen verloren.")
+        val finishes = line("Claude Opus 5.6 finishes what it’s doing.", "Claude Opus 5.6 beendet die laufende Arbeit.")
+        val now = ChangeButton("now", line("Apply now", "Jetzt anwenden"), listOf(stepFinishes, thoughtsLost), filled = false)
+        val after = ChangeButton("after_turn", line("Apply at the end of the turn", "Nach dieser Antwort anwenden"), listOf(finishes), filled = true)
+        val cancel = ChangeButton("cancel", line("Cancel", "Abbrechen"), emptyList(), filled = false)
+        val choice = ChangeSheet(seen, title, costs, listOf(now, after, cancel))
+        fun picture(name: String, sheet: ChangeSheet? = null, row: ChangeRow? = null, displays: List<Display> = listOf(Display.Light)) {
+            looks(name, displays) { Shows(with(its.copy(change = row, sheet = sheet)), listOf(Way.Photo, Way.Camera, Way.File)) }
+        }
+        picture("327-model-change", choice, displays = listOf(Display.Light, Display.Large, Display.Side))
+        val held = ChangeLine(line("This turn is waiting for Claude Opus 5.6’s limit to reset at 18:00."), ChangeLineKind.Holds)
+        val heldNow = now.copy(below = listOf(line("The turn tries GPT-5.6 now instead of waiting.")), filled = true)
+        val heldAfter = after.copy(below = listOf(line("The turn waits until 18:00.")), filled = false)
+        picture("328-model-change-held", choice.copy(lines = listOf(held) + costs.take(2), buttons = listOf(heldNow, heldAfter, cancel)))
+        val keep = ChangeButton("keep", line("Keep Claude Opus 5.6"), emptyList(), filled = false)
+        val close = ChangeButton("close", line("Close"), emptyList(), filled = false)
+        val waiting = ChangeRow(seen, line("GPT-5.6 · high at the end of the turn"), problem = false, keep = keep.title)
+        picture("329-model-change-waits", row = waiting)
+        picture("330-model-change-waiting-sheet", choice.copy(title = line("GPT-5.6 at the end of the turn"), buttons = listOf(now, keep, close)), waiting)
+        val failed = waiting.copy(text = line("Not changed to GPT-5.6: its usage limit is reached until Tuesday, 09:00. The next turn tries it again."), problem = true)
+        picture("331-model-change-failed", row = failed)
+        val reading = ChangeLine(line("Checking what the change costs…"), ChangeLineKind.Reading)
+        val unknown = ChangeLine(line("What the change costs isn’t known."), ChangeLineKind.Problem)
+        val tries = ChangeButton("try_again", line("Check the costs again"), emptyList(), filled = false)
+        val change = ChangeButton("change", line("Change to GPT-5.6"), emptyList(), filled = true)
+        picture("model-change-reading", choice.copy(lines = listOf(reading), buttons = listOf(after, cancel)))
+        picture("model-change-read-failed", choice.copy(lines = listOf(unknown), buttons = listOf(tries, after, cancel)))
+        picture("model-change-turn-ended", choice.copy(buttons = listOf(change, cancel)))
+    }
+
+    @Test
+    fun `a short sheet can reach the last button and sends its page id`() {
+        val cancel = ChangeButton("cancel", changeLine("Cancel"), emptyList(), filled = false)
+        val costs = List(8) { ChangeLine(changeLine("The conversation is read again once: up to 654,000 tokens of your plan."), ChangeLineKind.Cost) }
+        val sheet = ChangeSheet(seen, changeLine("Change Juniper to GPT-5.6?"), costs, listOf(cancel))
+        val asked = mutableListOf<OnCreature>()
+        screen({ Shows(with(its.copy(sheet = sheet))) { asked += it } }, display = Display.Side) {
+            onNodeWithText("Cancel").performScrollTo().performClick()
+            assertEquals(listOf(OnCreature.WithModel(OnPanel.PressesChange(seen, "cancel"))), asked)
+        }
+    }
+
+    @Test
+    fun `the waiting row offers one direct action and back dismisses only the sheet`() {
+        val words = "GPT-5.6 · high at the end of the turn"
+        val keep = "Keep Claude Opus 5.6"
+        val row = ChangeRow(seen, changeLine(words), problem = false, keep = changeLine(keep))
+        val sheet = ChangeSheet(seen, changeLine(words), emptyList(), emptyList())
+        var state by mutableStateOf(its.copy(change = row))
+        val heard = mutableListOf<OnPanel>()
+        screen({
+            Shows(with(state)) {
+                if (it is OnCreature.WithModel) {
+                    heard += it.what
+                    state = when (it.what) {
+                        is OnPanel.OpensChange -> state.copy(sheet = sheet)
+                        OnPanel.ClosesChange -> state.copy(sheet = null)
+                        else -> state
+                    }
+                }
+            }
+        }) {
+            val button = onNodeWithContentDescription(words)
+            val semantics = button.fetchSemanticsNode().config
+            assertEquals(Role.Button, semantics[SemanticsProperties.Role])
+            val action = semantics[SemanticsActions.CustomActions].single()
+            assertEquals(keep, action.label)
+            runOnUiThread { action.action() }
+            button.performClick()
+            waitForIdle()
+            runOnUiThread { checkNotNull(activity).onBackPressedDispatcher.onBackPressed() }
+            button.assertExists()
+            assertEquals(listOf(OnPanel.KeepsModel(seen), OnPanel.OpensChange(seen), OnPanel.ClosesChange), heard)
+        }
+    }
 
     private fun row(provider: String, name: String, efforts: List<String>, chosen: String? = null, speeds: List<Speed> = emptyList(), apart: Apart? = null) = Row(
         provider, name.lowercase().replace(' ', '-').replace('.', '-'), name, apart, isCurrent = chosen != null, efforts.map { EffortChip(it, isDefault = it == "medium", isChosen = it == chosen) },
@@ -76,7 +177,7 @@ class CreaturePanelTest : ScreenTest() {
         row("nobody-knows", "Harbour 2", emptyList(), speeds = listOf(Speed.Standard, Speed.Ultrafast, Speed.Other("turbo", "Turbo")), apart = Apart(null, perToken = true)),
     )
     private val list = io.cortexkit.alfonso.bridge.panel.List(isOpen = false, ListIs.Here, rows)
-    private val its = Page(Line.Chosen(opus), null, Below.Nothing, list, isCurrent = true)
+    private val its = Page(Line.Chosen(opus), null, Below.Nothing, change = null, sheet = null, list, isCurrent = true)
     private val stretches = listOf(
         Part.SystemPrompt to 0.05, Part.ToolDefinitions to 0.09, Part.Memory to 0.04, Part.ProjectDocs to 0.02, Part.Summaries to 0.15, Part.RecentMessages to 0.12, Part.ToolCalls to 0.15,
     ).map { (part, share) -> Stretch(part, share) }
@@ -140,7 +241,7 @@ class CreaturePanelTest : ScreenTest() {
         looks("models-pending") { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.Pending, "OpenCode 2")))) }
         looks("models-no-login") { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.NoLoginFits, "OpenCode 2")))) }
         looks("models-switched-off") { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.SwitchedOff, "OpenCode 2")))) }
-        val needs = ProgramLine(io.cortexkit.alfonso.bridge.ComputerKey("studio"), Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null)
+        val needs = ProgramLine(io.cortexkit.alfonso.bridge.ComputerKey("studio"), Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null, null)
         looks("models-program", Display.all) { Shows(listed(ListIs.NothingToChoose(Empty(ModelsWhy.Program(needs), "OpenCode 2")))) }
         looks("models-nothing-found", before = { onNode(hasSetTextAction() and hasText("Search models")).performTextReplacement("opuss") }) { Shows(listed(ListIs.NothingFound("opuss"))) }
     }
@@ -179,7 +280,7 @@ class CreaturePanelTest : ScreenTest() {
     @Test
     fun `a program that isn't ready stands in the panel and opens its sheet over it`() {
         val studio = io.cortexkit.alfonso.bridge.ComputerKey("studio")
-        val needs = ProgramLine(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null)
+        val needs = ProgramLine(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null, null)
         val heard = ArrayList<Any>()
         var panelList by mutableStateOf(io.cortexkit.alfonso.bridge.panel.List(isOpen = true, ListIs.NothingToChoose(Empty(ModelsWhy.Program(needs), "OpenCode 2")), emptyList()))
         screen({
@@ -200,7 +301,7 @@ class CreaturePanelTest : ScreenTest() {
     @Test
     fun `a computer's model cause doesn't replace the way to install the program`() {
         val studio = io.cortexkit.alfonso.bridge.ComputerKey("studio")
-        val needs = ProgramLine(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null)
+        val needs = ProgramLine(studio, Program.OpenCode, Says.Missing, InstallKind.Install, OpenWith.Install, null, null)
         val empty = listed(ListIs.NothingToChoose(Empty(ModelsWhy.Program(needs), "OpenCode 2")))
         val why = "OpenCode hasn't been installed on this computer."
         val trouble = Trouble(

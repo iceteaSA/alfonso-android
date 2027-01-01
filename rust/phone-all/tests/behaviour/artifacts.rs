@@ -506,6 +506,111 @@ fn a_review_that_was_on_the_screen_is_not_new_when_the_person_comes_back() {
     );
 }
 
+#[test]
+fn review_news_cold_start_uses_two_keys_and_sign_out_has_no_read_history() {
+    use phone_views::ReadDocument;
+
+    let known = Facts::default();
+    let mut phone = Phone::new(Artifacts::new(Random::system()), known.clone());
+    assert!(
+        phone
+            .hears(Event::Found(Key::lasting("seen"), Found::Nothing))
+            .is_empty()
+    );
+    let orders = phone.hears(Event::Found(
+        Key::lasting("opened-documents"),
+        Found::Nothing,
+    ));
+    assert!(
+        matches!(orders.as_slice(), [Order::ReviewSeen(seen)] if seen.answers.is_empty() && seen.documents.is_empty())
+    );
+    let open_review = OpenReview {
+        computer: "studio".into(),
+        fonso: "ada".into(),
+        review: "rv-1".into(),
+        answered_at: Some(70),
+    };
+    let document = ReadDocument {
+        fonso: "ada".into(),
+        question: "ask-1".into(),
+        artifact: "current".into(),
+    };
+    let shown = Facts {
+        in_front: true,
+        open_review: Some(open_review.clone()),
+        open_question_document: Some(document.clone()),
+        ..known.clone()
+    };
+    let orders = phone.learns(shown.clone());
+    let [
+        Order::Keep {
+            key: first,
+            value: Some(answers),
+            ..
+        },
+        Order::Keep {
+            key: second,
+            value: Some(documents),
+            ..
+        },
+        Order::ReviewSeen(seen),
+    ] = orders.as_slice()
+    else {
+        panic!("{orders:?}");
+    };
+    assert_eq!(first, &Key::lasting("seen"));
+    assert_eq!(second, &Key::lasting("opened-documents"));
+    assert_eq!(answers, br#"[["ada","rv-1",70]]"#);
+    assert_eq!(seen.documents.as_slice(), std::slice::from_ref(&document));
+    assert!(
+        phone.learns(shown).is_empty(),
+        "no second snapshot for the same display"
+    );
+
+    let mut restarted = Phone::new(Artifacts::new(Random::system()), known.clone());
+    let orders = restarted.hears(Event::Found(
+        Key::lasting("opened-documents"),
+        Some(documents.clone()).into(),
+    ));
+    assert!(
+        orders.is_empty(),
+        "one key alone must not publish the history"
+    );
+    let orders = restarted.hears(Event::Found(
+        Key::lasting("seen"),
+        Some(answers.clone()).into(),
+    ));
+    let [Order::ReviewSeen(seen)] = orders.as_slice() else {
+        panic!("{orders:?}");
+    };
+    assert_eq!(seen.until(&"ada".into(), "rv-1"), Some(70));
+    assert_eq!(seen.until(&"bo".into(), "rv-1"), None);
+    assert_eq!(seen.documents, [document]);
+    let older = OpenReview {
+        answered_at: Some(69),
+        ..open_review
+    };
+    assert!(
+        restarted
+            .learns(Facts {
+                open_review: Some(older),
+                ..known.clone()
+            })
+            .is_empty(),
+        "an older cached review cannot lower the watermark"
+    );
+
+    let mut after_sign_out = Phone::new(Artifacts::new(Random::system()), known);
+    after_sign_out.hears(Event::Found(Key::lasting("seen"), Found::Nothing));
+    let orders = after_sign_out.hears(Event::Found(
+        Key::lasting("opened-documents"),
+        Found::Nothing,
+    ));
+    assert!(
+        matches!(orders.as_slice(), [Order::ReviewSeen(seen)] if seen.answers.is_empty() && seen.documents.is_empty())
+    );
+}
+
 /// A computer that is paired and can't be asked says nothing about its lists.
 #[test]
 fn a_lost_answer_is_no_word_about_the_tab() {

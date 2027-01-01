@@ -5,6 +5,7 @@ use std::{
     sync::Arc,
 };
 
+use alfonso_chat::transcript::FonsoPaused;
 use phone_board::OwnWords;
 use phone_merge::{FonsoId, QuestionId};
 use serde_json::json;
@@ -36,6 +37,7 @@ pub struct Details {
     pub(crate) timeline: Joined<Arc<str>, Arc<Event>>,
     pub(crate) copies: HashMap<WorkKey, Copy>,
     pub(crate) top: Top,
+    turn_paused: Option<FonsoPaused>,
     /// The whole requests, as far as they are known. `None` for a work that has none.
     pub(crate) requests: HashMap<WorkKey, Option<OwnWords>>,
     pub(crate) on_their_way: Vec<Asked>,
@@ -55,22 +57,39 @@ pub(crate) struct Copy {
     is_checked: bool,
 }
 
-/// What runs and is paused, all from one answer.
+/// The current work above the dated history.
 #[derive(Clone, Debug, Default)]
 pub(crate) struct Top {
     pub asked: u64,
     /// The one kind that was asked for.
     pub kind: Option<WorkKind>,
     pub now: Now,
-    /// The work of both lists by its key.
+    /// The work of the three lists by its key.
     by_key: HashMap<WorkKey, (Listed, Arc<Work>)>,
 }
 
 impl Top {
-    fn new(asked: u64, kind: Option<WorkKind>, now: Now) -> Self {
+    fn new(asked: u64, kind: Option<WorkKind>, mut now: Now) -> Self {
+        let occupied: HashSet<&WorkKey> = now
+            .running
+            .iter()
+            .chain(&now.paused)
+            .map(|work| &work.key)
+            .collect();
+        if let Some(waiting) = &mut now.waiting {
+            waiting.retain(|work| {
+                !occupied.contains(&work.key)
+                    && kind.as_ref().is_none_or(|kind| *kind == work.key.kind)
+            });
+        }
+        let waiting = now
+            .waiting
+            .iter()
+            .flatten()
+            .map(|work| (Listed::Waiting, work));
         let running = now.running.iter().map(|work| (Listed::Running, work));
         let paused = now.paused.iter().map(|work| (Listed::Paused, work));
-        let by_key = (running.chain(paused))
+        let by_key = (running.chain(paused).chain(waiting))
             .map(|(listed, work)| (work.key.clone(), (listed, work.clone())))
             .collect();
         Self {
@@ -111,6 +130,7 @@ impl Details {
             timeline: Joined::new(),
             copies: HashMap::new(),
             top: Top::default(),
+            turn_paused: None,
             requests: HashMap::new(),
             on_their_way: Vec::new(),
             next: 1,
@@ -175,6 +195,9 @@ impl Details {
             let mut top = std::mem::take(&mut self.top);
             top.now.running.retain(|work| work.key.kind == *kind);
             top.now.paused.retain(|work| work.key.kind == *kind);
+            if let Some(waiting) = &mut top.now.waiting {
+                waiting.retain(|work| work.key.kind == *kind);
+            }
             top.now.unreadable.clear();
             self.top = Top::new(top.asked, top.kind, top.now);
         }
@@ -186,12 +209,18 @@ impl Details {
     /// that computer replaces it, and answers that are still on their way from the old one are ignored.
     pub fn moved(&mut self) {
         self.on_their_way.clear();
+        self.turn_paused = None;
         self.work.begin_anew();
         self.asks.begin_anew();
         self.timeline.begin_anew();
         self.work.is_known = false;
         self.asks.is_known = false;
         self.timeline.is_known = false;
+    }
+
+    /// Whether the latest reading says the Fonso's own turn has paused, not its delegated work.
+    pub fn turn_paused(&self) -> Option<FonsoPaused> {
+        self.turn_paused
     }
 
     /// The request for the whole text with which a work was given away, for its card. `None` if the text is here, if there
@@ -408,6 +437,7 @@ impl Details {
             let is_taken = match older(Tab::Work) {
                 Some(cursor) => self.work.take_older(cursor, reply.work),
                 None if self.work.wants(asked) => {
+                    self.turn_paused = reply.turn_paused;
                     self.work.take_newest(asked, reply.work);
                     true
                 }
@@ -417,7 +447,12 @@ impl Details {
                 for work in reply.works {
                     self.learn(asked, work);
                 }
-                if let Some(now) = reply.now.filter(|_| self.top.asked < asked) {
+                if let Some(mut now) = reply.now.filter(|_| self.top.asked < asked) {
+                    if older(Tab::Work).is_some() && now.waiting.is_none() {
+                        // Older work may repeat the running lists without saying anything about waiting work.
+                        now.waiting.clone_from(&self.top.now.waiting);
+                        now.waiting_counts.clone_from(&self.top.now.waiting_counts);
+                    }
                     self.take_now(asked, now);
                 }
             }
@@ -453,7 +488,7 @@ impl Details {
         self.copies.insert(copy.work.key.clone(), copy);
     }
 
-    /// Takes the lists of what runs and is paused, and finds the work that has left them without a word.
+    /// Takes the current lists and finds work that has left them without a word.
     fn take_now(&mut self, asked: u64, now: Now) {
         let top = Top::new(asked, self.chosen.clone(), now);
         let former = std::mem::replace(&mut self.top, top);

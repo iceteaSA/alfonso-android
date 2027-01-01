@@ -23,3 +23,5 @@ its `state.json`.
 | `board-versions-watch-v2/refused-entry.json` | the board isn't given to whoever asks |
 | `board-versions-v3.1/watch.json` | two versions with their sessions, and a Fonso without a board |
 | `board-wait-root-v1/versions-watch.json` | another version, because the board of another Fonso has changed |
+
+`board-versions-watch-v2` and `board-wait-root-v1` are from `prefrontal` commit `ed4373fd1def74a2b53b48b72f4e5d9e80fcc490`.

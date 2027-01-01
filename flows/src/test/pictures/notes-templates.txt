@@ -1,19 +1,15 @@
 button “Back”  14,38 44x44
-heading “Automations”  131,50 98x19.7
-    131,50 98x19.7 Automations
-tab “Automations”, not chosen  16,94 164x44
-    57.3,108 81.3x16.3 Automations
-tab “Templates”, chosen  180,94 164x44
-    228.7,108 67x16.3 Templates
-field “Search templates, ”  16,140 328x48
-    16,140 113.3x21 
-    60,152.7 124.3x23 Search templates
-text “Templates aren’t available on studio.”  0,198 282.7x32
-    48,198 210.7x18 Templates aren’t available on studio.
-text “2 templates on home-pc can’t be read.”  0,230 293.3x32
-    48,230 221.3x18 2 templates on home-pc can’t be read.
-button “Reminders, 12 made, Wakes one Fonso once, at a time it picks, with words it chooses., Every Fonso with the Alfonso persona may make one”  16,262 328x135
-    61,275 209x21 Reminders
-    282,277 48x18 12 made
-    30,302 300x40 in 2 lines Wakes one Fonso once, at a time it picks, with words it chooses.
-    30,348 300x36 in 2 lines Every Fonso with the Alfonso persona may make one
+heading “What Fonsos can set up”  88.3,50 183x19.7
+    88.3,50 183x19.7 What Fonsos can set up
+field “Search, ”  16,92 328x48
+    16,92 113.3x21 
+    60,104.7 49x23 Search
+text “Templates aren’t available on studio.”  0,150 282.7x32
+    48,150 210.7x18 Templates aren’t available on studio.
+text “2 templates on home-pc can’t be read.”  0,182 293.3x32
+    48,182 221.3x18 2 templates on home-pc can’t be read.
+button “Reminders, 12 made, Wakes one Fonso once, at a time it picks, with words it chooses., Every Fonso with the Alfonso persona may make one”  16,214 328x135
+    61,227 209x21 Reminders
+    282,229 48x18 12 made
+    30,254 300x40 in 2 lines Wakes one Fonso once, at a time it picks, with words it chooses.
+    30,300 300x36 in 2 lines Every Fonso with the Alfonso persona may make one

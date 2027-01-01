@@ -59,6 +59,8 @@ public final class InFeaturesSetupPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused.Vector refusedVector() { return refusedVector(new io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused.Vector refusedVector(io.cortexkit.alfonso.bridge.flat.InFeaturesSetupRefused.Vector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean refusedSame() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSetupMoveExplanation stoppedExplanation() { return stoppedExplanation(new io.cortexkit.alfonso.bridge.flat.InSetupMoveExplanation()); }
+  public io.cortexkit.alfonso.bridge.flat.InSetupMoveExplanation stoppedExplanation(io.cortexkit.alfonso.bridge.flat.InSetupMoveExplanation obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInFeaturesSetupPage(FlatBufferBuilder builder,
       int place,
@@ -74,8 +76,10 @@ public final class InFeaturesSetupPage extends Table {
       boolean modelsSame,
       int modelsTroubleOffset,
       int refusedOffset,
-      boolean refusedSame) {
-    builder.startTable(14);
+      boolean refusedSame,
+      int stoppedExplanationOffset) {
+    builder.startTable(15);
+    InFeaturesSetupPage.addStoppedExplanation(builder, stoppedExplanationOffset);
     InFeaturesSetupPage.addRefused(builder, refusedOffset);
     InFeaturesSetupPage.addModelsTrouble(builder, modelsTroubleOffset);
     InFeaturesSetupPage.addModels(builder, modelsOffset);
@@ -93,7 +97,7 @@ public final class InFeaturesSetupPage extends Table {
     return InFeaturesSetupPage.endInFeaturesSetupPage(builder);
   }
 
-  public static void startInFeaturesSetupPage(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startInFeaturesSetupPage(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addPlace(FlatBufferBuilder builder, int place) { builder.addByte(0, (byte) place, (byte) 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
   public static void addFace(FlatBufferBuilder builder, int faceOffset) { builder.addOffset(2, faceOffset, 0); }
@@ -114,6 +118,7 @@ public final class InFeaturesSetupPage extends Table {
   public static int createRefusedVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startRefusedVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addRefusedSame(FlatBufferBuilder builder, boolean refusedSame) { builder.addBoolean(13, refusedSame, false); }
+  public static void addStoppedExplanation(FlatBufferBuilder builder, int stoppedExplanationOffset) { builder.addOffset(14, stoppedExplanationOffset, 0); }
   public static int endInFeaturesSetupPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 8);  // face

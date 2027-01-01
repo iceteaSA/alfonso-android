@@ -94,10 +94,13 @@ sealed interface Destination {
     data class Approval(val computer: ComputerKey, val id: ApprovalId) : Destination
 
     /** A new device of the account, or one that is being removed. It belongs to no computer. */
-    data class Device(val card: CardId) : Destination
+    data class Device(val card: CardId, val setupHandle: Long? = null, val overSetup: Boolean = setupHandle != null) : Destination
 
     /** After a tapped alert of the account, which names nothing: it stands there until the account has said what waits, and says so when nothing does. */
     data object Arrived : Destination
+
+    /** The same checking page when the person tapped an alert before pairing, where there's no bell. */
+    data object SetupArrival : Destination
 
     /** @property fonso whose page it is. Null for the answers to all of them. */
     data class History(val fonso: FonsoId?) : Destination {
@@ -111,6 +114,12 @@ sealed interface Destination {
     data object Computers : Destination
     data class Computer(val key: ComputerKey) : Destination
 
+    /** Which version of each part of CortexKit runs there. */
+    data class Parts(val computer: ComputerKey) : Destination
+
+    /** The updates for all computers, and what they bring. */
+    data object Updates : Destination
+
     /** Its projects and workspaces, and in which of them Fonsos may work. */
     data class Folders(val computer: ComputerKey) : Destination
 
@@ -123,9 +132,9 @@ sealed interface Destination {
 
     /** @property project its id on this computer. */
     data class Project(val computer: ComputerKey, val project: String) : Destination
-    /** A new hire's places and form are the same navigation entry. An older hire is a sheet above the places. */
-    data class Hiring(val opens: OpenHiring = OpenHiring.Places(null)) : Destination {
-        override val name get() = if (opens is OpenHiring.Hire) "hire-result" else "hiring"
+    /** The form for a new Fonso. */
+    data class Hiring(val opens: OpenHiring = OpenHiring.New(null)) : Destination {
+        override val name get() = "hiring"
     }
     data object Budgets : Destination
     data object Quotas : Destination
@@ -226,6 +235,11 @@ sealed interface Destination {
         override val name get() = "what ${fonso.text} is made of"
     }
 
+    /** The addresses whose mail [fonso] hears of. Which of its pages is open, and what was typed there, only the core knows, and nothing keeps it. */
+    data class Mail(val fonso: FonsoId) : Destination {
+        override val name get() = "mail of ${fonso.text}"
+    }
+
     /** What a Fonso with this [persona] would be made of, on top of the form with which somebody is hired on [computer]. */
     data class Persona(val computer: ComputerKey, val persona: PersonaPreview) : Destination {
         // Its text says nothing about what somebody is about to hire.
@@ -233,7 +247,7 @@ sealed interface Destination {
     }
 
     /**
-     * The flows, which the core calls automations: all of them, those of one group, the templates, one of them, or what was removed.
+     * The flows, which the core calls automations: all of them, those of one kind, what is paused or was removed, the templates, or one of them.
      *
      * @property key the place for this key lies over it. The core knows that place as a page of the secrets.
      */

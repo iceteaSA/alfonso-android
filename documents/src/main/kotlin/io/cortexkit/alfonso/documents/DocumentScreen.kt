@@ -23,11 +23,13 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.OnDocument
 import io.cortexkit.alfonso.bridge.OpenedNotes
+import io.cortexkit.alfonso.bridge.TextStands
 import io.cortexkit.alfonso.bridge.documents.Kind
 import io.cortexkit.alfonso.bridge.documents.Page
 import io.cortexkit.alfonso.bridge.documents.Sign as OfKind
 import io.cortexkit.alfonso.bridge.documents.State
 import io.cortexkit.alfonso.bridge.documents.Trouble
+import io.cortexkit.alfonso.bridge.notes.Field as InNote
 import io.cortexkit.alfonso.bridge.words.Target
 import io.cortexkit.alfonso.ui.ButtonLook
 import io.cortexkit.alfonso.ui.Chips
@@ -42,16 +44,20 @@ import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Showing
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
+import io.cortexkit.alfonso.ui.SpokenFields
 import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Wash
 import io.cortexkit.alfonso.ui.Wheel
+import io.cortexkit.alfonso.ui.dotted
+import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberMenuPlace
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.words.DocumentWords
 import io.cortexkit.alfonso.words.NoteWords
 import io.cortexkit.alfonso.words.R
+import io.cortexkit.alfonso.words.ReadingWords
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 
@@ -60,9 +66,12 @@ import kotlinx.coroutines.delay
  *
  * @param paper null until the core has said something about it.
  * @param notes the notes on it. Null for something that takes none.
+ * @param speaks the way to speak into the notes and the answers to them. Null where nobody can.
  */
 @Composable
-fun DocumentScreen(paper: Paper?, notes: Notes?, around: AroundPaper, files: PaperFiles, does: (OnPaper) -> Unit, goes: (ToPaper) -> Unit) {
+fun DocumentScreen(
+    paper: Paper?, notes: Notes?, around: AroundPaper, files: PaperFiles, does: (OnPaper) -> Unit, goes: (ToPaper) -> Unit, speaks: SpokenFields<InNote>? = null,
+) {
     if (paper == null) return NotYet(notes, around, goes)
     val page = paper.news.page
     val state = page.state
@@ -72,14 +81,14 @@ fun DocumentScreen(paper: Paper?, notes: Notes?, around: AroundPaper, files: Pap
         state == State.Loading && page.small != null -> PicturePage(paper, null, around, files, does, goes)
         state is State.Playing || state is State.Ready && state.kind == Kind.Video -> VideoPage(paper, around, files, does, goes)
         state is State.Ready && state.kind == Kind.Pdf -> PdfPage(paper, state.file, around, files, does, goes)
-        state is State.Ready && (state.kind == Kind.Markdown || state.kind == Kind.Text || state.kind == Kind.Change) -> TextPage(paper, state.kind == Kind.Change, notes, around, does, goes)
+        state is State.Ready && (state.kind == Kind.Markdown || state.kind == Kind.Text || state.kind == Kind.Change) -> TextPage(paper, state.kind == Kind.Change, notes, around, does, goes, speaks)
         else -> OtherPage(paper, around, does, goes)
     }
 }
 
 /** Nothing has come of the document. When it's looked for by the notes on it, they can say why. */
 @Composable
-private fun NotYet(notes: Notes?, around: AroundPaper, goes: (ToPaper) -> Unit) = ReadingPage(null, { goes(ToPaper.Close) }, say(R.string.page_close)) {
+private fun NotYet(notes: Notes?, around: AroundPaper, goes: (ToPaper) -> Unit) = ReadingPage(null, { goes(ToPaper.Close) }, wayBack(around), isBack = around.isOfCall) {
     val opened = notes?.news?.opened
     val words = opened?.let { NoteWords.opened(it, around.computer) }
     if (opened is OpenedNotes.Cannot && words != null) InTheMiddle { Empty(say(R.string.notes_title), Sign.Quote, say(words)) }
@@ -87,9 +96,21 @@ private fun NotYet(notes: Notes?, around: AroundPaper, goes: (ToPaper) -> Unit) 
     else ComesLate(words = words?.let { say(it) })
 }
 
+/** How the button is called that leaves the page. */
+@Composable
+internal fun wayBack(around: AroundPaper) = say(if (around.isOfCall) R.string.page_back else R.string.page_close)
+
 /** What the bar says of a document. */
 @Composable
-internal fun showing(page: Page, around: AroundPaper): Showing {
+internal fun showing(paper: Paper, around: AroundPaper): Showing {
+    val page = paper.news.page
+    val folder = paper.news.folder
+    // The page of a call is about a file of the project, so its folder says more there than its computer and its size.
+    if (folder != null) {
+        val lines = (paper.news.text?.`is` as? TextStands.Lines)?.let { say(ReadingWords.lines(it.count)) }
+        val about = listOfNotNull(folder.ifEmpty { null }?.let(::exact), lines)
+        return Showing(Sign.File, page.name?.let { own(it) } ?: say(DocumentWords.unnamed(page)), if (about.isEmpty()) null else dotted(about))
+    }
     val kind = (page.state as? State.Ready)?.kind ?: (page.state as? State.Large)?.kind
     return Showing(signOf(kind), page.name?.let { own(it) } ?: say(DocumentWords.unnamed(page)), say(DocumentWords.detail(page, around.computer)))
 }
@@ -129,11 +150,11 @@ private fun OtherPage(paper: Paper, around: AroundPaper, does: (OnPaper) -> Unit
         is State.Failed -> if (state.canPass) ({ MainButton(say(R.string.try_again), document(OnDocument.TryAgain)) }) else null
         State.Loading, is State.Playing -> null
     }
-    val showing = showing(page, around)
+    val showing = showing(paper, around)
     ReadingPage(
-        showing, { goes(ToPaper.Close) }, say(R.string.page_close),
+        showing, { goes(ToPaper.Close) }, wayBack(around), isBack = around.isOfCall,
         // "Share" stands in the bar of every document. Here it's one of the large buttons as well, because there's little else to do with it.
-        actions = if (state !is State.Ready || paper.news.offers == null) null else ({
+        actions = if (state !is State.Ready || paper.news.offers == null || around.isOfCall) null else ({
             RoundButton(Sign.Share, say(R.string.written_share), handing::share, handing.press(Handing.Wanted.Share))
         }),
         strip = formsOf(page, around, goes), foot = if (foot == null) null else ({ foot() }),
@@ -202,7 +223,11 @@ internal fun SourceIsGone(page: Page) {
     Box(Modifier.padding(top = 12.dp).semantics { liveRegion = LiveRegionMode.Polite }) { Wash(null) { Paragraph(say(gone), tone = Tone.Ink) } }
 }
 
-/** The same on black, below the buttons at the top. */
+/** What a call had found in this file isn't there any more. TalkBack says it as soon as it's known. */
+@Composable
+internal fun HasChanged() = Box(Modifier.padding(top = 4.dp).semantics { liveRegion = LiveRegionMode.Polite }) { Wash(null) { Paragraph(say(DocumentWords.hasChanged()), tone = Tone.Ink) } }
+
+/** That the source is gone, on black, below the buttons at the top. */
 @Composable
 internal fun SourceIsGoneOnBlack(page: Page) {
     val gone = DocumentWords.sourceIsGone(page) ?: return

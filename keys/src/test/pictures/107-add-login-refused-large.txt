@@ -1,22 +1,22 @@
 sheet “Add a secret”  0,64 360x756
-button “Cancel”  16,133 98x37
-    22,133 86x37 Cancel
-button “Save”, can't be pressed  249,90 95x48
-    267,96 59x36 Save
-text “Something is still missing.”  120,144 218x69.3
-    120,144 218x69.3 in 2 lines Something is still missing.
-heading “Add a secret”  22,221.3 180.7x42.3
-    22,221.3 180.7x42.3 Add a secret
-one of several “API key”, not chosen  16,277.7 114.7x50.7
-    29,284.7 88.7x36.7 API key
-one of several “Site login”, chosen  137.7,277.7 139x50.7
-    150.7,284.7 113x36.7 Site login
-one of several “Password for sudo”, not chosen  16,328.3 250x50.7
-    29,335.3 224x36.7 Password for sudo
-field “Name, Fonsos ask for it by this name., town-login”  16,379 328x144
-    16,379 200x37 town-login
-    22,379 66.3x34.7 Name
-    22,485.7 316x69.3 in 2 lines Fonsos ask for it by this name.
+button “Cancel”  16,101.3 98x37
+    22,101.3 86x37 Cancel
+button “Save”, can't be pressed  249,90 95x60
+    267,102 59x36 Save
+text “Something is still missing.”  120,156 218x69.3
+    120,156 218x69.3 in 2 lines Something is still missing.
+heading “Add a secret”  22,233.3 180.7x42.3
+    22,233.3 180.7x42.3 Add a secret
+one of several “API key”, not chosen  16,289.7 114.7x50.7
+    29,296.7 88.7x36.7 API key
+one of several “Site login”, chosen  137.7,289.7 139x50.7
+    150.7,296.7 113x36.7 Site login
+one of several “Password for sudo”, not chosen  16,340.3 250x50.7
+    29,347.3 224x36.7 Password for sudo
+field “Name, Fonsos ask for it by this name., town-login”  16,391 328x132
+    16,391 200x37 town-login
+    22,391 66.3x34.7 Name
+    22,497.7 316x69.3 in 2 lines Fonsos ask for it by this name.
 text “The vault didn’t accept one of these fields.”  60,545 268x111
     60,545 268x111 in 3 lines The vault didn’t accept one of these fields.
 text “The secret was cleared from this screen, so type it again.”  32,656 296x104

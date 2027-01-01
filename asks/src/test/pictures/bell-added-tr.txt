@@ -1,0 +1,26 @@
+sheet “Sizi bekleyenler”  0,64 360x756
+button “Önce en yeni”  252,96 44x44
+button “Kapat”  302,96 44x44
+heading “Sizi bekleyenler”  118.7,108 122.7x19.7
+    118.7,108 122.7x19.7 Sizi bekleyenler
+one of several “Tümü 3”, chosen  16,153 72x34
+    29,160.3 46x19.3 Tümü 3
+one of several “Onaylar 3”, not chosen  95,153 86.7x34
+    108,160.3 60.7x19.3 Onaylar 3
+one of several “Sorular”, not chosen  188.7,153 71.7x34
+    201.7,160.3 45.7x19.3 Sorular
+one of several “Duyurular”, not chosen  267.3,153 88.3x34
+    280.3,160.3 62.3x19.3 Duyurular
+heading “Onaylar, ONAYLAR, 3”  22,214 79x18
+    22,214 66.3x18 ONAYLAR
+    94.3,214 6.7x16 3
+button “Bir bilgisayar eklendi, “Test Mac” hesabınızda.”  16,240 328x94.3
+    67,253 162.7x23.3 Bir bilgisayar eklendi
+    67,281.3 139x18 “Test Mac” hesabınızda.
+button “Bir bilgisayar eklendi, “Garden Desktop””  16,346.3 328x94.3
+    67,359.3 162.7x23.3 Bir bilgisayar eklendi
+    67,387.7 102.3x18 “Garden Desktop”
+button “Tally · home-pc, Allow using the key for the printer’s website?, Süresi 9 dk sonra doluyor”  16,452.7 328x117.3
+    67,465.7 87.7x18 Tally · home-pc
+    67,488.7 263x46.3 in 2 lines Allow using the key for the printer’s website?
+    67,540 146.7x18 Süresi 9 dk sonra doluyor

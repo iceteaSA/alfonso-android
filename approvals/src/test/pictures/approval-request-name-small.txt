@@ -2,28 +2,25 @@ heading “Juniper asks, On studio”  16,32.7 242x39
     64,32.7 93x21 Juniper asks
     83,53.7 55.7x18 On studio
 button “Close”  260,30 44x44
-text “tide-table”  66,80 69.7x4.3
-text “Sent only to tides.example:8443/v2”  32,87 256x28
-    59,91 229x20 Sent only to tides.example:8443/v2
-text “Key goes in the Authorization header, as a bearer token”  32,115 256x48
-    59,119 229x40 in 2 lines Key goes in the Authorization header, as a bearer token
-heading “How long, HOW LONG”  22,203 78.3x18
-    22,203 78.3x18 HOW LONG
-one of several “Once”, chosen  16,236 60x34
-    29,243.3 34x19.3 Once
-one of several “For an hour”, not chosen  83,236 99x34
-    96,243.3 73x19.3 For an hour
-one of several “For a day”, not chosen  189,236 84x34
-    202,243.3 58x19.3 For a day
-one of several “Until you revoke it”, not chosen  16,284 139.7x34
-    29,291.3 113.7x19.3 Until you revoke it
-text “Covers only this Fonso, not its workers.”  20,333 280x28
-    47,337 253x20 Covers only this Fonso, not its workers.
-text “Only on studio”  20,361 280x28
-    47,365 253x20 Only on studio
-text “The request calls itself “Harbour”.”  24,402 193.7x18
-    24,402 193.7x18 The request calls itself “Harbour”.
-button “Allow both with your fingerprint”  16,460 288x54
-    64,466 195x42 in 2 lines Allow both with your fingerprint
+heading “Juniper wants to use 2 secrets”  30,96 260x50
+    30,96 260x50 in 2 lines Juniper wants to use 2 secrets
+text “The Fonso never sees them. The computer adds them to the Fonso’s requests.”  30,151 260x60
+    30,151 260x60 in 3 lines The Fonso never sees them. The computer adds them to the Fonso’s requests.
+text “Expires in 9 min”  30,216 260x28
+    57,220 233x20 Expires in 9 min
+text “printer-site”  66,270.3 81.3x45
+    66,282.3 81.3x21 printer-site
+switch “printer-site”, on  241,279.3 46x27
+text “Sent only to api.printer.example”  32,318 256x28
+    59,322 229x20 Sent only to api.printer.example
+text “Key goes in the Authorization header, as a bearer token”  32,346 256x48
+    59,350 229x40 in 2 lines Key goes in the Authorization header, as a bearer token
+text “tide-table”  66,408.3 69.7x15.7
+    66,420.3 69.7x21 tide-table
+switch “tide-table”, on  241,417.3 46x6.7
+text “Scroll to the end to see what you allow.”  24,426 272x28
+    51,430 245x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,462 288x52
+    87.7,477.7 144.7x21 Scroll down to allow
 button “Decline”  16,524 288x52
     133.3,539.7 53.7x21 Decline

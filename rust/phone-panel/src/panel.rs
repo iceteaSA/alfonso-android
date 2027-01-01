@@ -2,16 +2,18 @@
 
 use std::sync::Arc;
 
+use model_change::{Around, ButtonId, Choosing, CostsAnswer, Does, ModelFrom, OPENS_AFTER, Turn};
 use phone_merge::{ComputerKey, FonsoId, Millis};
 
 use crate::answers::{NotChanged, has_changed};
 use crate::choice::{Choice, taken};
+use crate::choosing::{self, ChoosingModel};
 use crate::details::read_details;
-use crate::events::{AskId, ChangeId, End, Event, Offered, OnPanel, Order, Stands};
-use crate::held::{Change, Held};
+use crate::events::{AskId, ChangeId, CostRead, End, Event, Offered, OnPanel, Order, Stands};
+use crate::held::{Change, Held, shown};
 use crate::limits::{APART, FONSOS, LISTS, LONGEST_PAUSE, PAUSE, PENDING};
 use crate::models::{Empty, Listed, Models};
-use crate::page::{Below, Line, List, ListIs, Page, StandsIn};
+use crate::page::{Below, ChangeRow, DecisionId, Line, List, ListIs, Page, StandsIn};
 use crate::rows::{Names, found, id, rows};
 
 /// Whose list it is: that of a program on a computer. Another computer has other accounts, and so another list for the same program.
@@ -44,6 +46,8 @@ struct Open {
     list_asked_at: Option<Millis>,
     is_list_open: bool,
     search: Arc<str>,
+    choosing: Option<ChoosingModel>,
+    row_seen: DecisionId,
 }
 
 /// The reading of the details.
@@ -108,17 +112,36 @@ impl Panel {
                 }
             }
             Event::NextModel(fonso, next) => {
-                if let Some(held) = self.held(&fonso) {
+                if let Some(held) = self.held(&fonso)
+                    && held.next.as_ref() != Some(&next)
+                {
                     held.next = Some(next);
+                    self.renumber_row(&fonso);
+                }
+            }
+            Event::ChangeFacts(fonso, facts) => {
+                if let Some(held) = self.held(&fonso)
+                    && held.change_facts.as_ref() != Some(&facts)
+                {
+                    held.change_facts = Some(facts);
+                    self.renumber_row(&fonso);
                 }
             }
             Event::InFront(is_in_front) => self.is_in_front = is_in_front,
             Event::Names(names) => self.names.hears(names),
             Event::Read(id, body) => self.hears_details(id, body.as_deref(), now, &mut orders),
             Event::Models(id, models) => self.hears_models(id, models),
+            Event::Costs(id, answer) => self.hears_costs(id, &answer, now, &mut orders),
             Event::Ended(id, end) => self.has_ended(id, &end, now, &mut orders),
-            Event::Does(does) => self.does(does, &mut orders),
+            Event::Does(does) => self.does(does, now, &mut orders),
             Event::Tick => {}
+        }
+        self.refresh_choice(now, &mut orders);
+        if let Some(choice) = self.choosing_mut()
+            && choice.slow_at.is_some_and(|at| at <= now)
+        {
+            choice.slow_at = None;
+            choice.rules.slow();
         }
         self.asks_for_details(now, &mut orders);
         self.asks_for_models(now, &mut orders);
@@ -139,7 +162,13 @@ impl Panel {
         let details = &self.open.as_ref()?.details;
         let due = details.due.filter(|_| details.out.is_none());
         let due = due.filter(|_| self.session_for_details().is_some());
-        due.into_iter().chain(self.pending_at()).min()
+        let slow = self
+            .open
+            .as_ref()?
+            .choosing
+            .as_ref()
+            .and_then(|it| it.slow_at);
+        due.into_iter().chain(self.pending_at()).chain(slow).min()
     }
 
     /// The ids of all models on the page that the catalog hasn't named yet.
@@ -150,22 +179,51 @@ impl Panel {
         let next = held.next.as_deref();
         let models = held.model().into_iter().chain(next.map(|next| &next.model));
         let models = models.map(|its| id(&its.provider, &its.model));
+        let running = held
+            .change_facts
+            .as_ref()
+            .and_then(|it| it.pending.as_ref())
+            .map(|it| id(&it.running.provider, &it.running.model));
         let stands_in = next.and_then(|next| next.stands_in.as_ref());
         let both = stands_in.map(|its| [its.requested.clone(), its.answered.clone()]);
         let list = self.list_of(held).and_then(|of| self.list(&of));
         let list = list.into_iter().flat_map(|list| list.models.iter());
         let list = list.map(|its| id(&its.provider, &its.model));
-        let all = models.chain(both.into_iter().flatten()).chain(list);
+        let all = models
+            .chain(running)
+            .chain(both.into_iter().flatten())
+            .chain(list);
         all.filter(|id| !self.names.has(id)).collect()
     }
 
     /// What the open panel shows. `None` when none is open.
     pub fn page(&self) -> Option<Page> {
+        self.page_in(&Around {
+            on: phone_causes::on_computer("", None, model_change::Language::English),
+            names: &choosing::Unnamed,
+        })
+    }
+
+    /// What the open panel shows, with the names used in explanations of a change.
+    pub fn page_in(&self, around: &Around<'_>) -> Option<Page> {
         let (open, held) = (self.open.as_ref()?, self.shown()?);
         let list = self.list_of(held).and_then(|of| self.list(&of));
         let rows = list.map(|list| rows(&list.models, &self.names, held.checked()));
         let empty = list.and_then(|list| list.empty.clone());
-        let line = held.line(&self.names);
+        let mut line = held.line(&self.names);
+        let change = self.waiting(held).and_then(|(change, facts)| {
+            let row = model_change::row(Some(change), &facts, around)?;
+            if matches!(line, Line::Chosen(_)) {
+                let running = Choice::from(change.running.clone());
+                line = Line::Chosen(shown(&running, None, &self.names));
+            }
+            Some(ChangeRow {
+                seen: open.row_seen,
+                text: row.text,
+                problem: row.problem,
+                keep: row.keep,
+            })
+        });
         let next = held.next.as_ref();
         let stands_in = next.and_then(|next| next.stands_in.as_ref());
         let apart = || match (&line, &rows, held.model()) {
@@ -182,7 +240,13 @@ impl Panel {
                 requested: self.names.whole(&its.requested),
                 answered: self.names.whole(&its.answered),
             }),
-            below: held.below().unwrap_or_else(apart),
+            below: if change.is_some() {
+                Below::Nothing
+            } else {
+                held.below().unwrap_or_else(apart)
+            },
+            change,
+            sheet: open.choosing.as_ref().and_then(|it| it.sheet(around)),
             list: self.shows_the_list(open, &line, rows, empty),
             is_current: open.is_current(),
             line,
@@ -265,6 +329,7 @@ impl Panel {
         {
             self.held.remove(oldest);
         }
+        let row_seen = DecisionId(self.number());
         self.open = Some(Open {
             fonso,
             details: Reading {
@@ -276,6 +341,8 @@ impl Panel {
             list_asked_at: None,
             is_list_open: false,
             search: "".into(),
+            choosing: None,
+            row_seen,
         });
     }
 
@@ -284,6 +351,11 @@ impl Panel {
             return;
         };
         orders.extend(open.details.out.map(Order::Forget));
+        orders.extend(
+            open.choosing
+                .and_then(|it| it.asked)
+                .map(|(id, _)| Order::Forget(id)),
+        );
         if let ListReading::Out(id) = open.list {
             orders.push(Order::Forget(id));
         }
@@ -300,6 +372,7 @@ impl Panel {
             // Another computer runs it with something else, perhaps.
             held.on.clone_from(&stands.computer);
             held.details = None;
+            held.change_facts = None;
         }
         let offers_models = stands.models == Offered::Yes && held.stands.models != Offered::Yes;
         held.stands = stands;
@@ -308,6 +381,12 @@ impl Panel {
         };
         if has_new_session || is_elsewhere {
             open.details.begins_anew(now, orders);
+            orders.extend(
+                open.choosing
+                    .take()
+                    .and_then(|it| it.asked)
+                    .map(|(id, _)| Order::Forget(id)),
+            );
         }
         match open.list {
             ListReading::Out(id) if has_new_session => {
@@ -464,12 +543,286 @@ impl Panel {
 
     // The person, and the change
 
-    fn does(&mut self, does: OnPanel, orders: &mut Vec<Order>) {
+    fn choosing_mut(&mut self) -> Option<&mut ChoosingModel> {
+        self.open.as_mut()?.choosing.as_mut()
+    }
+
+    fn renumber_row(&mut self, fonso: &FonsoId) {
+        let seen = DecisionId(self.number());
+        if let Some(open) = self.open.as_mut().filter(|open| open.fonso == *fonso) {
+            open.row_seen = seen;
+        }
+    }
+
+    fn leaves_choice(&mut self, orders: &mut Vec<Order>) {
+        let asked = self
+            .open
+            .as_mut()
+            .and_then(|it| it.choosing.take())
+            .and_then(|it| it.asked);
+        orders.extend(asked.map(|(id, _)| Order::Forget(id)));
+    }
+
+    fn decision_facts(&self, held: &Held, picked: &Choice) -> model_change::Facts {
+        let report = held.change_facts.as_deref();
+        let next = held.next.as_deref();
+        let running = report
+            .and_then(|it| it.pending.as_ref())
+            .map(|it| Choice::from(it.running.clone()));
+        let current = running
+            .as_ref()
+            .or(next.map(|it| &it.model))
+            .unwrap_or(picked);
+        let language = report.map_or(model_change::Language::English, |it| it.language);
+        let list = self.list_of(held).and_then(|of| self.list(&of));
+        let listed = |choice: &Choice| {
+            list.and_then(|it| {
+                it.models
+                    .iter()
+                    .find(|it| choice.is_model(&it.provider, &it.model))
+            })
+        };
+        let named = |choice: &Choice| {
+            let effort = next
+                .filter(|it| choice.is_model(&it.model.provider, &it.model.model))
+                .and_then(|it| it.default_variant.as_deref())
+                .or_else(|| listed(choice)?.default_variant.as_deref());
+            choosing::named(&self.names, choice, effort, language)
+        };
+        model_change::Facts {
+            language,
+            about: report.map_or(model_change::About::ThisChat, |it| it.about.clone()),
+            picked: named(picked),
+            current: named(current),
+            turn: report.map_or(Turn::None, |it| it.turn.clone()),
+            pays: choosing::pays(listed(picked).map(|it| it.per_token)),
+        }
+    }
+
+    fn waiting<'a>(
+        &self,
+        held: &'a Held,
+    ) -> Option<(&'a model_change::ModelChange, model_change::Facts)> {
+        if !matches!(held.change, Change::None) || held.model().is_none() {
+            return None;
+        }
+        let report = held.change_facts.as_deref()?;
+        if report.turn == Turn::None {
+            return None;
+        }
+        let change = report.pending.as_ref()?;
+        let next = held.next.as_deref()?;
+        Some((change, self.decision_facts(held, &next.model)))
+    }
+
+    fn opens_waiting(
+        &mut self,
+        seen: DecisionId,
+        keep: bool,
+        now: Millis,
+        orders: &mut Vec<Order>,
+    ) {
+        if !self
+            .open
+            .as_ref()
+            .is_some_and(|it| it.row_seen == seen && it.choosing.is_none())
+        {
+            return;
+        }
+        let Some(held) = self.shown() else { return };
+        let Some((change, facts)) = self.waiting(held) else {
+            return;
+        };
+        let Some(next) = held.next.as_ref() else {
+            return;
+        };
+        let picked = next.model.clone();
+        let change = change.clone();
+        let (mut rules, mut does) = Choosing::waiting(change.clone(), facts.clone());
+        if keep {
+            does = rules.press(ButtonId::Keep);
+        }
+        self.holds_choice(rules, facts, picked, Some(change));
+        if let Some(does) = does {
+            self.does_choice(does, now, orders);
+        }
+    }
+
+    fn holds_choice(
+        &mut self,
+        rules: Choosing,
+        facts: model_change::Facts,
+        picked: Choice,
+        waiting: Option<model_change::ModelChange>,
+    ) {
+        let seen = DecisionId(self.number());
+        if let Some(open) = &mut self.open {
+            open.choosing = Some(ChoosingModel {
+                rules,
+                facts,
+                picked,
+                waiting,
+                seen,
+                asked: None,
+                slow_at: None,
+            });
+        }
+    }
+
+    fn begins_pick(
+        &mut self,
+        fonso: &FonsoId,
+        picked: Choice,
+        now: Millis,
+        orders: &mut Vec<Order>,
+    ) {
+        let Some(held) = self.held.iter().find(|it| it.fonso == *fonso) else {
+            return;
+        };
+        let facts = self.decision_facts(held, &picked);
+        let offered = held.stands.costs;
+        let is_open = self.open.as_ref().is_some_and(|it| it.fonso == *fonso);
+        if is_open
+            && self
+                .choosing_mut()
+                .is_some_and(|it| it.waiting.is_none() && it.picked.is(&picked))
+        {
+            return;
+        }
+        let (mut rules, mut does) = Choosing::pick(facts.clone());
+        if let Does::Read(ask) = does
+            && offered == Offered::No
+        {
+            let Some(answer) = rules.costs(ask, CostsAnswer::NotOffered) else {
+                return;
+            };
+            does = answer;
+        }
+        if is_open {
+            self.leaves_choice(orders);
+            self.holds_choice(rules, facts, picked, None);
+            self.does_choice(does, now, orders);
+        } else if let Does::Send {
+            model,
+            model_from,
+            model_basis,
+        } = does
+        {
+            // A queued choice can finish after the panel closes, but not if it still needs a decision.
+            self.sends(fonso, model.into(), model_from, model_basis, orders);
+        }
+    }
+
+    fn refresh_choice(&mut self, now: Millis, orders: &mut Vec<Order>) {
+        let Some(choice) = self.open.as_ref().and_then(|it| it.choosing.as_ref()) else {
+            return;
+        };
+        let Some(held) = self.shown() else { return };
+        let pending = held
+            .change_facts
+            .as_ref()
+            .and_then(|it| it.pending.as_ref());
+        if choice
+            .waiting
+            .as_ref()
+            .is_some_and(|waiting| Some(waiting) != pending)
+        {
+            self.leaves_choice(orders);
+            return;
+        }
+        let facts = self.decision_facts(held, &choice.picked);
+        if choice.facts == facts {
+            return;
+        }
+        let seen = DecisionId(self.number());
+        if let Some(choice) = self.choosing_mut() {
+            choice.seen = seen;
+            choice.facts = facts.clone();
+            if let Some(does) = choice.rules.facts(facts) {
+                self.does_choice(does, now, orders);
+            }
+        }
+    }
+
+    fn hears_costs(&mut self, id: AskId, answer: &CostRead, now: Millis, orders: &mut Vec<Order>) {
+        let Some((_, local)) = self
+            .choosing_mut()
+            .and_then(|it| it.asked)
+            .filter(|(out, _)| *out == id)
+        else {
+            return;
+        };
+        let seen = DecisionId(self.number());
+        let Some(choice) = self.choosing_mut() else {
+            return;
+        };
+        choice.asked = None;
+        choice.slow_at = None;
+        choice.seen = seen;
+        let answer = match answer {
+            CostRead::Answered(body) => crate::json::answer_value(body)
+                .map_or(CostsAnswer::Lost, |raw| {
+                    CostsAnswer::Answer(raw.get().as_bytes())
+                }),
+            CostRead::Lost => CostsAnswer::Lost,
+            CostRead::NotOffered => CostsAnswer::NotOffered,
+        };
+        if let Some(does) = choice.rules.costs(local, answer) {
+            self.does_choice(does, now, orders);
+        }
+    }
+
+    fn does_choice(&mut self, does: Does, now: Millis, orders: &mut Vec<Order>) {
+        let Some(held) = self.shown() else { return };
+        let fonso = held.fonso.clone();
+        match does {
+            Does::Close => self.leaves_choice(orders),
+            Does::Send {
+                model,
+                model_from,
+                model_basis,
+            } => {
+                self.leaves_choice(orders);
+                self.sends(&fonso, model.into(), model_from, model_basis, orders);
+            }
+            Does::Read(local) => {
+                let (offered, session) = (held.stands.costs, held.stands.session);
+                // `model-change` counts its readings from one for every pick, so a late answer could be taken for one to a newer pick.
+                let id = AskId(self.number());
+                let Some(choice) = self.choosing_mut() else {
+                    return;
+                };
+                orders.extend(
+                    choice
+                        .asked
+                        .replace((id, local))
+                        .map(|(old, _)| Order::Forget(old)),
+                );
+                choice.seen = DecisionId(id.0);
+                choice.slow_at = Some(now.saturating_add(OPENS_AFTER.as_millis() as Millis));
+                match (offered, session) {
+                    (Offered::No, _) => self.hears_costs(id, &CostRead::NotOffered, now, orders),
+                    (_, None) => self.hears_costs(id, &CostRead::Lost, now, orders),
+                    (_, Some(session)) => orders.push(Order::ReadCosts {
+                        id,
+                        session,
+                        fonso,
+                        choice: choice.picked.clone(),
+                    }),
+                }
+            }
+        }
+    }
+
+    fn does(&mut self, does: OnPanel, now: Millis, orders: &mut Vec<Order>) {
         let is_chosen = self.shown().is_some_and(|held| held.model().is_some());
         let Some(open) = &mut self.open else { return };
         match does {
             OnPanel::OpensList => open.is_list_open = is_chosen,
-            OnPanel::ClosesList => open.closes_the_list(),
+            OnPanel::ClosesList => {
+                open.closes_the_list();
+                self.leaves_choice(orders);
+            }
             OnPanel::Searches(text) => open.search = text,
             OnPanel::TriesAgain => {
                 if open.list == ListReading::Failed {
@@ -478,18 +831,37 @@ impl Panel {
             }
             OnPanel::TapsRow { provider, model } => {
                 open.closes_the_list();
-                self.takes(&provider, &model, None, None, orders);
+                self.takes(&provider, &model, None, None, now, orders);
             }
             OnPanel::TapsEffort {
                 provider,
                 model,
                 effort,
-            } => self.takes(&provider, &model, Some(effort), None, orders),
+            } => self.takes(&provider, &model, Some(effort), None, now, orders),
             OnPanel::TapsSpeed {
                 provider,
                 model,
                 speed,
-            } => self.takes(&provider, &model, None, Some(speed.word().into()), orders),
+            } => self.takes(
+                &provider,
+                &model,
+                None,
+                Some(speed.word().into()),
+                now,
+                orders,
+            ),
+            OnPanel::OpensChange(seen) => self.opens_waiting(seen, false, now, orders),
+            OnPanel::KeepsModel(seen) => self.opens_waiting(seen, true, now, orders),
+            OnPanel::PressesChange { seen, button } => {
+                let does = self
+                    .choosing_mut()
+                    .filter(|it| it.seen == seen)
+                    .and_then(|it| it.rules.press(choosing::button(&button)?));
+                if let Some(does) = does {
+                    self.does_choice(does, now, orders);
+                }
+            }
+            OnPanel::ClosesChange => self.leaves_choice(orders),
         }
     }
 
@@ -499,6 +871,7 @@ impl Panel {
         model: &str,
         effort: Option<Arc<str>>,
         speed: Option<Arc<str>>,
+        now: Millis,
         orders: &mut Vec<Order>,
     ) {
         let Some(held) = self.shown() else { return };
@@ -518,10 +891,8 @@ impl Panel {
         };
         let checked = held.checked();
         let wish = taken(row, effort, speed, checked);
-        if checked.is_some_and(|checked| wish.is(checked)) {
-            return;
-        }
         let fonso = held.fonso.clone();
+        let is_checked = checked.is_some_and(|checked| wish.is(checked));
         let Some(held) = self.held(&fonso) else {
             return;
         };
@@ -530,11 +901,20 @@ impl Panel {
             Change::Out {
                 wish: out, waits, ..
             } => *waits = Some(wish).filter(|wish| !wish.is(out)),
-            _ => self.sends(&fonso, wish, orders),
+            _ if is_checked => self.leaves_choice(orders),
+            _ => self.begins_pick(&fonso, wish, now, orders),
         }
     }
 
-    fn sends(&mut self, fonso: &FonsoId, wish: Choice, orders: &mut Vec<Order>) {
+    fn sends(
+        &mut self,
+        fonso: &FonsoId,
+        wish: Choice,
+        model_from: Option<ModelFrom>,
+        model_basis: Option<String>,
+        orders: &mut Vec<Order>,
+    ) {
+        self.renumber_row(fonso);
         let id = ChangeId(self.number());
         let Some(held) = self.held(fonso) else { return };
         let Some(computer) = held.on.clone() else {
@@ -551,6 +931,8 @@ impl Panel {
             fonso: fonso.clone(),
             computer,
             choice: wish,
+            model_from,
+            model_basis,
         });
     }
 
@@ -564,13 +946,9 @@ impl Panel {
             return;
         };
         let fonso = held.fonso.clone();
-        if let Some(newest) = waits {
-            // The person has already chosen something else, so how the last one has ended is no news.
-            return self.sends(&fonso, newest, orders);
-        }
         let has_it = held.model().is_some_and(|model| wish.is_met_by(model));
         held.change = match end {
-            End::Answered(body) if has_it && !has_changed(body) => return,
+            End::Answered(body) if has_it && !has_changed(body) && waits.is_none() => return,
             End::Answered(_) => Change::Done(wish),
             End::Refused { code, detail } => {
                 Change::Failed(NotChanged::of(code, detail.as_deref()))
@@ -585,6 +963,15 @@ impl Panel {
                 was_told: false,
             },
         };
+        if let Some(newest) = waits {
+            self.begins_pick(&fonso, newest, now, orders);
+            if self
+                .held(&fonso)
+                .is_some_and(|it| matches!(it.change, Change::Out { .. }))
+            {
+                return;
+            }
+        }
         if let Some(open) = self.open.as_mut().filter(|open| open.fonso == fonso) {
             // What was asked before the end can say how it was before the change.
             open.details.begins_anew(now, orders);

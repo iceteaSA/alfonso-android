@@ -1,15 +1,21 @@
 package io.cortexkit.alfonso.chat
 
 import androidx.activity.ComponentActivity
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import io.cortexkit.alfonso.bridge.Face
+import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.OnChat
 import io.cortexkit.alfonso.bridge.OnMessage
 import io.cortexkit.alfonso.bridge.PictureShows
@@ -57,16 +63,17 @@ import io.cortexkit.alfonso.bridge.documents.Shape
 import io.cortexkit.alfonso.bridge.documents.Small
 import io.cortexkit.alfonso.bridge.documents.Stored
 import io.cortexkit.alfonso.bridge.documents.Within
-import io.cortexkit.alfonso.bridge.outbox.Awaits
+import io.cortexkit.alfonso.bridge.causes.MessageLook
+import io.cortexkit.alfonso.bridge.causes.MessageStanding
+import io.cortexkit.alfonso.bridge.outbox.Command
 import io.cortexkit.alfonso.bridge.outbox.MessageId
-import io.cortexkit.alfonso.bridge.outbox.ModelEnd
-import io.cortexkit.alfonso.bridge.outbox.RequestTooLong
-import io.cortexkit.alfonso.bridge.outbox.State
 import io.cortexkit.alfonso.bridge.outbox.TakingBack
-import io.cortexkit.alfonso.bridge.outbox.WaitsFor
-import io.cortexkit.alfonso.bridge.outbox.Why
+import io.cortexkit.alfonso.bridge.outboxwords.Help
+import io.cortexkit.alfonso.bridge.outboxwords.Step
+import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.ui.things.OutboxActions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -83,9 +90,9 @@ class RowsTest : ScreenTest() {
     fun beginsAnew() = LastChat.forget()
 
     private fun looks(
-        name: String, rows: List<Row>, on: List<Display> = listOf(Display.Light), works: Boolean = false, pictures: Map<String, List<PictureShows>> = emptyMap(),
+        name: String, rows: List<Row>, on: List<Display> = listOf(Display.Light), works: Boolean = false, pictures: Map<String, List<PictureShows>> = emptyMap(), faces: Map<FonsoId, Face> = emptyMap(),
         before: AndroidComposeUiTest<ComponentActivity>.() -> Unit = {},
-    ) = looks(name, on, before) { Chat(Shown(rows, facts.copy(works = works), pictures = pictures)) }
+    ) = looks(name, on, before) { Chat(Shown(rows, facts.copy(works = works), pictures = pictures, faces = faces)) }
 
     // ---- Work ----
 
@@ -180,6 +187,16 @@ class RowsTest : ScreenTest() {
         Letter("l${text.length}", from, to, subject, lead, written(text), "14:02", urgent, ended, null, opens, peer)
 
     private val moss = Who.Fonso("Moss", "moss")
+
+    @Test
+    fun newMail() = looks(
+        "04-new-mail",
+        listOf(
+            row("m1", Says.Arrivals("Woken" to "14:02", listOf(letter(Who.Mail, "3 new mails to \u2066billing@example.com\u2069")))),
+            row("m2", Says.Arrivals(null, listOf(letter(Who.Mail, "New mail")))),
+        ),
+        Display.all,
+    )
     private val between = row("b1", Says.BetweenFonsos(letter(Who.Fonso("Juniper", "juniper"), "The ramp is 8 m long. Can you check whether that fits on the wide sign?", to = moss, peer = PeerThread("moss", "msg_1"))))
 
     @Test
@@ -199,6 +216,7 @@ class RowsTest : ScreenTest() {
             between, row("a2", Says.Arrivals(null, listOf(letter(Who.Other("Notice", null), "The price for the wider sign has arrived.")))),
         ),
         listOf(Display.Light, Display.Dark),
+        faces = listOf("juniper", "moss").associate { FonsoId(it) to Face("$it.png", null) },
     )
 
     @Test
@@ -265,7 +283,7 @@ class RowsTest : ScreenTest() {
                 "m1", "This is where the ramp begins.", files = listOf(File("ramp.jpg", "image/jpeg", 900_000, 1_600L to 1_200L, null, null, null, null), File("rules.pdf", "application/pdf", 1_200_000, null, null, null, null, null)),
             ),
             row("p1", Says.Pictures(listOf(image("The lookout", 1_500L to 1_000L)))),
-            row("p2", Says.Pictures(listOf(image("1", 800L to 800L), image("2", 800L to 800L, "video"), image("3", 800L to 800L), image("4", 800L to 800L)))),
+            row("p2", Says.Pictures(listOf(image("The pier", 800L to 800L), image("The tide", 800L to 800L, "video"), image("The rail", 800L to 800L), image("The bridge", 800L to 800L)))),
             row("p3", Says.Pictures(listOf(Picture("link", "Tide tables", null, null, null, null, "https://tides.example/week", null, null, null), image("handout.pdf", null, "file")))),
         ),
         pictures = mapOf(
@@ -276,7 +294,7 @@ class RowsTest : ScreenTest() {
 
     // ---- Messages that haven't gone out ----
 
-    private val waits = State.Waiting(WaitsFor.Computer(studio), 0, mayHaveArrived = false)
+    private val waits = standing(MessageLook.Waiting, "Can’t reach studio", "This phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.")
     private val printer = "The printer called. They need the size of the back page."
     private val before208 = listOf(
         me("m1", "Which path do we recommend?"), said("m2", written("The **upper path**. It’s level apart from one short ramp, and it stays dry at every tide.", "I’ve drawn it on the map and put the times beside it."), bubble = false),
@@ -284,36 +302,37 @@ class RowsTest : ScreenTest() {
     )
 
     @Test
-    fun `the computer is away`() = looks("208-away", before208 + mine("o1", printer, waits, nothing.copy(tryNow = true, edit = true, delete = true)), listOf(Display.Light, Display.Dark)) {
+    fun `the computer is away`() = looks("208-away", before208 + mine("o1", printer, waits, retry), listOf(Display.Light, Display.Dark)) {
         onNodeWithContentDescription("Can’t reach studio").performTouchInput { click() }
     }
 
     @Test
-    fun `nobody knows if it arrived`() = looks("209-maybe", before208 + mine("o1", printer, State.Stopped(Why.MayHaveArrived, "delivery_unknown", 0), nothing.copy(sendAgain = true, delete = true))) {
+    fun `nobody knows if it arrived`() = looks("209-maybe", before208 + mine("o1", printer, standing(MessageLook.Stopped, "May not have arrived", "studio may already have this message. It disappears from here when the computer shows it arrived.", "delivery_unknown"), listOf(Command.SendAgain, Command.Delete), warnTwoCopies = true)) {
         onNodeWithContentDescription("May not have arrived").performTouchInput { click() }
     }
 
-    private fun stopped(why: Why) = State.Stopped(why, "code", 0)
+    private fun stopped(reason: String) = standing(MessageLook.Stopped, "Couldn’t be sent", reason, "code")
+    private val folder = stopped("This chat works in /home/ada/orchard, and that folder isn’t there any more. Put it back, then send again.")
+    private val model = stopped("No key or sign-in for Claude is left on studio. Add one there or choose another model, then send again.")
+    private val tooLong = stopped("Too long: 77 KB, and studio takes up to 64 KB. Put the text into a file and attach it.")
 
     @Test
     fun `why a message of this phone wasn't delivered`() {
-        val again = nothing.copy(sendAgain = true, edit = true, delete = true)
-        fun looks(name: String, why: Why, on: List<Display> = listOf(Display.Light), offersModels: Boolean = false) =
-            looks(name, before208 + mine("o1", printer, stopped(why), again, offersModels = offersModels), on) { onNodeWithContentDescription("Couldn’t be sent").performTouchInput { click() } }
-        looks("208-folder", Why.NoFolder("/home/ada/orchard"))
-        looks("208-model", Why.ModelGone(ModelEnd.NotSignedIn, "anthropic", "claude"), Display.all + Display.LargeDark, offersModels = true)
-        looks("208-too-long", Why.RequestTooLong(RequestTooLong(77_000, 64_000)))
+        fun looks(name: String, standing: MessageStanding, on: List<Display> = listOf(Display.Light), offersModels: Boolean = false) =
+            looks(name, before208 + mine("o1", printer, standing, resend, offersModels = offersModels, editFirst = standing == tooLong), on) { onNodeWithContentDescription("Couldn’t be sent").performTouchInput { click() } }
+        looks("208-folder", folder)
+        looks("208-model", model, Display.all + Display.LargeDark, offersModels = true)
+        looks("208-too-long", tooLong)
     }
 
     /** The same message would only be refused again. */
     @Test
     fun `what helps stands before sending it again`() {
-        val again = nothing.copy(sendAgain = true, edit = true, delete = true)
-        for ((why, helps) in listOf(
-            Why.RequestTooLong(RequestTooLong(77_000, 64_000)) to "Edit",
-            Why.ModelGone(ModelEnd.NotSignedIn, "anthropic", "claude") to "Choose a model…",
+        for ((standing, helps) in listOf(
+            tooLong to "Edit",
+            model to "Choose a model…",
         )) {
-            val row = mine("o1", printer, stopped(why), again, offersModels = why is Why.ModelGone)
+            val row = mine("o1", printer, standing, resend, offersModels = standing == model, editFirst = standing == tooLong)
             screen({ Chat(Shown(before208 + row, facts)) }) {
                 onNodeWithContentDescription("Couldn’t be sent").performTouchInput { click() }
                 waitForIdle()
@@ -334,8 +353,8 @@ class RowsTest : ScreenTest() {
     fun `how a message can stand`() = looks(
         "208-stands",
         listOf(
-            mine("o1", "One.", State.OnItsWay), mine("o2", "Two.", State.Taken(Awaits("runner", "runner_restart", null, null, null, withoutEnd = null))), mine("o3", "Three.", State.Taken(null)),
-            mine("o4", "Four.", State.Taken(null), takingBack = TakingBack.Edit), me("p1", "Five.", stands = Stands.Waiting, says = "Waiting for the Fonso", showsStands = true), me("p2", "Six.", stands = Stands.Waiting, isTakenBack = true),
+            mine("o1", "One.", sending), mine("o2", "Two.", standing(MessageLook.Taken, "The Fonso’s program is restarting. Your message waits for it.")), mine("o3", "Three.", taken),
+            mine("o4", "Four.", taken, takingBack = TakingBack.Edit), me("p1", "Five.", stands = Stands.Waiting, says = "Waiting for the Fonso", showsStands = true), me("p2", "Six.", stands = Stands.Waiting, isTakenBack = true),
             me("p3", "Seven.", stands = Stands.Waiting, stays = Stays.HasArrived), me("p4", "Eight.", stands = Stands.Failed, says = "Couldn’t be sent"), me("p5", "Nine.", stands = Stands.Unknown),
         ),
     )
@@ -343,24 +362,105 @@ class RowsTest : ScreenTest() {
     @Test
     fun `both waiting rows draw the shared account line`() {
         val line = "Waiting for the Fonso’s account. Trying again at 14:30."
-        val state = State.Taken(Awaits("runner", "account_limit", null, null, null, withoutEnd = null))
         looks("chat-wait-for-account", listOf(
-            mine("o1", "Please check the logs.", state, accountWait = line),
+            mine("o1", "Please check the logs.", taken, accountWait = line),
             me("p1", "And the hour before that?", stands = Stands.Waiting, says = line, showsStands = true),
         )) { onAllNodesWithText(line).assertCountEquals(2) }
     }
 
     @Test
     fun `a long wait has a compact strip and the same actions`() {
-        val state = State.Waiting(io.cortexkit.alfonso.bridge.outbox.WaitsFor.Refusal(io.cortexkit.alfonso.bridge.outbox.ForNow.VaultNotOpen, null, null), 0, false)
-        val row = mine("o1", printer, state, nothing.copy(tryNow = true, edit = true, delete = true))
+        val row = mine("o1", printer, waitsForVault, retry, showsWaitStrip = true)
         looks("chat-wait-for-vault", before208 + row, Display.all + Display.LargeDark)
         assertEquals(listOf(OnChatPage.Message(MessageId("o1"), OnMessage.TryNow)), taps(listOf(row)) {
-            onNodeWithText("Waiting for the Credential Vault.", substring = true).performTouchInput { click() }
+            onNodeWithText("The Credential Vault on studio", substring = true).performTouchInput { click() }
             onNodeWithText("Edit").assertExists()
             onNodeWithText("Delete").assertExists()
             onNodeWithText("Try now").performTouchInput { click() }
         })
+    }
+
+    @Test
+    fun `earlier identical waits keep their marks and their strips`() {
+        for ((standing, strip, label) in listOf(
+            Triple(waits, false, "Can’t reach studio"),
+            Triple(waitsForVault, true, "The Credential Vault on studio"),
+        )) {
+            val rows = listOf(mine("o1", "First.", standing, showsState = false, showsWaitStrip = strip),
+                mine("o2", "Second.", standing, showsWaitStrip = strip))
+            screen({ Chat(Shown(rows)) }) {
+                val marks = if (strip) onAllNodesWithText(label, substring = true) else onAllNodesWithContentDescription(label)
+                marks.assertCountEquals(2)
+                marks[0].performTouchInput { click() }
+                onNodeWithText(if (strip) "Waiting for the Credential Vault" else label).assertExists()
+            }
+        }
+    }
+
+    private fun refusedKey(language: Language): Row {
+        val german = language == Language.German
+        val title = if (german) "studio ist nicht bereit" else "studio isn’t ready"
+        val text = if (german) "Anthropic akzeptiert deinen Schlüssel nicht. Speichere einen neuen Schlüssel. Die Nachricht wird gesendet, sobald es geht."
+            else "Anthropic doesn’t accept your key. Save a new key. The message sends as soon as it can."
+        val buttons = listOf(
+            Command.TryNow to sentence(if (german) "Jetzt versuchen" else "Try now", language),
+            Command.Delete to sentence(if (german) "Löschen" else "Delete", language),
+        )
+        val standing = standing(MessageLook.Waiting, title, text, help = Help.Step(Step.OpenSignIns), language = language).copy(buttons = buttons)
+        return mine("o1", printer, standing)
+    }
+
+    private fun stoppedWithDetails(language: Language): Row {
+        val german = language == Language.German
+        val title = if (german) "Konnte nicht gesendet werden" else "Couldn’t be sent"
+        val text = if (german) "Für „Chatansichten“ fehlt eine Berechtigung." else "Chat Views is missing a permission."
+        val diagnostics = "occipital: moon_is_full (permission)\nphase: \"full\""
+        return mine("o1", printer, standing(MessageLook.Stopped, title, text, "room_refused", details = diagnostics, language = language))
+    }
+
+    @Test
+    fun `a computer's reason has a distinct sign-ins link`() {
+        val actions = mutableListOf<String>()
+        val routes = OutboxActions({ help, on ->
+            if (help == Help.Step(Step.OpenSignIns) && on == studio) ({ actions += "sign-ins" }) else null
+        }, { false })
+        val reason = hasContentDescription("studio isn’t ready") or hasContentDescription("studio ist nicht bereit")
+        for (display in Display.all + Display.Large) looksAfterScroll("outbox-refused-key", display, scroll = { onNode(reason).performTouchInput { click() } }) {
+            val language = if (LocalConfiguration.current.locales[0].language == "de") Language.German else Language.English
+            Chat(Shown(before208 + refusedKey(language)), outboxActions = routes)
+        }
+        screen({ Chat(Shown(before208 + refusedKey(Language.English)), does = { if (it is OnChatPage.Message) actions += it.toString() }, outboxActions = routes) }) {
+            onNode(reason).performTouchInput { click() }
+            onNodeWithText("Try now").assertExists()
+            onNodeWithText("Anthropic doesn’t accept your key", substring = true).performTouchInput { click() }
+            assertEquals(emptyList<String>(), actions)
+            onNodeWithText("Open sign-ins").performTouchInput { click() }
+            assertEquals(listOf("sign-ins"), actions)
+        }
+    }
+
+    @Test
+    fun `copy details includes the computer code and the shared diagnostics`() {
+        val copied = mutableListOf<String>()
+        val routes = OutboxActions({ _, _ -> null }, { copied.add(it) })
+        val reason = hasContentDescription("Couldn’t be sent") or hasContentDescription("Konnte nicht gesendet werden")
+        for (display in Display.all + Display.Large) looksAfterScroll("outbox-stopped-details", display, scroll = {
+            onNode(reason).performTouchInput { click() }
+            onNodeWithText("Details").performTouchInput { click() }
+        }) {
+            val language = if (LocalConfiguration.current.locales[0].language == "de") Language.German else Language.English
+            Chat(Shown(before208 + stoppedWithDetails(language)), outboxActions = routes)
+        }
+        screen({ Chat(Shown(before208 + stoppedWithDetails(Language.English)), outboxActions = routes) }) {
+            onNode(reason).performTouchInput { click() }
+            onNode(hasContentDescription("room_refused")).assertDoesNotExist()
+            onNode(hasText("Copy details")).assertDoesNotExist()
+            onNodeWithText("Details").performTouchInput { click() }
+            onNode(hasContentDescription("room_refused")).assertExists()
+            onNodeWithText("phase: \"full\"", substring = true).assertExists()
+            onNode(hasText("Copy details")).performTouchInput { click() }
+            assertEquals(listOf("room_refused\noccipital: moon_is_full (permission)\nphase: \"full\""), copied)
+        }
     }
 
     @Test
@@ -408,7 +508,7 @@ class RowsTest : ScreenTest() {
 
     @Test
     fun `what a message offers`() {
-        val own = mine("o1", printer, waits, nothing.copy(tryNow = true, edit = true, delete = true))
+        val own = mine("o1", printer, waits, retry)
         assertEquals(listOf(OnChatPage.Message(MessageId("o1"), OnMessage.TryNow)), taps(listOf(own)) {
             onNodeWithContentDescription("Can’t reach studio").performTouchInput { click() }
             waitForIdle()
@@ -430,7 +530,7 @@ class RowsTest : ScreenTest() {
             })
         }
         // The computer doesn't offer it, or the Fonso has the message meanwhile.
-        taps(listOf(mine("o2", printer, State.Taken(null)))) {
+        taps(listOf(mine("o2", printer, taken))) {
             onNodeWithText(printer).performTouchInput { longClick() }
             waitForIdle()
             onNodeWithText("Copy").assertExists()
@@ -439,7 +539,7 @@ class RowsTest : ScreenTest() {
         }
     }
 
-    private val waitsThere = mine("o2", printer, State.Taken(null), nothing.copy(edit = true, delete = true))
+    private val waitsThere = mine("o2", printer, taken, listOf(Command.Edit, Command.Delete))
 
     @Test
     fun `a waiting message is held`() = looks("87-held", before208 + waitsThere, Display.all) {
@@ -491,7 +591,7 @@ class RowsTest : ScreenTest() {
             for ((words, _) in wanted.dropLast(1)) onNodeWithText(words).assertDoesNotExist()
             onNodeWithText("Delete").assertExists()
         }
-        val own = mine("o1", printer, stopped(Why.ModelGone(ModelEnd.Unknown, null, null)), nothing.copy(sendAgain = true), offersModels = true)
+        val own = mine("o1", printer, stopped("This Fonso’s model isn’t available any more."), listOf(Command.SendAgain), offersModels = true)
         assertEquals(listOf(ToChat.Models), taps(listOf(own)) {
             onNodeWithContentDescription("Couldn’t be sent").performTouchInput { click() }
             waitForIdle()

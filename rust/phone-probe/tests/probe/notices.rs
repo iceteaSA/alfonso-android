@@ -50,7 +50,7 @@ fn has_notices(world: &World, notices: &Notices) {
 
 #[test]
 fn a_notice_is_read_opened_and_put_away() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let notices: Notices = Arc::new(Mutex::new(vec![(2, "unread"), (1, "unread")]));
     has_notices(&world, &notices);
     let stands = |id: i64, state: &str| {

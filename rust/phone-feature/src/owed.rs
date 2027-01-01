@@ -47,7 +47,10 @@ pub fn may_be_ordered(what: &Owed) -> bool {
 pub fn is_about_a_notice(what: &Owed) -> bool {
     matches!(
         what,
-        Owed::NoticeRead { .. } | Owed::NoticeDismissed { .. } | Owed::NoticeMuted { .. }
+        Owed::NoticeRead { .. }
+            | Owed::NoticesRead(_)
+            | Owed::NoticeDismissed { .. }
+            | Owed::NoticeMuted { .. }
     )
 }
 

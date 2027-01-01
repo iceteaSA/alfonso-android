@@ -113,6 +113,14 @@ class DeskTest : ScreenTest() {
         }
     }
 
+    @Test fun `paused turns do not count as working even in search results`() {
+        val work = listOf(pausedJuniper, tally, ember)
+        assertEquals(listOf(tally, ember), work.shownInGrid(GridFilter.Working, ""))
+        assertEquals(2, work.countsInGrid("")[GridFilter.Working])
+        assertEquals(0, work.countsInGrid("juniper")[GridFilter.Working])
+        assertEquals(listOf(pausedJuniper), work.shownInGrid(GridFilter.All, "juniper"))
+    }
+
     /** Whoever sees the number of a Fonso sees the Fonso, too. */
     @Test fun `the number leaves the rail with its face`() = looks("desk-rail-scrolled", listOf(Display.Desk840)) {
         val many = (0..3).flatMap { round -> rows.map { it.copy(fonso = FonsoId("${it.fonso.text} $round"), badge = harbour.badge) } }
@@ -235,7 +243,7 @@ class DeskTest : ScreenTest() {
         val size = LocalConfiguration.current
         val desk = windowLayout(size.screenWidthDp.dp, size.screenHeightDp.dp) as WindowLayout.Desk
         val home = homeOf(rows, juniper)
-        val beside = Beside(true, { frame -> ListOfFonso(frame.room) { item("head") { frame.head() } } }) { _, _ -> ChatSample() }
+        val beside = Beside(true, { frame -> ListOfFonso(frame.room) { item("head") { frame.Head() } } }) { _, _ -> ChatSample() }
         CompositionLocalProvider(LocalWindowLayout provides desk) {
             Row(Modifier.fillMaxSize()) {
                 Box(Modifier.width(desk.railWidth)) { DeskRail(home, everything, false, 3L, {}, {}, {}, {}) }

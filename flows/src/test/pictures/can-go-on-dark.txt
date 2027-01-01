@@ -1,0 +1,25 @@
+button “Back”  14,38 44x44
+heading “Can go on”  141.3,50 77x19.7
+    141.3,50 77x19.7 Can go on
+text “Off since studio was brought back. They go on from now when you switch them back on.”  22,92 316x40
+    22,92 316x40 in 2 lines Off since studio was brought back. They go on from now when you switch them back on.
+button “Tidy Juniper’s board, Keeps forgotten work and dates in order., Off · Reaches Juniper”  16,146 328x93
+    73,159 257x21 Tidy Juniper’s board
+    73,182 251.7x20 Keeps forgotten work and dates in order.
+    89,208 125x18 Off · Reaches Juniper
+button “Tidy Harbour’s board, Keeps forgotten work and dates in order., Off · Reaches Harbour”  16,249 328x93
+    73,262 257x21 Tidy Harbour’s board
+    73,285 251.7x20 Keeps forgotten work and dates in order.
+    89,311 129.3x18 Off · Reaches Harbour
+button “Tidy Moss’s board, Keeps forgotten work and dates in order., Off · Reaches Moss”  16,352 328x93
+    73,365 257x21 Tidy Moss’s board
+    73,388 251.7x20 Keeps forgotten work and dates in order.
+    89,414 111.7x18 Off · Reaches Moss
+button “harbour-walk #14, Wakes Juniper when somebody comments on the pull request or its checks end., Off · Reaches Juniper”  16,455 328x133
+    73,468 257x21 harbour-walk #14
+    73,491 257x60 in 3 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+    89,557 125x18 Off · Reaches Juniper
+button “The sign shop’s issues, Wakes Moss when an issue is opened in sign-shop., Off · Reaches Moss”  16,598 328x113
+    73,611 257x21 The sign shop’s issues
+    73,634 257x40 in 2 lines Wakes Moss when an issue is opened in sign-shop.
+    89,680 111.7x18 Off · Reaches Moss

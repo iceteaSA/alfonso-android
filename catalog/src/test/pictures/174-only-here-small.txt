@@ -1,0 +1,21 @@
+sheet “Add a rule”  0,109 320x531
+heading “Add a rule”  22,135 86.7x25
+    22,135 86.7x25 Add a rule
+button “Who, Juniper”  16,176 288x63
+    32,188 26x18 Who
+    32,206 55x21 Juniper
+button “What, Open pages”  16,239 288x63
+    32,251 30x18 What
+    32,269 85.3x21 Open pages
+one of several “Allow”, chosen  16,321 144x34
+    70.7,330 35x16.3 Allow
+one of several “Don’t allow”, not chosen  160,321 144x34
+    197.7,330 69x16.3 Don’t allow
+text “Juniper may use “Open pages” every time.”  22,374 260.3x20
+    22,374 260.3x20 Juniper may use “Open pages” every time.
+text “Counts on this computer only. From Fri 2:07 PM you can allow it on all your computers.”  22,408 276x40
+    22,408 276x40 in 2 lines Counts on this computer only. From Fri 2:07 PM you can allow it on all your computers.
+button “Add the rule”  16,458 288x52
+    116.3,473.7 87.7x21 Add the rule
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

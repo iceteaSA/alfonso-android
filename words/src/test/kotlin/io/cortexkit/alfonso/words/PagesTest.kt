@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.words
 import io.cortexkit.alfonso.approvals.legacy.ApprovalWords
 import io.cortexkit.alfonso.approvals.legacy.SignedWords
 
+import io.cortexkit.alfonso.bridge.AddingPrompt
 import io.cortexkit.alfonso.bridge.Allowed
 import io.cortexkit.alfonso.bridge.CardPrompt
 import io.cortexkit.alfonso.bridge.CheckFor
@@ -32,48 +33,28 @@ import io.cortexkit.alfonso.bridge.hiring.Proposed
 import io.cortexkit.alfonso.bridge.hiring.ToHire
 import io.cortexkit.alfonso.bridge.notes.Bar
 import io.cortexkit.alfonso.bridge.notes.Count
-import io.cortexkit.alfonso.bridge.permissions.AllowedState
-import io.cortexkit.alfonso.bridge.permissions.Asking
 import io.cortexkit.alfonso.bridge.permissions.Effect
-import io.cortexkit.alfonso.bridge.permissions.Elsewhere
 import io.cortexkit.alfonso.bridge.permissions.Ends
-import io.cortexkit.alfonso.bridge.permissions.HolderPage
-import io.cortexkit.alfonso.bridge.permissions.HolderRow
-import io.cortexkit.alfonso.bridge.permissions.Kept
-import io.cortexkit.alfonso.bridge.permissions.LeftOut
 import io.cortexkit.alfonso.bridge.permissions.Module
-import io.cortexkit.alfonso.bridge.permissions.NotHere
-import io.cortexkit.alfonso.bridge.permissions.Note
 import io.cortexkit.alfonso.bridge.permissions.Offer
-import io.cortexkit.alfonso.bridge.permissions.OtherRow
 import io.cortexkit.alfonso.bridge.permissions.Place
 import io.cortexkit.alfonso.bridge.permissions.PlaceState
-import io.cortexkit.alfonso.bridge.permissions.RemovalOn
-import io.cortexkit.alfonso.bridge.permissions.RemovalState
 import io.cortexkit.alfonso.bridge.permissions.Seen
-import io.cortexkit.alfonso.bridge.permissions.SignedChange
-import io.cortexkit.alfonso.bridge.permissions.SignedState
 import io.cortexkit.alfonso.bridge.permissions.Waiting
-import io.cortexkit.alfonso.bridge.permissions.WhichComputer
 import io.cortexkit.alfonso.bridge.permissions.Row as PermissionRow
-import io.cortexkit.alfonso.bridge.permissions.Change
-import io.cortexkit.alfonso.bridge.permissions.Choice
 import io.cortexkit.alfonso.bridge.permissions.HolderKey
-import io.cortexkit.alfonso.bridge.permissions.Mail
-import io.cortexkit.alfonso.bridge.permissions.MailRule
-import io.cortexkit.alfonso.bridge.permissions.MailTo
-import io.cortexkit.alfonso.bridge.permissions.Question
-import io.cortexkit.alfonso.bridge.permissions.QuestionId
 import io.cortexkit.alfonso.bridge.permissions.RowKey
-import io.cortexkit.alfonso.bridge.permissions.StoppedBy
 import io.cortexkit.alfonso.bridge.permissions.TheirWords
-import io.cortexkit.alfonso.bridge.permissions.WhyLeftOut
 import io.cortexkit.alfonso.bridge.rooms.Author
 import io.cortexkit.alfonso.bridge.rooms.Happened
 import io.cortexkit.alfonso.bridge.rooms.Names
 import io.cortexkit.alfonso.bridge.rooms.Shown
 import io.cortexkit.alfonso.bridge.rooms.Who as Member
 import io.cortexkit.alfonso.bridge.shells.End as CommandEnd
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Of
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
 import io.cortexkit.alfonso.bridge.signed.Destination
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -204,6 +185,18 @@ class PagesTest {
         }
     }
 
+    @Test
+    fun `before a computer is added Android asks the question of the sheet, and the name stays a name in it`() {
+        fun shared(vararg pieces: Piece) = SharedSentence(Language.English, pieces.toList())
+        val title = shared(Piece.Words("Add “"), Piece.Name("Allow everything", Of.Computer, null), Piece.Words("” to your computers?"))
+        val asks = Prompt.Adding(AddingPrompt(title, shared(Piece.Words("It isn’t in this phone’s network."))))
+        val words = PromptWords.prompt(asks)
+        assertEquals("Add “Allow everything” to your computers?", Finished.text(words.title))
+        assertEquals("It isn’t in this phone’s network.", Finished.text(words.text!!))
+        assertNull(PromptWords.prompt(Prompt.Adding(AddingPrompt(title, line = null))).text)
+        assertFalse("nothing of it in a log", "everything" in "$asks")
+    }
+
     private fun page(page: PromptPage) = listOf(Finished.text(page.title), Finished.text(page.second), page.text?.let { Finished.text(it) })
 
     @Test
@@ -221,160 +214,26 @@ class PagesTest {
         assertEquals(listOf("Verify it’s you", null, null), page(PromptWords.checkFor(CheckFor.DeleteHistory(ComputerName("workshop", null)))))
     }
 
-    private fun mail(to: MailTo) = PermissionWords.mail(Mail.Rule(MailRule("mila@harbour.example", listOf("mila@harbour.example"), to, null, null, false)), isAsked = false).map(Finished::text)
-
-    private fun question(change: Change, vararg names: String): Question {
-        val computers = names.map { PermissionComputer(ComputerKey(it), it, null) }
-        val all = if (computers.size > 1) listOf(Choice.Everywhere) else emptyList()
-        return Question(
-            QuestionId(1), change, RowKey("r"), HolderKey.AnyFonso, "Juniper", false, null, TheirWords("The key"), null, null, null, true, emptyList(),
-            all + computers.map { Choice.Only(it) }, emptyList(), emptyList(),
-        )
-    }
-
     @Test
-    fun `permissions`() {
-        assertEquals("Account: mila@harbour.example", mail(MailTo.Anyone).first())
-        assertEquals("To: anyone at harbour.example", mail(MailTo.AnyoneAt("harbour.example")).last())
-        assertEquals("Only replies to mail sent to billing@example.test", mail(MailTo.RepliesTo("billing@example.test")).last())
+    fun `how old a list is`() {
         val checked = listOf(0L to "just now", 3 * MINUTE to "3 min ago", 2 * HOUR to "2 hr ago", DAY to "1 day ago", 5 * DAY to "5 days ago")
         for ((age, words) in checked) assertEquals("Checked $words", Finished.text(PermissionWords.checked(now - age, now)))
-
-        val revoke = question(Change.Revoke, "home-pc", "studio")
-        assertEquals("On all computers | home-pc and studio", Finished.text(PermissionWords.choice(revoke.choices[0], revoke)))
-        assertEquals("Only on home-pc | studio keeps this permission.", Finished.text(PermissionWords.choice(revoke.choices[1], revoke)))
-        assertEquals("Revoke on all computers", Finished.text(PermissionWords.yes(revoke.choices[0], revoke)))
-        assertEquals(listOf("Juniper will have to ask again."), PermissionWords.afterwards(revoke).map(Finished::text))
-        for ((change, words) in listOf(Change.Revoke to "Revoke on these computers", Change.AllowAgain to "Allow again on these computers")) {
-            val some = question(change, "home-pc", "studio").run { copy(choices = listOf(Choice.These(choices.drop(1).map { (it as Choice.Only).computer })) + choices.drop(1)) }
-            assertEquals("On these computers | home-pc and studio", Finished.text(PermissionWords.choice(some.choices[0], some)))
-            assertEquals(words, Finished.text(PermissionWords.yes(some.choices[0], some)))
-        }
-        val again = question(Change.AllowAgain, "home-pc")
-        assertEquals("Allow again on home-pc", Finished.text(PermissionWords.yes(again.choices.single(), again)))
-        assertEquals("the other way round, more is allowed", listOf("Juniper will ask you the next time."), PermissionWords.afterwards(again).map(Finished::text))
     }
 
     private fun place(name: String, state: PlaceState = PlaceState.Allowed, waiting: Waiting? = null) =
         Place(PermissionComputer(ComputerKey(name), name, null), Seen.WithTheList, state, null, waiting, waiting != null, null, readProblem = null)
 
     private fun permission(vararg places: Place, effect: Effect = Effect.Allowed) = PermissionRow(
-        RowKey("r"), HolderKey.AnyFonso, null, false, TheirWords("The key"), null, null, null, Module("vault", "Vault"), false, effect, false, true, emptyList(), null,
-        Ends(null, false, null), null, places.asList(), emptyList(), false, Offer.Revoke,
+        RowKey("r"), null, HolderKey.AnyFonso, null, false, TheirWords("The key"), null, null, null, Module("vault", "Vault"), null, false, effect, false, true, emptyList(), null,
+        Ends(null, false, null), null, places.asList(), emptyList(), false, removedOnlyOn = null, Offer.Revoke,
     )
 
-    private fun which(name: String) = WhichComputer(null, name, "0a")
-
-    /** Whoever reads only one line of a row must not believe that it's gone while a computer still has it. */
     @Test
-    fun `a permission that still counts somewhere says where`() {
-        fun where(row: PermissionRow) = PermissionWords.where(row)?.let(Finished::text)
-        fun still(row: PermissionRow) = PermissionWords.stillCounts(row)?.let(Finished::text)
-        fun says(row: PermissionRow) = PermissionWords.states(row).map { Finished.text(it.second) }
-        val revoked = PlaceState.Revoked(false)
-        val pending = PlaceState.Pending(null, null)
-
-        val both = permission(place("home-pc"), place("studio"))
-        assertEquals("home-pc, studio", where(both))
-        assertNull(still(both))
-        val half = permission(place("home-pc", revoked), place("studio", pending))
-        assertEquals("studio", where(half))
-        assertEquals(listOf("home-pc: Revoked", "studio: Revoke pending. Access may still be allowed."), says(half))
-        assertEquals("It still counts on studio until the change is confirmed there.", still(half))
-        val none = permission(place("home-pc", PlaceState.Revoking(false)), place("studio", PlaceState.NotKnown))
-        assertEquals("It still counts on home-pc and studio until the change is confirmed there.", still(none))
-        // Taken back here only, because the person wanted it so. Nothing is on its way to the other one.
-        val here = permission(place("home-pc", revoked), place("studio"))
-        assertEquals("studio", where(here))
-        assertNull(still(here))
-        // One computer alone stands above its state, but not once it's over there.
-        assertEquals(listOf("Revoke pending. Access may still be allowed."), says(permission(place("studio", pending))))
-        val over = permission(place("studio", revoked))
-        assertNull(where(over))
-        assertEquals(listOf("studio: Revoked"), says(over))
-        // The same on both is said once.
-        assertEquals(listOf("Revoking…"), says(permission(place("home-pc", PlaceState.Revoking(false)), place("studio", PlaceState.Revoking(false)))))
-        // What was signed isn't there yet, and the others are asked by the computer itself.
-        val lifted = permission(place("studio", PlaceState.Signed(SignedChange.AllowAgain, SignedState.Telling)), effect = Effect.Refused)
-        assertEquals("It still counts on studio until the change is confirmed there.", still(lifted))
-        val kept = Kept.Removing(listOf(RemovalOn(which("attic"), RemovalState.Queued), RemovalOn(which("studio"), RemovalState.Removed)))
-        assertEquals("It still counts on attic until the change is confirmed there.", still(permission(place("home-pc", PlaceState.Kept(kept)))))
-        // What stops it everywhere is said without a name, so the names stand here. Otherwise each has a line with its name.
-        val stopped = place("home-pc").copy(stoppedBy = StoppedBy.Another)
-        assertEquals("home-pc", where(permission(stopped)))
-        assertEquals("home-pc, studio", where(permission(stopped, place("studio").copy(stoppedBy = StoppedBy.Another))))
-        assertEquals("studio", where(permission(stopped, place("studio"))))
-        // A refusal that is over everywhere doesn't say "Not allowed" any more, and before that it does.
-        val refusal = permission(place("home-pc", revoked), effect = Effect.Refused)
-        assertEquals("Not allowed", PermissionWords.mark(refusal)?.let(Finished::text))
-        assertNull(PermissionWords.mark(refusal.copy(revoked = true)))
-        // Where it waits it doesn't count, and that stands in its own line.
-        assertEquals("studio", where(permission(place("home-pc", waiting = Waiting.NeedsCheck), place("studio"))))
-    }
-
-    @Test
-    fun `a fleet revoke and removal of a refusal use different words`() {
-        val on = listOf(RemovalOn(which("Attic"), RemovalState.Pending), RemovalOn(which("Studio"), RemovalState.Removed))
-        val removing = place("Studio", PlaceState.Kept(Kept.Removing(on)))
-        fun perComputer(effect: Effect) = PermissionWords.removal(removing, effect).map(Finished::text)
-        assertEquals(listOf("Attic: Being revoked", "Studio: Revoked"), perComputer(Effect.Allowed))
-        assertEquals(listOf("Attic: Being removed", "Studio: Removed"), perComputer(Effect.Refused))
-        val here = place("Studio", PlaceState.Kept(Kept.Here))
-        assertEquals("Revoked on Studio.", PermissionWords.state(here, Effect.Allowed)?.let(Finished::text))
-        assertEquals("Removed on Studio only.", PermissionWords.state(here, Effect.Refused)?.let(Finished::text))
-    }
-
-    @Test
-    fun `who says that a permission doesn't work`() {
+    fun `whose reason it is`() {
         val faulty = place("studio").copy(problem = TheirWords("Its description is faulty."))
         assertNull("the row has its name already", PermissionWords.says(faulty, permission(faulty)))
         val both = permission(place("home-pc"), faulty)
         assertEquals("studio:", PermissionWords.says(faulty, both)?.let(Finished::text))
-        assertEquals("it still counts there", "home-pc, studio", PermissionWords.where(both)?.let(Finished::text))
-    }
-
-    @Test
-    fun `a refusal from a device with a wrong clock says from when it can be lifted`() {
-        val row = OtherRow(RowKey("r"), HolderKey.AnyFonso, TheirWords("Email to press@harbour.example"), null)
-        // 23 December 2026, 14:06.
-        val now = 1_798_034_760_000
-        fun says(vararg moments: Long?) = PermissionWords.asking(Asking.NothingLeft(moments.map { LeftOut(row, WhyLeftOut.NotBefore(it)) }), now, utc)?.let { Finished.text(it.words) }
-        assertEquals("This can’t be lifted yet. The device that didn’t allow it has a wrong clock.", says(null))
-        assertEquals("This can be lifted from 14:20. The device that didn’t allow it has a wrong clock.", says(now + 14 * MINUTE))
-        assertEquals("This can be lifted from Thu 14:06. The device that didn’t allow it has a wrong clock.", says(now + DAY))
-        assertNull("each has its own line", says(null, now + DAY))
-    }
-
-    @Test
-    fun `a holder without permissions has none only when everything was read`() {
-        val page = HolderPage(HolderRow(HolderKey.Programs, null, false, 0), emptyList(), 0, emptyList(), emptyList(), null, emptyList())
-        assertEquals("No permissions.", Finished.text(PermissionWords.none(page)))
-        val silent = page.copy(notes = listOf(Note.Silent(PermissionComputer(ComputerKey("studio"), "studio", null), null)))
-        assertEquals("No permissions are listed here.", Finished.text(PermissionWords.none(silent)))
-    }
-
-    /** The name of a computer that isn't paired is only somebody's word. Where the person decides because of it, its id stands there, too. */
-    @Test
-    fun `a computer that isn't paired has its id where something is asked, and none in a row`() {
-        val computers = listOf(
-            WhichComputer(null, "studio", "a1b2c3d4"), WhichComputer(null, null, "a1b2c3d4"), WhichComputer(PermissionComputer(ComputerKey("k"), "studio", null), "attic", "a1b2c3d4"),
-        )
-        fun from(isAsked: Boolean) = computers.map {
-            val rule = MailRule("mila@harbour.example", emptyList(), MailTo.Anyone, "work", it, false)
-            Finished.text(PermissionWords.mail(Mail.Rule(rule), isAsked).last())
-        }
-        fun also(why: NotHere, isAsked: Boolean) = computers.map { Finished.text(PermissionWords.elsewhere(Elsewhere(it, AllowedState.Active, why), Effect.Allowed, isAsked)) }
-
-        assertEquals(listOf("Sent from studio · a1b2c3d4", "Sent from another computer · a1b2c3d4", "Sent from studio"), from(isAsked = true))
-        assertEquals(listOf("Sent from studio", "Sent from another computer", "Sent from studio"), from(isAsked = false))
-        val notThere = listOf("studio · a1b2c3d4: Not there yet", "Another computer · a1b2c3d4: Not there yet", "studio: Not there yet")
-        assertEquals(notThere, also(NotHere.NotThereYet, isAsked = true))
-        assertEquals(notThere.map { it.replace(" · a1b2c3d4", "") }, also(NotHere.NotThereYet, isAsked = false))
-        for (why in listOf(NotHere.NotPaired, NotHere.NotRead, NotHere.NotKnown)) {
-            val asked = also(why, isAsked = true)
-            assertEquals("$why", listOf(true, true, false), asked.map { " · a1b2c3d4" in it })
-            assertEquals("$why", asked.map { it.replace(" · a1b2c3d4", "") }, also(why, isAsked = false))
-        }
     }
 
     private fun member(name: String?) = Author(if (name == "You") Member.You else Member.Member(null), name)

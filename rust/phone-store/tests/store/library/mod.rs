@@ -6,14 +6,23 @@ pub mod killed;
 pub mod starting_over;
 
 mod account;
+pub mod adding;
 mod alert_keys;
 mod approvals;
+mod bindings;
+mod checklists;
 mod computers;
 mod damage;
+mod departures;
 mod log;
+mod noticed;
 mod proof_keys;
+mod reservations;
+mod reviewed;
 mod rules;
 mod runs;
+mod scoped_view;
+pub mod signing_keys;
 mod tidy;
 
 use std::num::NonZeroU64;

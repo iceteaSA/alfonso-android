@@ -1,0 +1,11 @@
+button “Geri”  14,38 44x44
+heading “Mira için adres ata”  94.3,47.7 171x24.3
+    94.3,47.7 171x24.3 Mira için adres ata
+heading “billing@example.com”  22,92 316x84.7
+    72,92 266x84.7 in 2 lines billing@example.com
+text “Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.”  30,198.7 300x222
+    30,198.7 300x222 in 6 lines Bu değişiklik, Mira için Gmail ve Apple Mail araçlarını tüm hesaplarda yalnızca atanmış e-postalarla sınırlar.
+text “Tarayıcı, dosyalar, komutlar ve kendi eklediğiniz sunucular bu kısıtlamadan etkilenmez. Mira adlı Fonsonun sohbetlerindeki e-postalar orada kalır.”  30,425.7 300x242.7
+    30,425.7 300x242.7 in 7 lines Tarayıcı, dosyalar, komutlar ve kendi eklediğiniz sunucular bu kısıtlamadan etkilenmez. Mira adlı Fonsonun sohbetlerindeki e-postalar orada kalır.
+button “Erişimi sınırla ve ata, parmak iziyle, Erişimi sınırla ve ata”  16,676 328x104
+    89,691 210x74 in 2 lines Erişimi sınırla ve ata

@@ -68,7 +68,7 @@ class SignInProgramsTest : ScreenTest() {
     @Test fun `install opens the named computer and a running install has no install button`() {
         val samples = SignIns(now)
         val signIns = signIns(samples.list.copy(groups = listOf(samples.groups.first().copy(rows = listOf(samples.claude)))))
-        val line = Line(studio.key, Program.ClaudeCode, Says.Missing, InstallKind.Install, OpenWith.Install, null)
+        val line = Line(studio.key, Program.ClaudeCode, Says.Missing, InstallKind.Install, OpenWith.Install, null, null)
         fun programs(line: Line) = ProgramsPage(emptyList(), listOf(NeedsOfSignIn(studio.key, "claude", Needs(listOf(line), true))), null,
             listOf(studio.key to ComputerName("studio", null)))
         val pressed = mutableListOf<Pair<ComputerKey, Program>>()
@@ -98,7 +98,7 @@ class SignInProgramsTest : ScreenTest() {
         val signIns = signIns(samples.list.copy(groups = listOf(samples.groups.first().copy(rows = listOf(samples.claude)))))
         val names = listOf(home.key to ComputerName("home", null), studio.key to ComputerName("studio", null))
         val needs = names.map { (computer, _) ->
-            val line = Line(computer, Program.ClaudeCode, Says.Failed(FailedWhy.Message(TheirWords("Install failed"))), InstallKind.Install, OpenWith.TryAgain, null)
+            val line = Line(computer, Program.ClaudeCode, Says.Failed(FailedWhy.Message(TheirWords("Install failed"))), InstallKind.Install, OpenWith.TryAgain, null, null)
             NeedsOfSignIn(computer, "claude", Needs(listOf(line), true))
         }
         val pressed = mutableListOf<Pair<ComputerKey, Program>>()

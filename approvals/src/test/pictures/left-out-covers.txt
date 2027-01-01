@@ -1,0 +1,23 @@
+heading “ALF asks, On studio, agent-alf”  16,36 282x58
+    64,36 66x21 ALF asks
+    83,57 55.7x18 On studio
+    64,75 66x19 agent-alf
+button “Close”  300,43 44x44
+heading “Fonso permission”  30,114 151.7x25
+    30,114 151.7x25 Fonso permission
+text “ALF wants to change inventory.txt”  30,144 210x20
+    30,144 210x20 ALF wants to change inventory.txt
+text “If you don’t answer: “Don't allow””  30,169 188x18
+    30,169 188x18 If you don’t answer: “Don't allow”
+heading “This request covers, THIS REQUEST COVERS”  22,227 161.3x18
+    22,227 161.3x18 THIS REQUEST COVERS
+text “/Users/alice/Work/orchard/plans/2027/may/week-two-inventory-archive/inventory.txt”  32,261 296x68
+    59,265 269x60 in 3 lines /Users/alice/Work/orchard/plans/2027/may/week-two-inventory-archive/inventory.txt
+text “From Agent Foundational Toolkit”  24,349 188.7x18
+    24,349 188.7x18 From Agent Foundational Toolkit
+button “Allow once”  16,584 328x52
+    140.7,599.7 79x21 Allow once
+button “Always allow changes to everything in ~/Work/orchard”  16,646 328x72
+    61,661 238x42 in 2 lines Always allow changes to everything in ~/Work/orchard
+button “Don't allow”  16,728 328x52
+    141,743.7 78x21 Don't allow

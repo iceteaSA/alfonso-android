@@ -11,11 +11,14 @@ import io.cortexkit.alfonso.bridge.PermissionsFacts
 import io.cortexkit.alfonso.bridge.PermissionsForm
 import io.cortexkit.alfonso.bridge.PermissionsFound
 import io.cortexkit.alfonso.bridge.PermissionsShown
+import io.cortexkit.alfonso.bridge.PermissionsWords
 import io.cortexkit.alfonso.bridge.permissions.Asking
 import io.cortexkit.alfonso.bridge.permissions.HolderKey
 import io.cortexkit.alfonso.bridge.permissions.HolderPage
 import io.cortexkit.alfonso.bridge.permissions.HolderRow
 import io.cortexkit.alfonso.bridge.permissions.Page
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.SettingsPage
 import org.junit.Assert.assertEquals
@@ -34,7 +37,8 @@ class PermissionsPagesTest {
     private val holder = Destination.Permissions(juniper)
     private val other = Destination.Settings(SettingsPage.All)
 
-    private fun page(number: Long, shown: PermissionsShown) = PermissionsPages.Made(number, PermissionsFacts(shown, null, null))
+    private val words = PermissionsWords(null, null, emptyList(), emptyList(), emptyList(), Sentence(Language.English, emptyList()), null)
+    private fun page(number: Long, shown: PermissionsShown) = PermissionsPages.Made(number, PermissionsFacts(shown, words, null, null, emptyList(), emptyList(), null, emptyList()))
     private fun all(number: Long) = page(number, PermissionsShown.Holders(Page(emptyList(), false, null, emptyList(), emptyList(), emptyList())))
     private fun one(number: Long) = page(number, PermissionsShown.Holder(HolderPage(HolderRow(juniper, "Juniper", false, 0), emptyList(), null, emptyList(), emptyList(), null, emptyList())))
     private fun found(number: Long, text: String) = page(number, PermissionsShown.Search(PermissionsFound(text, emptyList(), null, emptyList(), emptyList())))
@@ -138,7 +142,7 @@ class PermissionsPagesTest {
         assertEquals(listOf(Needs.OfCore(Kind.Open(OpenPage.Permissions(form)))), needs(rule!!))
     }
 
-    private fun question(number: Long, asking: Asking?) = PermissionsPages.Made(number, PermissionsFacts(PermissionsShown.Question, asking, null))
+    private fun question(number: Long, asking: Asking?) = PermissionsPages.Made(number, PermissionsFacts(PermissionsShown.Question, words, asking, null, emptyList(), emptyList(), null, emptyList()))
 
     /** A question that is over closes its sheet, so the last page of the one before would close the next one before it has asked anything. */
     @Test

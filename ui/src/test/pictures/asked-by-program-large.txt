@@ -4,30 +4,30 @@ heading “Credential Vault, studio”  16,36 282x50.7
 button “Close”  300,39.3 44x44
 text “studio didn’t answer. Try again.”  32,108.7 296x74
     32,108.7 296x74 in 2 lines studio didn’t answer. Try again.
-button “Try again”  32,190.7 296x48
-    123.7,196.7 112.7x36 Try again
-button “Start over”  32,238.7 296x48
-    120.3,244.7 119.7x36 Start over
-text “/v1/api.harbour-print.example/keys/of/mila”  32,294.7 296x69.3
-    32,294.7 296x69.3 in 2 lines /v1/api.harbour-print.example/keys/of/mila
-text “1., maple”  32,404 132x60.7
-    32,417 20x34.7 1.
-    58,404 106x60.7 maple
-text “2., wren”  32,464.7 112.3x60.7
-    32,477.7 21.3x34.7 2.
-    59.3,464.7 85x60.7 wren
-text “3., thimble”  32,525.3 158x60.7
-    32,538.3 21.3x34.7 3.
-    59.3,525.3 130.7x60.7 thimble
-text “4., harbour”  32,586 165.3x60.7
-    32,599 21.7x34.7 4.
-    59.7,586 137.7x60.7 harbour
-text “5., pebble”  32,646.7 146.3x60.7
-    32,659.7 21.3x34.7 5.
-    59.3,646.7 119x60.7 pebble
-text “6., willow”  32,707.3 133.7x60.7
-    32,720.3 21.7x34.7 6.
-    59.7,707.3 106x60.7 willow
-text “7., lantern”  32,768 148.3x52
-    32,781 20x34.7 7.
-    58,768 122.3x60.7 lantern
+button “Try again”  32,190.7 296x60
+    123.7,202.7 112.7x36 Try again
+button “Start over”  32,260.7 296x60
+    120.3,272.7 119.7x36 Start over
+text “/v1/api.harbour-print.example/keys/of/mila”  32,328.7 296x69.3
+    32,328.7 296x69.3 in 2 lines /v1/api.harbour-print.example/keys/of/mila
+text “1., maple”  32,438 132x60.7
+    32,451 20x34.7 1.
+    58,438 106x60.7 maple
+text “2., wren”  32,498.7 112.3x60.7
+    32,511.7 21.3x34.7 2.
+    59.3,498.7 85x60.7 wren
+text “3., thimble”  32,559.3 158x60.7
+    32,572.3 21.3x34.7 3.
+    59.3,559.3 130.7x60.7 thimble
+text “4., harbour”  32,620 165.3x60.7
+    32,633 21.7x34.7 4.
+    59.7,620 137.7x60.7 harbour
+text “5., pebble”  32,680.7 146.3x60.7
+    32,693.7 21.3x34.7 5.
+    59.3,680.7 119x60.7 pebble
+text “6., willow”  32,741.3 133.7x60.7
+    32,754.3 21.7x34.7 6.
+    59.7,741.3 106x60.7 willow
+text “7., lantern”  32,802 148.3x18
+    32,815 20x34.7 7.
+    58,802 122.3x60.7 lantern

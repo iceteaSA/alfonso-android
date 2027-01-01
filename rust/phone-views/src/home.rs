@@ -3,6 +3,7 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
+use alfonso_chat::{Language, clock::Zone, transcript::FonsoPaused};
 use phone_merge::{
     ApprovalKey, Badge, BoardState, ComputerKey, FonsoId, FonsoRow, Keyed, Location, Millis, RunRow,
 };
@@ -105,6 +106,38 @@ pub enum Mood {
     Neutral,
 }
 
+/// The two ways of saying that a Fonso's turn is paused.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct PauseWords {
+    /// The short line for a list.
+    pub line: Arc<str>,
+    /// The sentence for the Fonso's page and the spoken label.
+    pub sentence: Arc<str>,
+}
+
+impl PauseWords {
+    pub(crate) fn at(pause: FonsoPaused, real: Millis, language: Language) -> Self {
+        Self {
+            line: pause.line(real, Zone::Local, language).into(),
+            sentence: pause.sentence(real, Zone::Local, language).into(),
+        }
+    }
+}
+
+/// A details-only pause may not be in the fleet clock's list of wakes.
+pub(crate) fn detail_pause_wake(
+    row: Option<&HomeRow>,
+    pause: Option<FonsoPaused>,
+    now: crate::Now,
+) -> Option<Millis> {
+    if matches!(row?.standing, Standing::Paused { .. }) {
+        let next = pause?.next_wake(now.real, Zone::Local)?;
+        Some(now.steady.saturating_add(next.saturating_sub(now.real)))
+    } else {
+        None
+    }
+}
+
 /// Where a Fonso stands. Of all that apply, it's the one that comes first here.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Standing {
@@ -174,6 +207,11 @@ pub enum Standing {
         /// When it ended, if its computer saw that.
         ended_at: Option<Millis>,
     },
+    /// The chat cannot take messages after a restore or a change of computer.
+    Admission {
+        /// Whether the computer is still trying to get the chat ready.
+        temporary: bool,
+    },
     /// It should run and takes no turns.
     Held {
         /// What it waits for.
@@ -182,6 +220,11 @@ pub enum Standing {
         says: Option<Arc<str>>,
         /// The approval for which it waits, as long as that is open. A tap on the sentence opens it.
         card: Option<ApprovalKey>,
+    },
+    /// Its turn stands still until something outside changes.
+    Paused {
+        /// The words for the line and the page.
+        words: PauseWords,
     },
     /// It works.
     Working,
@@ -222,8 +265,10 @@ pub(crate) fn home_row(
     faces: &Faces,
     unsent: &HashMap<FonsoId, Unsent>,
     seen_failures: &HashMap<FonsoId, Millis>,
-    real: Millis,
+    at: (Millis, Language),
+    detail_pause: Option<FonsoPaused>,
 ) -> HomeRow {
+    let (real, language) = at;
     let holder = match &from.location {
         Location::On(computer) => computers.find(computer),
         _ => None,
@@ -237,7 +282,15 @@ pub(crate) fn home_row(
         (Location::NotRunning, _) => true,
         _ => false,
     };
-    let standing = standing(from, computers, seen_failures.get(&from.fonso).copied());
+    let standing = standing(
+        from,
+        computers,
+        seen_failures.get(&from.fonso).copied(),
+        detail_pause,
+        |pause| Standing::Paused {
+            words: PauseWords::at(pause, real, language),
+        },
+    );
     HomeRow {
         fonso: from.fonso.clone(),
         name: who.name.clone(),
@@ -282,6 +335,8 @@ pub(crate) fn standing(
     from: &FonsoRow<Facts>,
     computers: &Computers<'_>,
     seen_failure: Option<Millis>,
+    detail_pause: Option<FonsoPaused>,
+    say_pause: impl FnOnce(FonsoPaused) -> Standing,
 ) -> Standing {
     let holder = match &from.location {
         Location::On(computer) => computers.find(computer),
@@ -326,9 +381,15 @@ pub(crate) fn standing(
             not_paired: *not_paired,
         },
         Location::Unknown | Location::Archived => Standing::Unknown,
+        Location::On(_)
+            if run.is_none()
+                && let Some(pause) = detail_pause =>
+        {
+            say_pause(pause)
+        }
         Location::On(_) if !is_new => Standing::NotReadYet,
         Location::On(_) | Location::NotRunning => match (run, facts) {
-            (Some(run), Some(facts)) => doing(run, facts, &from.location, seen_failure),
+            (Some(run), Some(facts)) => doing(run, facts, from, seen_failure, say_pause),
             _ => Standing::NotRunning { ended_at: None },
         },
     }
@@ -338,11 +399,23 @@ pub(crate) fn standing(
 fn doing(
     run: &RunRow<Arc<RunFacts>>,
     facts: &RunFacts,
-    location: &Location,
+    from: &FonsoRow<Facts>,
     seen_failure: Option<Millis>,
+    say_pause: impl FnOnce(FonsoPaused) -> Standing,
 ) -> Standing {
+    let location = &from.location;
     if !facts.readable {
         return Standing::Unreadable;
+    }
+    // A restore can bring back the Fonso but not its chat. Its current holder's status
+    // then explains the missing session, even if a past deletion is still listed.
+    if matches!(location, Location::On(_))
+        && let Some(held) = &facts.held
+        && held.admission.is_some()
+    {
+        return Standing::Admission {
+            temporary: held.why != HeldBack::CouldntStart,
+        };
     }
     if !run.running {
         return match facts.released {
@@ -369,6 +442,10 @@ fn doing(
             says: held.says.clone(),
             card,
         };
+    }
+    if let Some(pause) = facts.paused {
+        // Also beside an open question, which the number on the face already shows.
+        return say_pause(pause);
     }
     let working = matches!(
         (facts.at_work, run.board),
@@ -403,13 +480,17 @@ pub(crate) fn mood(from: &FonsoRow<Facts>, computers: &Computers<'_>, real: Mill
         holder.is_some_and(|holder| holder.reach == Reach::Answering && holder.fleet_is_new);
     let facts = from.run.as_ref().map(|run| &*run.carry);
     let is_held = facts.is_some_and(|facts| facts.held.is_some());
+    let is_paused = facts.is_some_and(|facts| facts.paused.is_some());
     let is_busy =
         (from.run.as_ref()).is_some_and(|run| run.running && run.carry.at_work == AtWork::Busy);
-    if is_busy && says_it_now && !is_held {
+    if is_busy && says_it_now && !is_held && !is_paused {
         return Mood::Working;
     }
     if from.badge.waiting > 0 {
         return Mood::Waiting;
+    }
+    if is_paused && says_it_now && !is_held {
+        return Mood::Neutral;
     }
     if gets_sleepy_at(from).is_some_and(|at| real >= at) {
         return Mood::Sleepy;
@@ -424,6 +505,20 @@ pub(crate) fn mood(from: &FonsoRow<Facts>, computers: &Computers<'_>, real: Mill
         return Mood::Blocked;
     }
     Mood::Neutral
+}
+
+/// The pause that would be visible, without making words for a higher-priority state.
+pub(crate) fn shown_pause(
+    from: &FonsoRow<Facts>,
+    computers: &Computers<'_>,
+) -> Option<FonsoPaused> {
+    from.run.as_ref()?.carry.paused?;
+    let mut shown = None;
+    standing(from, computers, None, None, |pause| {
+        shown = Some(pause);
+        Standing::Idle { since: None }
+    });
+    shown
 }
 
 /// When a Fonso begins to look sleepy without anything happening.

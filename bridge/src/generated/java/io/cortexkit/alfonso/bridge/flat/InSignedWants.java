@@ -52,19 +52,32 @@ public final class InSignedWants extends Table {
   public ByteBuffer expectsAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer expectsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
   public int undoable() { int o = __offset(22); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String key() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer keyAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
-  public ByteBuffer keyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
-  public String keyVersion() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer keyVersionAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
-  public ByteBuffer keyVersionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
-  public String fingerprint() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer fingerprintAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
-  public ByteBuffer fingerprintInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
-  public String host() { int o = __offset(30); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer hostAsByteBuffer() { return __vector_as_bytebuffer(30, 1); }
-  public ByteBuffer hostInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 30, 1); }
-  public long port() { int o = __offset(32); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public String program() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer programAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer programInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public String path() { int o = __offset(26); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer pathAsByteBuffer() { return __vector_as_bytebuffer(26, 1); }
+  public ByteBuffer pathInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 1); }
+  public String file() { int o = __offset(28); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer fileAsByteBuffer() { return __vector_as_bytebuffer(28, 1); }
+  public ByteBuffer fileInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 1); }
+  public String argumentLines(int j) { int o = __offset(30); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int argumentLinesLength() { int o = __offset(30); return o != 0 ? __vector_len(o) : 0; }
+  public StringVector argumentLinesVector() { return argumentLinesVector(new StringVector()); }
+  public StringVector argumentLinesVector(StringVector obj) { int o = __offset(30); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public String key() { int o = __offset(32); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer keyAsByteBuffer() { return __vector_as_bytebuffer(32, 1); }
+  public ByteBuffer keyInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 32, 1); }
+  public String keyVersion() { int o = __offset(34); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer keyVersionAsByteBuffer() { return __vector_as_bytebuffer(34, 1); }
+  public ByteBuffer keyVersionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 34, 1); }
+  public String fingerprint() { int o = __offset(36); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer fingerprintAsByteBuffer() { return __vector_as_bytebuffer(36, 1); }
+  public ByteBuffer fingerprintInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 36, 1); }
+  public String host() { int o = __offset(38); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer hostAsByteBuffer() { return __vector_as_bytebuffer(38, 1); }
+  public ByteBuffer hostInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 38, 1); }
+  public long port() { int o = __offset(40); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createInSignedWants(FlatBufferBuilder builder,
       int variant,
@@ -77,17 +90,25 @@ public final class InSignedWants extends Table {
       int purposeOffset,
       int expectsOffset,
       int undoable,
+      int programOffset,
+      int pathOffset,
+      int fileOffset,
+      int argumentLinesOffset,
       int keyOffset,
       int keyVersionOffset,
       int fingerprintOffset,
       int hostOffset,
       long port) {
-    builder.startTable(15);
+    builder.startTable(19);
     InSignedWants.addPort(builder, port);
     InSignedWants.addHost(builder, hostOffset);
     InSignedWants.addFingerprint(builder, fingerprintOffset);
     InSignedWants.addKeyVersion(builder, keyVersionOffset);
     InSignedWants.addKey(builder, keyOffset);
+    InSignedWants.addArgumentLines(builder, argumentLinesOffset);
+    InSignedWants.addFile(builder, fileOffset);
+    InSignedWants.addPath(builder, pathOffset);
+    InSignedWants.addProgram(builder, programOffset);
     InSignedWants.addExpects(builder, expectsOffset);
     InSignedWants.addPurpose(builder, purposeOffset);
     InSignedWants.addFolder(builder, folderOffset);
@@ -101,7 +122,7 @@ public final class InSignedWants extends Table {
     return InSignedWants.endInSignedWants(builder);
   }
 
-  public static void startInSignedWants(FlatBufferBuilder builder) { builder.startTable(15); }
+  public static void startInSignedWants(FlatBufferBuilder builder) { builder.startTable(19); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(1, nameOffset, 0); }
   public static void addSecretVersion(FlatBufferBuilder builder, int secretVersionOffset) { builder.addOffset(2, secretVersionOffset, 0); }
@@ -112,11 +133,17 @@ public final class InSignedWants extends Table {
   public static void addPurpose(FlatBufferBuilder builder, int purposeOffset) { builder.addOffset(7, purposeOffset, 0); }
   public static void addExpects(FlatBufferBuilder builder, int expectsOffset) { builder.addOffset(8, expectsOffset, 0); }
   public static void addUndoable(FlatBufferBuilder builder, int undoable) { builder.addByte(9, (byte) undoable, (byte) 0); }
-  public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(10, keyOffset, 0); }
-  public static void addKeyVersion(FlatBufferBuilder builder, int keyVersionOffset) { builder.addOffset(11, keyVersionOffset, 0); }
-  public static void addFingerprint(FlatBufferBuilder builder, int fingerprintOffset) { builder.addOffset(12, fingerprintOffset, 0); }
-  public static void addHost(FlatBufferBuilder builder, int hostOffset) { builder.addOffset(13, hostOffset, 0); }
-  public static void addPort(FlatBufferBuilder builder, long port) { builder.addInt(14, (int) port, (int) 0L); }
+  public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(10, programOffset, 0); }
+  public static void addPath(FlatBufferBuilder builder, int pathOffset) { builder.addOffset(11, pathOffset, 0); }
+  public static void addFile(FlatBufferBuilder builder, int fileOffset) { builder.addOffset(12, fileOffset, 0); }
+  public static void addArgumentLines(FlatBufferBuilder builder, int argumentLinesOffset) { builder.addOffset(13, argumentLinesOffset, 0); }
+  public static int createArgumentLinesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startArgumentLinesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(14, keyOffset, 0); }
+  public static void addKeyVersion(FlatBufferBuilder builder, int keyVersionOffset) { builder.addOffset(15, keyVersionOffset, 0); }
+  public static void addFingerprint(FlatBufferBuilder builder, int fingerprintOffset) { builder.addOffset(16, fingerprintOffset, 0); }
+  public static void addHost(FlatBufferBuilder builder, int hostOffset) { builder.addOffset(17, hostOffset, 0); }
+  public static void addPort(FlatBufferBuilder builder, long port) { builder.addInt(18, (int) port, (int) 0L); }
   public static int endInSignedWants(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

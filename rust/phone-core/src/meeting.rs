@@ -30,14 +30,18 @@
 //! wait in a queue, and [`tell`](Meeting::tell) goes on until there is none.
 
 mod boards;
+mod capture;
 mod chats;
 mod details;
 mod documents;
+mod endings;
 mod faces;
 mod features;
 mod notes;
 mod permissions;
+mod reasons;
 mod rooms;
+mod wording;
 
 use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::Arc;
@@ -69,10 +73,14 @@ use crate::driver::{Driver, LookNumber, Order, Report, SessionId};
 use crate::kotlin::{Membership, Note, View};
 use crate::sharing::ShareTo;
 use boards::Boards;
+use capture::Capture;
+pub(crate) use capture::{PairingPage, StatusSource};
 use faces::Faces;
 pub(crate) use faces::ToDo;
 use permissions::{Allowed, Lists};
 use phone_notes::RunsOn;
+#[doc(hidden)]
+pub use wording::permissions_in_words;
 
 /// After this time in front the phone knows of each session whether it lives: they were checked at the return, and one that
 /// has died meanwhile was found.
@@ -113,10 +121,13 @@ struct Computer {
     last_seen: Option<Millis>,
     /// The number of its pairing in the store. It's a higher one when it's paired once more.
     pairing: Option<i64>,
+    capture: Capture,
     /// What its own machine is called, by its pairing or by the first hello after it. Another one can have the same.
     machine: Option<String>,
     /// What its vault is called. It follows from the key, and is worked out once.
     vault: Option<Arc<str>>,
+    /// What the latest own-proof answer said about access to this pairing's vault.
+    vault_held: bool,
     /// When the list of each part that is there now was asked for.
     asked: HashMap<Part, Millis>,
     /// The session in which it has said where the Fonsos are, as long as no later question for it has failed.
@@ -193,6 +204,7 @@ pub(crate) enum TappedRow {
 struct Linked {
     keeper: Keeper,
     driver: Box<dyn Driver>,
+    file_name: String,
 }
 
 type Needed = (ComputerKey, Part);
@@ -370,6 +382,7 @@ impl Meeting {
     pub fn link(
         &mut self,
         driver: Box<dyn Driver>,
+        file_name: String,
         seed: u64,
         network: bool,
         front: bool,
@@ -378,6 +391,7 @@ impl Meeting {
         self.linked = Some(Linked {
             keeper: Keeper::new(seed),
             driver,
+            file_name,
         });
         self.place = match self.place {
             // The keys can have taken long. All that time the app was in front, so what comes now is from now.
@@ -440,8 +454,10 @@ impl Meeting {
                     has_spoken: false,
                     last_seen: None,
                     pairing: None,
+                    capture: Capture::default(),
                     machine: None,
                     vault: vault_of(&paired.key).map(Into::into),
+                    vault_held: false,
                     asked: HashMap::new(),
                     places_from: None,
                     fleet_from: None,
@@ -454,7 +470,17 @@ impl Meeting {
                     lists: Lists::default(),
                 }
             });
-            computer.pairing = has_numbers.then(|| membership.pairings[place]);
+            let pairing = has_numbers.then(|| membership.pairings[place]);
+            if computer.pairing != pairing {
+                // A link keeps the pairing it dialled with, even across sessions. A new
+                // pairing for the same peer needs a new link before it supplies evidence.
+                if computer.link.is_some() && pairing.is_some() {
+                    self.events.push_back(Event::ConnectAnew(computer.id));
+                }
+                computer.capture = Capture::default();
+                computer.vault_held = false;
+                computer.pairing = pairing;
+            }
             let machine = paired.box_id.as_ref().map(ToString::to_string);
             // It can come with the first hello, long after the pairing. The features and the open cards know by it which computer is meant.
             let is_new = computer.machine != machine;
@@ -540,6 +566,17 @@ impl Meeting {
         self.tell(event, now);
     }
 
+    /// Read the proof again on the current session, not on the one that used to offer these operations.
+    pub fn reads_own_proof_again(&mut self, session: SessionId, now: Now) {
+        if let Some(its) = self
+            .computers
+            .iter()
+            .find(|its| its.session == Some(session))
+        {
+            self.tell(Event::MustRead(its.id, Thing::OwnProof), now);
+        }
+    }
+
     /// This list has to be read once more, although nothing says that it has changed.
     pub fn reads_again(&mut self, number: u32, part: Part, now: Now) {
         self.tell(Event::MustRead(ComputerId(number), thing_of(part)), now);
@@ -612,6 +649,14 @@ impl Meeting {
         self.views.whereabouts_without(computer)
     }
 
+    /// What the Fonsos on this computer are called, in the order of the home page. One without a name isn't among them.
+    pub(crate) fn fonso_names_on(&self, computer: &ComputerKey) -> Vec<String> {
+        let on_it = (self.views.known_fonsos()).filter(|its| its.on.as_ref() == Some(computer));
+        on_it
+            .filter_map(|its| Some(its.name?.to_string()))
+            .collect()
+    }
+
     /// The paired computers with their numbers.
     pub fn paired(&self) -> Vec<(u32, ComputerKey)> {
         let computers = self.computers.iter();
@@ -624,6 +669,14 @@ impl Meeting {
 
     pub fn paired_sessions(&self) -> impl Iterator<Item = (&ComputerKey, Option<SessionId>)> {
         self.computers.iter().map(|its| (&its.key, its.session))
+    }
+
+    pub(crate) fn approval_key_sessions(
+        &self,
+    ) -> impl Iterator<Item = (&ComputerKey, Option<(SessionId, i64)>)> {
+        self.computers
+            .iter()
+            .map(|its| (&its.key, its.session.zip(its.pairing)))
     }
 
     pub fn refuses_phone(&self, computer: &ComputerKey) -> bool {
@@ -810,6 +863,7 @@ impl Meeting {
                 let mut computers = self.computers.iter_mut();
                 if let Some(computer) = computers.find(|its| its.link == Some(link)) {
                     computer.session = Some(session);
+                    computer.capture = Capture::default();
                     self.may_differ |= computer.refuses_phone;
                     computer.refuses_phone = false;
                     self.paired_sessions_may_differ = true;
@@ -827,6 +881,9 @@ impl Meeting {
             Report::SessionDown(link) => {
                 self.forget_session(link, now);
                 self.tell(Event::SessionDown(link), now);
+            }
+            Report::PairingIdentity(session, identity) => {
+                self.knows_pairing_identity(session, identity)
             }
             Report::Carries(link, carries) => {
                 let mut computers = self.computers.iter();
@@ -891,12 +948,13 @@ impl Meeting {
             Report::Notice(id, body) => self.noticed(id, body, now),
             Report::WatchEnded(id, end) => self.watch_ended(id, end, now),
             Report::Answered(id, bodies) => self.answered(id, bodies, now),
-            Report::Refused(id, refusal, code) => {
+            Report::Refused(id, refusal, code, why) => {
                 if let Some(reading) = self.readings.remove(&id) {
                     if reading.thing == Thing::Permissions {
                         self.heard(&reading.computer, Some(reading.asked_at), now);
                         let refused = (id, refusal);
-                        return self.permissions_refused(refused, &reading.computer, &code, now);
+                        let said = (code.as_str(), why.as_ref());
+                        return self.permissions_refused(refused, &reading.computer, said, now);
                     }
                     if reading.thing == Thing::SenderKeys {
                         let refused = AlertsNote::KeysNotNamed(reading.computer.clone(), refusal);
@@ -937,22 +995,34 @@ impl Meeting {
             }
             Report::Membership(membership) => self.pair(&membership, now),
             // The other half of the loop has made them.
-            Report::ChangeLeaves(_) | Report::ChangeEnded(..) | Report::Looked(..) => {}
+            Report::ChangeLeaves(_)
+            | Report::ChangeHandedOver(..)
+            | Report::ChangeEnded(..)
+            | Report::Looked(..)
+            | Report::LookNotSent(_) => {}
             // The requests of the account belong to no computer, see `devices`.
-            Report::Devices(_) | Report::Deleting(_) | Report::SignatureWanted { .. } => {}
+            Report::Devices(_)
+            | Report::Deleting(_)
+            | Report::Removing(_)
+            | Report::ContentReported(..)
+            | Report::SignatureWanted { .. } => {}
             // These are for the part that signs in, pairs and signs out.
             Report::ProofWanted { .. }
             | Report::NewProofKeyWanted { .. }
             | Report::AccountEnded(_)
             | Report::AccountTrouble(_)
             | Report::ProofKeysAreOver
+            | Report::Departed(_)
+            | Report::DepartureRoundEnded
             | Report::Routed(_)
             | Report::Standing(_)
             | Report::Joining(_)
             | Report::PairingWith(..)
             | Report::AccountComputers(_)
             | Report::OwnName(_)
-            | Report::LeavingToSign(_)
+            | Report::Adding(_)
+            | Report::LeavePrepared(..)
+            | Report::LeavingToSign(..)
             | Report::Chat(_)
             | Report::Feature(_)
             | Report::Offers(..)
@@ -960,7 +1030,7 @@ impl Meeting {
             | Report::Secrets(..)
             | Report::Web(..)
             | Report::Posted(..)
-            | Report::Left(_) => {}
+            | Report::Left(..) => {}
         }
     }
 
@@ -1044,12 +1114,23 @@ impl Meeting {
         let Some((part, asked)) = asked else {
             return match self.readings.remove(&id) {
                 Some(reading) if reading.thing == Thing::OwnProof => {
-                    let its = self.computers.iter().find(|its| its.key == computer);
-                    let proved = bodies.iter().filter_map(|body| is_proven(body));
-                    let proved = its.into_iter().flat_map(|its| {
-                        proved.clone().map(|proven| Fact::Proved(its.id.0, proven))
-                    });
-                    self.facts.extend(proved);
+                    if let Some(its) = self.computers.iter_mut().find(|its| its.key == computer) {
+                        for proof in bodies
+                            .iter()
+                            .filter_map(|body| phone_wire::read_own_proof(body).ok())
+                        {
+                            let accepted = proof.state == phone_wire::ProofState::Accepted;
+                            if its.session == Some(reading.session)
+                                && its.pairing == reading.pairing
+                            {
+                                its.capture.proven = accepted && proof.session_proven == Some(true);
+                                its.vault_held = proof.vault_held;
+                            }
+                            // Older computers can lack the session field; signing keeps its existing behavior then.
+                            let proven = accepted && proof.session_proven != Some(false);
+                            self.facts.push(Fact::Proved(its.id.0, proven));
+                        }
+                    }
                     if let Some(its) = self
                         .find(&computer)
                         .filter(|its| its.session == Some(reading.session))
@@ -1726,6 +1807,10 @@ impl Meeting {
         std::mem::take(&mut self.may_differ)
     }
 
+    pub(crate) fn offers_changed(&mut self) {
+        self.may_differ = true;
+    }
+
     /// The paired computers for their page, if they may be other ones or stand otherwise than at the last call.
     pub fn paired_rows(&mut self) -> Option<Vec<PairedRow>> {
         if !std::mem::take(&mut self.paired_may_differ) {
@@ -1771,15 +1856,25 @@ impl Meeting {
     }
 
     /// How the lists stand, as far as it's wanted.
-    pub fn see(&self, wants: &Wants) -> Seen {
+    pub fn see(&self, wants: &Wants, features: &crate::features::Features) -> Seen {
         let views = &self.views;
         let asked = |key: &ComputerKey, part| self.find(key)?.asked.get(&part).copied();
         let computers = views.computers().into_iter();
-        let computers = computers.map(|(key, name, reach)| SeenComputer {
-            machine: self.find(&key).and_then(|its| its.machine.clone()),
-            key,
-            name,
-            reach,
+        let computers = computers.map(|(key, name, reach)| {
+            let known = self.find(&key);
+            let session = known.and_then(|its| self.session_for_all(its.id, its.session));
+            let offers = features.offered_in(session.map(|id| id.0)).offers;
+            let has = |operation| {
+                offers.of(phone_wire::services::PREFRONTAL, operation) == phone_feature::Offer::Yes
+            };
+            SeenComputer {
+                machine: known.and_then(|its| its.machine.clone()),
+                key,
+                name,
+                reach,
+                reopen: has("ask.reopen"),
+                park_closed: has("ask.keep_for_later"),
+            }
         });
         let all_read = views.questions_are_read();
         let questions = wants.questions.iter().map(|wanted| {
@@ -2064,6 +2159,10 @@ impl Meeting {
         self.views.take_rooms()
     }
 
+    pub fn room_title(&self, room: &RoomId) -> Option<Arc<str>> {
+        self.views.room_title(room)
+    }
+
     /// The screen has lost this page.
     pub fn start_over(&mut self, view: ViewId) {
         self.views.start_over(view.clone());
@@ -2085,13 +2184,6 @@ fn time_in(computer: ComputerId, body: &[u8], asked: Option<Millis>) -> Option<F
         served: phone_wire::read_served_time(body)?,
         asked,
     })
-}
-
-/// Whether a computer takes this phone, in this session, for one with the genuine app. `None` if it can't be read.
-fn is_proven(body: &[u8]) -> Option<bool> {
-    let proof = phone_wire::read_own_proof(body).ok()?;
-    let is_accepted = proof.state == phone_wire::ProofState::Accepted;
-    Some(is_accepted && proof.session_proven != Some(false))
 }
 
 fn app_proof(proof: &phone_wire::OwnProof) -> phone_approval::AppProof {
@@ -2159,6 +2251,7 @@ mod proof_tests {
                 state,
                 reason: None,
                 session_proven: None,
+                vault_held: false,
             };
             assert_eq!(app_proof(&proof), without_session_word);
             proof.session_proven = Some(true);

@@ -236,6 +236,8 @@ pub struct Screens {
     pub proof_keys: BTreeSet<String>,
     /// The approval keys there.
     pub approval_keys: BTreeSet<String>,
+    pub hold_approval_key: bool,
+    pub approval_key_questions: Vec<Question>,
     /// The keys there that sign after a tap, without a prompt.
     pub tap_keys: BTreeSet<String>,
     /// What Android says instead of making or using one of them.
@@ -244,6 +246,9 @@ pub struct Screens {
     pub instead_of_a_statement: Option<Answer>,
     /// What those keys were asked to sign, each with the public half, for the world to look at.
     pub tapped: Vec<(Vec<u8>, Vec<u8>)>,
+    /// Delay tap answers so a test can close the page or end the session first.
+    pub holds_tap_signatures: bool,
+    pub tap_signatures: Vec<Question>,
     /// Which key each of them is, and with which challenge it was made. A key that is made anew under the same name is another one.
     made: BTreeMap<String, (u8, [u8; 32])>,
     keys_made: u8,
@@ -251,6 +256,7 @@ pub struct Screens {
     pub has_no_lock: bool,
     /// Android's prompts that are open, each with its key and what has to be signed.
     pub prompts: Vec<(QuestionNumber, String, Prompt, Vec<u8>)>,
+    pub adding_checks: Vec<QuestionNumber>,
     /// Prompts that the person has answered. The core can take one back before it has heard that.
     pub answered: BTreeSet<QuestionNumber>,
     /// What may be done without asking, as it was drawn last.
@@ -374,6 +380,7 @@ impl Screens {
         self.androids_pages.clear();
         self.slow.clear();
         self.prompts.clear();
+        self.tap_signatures.clear();
         self.answered.clear();
         self.account = None;
         // It ends with the app.
@@ -454,6 +461,8 @@ impl Screens {
                 self.sheets.retain(|(its, _)| *its != number);
                 self.slow.retain(|(its, _)| *its != number);
                 self.prompts.retain(|(its, ..)| *its != number);
+                self.adding_checks.retain(|its| *its != number);
+                self.tap_signatures.retain(|its| its.number != number);
                 self.smaller.retain(|(its, _)| *its != number);
                 self.checks_for.retain(|(its, _)| *its != number);
                 let pages = self.androids_pages.len();
@@ -469,6 +478,10 @@ impl Screens {
                 number,
                 ask: Ask::CheckFor(what),
             }) => self.checks_for.push((number, what)),
+            Given::Question(Question {
+                number,
+                ask: Ask::CheckAdding(_),
+            }) => self.adding_checks.push(number),
             Given::Question(Question {
                 number,
                 ask: Ask::ForAFeature(what),
@@ -495,6 +508,20 @@ impl Screens {
                 assert!(self.prompts.is_empty(), "two prompts");
                 self.prompts.push((number, key, what, message));
             }
+            Given::Question(
+                question @ Question {
+                    ask: Ask::SignByTap { .. },
+                    ..
+                },
+            ) if self.holds_tap_signatures => self.tap_signatures.push(question),
+            Given::Question(
+                question @ Question {
+                    ask: Ask::LookAtApprovalKey(_) | Ask::ApprovalKey { .. },
+                    ..
+                },
+            ) if self.hold_approval_key => {
+                self.approval_key_questions.push(question);
+            }
             Given::Question(Question { number, ask })
                 if matches!(
                     ask,
@@ -511,6 +538,7 @@ impl Screens {
                 return Some(self.new_command(Kind::Answer(number, answer)));
             }
             Given::Show(place) => self.places.push(place),
+            Given::AddingPlace { .. } => {}
             Given::Alert { .. } if self.ends_before_showing => {}
             Given::Alert { show, receipt } => {
                 let new = OnScreen::of_the_app(show.ticket);
@@ -561,9 +589,16 @@ impl Screens {
 
     fn count_open(&self) -> usize {
         let about_joining = self.sheets.len() + self.slow.len();
-        let about_the_person =
-            self.checks.len() + self.checks_for.len() + self.run_checks.len() + self.prompts.len();
-        about_joining + about_the_person + self.smaller.len() + self.androids_pages.len()
+        let about_the_person = self.checks.len()
+            + self.checks_for.len()
+            + self.run_checks.len()
+            + self.prompts.len()
+            + self.adding_checks.len();
+        about_joining
+            + about_the_person
+            + self.smaller.len()
+            + self.androids_pages.len()
+            + self.tap_signatures.len()
     }
 
     pub fn answer_about_a_key(&mut self, ask: &Ask) -> Answer {

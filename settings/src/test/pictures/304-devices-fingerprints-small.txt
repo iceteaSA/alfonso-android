@@ -1,0 +1,22 @@
+button “Back”  14,30 44x44
+heading “studio”  136,42 48x19.7
+    136,42 48x19.7 studio
+text “Name, Studio at home”  32,80 87.7x53
+    32,84 37.7x19 Name
+    32,103 87.7x18 Studio at home
+button “Rename, Name, Rename”  210,85.3 78x34
+    223,94.3 52x16.3 Rename
+text “Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7, Connected”  66,145 222x99
+    66,157 222x57 in 3 lines Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7
+    66,214 62.7x18 Connected
+button “Unpair, Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7, Unpair”  66,251 67.7x34
+    79,260 41.7x16.3 Unpair
+text “Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8, Connected”  66,292 222x99
+    66,304 222x57 in 3 lines Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8
+    66,361 62.7x18 Connected
+button “Unpair, Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8, Unpair”  66,398 67.7x34
+    79,407 41.7x16.3 Unpair
+text “Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7 isn’t paired with Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8”  32,451 256x100
+    32,463 256x76 in 4 lines Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7 isn’t paired with Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8
+button “Pair them, Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c7 isn’t paired with Workshop computer · a3b19c04f7d24e6080c1d2e3f4a5b6c8, Pair them”  32,558 87x34
+    45,567 61x16.3 Pair them

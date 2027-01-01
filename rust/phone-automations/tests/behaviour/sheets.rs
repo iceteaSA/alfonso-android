@@ -172,7 +172,7 @@ fn one_that_goes_while_its_sheet_is_open() {
     );
     phone.waits(3 * SECOND);
     let ask = phone.takes(0, DETAILS, "");
-    phone.hears(ask, Came::Refused("not_found"));
+    phone.hears(ask, Came::Refused("not_found", None));
     assert_eq!(phone.sheet().details, Details::Gone);
     // And one that nobody can read any more isn't removed.
     let mut phone = opened(flow("a"));
@@ -212,7 +212,7 @@ fn the_sheet_waits_for_its_computer() {
     phone.answers(0, DETAILS, "", &details(flow("a")));
     full(&phone);
     assert!(!phone.all.open(&key(0, "unknown")));
-    assert_eq!(phone.all.sheet(), None);
+    assert_eq!(phone.all.sheet(Language::English), None);
 }
 
 /// Somebody removes it right after a resume, and the list without it comes before the answer to the resume. The answer is older.

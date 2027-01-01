@@ -25,8 +25,8 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use phone_approval::phone_signed::{Facts, OwnName, Place, PublicKey, ThisComputer};
 use phone_approval::{
-    Event, Introduce, Introduced, Names, NotHere, Sign, SignByTap, SignEnd, SignId,
-    Signing as Said, SigningHere, VaultName,
+    Event, Introduce, Introduced, Names, NoCheck, NotHere, Sign, SignByTap, SignEnd, SignId,
+    SignWords, Signing as Said, SigningHere, VaultName,
 };
 use phone_changes::{Answer, ComputerId, Order as Sequence, Ticket};
 use phone_views::{ComputerKey, Millis, Now, Reach};
@@ -37,15 +37,16 @@ use super::{Do, Doing, Number};
 use crate::calls::Call;
 use crate::driver::{ChangeEnd, ChangeNumber, NotRun};
 use crate::kotlin::{CardPrompt, Note, Prompt, SigningNote};
+use crate::meeting::{Meeting, StatusSource};
 use crate::pages::PageNumber;
-use crate::signing::{Does, KeySaid, OwnKey, Run, Signers, VaultAt, Where};
+use crate::signing::{Does, KeySaid, OwnKey, Run, Signers, VaultAt, Where, read_status};
 use crate::storing::Job;
 
 /// The library gives a registration up after this time.
 const REGISTRATION: Millis = 20_000;
 
 /// The answer to a look isn't waited for any longer.
-const LOOK: Millis = 15_000;
+pub(super) const LOOK: Millis = 15_000;
 
 /// A registration that waits for its turn, or is out.
 struct Registration {
@@ -150,21 +151,73 @@ pub(crate) fn vault_of(computer: &ComputerKey) -> Option<String> {
     Some(format!("fed-computer:{half}"))
 }
 
-/// What Android's prompt says. It's a word of this crate for the kind of the card, and never one that is on it.
-fn prompt_for(sign: &Sign) -> Prompt {
-    let about = match sign.words.facts.as_deref() {
+/// A card needs its own complete prompt. Android's generic fallback is for other operations.
+fn prompt_for(
+    words: &SignWords,
+    app: &approval_words::App<'_>,
+) -> Option<(Prompt, approval_words::CheckWords)> {
+    let text = approval_words::sign(words, app)?;
+    let about = match words.facts.as_deref() {
         Some(Facts::Settings(_)) => CardPrompt::Settings,
         Some(Facts::Install(_)) => CardPrompt::Automation,
         Some(Facts::SecretUse(_)) => CardPrompt::SavedKey,
         Some(Facts::VaultAccess(_)) => CardPrompt::VaultAccess,
+        // This build cannot yet recover an outstanding transfer after a restart.
+        Some(Facts::RecoveryTransfer(_)) => return None,
         // The page signs nothing that it can't show, so there are always facts.
         Some(Facts::Permission(_) | Facts::Permissions(_)) | None => CardPrompt::Permission,
     };
-    Prompt::Card(about)
+    Some((Prompt::Card(about), text))
+}
+
+#[cfg(test)]
+#[test]
+fn a_recovery_transfer_cannot_use_an_ordinary_permission_prompt() {
+    use phone_approval::phone_signed::{
+        Choice, Reach, RecoveryTransfer, TransferNames, TransferState,
+    };
+    use std::sync::Arc;
+
+    let bench = super::tests::Bench::new();
+    for (receiver, readable) in [("Lake Desk", true), ("Hidden  gap", false)] {
+        let names = TransferNames {
+            sender: "Oak".into(),
+            sender_id: "44aabbcc".into(),
+            receiver: receiver.into(),
+            receiver_id: "11ddeeff".into(),
+        };
+        let words = SignWords {
+            facts: Some(Arc::new(Facts::RecoveryTransfer(RecoveryTransfer {
+                state: TransferState::Pending,
+                names: Some(names),
+                statement_sha256: Some("12".repeat(32)),
+                window: None,
+                end: None,
+                listable: true,
+            }))),
+            who: None,
+            place: phone_approval::Place::On("Oak".into()),
+            vault: None,
+            choice: Choice {
+                id: "allow".into(),
+                reach: Reach::OnlyVault {
+                    vault: "Oak".into(),
+                },
+                lasts: None,
+                workers: None,
+                reaches_far: false,
+                grant_id: None,
+            },
+        };
+        bench.doing.with_approval_words(|app| {
+            assert_eq!(approval_words::sign(&words, app).is_some(), readable);
+            assert!(prompt_for(&words, app).is_none());
+        });
+    }
 }
 
 impl Doing {
-    pub(super) fn signers(&self) -> &Signers {
+    pub(crate) fn signers(&self) -> &Signers {
         &self.signing.signers
     }
 
@@ -178,6 +231,11 @@ impl Doing {
     /// Android can't sign with it any more.
     pub fn approval_key_is_gone(&mut self, now: Now) {
         self.signing.signers.key_is_gone(now.steady);
+    }
+
+    /// Failure of the second key says nothing about the first one.
+    pub fn second_key_is_gone(&mut self) {
+        self.signing.signers.second_is_gone();
     }
 
     /// The person may have set up a screen lock meanwhile.
@@ -264,9 +322,14 @@ impl Doing {
         self.signing.asked.insert(change, (to, now.steady));
     }
 
-    pub(super) fn change_says_the_time(&mut self, change: ChangeNumber, end: &ChangeEnd, now: Now) {
+    pub(super) fn change_says_the_time(
+        &mut self,
+        change: ChangeNumber,
+        end: Option<&ChangeEnd>,
+        now: Now,
+    ) {
         if let Some((number, asked)) = self.signing.asked.remove(&change)
-            && let ChangeEnd::Ran(answer) = end
+            && let Some(ChangeEnd::Ran(answer)) = end
         {
             self.answer_says_the_time(number, Some(answer), asked, now);
         }
@@ -465,10 +528,21 @@ impl Doing {
         number: Number,
         run: Run,
         answer: Option<Answer>,
+        capture: Option<(&mut Meeting, StatusSource)>,
         now: Now,
     ) {
+        let said = read_status(answer);
         let signers = &mut self.signing.signers;
-        signers.looked(number, run, answer, now.steady);
+        // Pairing evidence is about the session, not the approval key or the signing run that asked.
+        let binding = capture
+            .zip(said.as_ref())
+            .and_then(|((meeting, from), said)| {
+                meeting.capture_key_status(from, said, signers.own_device())
+            });
+        signers.looked(number, run, said, now.steady);
+        if let Some((pairing, remote_id)) = binding {
+            self.act(Do::Job(Job::KeepPairingBinding(pairing, remote_id)));
+        }
     }
 
     /// The turn of this ticket has come. `false` if it isn't one of these.
@@ -526,13 +600,28 @@ impl Doing {
         signers.registers_for_a_feature(number, now.steady);
     }
 
+    /// Tell the vault the phone's keys again before the removal sheet retries a CHECK.
+    pub fn repeats_vault_registration(&mut self, vault: &ComputerKey, now: Now) {
+        if let Some(number) = self.number_of(vault) {
+            self.signing
+                .signers
+                .repeats_vault_registration(number, now.steady);
+        }
+    }
+
     // The prompt
 
-    pub(super) fn asks_for_the_yes(&mut self, sign: Sign) {
-        let words = self.with_approval_words(|app| approval_words::sign(&sign.words, app));
+    pub(super) fn asks_for_the_yes(&mut self, sign: Sign, now: Now) {
+        let Some((prompt, words)) = self.with_approval_words(|app| prompt_for(&sign.words, app))
+        else {
+            // No pending Android prompt exists, so signed() would ignore this result.
+            let end = SignEnd::NotPossible(NoCheck::Other);
+            self.tell_approval(Event::Signed(sign.id, end, now.steady), now);
+            return;
+        };
         self.asks_for_a_signature(
             SignFor::Card(sign.id),
-            prompt_for(&sign),
+            prompt,
             Some(Box::new(words)),
             sign.bytes,
         );
@@ -703,7 +792,7 @@ impl Doing {
             return;
         }
         if end == SignEnd::KeyGone {
-            self.signing.signers.second_is_gone();
+            self.second_key_is_gone();
         }
         let is_signed = matches!(end, SignEnd::Signature(_));
         // Nobody was checked for this one, so no moment before now says anything.

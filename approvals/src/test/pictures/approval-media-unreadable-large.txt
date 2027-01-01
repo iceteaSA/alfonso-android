@@ -11,7 +11,6 @@ text “Make one 10-second video? Estimated cost $1.12, $1.68 to reserve. No all
 text “Output, one 10-second video”  16,605.7 328x96.3
     32,617.7 85x37 Output
     32,654.7 238.3x35.3 one 10-second video
-text “Provider, example-provider”  16,702 328x24
-    32,714 105.3x37 Provider
-button “Don't allow”  16,728 328x52
-    112,735.7 136.3x37 Don't allow
+text “Provider, example-provider”  16,702 328x9
+button “Don't allow”  16,713 328x67
+    112,728 136.3x37 Don't allow

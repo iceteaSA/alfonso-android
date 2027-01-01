@@ -66,7 +66,7 @@ pub(crate) fn text_next(out: &mut String, from: &phone_core::Next) {
 }
 
 pub(crate) fn make_given(random: &mut Random) -> phone_core::Given {
-    match random.variant("phone_core::Given", 16) {
+    match random.variant("phone_core::Given", 17) {
         0 => phone_core::Given::Question(make_question(random)),
         1 => phone_core::Given::TakeBack((random.number() as u64)),
         2 => phone_core::Given::Reply(make_reply(random)),
@@ -75,21 +75,25 @@ pub(crate) fn make_given(random: &mut Random) -> phone_core::Given {
         5 => phone_core::Given::Call(make_call_order(random)),
         6 => phone_core::Given::Show(make_in_devices_place(random)),
         7 => phone_core::Given::GoTo(make_go_to(random)),
-        8 => phone_core::Given::Opens {
+        8 => phone_core::Given::AddingPlace {
+            life: (random.number() as u64),
+            destination: random.maybe(|random| make_adding_destination(random)),
+        },
+        9 => phone_core::Given::Opens {
             feature: "a fixed text",
             what: phone_feature::Parcel::new(()),
         },
-        9 => phone_core::Given::TakeAway(random.some(|random| make_in_alerts_gone(random))),
-        10 => phone_core::Given::Alert {
+        10 => phone_core::Given::TakeAway(random.some(|random| make_in_alerts_gone(random))),
+        11 => phone_core::Given::Alert {
             show: (make_in_alerts_show(random)).into(),
             receipt: (random.number() as u64),
         },
-        11 => phone_core::Given::DeleteTheOld {
+        12 => phone_core::Given::DeleteTheOld {
             keys: random.some(|random| random.text()),
         },
-        12 => phone_core::Given::StartOver,
-        13 => phone_core::Given::Nothing,
-        14 => phone_core::Given::Stopped {
+        13 => phone_core::Given::StartOver,
+        14 => phone_core::Given::Nothing,
+        15 => phone_core::Given::Stopped {
             gone: random.yes(),
             why: random.text(),
         },
@@ -145,6 +149,22 @@ pub(crate) fn text_given(out: &mut String, from: &phone_core::Given) {
             out.push_str("GoTo(");
             out.push_str("goTo=");
             text_go_to(out, its_go_to);
+            out.push(')');
+        }
+        phone_core::Given::AddingPlace {
+            life: its_life,
+            destination: its_destination,
+        } => {
+            out.push_str("AddingPlace(");
+            out.push_str("life=");
+            let _ = write!(out, "{}", *its_life as i64);
+            out.push_str(", destination=");
+            match its_destination {
+                Some(it) => {
+                    text_adding_destination(out, it);
+                }
+                _ => out.push_str("null"),
+            }
             out.push(')');
         }
         phone_core::Given::Opens {
@@ -227,7 +247,7 @@ pub(crate) fn text_question(out: &mut String, from: &phone_core::Question) {
 }
 
 pub(crate) fn make_ask(random: &mut Random) -> phone_core::Ask {
-    match random.variant("phone_core::Ask", 16) {
+    match random.variant("phone_core::Ask", 17) {
         0 => phone_core::Ask::UnwrapKeys(random.bytes()),
         1 => phone_core::Ask::WrapKey(phone_core::Zeroizing::new(random.bytes())),
         2 => phone_core::Ask::Check {
@@ -235,34 +255,35 @@ pub(crate) fn make_ask(random: &mut Random) -> phone_core::Ask {
             words: (make_in_approvalwords_check_words(random)).into(),
         },
         3 => phone_core::Ask::CheckFor(make_check_for(random)),
-        4 => phone_core::Ask::ForAFeature(make_ask_android(random)),
-        5 => phone_core::Ask::CheckToRun(random.text()),
-        6 => phone_core::Ask::SignIn(make_in_join_ask(random)),
-        7 => phone_core::Ask::NewProofKey {
+        4 => phone_core::Ask::CheckAdding(make_adding_prompt(random)),
+        5 => phone_core::Ask::ForAFeature(make_ask_android(random)),
+        6 => phone_core::Ask::CheckToRun(random.text()),
+        7 => phone_core::Ask::SignIn(make_in_join_ask(random)),
+        8 => phone_core::Ask::NewProofKey {
             key: random.text(),
             challenge: random.exactly(),
         },
-        8 => phone_core::Ask::Sign {
+        9 => phone_core::Ask::Sign {
             key: random.text(),
             challenge: random.exactly(),
         },
-        9 => phone_core::Ask::DeleteKey(random.text()),
-        10 => phone_core::Ask::LookAtApprovalKey(random.text()),
-        11 => phone_core::Ask::ApprovalKey {
+        10 => phone_core::Ask::DeleteKey(random.text()),
+        11 => phone_core::Ask::LookAtApprovalKey(random.text()),
+        12 => phone_core::Ask::ApprovalKey {
             key: random.text(),
             challenge: random.exactly(),
         },
-        12 => phone_core::Ask::SignApproval {
+        13 => phone_core::Ask::SignApproval {
             key: random.text(),
             what: make_prompt(random),
             words: random.maybe(|random| (make_in_approvalwords_check_words(random)).into()),
             message: random.bytes(),
         },
-        13 => phone_core::Ask::TapKey {
+        14 => phone_core::Ask::TapKey {
             key: random.text(),
             challenge: random.exactly(),
         },
-        14 => phone_core::Ask::SignByTap {
+        15 => phone_core::Ask::SignByTap {
             key: random.text(),
             message: random.bytes(),
         },
@@ -286,6 +307,9 @@ pub(crate) fn text_ask(out: &mut String, from: &phone_core::Ask) {
         }
         phone_core::Ask::CheckFor(its_check_for) => {
             out.push_str("CheckFor(..)");
+        }
+        phone_core::Ask::CheckAdding(its_adding_prompt) => {
+            out.push_str("CheckAdding(..)");
         }
         phone_core::Ask::ForAFeature(its_what) => {
             out.push_str("ForAFeature(..)");
@@ -858,9 +882,10 @@ pub(crate) fn text_in_sentences_of(out: &mut String, from: &sentences::Of) {
 }
 
 pub(crate) fn make_in_sentences_time_form(random: &mut Random) -> sentences::TimeForm {
-    match random.variant("sentences::TimeForm", 3) {
+    match random.variant("sentences::TimeForm", 4) {
         0 => sentences::TimeForm::Moment,
         1 => sentences::TimeForm::Day,
+        2 => sentences::TimeForm::Clock,
         _ => sentences::TimeForm::Left,
     }
 }
@@ -872,6 +897,9 @@ pub(crate) fn text_in_sentences_time_form(out: &mut String, from: &sentences::Ti
         }
         sentences::TimeForm::Day => {
             out.push_str("Day");
+        }
+        sentences::TimeForm::Clock => {
+            out.push_str("Clock");
         }
         sentences::TimeForm::Left => {
             out.push_str("Left");
@@ -919,6 +947,21 @@ pub(crate) fn text_computer_name(out: &mut String, from: &phone_views::ComputerN
         _ => out.push_str("null"),
     }
     out.push(')');
+}
+
+pub(crate) fn make_adding_prompt(random: &mut Random) -> phone_core::AddingPrompt {
+    phone_core::AddingPrompt {
+        title: make_in_sentences_sentence(random),
+        line: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_adding_prompt(out: &mut String, from: &phone_core::AddingPrompt) {
+    let phone_core::AddingPrompt {
+        title: its_title,
+        line: its_line,
+    } = from;
+    out.push_str("AddingPrompt(..)");
 }
 
 pub(crate) fn make_ask_android(random: &mut Random) -> phone_feature::AskAndroid {
@@ -1066,9 +1109,10 @@ pub(crate) fn text_in_join_secret(out: &mut String, from: &phone_join::Secret) {
 }
 
 pub(crate) fn make_prompt(random: &mut Random) -> phone_core::Prompt {
-    match random.variant("phone_core::Prompt", 3) {
+    match random.variant("phone_core::Prompt", 4) {
         0 => phone_core::Prompt::Account(make_in_devices_prompt_for(random)),
-        1 => phone_core::Prompt::Card(make_card_prompt(random)),
+        1 => phone_core::Prompt::Adding(make_adding_prompt(random)),
+        2 => phone_core::Prompt::Card(make_card_prompt(random)),
         _ => phone_core::Prompt::Feature(make_sentence(random)),
     }
 }
@@ -1079,6 +1123,12 @@ pub(crate) fn text_prompt(out: &mut String, from: &phone_core::Prompt) {
             out.push_str("Account(");
             out.push_str("what=");
             text_in_devices_prompt_for(out, its_what);
+            out.push(')');
+        }
+        phone_core::Prompt::Adding(its_adding_prompt) => {
+            out.push_str("Adding(");
+            out.push_str("addingPrompt=");
+            text_adding_prompt(out, its_adding_prompt);
             out.push(')');
         }
         phone_core::Prompt::Card(its_kind) => {
@@ -1097,7 +1147,7 @@ pub(crate) fn text_prompt(out: &mut String, from: &phone_core::Prompt) {
 }
 
 pub(crate) fn make_in_devices_prompt_for(random: &mut Random) -> phone_devices::PromptFor {
-    match random.variant("phone_devices::PromptFor", 8) {
+    match random.variant("phone_devices::PromptFor", 10) {
         0 => phone_devices::PromptFor::SetUp,
         1 => phone_devices::PromptFor::ApproveDevice,
         2 => phone_devices::PromptFor::CancelDevice,
@@ -1105,7 +1155,9 @@ pub(crate) fn make_in_devices_prompt_for(random: &mut Random) -> phone_devices::
         4 => phone_devices::PromptFor::ReplaceToken,
         5 => phone_devices::PromptFor::CancelRemoval,
         6 => phone_devices::PromptFor::StopLink,
-        _ => phone_devices::PromptFor::Leave,
+        7 => phone_devices::PromptFor::Leave,
+        8 => phone_devices::PromptFor::RemoveComputer,
+        _ => phone_devices::PromptFor::RemoveEntry,
     }
 }
 
@@ -1134,6 +1186,12 @@ pub(crate) fn text_in_devices_prompt_for(out: &mut String, from: &phone_devices:
         }
         phone_devices::PromptFor::Leave => {
             out.push_str("Leave");
+        }
+        phone_devices::PromptFor::RemoveComputer => {
+            out.push_str("RemoveComputer");
+        }
+        phone_devices::PromptFor::RemoveEntry => {
+            out.push_str("RemoveEntry");
         }
     }
 }
@@ -1232,8 +1290,8 @@ pub(crate) fn text_smaller_photo(out: &mut String, from: &phone_core::SmallerPho
     out.push(')');
 }
 
-pub(crate) fn make_in_files_file(random: &mut Random) -> phone_files::File {
-    phone_files::File {
+pub(crate) fn make_in_files_file(random: &mut Random) -> chat_files::File {
+    chat_files::File {
         id: make_in_outbox_file_id(random),
         stored_as: random.text(),
         name: random.text(),
@@ -1244,8 +1302,8 @@ pub(crate) fn make_in_files_file(random: &mut Random) -> phone_files::File {
     }
 }
 
-pub(crate) fn text_in_files_file(out: &mut String, from: &phone_files::File) {
-    let phone_files::File {
+pub(crate) fn text_in_files_file(out: &mut String, from: &chat_files::File) {
+    let chat_files::File {
         id: its_id,
         stored_as: its_stored_as,
         name: its_name,
@@ -1286,7 +1344,7 @@ pub(crate) fn text_reply(out: &mut String, from: &phone_core::Reply) {
 }
 
 pub(crate) fn make_end(random: &mut Random) -> phone_core::End {
-    match random.variant("phone_core::End", 10) {
+    match random.variant("phone_core::End", 11) {
         0 => phone_core::End::Done,
         1 => phone_core::End::Did(make_in_changes_done(random)),
         2 => phone_core::End::Draft((make_in_field(random)).into()),
@@ -1296,10 +1354,11 @@ pub(crate) fn make_end(random: &mut Random) -> phone_core::End {
         6 => phone_core::End::Refused(make_refused(random)),
         7 => phone_core::End::NotSent,
         8 => phone_core::End::Restoring,
-        _ => phone_core::End::MaybeArrived {
+        9 => phone_core::End::MaybeArrived {
             looked: random.yes(),
             word: random.maybe(|random| random.text()),
         },
+        _ => phone_core::End::ContentReported(make_report_status(random)),
     }
 }
 
@@ -1364,6 +1423,12 @@ pub(crate) fn text_end(out: &mut String, from: &phone_core::End) {
                 }
                 _ => out.push_str("null"),
             }
+            out.push(')');
+        }
+        phone_core::End::ContentReported(its_report_status) => {
+            out.push_str("ContentReported(");
+            out.push_str("reportStatus=");
+            text_report_status(out, its_report_status);
             out.push(')');
         }
     }
@@ -1484,8 +1549,8 @@ pub(crate) fn text_in_field(out: &mut String, from: &phone_core::InField) {
     out.push_str("InField(..)");
 }
 
-pub(crate) fn make_in_files_limits(random: &mut Random) -> phone_files::Limits {
-    phone_files::Limits {
+pub(crate) fn make_in_files_limits(random: &mut Random) -> chat_files::Limits {
+    chat_files::Limits {
         photos: (random.number() as u64),
         files: (random.number() as u64),
         files_bytes: random.maybe(|random| (random.number() as u64)),
@@ -1494,8 +1559,8 @@ pub(crate) fn make_in_files_limits(random: &mut Random) -> phone_files::Limits {
     }
 }
 
-pub(crate) fn text_in_files_limits(out: &mut String, from: &phone_files::Limits) {
-    let phone_files::Limits {
+pub(crate) fn text_in_files_limits(out: &mut String, from: &chat_files::Limits) {
+    let chat_files::Limits {
         photos: its_photos,
         files: its_files,
         files_bytes: its_files_bytes,
@@ -1628,7 +1693,7 @@ pub(crate) fn text_in_share(out: &mut String, from: &phone_core::InShare) {
 }
 
 pub(crate) fn make_refused(random: &mut Random) -> phone_core::Refused {
-    match random.variant("phone_core::Refused", 19) {
+    match random.variant("phone_core::Refused", 20) {
         0 => phone_core::Refused::Malformed,
         1 => phone_core::Refused::StorageFull,
         2 => phone_core::Refused::Storage,
@@ -1647,7 +1712,8 @@ pub(crate) fn make_refused(random: &mut Random) -> phone_core::Refused {
         15 => phone_core::Refused::Gone,
         16 => phone_core::Refused::HasArrived,
         17 => phone_core::Refused::Voice(make_in_voice_not_begun(random)),
-        _ => phone_core::Refused::NotTakenBack,
+        18 => phone_core::Refused::NotTakenBack,
+        _ => phone_core::Refused::RetryIncomplete,
     }
 }
 
@@ -1724,6 +1790,9 @@ pub(crate) fn text_refused(out: &mut String, from: &phone_core::Refused) {
         }
         phone_core::Refused::NotTakenBack => {
             out.push_str("NotTakenBack");
+        }
+        phone_core::Refused::RetryIncomplete => {
+            out.push_str("RetryIncomplete");
         }
     }
 }
@@ -1824,6 +1893,32 @@ pub(crate) fn make_in_voice_recording_id(random: &mut Random) -> phone_voice::Re
 
 pub(crate) fn text_in_voice_recording_id(out: &mut String, from: &phone_voice::RecordingId) {
     let _ = write!(out, "RecordingId(text={})", from.as_str());
+}
+
+pub(crate) fn make_report_status(random: &mut Random) -> phone_core::ReportStatus {
+    match random.variant("phone_core::ReportStatus", 4) {
+        0 => phone_core::ReportStatus::Sent,
+        1 => phone_core::ReportStatus::Limited,
+        2 => phone_core::ReportStatus::Later,
+        _ => phone_core::ReportStatus::Failed,
+    }
+}
+
+pub(crate) fn text_report_status(out: &mut String, from: &phone_core::ReportStatus) {
+    match from {
+        phone_core::ReportStatus::Sent => {
+            out.push_str("Sent");
+        }
+        phone_core::ReportStatus::Limited => {
+            out.push_str("Limited");
+        }
+        phone_core::ReportStatus::Later => {
+            out.push_str("Later");
+        }
+        phone_core::ReportStatus::Failed => {
+            out.push_str("Failed");
+        }
+    }
 }
 
 pub(crate) fn make_batch(random: &mut Random) -> phone_core::Batch {
@@ -2039,6 +2134,7 @@ pub(crate) fn make_content(random: &mut Random) -> phone_core::Content {
             opened: make_approval_key(random),
             page: (make_in_approval_page(random)).into(),
             words: (make_in_approvalwords_shown(random)).into(),
+            vault_hold: random.maybe(|random| make_in_approvalwords_vault_hold_words(random)),
             face: make_face(random),
             text: random.maybe(|random| (make_in_approval_opened_text(random)).into()),
             computer_refuses_phone: random.yes(),
@@ -2186,6 +2282,7 @@ pub(crate) fn text_content(out: &mut String, from: &phone_core::Content) {
             opened: its_opened,
             page: its_page,
             words: its_words,
+            vault_hold: its_vault_hold,
             face: its_face,
             text: its_text,
             computer_refuses_phone: its_computer_refuses_phone,
@@ -2199,6 +2296,13 @@ pub(crate) fn text_content(out: &mut String, from: &phone_core::Content) {
             text_in_approval_page(out, (&**its_page));
             out.push_str(", words=");
             text_in_approvalwords_shown(out, (&**its_words));
+            out.push_str(", vaultHold=");
+            match its_vault_hold {
+                Some(it) => {
+                    text_in_approvalwords_vault_hold_words(out, it);
+                }
+                _ => out.push_str("null"),
+            }
             out.push_str(", face=");
             text_face(out, its_face);
             out.push_str(", text=");
@@ -2362,6 +2466,7 @@ pub(crate) fn make_app_facts(random: &mut Random) -> phone_core::AppFacts {
         stage: make_stage(random),
         computers: random.some(|random| make_paired_row(random)),
         lacks: random.some(|random| make_lacks(random)),
+        has_vault_hold: random.yes(),
         storage_full: random.yes(),
         lost: random.maybe(|random| make_reason(random)),
         joining: random.maybe(|random| make_in_join_page(random)),
@@ -2373,11 +2478,14 @@ pub(crate) fn make_app_facts(random: &mut Random) -> phone_core::AppFacts {
         offer: random.maybe(|random| make_in_join_offer_sheet(random)),
         offers_demo: random.yes(),
         leaving: random.maybe(|random| make_leaving_facts(random)),
+        removal: make_removal_facts(random),
+        adding: make_adding_facts(random),
         account_trouble: random.maybe(|random| make_account_trouble(random)),
         signed_out: random.maybe(|random| make_signed_out(random)),
         alerts_cant_reach: random.yes(),
         untold: random.some(|random| make_may_have_run(random)),
         waits: random.maybe(|random| make_waits(random)),
+        departure_work: random.maybe(|random| make_departure_work(random)),
         settled: random.some(|random| make_needs_key(random)),
         done: random.some(|random| (make_computer_key(random), make_in_changes_owed(random))),
         told: make_all_told(random),
@@ -2389,6 +2497,7 @@ pub(crate) fn text_app_facts(out: &mut String, from: &phone_core::AppFacts) {
         stage: its_stage,
         computers: its_computers,
         lacks: its_lacks,
+        has_vault_hold: its_has_vault_hold,
         storage_full: its_storage_full,
         lost: its_lost,
         joining: its_joining,
@@ -2400,11 +2509,14 @@ pub(crate) fn text_app_facts(out: &mut String, from: &phone_core::AppFacts) {
         offer: its_offer,
         offers_demo: its_offers_demo,
         leaving: its_leaving,
+        removal: its_removal,
+        adding: its_adding,
         account_trouble: its_account_trouble,
         signed_out: its_signed_out,
         alerts_cant_reach: its_alerts_cant_reach,
         untold: its_untold,
         waits: its_waits,
+        departure_work: its_departure_work,
         settled: its_settled,
         done: its_done,
         told: its_told,
@@ -2420,6 +2532,8 @@ pub(crate) fn text_app_facts(out: &mut String, from: &phone_core::AppFacts) {
     crate::examples::list(out, its_lacks.iter(), |out, it| {
         text_lacks(out, it);
     });
+    out.push_str(", hasVaultHold=");
+    let _ = write!(out, "{}", its_has_vault_hold);
     out.push_str(", storageFull=");
     let _ = write!(out, "{}", its_storage_full);
     out.push_str(", lost=");
@@ -2484,6 +2598,10 @@ pub(crate) fn text_app_facts(out: &mut String, from: &phone_core::AppFacts) {
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", removal=");
+    text_removal_facts(out, its_removal);
+    out.push_str(", adding=");
+    text_adding_facts(out, its_adding);
     out.push_str(", accountTrouble=");
     match its_account_trouble {
         Some(it) => {
@@ -2508,6 +2626,13 @@ pub(crate) fn text_app_facts(out: &mut String, from: &phone_core::AppFacts) {
     match its_waits {
         Some(it) => {
             text_waits(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", departureWork=");
+    match its_departure_work {
+        Some(it) => {
+            text_departure_work(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -3044,6 +3169,7 @@ pub(crate) fn make_in_join_page(random: &mut Random) -> phone_join::Page {
             code: random.text(),
             since: random.number(),
             stopping: make_in_join_stopping(random),
+            account_key_unproven: random.yes(),
         },
         4 => phone_join::Page::NoComputer {
             after_all: random.yes(),
@@ -3159,6 +3285,7 @@ pub(crate) fn text_in_join_page(out: &mut String, from: &phone_join::Page) {
             code: its_code,
             since: its_since,
             stopping: its_stopping,
+            account_key_unproven: its_account_key_unproven,
         } => {
             out.push_str("WaitingForApproval(");
             out.push_str("code=");
@@ -3167,6 +3294,8 @@ pub(crate) fn text_in_join_page(out: &mut String, from: &phone_join::Page) {
             let _ = write!(out, "{}", its_since);
             out.push_str(", stopping=");
             text_in_join_stopping(out, its_stopping);
+            out.push_str(", accountKeyUnproven=");
+            let _ = write!(out, "{}", its_account_key_unproven);
             out.push(')');
         }
         phone_join::Page::NoComputer {
@@ -3321,7 +3450,7 @@ pub(crate) fn text_in_join_address(out: &mut String, from: &phone_join::Address)
 }
 
 pub(crate) fn make_in_join_trouble(random: &mut Random) -> phone_join::Trouble {
-    match random.variant("phone_join::Trouble", 15) {
+    match random.variant("phone_join::Trouble", 16) {
         0 => phone_join::Trouble::WrongCode,
         1 => phone_join::Trouble::TooManyTries,
         2 => phone_join::Trouble::Expired,
@@ -3332,12 +3461,13 @@ pub(crate) fn make_in_join_trouble(random: &mut Random) -> phone_join::Trouble {
         5 => phone_join::Trouble::WayNotThere(make_in_join_way(random)),
         6 => phone_join::Trouble::DidntWork,
         7 => phone_join::Trouble::NoConnection,
-        8 => phone_join::Trouble::Proxy(make_in_join_proxy_trouble(random)),
-        9 => phone_join::Trouble::MaybeAccepted,
-        10 => phone_join::Trouble::Interrupted,
-        11 => phone_join::Trouble::NoMailReachesIt,
-        12 => phone_join::Trouble::AddressHasAccount(make_in_join_account_ways(random)),
-        13 => phone_join::Trouble::Refused(make_in_join_refusal(random)),
+        8 => phone_join::Trouble::AccountKeyUnproven,
+        9 => phone_join::Trouble::Proxy(make_in_join_proxy_trouble(random)),
+        10 => phone_join::Trouble::MaybeAccepted,
+        11 => phone_join::Trouble::Interrupted,
+        12 => phone_join::Trouble::NoMailReachesIt,
+        13 => phone_join::Trouble::AddressHasAccount(make_in_join_account_ways(random)),
+        14 => phone_join::Trouble::Refused(make_in_join_refusal(random)),
         _ => phone_join::Trouble::AppTooOld,
     }
 }
@@ -3375,6 +3505,9 @@ pub(crate) fn text_in_join_trouble(out: &mut String, from: &phone_join::Trouble)
         }
         phone_join::Trouble::NoConnection => {
             out.push_str("NoConnection");
+        }
+        phone_join::Trouble::AccountKeyUnproven => {
+            out.push_str("AccountKeyUnproven");
         }
         phone_join::Trouble::Proxy(its_why) => {
             out.push_str("Proxy(");
@@ -4022,7 +4155,7 @@ pub(crate) fn text_in_causes_quoted(out: &mut String, from: &phone_causes::Quote
 }
 
 pub(crate) fn make_in_causes_leads(random: &mut Random) -> phone_causes::Leads {
-    match random.variant("phone_causes::Leads", 7) {
+    match random.variant("phone_causes::Leads", 8) {
         0 => phone_causes::Leads::SignIns {
             provider: random.maybe(|random| random.text()),
         },
@@ -4036,9 +4169,10 @@ pub(crate) fn make_in_causes_leads(random: &mut Random) -> phone_causes::Leads {
         5 => phone_causes::Leads::InstallProgram {
             program: random.text(),
         },
-        _ => phone_causes::Leads::ChooseModel {
+        6 => phone_causes::Leads::ChooseModel {
             fonso: random.text(),
         },
+        _ => phone_causes::Leads::Computers,
     }
 }
 
@@ -4090,6 +4224,9 @@ pub(crate) fn text_in_causes_leads(out: &mut String, from: &phone_causes::Leads)
             out.push_str("fonso=");
             out.push_str(its_fonso);
             out.push(')');
+        }
+        phone_causes::Leads::Computers => {
+            out.push_str("Computers");
         }
     }
 }
@@ -4388,6 +4525,7 @@ pub(crate) fn make_leaving_facts(random: &mut Random) -> phone_core::LeavingFact
         what: make_leaves(random),
         lost: make_would_be_lost(random),
         step: make_leaving_step(random),
+        anyway: random.maybe(|random| (random.number() as u64)),
     }
 }
 
@@ -4396,6 +4534,7 @@ pub(crate) fn text_leaving_facts(out: &mut String, from: &phone_core::LeavingFac
         what: its_what,
         lost: its_lost,
         step: its_step,
+        anyway: its_anyway,
     } = from;
     out.push_str("LeavingFacts(");
     out.push_str("what=");
@@ -4404,6 +4543,13 @@ pub(crate) fn text_leaving_facts(out: &mut String, from: &phone_core::LeavingFac
     text_would_be_lost(out, its_lost);
     out.push_str(", step=");
     text_leaving_step(out, its_step);
+    out.push_str(", anyway=");
+    match its_anyway {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -4583,7 +4729,7 @@ pub(crate) fn text_lost_change(out: &mut String, from: &phone_core::LostChange) 
 }
 
 pub(crate) fn make_in_changes_kind(random: &mut Random) -> phone_changes::Kind {
-    match random.variant("phone_changes::Kind", 22) {
+    match random.variant("phone_changes::Kind", 25) {
         0 => phone_changes::Kind::Answer,
         1 => phone_changes::Kind::Clarify,
         2 => phone_changes::Kind::KeepForLater,
@@ -4605,7 +4751,10 @@ pub(crate) fn make_in_changes_kind(random: &mut Random) -> phone_changes::Kind {
         18 => phone_changes::Kind::ApplyPlan,
         19 => phone_changes::Kind::StartMove,
         20 => phone_changes::Kind::StopMove,
-        _ => phone_changes::Kind::OfAFeature,
+        21 => phone_changes::Kind::OfAFeature,
+        22 => phone_changes::Kind::PublishPermission,
+        23 => phone_changes::Kind::OpenAgain,
+        _ => phone_changes::Kind::ParkClosed,
     }
 }
 
@@ -4676,6 +4825,15 @@ pub(crate) fn text_in_changes_kind(out: &mut String, from: &phone_changes::Kind)
         }
         phone_changes::Kind::OfAFeature => {
             out.push_str("OfAFeature");
+        }
+        phone_changes::Kind::PublishPermission => {
+            out.push_str("PublishPermission");
+        }
+        phone_changes::Kind::OpenAgain => {
+            out.push_str("OpenAgain");
+        }
+        phone_changes::Kind::ParkClosed => {
+            out.push_str("ParkClosed");
         }
     }
 }
@@ -4867,10 +5025,15 @@ pub(crate) fn text_in_notes_count(out: &mut String, from: &phone_notes::Count) {
 }
 
 pub(crate) fn make_leaving_step(random: &mut Random) -> phone_core::LeavingStep {
-    match random.variant("phone_core::LeavingStep", 4) {
+    match random.variant("phone_core::LeavingStep", 6) {
         0 => phone_core::LeavingStep::Asks,
-        1 => phone_core::LeavingStep::UnderWay,
-        2 => phone_core::LeavingStep::Refused(random.text()),
+        1 => phone_core::LeavingStep::Checking,
+        2 => phone_core::LeavingStep::Reviewed {
+            review: (random.number() as u64),
+            warned: random.yes(),
+        },
+        3 => phone_core::LeavingStep::UnderWay,
+        4 => phone_core::LeavingStep::Refused(random.text()),
         _ => phone_core::LeavingStep::NotConfirmed,
     }
 }
@@ -4879,6 +5042,20 @@ pub(crate) fn text_leaving_step(out: &mut String, from: &phone_core::LeavingStep
     match from {
         phone_core::LeavingStep::Asks => {
             out.push_str("Asks");
+        }
+        phone_core::LeavingStep::Checking => {
+            out.push_str("Checking");
+        }
+        phone_core::LeavingStep::Reviewed {
+            review: its_review,
+            warned: its_warned,
+        } => {
+            out.push_str("Reviewed(");
+            out.push_str("review=");
+            let _ = write!(out, "{}", *its_review as i64);
+            out.push_str(", warned=");
+            let _ = write!(out, "{}", its_warned);
+            out.push(')');
         }
         phone_core::LeavingStep::UnderWay => {
             out.push_str("UnderWay");
@@ -4893,6 +5070,1156 @@ pub(crate) fn text_leaving_step(out: &mut String, from: &phone_core::LeavingStep
             out.push_str("NotConfirmed");
         }
     }
+}
+
+pub(crate) fn make_removal_facts(random: &mut Random) -> phone_core::RemovalFacts {
+    phone_core::RemovalFacts {
+        page: random.maybe(|random| make_in_devices_removal_sheet(random)),
+        lost: make_would_be_lost(random),
+        offers: random.some(|random| make_removal_offer(random)),
+        reminders: random.some(|random| make_keys_reminder(random)),
+        list: random.maybe(|random| make_keys_to_change(random)),
+    }
+}
+
+pub(crate) fn text_removal_facts(out: &mut String, from: &phone_core::RemovalFacts) {
+    let phone_core::RemovalFacts {
+        page: its_page,
+        lost: its_lost,
+        offers: its_offers,
+        reminders: its_reminders,
+        list: its_list,
+    } = from;
+    out.push_str("RemovalFacts(..)");
+}
+
+pub(crate) fn make_in_devices_removal_sheet(
+    random: &mut Random,
+) -> phone_devices::account_removal::Page {
+    phone_devices::account_removal::Page {
+        actions: make_in_devices_displayed_actions(random),
+        rendered: make_in_devices_removal_page(random),
+        primary: make_in_devices_effective_action(random),
+        dismissal: make_in_devices_dismissal(random),
+        loss_facts: make_in_devices_loss_facts_status(random),
+        open_checklist: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_devices_removal_sheet(
+    out: &mut String,
+    from: &phone_devices::account_removal::Page,
+) {
+    let phone_devices::account_removal::Page {
+        actions: its_actions,
+        rendered: its_rendered,
+        primary: its_primary,
+        dismissal: its_dismissal,
+        loss_facts: its_loss_facts,
+        open_checklist: its_open_checklist,
+    } = from;
+    out.push_str("RemovalSheet(..)");
+}
+
+pub(crate) fn make_in_devices_displayed_actions(
+    random: &mut Random,
+) -> phone_devices::account_removal::DisplayedActions {
+    phone_devices::account_removal::DisplayedActions {
+        sheet: make_in_devices_sheet(random),
+        revision: phone_devices::account_removal::ActionRevision(random.number() as u64),
+    }
+}
+
+pub(crate) fn text_in_devices_displayed_actions(
+    out: &mut String,
+    from: &phone_devices::account_removal::DisplayedActions,
+) {
+    let phone_devices::account_removal::DisplayedActions {
+        sheet: its_sheet,
+        revision: its_revision,
+    } = from;
+    out.push_str("DisplayedActions(");
+    out.push_str("sheet=");
+    text_in_devices_sheet(out, its_sheet);
+    out.push_str(", revision=");
+    {
+        let crossing = (its_revision).0;
+        let _ = write!(out, "{}", *(&crossing) as i64);
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_devices_sheet(random: &mut Random) -> phone_devices::account_removal::Sheet {
+    phone_devices::account_removal::Sheet {
+        account: phone_devices::account_removal::AccountLifetime(random.number() as u64),
+        id: phone_devices::account_removal::SheetId(random.number() as u64),
+    }
+}
+
+pub(crate) fn text_in_devices_sheet(
+    out: &mut String,
+    from: &phone_devices::account_removal::Sheet,
+) {
+    let phone_devices::account_removal::Sheet {
+        account: its_account,
+        id: its_id,
+    } = from;
+    out.push_str("Sheet(");
+    out.push_str("account=");
+    {
+        let crossing = (its_account).0;
+        let _ = write!(out, "{}", *(&crossing) as i64);
+    }
+    out.push_str(", id=");
+    {
+        let crossing = (its_id).0;
+        let _ = write!(out, "{}", *(&crossing) as i64);
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_devices_removal_page(random: &mut Random) -> phone_devices::RemovalPage {
+    phone_devices::RemovalPage {
+        page: make_in_removecomputer_page(random),
+        others: random.some(|random| make_in_devices_other_connection(random)),
+    }
+}
+
+pub(crate) fn text_in_devices_removal_page(out: &mut String, from: &phone_devices::RemovalPage) {
+    let phone_devices::RemovalPage {
+        page: its_page,
+        others: its_others,
+    } = from;
+    out.push_str("RemovalPage(..)");
+}
+
+pub(crate) fn make_in_removecomputer_page(random: &mut Random) -> remove_computer::Page {
+    remove_computer::Page {
+        title: make_in_sentences_sentence(random),
+        text: random.maybe(|random| make_in_sentences_sentence(random)),
+        cards: random.some(|random| make_in_removecomputer_card(random)),
+        lines: random.some(|random| make_in_sentences_sentence(random)),
+        button: random.maybe(|random| make_in_removecomputer_button(random)),
+        close: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_removecomputer_page(out: &mut String, from: &remove_computer::Page) {
+    let remove_computer::Page {
+        title: its_title,
+        text: its_text,
+        cards: its_cards,
+        lines: its_lines,
+        button: its_button,
+        close: its_close,
+    } = from;
+    out.push_str("Page(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", text=");
+    match its_text {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", cards=");
+    crate::examples::list(out, its_cards.iter(), |out, it| {
+        text_in_removecomputer_card(out, it);
+    });
+    out.push_str(", lines=");
+    crate::examples::list(out, its_lines.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", button=");
+    match its_button {
+        Some(it) => {
+            text_in_removecomputer_button(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", close=");
+    text_in_sentences_sentence(out, its_close);
+    out.push(')');
+}
+
+pub(crate) fn make_in_removecomputer_card(random: &mut Random) -> remove_computer::Card {
+    match random.variant("remove_computer::Card", 4) {
+        0 => remove_computer::Card::List {
+            title: make_in_sentences_sentence(random),
+            points: random.some(|random| make_in_sentences_sentence(random)),
+        },
+        1 => remove_computer::Card::Lost(make_in_sentences_sentence(random)),
+        2 => remove_computer::Card::Others {
+            title: make_in_sentences_sentence(random),
+            text: make_in_sentences_sentence(random),
+            remove: make_in_sentences_sentence(random),
+        },
+        _ => remove_computer::Card::Keys {
+            title: make_in_sentences_sentence(random),
+            text: make_in_sentences_sentence(random),
+            names: random.maybe(|random| make_in_removecomputer_key_names(random)),
+            open: make_in_sentences_sentence(random),
+        },
+    }
+}
+
+pub(crate) fn text_in_removecomputer_card(out: &mut String, from: &remove_computer::Card) {
+    match from {
+        remove_computer::Card::List {
+            title: its_title,
+            points: its_points,
+        } => {
+            out.push_str("List(");
+            out.push_str("title=");
+            text_in_sentences_sentence(out, its_title);
+            out.push_str(", points=");
+            crate::examples::list(out, its_points.iter(), |out, it| {
+                text_in_sentences_sentence(out, it);
+            });
+            out.push(')');
+        }
+        remove_computer::Card::Lost(its_sentence) => {
+            out.push_str("Lost(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        remove_computer::Card::Others {
+            title: its_title,
+            text: its_text,
+            remove: its_remove,
+        } => {
+            out.push_str("Others(");
+            out.push_str("title=");
+            text_in_sentences_sentence(out, its_title);
+            out.push_str(", text=");
+            text_in_sentences_sentence(out, its_text);
+            out.push_str(", remove=");
+            text_in_sentences_sentence(out, its_remove);
+            out.push(')');
+        }
+        remove_computer::Card::Keys {
+            title: its_title,
+            text: its_text,
+            names: its_names,
+            open: its_open,
+        } => {
+            out.push_str("Keys(");
+            out.push_str("title=");
+            text_in_sentences_sentence(out, its_title);
+            out.push_str(", text=");
+            text_in_sentences_sentence(out, its_text);
+            out.push_str(", names=");
+            match its_names {
+                Some(it) => {
+                    text_in_removecomputer_key_names(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push_str(", open=");
+            text_in_sentences_sentence(out, its_open);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_removecomputer_key_names(random: &mut Random) -> remove_computer::KeyNames {
+    remove_computer::KeyNames {
+        rows: random.some(|random| make_in_removecomputer_key_row(random)),
+        more: random.maybe(|random| make_in_sentences_sentence(random)),
+        incomplete: make_in_sentences_sentence(random),
+        open: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_removecomputer_key_names(out: &mut String, from: &remove_computer::KeyNames) {
+    let remove_computer::KeyNames {
+        rows: its_rows,
+        more: its_more,
+        incomplete: its_incomplete,
+        open: its_open,
+    } = from;
+    out.push_str("KeyNames(");
+    out.push_str("rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_removecomputer_key_row(out, it);
+    });
+    out.push_str(", more=");
+    match its_more {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", incomplete=");
+    text_in_sentences_sentence(out, its_incomplete);
+    out.push_str(", open=");
+    text_in_sentences_sentence(out, its_open);
+    out.push(')');
+}
+
+pub(crate) fn make_in_removecomputer_key_row(random: &mut Random) -> remove_computer::KeyRow {
+    remove_computer::KeyRow {
+        name: random.text(),
+        kind: random.maybe(|random| make_in_sentences_sentence(random)),
+        changed: random.yes(),
+        state: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_removecomputer_key_row(out: &mut String, from: &remove_computer::KeyRow) {
+    let remove_computer::KeyRow {
+        name: its_name,
+        kind: its_kind,
+        changed: its_changed,
+        state: its_state,
+    } = from;
+    out.push_str("KeyRow(");
+    out.push_str("name=");
+    out.push_str(its_name);
+    out.push_str(", kind=");
+    match its_kind {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", changed=");
+    let _ = write!(out, "{}", its_changed);
+    out.push_str(", state=");
+    text_in_sentences_sentence(out, its_state);
+    out.push(')');
+}
+
+pub(crate) fn make_in_removecomputer_button(random: &mut Random) -> remove_computer::Button {
+    remove_computer::Button {
+        press: make_in_removecomputer_press(random),
+        label: make_in_sentences_sentence(random),
+        works: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_removecomputer_button(out: &mut String, from: &remove_computer::Button) {
+    let remove_computer::Button {
+        press: its_press,
+        label: its_label,
+        works: its_works,
+    } = from;
+    out.push_str("Button(");
+    out.push_str("press=");
+    text_in_removecomputer_press(out, its_press);
+    out.push_str(", label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", works=");
+    let _ = write!(out, "{}", its_works);
+    out.push(')');
+}
+
+pub(crate) fn make_in_removecomputer_press(random: &mut Random) -> remove_computer::Press {
+    match random.variant("remove_computer::Press", 2) {
+        0 => remove_computer::Press::Remove,
+        _ => remove_computer::Press::TryAgain,
+    }
+}
+
+pub(crate) fn text_in_removecomputer_press(out: &mut String, from: &remove_computer::Press) {
+    match from {
+        remove_computer::Press::Remove => {
+            out.push_str("Remove");
+        }
+        remove_computer::Press::TryAgain => {
+            out.push_str("TryAgain");
+        }
+    }
+}
+
+pub(crate) fn make_in_devices_other_connection(
+    random: &mut Random,
+) -> phone_devices::OtherConnection {
+    phone_devices::OtherConnection {
+        name: random.maybe(|random| random.text()),
+        platform: make_in_devices_system(random),
+        last_seen_ms: random.number(),
+        key_mark: random.maybe(|random| random.text()),
+        handle: (random.number() as u64),
+    }
+}
+
+pub(crate) fn text_in_devices_other_connection(
+    out: &mut String,
+    from: &phone_devices::OtherConnection,
+) {
+    let phone_devices::OtherConnection {
+        name: its_name,
+        platform: its_platform,
+        last_seen_ms: its_last_seen_ms,
+        key_mark: its_key_mark,
+        handle: its_handle,
+    } = from;
+    out.push_str("OtherConnection(");
+    out.push_str("name=");
+    match its_name {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", platform=");
+    text_in_devices_system(out, its_platform);
+    out.push_str(", lastSeenMs=");
+    let _ = write!(out, "{}", its_last_seen_ms);
+    out.push_str(", keyMark=");
+    match its_key_mark {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", handle=");
+    let _ = write!(out, "{}", *its_handle as i64);
+    out.push(')');
+}
+
+pub(crate) fn make_in_devices_system(random: &mut Random) -> phone_devices::System {
+    match random.variant("phone_devices::System", 4) {
+        0 => phone_devices::System::MacOs,
+        1 => phone_devices::System::Linux,
+        2 => phone_devices::System::Windows,
+        _ => phone_devices::System::Android,
+    }
+}
+
+pub(crate) fn text_in_devices_system(out: &mut String, from: &phone_devices::System) {
+    match from {
+        phone_devices::System::MacOs => {
+            out.push_str("MacOs");
+        }
+        phone_devices::System::Linux => {
+            out.push_str("Linux");
+        }
+        phone_devices::System::Windows => {
+            out.push_str("Windows");
+        }
+        phone_devices::System::Android => {
+            out.push_str("Android");
+        }
+    }
+}
+
+pub(crate) fn make_in_devices_effective_action(
+    random: &mut Random,
+) -> phone_devices::account_removal::EffectiveAction {
+    match random.variant("phone_devices::account_removal::EffectiveAction", 4) {
+        0 => phone_devices::account_removal::EffectiveAction::None,
+        1 => phone_devices::account_removal::EffectiveAction::Disabled,
+        2 => phone_devices::account_removal::EffectiveAction::Remove,
+        _ => phone_devices::account_removal::EffectiveAction::TryAgain,
+    }
+}
+
+pub(crate) fn text_in_devices_effective_action(
+    out: &mut String,
+    from: &phone_devices::account_removal::EffectiveAction,
+) {
+    match from {
+        phone_devices::account_removal::EffectiveAction::None => {
+            out.push_str("None");
+        }
+        phone_devices::account_removal::EffectiveAction::Disabled => {
+            out.push_str("Disabled");
+        }
+        phone_devices::account_removal::EffectiveAction::Remove => {
+            out.push_str("Remove");
+        }
+        phone_devices::account_removal::EffectiveAction::TryAgain => {
+            out.push_str("TryAgain");
+        }
+    }
+}
+
+pub(crate) fn make_in_devices_dismissal(
+    random: &mut Random,
+) -> phone_devices::account_removal::Dismissal {
+    match random.variant("phone_devices::account_removal::Dismissal", 2) {
+        0 => phone_devices::account_removal::Dismissal::Allowed,
+        _ => phone_devices::account_removal::Dismissal::Busy,
+    }
+}
+
+pub(crate) fn text_in_devices_dismissal(
+    out: &mut String,
+    from: &phone_devices::account_removal::Dismissal,
+) {
+    match from {
+        phone_devices::account_removal::Dismissal::Allowed => {
+            out.push_str("Allowed");
+        }
+        phone_devices::account_removal::Dismissal::Busy => {
+            out.push_str("Busy");
+        }
+    }
+}
+
+pub(crate) fn make_in_devices_loss_facts_status(
+    random: &mut Random,
+) -> phone_devices::account_removal::LossFactsStatus {
+    match random.variant("phone_devices::account_removal::LossFactsStatus", 3) {
+        0 => phone_devices::account_removal::LossFactsStatus::NotYetRead,
+        1 => phone_devices::account_removal::LossFactsStatus::Readable,
+        _ => phone_devices::account_removal::LossFactsStatus::Unreadable,
+    }
+}
+
+pub(crate) fn text_in_devices_loss_facts_status(
+    out: &mut String,
+    from: &phone_devices::account_removal::LossFactsStatus,
+) {
+    match from {
+        phone_devices::account_removal::LossFactsStatus::NotYetRead => {
+            out.push_str("NotYetRead");
+        }
+        phone_devices::account_removal::LossFactsStatus::Readable => {
+            out.push_str("Readable");
+        }
+        phone_devices::account_removal::LossFactsStatus::Unreadable => {
+            out.push_str("Unreadable");
+        }
+    }
+}
+
+pub(crate) fn make_removal_offer(random: &mut Random) -> phone_core::RemovalOffer {
+    phone_core::RemovalOffer {
+        computer: make_computer_key(random),
+        text: make_in_sentences_sentence(random),
+        label: make_in_sentences_sentence(random),
+        open: (random.number() as u64),
+    }
+}
+
+pub(crate) fn text_removal_offer(out: &mut String, from: &phone_core::RemovalOffer) {
+    let phone_core::RemovalOffer {
+        computer: its_computer,
+        text: its_text,
+        label: its_label,
+        open: its_open,
+    } = from;
+    out.push_str("RemovalOffer(..)");
+}
+
+pub(crate) fn make_keys_reminder(random: &mut Random) -> phone_core::KeysReminder {
+    phone_core::KeysReminder {
+        words: make_in_removecomputer_keys_left(random),
+        open: (random.number() as u64),
+    }
+}
+
+pub(crate) fn text_keys_reminder(out: &mut String, from: &phone_core::KeysReminder) {
+    let phone_core::KeysReminder {
+        words: its_words,
+        open: its_open,
+    } = from;
+    out.push_str("KeysReminder(..)");
+}
+
+pub(crate) fn make_in_removecomputer_keys_left(random: &mut Random) -> remove_computer::KeysLeft {
+    remove_computer::KeysLeft {
+        title: make_in_sentences_sentence(random),
+        text: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_removecomputer_keys_left(out: &mut String, from: &remove_computer::KeysLeft) {
+    let remove_computer::KeysLeft {
+        title: its_title,
+        text: its_text,
+    } = from;
+    out.push_str("KeysLeft(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push(')');
+}
+
+pub(crate) fn make_keys_to_change(random: &mut Random) -> phone_core::KeysToChange {
+    phone_core::KeysToChange {
+        words: make_in_removecomputer_key_page(random),
+        rows: random.some(|random| (random.number() as u64)),
+        delete: random.maybe(|random| (random.number() as u64)),
+        close: random.maybe(|random| (random.number() as u64)),
+    }
+}
+
+pub(crate) fn text_keys_to_change(out: &mut String, from: &phone_core::KeysToChange) {
+    let phone_core::KeysToChange {
+        words: its_words,
+        rows: its_rows,
+        delete: its_delete,
+        close: its_close,
+    } = from;
+    out.push_str("KeysToChange(..)");
+}
+
+pub(crate) fn make_in_removecomputer_key_page(random: &mut Random) -> remove_computer::KeyPage {
+    remove_computer::KeyPage {
+        title: make_in_sentences_sentence(random),
+        text: make_in_sentences_sentence(random),
+        rows: random.some(|random| make_in_removecomputer_key_row(random)),
+        incomplete: make_in_sentences_sentence(random),
+        delete: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_removecomputer_key_page(out: &mut String, from: &remove_computer::KeyPage) {
+    let remove_computer::KeyPage {
+        title: its_title,
+        text: its_text,
+        rows: its_rows,
+        incomplete: its_incomplete,
+        delete: its_delete,
+    } = from;
+    out.push_str("KeyPage(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_removecomputer_key_row(out, it);
+    });
+    out.push_str(", incomplete=");
+    text_in_sentences_sentence(out, its_incomplete);
+    out.push_str(", delete=");
+    text_in_sentences_sentence(out, its_delete);
+    out.push(')');
+}
+
+pub(crate) fn make_adding_facts(random: &mut Random) -> phone_core::AddingFacts {
+    phone_core::AddingFacts {
+        offered: random.yes(),
+        page: random.maybe(|random| make_adding_page(random)),
+        pending_removal: random.maybe(|random| make_pending_add_removal(random)),
+        wanted_removals: random.some(|random| make_pending_add_removal(random)),
+        press_continue: random.some(|random| make_computer_key(random)),
+        press_continue_words: random.maybe(|random| make_in_sentences_sentence(random)),
+        before: random.maybe(|random| make_before_adding(random)),
+    }
+}
+
+pub(crate) fn text_adding_facts(out: &mut String, from: &phone_core::AddingFacts) {
+    let phone_core::AddingFacts {
+        offered: its_offered,
+        page: its_page,
+        pending_removal: its_pending_removal,
+        wanted_removals: its_wanted_removals,
+        press_continue: its_press_continue,
+        press_continue_words: its_press_continue_words,
+        before: its_before,
+    } = from;
+    out.push_str("AddingFacts(");
+    out.push_str("offered=");
+    let _ = write!(out, "{}", its_offered);
+    out.push_str(", page=");
+    match its_page {
+        Some(it) => {
+            text_adding_page(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", pendingRemoval=");
+    match its_pending_removal {
+        Some(it) => {
+            text_pending_add_removal(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", wantedRemovals=");
+    crate::examples::list(out, its_wanted_removals.iter(), |out, it| {
+        text_pending_add_removal(out, it);
+    });
+    out.push_str(", pressContinue=");
+    crate::examples::list(out, its_press_continue.iter(), |out, it| {
+        text_computer_key(out, it);
+    });
+    out.push_str(", pressContinueWords=");
+    match its_press_continue_words {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", before=");
+    match its_before {
+        Some(it) => {
+            text_before_adding(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_adding_page(random: &mut Random) -> phone_core::AddingPage {
+    phone_core::AddingPage {
+        life: (random.number() as u64),
+        kind: make_in_addcomputerpage_title(random),
+        ground: make_in_addcomputerpage_ground(random),
+        field: random.maybe(|random| make_in_addcomputerpage_field(random)),
+        words: make_in_addcomputerpage_page_words(random),
+        later: random.maybe(|random| make_in_addcomputerpage_page_words(random)),
+        marks: random.some(|random| make_adding_mark(random)),
+        main: random.maybe(|random| make_adding_button(random)),
+        second: random.maybe(|random| make_adding_button(random)),
+        waits_to_be_drawn: random.yes(),
+    }
+}
+
+pub(crate) fn text_adding_page(out: &mut String, from: &phone_core::AddingPage) {
+    let phone_core::AddingPage {
+        life: its_life,
+        kind: its_kind,
+        ground: its_ground,
+        field: its_field,
+        words: its_words,
+        later: its_later,
+        marks: its_marks,
+        main: its_main,
+        second: its_second,
+        waits_to_be_drawn: its_waits_to_be_drawn,
+    } = from;
+    out.push_str("AddingPage(..)");
+}
+
+pub(crate) fn make_in_addcomputerpage_title(random: &mut Random) -> add_computer_page::Title {
+    match random.variant("add_computer_page::Title", 11) {
+        0 => add_computer_page::Title::AddAComputer,
+        1 => add_computer_page::Title::Add,
+        2 => add_computer_page::Title::Connect,
+        3 => add_computer_page::Title::Adding,
+        4 => add_computer_page::Title::Connecting,
+        5 => add_computer_page::Title::Added,
+        6 => add_computer_page::Title::CanConnect,
+        7 => add_computer_page::Title::Removing,
+        8 => add_computer_page::Title::Removed,
+        9 => add_computer_page::Title::Remove,
+        _ => add_computer_page::Title::WasAdded,
+    }
+}
+
+pub(crate) fn text_in_addcomputerpage_title(out: &mut String, from: &add_computer_page::Title) {
+    match from {
+        add_computer_page::Title::AddAComputer => {
+            out.push_str("AddAComputer");
+        }
+        add_computer_page::Title::Add => {
+            out.push_str("Add");
+        }
+        add_computer_page::Title::Connect => {
+            out.push_str("Connect");
+        }
+        add_computer_page::Title::Adding => {
+            out.push_str("Adding");
+        }
+        add_computer_page::Title::Connecting => {
+            out.push_str("Connecting");
+        }
+        add_computer_page::Title::Added => {
+            out.push_str("Added");
+        }
+        add_computer_page::Title::CanConnect => {
+            out.push_str("CanConnect");
+        }
+        add_computer_page::Title::Removing => {
+            out.push_str("Removing");
+        }
+        add_computer_page::Title::Removed => {
+            out.push_str("Removed");
+        }
+        add_computer_page::Title::Remove => {
+            out.push_str("Remove");
+        }
+        add_computer_page::Title::WasAdded => {
+            out.push_str("WasAdded");
+        }
+    }
+}
+
+pub(crate) fn make_in_addcomputerpage_ground(random: &mut Random) -> add_computer_page::Ground {
+    match random.variant("add_computer_page::Ground", 2) {
+        0 => add_computer_page::Ground::Usual,
+        _ => add_computer_page::Ground::Warning,
+    }
+}
+
+pub(crate) fn text_in_addcomputerpage_ground(out: &mut String, from: &add_computer_page::Ground) {
+    match from {
+        add_computer_page::Ground::Usual => {
+            out.push_str("Usual");
+        }
+        add_computer_page::Ground::Warning => {
+            out.push_str("Warning");
+        }
+    }
+}
+
+pub(crate) fn make_in_addcomputerpage_field(random: &mut Random) -> add_computer_page::Field {
+    match random.variant("add_computer_page::Field", 2) {
+        0 => add_computer_page::Field::Scanner,
+        _ => add_computer_page::Field::Digits,
+    }
+}
+
+pub(crate) fn text_in_addcomputerpage_field(out: &mut String, from: &add_computer_page::Field) {
+    match from {
+        add_computer_page::Field::Scanner => {
+            out.push_str("Scanner");
+        }
+        add_computer_page::Field::Digits => {
+            out.push_str("Digits");
+        }
+    }
+}
+
+pub(crate) fn make_in_addcomputerpage_page_words(
+    random: &mut Random,
+) -> add_computer_page::words::PageWords {
+    add_computer_page::words::PageWords {
+        title: make_in_sentences_sentence(random),
+        strong: random.maybe(|random| make_in_sentences_sentence(random)),
+        texts: random.some(|random| make_in_sentences_sentence(random)),
+        heading: random.maybe(|random| make_in_sentences_sentence(random)),
+        rows: random.some(|random| make_in_addcomputerpage_row_words(random)),
+        below: random.some(|random| make_in_sentences_sentence(random)),
+        note: random.maybe(|random| make_in_sentences_sentence(random)),
+        main: random.maybe(|random| make_in_sentences_sentence(random)),
+        second: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_addcomputerpage_page_words(
+    out: &mut String,
+    from: &add_computer_page::words::PageWords,
+) {
+    let add_computer_page::words::PageWords {
+        title: its_title,
+        strong: its_strong,
+        texts: its_texts,
+        heading: its_heading,
+        rows: its_rows,
+        below: its_below,
+        note: its_note,
+        main: its_main,
+        second: its_second,
+    } = from;
+    out.push_str("PageWords(..)");
+}
+
+pub(crate) fn make_in_addcomputerpage_row_words(
+    random: &mut Random,
+) -> add_computer_page::words::RowWords {
+    add_computer_page::words::RowWords {
+        key: make_in_addcomputerpage_row_key(random),
+        name: make_in_sentences_sentence(random),
+        says: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_addcomputerpage_row_words(
+    out: &mut String,
+    from: &add_computer_page::words::RowWords,
+) {
+    let add_computer_page::words::RowWords {
+        key: its_key,
+        name: its_name,
+        says: its_says,
+    } = from;
+    out.push_str("RowWords(..)");
+}
+
+pub(crate) fn make_in_addcomputerpage_row_key(random: &mut Random) -> add_computer_page::RowKey {
+    match random.variant("add_computer_page::RowKey", 2) {
+        0 => add_computer_page::RowKey::Computer(random.text()),
+        _ => add_computer_page::RowKey::ThisDevice,
+    }
+}
+
+pub(crate) fn text_in_addcomputerpage_row_key(out: &mut String, from: &add_computer_page::RowKey) {
+    match from {
+        add_computer_page::RowKey::Computer(its_text) => {
+            out.push_str("Computer(..)");
+        }
+        add_computer_page::RowKey::ThisDevice => {
+            out.push_str("ThisDevice");
+        }
+    }
+}
+
+pub(crate) fn make_adding_mark(random: &mut Random) -> phone_core::AddingMark {
+    phone_core::AddingMark {
+        key: make_in_addcomputerpage_row_key(random),
+        status: random.maybe(|random| make_in_addcomputerpage_says(random)),
+    }
+}
+
+pub(crate) fn text_adding_mark(out: &mut String, from: &phone_core::AddingMark) {
+    let phone_core::AddingMark {
+        key: its_key,
+        status: its_status,
+    } = from;
+    out.push_str("AddingMark(");
+    out.push_str("key=");
+    text_in_addcomputerpage_row_key(out, its_key);
+    out.push_str(", status=");
+    match its_status {
+        Some(it) => {
+            text_in_addcomputerpage_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_addcomputerpage_says(random: &mut Random) -> add_computer_page::Says {
+    match random.variant("add_computer_page::Says", 8) {
+        0 => add_computer_page::Says::OnNow,
+        1 => add_computer_page::Says::WhenOnAgain,
+        2 => add_computer_page::Says::Connected,
+        3 => add_computer_page::Says::ConnectsWhenOn,
+        4 => add_computer_page::Says::LetsInAt(random.number()),
+        5 => add_computer_page::Says::AsksThere,
+        6 => add_computer_page::Says::NotTaken,
+        _ => add_computer_page::Says::NeedsUpdate,
+    }
+}
+
+pub(crate) fn text_in_addcomputerpage_says(out: &mut String, from: &add_computer_page::Says) {
+    match from {
+        add_computer_page::Says::OnNow => {
+            out.push_str("OnNow");
+        }
+        add_computer_page::Says::WhenOnAgain => {
+            out.push_str("WhenOnAgain");
+        }
+        add_computer_page::Says::Connected => {
+            out.push_str("Connected");
+        }
+        add_computer_page::Says::ConnectsWhenOn => {
+            out.push_str("ConnectsWhenOn");
+        }
+        add_computer_page::Says::LetsInAt(its_number) => {
+            out.push_str("LetsInAt(..)");
+        }
+        add_computer_page::Says::AsksThere => {
+            out.push_str("AsksThere");
+        }
+        add_computer_page::Says::NotTaken => {
+            out.push_str("NotTaken");
+        }
+        add_computer_page::Says::NeedsUpdate => {
+            out.push_str("NeedsUpdate");
+        }
+    }
+}
+
+pub(crate) fn make_adding_button(random: &mut Random) -> phone_core::AddingButton {
+    phone_core::AddingButton {
+        number: (random.number() as u64),
+        press: make_in_addcomputerpage_press(random),
+        look: make_in_addcomputerpage_look(random),
+        works: random.yes(),
+        checks: random.yes(),
+    }
+}
+
+pub(crate) fn text_adding_button(out: &mut String, from: &phone_core::AddingButton) {
+    let phone_core::AddingButton {
+        number: its_number,
+        press: its_press,
+        look: its_look,
+        works: its_works,
+        checks: its_checks,
+    } = from;
+    out.push_str("AddingButton(");
+    out.push_str("number=");
+    let _ = write!(out, "{}", *its_number as i64);
+    out.push_str(", press=");
+    text_in_addcomputerpage_press(out, its_press);
+    out.push_str(", look=");
+    text_in_addcomputerpage_look(out, its_look);
+    out.push_str(", works=");
+    let _ = write!(out, "{}", its_works);
+    out.push_str(", checks=");
+    let _ = write!(out, "{}", its_checks);
+    out.push(')');
+}
+
+pub(crate) fn make_in_addcomputerpage_press(random: &mut Random) -> add_computer_page::Press {
+    match random.variant("add_computer_page::Press", 22) {
+        0 => add_computer_page::Press::TypeInstead,
+        1 => add_computer_page::Press::TypeCode,
+        2 => add_computer_page::Press::OpenSettings,
+        3 => add_computer_page::Press::Continue,
+        4 => add_computer_page::Press::Cancel,
+        5 => add_computer_page::Press::Add,
+        6 => add_computer_page::Press::Connect,
+        7 => add_computer_page::Press::AddAnyway,
+        8 => add_computer_page::Press::ConnectAnyway,
+        9 => add_computer_page::Press::PressAgainToAdd,
+        10 => add_computer_page::Press::PressAgainToConnect,
+        11 => add_computer_page::Press::DontAdd,
+        12 => add_computer_page::Press::NotNow,
+        13 => add_computer_page::Press::Close,
+        14 => add_computer_page::Press::Done,
+        15 => add_computer_page::Press::Remove,
+        16 => add_computer_page::Press::Open,
+        17 => add_computer_page::Press::ScanAgain,
+        18 => add_computer_page::Press::TypeAgain,
+        19 => add_computer_page::Press::OpenComputers,
+        20 => add_computer_page::Press::SignIn,
+        _ => add_computer_page::Press::NotMe,
+    }
+}
+
+pub(crate) fn text_in_addcomputerpage_press(out: &mut String, from: &add_computer_page::Press) {
+    match from {
+        add_computer_page::Press::TypeInstead => {
+            out.push_str("TypeInstead");
+        }
+        add_computer_page::Press::TypeCode => {
+            out.push_str("TypeCode");
+        }
+        add_computer_page::Press::OpenSettings => {
+            out.push_str("OpenSettings");
+        }
+        add_computer_page::Press::Continue => {
+            out.push_str("Continue");
+        }
+        add_computer_page::Press::Cancel => {
+            out.push_str("Cancel");
+        }
+        add_computer_page::Press::Add => {
+            out.push_str("Add");
+        }
+        add_computer_page::Press::Connect => {
+            out.push_str("Connect");
+        }
+        add_computer_page::Press::AddAnyway => {
+            out.push_str("AddAnyway");
+        }
+        add_computer_page::Press::ConnectAnyway => {
+            out.push_str("ConnectAnyway");
+        }
+        add_computer_page::Press::PressAgainToAdd => {
+            out.push_str("PressAgainToAdd");
+        }
+        add_computer_page::Press::PressAgainToConnect => {
+            out.push_str("PressAgainToConnect");
+        }
+        add_computer_page::Press::DontAdd => {
+            out.push_str("DontAdd");
+        }
+        add_computer_page::Press::NotNow => {
+            out.push_str("NotNow");
+        }
+        add_computer_page::Press::Close => {
+            out.push_str("Close");
+        }
+        add_computer_page::Press::Done => {
+            out.push_str("Done");
+        }
+        add_computer_page::Press::Remove => {
+            out.push_str("Remove");
+        }
+        add_computer_page::Press::Open => {
+            out.push_str("Open");
+        }
+        add_computer_page::Press::ScanAgain => {
+            out.push_str("ScanAgain");
+        }
+        add_computer_page::Press::TypeAgain => {
+            out.push_str("TypeAgain");
+        }
+        add_computer_page::Press::OpenComputers => {
+            out.push_str("OpenComputers");
+        }
+        add_computer_page::Press::SignIn => {
+            out.push_str("SignIn");
+        }
+        add_computer_page::Press::NotMe => {
+            out.push_str("NotMe");
+        }
+    }
+}
+
+pub(crate) fn make_in_addcomputerpage_look(random: &mut Random) -> add_computer_page::Look {
+    match random.variant("add_computer_page::Look", 3) {
+        0 => add_computer_page::Look::Strong,
+        1 => add_computer_page::Look::Plain,
+        _ => add_computer_page::Look::Red,
+    }
+}
+
+pub(crate) fn text_in_addcomputerpage_look(out: &mut String, from: &add_computer_page::Look) {
+    match from {
+        add_computer_page::Look::Strong => {
+            out.push_str("Strong");
+        }
+        add_computer_page::Look::Plain => {
+            out.push_str("Plain");
+        }
+        add_computer_page::Look::Red => {
+            out.push_str("Red");
+        }
+    }
+}
+
+pub(crate) fn make_pending_add_removal(random: &mut Random) -> phone_core::PendingAddRemoval {
+    phone_core::PendingAddRemoval {
+        life: (random.number() as u64),
+        computer: make_computer_key(random),
+        name: random.text(),
+        words: make_in_sentences_sentence(random),
+        reopen_on_entry: random.yes(),
+    }
+}
+
+pub(crate) fn text_pending_add_removal(out: &mut String, from: &phone_core::PendingAddRemoval) {
+    let phone_core::PendingAddRemoval {
+        life: its_life,
+        computer: its_computer,
+        name: its_name,
+        words: its_words,
+        reopen_on_entry: its_reopen_on_entry,
+    } = from;
+    out.push_str("PendingAddRemoval(..)");
+}
+
+pub(crate) fn make_before_adding(random: &mut Random) -> phone_core::BeforeAdding {
+    phone_core::BeforeAdding {
+        text: make_in_sentences_sentence(random),
+        computers: make_in_sentences_sentence(random),
+        add_phone: make_in_sentences_sentence(random),
+        button: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_before_adding(out: &mut String, from: &phone_core::BeforeAdding) {
+    let phone_core::BeforeAdding {
+        text: its_text,
+        computers: its_computers,
+        add_phone: its_add_phone,
+        button: its_button,
+    } = from;
+    out.push_str("BeforeAdding(");
+    out.push_str("text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", computers=");
+    text_in_sentences_sentence(out, its_computers);
+    out.push_str(", addPhone=");
+    text_in_sentences_sentence(out, its_add_phone);
+    out.push_str(", button=");
+    text_in_sentences_sentence(out, its_button);
+    out.push(')');
 }
 
 pub(crate) fn make_account_trouble(random: &mut Random) -> phone_core::AccountTrouble {
@@ -5022,6 +6349,24 @@ pub(crate) fn text_waits(out: &mut String, from: &phone_core::Waits) {
     out.push(')');
 }
 
+pub(crate) fn make_departure_work(random: &mut Random) -> phone_core::DepartureWork {
+    match random.variant("phone_core::DepartureWork", 2) {
+        0 => phone_core::DepartureWork::Reading,
+        _ => phone_core::DepartureWork::Ready,
+    }
+}
+
+pub(crate) fn text_departure_work(out: &mut String, from: &phone_core::DepartureWork) {
+    match from {
+        phone_core::DepartureWork::Reading => {
+            out.push_str("Reading");
+        }
+        phone_core::DepartureWork::Ready => {
+            out.push_str("Ready");
+        }
+    }
+}
+
 pub(crate) fn make_needs_key(random: &mut Random) -> phone_views::NeedsKey {
     match random.variant("phone_views::NeedsKey", 3) {
         0 => phone_views::NeedsKey::Approval(make_approval_key(random)),
@@ -5110,27 +6455,28 @@ pub(crate) fn text_waits_key(out: &mut String, from: &phone_views::WaitsKey) {
 }
 
 pub(crate) fn make_in_changes_owed(random: &mut Random) -> phone_changes::Owed {
-    match random.variant("phone_changes::Owed", 8) {
+    match random.variant("phone_changes::Owed", 9) {
         0 => phone_changes::Owed::NoticeRead {
             notice: random.number(),
         },
-        1 => phone_changes::Owed::NoticeDismissed {
+        1 => phone_changes::Owed::NoticesRead(make_in_changes_all_read(random)),
+        2 => phone_changes::Owed::NoticeDismissed {
             notice: random.number(),
         },
-        2 => phone_changes::Owed::NoticeMuted {
+        3 => phone_changes::Owed::NoticeMuted {
             notice: random.number(),
             scope: make_in_changes_mute_scope(random),
             time: make_in_changes_mute_time(random),
         },
-        3 => phone_changes::Owed::RoomRead {
+        4 => phone_changes::Owed::RoomRead {
             room: random.text(),
             through: (random.number() as u64),
         },
-        4 => phone_changes::Owed::PostSettled {
+        5 => phone_changes::Owed::PostSettled {
             room: random.text(),
             post: random.text(),
         },
-        5 => phone_changes::Owed::CardAllowed {
+        6 => phone_changes::Owed::CardAllowed {
             card: random.text(),
             round: (random.number() as u64),
             command: (random.number() as u64),
@@ -5138,7 +6484,7 @@ pub(crate) fn make_in_changes_owed(random: &mut Random) -> phone_changes::Owed {
             until: random.number(),
             left_out: random.some(|random| make_in_changes_not_granted(random)),
         },
-        6 => phone_changes::Owed::SenderKeys {
+        7 => phone_changes::Owed::SenderKeys {
             ids: random.some(|random| random.text()),
             seal_key: random.maybe(|random| random.text()),
             secret_ids: random.some(|random| (random.text(), random.text())),
@@ -5155,6 +6501,12 @@ pub(crate) fn text_in_changes_owed(out: &mut String, from: &phone_changes::Owed)
             out.push_str("NoticeRead(");
             out.push_str("notice=");
             let _ = write!(out, "{}", its_notice);
+            out.push(')');
+        }
+        phone_changes::Owed::NoticesRead(its_all_read) => {
+            out.push_str("NoticesRead(");
+            out.push_str("allRead=");
+            text_in_changes_all_read(out, its_all_read);
             out.push(')');
         }
         phone_changes::Owed::NoticeDismissed { notice: its_notice } => {
@@ -5256,6 +6608,65 @@ pub(crate) fn text_in_changes_owed(out: &mut String, from: &phone_changes::Owed)
             out.push_str("person=");
             text_person_is(out, its_person);
             out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_changes_all_read(random: &mut Random) -> phone_changes::AllRead {
+    phone_changes::AllRead {
+        through: random.number(),
+        unread: random.some(|random| random.number()),
+        how: make_in_changes_how_read(random),
+    }
+}
+
+pub(crate) fn text_in_changes_all_read(out: &mut String, from: &phone_changes::AllRead) {
+    let phone_changes::AllRead {
+        through: its_through,
+        unread: its_unread,
+        how: its_how,
+    } = from;
+    out.push_str("AllRead(");
+    out.push_str("through=");
+    let _ = write!(out, "{}", its_through);
+    out.push_str(", unread=");
+    crate::examples::list(out, its_unread.iter(), |out, it| {
+        let _ = write!(out, "{}", it);
+    });
+    out.push_str(", how=");
+    text_in_changes_how_read(out, its_how);
+    out.push(')');
+}
+
+pub(crate) fn make_in_changes_how_read(random: &mut Random) -> phone_changes::HowRead {
+    match random.variant("phone_changes::HowRead", 5) {
+        0 => phone_changes::HowRead::AtOnce,
+        1 => phone_changes::HowRead::Unanswered((random.count() as u32)),
+        2 => phone_changes::HowRead::NeedsNumbers,
+        3 => phone_changes::HowRead::OneByOne,
+        _ => phone_changes::HowRead::Listed,
+    }
+}
+
+pub(crate) fn text_in_changes_how_read(out: &mut String, from: &phone_changes::HowRead) {
+    match from {
+        phone_changes::HowRead::AtOnce => {
+            out.push_str("AtOnce");
+        }
+        phone_changes::HowRead::Unanswered(its_number) => {
+            out.push_str("Unanswered(");
+            out.push_str("number=");
+            let _ = write!(out, "{}", its_number);
+            out.push(')');
+        }
+        phone_changes::HowRead::NeedsNumbers => {
+            out.push_str("NeedsNumbers");
+        }
+        phone_changes::HowRead::OneByOne => {
+            out.push_str("OneByOne");
+        }
+        phone_changes::HowRead::Listed => {
+            out.push_str("Listed");
         }
     }
 }
@@ -5841,7 +7252,7 @@ pub(crate) fn text_quiet(out: &mut String, from: &phone_views::Quiet) {
 }
 
 pub(crate) fn make_standing(random: &mut Random) -> phone_views::Standing {
-    match random.variant("phone_views::Standing", 20) {
+    match random.variant("phone_views::Standing", 22) {
         0 => phone_views::Standing::Refused {
             last_answer: random.maybe(|random| random.number()),
         },
@@ -5880,14 +7291,20 @@ pub(crate) fn make_standing(random: &mut Random) -> phone_views::Standing {
         14 => phone_views::Standing::NotRunning {
             ended_at: random.maybe(|random| random.number()),
         },
-        15 => phone_views::Standing::Held {
+        15 => phone_views::Standing::Admission {
+            temporary: random.yes(),
+        },
+        16 => phone_views::Standing::Held {
             why: make_held_back(random),
             says: random.maybe(|random| random.text()),
             card: random.maybe(|random| make_approval_key(random)),
         },
-        16 => phone_views::Standing::Working,
-        17 => phone_views::Standing::Blocked,
-        18 => phone_views::Standing::Failed {
+        17 => phone_views::Standing::Paused {
+            words: make_pause_words(random),
+        },
+        18 => phone_views::Standing::Working,
+        19 => phone_views::Standing::Blocked,
+        20 => phone_views::Standing::Failed {
             at: random.number(),
         },
         _ => phone_views::Standing::Idle {
@@ -6035,6 +7452,14 @@ pub(crate) fn text_standing(out: &mut String, from: &phone_views::Standing) {
             }
             out.push(')');
         }
+        phone_views::Standing::Admission {
+            temporary: its_temporary,
+        } => {
+            out.push_str("Admission(");
+            out.push_str("temporary=");
+            let _ = write!(out, "{}", its_temporary);
+            out.push(')');
+        }
         phone_views::Standing::Held {
             why: its_why,
             says: its_says,
@@ -6057,6 +7482,12 @@ pub(crate) fn text_standing(out: &mut String, from: &phone_views::Standing) {
                 }
                 _ => out.push_str("null"),
             }
+            out.push(')');
+        }
+        phone_views::Standing::Paused { words: its_words } => {
+            out.push_str("Paused(");
+            out.push_str("words=");
+            text_pause_words(out, its_words);
             out.push(')');
         }
         phone_views::Standing::Working => {
@@ -6146,6 +7577,26 @@ pub(crate) fn text_held_back(out: &mut String, from: &phone_views::HeldBack) {
             out.push_str("CouldntStart");
         }
     }
+}
+
+pub(crate) fn make_pause_words(random: &mut Random) -> phone_views::PauseWords {
+    phone_views::PauseWords {
+        line: random.text(),
+        sentence: random.text(),
+    }
+}
+
+pub(crate) fn text_pause_words(out: &mut String, from: &phone_views::PauseWords) {
+    let phone_views::PauseWords {
+        line: its_line,
+        sentence: its_sentence,
+    } = from;
+    out.push_str("PauseWords(");
+    out.push_str("line=");
+    out.push_str(its_line);
+    out.push_str(", sentence=");
+    out.push_str(its_sentence);
+    out.push(')');
 }
 
 pub(crate) fn make_speech(random: &mut Random) -> phone_views::Speech {
@@ -6753,6 +8204,7 @@ pub(crate) fn make_needs_row(random: &mut Random) -> phone_views::NeedsRow {
         by_worker: random.yes(),
         words: make_words(random),
         approval_words: random.maybe(|random| make_in_approvalwords_glance_words(random)),
+        review_news: random.maybe(|random| make_in_sentences_sentence(random)),
         stops: random.yes(),
         hard_to_undo: random.yes(),
         draft: random.maybe(|random| random.text()),
@@ -6777,6 +8229,7 @@ pub(crate) fn text_needs_row(out: &mut String, from: &phone_views::NeedsRow) {
         by_worker: its_by_worker,
         words: its_words,
         approval_words: its_approval_words,
+        review_news: its_review_news,
         stops: its_stops,
         hard_to_undo: its_hard_to_undo,
         draft: its_draft,
@@ -6817,6 +8270,13 @@ pub(crate) fn text_needs_row(out: &mut String, from: &phone_views::NeedsRow) {
     match its_approval_words {
         Some(it) => {
             text_in_approvalwords_glance_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", reviewNews=");
+    match its_review_news {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -6905,8 +8365,8 @@ pub(crate) fn make_words(random: &mut Random) -> phone_views::Words {
     match random.variant("phone_views::Words", 3) {
         0 => phone_views::Words::Text(random.text()),
         1 => phone_views::Words::Approval {
-            line: make_in_approval_glance_line(random),
-            asker: make_in_approval_glance_asker(random),
+            line: (make_in_approval_glance_line(random)).into(),
+            asker: (make_in_approval_glance_asker(random)).into(),
         },
         _ => phone_views::Words::Missing,
     }
@@ -6926,9 +8386,9 @@ pub(crate) fn text_words(out: &mut String, from: &phone_views::Words) {
         } => {
             out.push_str("Approval(");
             out.push_str("line=");
-            text_in_approval_glance_line(out, its_line);
+            text_in_approval_glance_line(out, (&**its_line));
             out.push_str(", asker=");
-            text_in_approval_glance_asker(out, its_asker);
+            text_in_approval_glance_asker(out, (&**its_asker));
             out.push(')');
         }
         phone_views::Words::Missing => {
@@ -6938,7 +8398,7 @@ pub(crate) fn text_words(out: &mut String, from: &phone_views::Words) {
 }
 
 pub(crate) fn make_in_approval_glance_line(random: &mut Random) -> phone_approval::GlanceLine {
-    match random.variant("phone_approval::GlanceLine", 11) {
+    match random.variant("phone_approval::GlanceLine", 12) {
         0 => phone_approval::GlanceLine::Question(make_in_approval_card_text(random)),
         1 => phone_approval::GlanceLine::Sandbox,
         2 => phone_approval::GlanceLine::Spending,
@@ -6961,7 +8421,8 @@ pub(crate) fn make_in_approval_glance_line(random: &mut Random) -> phone_approva
             who: make_in_signed_who(random),
             new_plugin: random.yes(),
         },
-        9 => phone_approval::GlanceLine::RecoveryFile,
+        9 => phone_approval::GlanceLine::RecoveryTransfer(make_in_signed_transfer_names(random)),
+        10 => phone_approval::GlanceLine::RecoveryFile,
         _ => phone_approval::GlanceLine::Unreadable,
     }
 }
@@ -7039,6 +8500,12 @@ pub(crate) fn text_in_approval_glance_line(out: &mut String, from: &phone_approv
             let _ = write!(out, "{}", its_new_plugin);
             out.push(')');
         }
+        phone_approval::GlanceLine::RecoveryTransfer(its_transfer_names) => {
+            out.push_str("RecoveryTransfer(");
+            out.push_str("transferNames=");
+            text_in_signed_transfer_names(out, its_transfer_names);
+            out.push(')');
+        }
         phone_approval::GlanceLine::RecoveryFile => {
             out.push_str("RecoveryFile");
         }
@@ -7105,7 +8572,7 @@ pub(crate) fn text_in_signed_decision(out: &mut String, from: &phone_signed::Dec
 }
 
 pub(crate) fn make_in_approval_secret_glance(random: &mut Random) -> phone_approval::SecretGlance {
-    match random.variant("phone_approval::SecretGlance", 4) {
+    match random.variant("phone_approval::SecretGlance", 5) {
         0 => phone_approval::SecretGlance::Use {
             count: (random.count() as usize),
         },
@@ -7116,8 +8583,13 @@ pub(crate) fn make_in_approval_secret_glance(random: &mut Random) -> phone_appro
         2 => phone_approval::SecretGlance::Sudo {
             user: random.text(),
         },
-        _ => phone_approval::SecretGlance::Ssh {
+        3 => phone_approval::SecretGlance::Ssh {
             host: random.text(),
+        },
+        _ => phone_approval::SecretGlance::Program {
+            program: random.text(),
+            part: make_in_signed_part(random),
+            fonso: random.maybe(|random| make_in_signed_named(random)),
         },
     }
 }
@@ -7158,7 +8630,84 @@ pub(crate) fn text_in_approval_secret_glance(
             out.push_str(its_host);
             out.push(')');
         }
+        phone_approval::SecretGlance::Program {
+            program: its_program,
+            part: its_part,
+            fonso: its_fonso,
+        } => {
+            out.push_str("Program(");
+            out.push_str("program=");
+            out.push_str(its_program);
+            out.push_str(", part=");
+            text_in_signed_part(out, its_part);
+            out.push_str(", fonso=");
+            match its_fonso {
+                Some(it) => {
+                    text_in_signed_named(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
     }
+}
+
+pub(crate) fn make_in_signed_part(random: &mut Random) -> phone_signed::Part {
+    match random.variant("phone_signed::Part", 3) {
+        0 => phone_signed::Part::Itself,
+        1 => phone_signed::Part::Worker,
+        _ => phone_signed::Part::Other(random.text()),
+    }
+}
+
+pub(crate) fn text_in_signed_part(out: &mut String, from: &phone_signed::Part) {
+    match from {
+        phone_signed::Part::Itself => {
+            out.push_str("Itself");
+        }
+        phone_signed::Part::Worker => {
+            out.push_str("Worker");
+        }
+        phone_signed::Part::Other(its_word) => {
+            out.push_str("Other(");
+            out.push_str("word=");
+            out.push_str(its_word);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_signed_named(random: &mut Random) -> phone_signed::Named {
+    phone_signed::Named {
+        id: random.text(),
+        name: random.maybe(|random| random.text()),
+        named_by: random.text(),
+        needs_id: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_signed_named(out: &mut String, from: &phone_signed::Named) {
+    let phone_signed::Named {
+        id: its_id,
+        name: its_name,
+        named_by: its_named_by,
+        needs_id: its_needs_id,
+    } = from;
+    out.push_str("Named(");
+    out.push_str("id=");
+    out.push_str(its_id);
+    out.push_str(", name=");
+    match its_name {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", namedBy=");
+    out.push_str(its_named_by);
+    out.push_str(", needsId=");
+    let _ = write!(out, "{}", its_needs_id);
+    out.push(')');
 }
 
 pub(crate) fn make_in_signed_who(random: &mut Random) -> phone_signed::Who {
@@ -7183,6 +8732,34 @@ pub(crate) fn text_in_signed_who(out: &mut String, from: &phone_signed::Who) {
             out.push(')');
         }
     }
+}
+
+pub(crate) fn make_in_signed_transfer_names(random: &mut Random) -> phone_signed::TransferNames {
+    phone_signed::TransferNames {
+        sender: random.text(),
+        sender_id: random.text(),
+        receiver: random.text(),
+        receiver_id: random.text(),
+    }
+}
+
+pub(crate) fn text_in_signed_transfer_names(out: &mut String, from: &phone_signed::TransferNames) {
+    let phone_signed::TransferNames {
+        sender: its_sender,
+        sender_id: its_sender_id,
+        receiver: its_receiver,
+        receiver_id: its_receiver_id,
+    } = from;
+    out.push_str("TransferNames(");
+    out.push_str("sender=");
+    out.push_str(its_sender);
+    out.push_str(", senderId=");
+    out.push_str(its_sender_id);
+    out.push_str(", receiver=");
+    out.push_str(its_receiver);
+    out.push_str(", receiverId=");
+    out.push_str(its_receiver_id);
+    out.push(')');
 }
 
 pub(crate) fn make_in_approval_glance_asker(random: &mut Random) -> phone_approval::GlanceAsker {
@@ -7340,14 +8917,14 @@ pub(crate) fn text_card_wording(out: &mut String, from: &crate::CardWording) {
     }
 }
 
-pub(crate) fn make_in_causes_paragraph(random: &mut Random) -> phone_causes::filed::Paragraph {
-    phone_causes::filed::Paragraph {
+pub(crate) fn make_in_causes_paragraph(random: &mut Random) -> card_words::filed::Paragraph {
+    card_words::filed::Paragraph {
         lines: random.some(|random| make_in_sentences_sentence(random)),
     }
 }
 
-pub(crate) fn text_in_causes_paragraph(out: &mut String, from: &phone_causes::filed::Paragraph) {
-    let phone_causes::filed::Paragraph { lines: its_lines } = from;
+pub(crate) fn text_in_causes_paragraph(out: &mut String, from: &card_words::filed::Paragraph) {
+    let card_words::filed::Paragraph { lines: its_lines } = from;
     out.push_str("Paragraph(");
     out.push_str("lines=");
     crate::examples::list(out, its_lines.iter(), |out, it| {
@@ -8438,9 +10015,10 @@ pub(crate) fn text_work_line(out: &mut String, from: &phone_views::WorkLine) {
 }
 
 pub(crate) fn make_work_part(random: &mut Random) -> phone_views::WorkPart {
-    match random.variant("phone_views::WorkPart", 3) {
+    match random.variant("phone_views::WorkPart", 4) {
         0 => phone_views::WorkPart::Running,
-        1 => phone_views::WorkPart::Paused,
+        1 => phone_views::WorkPart::Waiting,
+        2 => phone_views::WorkPart::Paused,
         _ => phone_views::WorkPart::Other,
     }
 }
@@ -8449,6 +10027,9 @@ pub(crate) fn text_work_part(out: &mut String, from: &phone_views::WorkPart) {
     match from {
         phone_views::WorkPart::Running => {
             out.push_str("Running");
+        }
+        phone_views::WorkPart::Waiting => {
+            out.push_str("Waiting");
         }
         phone_views::WorkPart::Paused => {
             out.push_str("Paused");
@@ -8465,6 +10046,7 @@ pub(crate) fn make_in_details_work_row(random: &mut Random) -> phone_details::Wo
         title: random.maybe(|random| make_own_words(random)),
         doing: make_in_details_doing(random),
         failure: random.maybe(|random| make_own_words(random)),
+        trouble: random.maybe(|random| make_in_causes_trouble(random)),
         time: make_in_details_work_time(random),
         model: random.maybe(|random| make_in_details_model_name(random)),
         score: random.maybe(|random| make_in_details_score(random)),
@@ -8473,6 +10055,7 @@ pub(crate) fn make_in_details_work_row(random: &mut Random) -> phone_details::Wo
         transcript: random.maybe(|random| make_in_details_transcript(random)),
         can_open: random.yes(),
         day: random.maybe(|random| random.number()),
+        launch_wait: random.maybe(|random| make_in_details_waiting_for_launch(random)),
     }
 }
 
@@ -8482,6 +10065,7 @@ pub(crate) fn text_in_details_work_row(out: &mut String, from: &phone_details::W
         title: its_title,
         doing: its_doing,
         failure: its_failure,
+        trouble: its_trouble,
         time: its_time,
         model: its_model,
         score: its_score,
@@ -8490,6 +10074,7 @@ pub(crate) fn text_in_details_work_row(out: &mut String, from: &phone_details::W
         transcript: its_transcript,
         can_open: its_can_open,
         day: its_day,
+        launch_wait: its_launch_wait,
     } = from;
     out.push_str("WorkRow(");
     out.push_str("key=");
@@ -8507,6 +10092,13 @@ pub(crate) fn text_in_details_work_row(out: &mut String, from: &phone_details::W
     match its_failure {
         Some(it) => {
             text_own_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", trouble=");
+    match its_trouble {
+        Some(it) => {
+            text_in_causes_trouble(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -8548,6 +10140,13 @@ pub(crate) fn text_in_details_work_row(out: &mut String, from: &phone_details::W
     match its_day {
         Some(it) => {
             let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", launchWait=");
+    match its_launch_wait {
+        Some(it) => {
+            text_in_details_waiting_for_launch(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -8825,6 +10424,58 @@ pub(crate) fn text_in_details_transcript(out: &mut String, from: &phone_details:
     out.push_str(its_harness);
     out.push_str(", session=");
     out.push_str(its_session);
+    out.push(')');
+}
+
+pub(crate) fn make_in_details_waiting_for_launch(
+    random: &mut Random,
+) -> phone_details::WaitingForLaunch {
+    phone_details::WaitingForLaunch {
+        reasons: random.some(|random| make_in_sentences_sentence(random)),
+        next_try: random.maybe(|random| make_in_details_wait_retry(random)),
+    }
+}
+
+pub(crate) fn text_in_details_waiting_for_launch(
+    out: &mut String,
+    from: &phone_details::WaitingForLaunch,
+) {
+    let phone_details::WaitingForLaunch {
+        reasons: its_reasons,
+        next_try: its_next_try,
+    } = from;
+    out.push_str("WaitingForLaunch(");
+    out.push_str("reasons=");
+    crate::examples::list(out, its_reasons.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", nextTry=");
+    match its_next_try {
+        Some(it) => {
+            text_in_details_wait_retry(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_details_wait_retry(random: &mut Random) -> phone_details::WaitRetry {
+    phone_details::WaitRetry {
+        at: random.number(),
+        words: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_details_wait_retry(out: &mut String, from: &phone_details::WaitRetry) {
+    let phone_details::WaitRetry {
+        at: its_at,
+        words: its_words,
+    } = from;
+    out.push_str("WaitRetry(");
+    out.push_str("at=");
+    let _ = write!(out, "{}", its_at);
+    out.push_str(", words=");
+    text_in_sentences_sentence(out, its_words);
     out.push(')');
 }
 
@@ -9176,9 +10827,10 @@ pub(crate) fn make_work_facts(random: &mut Random) -> phone_views::WorkFacts {
         list: make_list_facts(random),
         kinds: random.some(|random| make_in_details_kind_choice(random)),
         chosen: random.maybe(|random| make_in_details_work_kind(random)),
-        runs: random.maybe(|random| (random.count() as u32)),
+        active: random.maybe(|random| (random.count() as u32)),
         running_count: random.maybe(|random| (random.count() as u32)),
         paused_count: random.maybe(|random| (random.count() as u32)),
+        waiting_count: random.maybe(|random| (random.count() as u32)),
     }
 }
 
@@ -9187,9 +10839,10 @@ pub(crate) fn text_work_facts(out: &mut String, from: &phone_views::WorkFacts) {
         list: its_list,
         kinds: its_kinds,
         chosen: its_chosen,
-        runs: its_runs,
+        active: its_active,
         running_count: its_running_count,
         paused_count: its_paused_count,
+        waiting_count: its_waiting_count,
     } = from;
     out.push_str("WorkFacts(");
     out.push_str("list=");
@@ -9205,8 +10858,8 @@ pub(crate) fn text_work_facts(out: &mut String, from: &phone_views::WorkFacts) {
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", runs=");
-    match its_runs {
+    out.push_str(", active=");
+    match its_active {
         Some(it) => {
             let _ = write!(out, "{}", it);
         }
@@ -9221,6 +10874,13 @@ pub(crate) fn text_work_facts(out: &mut String, from: &phone_views::WorkFacts) {
     }
     out.push_str(", pausedCount=");
     match its_paused_count {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", waitingCount=");
+    match its_waiting_count {
         Some(it) => {
             let _ = write!(out, "{}", it);
         }
@@ -9304,20 +10964,20 @@ pub(crate) fn text_in_details_older(out: &mut String, from: &phone_details::Olde
 pub(crate) fn make_in_details_kind_choice(random: &mut Random) -> phone_details::KindChoice {
     phone_details::KindChoice {
         kind: make_in_details_work_kind(random),
-        running: random.maybe(|random| (random.count() as u32)),
+        active: random.maybe(|random| (random.count() as u32)),
     }
 }
 
 pub(crate) fn text_in_details_kind_choice(out: &mut String, from: &phone_details::KindChoice) {
     let phone_details::KindChoice {
         kind: its_kind,
-        running: its_running,
+        active: its_active,
     } = from;
     out.push_str("KindChoice(");
     out.push_str("kind=");
     text_in_details_work_kind(out, its_kind);
-    out.push_str(", running=");
-    match its_running {
+    out.push_str(", active=");
+    match its_active {
         Some(it) => {
             let _ = write!(out, "{}", it);
         }
@@ -9884,7 +11544,7 @@ pub(crate) fn text_room_list_facts(out: &mut String, from: &phone_views::RoomLis
 
 pub(crate) fn make_rooms_facts(random: &mut Random) -> phone_core::RoomsFacts {
     phone_core::RoomsFacts {
-        posts: random.some(|random| make_in_outbox_message(random)),
+        posts: random.some(|random| make_room_post(random)),
         unreadable: random.some(|random| make_in_outbox_message_id(random)),
     }
 }
@@ -9897,7 +11557,7 @@ pub(crate) fn text_rooms_facts(out: &mut String, from: &phone_core::RoomsFacts) 
     out.push_str("RoomsFacts(");
     out.push_str("posts=");
     crate::examples::list(out, its_posts.iter(), |out, it| {
-        text_in_outbox_message(out, it);
+        text_room_post(out, it);
     });
     out.push_str(", unreadable=");
     crate::examples::list(out, its_unreadable.iter(), |out, it| {
@@ -9906,76 +11566,44 @@ pub(crate) fn text_rooms_facts(out: &mut String, from: &phone_core::RoomsFacts) 
     out.push(')');
 }
 
-pub(crate) fn make_in_outbox_message(random: &mut Random) -> chat_outbox::Message {
-    chat_outbox::Message {
+pub(crate) fn make_room_post(random: &mut Random) -> phone_views::RoomPost {
+    phone_views::RoomPost {
         id: make_in_outbox_message_id(random),
-        first_id: make_in_outbox_message_id(random),
-        to: make_in_outbox_to(random),
-        went_to: random.maybe(|random| make_in_outbox_address(random)),
-        refused_by: random.maybe(|random| make_in_outbox_address(random)),
+        room: make_room_id(random),
         text: random.text(),
-        files: random.some(|random| make_in_outbox_file_id(random)),
         written: random.number(),
-        state: make_in_outbox_state(random),
-        taking_back: random.maybe(|random| make_in_outbox_taking_back(random)),
-        offers: make_in_outbox_offers(random),
+        standing: make_in_causes_message_standing(random),
+        help_on: random.maybe(|random| make_other_computer_key(random)),
     }
 }
 
-pub(crate) fn text_in_outbox_message(out: &mut String, from: &chat_outbox::Message) {
-    let chat_outbox::Message {
+pub(crate) fn text_room_post(out: &mut String, from: &phone_views::RoomPost) {
+    let phone_views::RoomPost {
         id: its_id,
-        first_id: its_first_id,
-        to: its_to,
-        went_to: its_went_to,
-        refused_by: its_refused_by,
+        room: its_room,
         text: its_text,
-        files: its_files,
         written: its_written,
-        state: its_state,
-        taking_back: its_taking_back,
-        offers: its_offers,
+        standing: its_standing,
+        help_on: its_help_on,
     } = from;
-    out.push_str("Message(");
+    out.push_str("RoomPost(");
     out.push_str("id=");
     text_in_outbox_message_id(out, its_id);
-    out.push_str(", firstId=");
-    text_in_outbox_message_id(out, its_first_id);
-    out.push_str(", to=");
-    text_in_outbox_to(out, its_to);
-    out.push_str(", wentTo=");
-    match its_went_to {
-        Some(it) => {
-            text_in_outbox_address(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", refusedBy=");
-    match its_refused_by {
-        Some(it) => {
-            text_in_outbox_address(out, it);
-        }
-        _ => out.push_str("null"),
-    }
+    out.push_str(", room=");
+    text_room_id(out, its_room);
     out.push_str(", text=");
     out.push_str(its_text);
-    out.push_str(", files=");
-    crate::examples::list(out, its_files.iter(), |out, it| {
-        text_in_outbox_file_id(out, it);
-    });
     out.push_str(", written=");
     let _ = write!(out, "{}", its_written);
-    out.push_str(", state=");
-    text_in_outbox_state(out, its_state);
-    out.push_str(", takingBack=");
-    match its_taking_back {
+    out.push_str(", standing=");
+    text_in_causes_message_standing(out, its_standing);
+    out.push_str(", helpOn=");
+    match its_help_on {
         Some(it) => {
-            text_in_outbox_taking_back(out, it);
+            text_other_computer_key(out, it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", offers=");
-    text_in_outbox_offers(out, its_offers);
     out.push(')');
 }
 
@@ -9987,709 +11615,170 @@ pub(crate) fn text_in_outbox_message_id(out: &mut String, from: &chat_outbox::Me
     let _ = write!(out, "MessageId(text={})", from.as_str());
 }
 
-pub(crate) fn make_in_outbox_to(random: &mut Random) -> chat_outbox::To {
-    match random.variant("chat_outbox::To", 3) {
-        0 => chat_outbox::To::Fonso {
-            fonso: make_other_fonso_id(random),
-            mode: random.maybe(|random| make_in_outbox_mode(random)),
-        },
-        1 => chat_outbox::To::Chat {
-            chat: make_in_outbox_address(random),
-            mode: random.maybe(|random| make_in_outbox_mode(random)),
-        },
-        _ => chat_outbox::To::Room {
-            room: make_in_outbox_room(random),
-            urgent: random.yes(),
-            answers: random.maybe(|random| (random.number() as u64)),
-        },
+pub(crate) fn make_in_causes_message_standing(
+    random: &mut Random,
+) -> phone_causes::outbox::MessageStanding {
+    phone_causes::outbox::MessageStanding {
+        stands: make_in_causes_message_look(random),
+        says: random.maybe(|random| make_in_outboxwords_says(random)),
+        buttons: random.some(|random| {
+            (
+                make_in_outbox_command(random),
+                make_in_sentences_sentence(random),
+            )
+        }),
+        code: random.maybe(|random| random.text()),
     }
 }
 
-pub(crate) fn text_in_outbox_to(out: &mut String, from: &chat_outbox::To) {
-    match from {
-        chat_outbox::To::Fonso {
-            fonso: its_fonso,
-            mode: its_mode,
-        } => {
-            out.push_str("Fonso(");
-            out.push_str("fonso=");
-            text_other_fonso_id(out, its_fonso);
-            out.push_str(", mode=");
-            match its_mode {
-                Some(it) => {
-                    text_in_outbox_mode(out, it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        chat_outbox::To::Chat {
-            chat: its_chat,
-            mode: its_mode,
-        } => {
-            out.push_str("Chat(");
-            out.push_str("chat=");
-            text_in_outbox_address(out, its_chat);
-            out.push_str(", mode=");
-            match its_mode {
-                Some(it) => {
-                    text_in_outbox_mode(out, it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        chat_outbox::To::Room {
-            room: its_room,
-            urgent: its_urgent,
-            answers: its_answers,
-        } => {
-            out.push_str("Room(");
-            out.push_str("room=");
-            text_in_outbox_room(out, its_room);
-            out.push_str(", urgent=");
-            let _ = write!(out, "{}", its_urgent);
-            out.push_str(", answers=");
-            match its_answers {
-                Some(it) => {
-                    let _ = write!(out, "{}", *it as i64);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_other_fonso_id(random: &mut Random) -> chat_outbox::FonsoId {
-    chat_outbox::FonsoId::new(random.id::<String>())
-}
-
-pub(crate) fn text_other_fonso_id(out: &mut String, from: &chat_outbox::FonsoId) {
-    let _ = write!(out, "FonsoId(text={})", from.as_str());
-}
-
-pub(crate) fn make_in_outbox_mode(random: &mut Random) -> chat_outbox::Mode {
-    match random.variant("chat_outbox::Mode", 2) {
-        0 => chat_outbox::Mode::Steer,
-        _ => chat_outbox::Mode::Queue,
-    }
-}
-
-pub(crate) fn text_in_outbox_mode(out: &mut String, from: &chat_outbox::Mode) {
-    match from {
-        chat_outbox::Mode::Steer => {
-            out.push_str("Steer");
-        }
-        chat_outbox::Mode::Queue => {
-            out.push_str("Queue");
-        }
-    }
-}
-
-pub(crate) fn make_in_outbox_address(random: &mut Random) -> chat_outbox::Address {
-    chat_outbox::Address {
-        computer: make_other_computer_key(random),
-        harness: random.text(),
-        session: random.text(),
-    }
-}
-
-pub(crate) fn text_in_outbox_address(out: &mut String, from: &chat_outbox::Address) {
-    let chat_outbox::Address {
-        computer: its_computer,
-        harness: its_harness,
-        session: its_session,
+pub(crate) fn text_in_causes_message_standing(
+    out: &mut String,
+    from: &phone_causes::outbox::MessageStanding,
+) {
+    let phone_causes::outbox::MessageStanding {
+        stands: its_stands,
+        says: its_says,
+        buttons: its_buttons,
+        code: its_code,
     } = from;
-    out.push_str("Address(");
-    out.push_str("computer=");
-    text_other_computer_key(out, its_computer);
-    out.push_str(", harness=");
-    out.push_str(its_harness);
-    out.push_str(", session=");
-    out.push_str(its_session);
+    out.push_str("MessageStanding(");
+    out.push_str("stands=");
+    text_in_causes_message_look(out, its_stands);
+    out.push_str(", says=");
+    match its_says {
+        Some(it) => {
+            text_in_outboxwords_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", buttons=");
+    crate::examples::list(out, its_buttons.iter(), |out, it| {
+        out.push('(');
+        text_in_outbox_command(out, (&it.0));
+        out.push_str(", ");
+        text_in_sentences_sentence(out, (&it.1));
+        out.push(')');
+    });
+    out.push_str(", code=");
+    match its_code {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
-pub(crate) fn make_other_computer_key(random: &mut Random) -> chat_outbox::ComputerId {
-    chat_outbox::ComputerId::new(random.id::<String>())
-}
-
-pub(crate) fn text_other_computer_key(out: &mut String, from: &chat_outbox::ComputerId) {
-    let _ = write!(out, "ComputerKey(text={})", from.as_str());
-}
-
-pub(crate) fn make_in_outbox_room(random: &mut Random) -> chat_outbox::Room {
-    chat_outbox::Room {
-        computer: make_other_computer_key(random),
-        room: random.text(),
+pub(crate) fn make_in_causes_message_look(
+    random: &mut Random,
+) -> phone_causes::outbox::MessageLook {
+    match random.variant("phone_causes::outbox::MessageLook", 4) {
+        0 => phone_causes::outbox::MessageLook::OnItsWay,
+        1 => phone_causes::outbox::MessageLook::Waiting,
+        2 => phone_causes::outbox::MessageLook::Taken,
+        _ => phone_causes::outbox::MessageLook::Stopped,
     }
 }
 
-pub(crate) fn text_in_outbox_room(out: &mut String, from: &chat_outbox::Room) {
-    let chat_outbox::Room {
-        computer: its_computer,
-        room: its_room,
-    } = from;
-    out.push_str("Room(");
-    out.push_str("computer=");
-    text_other_computer_key(out, its_computer);
-    out.push_str(", room=");
-    out.push_str(its_room);
-    out.push(')');
-}
-
-pub(crate) fn make_in_outbox_state(random: &mut Random) -> chat_outbox::State {
-    match random.variant("chat_outbox::State", 4) {
-        0 => chat_outbox::State::OnItsWay,
-        1 => chat_outbox::State::Waiting {
-            what: make_in_outbox_waits_for(random),
-            since: random.number(),
-            may_have_arrived: random.yes(),
-        },
-        2 => chat_outbox::State::Taken {
-            awaits: random.maybe(|random| make_in_outbox_awaits(random)),
-        },
-        _ => chat_outbox::State::Stopped {
-            why: make_in_outbox_why(random),
-            code: random.maybe(|random| random.text()),
-            since: random.number(),
-        },
-    }
-}
-
-pub(crate) fn text_in_outbox_state(out: &mut String, from: &chat_outbox::State) {
+pub(crate) fn text_in_causes_message_look(
+    out: &mut String,
+    from: &phone_causes::outbox::MessageLook,
+) {
     match from {
-        chat_outbox::State::OnItsWay => {
+        phone_causes::outbox::MessageLook::OnItsWay => {
             out.push_str("OnItsWay");
         }
-        chat_outbox::State::Waiting {
-            what: its_what,
-            since: its_since,
-            may_have_arrived: its_may_have_arrived,
-        } => {
-            out.push_str("Waiting(");
-            out.push_str("what=");
-            text_in_outbox_waits_for(out, its_what);
-            out.push_str(", since=");
-            let _ = write!(out, "{}", its_since);
-            out.push_str(", mayHaveArrived=");
-            let _ = write!(out, "{}", its_may_have_arrived);
-            out.push(')');
+        phone_causes::outbox::MessageLook::Waiting => {
+            out.push_str("Waiting");
         }
-        chat_outbox::State::Taken { awaits: its_awaits } => {
-            out.push_str("Taken(");
-            out.push_str("awaits=");
-            match its_awaits {
-                Some(it) => {
-                    text_in_outbox_awaits(out, it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
+        phone_causes::outbox::MessageLook::Taken => {
+            out.push_str("Taken");
         }
-        chat_outbox::State::Stopped {
-            why: its_why,
-            code: its_code,
-            since: its_since,
-        } => {
-            out.push_str("Stopped(");
-            out.push_str("why=");
-            text_in_outbox_why(out, its_why);
-            out.push_str(", code=");
-            match its_code {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push_str(", since=");
-            let _ = write!(out, "{}", its_since);
-            out.push(')');
+        phone_causes::outbox::MessageLook::Stopped => {
+            out.push_str("Stopped");
         }
     }
 }
 
-pub(crate) fn make_in_outbox_waits_for(random: &mut Random) -> chat_outbox::WaitsFor {
-    match random.variant("chat_outbox::WaitsFor", 10) {
-        0 => chat_outbox::WaitsFor::Computer(make_other_computer_key(random)),
-        1 => chat_outbox::WaitsFor::Service(make_other_computer_key(random)),
-        2 => chat_outbox::WaitsFor::Restore(make_other_computer_key(random)),
-        3 => chat_outbox::WaitsFor::Answer(make_other_computer_key(random)),
-        4 => chat_outbox::WaitsFor::Place,
-        5 => chat_outbox::WaitsFor::Move,
-        6 => chat_outbox::WaitsFor::Agreement(make_other_computer_key(random)),
-        7 => chat_outbox::WaitsFor::Refusal {
-            by: make_in_outbox_for_now(random),
-            next: random.maybe(|random| random.number()),
-            until: random.maybe(|random| random.number()),
-        },
-        8 => chat_outbox::WaitsFor::Files,
-        _ => chat_outbox::WaitsFor::Storage,
+pub(crate) fn make_in_outboxwords_says(random: &mut Random) -> outbox_words::Says {
+    outbox_words::Says {
+        title: make_in_sentences_sentence(random),
+        text: random.maybe(|random| make_in_sentences_sentence(random)),
+        helps: random.maybe(|random| make_in_outboxwords_help(random)),
+        details: random.maybe(|random| random.text()),
     }
 }
 
-pub(crate) fn text_in_outbox_waits_for(out: &mut String, from: &chat_outbox::WaitsFor) {
-    match from {
-        chat_outbox::WaitsFor::Computer(its_computer) => {
-            out.push_str("Computer(");
-            out.push_str("computer=");
-            text_other_computer_key(out, its_computer);
-            out.push(')');
-        }
-        chat_outbox::WaitsFor::Service(its_computer) => {
-            out.push_str("Service(");
-            out.push_str("computer=");
-            text_other_computer_key(out, its_computer);
-            out.push(')');
-        }
-        chat_outbox::WaitsFor::Restore(its_computer) => {
-            out.push_str("Restore(");
-            out.push_str("computer=");
-            text_other_computer_key(out, its_computer);
-            out.push(')');
-        }
-        chat_outbox::WaitsFor::Answer(its_computer) => {
-            out.push_str("Answer(");
-            out.push_str("computer=");
-            text_other_computer_key(out, its_computer);
-            out.push(')');
-        }
-        chat_outbox::WaitsFor::Place => {
-            out.push_str("Place");
-        }
-        chat_outbox::WaitsFor::Move => {
-            out.push_str("Move");
-        }
-        chat_outbox::WaitsFor::Agreement(its_computer) => {
-            out.push_str("Agreement(");
-            out.push_str("computer=");
-            text_other_computer_key(out, its_computer);
-            out.push(')');
-        }
-        chat_outbox::WaitsFor::Refusal {
-            by: its_by,
-            next: its_next,
-            until: its_until,
-        } => {
-            out.push_str("Refusal(");
-            out.push_str("by=");
-            text_in_outbox_for_now(out, its_by);
-            out.push_str(", next=");
-            match its_next {
-                Some(it) => {
-                    let _ = write!(out, "{}", it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push_str(", until=");
-            match its_until {
-                Some(it) => {
-                    let _ = write!(out, "{}", it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        chat_outbox::WaitsFor::Files => {
-            out.push_str("Files");
-        }
-        chat_outbox::WaitsFor::Storage => {
-            out.push_str("Storage");
-        }
-    }
-}
-
-pub(crate) fn make_in_outbox_for_now(random: &mut Random) -> chat_outbox::ForNow {
-    match random.variant("chat_outbox::ForNow", 9) {
-        0 => chat_outbox::ForNow::AccountLimit,
-        1 => chat_outbox::ForNow::NoAccountNow,
-        2 => chat_outbox::ForNow::AccountBusy,
-        3 => chat_outbox::ForNow::SpendCheck,
-        4 => chat_outbox::ForNow::ModelList(make_in_outbox_model_list(random)),
-        5 => chat_outbox::ForNow::VaultNotOpen,
-        6 => chat_outbox::ForNow::Restoring {
-            reason: make_in_outbox_not_back(random),
-            path: random.maybe(|random| random.text()),
-        },
-        7 => chat_outbox::ForNow::ReplyPaused(make_in_outbox_paused_by(random)),
-        _ => chat_outbox::ForNow::Busy,
-    }
-}
-
-pub(crate) fn text_in_outbox_for_now(out: &mut String, from: &chat_outbox::ForNow) {
-    match from {
-        chat_outbox::ForNow::AccountLimit => {
-            out.push_str("AccountLimit");
-        }
-        chat_outbox::ForNow::NoAccountNow => {
-            out.push_str("NoAccountNow");
-        }
-        chat_outbox::ForNow::AccountBusy => {
-            out.push_str("AccountBusy");
-        }
-        chat_outbox::ForNow::SpendCheck => {
-            out.push_str("SpendCheck");
-        }
-        chat_outbox::ForNow::ModelList(its_model_list) => {
-            out.push_str("ModelList(");
-            out.push_str("modelList=");
-            text_in_outbox_model_list(out, its_model_list);
-            out.push(')');
-        }
-        chat_outbox::ForNow::VaultNotOpen => {
-            out.push_str("VaultNotOpen");
-        }
-        chat_outbox::ForNow::Restoring {
-            reason: its_reason,
-            path: its_path,
-        } => {
-            out.push_str("Restoring(");
-            out.push_str("reason=");
-            text_in_outbox_not_back(out, its_reason);
-            out.push_str(", path=");
-            match its_path {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        chat_outbox::ForNow::ReplyPaused(its_by) => {
-            out.push_str("ReplyPaused(");
-            out.push_str("by=");
-            text_in_outbox_paused_by(out, its_by);
-            out.push(')');
-        }
-        chat_outbox::ForNow::Busy => {
-            out.push_str("Busy");
-        }
-    }
-}
-
-pub(crate) fn make_in_outbox_model_list(random: &mut Random) -> chat_outbox::ModelList {
-    match random.variant("chat_outbox::ModelList", 4) {
-        0 => chat_outbox::ModelList::Withdrawn,
-        1 => chat_outbox::ModelList::Unchecked,
-        2 => chat_outbox::ModelList::Replaced,
-        _ => chat_outbox::ModelList::Other,
-    }
-}
-
-pub(crate) fn text_in_outbox_model_list(out: &mut String, from: &chat_outbox::ModelList) {
-    match from {
-        chat_outbox::ModelList::Withdrawn => {
-            out.push_str("Withdrawn");
-        }
-        chat_outbox::ModelList::Unchecked => {
-            out.push_str("Unchecked");
-        }
-        chat_outbox::ModelList::Replaced => {
-            out.push_str("Replaced");
-        }
-        chat_outbox::ModelList::Other => {
-            out.push_str("Other");
-        }
-    }
-}
-
-pub(crate) fn make_in_outbox_not_back(random: &mut Random) -> chat_outbox::NotBack {
-    match random.variant("chat_outbox::NotBack", 5) {
-        0 => chat_outbox::NotBack::Underway,
-        1 => chat_outbox::NotBack::NeedsFolder,
-        2 => chat_outbox::NotBack::StillUsed,
-        3 => chat_outbox::NotBack::Failing,
-        _ => chat_outbox::NotBack::NeedsOwner,
-    }
-}
-
-pub(crate) fn text_in_outbox_not_back(out: &mut String, from: &chat_outbox::NotBack) {
-    match from {
-        chat_outbox::NotBack::Underway => {
-            out.push_str("Underway");
-        }
-        chat_outbox::NotBack::NeedsFolder => {
-            out.push_str("NeedsFolder");
-        }
-        chat_outbox::NotBack::StillUsed => {
-            out.push_str("StillUsed");
-        }
-        chat_outbox::NotBack::Failing => {
-            out.push_str("Failing");
-        }
-        chat_outbox::NotBack::NeedsOwner => {
-            out.push_str("NeedsOwner");
-        }
-    }
-}
-
-pub(crate) fn make_in_outbox_paused_by(random: &mut Random) -> chat_outbox::PausedBy {
-    match random.variant("chat_outbox::PausedBy", 7) {
-        0 => chat_outbox::PausedBy::SignIn,
-        1 => chat_outbox::PausedBy::AccountLimit,
-        2 => chat_outbox::PausedBy::SpendLimit,
-        3 => chat_outbox::PausedBy::SpendCheck,
-        4 => chat_outbox::PausedBy::HeldTool,
-        5 => chat_outbox::PausedBy::Restart,
-        _ => chat_outbox::PausedBy::Other(random.maybe(|random| random.text())),
-    }
-}
-
-pub(crate) fn text_in_outbox_paused_by(out: &mut String, from: &chat_outbox::PausedBy) {
-    match from {
-        chat_outbox::PausedBy::SignIn => {
-            out.push_str("SignIn");
-        }
-        chat_outbox::PausedBy::AccountLimit => {
-            out.push_str("AccountLimit");
-        }
-        chat_outbox::PausedBy::SpendLimit => {
-            out.push_str("SpendLimit");
-        }
-        chat_outbox::PausedBy::SpendCheck => {
-            out.push_str("SpendCheck");
-        }
-        chat_outbox::PausedBy::HeldTool => {
-            out.push_str("HeldTool");
-        }
-        chat_outbox::PausedBy::Restart => {
-            out.push_str("Restart");
-        }
-        chat_outbox::PausedBy::Other(its_word) => {
-            out.push_str("Other(");
-            out.push_str("word=");
-            match its_word {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_in_outbox_awaits(random: &mut Random) -> chat_outbox::Awaits {
-    chat_outbox::Awaits {
-        party: random.text(),
-        reason: random.text(),
-        since: random.maybe(|random| random.number()),
-        deadline: random.maybe(|random| random.number()),
-        next: random.maybe(|random| random.number()),
-        without_end: random.maybe(|random| make_in_outbox_without_end(random)),
-    }
-}
-
-pub(crate) fn text_in_outbox_awaits(out: &mut String, from: &chat_outbox::Awaits) {
-    let chat_outbox::Awaits {
-        party: its_party,
-        reason: its_reason,
-        since: its_since,
-        deadline: its_deadline,
-        next: its_next,
-        without_end: its_without_end,
+pub(crate) fn text_in_outboxwords_says(out: &mut String, from: &outbox_words::Says) {
+    let outbox_words::Says {
+        title: its_title,
+        text: its_text,
+        helps: its_helps,
+        details: its_details,
     } = from;
-    out.push_str("Awaits(");
-    out.push_str("party=");
-    out.push_str(its_party);
-    out.push_str(", reason=");
-    out.push_str(its_reason);
-    out.push_str(", since=");
-    match its_since {
+    out.push_str("Says(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", text=");
+    match its_text {
         Some(it) => {
-            let _ = write!(out, "{}", it);
+            text_in_sentences_sentence(out, it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", deadline=");
-    match its_deadline {
+    out.push_str(", helps=");
+    match its_helps {
         Some(it) => {
-            let _ = write!(out, "{}", it);
+            text_in_outboxwords_help(out, it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", next=");
-    match its_next {
+    out.push_str(", details=");
+    match its_details {
         Some(it) => {
-            let _ = write!(out, "{}", it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", withoutEnd=");
-    match its_without_end {
-        Some(it) => {
-            text_in_outbox_without_end(out, it);
+            out.push_str(it);
         }
         _ => out.push_str("null"),
     }
     out.push(')');
 }
 
-pub(crate) fn make_in_outbox_without_end(random: &mut Random) -> chat_outbox::WithoutEnd {
-    match random.variant("chat_outbox::WithoutEnd", 2) {
-        0 => chat_outbox::WithoutEnd::Asleep,
-        _ => chat_outbox::WithoutEnd::Refusal(make_in_outbox_for_now(random)),
+pub(crate) fn make_in_outboxwords_help(random: &mut Random) -> outbox_words::Help {
+    match random.variant("outbox_words::Help", 6) {
+        0 => outbox_words::Help::Step(make_in_outboxwords_step(random)),
+        1 => outbox_words::Help::Models,
+        2 => outbox_words::Help::InstallProgram(random.text()),
+        3 => outbox_words::Help::SwitchProgramOn(random.text()),
+        4 => outbox_words::Help::ChooseFolder(random.maybe(|random| random.text())),
+        _ => outbox_words::Help::AllowProjectFiles,
     }
 }
 
-pub(crate) fn text_in_outbox_without_end(out: &mut String, from: &chat_outbox::WithoutEnd) {
+pub(crate) fn text_in_outboxwords_help(out: &mut String, from: &outbox_words::Help) {
     match from {
-        chat_outbox::WithoutEnd::Asleep => {
-            out.push_str("Asleep");
-        }
-        chat_outbox::WithoutEnd::Refusal(its_by) => {
-            out.push_str("Refusal(");
-            out.push_str("by=");
-            text_in_outbox_for_now(out, its_by);
+        outbox_words::Help::Step(its_step) => {
+            out.push_str("Step(");
+            out.push_str("step=");
+            text_in_outboxwords_step(out, its_step);
             out.push(')');
         }
-    }
-}
-
-pub(crate) fn make_in_outbox_why(random: &mut Random) -> chat_outbox::Why {
-    match random.variant("chat_outbox::Why", 34) {
-        0 => chat_outbox::Why::MayHaveArrived,
-        1 => chat_outbox::Why::Refused {
-            by: make_in_outbox_for_now(random),
-            until: random.maybe(|random| random.number()),
-        },
-        2 => chat_outbox::Why::TakenBack,
-        3 => chat_outbox::Why::TooLong,
-        4 => chat_outbox::Why::Moved,
-        5 => chat_outbox::Why::NotPaired,
-        6 => chat_outbox::Why::ChatNotRunning,
-        7 => chat_outbox::Why::Paused,
-        8 => chat_outbox::Why::NoAccount,
-        9 => chat_outbox::Why::SpendingPlacementChanged,
-        10 => chat_outbox::Why::SpendCheckUnavailable,
-        11 => chat_outbox::Why::NoProgram {
-            harness: random.maybe(|random| random.text()),
-            is_broken: random.yes(),
-        },
-        12 => chat_outbox::Why::ProgramSwitchedOff {
-            harness: random.maybe(|random| random.text()),
-        },
-        13 => chat_outbox::Why::NoFolder {
-            path: random.maybe(|random| random.text()),
-        },
-        14 => chat_outbox::Why::NotRestored {
-            reason: make_in_outbox_not_back(random),
-            path: random.maybe(|random| random.text()),
-        },
-        15 => chat_outbox::Why::NotBackedUp,
-        16 => chat_outbox::Why::WasMoving,
-        17 => chat_outbox::Why::ModelGone {
-            end: make_in_outbox_model_end(random),
-            provider: random.maybe(|random| random.text()),
-            model: random.maybe(|random| random.text()),
-        },
-        18 => chat_outbox::Why::NotDelivered(random.maybe(|random| random.text())),
-        19 => chat_outbox::Why::HostRefused(random.maybe(|random| random.text())),
-        20 => chat_outbox::Why::Archived,
-        21 => chat_outbox::Why::Released {
-            deleted_at: random.maybe(|random| random.number()),
-        },
-        22 => chat_outbox::Why::NotAllowed,
-        23 => chat_outbox::Why::RunnerRefused,
-        24 => chat_outbox::Why::NotChecked,
-        25 => chat_outbox::Why::Invalid,
-        26 => chat_outbox::Why::TooLarge,
-        27 => chat_outbox::Why::RequestTooLong(make_in_outbox_request_too_long(random)),
-        28 => chat_outbox::Why::IdConflict,
-        29 => chat_outbox::Why::Files,
-        30 => chat_outbox::Why::File(make_in_outbox_file_trouble(random)),
-        31 => chat_outbox::Why::RoomEnded,
-        32 => chat_outbox::Why::NotInRoom,
-        _ => chat_outbox::Why::Unknown,
-    }
-}
-
-pub(crate) fn text_in_outbox_why(out: &mut String, from: &chat_outbox::Why) {
-    match from {
-        chat_outbox::Why::MayHaveArrived => {
-            out.push_str("MayHaveArrived");
+        outbox_words::Help::Models => {
+            out.push_str("Models");
         }
-        chat_outbox::Why::Refused {
-            by: its_by,
-            until: its_until,
-        } => {
-            out.push_str("Refused(");
-            out.push_str("by=");
-            text_in_outbox_for_now(out, its_by);
-            out.push_str(", until=");
-            match its_until {
-                Some(it) => {
-                    let _ = write!(out, "{}", it);
-                }
-                _ => out.push_str("null"),
-            }
+        outbox_words::Help::InstallProgram(its_program) => {
+            out.push_str("InstallProgram(");
+            out.push_str("program=");
+            out.push_str(its_program);
             out.push(')');
         }
-        chat_outbox::Why::TakenBack => {
-            out.push_str("TakenBack");
-        }
-        chat_outbox::Why::TooLong => {
-            out.push_str("TooLong");
-        }
-        chat_outbox::Why::Moved => {
-            out.push_str("Moved");
-        }
-        chat_outbox::Why::NotPaired => {
-            out.push_str("NotPaired");
-        }
-        chat_outbox::Why::ChatNotRunning => {
-            out.push_str("ChatNotRunning");
-        }
-        chat_outbox::Why::Paused => {
-            out.push_str("Paused");
-        }
-        chat_outbox::Why::NoAccount => {
-            out.push_str("NoAccount");
-        }
-        chat_outbox::Why::SpendingPlacementChanged => {
-            out.push_str("SpendingPlacementChanged");
-        }
-        chat_outbox::Why::SpendCheckUnavailable => {
-            out.push_str("SpendCheckUnavailable");
-        }
-        chat_outbox::Why::NoProgram {
-            harness: its_harness,
-            is_broken: its_is_broken,
-        } => {
-            out.push_str("NoProgram(");
-            out.push_str("harness=");
-            {
-                let crossing = (its_harness).as_deref().map(phone_programs::Program::named);
-                match (&crossing) {
-                    Some(it) => {
-                        text_in_programs_program(out, it);
-                    }
-                    _ => out.push_str("null"),
-                }
-            }
-            out.push_str(", isBroken=");
-            let _ = write!(out, "{}", its_is_broken);
+        outbox_words::Help::SwitchProgramOn(its_program) => {
+            out.push_str("SwitchProgramOn(");
+            out.push_str("program=");
+            out.push_str(its_program);
             out.push(')');
         }
-        chat_outbox::Why::ProgramSwitchedOff {
-            harness: its_harness,
-        } => {
-            out.push_str("ProgramSwitchedOff(");
-            out.push_str("harness=");
-            {
-                let crossing = (its_harness).as_deref().map(phone_programs::Program::named);
-                match (&crossing) {
-                    Some(it) => {
-                        text_in_programs_program(out, it);
-                    }
-                    _ => out.push_str("null"),
-                }
-            }
-            out.push(')');
-        }
-        chat_outbox::Why::NoFolder { path: its_path } => {
-            out.push_str("NoFolder(");
+        outbox_words::Help::ChooseFolder(its_path) => {
+            out.push_str("ChooseFolder(");
             out.push_str("path=");
             match its_path {
                 Some(it) => {
@@ -10699,205 +11788,150 @@ pub(crate) fn text_in_outbox_why(out: &mut String, from: &chat_outbox::Why) {
             }
             out.push(')');
         }
-        chat_outbox::Why::NotRestored {
-            reason: its_reason,
-            path: its_path,
-        } => {
-            out.push_str("NotRestored(");
-            out.push_str("reason=");
-            text_in_outbox_not_back(out, its_reason);
-            out.push_str(", path=");
-            match its_path {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        chat_outbox::Why::NotBackedUp => {
-            out.push_str("NotBackedUp");
-        }
-        chat_outbox::Why::WasMoving => {
-            out.push_str("WasMoving");
-        }
-        chat_outbox::Why::ModelGone {
-            end: its_end,
-            provider: its_provider,
-            model: its_model,
-        } => {
-            out.push_str("ModelGone(");
-            out.push_str("end=");
-            text_in_outbox_model_end(out, its_end);
-            out.push_str(", provider=");
-            match its_provider {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push_str(", model=");
-            match its_model {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        chat_outbox::Why::NotDelivered(its_reason) => {
-            out.push_str("NotDelivered(");
-            out.push_str("reason=");
-            match its_reason {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        chat_outbox::Why::HostRefused(its_cause) => {
-            out.push_str("HostRefused(");
-            out.push_str("cause=");
-            match its_cause {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        chat_outbox::Why::Archived => {
-            out.push_str("Archived");
-        }
-        chat_outbox::Why::Released {
-            deleted_at: its_deleted_at,
-        } => {
-            out.push_str("Released(");
-            out.push_str("deletedAt=");
-            match its_deleted_at {
-                Some(it) => {
-                    let _ = write!(out, "{}", it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        chat_outbox::Why::NotAllowed => {
-            out.push_str("NotAllowed");
-        }
-        chat_outbox::Why::RunnerRefused => {
-            out.push_str("RunnerRefused");
-        }
-        chat_outbox::Why::NotChecked => {
-            out.push_str("NotChecked");
-        }
-        chat_outbox::Why::Invalid => {
-            out.push_str("Invalid");
-        }
-        chat_outbox::Why::TooLarge => {
-            out.push_str("TooLarge");
-        }
-        chat_outbox::Why::RequestTooLong(its_size) => {
-            out.push_str("RequestTooLong(");
-            out.push_str("size=");
-            text_in_outbox_request_too_long(out, its_size);
-            out.push(')');
-        }
-        chat_outbox::Why::IdConflict => {
-            out.push_str("IdConflict");
-        }
-        chat_outbox::Why::Files => {
-            out.push_str("Files");
-        }
-        chat_outbox::Why::File(its_why) => {
-            out.push_str("File(");
-            out.push_str("why=");
-            text_in_outbox_file_trouble(out, its_why);
-            out.push(')');
-        }
-        chat_outbox::Why::RoomEnded => {
-            out.push_str("RoomEnded");
-        }
-        chat_outbox::Why::NotInRoom => {
-            out.push_str("NotInRoom");
-        }
-        chat_outbox::Why::Unknown => {
-            out.push_str("Unknown");
+        outbox_words::Help::AllowProjectFiles => {
+            out.push_str("AllowProjectFiles");
         }
     }
 }
 
-pub(crate) fn make_in_outbox_model_end(random: &mut Random) -> chat_outbox::ModelEnd {
-    match random.variant("chat_outbox::ModelEnd", 2) {
-        0 => chat_outbox::ModelEnd::NotSignedIn,
-        _ => chat_outbox::ModelEnd::Unknown,
+pub(crate) fn make_in_outboxwords_step(random: &mut Random) -> outbox_words::Step {
+    match random.variant("outbox_words::Step", 21) {
+        0 => outbox_words::Step::SignInAgain,
+        1 => outbox_words::Step::OpenSignIns,
+        2 => outbox_words::Step::UnlockVault,
+        3 => outbox_words::Step::ReplaceKey,
+        4 => outbox_words::Step::RemoveOneKey,
+        5 => outbox_words::Step::OpenSettings,
+        6 => outbox_words::Step::OpenPermissions,
+        7 => outbox_words::Step::OpenApprovals,
+        8 => outbox_words::Step::SignInToCortexkit,
+        9 => outbox_words::Step::OpenUpdates,
+        10 => outbox_words::Step::UpdateApp,
+        11 => outbox_words::Step::RestartModule,
+        12 => outbox_words::Step::InstallProgram,
+        13 => outbox_words::Step::ChooseModel,
+        14 => outbox_words::Step::DownloadModel,
+        15 => outbox_words::Step::RaiseLimit,
+        16 => outbox_words::Step::OpenProvider,
+        17 => outbox_words::Step::OpenFonsos,
+        18 => outbox_words::Step::OpenAutomations,
+        19 => outbox_words::Step::RepairRoom,
+        _ => outbox_words::Step::OpenComputers,
     }
 }
 
-pub(crate) fn text_in_outbox_model_end(out: &mut String, from: &chat_outbox::ModelEnd) {
+pub(crate) fn text_in_outboxwords_step(out: &mut String, from: &outbox_words::Step) {
     match from {
-        chat_outbox::ModelEnd::NotSignedIn => {
-            out.push_str("NotSignedIn");
+        outbox_words::Step::SignInAgain => {
+            out.push_str("SignInAgain");
         }
-        chat_outbox::ModelEnd::Unknown => {
-            out.push_str("Unknown");
+        outbox_words::Step::OpenSignIns => {
+            out.push_str("OpenSignIns");
+        }
+        outbox_words::Step::UnlockVault => {
+            out.push_str("UnlockVault");
+        }
+        outbox_words::Step::ReplaceKey => {
+            out.push_str("ReplaceKey");
+        }
+        outbox_words::Step::RemoveOneKey => {
+            out.push_str("RemoveOneKey");
+        }
+        outbox_words::Step::OpenSettings => {
+            out.push_str("OpenSettings");
+        }
+        outbox_words::Step::OpenPermissions => {
+            out.push_str("OpenPermissions");
+        }
+        outbox_words::Step::OpenApprovals => {
+            out.push_str("OpenApprovals");
+        }
+        outbox_words::Step::SignInToCortexkit => {
+            out.push_str("SignInToCortexkit");
+        }
+        outbox_words::Step::OpenUpdates => {
+            out.push_str("OpenUpdates");
+        }
+        outbox_words::Step::UpdateApp => {
+            out.push_str("UpdateApp");
+        }
+        outbox_words::Step::RestartModule => {
+            out.push_str("RestartModule");
+        }
+        outbox_words::Step::InstallProgram => {
+            out.push_str("InstallProgram");
+        }
+        outbox_words::Step::ChooseModel => {
+            out.push_str("ChooseModel");
+        }
+        outbox_words::Step::DownloadModel => {
+            out.push_str("DownloadModel");
+        }
+        outbox_words::Step::RaiseLimit => {
+            out.push_str("RaiseLimit");
+        }
+        outbox_words::Step::OpenProvider => {
+            out.push_str("OpenProvider");
+        }
+        outbox_words::Step::OpenFonsos => {
+            out.push_str("OpenFonsos");
+        }
+        outbox_words::Step::OpenAutomations => {
+            out.push_str("OpenAutomations");
+        }
+        outbox_words::Step::RepairRoom => {
+            out.push_str("RepairRoom");
+        }
+        outbox_words::Step::OpenComputers => {
+            out.push_str("OpenComputers");
         }
     }
 }
 
-pub(crate) fn make_in_outbox_taking_back(random: &mut Random) -> chat_outbox::TakingBack {
-    match random.variant("chat_outbox::TakingBack", 3) {
-        0 => chat_outbox::TakingBack::Edit,
-        1 => chat_outbox::TakingBack::Delete,
-        _ => chat_outbox::TakingBack::SendAgain,
+pub(crate) fn make_in_outbox_command(random: &mut Random) -> chat_outbox::Command {
+    match random.variant("chat_outbox::Command", 7) {
+        0 => chat_outbox::Command::Send,
+        1 => chat_outbox::Command::TakeIn,
+        2 => chat_outbox::Command::TryNow,
+        3 => chat_outbox::Command::SendAgain,
+        4 => chat_outbox::Command::Edit,
+        5 => chat_outbox::Command::Delete,
+        _ => chat_outbox::Command::Agree,
     }
 }
 
-pub(crate) fn text_in_outbox_taking_back(out: &mut String, from: &chat_outbox::TakingBack) {
+pub(crate) fn text_in_outbox_command(out: &mut String, from: &chat_outbox::Command) {
     match from {
-        chat_outbox::TakingBack::Edit => {
-            out.push_str("Edit");
+        chat_outbox::Command::Send => {
+            out.push_str("Send");
         }
-        chat_outbox::TakingBack::Delete => {
-            out.push_str("Delete");
+        chat_outbox::Command::TakeIn => {
+            out.push_str("TakeIn");
         }
-        chat_outbox::TakingBack::SendAgain => {
+        chat_outbox::Command::TryNow => {
+            out.push_str("TryNow");
+        }
+        chat_outbox::Command::SendAgain => {
             out.push_str("SendAgain");
         }
+        chat_outbox::Command::Edit => {
+            out.push_str("Edit");
+        }
+        chat_outbox::Command::Delete => {
+            out.push_str("Delete");
+        }
+        chat_outbox::Command::Agree => {
+            out.push_str("Agree");
+        }
     }
 }
 
-pub(crate) fn make_in_outbox_offers(random: &mut Random) -> chat_outbox::Offers {
-    chat_outbox::Offers {
-        try_now: random.yes(),
-        send_again: random.yes(),
-        edit: random.yes(),
-        delete: random.yes(),
-        agree: random.yes(),
-    }
+pub(crate) fn make_other_computer_key(random: &mut Random) -> chat_outbox::ComputerId {
+    chat_outbox::ComputerId::new(random.id::<String>())
 }
 
-pub(crate) fn text_in_outbox_offers(out: &mut String, from: &chat_outbox::Offers) {
-    let chat_outbox::Offers {
-        try_now: its_try_now,
-        send_again: its_send_again,
-        edit: its_edit,
-        delete: its_delete,
-        agree: its_agree,
-    } = from;
-    out.push_str("Offers(");
-    out.push_str("tryNow=");
-    let _ = write!(out, "{}", its_try_now);
-    out.push_str(", sendAgain=");
-    let _ = write!(out, "{}", its_send_again);
-    out.push_str(", edit=");
-    let _ = write!(out, "{}", its_edit);
-    out.push_str(", delete=");
-    let _ = write!(out, "{}", its_delete);
-    out.push_str(", agree=");
-    let _ = write!(out, "{}", its_agree);
-    out.push(')');
+pub(crate) fn text_other_computer_key(out: &mut String, from: &chat_outbox::ComputerId) {
+    let _ = write!(out, "ComputerKey(text={})", from.as_str());
 }
 
 pub(crate) fn make_room_news(random: &mut Random) -> phone_views::RoomNews {
@@ -10938,7 +11972,7 @@ pub(crate) fn make_room_page_row(random: &mut Random) -> phone_views::RoomPageRo
         },
         _ => phone_views::RoomPageRow::Waits {
             key: make_in_rooms_row_key(random),
-            post: (make_in_outbox_message(random)).into(),
+            post: (make_room_post(random)).into(),
             written: (make_in_words_written(random)).into(),
             answers: random.maybe(|random| make_in_rooms_answers(random)),
         },
@@ -10968,7 +12002,7 @@ pub(crate) fn text_room_page_row(out: &mut String, from: &phone_views::RoomPageR
             out.push_str("place=");
             text_in_rooms_row_key(out, its_place);
             out.push_str(", post=");
-            text_in_outbox_message(out, (&**its_post));
+            text_room_post(out, (&**its_post));
             out.push_str(", written=");
             text_in_words_written(out, (&**its_written));
             out.push_str(", answers=");
@@ -12492,8 +13526,11 @@ pub(crate) fn make_in_question_page(random: &mut Random) -> phone_question::Page
         computer: random.maybe(|random| (make_computer_name(random)).into()),
         about: random.maybe(|random| (make_in_question_about(random)).into()),
         kept: random.maybe(|random| make_in_question_kept(random)),
+        closed_actions: random.maybe(|random| make_in_question_closed_actions(random)),
+        previous: random.maybe(|random| make_in_question_previous(random)),
         silence: random.maybe(|random| make_in_question_silence(random)),
         document: random.maybe(|random| make_in_question_reviewed_document(random)),
+        review_news: random.maybe(|random| make_in_question_question_review_news(random)),
         waiting: make_in_question_waiting_notes(random),
         proposal: random.maybe(|random| (make_in_hiring_proposal_page(random)).into()),
         answering: random.maybe(|random| make_in_question_answering(random)),
@@ -12521,8 +13558,11 @@ pub(crate) fn text_in_question_page(out: &mut String, from: &phone_question::Pag
         computer: its_computer,
         about: its_about,
         kept: its_kept,
+        closed_actions: its_closed_actions,
+        previous: its_previous,
         silence: its_silence,
         document: its_document,
+        review_news: its_review_news,
         waiting: its_waiting,
         proposal: its_proposal,
         answering: its_answering,
@@ -12579,6 +13619,20 @@ pub(crate) fn text_in_question_page(out: &mut String, from: &phone_question::Pag
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", closedActions=");
+    match its_closed_actions {
+        Some(it) => {
+            text_in_question_closed_actions(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", previous=");
+    match its_previous {
+        Some(it) => {
+            text_in_question_previous(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", silence=");
     match its_silence {
         Some(it) => {
@@ -12590,6 +13644,13 @@ pub(crate) fn text_in_question_page(out: &mut String, from: &phone_question::Pag
     match its_document {
         Some(it) => {
             text_in_question_reviewed_document(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", reviewNews=");
+    match its_review_news {
+        Some(it) => {
+            text_in_question_question_review_news(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -12831,6 +13892,7 @@ pub(crate) fn make_in_question_attachment(random: &mut Random) -> phone_question
         bytes: random.maybe(|random| (random.number() as u64)),
         pixels: random.maybe(|random| ((random.count() as u32), (random.count() as u32))),
         opens: random.maybe(|random| make_in_question_opens(random)),
+        review_news: random.maybe(|random| make_in_question_attachment_news(random)),
     }
 }
 
@@ -12842,6 +13904,7 @@ pub(crate) fn text_in_question_attachment(out: &mut String, from: &phone_questio
         bytes: its_bytes,
         pixels: its_pixels,
         opens: its_opens,
+        review_news: its_review_news,
     } = from;
     out.push_str("Attachment(");
     out.push_str("title=");
@@ -12882,6 +13945,13 @@ pub(crate) fn text_in_question_attachment(out: &mut String, from: &phone_questio
     match its_opens {
         Some(it) => {
             text_in_question_opens(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", reviewNews=");
+    match its_review_news {
+        Some(it) => {
+            text_in_question_attachment_news(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -12953,6 +14023,31 @@ pub(crate) fn text_in_question_opens(out: &mut String, from: &phone_question::Op
     }
 }
 
+pub(crate) fn make_in_question_attachment_news(
+    random: &mut Random,
+) -> phone_question::AttachmentNews {
+    phone_question::AttachmentNews {
+        sentence: make_in_sentences_sentence(random),
+        opens: random.text(),
+    }
+}
+
+pub(crate) fn text_in_question_attachment_news(
+    out: &mut String,
+    from: &phone_question::AttachmentNews,
+) {
+    let phone_question::AttachmentNews {
+        sentence: its_sentence,
+        opens: its_opens,
+    } = from;
+    out.push_str("AttachmentNews(");
+    out.push_str("sentence=");
+    text_in_sentences_sentence(out, its_sentence);
+    out.push_str(", opens=");
+    out.push_str(its_opens);
+    out.push(')');
+}
+
 pub(crate) fn make_in_question_kept(random: &mut Random) -> phone_question::Kept {
     phone_question::Kept {
         at: random.maybe(|random| random.number()),
@@ -12981,6 +14076,448 @@ pub(crate) fn text_in_question_kept(out: &mut String, from: &phone_question::Kep
         _ => out.push_str("null"),
     }
     out.push(')');
+}
+
+pub(crate) fn make_in_question_closed_actions(
+    random: &mut Random,
+) -> phone_question::ClosedActions {
+    match random.variant("phone_question::ClosedActions", 2) {
+        0 => phone_question::ClosedActions::Blocked(make_in_question_again_blocked(random)),
+        _ => phone_question::ClosedActions::Offered {
+            open: random.yes(),
+            park: random.yes(),
+            ready: random.yes(),
+            note_fits: random.yes(),
+            editing: random.maybe(|random| make_in_question_again_action(random)),
+            note: random.maybe(|random| make_in_question_text_field(random)),
+        },
+    }
+}
+
+pub(crate) fn text_in_question_closed_actions(
+    out: &mut String,
+    from: &phone_question::ClosedActions,
+) {
+    match from {
+        phone_question::ClosedActions::Blocked(its_reason) => {
+            out.push_str("Blocked(");
+            out.push_str("reason=");
+            text_in_question_again_blocked(out, its_reason);
+            out.push(')');
+        }
+        phone_question::ClosedActions::Offered {
+            open: its_open,
+            park: its_park,
+            ready: its_ready,
+            note_fits: its_note_fits,
+            editing: its_editing,
+            note: its_note,
+        } => {
+            out.push_str("Offered(");
+            out.push_str("open=");
+            let _ = write!(out, "{}", its_open);
+            out.push_str(", park=");
+            let _ = write!(out, "{}", its_park);
+            out.push_str(", ready=");
+            let _ = write!(out, "{}", its_ready);
+            out.push_str(", noteFits=");
+            let _ = write!(out, "{}", its_note_fits);
+            out.push_str(", editing=");
+            match its_editing {
+                Some(it) => {
+                    text_in_question_again_action(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push_str(", note=");
+            match its_note {
+                Some(it) => {
+                    text_in_question_text_field(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_question_again_blocked(random: &mut Random) -> phone_question::AgainBlocked {
+    match random.variant("phone_question::AgainBlocked", 6) {
+        0 => phone_question::AgainBlocked::Fonso,
+        1 => phone_question::AgainBlocked::Work,
+        2 => phone_question::AgainBlocked::Permission,
+        3 => phone_question::AgainBlocked::Review,
+        4 => phone_question::AgainBlocked::AskerGone,
+        _ => phone_question::AgainBlocked::Other,
+    }
+}
+
+pub(crate) fn text_in_question_again_blocked(
+    out: &mut String,
+    from: &phone_question::AgainBlocked,
+) {
+    match from {
+        phone_question::AgainBlocked::Fonso => {
+            out.push_str("Fonso");
+        }
+        phone_question::AgainBlocked::Work => {
+            out.push_str("Work");
+        }
+        phone_question::AgainBlocked::Permission => {
+            out.push_str("Permission");
+        }
+        phone_question::AgainBlocked::Review => {
+            out.push_str("Review");
+        }
+        phone_question::AgainBlocked::AskerGone => {
+            out.push_str("AskerGone");
+        }
+        phone_question::AgainBlocked::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_question_again_action(random: &mut Random) -> phone_question::AgainAction {
+    match random.variant("phone_question::AgainAction", 2) {
+        0 => phone_question::AgainAction::Open,
+        _ => phone_question::AgainAction::Park,
+    }
+}
+
+pub(crate) fn text_in_question_again_action(out: &mut String, from: &phone_question::AgainAction) {
+    match from {
+        phone_question::AgainAction::Open => {
+            out.push_str("Open");
+        }
+        phone_question::AgainAction::Park => {
+            out.push_str("Park");
+        }
+    }
+}
+
+pub(crate) fn make_in_question_text_field(random: &mut Random) -> phone_question::TextField {
+    phone_question::TextField {
+        number: (random.count() as u32),
+        text: random.text(),
+        locked: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_question_text_field(out: &mut String, from: &phone_question::TextField) {
+    let phone_question::TextField {
+        number: its_number,
+        text: its_text,
+        locked: its_locked,
+    } = from;
+    out.push_str("TextField(");
+    out.push_str("number=");
+    let _ = write!(out, "{}", its_number);
+    out.push_str(", text=");
+    out.push_str(its_text);
+    out.push_str(", locked=");
+    let _ = write!(out, "{}", its_locked);
+    out.push(')');
+}
+
+pub(crate) fn make_in_question_previous(random: &mut Random) -> phone_question::Previous {
+    phone_question::Previous {
+        by: random.maybe(|random| make_in_question_reopened_by(random)),
+        at: random.maybe(|random| random.number()),
+        note: random.maybe(|random| random.text()),
+        outcome: make_in_question_earlier_outcome(random),
+    }
+}
+
+pub(crate) fn text_in_question_previous(out: &mut String, from: &phone_question::Previous) {
+    let phone_question::Previous {
+        by: its_by,
+        at: its_at,
+        note: its_note,
+        outcome: its_outcome,
+    } = from;
+    out.push_str("Previous(");
+    out.push_str("by=");
+    match its_by {
+        Some(it) => {
+            text_in_question_reopened_by(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", at=");
+    match its_at {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", note=");
+    match its_note {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", outcome=");
+    text_in_question_earlier_outcome(out, its_outcome);
+    out.push(')');
+}
+
+pub(crate) fn make_in_question_reopened_by(random: &mut Random) -> phone_question::ReopenedBy {
+    match random.variant("phone_question::ReopenedBy", 2) {
+        0 => phone_question::ReopenedBy::Person,
+        _ => phone_question::ReopenedBy::Asker,
+    }
+}
+
+pub(crate) fn text_in_question_reopened_by(out: &mut String, from: &phone_question::ReopenedBy) {
+    match from {
+        phone_question::ReopenedBy::Person => {
+            out.push_str("Person");
+        }
+        phone_question::ReopenedBy::Asker => {
+            out.push_str("Asker");
+        }
+    }
+}
+
+pub(crate) fn make_in_question_earlier_outcome(
+    random: &mut Random,
+) -> phone_question::EarlierOutcome {
+    match random.variant("phone_question::EarlierOutcome", 4) {
+        0 => phone_question::EarlierOutcome::Answered(
+            random.maybe(|random| make_in_question_recorded_whole(random)),
+        ),
+        1 => phone_question::EarlierOutcome::Defaulted(
+            random.maybe(|random| make_in_question_recorded_whole(random)),
+        ),
+        2 => phone_question::EarlierOutcome::Dismissed,
+        _ => phone_question::EarlierOutcome::Unknown,
+    }
+}
+
+pub(crate) fn text_in_question_earlier_outcome(
+    out: &mut String,
+    from: &phone_question::EarlierOutcome,
+) {
+    match from {
+        phone_question::EarlierOutcome::Answered(its_answer) => {
+            out.push_str("Answered(");
+            out.push_str("answer=");
+            match its_answer {
+                Some(it) => {
+                    text_in_question_recorded_whole(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_question::EarlierOutcome::Defaulted(its_answer) => {
+            out.push_str("Defaulted(");
+            out.push_str("answer=");
+            match its_answer {
+                Some(it) => {
+                    text_in_question_recorded_whole(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_question::EarlierOutcome::Dismissed => {
+            out.push_str("Dismissed");
+        }
+        phone_question::EarlierOutcome::Unknown => {
+            out.push_str("Unknown");
+        }
+    }
+}
+
+pub(crate) fn make_in_question_recorded_whole(
+    random: &mut Random,
+) -> phone_question::RecordedWhole {
+    match random.variant("phone_question::RecordedWhole", 2) {
+        0 => phone_question::RecordedWhole::Words(random.text()),
+        _ => phone_question::RecordedWhole::Rounds(
+            random.some(|random| make_in_question_round(random)),
+        ),
+    }
+}
+
+pub(crate) fn text_in_question_recorded_whole(
+    out: &mut String,
+    from: &phone_question::RecordedWhole,
+) {
+    match from {
+        phone_question::RecordedWhole::Words(its_text) => {
+            out.push_str("Words(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_question::RecordedWhole::Rounds(its_rounds) => {
+            out.push_str("Rounds(");
+            out.push_str("rounds=");
+            crate::examples::list(out, its_rounds.iter(), |out, it| {
+                text_in_question_round(out, it);
+            });
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_question_round(random: &mut Random) -> phone_question::Round {
+    phone_question::Round {
+        round: random.number(),
+        items: random.some(|random| make_in_question_recorded_item(random)),
+    }
+}
+
+pub(crate) fn text_in_question_round(out: &mut String, from: &phone_question::Round) {
+    let phone_question::Round {
+        round: its_round,
+        items: its_items,
+    } = from;
+    out.push_str("Round(");
+    out.push_str("round=");
+    let _ = write!(out, "{}", its_round);
+    out.push_str(", items=");
+    crate::examples::list(out, its_items.iter(), |out, it| {
+        text_in_question_recorded_item(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_question_recorded_item(random: &mut Random) -> phone_question::RecordedItem {
+    phone_question::RecordedItem {
+        title: random.text(),
+        answer: random.maybe(|random| make_in_question_recorded_answer(random)),
+        by: random.maybe(|random| make_in_question_chosen_by(random)),
+    }
+}
+
+pub(crate) fn text_in_question_recorded_item(
+    out: &mut String,
+    from: &phone_question::RecordedItem,
+) {
+    let phone_question::RecordedItem {
+        title: its_title,
+        answer: its_answer,
+        by: its_by,
+    } = from;
+    out.push_str("RecordedItem(");
+    out.push_str("title=");
+    out.push_str(its_title);
+    out.push_str(", answer=");
+    match its_answer {
+        Some(it) => {
+            text_in_question_recorded_answer(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", by=");
+    match its_by {
+        Some(it) => {
+            text_in_question_chosen_by(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_question_recorded_answer(
+    random: &mut Random,
+) -> phone_question::RecordedAnswer {
+    match random.variant("phone_question::RecordedAnswer", 4) {
+        0 => phone_question::RecordedAnswer::Options {
+            labels: random.some(|random| random.text()),
+            own: random.maybe(|random| random.text()),
+        },
+        1 => phone_question::RecordedAnswer::Text(random.text()),
+        2 => phone_question::RecordedAnswer::Number {
+            number: random.text(),
+            unit: random.maybe(|random| random.text()),
+        },
+        _ => phone_question::RecordedAnswer::Other(random.text()),
+    }
+}
+
+pub(crate) fn text_in_question_recorded_answer(
+    out: &mut String,
+    from: &phone_question::RecordedAnswer,
+) {
+    match from {
+        phone_question::RecordedAnswer::Options {
+            labels: its_labels,
+            own: its_own,
+        } => {
+            out.push_str("Options(");
+            out.push_str("labels=");
+            crate::examples::list(out, its_labels.iter(), |out, it| {
+                out.push_str(it);
+            });
+            out.push_str(", own=");
+            match its_own {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_question::RecordedAnswer::Text(its_text) => {
+            out.push_str("Text(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_question::RecordedAnswer::Number {
+            number: its_number,
+            unit: its_unit,
+        } => {
+            out.push_str("Number(");
+            out.push_str("number=");
+            out.push_str(its_number);
+            out.push_str(", unit=");
+            match its_unit {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_question::RecordedAnswer::Other(its_word) => {
+            out.push_str("Other(");
+            out.push_str("word=");
+            out.push_str(its_word);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_question_chosen_by(random: &mut Random) -> phone_question::ChosenBy {
+    match random.variant("phone_question::ChosenBy", 3) {
+        0 => phone_question::ChosenBy::Person,
+        1 => phone_question::ChosenBy::Recommended,
+        _ => phone_question::ChosenBy::Other(random.text()),
+    }
+}
+
+pub(crate) fn text_in_question_chosen_by(out: &mut String, from: &phone_question::ChosenBy) {
+    match from {
+        phone_question::ChosenBy::Person => {
+            out.push_str("Person");
+        }
+        phone_question::ChosenBy::Recommended => {
+            out.push_str("Recommended");
+        }
+        phone_question::ChosenBy::Other(its_word) => {
+            out.push_str("Other(");
+            out.push_str("word=");
+            out.push_str(its_word);
+            out.push(')');
+        }
+    }
 }
 
 pub(crate) fn make_in_question_silence(random: &mut Random) -> phone_question::Silence {
@@ -13203,6 +14740,36 @@ pub(crate) fn text_in_notes_too_long(out: &mut String, from: &phone_notes::TooLo
             out.push_str("Quote");
         }
     }
+}
+
+pub(crate) fn make_in_question_question_review_news(
+    random: &mut Random,
+) -> phone_question::QuestionReviewNews {
+    phone_question::QuestionReviewNews {
+        sentence: make_in_sentences_sentence(random),
+        review: random.maybe(|random| make_in_notes_review_id(random)),
+    }
+}
+
+pub(crate) fn text_in_question_question_review_news(
+    out: &mut String,
+    from: &phone_question::QuestionReviewNews,
+) {
+    let phone_question::QuestionReviewNews {
+        sentence: its_sentence,
+        review: its_review,
+    } = from;
+    out.push_str("QuestionReviewNews(");
+    out.push_str("sentence=");
+    text_in_sentences_sentence(out, its_sentence);
+    out.push_str(", review=");
+    match its_review {
+        Some(it) => {
+            text_in_notes_review_id(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
 }
 
 pub(crate) fn make_in_question_waiting_notes(random: &mut Random) -> phone_question::WaitingNotes {
@@ -14056,30 +15623,6 @@ pub(crate) fn text_in_question_leaves(out: &mut String, from: &phone_question::L
     out.push(')');
 }
 
-pub(crate) fn make_in_question_text_field(random: &mut Random) -> phone_question::TextField {
-    phone_question::TextField {
-        number: (random.count() as u32),
-        text: random.text(),
-        locked: random.yes(),
-    }
-}
-
-pub(crate) fn text_in_question_text_field(out: &mut String, from: &phone_question::TextField) {
-    let phone_question::TextField {
-        number: its_number,
-        text: its_text,
-        locked: its_locked,
-    } = from;
-    out.push_str("TextField(");
-    out.push_str("number=");
-    let _ = write!(out, "{}", its_number);
-    out.push_str(", text=");
-    out.push_str(its_text);
-    out.push_str(", locked=");
-    let _ = write!(out, "{}", its_locked);
-    out.push(')');
-}
-
 pub(crate) fn make_in_question_form_row(random: &mut Random) -> phone_question::FormRow {
     phone_question::FormRow {
         id: random.text(),
@@ -14338,161 +15881,6 @@ pub(crate) fn text_in_question_problem(out: &mut String, from: &phone_question::
             out.push_str("Refused(");
             out.push_str("code=");
             out.push_str(its_code);
-            out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_in_question_round(random: &mut Random) -> phone_question::Round {
-    phone_question::Round {
-        round: random.number(),
-        items: random.some(|random| make_in_question_recorded_item(random)),
-    }
-}
-
-pub(crate) fn text_in_question_round(out: &mut String, from: &phone_question::Round) {
-    let phone_question::Round {
-        round: its_round,
-        items: its_items,
-    } = from;
-    out.push_str("Round(");
-    out.push_str("round=");
-    let _ = write!(out, "{}", its_round);
-    out.push_str(", items=");
-    crate::examples::list(out, its_items.iter(), |out, it| {
-        text_in_question_recorded_item(out, it);
-    });
-    out.push(')');
-}
-
-pub(crate) fn make_in_question_recorded_item(random: &mut Random) -> phone_question::RecordedItem {
-    phone_question::RecordedItem {
-        title: random.text(),
-        answer: random.maybe(|random| make_in_question_recorded_answer(random)),
-        by: random.maybe(|random| make_in_question_chosen_by(random)),
-    }
-}
-
-pub(crate) fn text_in_question_recorded_item(
-    out: &mut String,
-    from: &phone_question::RecordedItem,
-) {
-    let phone_question::RecordedItem {
-        title: its_title,
-        answer: its_answer,
-        by: its_by,
-    } = from;
-    out.push_str("RecordedItem(");
-    out.push_str("title=");
-    out.push_str(its_title);
-    out.push_str(", answer=");
-    match its_answer {
-        Some(it) => {
-            text_in_question_recorded_answer(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", by=");
-    match its_by {
-        Some(it) => {
-            text_in_question_chosen_by(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push(')');
-}
-
-pub(crate) fn make_in_question_recorded_answer(
-    random: &mut Random,
-) -> phone_question::RecordedAnswer {
-    match random.variant("phone_question::RecordedAnswer", 4) {
-        0 => phone_question::RecordedAnswer::Options {
-            labels: random.some(|random| random.text()),
-            own: random.maybe(|random| random.text()),
-        },
-        1 => phone_question::RecordedAnswer::Text(random.text()),
-        2 => phone_question::RecordedAnswer::Number {
-            number: random.text(),
-            unit: random.maybe(|random| random.text()),
-        },
-        _ => phone_question::RecordedAnswer::Other(random.text()),
-    }
-}
-
-pub(crate) fn text_in_question_recorded_answer(
-    out: &mut String,
-    from: &phone_question::RecordedAnswer,
-) {
-    match from {
-        phone_question::RecordedAnswer::Options {
-            labels: its_labels,
-            own: its_own,
-        } => {
-            out.push_str("Options(");
-            out.push_str("labels=");
-            crate::examples::list(out, its_labels.iter(), |out, it| {
-                out.push_str(it);
-            });
-            out.push_str(", own=");
-            match its_own {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        phone_question::RecordedAnswer::Text(its_text) => {
-            out.push_str("Text(");
-            out.push_str("text=");
-            out.push_str(its_text);
-            out.push(')');
-        }
-        phone_question::RecordedAnswer::Number {
-            number: its_number,
-            unit: its_unit,
-        } => {
-            out.push_str("Number(");
-            out.push_str("number=");
-            out.push_str(its_number);
-            out.push_str(", unit=");
-            match its_unit {
-                Some(it) => {
-                    out.push_str(it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        phone_question::RecordedAnswer::Other(its_word) => {
-            out.push_str("Other(");
-            out.push_str("word=");
-            out.push_str(its_word);
-            out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_in_question_chosen_by(random: &mut Random) -> phone_question::ChosenBy {
-    match random.variant("phone_question::ChosenBy", 3) {
-        0 => phone_question::ChosenBy::Person,
-        1 => phone_question::ChosenBy::Recommended,
-        _ => phone_question::ChosenBy::Other(random.text()),
-    }
-}
-
-pub(crate) fn text_in_question_chosen_by(out: &mut String, from: &phone_question::ChosenBy) {
-    match from {
-        phone_question::ChosenBy::Person => {
-            out.push_str("Person");
-        }
-        phone_question::ChosenBy::Recommended => {
-            out.push_str("Recommended");
-        }
-        phone_question::ChosenBy::Other(its_word) => {
-            out.push_str("Other(");
-            out.push_str("word=");
-            out.push_str(its_word);
             out.push(')');
         }
     }
@@ -15080,39 +16468,6 @@ pub(crate) fn text_in_question_answered_by(out: &mut String, from: &phone_questi
     }
 }
 
-pub(crate) fn make_in_question_recorded_whole(
-    random: &mut Random,
-) -> phone_question::RecordedWhole {
-    match random.variant("phone_question::RecordedWhole", 2) {
-        0 => phone_question::RecordedWhole::Words(random.text()),
-        _ => phone_question::RecordedWhole::Rounds(
-            random.some(|random| make_in_question_round(random)),
-        ),
-    }
-}
-
-pub(crate) fn text_in_question_recorded_whole(
-    out: &mut String,
-    from: &phone_question::RecordedWhole,
-) {
-    match from {
-        phone_question::RecordedWhole::Words(its_text) => {
-            out.push_str("Words(");
-            out.push_str("text=");
-            out.push_str(its_text);
-            out.push(')');
-        }
-        phone_question::RecordedWhole::Rounds(its_rounds) => {
-            out.push_str("Rounds(");
-            out.push_str("rounds=");
-            crate::examples::list(out, its_rounds.iter(), |out, it| {
-                text_in_question_round(out, it);
-            });
-            out.push(')');
-        }
-    }
-}
-
 pub(crate) fn make_in_question_canceled(random: &mut Random) -> phone_question::Canceled {
     match random.variant("phone_question::Canceled", 3) {
         0 => phone_question::Canceled::WorkEnded,
@@ -15172,11 +16527,13 @@ pub(crate) fn text_in_question_sending(out: &mut String, from: &phone_question::
 }
 
 pub(crate) fn make_in_question_what(random: &mut Random) -> phone_question::What {
-    match random.variant("phone_question::What", 5) {
+    match random.variant("phone_question::What", 7) {
         0 => phone_question::What::Answer,
         1 => phone_question::What::AskBack,
         2 => phone_question::What::Keep,
         3 => phone_question::What::TakeBack,
+        4 => phone_question::What::OpenAgain,
+        5 => phone_question::What::ParkAgain,
         _ => phone_question::What::Dismiss,
     }
 }
@@ -15194,6 +16551,12 @@ pub(crate) fn text_in_question_what(out: &mut String, from: &phone_question::Wha
         }
         phone_question::What::TakeBack => {
             out.push_str("TakeBack");
+        }
+        phone_question::What::OpenAgain => {
+            out.push_str("OpenAgain");
+        }
+        phone_question::What::ParkAgain => {
+            out.push_str("ParkAgain");
         }
         phone_question::What::Dismiss => {
             out.push_str("Dismiss");
@@ -15289,28 +16652,35 @@ pub(crate) fn text_in_question_notice(out: &mut String, from: &phone_question::N
 }
 
 pub(crate) fn make_in_question_why(random: &mut Random) -> phone_question::Why {
-    match random.variant("phone_question::Why", 16) {
-        0 => phone_question::Why::Unreachable,
-        1 => phone_question::Why::NotPaired,
-        2 => phone_question::Why::Updating,
-        3 => phone_question::Why::Restoring,
-        4 => phone_question::Why::NotStored,
-        5 => phone_question::Why::Moving,
-        6 => phone_question::Why::MovedAway,
-        7 => phone_question::Why::WithoutPhotos,
-        8 => phone_question::Why::OnlyPhotos,
-        9 => phone_question::Why::TakesNoPhotos,
-        10 => phone_question::Why::Unknown,
-        11 => phone_question::Why::NeedsChanges,
-        12 => phone_question::Why::Ended,
-        13 => phone_question::Why::Notes,
-        14 => phone_question::Why::NewNotes,
+    match random.variant("phone_question::Why", 17) {
+        0 => phone_question::Why::AgainBlocked(make_in_question_again_blocked(random)),
+        1 => phone_question::Why::Unreachable,
+        2 => phone_question::Why::NotPaired,
+        3 => phone_question::Why::Updating,
+        4 => phone_question::Why::Restoring,
+        5 => phone_question::Why::NotStored,
+        6 => phone_question::Why::Moving,
+        7 => phone_question::Why::MovedAway,
+        8 => phone_question::Why::WithoutPhotos,
+        9 => phone_question::Why::OnlyPhotos,
+        10 => phone_question::Why::TakesNoPhotos,
+        11 => phone_question::Why::Unknown,
+        12 => phone_question::Why::NeedsChanges,
+        13 => phone_question::Why::Ended,
+        14 => phone_question::Why::Notes,
+        15 => phone_question::Why::NewNotes,
         _ => phone_question::Why::Refused(random.text()),
     }
 }
 
 pub(crate) fn text_in_question_why(out: &mut String, from: &phone_question::Why) {
     match from {
+        phone_question::Why::AgainBlocked(its_reason) => {
+            out.push_str("AgainBlocked(");
+            out.push_str("reason=");
+            text_in_question_again_blocked(out, its_reason);
+            out.push(')');
+        }
         phone_question::Why::Unreachable => {
             out.push_str("Unreachable");
         }
@@ -15433,7 +16803,6 @@ pub(crate) fn make_in_approval_page(random: &mut Random) -> phone_approval::Page
         state: make_in_approval_state(random),
         place: make_in_approval_place(random),
         who: random.maybe(|random| make_in_approval_who(random)),
-        request_calls_itself: random.maybe(|random| make_in_approval_card_text(random)),
         filed_by: random.maybe(|random| make_in_approval_card_text(random)),
         what: random.maybe(|random| (make_in_approval_what(random)).into()),
         end: make_in_approval_end(random),
@@ -15445,8 +16814,10 @@ pub(crate) fn make_in_approval_page(random: &mut Random) -> phone_approval::Page
         programs: random.maybe(|random| make_in_approval_programs(random)),
         has_lookalikes: random.yes(),
         options: random.some(|random| make_in_approval_offer(random)),
+        folder_choice: random.maybe(|random| make_in_approval_folder_choice(random)),
         only_decline: random.maybe(|random| make_in_approval_only_decline(random)),
         signed: random.maybe(|random| make_in_approval_signed(random)),
+        key_note: random.maybe(|random| make_in_approvalstanding_note(random)),
         line: random.maybe(|random| make_in_approval_line(random)),
     }
 }
@@ -15459,7 +16830,6 @@ pub(crate) fn text_in_approval_page(out: &mut String, from: &phone_approval::Pag
         state: its_state,
         place: its_place,
         who: its_who,
-        request_calls_itself: its_request_calls_itself,
         filed_by: its_filed_by,
         what: its_what,
         end: its_end,
@@ -15471,8 +16841,10 @@ pub(crate) fn text_in_approval_page(out: &mut String, from: &phone_approval::Pag
         programs: its_programs,
         has_lookalikes: its_has_lookalikes,
         options: its_options,
+        folder_choice: its_folder_choice,
         only_decline: its_only_decline,
         signed: its_signed,
+        key_note: its_key_note,
         line: its_line,
     } = from;
     out.push_str("Page(");
@@ -15490,13 +16862,6 @@ pub(crate) fn text_in_approval_page(out: &mut String, from: &phone_approval::Pag
     match its_who {
         Some(it) => {
             text_in_approval_who(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", requestCallsItself=");
-    match its_request_calls_itself {
-        Some(it) => {
-            text_in_approval_card_text(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -15556,6 +16921,13 @@ pub(crate) fn text_in_approval_page(out: &mut String, from: &phone_approval::Pag
     crate::examples::list(out, its_options.iter(), |out, it| {
         text_in_approval_offer(out, it);
     });
+    out.push_str(", folderChoice=");
+    match its_folder_choice {
+        Some(it) => {
+            text_in_approval_folder_choice(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", onlyDecline=");
     match its_only_decline {
         Some(it) => {
@@ -15567,6 +16939,13 @@ pub(crate) fn text_in_approval_page(out: &mut String, from: &phone_approval::Pag
     match its_signed {
         Some(it) => {
             text_in_approval_signed(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", keyNote=");
+    match its_key_note {
+        Some(it) => {
+            text_in_approvalstanding_note(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -15712,9 +17091,10 @@ pub(crate) fn text_in_approval_state(out: &mut String, from: &phone_approval::St
 }
 
 pub(crate) fn make_in_approval_without(random: &mut Random) -> phone_approval::Without {
-    match random.variant("phone_approval::Without", 2) {
+    match random.variant("phone_approval::Without", 3) {
         0 => phone_approval::Without::OnlyInforms,
-        _ => phone_approval::Without::Elsewhere,
+        1 => phone_approval::Without::Elsewhere,
+        _ => phone_approval::Without::KeyNotListed,
     }
 }
 
@@ -15725,6 +17105,9 @@ pub(crate) fn text_in_approval_without(out: &mut String, from: &phone_approval::
         }
         phone_approval::Without::Elsewhere => {
             out.push_str("Elsewhere");
+        }
+        phone_approval::Without::KeyNotListed => {
+            out.push_str("KeyNotListed");
         }
     }
 }
@@ -15813,19 +17196,21 @@ pub(crate) fn text_in_approval_settled(out: &mut String, from: &phone_approval::
 }
 
 pub(crate) fn make_in_approval_ending(random: &mut Random) -> phone_approval::Ending {
-    match random.variant("phone_approval::Ending", 6) {
+    match random.variant("phone_approval::Ending", 8) {
         0 => phone_approval::Ending::Allowed(
             random.maybe(|random| make_in_approval_card_text(random)),
         ),
-        1 => phone_approval::Ending::Declined(
+        1 => phone_approval::Ending::ApprovalRecorded,
+        2 => phone_approval::Ending::Declined(
             random.maybe(|random| make_in_approval_card_text(random)),
         ),
-        2 => phone_approval::Ending::Unclear(
+        3 => phone_approval::Ending::Unclear(
             random.maybe(|random| make_in_approval_card_text(random)),
         ),
-        3 => phone_approval::Ending::Expired,
-        4 => phone_approval::Ending::Withdrawn,
-        _ => phone_approval::Ending::AccessAdded,
+        4 => phone_approval::Ending::Expired,
+        5 => phone_approval::Ending::Withdrawn,
+        6 => phone_approval::Ending::AccessAdded,
+        _ => phone_approval::Ending::PersonStopped,
     }
 }
 
@@ -15841,6 +17226,9 @@ pub(crate) fn text_in_approval_ending(out: &mut String, from: &phone_approval::E
                 _ => out.push_str("null"),
             }
             out.push(')');
+        }
+        phone_approval::Ending::ApprovalRecorded => {
+            out.push_str("ApprovalRecorded");
         }
         phone_approval::Ending::Declined(its_text) => {
             out.push_str("Declined(");
@@ -15872,6 +17260,9 @@ pub(crate) fn text_in_approval_ending(out: &mut String, from: &phone_approval::E
         }
         phone_approval::Ending::AccessAdded => {
             out.push_str("AccessAdded");
+        }
+        phone_approval::Ending::PersonStopped => {
+            out.push_str("PersonStopped");
         }
     }
 }
@@ -15932,16 +17323,20 @@ pub(crate) fn text_in_signed_permission_line(
 }
 
 pub(crate) fn make_in_approval_outcome(random: &mut Random) -> phone_approval::Outcome {
-    match random.variant("phone_approval::Outcome", 4) {
-        0 => phone_approval::Outcome::Done,
-        1 => phone_approval::Outcome::NotDone(random.maybe(|random| random.text())),
-        2 => phone_approval::Outcome::NotKnown,
+    match random.variant("phone_approval::Outcome", 5) {
+        0 => phone_approval::Outcome::Awaited,
+        1 => phone_approval::Outcome::Done,
+        2 => phone_approval::Outcome::NotDone(random.maybe(|random| random.text())),
+        3 => phone_approval::Outcome::NotKnown,
         _ => phone_approval::Outcome::Other(random.text()),
     }
 }
 
 pub(crate) fn text_in_approval_outcome(out: &mut String, from: &phone_approval::Outcome) {
     match from {
+        phone_approval::Outcome::Awaited => {
+            out.push_str("Awaited");
+        }
         phone_approval::Outcome::Done => {
             out.push_str("Done");
         }
@@ -16160,7 +17555,7 @@ pub(crate) fn text_in_approval_what(out: &mut String, from: &phone_approval::Wha
 }
 
 pub(crate) fn make_in_approval_kind(random: &mut Random) -> phone_approval::Kind {
-    match random.variant("phone_approval::Kind", 12) {
+    match random.variant("phone_approval::Kind", 13) {
         0 => phone_approval::Kind::Consent,
         1 => phone_approval::Kind::ToolPermission,
         2 => phone_approval::Kind::MacosPermission,
@@ -16171,7 +17566,8 @@ pub(crate) fn make_in_approval_kind(random: &mut Random) -> phone_approval::Kind
         7 => phone_approval::Kind::Settings,
         8 => phone_approval::Kind::SecretUse,
         9 => phone_approval::Kind::VaultAccess,
-        10 => phone_approval::Kind::RecoveryFile,
+        10 => phone_approval::Kind::RecoveryTransfer,
+        11 => phone_approval::Kind::RecoveryFile,
         _ => phone_approval::Kind::Other(random.text()),
     }
 }
@@ -16207,6 +17603,9 @@ pub(crate) fn text_in_approval_kind(out: &mut String, from: &phone_approval::Kin
         }
         phone_approval::Kind::VaultAccess => {
             out.push_str("VaultAccess");
+        }
+        phone_approval::Kind::RecoveryTransfer => {
+            out.push_str("RecoveryTransfer");
         }
         phone_approval::Kind::RecoveryFile => {
             out.push_str("RecoveryFile");
@@ -16524,6 +17923,7 @@ pub(crate) fn make_in_approval_target(random: &mut Random) -> phone_approval::Ta
         kind: random.text(),
         label: make_in_approval_card_text(random),
         id: random.maybe(|random| random.text()),
+        is_named: random.yes(),
     }
 }
 
@@ -16532,6 +17932,7 @@ pub(crate) fn text_in_approval_target(out: &mut String, from: &phone_approval::T
         kind: its_kind,
         label: its_label,
         id: its_id,
+        is_named: its_is_named,
     } = from;
     out.push_str("Target(");
     out.push_str("kind=");
@@ -16545,6 +17946,8 @@ pub(crate) fn text_in_approval_target(out: &mut String, from: &phone_approval::T
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", isNamed=");
+    let _ = write!(out, "{}", its_is_named);
     out.push(')');
 }
 
@@ -16664,6 +18067,10 @@ pub(crate) fn make_in_approval_tool(random: &mut Random) -> phone_approval::Tool
         command: random.maybe(|random| make_in_approval_card_text(random)),
         paths: random.some(|random| make_in_approval_card_text(random)),
         covers: random.maybe(|random| make_in_approval_card_text(random)),
+        operation: random.maybe(|random| random.text()),
+        home: random.maybe(|random| random.text()),
+        suggested_is: random.maybe(|random| random.text()),
+        has_lasting_yes: random.yes(),
     }
 }
 
@@ -16672,6 +18079,10 @@ pub(crate) fn text_in_approval_tool(out: &mut String, from: &phone_approval::Too
         command: its_command,
         paths: its_paths,
         covers: its_covers,
+        operation: its_operation,
+        home: its_home,
+        suggested_is: its_suggested_is,
+        has_lasting_yes: its_has_lasting_yes,
     } = from;
     out.push_str("Tool(");
     out.push_str("command=");
@@ -16692,6 +18103,29 @@ pub(crate) fn text_in_approval_tool(out: &mut String, from: &phone_approval::Too
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", operation=");
+    match its_operation {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", home=");
+    match its_home {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", suggestedIs=");
+    match its_suggested_is {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", hasLastingYes=");
+    let _ = write!(out, "{}", its_has_lasting_yes);
     out.push(')');
 }
 
@@ -17431,39 +18865,6 @@ pub(crate) fn text_in_signed_holder(out: &mut String, from: &phone_signed::Holde
             out.push(')');
         }
     }
-}
-
-pub(crate) fn make_in_signed_named(random: &mut Random) -> phone_signed::Named {
-    phone_signed::Named {
-        id: random.text(),
-        name: random.maybe(|random| random.text()),
-        named_by: random.text(),
-        needs_id: random.yes(),
-    }
-}
-
-pub(crate) fn text_in_signed_named(out: &mut String, from: &phone_signed::Named) {
-    let phone_signed::Named {
-        id: its_id,
-        name: its_name,
-        named_by: its_named_by,
-        needs_id: its_needs_id,
-    } = from;
-    out.push_str("Named(");
-    out.push_str("id=");
-    out.push_str(its_id);
-    out.push_str(", name=");
-    match its_name {
-        Some(it) => {
-            out.push_str(it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", namedBy=");
-    out.push_str(its_named_by);
-    out.push_str(", needsId=");
-    let _ = write!(out, "{}", its_needs_id);
-    out.push(')');
 }
 
 pub(crate) fn make_in_signed_automation(random: &mut Random) -> phone_signed::Automation {
@@ -18422,6 +19823,51 @@ pub(crate) fn text_in_approval_not_here(out: &mut String, from: &phone_approval:
     }
 }
 
+pub(crate) fn make_in_approval_folder_choice(random: &mut Random) -> phone_approval::FolderChoice {
+    phone_approval::FolderChoice {
+        chosen: make_in_cardwords_choice(random),
+        offered: random.some(|random| make_in_cardwords_choice(random)),
+    }
+}
+
+pub(crate) fn text_in_approval_folder_choice(
+    out: &mut String,
+    from: &phone_approval::FolderChoice,
+) {
+    let phone_approval::FolderChoice {
+        chosen: its_chosen,
+        offered: its_offered,
+    } = from;
+    out.push_str("FolderChoice(");
+    out.push_str("chosen=");
+    text_in_cardwords_choice(out, its_chosen);
+    out.push_str(", offered=");
+    crate::examples::list(out, its_offered.iter(), |out, it| {
+        text_in_cardwords_choice(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_cardwords_choice(random: &mut Random) -> card_words::folders::Choice {
+    card_words::folders::Choice {
+        id: random.text(),
+        folder: random.text(),
+    }
+}
+
+pub(crate) fn text_in_cardwords_choice(out: &mut String, from: &card_words::folders::Choice) {
+    let card_words::folders::Choice {
+        id: its_id,
+        folder: its_folder,
+    } = from;
+    out.push_str("Choice(");
+    out.push_str("id=");
+    out.push_str(its_id);
+    out.push_str(", folder=");
+    out.push_str(its_folder);
+    out.push(')');
+}
+
 pub(crate) fn make_in_approval_only_decline(random: &mut Random) -> phone_approval::OnlyDecline {
     match random.variant("phone_approval::OnlyDecline", 9) {
         0 => phone_approval::OnlyDecline::NotBuilt,
@@ -18563,7 +20009,7 @@ pub(crate) fn text_in_approval_signed(out: &mut String, from: &phone_approval::S
 }
 
 pub(crate) fn make_in_signed_facts(random: &mut Random) -> phone_signed::Facts {
-    match random.variant("phone_signed::Facts", 6) {
+    match random.variant("phone_signed::Facts", 7) {
         0 => phone_signed::Facts::Permission(make_in_signed_permission(random)),
         1 => phone_signed::Facts::Permissions(
             random.some(|random| make_in_signed_permission(random)),
@@ -18571,7 +20017,8 @@ pub(crate) fn make_in_signed_facts(random: &mut Random) -> phone_signed::Facts {
         2 => phone_signed::Facts::Settings(make_in_signed_settings(random)),
         3 => phone_signed::Facts::Install(make_in_signed_install(random)),
         4 => phone_signed::Facts::SecretUse(make_in_signed_secret_use(random)),
-        _ => phone_signed::Facts::VaultAccess(make_in_signed_vault_access(random)),
+        5 => phone_signed::Facts::VaultAccess(make_in_signed_vault_access(random)),
+        _ => phone_signed::Facts::RecoveryTransfer(make_in_signed_recovery_transfer(random)),
     }
 }
 
@@ -18613,6 +20060,12 @@ pub(crate) fn text_in_signed_facts(out: &mut String, from: &phone_signed::Facts)
             out.push_str("VaultAccess(");
             out.push_str("vaultAccess=");
             text_in_signed_vault_access(out, its_vault_access);
+            out.push(')');
+        }
+        phone_signed::Facts::RecoveryTransfer(its_recovery_transfer) => {
+            out.push_str("RecoveryTransfer(");
+            out.push_str("recoveryTransfer=");
+            text_in_signed_recovery_transfer(out, its_recovery_transfer);
             out.push(')');
         }
     }
@@ -19903,7 +21356,7 @@ pub(crate) fn text_in_signed_use(out: &mut String, from: &phone_signed::Use) {
 }
 
 pub(crate) fn make_in_signed_wants(random: &mut Random) -> phone_signed::Wants {
-    match random.variant("phone_signed::Wants", 3) {
+    match random.variant("phone_signed::Wants", 4) {
         0 => phone_signed::Wants::Secret {
             name: random.text(),
             secret_version: random.text(),
@@ -19914,6 +21367,18 @@ pub(crate) fn make_in_signed_wants(random: &mut Random) -> phone_signed::Wants {
             secret_version: random.text(),
             user: random.text(),
             command: random.text(),
+            folder: random.text(),
+            purpose: random.text(),
+            expects: random.text(),
+            undoable: make_in_signed_undoable(random),
+        },
+        2 => phone_signed::Wants::Program {
+            name: random.text(),
+            secret_version: random.text(),
+            program: random.text(),
+            path: random.text(),
+            file: random.maybe(|random| random.text()),
+            argument_lines: random.some(|random| random.text()),
             folder: random.text(),
             purpose: random.text(),
             expects: random.text(),
@@ -19967,6 +21432,48 @@ pub(crate) fn text_in_signed_wants(out: &mut String, from: &phone_signed::Wants)
             out.push_str(its_user);
             out.push_str(", command=");
             out.push_str(its_command);
+            out.push_str(", folder=");
+            out.push_str(its_folder);
+            out.push_str(", purpose=");
+            out.push_str(its_purpose);
+            out.push_str(", expects=");
+            out.push_str(its_expects);
+            out.push_str(", undoable=");
+            text_in_signed_undoable(out, its_undoable);
+            out.push(')');
+        }
+        phone_signed::Wants::Program {
+            name: its_name,
+            secret_version: its_secret_version,
+            program: its_program,
+            path: its_path,
+            file: its_file,
+            argument_lines: its_argument_lines,
+            folder: its_folder,
+            purpose: its_purpose,
+            expects: its_expects,
+            undoable: its_undoable,
+        } => {
+            out.push_str("Program(");
+            out.push_str("name=");
+            out.push_str(its_name);
+            out.push_str(", secretVersion=");
+            out.push_str(its_secret_version);
+            out.push_str(", program=");
+            out.push_str(its_program);
+            out.push_str(", path=");
+            out.push_str(its_path);
+            out.push_str(", file=");
+            match its_file {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push_str(", argumentLines=");
+            crate::examples::list(out, its_argument_lines.iter(), |out, it| {
+                out.push_str(it);
+            });
             out.push_str(", folder=");
             out.push_str(its_folder);
             out.push_str(", purpose=");
@@ -20066,31 +21573,6 @@ pub(crate) fn text_in_signed_asker(out: &mut String, from: &phone_signed::Asker)
     out.push_str(", chatEpoch=");
     let _ = write!(out, "{}", *its_chat_epoch as i64);
     out.push(')');
-}
-
-pub(crate) fn make_in_signed_part(random: &mut Random) -> phone_signed::Part {
-    match random.variant("phone_signed::Part", 3) {
-        0 => phone_signed::Part::Itself,
-        1 => phone_signed::Part::Worker,
-        _ => phone_signed::Part::Other(random.text()),
-    }
-}
-
-pub(crate) fn text_in_signed_part(out: &mut String, from: &phone_signed::Part) {
-    match from {
-        phone_signed::Part::Itself => {
-            out.push_str("Itself");
-        }
-        phone_signed::Part::Worker => {
-            out.push_str("Worker");
-        }
-        phone_signed::Part::Other(its_word) => {
-            out.push_str("Other(");
-            out.push_str("word=");
-            out.push_str(its_word);
-            out.push(')');
-        }
-    }
 }
 
 pub(crate) fn make_in_signed_vault(random: &mut Random) -> phone_signed::Vault {
@@ -20266,6 +21748,151 @@ pub(crate) fn text_in_signed_vault_right(out: &mut String, from: &phone_signed::
             out.push_str("List");
         }
     }
+}
+
+pub(crate) fn make_in_signed_recovery_transfer(
+    random: &mut Random,
+) -> phone_signed::RecoveryTransfer {
+    phone_signed::RecoveryTransfer {
+        state: make_in_signed_transfer_state(random),
+        names: random.maybe(|random| make_in_signed_transfer_names(random)),
+        statement_sha256: random.maybe(|random| random.text()),
+        window: random.maybe(|random| (random.number(), random.number())),
+        end: random.maybe(|random| make_in_signed_transfer_end(random)),
+        listable: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_signed_recovery_transfer(
+    out: &mut String,
+    from: &phone_signed::RecoveryTransfer,
+) {
+    let phone_signed::RecoveryTransfer {
+        state: its_state,
+        names: its_names,
+        statement_sha256: its_statement_sha256,
+        window: its_window,
+        end: its_end,
+        listable: its_listable,
+    } = from;
+    out.push_str("RecoveryTransfer(");
+    out.push_str("state=");
+    text_in_signed_transfer_state(out, its_state);
+    out.push_str(", names=");
+    match its_names {
+        Some(it) => {
+            text_in_signed_transfer_names(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", statementSha256=");
+    match its_statement_sha256 {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", window=");
+    match its_window {
+        Some(it) => {
+            out.push('(');
+            let _ = write!(out, "{}", (&it.0));
+            out.push_str(", ");
+            let _ = write!(out, "{}", (&it.1));
+            out.push(')');
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", end=");
+    match its_end {
+        Some(it) => {
+            text_in_signed_transfer_end(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", listable=");
+    let _ = write!(out, "{}", its_listable);
+    out.push(')');
+}
+
+pub(crate) fn make_in_signed_transfer_state(random: &mut Random) -> phone_signed::TransferState {
+    match random.variant("phone_signed::TransferState", 5) {
+        0 => phone_signed::TransferState::Pending,
+        1 => phone_signed::TransferState::Answered,
+        2 => phone_signed::TransferState::Withdrawn,
+        3 => phone_signed::TransferState::Expired,
+        _ => phone_signed::TransferState::Unreadable,
+    }
+}
+
+pub(crate) fn text_in_signed_transfer_state(out: &mut String, from: &phone_signed::TransferState) {
+    match from {
+        phone_signed::TransferState::Pending => {
+            out.push_str("Pending");
+        }
+        phone_signed::TransferState::Answered => {
+            out.push_str("Answered");
+        }
+        phone_signed::TransferState::Withdrawn => {
+            out.push_str("Withdrawn");
+        }
+        phone_signed::TransferState::Expired => {
+            out.push_str("Expired");
+        }
+        phone_signed::TransferState::Unreadable => {
+            out.push_str("Unreadable");
+        }
+    }
+}
+
+pub(crate) fn make_in_signed_transfer_end(random: &mut Random) -> phone_signed::TransferEnd {
+    match random.variant("phone_signed::TransferEnd", 4) {
+        0 => phone_signed::TransferEnd::AllowedAtComputer {
+            envelope_sha256: random.text(),
+        },
+        1 => phone_signed::TransferEnd::Declined,
+        2 => phone_signed::TransferEnd::Withdrawn,
+        _ => phone_signed::TransferEnd::Expired,
+    }
+}
+
+pub(crate) fn text_in_signed_transfer_end(out: &mut String, from: &phone_signed::TransferEnd) {
+    match from {
+        phone_signed::TransferEnd::AllowedByDevice {
+            device: its_device,
+            envelope_sha256: its_envelope_sha256,
+        } => {
+            out.push_str("AllowedByDevice(");
+            out.push_str("device=");
+            text_in_signed_pairing(out, its_device);
+            out.push_str(", envelopeSha256=");
+            out.push_str(its_envelope_sha256);
+            out.push(')');
+        }
+        phone_signed::TransferEnd::AllowedAtComputer {
+            envelope_sha256: its_envelope_sha256,
+        } => {
+            out.push_str("AllowedAtComputer(");
+            out.push_str("envelopeSha256=");
+            out.push_str(its_envelope_sha256);
+            out.push(')');
+        }
+        phone_signed::TransferEnd::Declined => {
+            out.push_str("Declined");
+        }
+        phone_signed::TransferEnd::Withdrawn => {
+            out.push_str("Withdrawn");
+        }
+        phone_signed::TransferEnd::Expired => {
+            out.push_str("Expired");
+        }
+    }
+}
+
+// Only its own crate can make a phone_signed::Pairing.
+
+pub(crate) fn text_in_signed_pairing(out: &mut String, from: &phone_signed::Pairing) {
+    let _ = write!(out, "Pairing(text={})", from.as_str());
 }
 
 pub(crate) fn make_in_approval_says_itself(random: &mut Random) -> phone_approval::SaysItself {
@@ -20487,9 +22114,10 @@ pub(crate) fn text_in_approval_author(out: &mut String, from: &phone_approval::A
 }
 
 pub(crate) fn make_in_approval_no_does(random: &mut Random) -> phone_approval::NoDoes {
-    match random.variant("phone_approval::NoDoes", 3) {
+    match random.variant("phone_approval::NoDoes", 4) {
         0 => phone_approval::NoDoes::PutsBack,
         1 => phone_approval::NoDoes::LeavesTheFile,
+        2 => phone_approval::NoDoes::NotSaid,
         _ => phone_approval::NoDoes::NotKnown,
     }
 }
@@ -20501,6 +22129,9 @@ pub(crate) fn text_in_approval_no_does(out: &mut String, from: &phone_approval::
         }
         phone_approval::NoDoes::LeavesTheFile => {
             out.push_str("LeavesTheFile");
+        }
+        phone_approval::NoDoes::NotSaid => {
+            out.push_str("NotSaid");
         }
         phone_approval::NoDoes::NotKnown => {
             out.push_str("NotKnown");
@@ -20791,8 +22422,26 @@ pub(crate) fn text_in_approval_vault_place(out: &mut String, from: &phone_approv
     out.push(')');
 }
 
+pub(crate) fn make_in_approvalstanding_note(random: &mut Random) -> approval_standing::Note {
+    match random.variant("approval_standing::Note", 2) {
+        0 => approval_standing::Note::Waits,
+        _ => approval_standing::Note::NotListed,
+    }
+}
+
+pub(crate) fn text_in_approvalstanding_note(out: &mut String, from: &approval_standing::Note) {
+    match from {
+        approval_standing::Note::Waits => {
+            out.push_str("Waits");
+        }
+        approval_standing::Note::NotListed => {
+            out.push_str("NotListed");
+        }
+    }
+}
+
 pub(crate) fn make_in_approval_line(random: &mut Random) -> phone_approval::Line {
-    match random.variant("phone_approval::Line", 13) {
+    match random.variant("phone_approval::Line", 14) {
         0 => phone_approval::Line::Changed,
         1 => phone_approval::Line::ChoicesGone {
             names: random.some(|random| make_in_approval_card_text(random)),
@@ -20808,8 +22457,9 @@ pub(crate) fn make_in_approval_line(random: &mut Random) -> phone_approval::Line
         7 => phone_approval::Line::NoCheck(make_in_approval_no_check(random)),
         8 => phone_approval::Line::NotOffered,
         9 => phone_approval::Line::PhoneNotAccepted,
-        10 => phone_approval::Line::NotAnswered,
-        11 => phone_approval::Line::NotSent,
+        10 => phone_approval::Line::YesNotAccepted,
+        11 => phone_approval::Line::NotAnswered,
+        12 => phone_approval::Line::NotSent,
         _ => phone_approval::Line::Signed(make_in_approval_signed_line(random)),
     }
 }
@@ -20863,6 +22513,9 @@ pub(crate) fn text_in_approval_line(out: &mut String, from: &phone_approval::Lin
         }
         phone_approval::Line::PhoneNotAccepted => {
             out.push_str("PhoneNotAccepted");
+        }
+        phone_approval::Line::YesNotAccepted => {
+            out.push_str("YesNotAccepted");
         }
         phone_approval::Line::NotAnswered => {
             out.push_str("NotAnswered");
@@ -21072,6 +22725,7 @@ pub(crate) fn make_in_approvalwords_shown(random: &mut Random) -> approval_words
         settled: random.maybe(|random| make_in_approvalwords_settled_words(random)),
         line: random.maybe(|random| make_in_sentences_sentence(random)),
         question: random.maybe(|random| make_in_approvalwords_heading(random)),
+        left_out: make_in_approvalwords_left_out(random),
         end: random.maybe(|random| make_in_sentences_sentence(random)),
         continue_until: random.maybe(|random| make_in_sentences_sentence(random)),
         silence: random.maybe(|random| make_in_sentences_sentence(random)),
@@ -21085,9 +22739,11 @@ pub(crate) fn make_in_approvalwords_shown(random: &mut Random) -> approval_words
         to_read: random.maybe(|random| make_in_approvalwords_text_words(random)),
         programs: random.maybe(|random| make_in_approvalwords_program_words(random)),
         options: random.some(|random| make_in_approvalwords_option_words(random)),
+        folder_choice: random.maybe(|random| make_in_approvalwords_folder_words(random)),
         only_decline: random.maybe(|random| make_in_sentences_sentence(random)),
         danger: random.maybe(|random| make_in_approvalwords_heading(random)),
         signed: random.maybe(|random| make_in_approvalwords_signed_words(random)),
+        key_note: random.maybe(|random| make_in_approvalwords_note_words(random)),
         try_again: random.maybe(|random| make_in_sentences_sentence(random)),
         send_again: random.maybe(|random| make_in_sentences_sentence(random)),
         open_permissions: random.maybe(|random| make_in_sentences_sentence(random)),
@@ -21102,6 +22758,7 @@ pub(crate) fn text_in_approvalwords_shown(out: &mut String, from: &approval_word
         settled: its_settled,
         line: its_line,
         question: its_question,
+        left_out: its_left_out,
         end: its_end,
         continue_until: its_continue_until,
         silence: its_silence,
@@ -21115,9 +22772,11 @@ pub(crate) fn text_in_approvalwords_shown(out: &mut String, from: &approval_word
         to_read: its_to_read,
         programs: its_programs,
         options: its_options,
+        folder_choice: its_folder_choice,
         only_decline: its_only_decline,
         danger: its_danger,
         signed: its_signed,
+        key_note: its_key_note,
         try_again: its_try_again,
         send_again: its_send_again,
         open_permissions: its_open_permissions,
@@ -21163,6 +22822,8 @@ pub(crate) fn text_in_approvalwords_shown(out: &mut String, from: &approval_word
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", leftOut=");
+    text_in_approvalwords_left_out(out, its_left_out);
     out.push_str(", end=");
     match its_end {
         Some(it) => {
@@ -21240,6 +22901,13 @@ pub(crate) fn text_in_approvalwords_shown(out: &mut String, from: &approval_word
     crate::examples::list(out, its_options.iter(), |out, it| {
         text_in_approvalwords_option_words(out, it);
     });
+    out.push_str(", folderChoice=");
+    match its_folder_choice {
+        Some(it) => {
+            text_in_approvalwords_folder_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", onlyDecline=");
     match its_only_decline {
         Some(it) => {
@@ -21258,6 +22926,13 @@ pub(crate) fn text_in_approvalwords_shown(out: &mut String, from: &approval_word
     match its_signed {
         Some(it) => {
             text_in_approvalwords_signed_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", keyNote=");
+    match its_key_note {
+        Some(it) => {
+            text_in_approvalwords_note_words(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -21291,7 +22966,6 @@ pub(crate) fn make_in_approvalwords_head(random: &mut Random) -> approval_words:
         work: random.maybe(|random| make_in_sentences_sentence(random)),
         place: make_in_sentences_sentence(random),
         asked_on: random.maybe(|random| make_in_sentences_sentence(random)),
-        calls_itself: random.maybe(|random| make_in_sentences_sentence(random)),
         filed_by: random.maybe(|random| make_in_sentences_sentence(random)),
     }
 }
@@ -21302,7 +22976,6 @@ pub(crate) fn text_in_approvalwords_head(out: &mut String, from: &approval_words
         work: its_work,
         place: its_place,
         asked_on: its_asked_on,
-        calls_itself: its_calls_itself,
         filed_by: its_filed_by,
     } = from;
     out.push_str("Head(");
@@ -21319,13 +22992,6 @@ pub(crate) fn text_in_approvalwords_head(out: &mut String, from: &approval_words
     text_in_sentences_sentence(out, its_place);
     out.push_str(", askedOn=");
     match its_asked_on {
-        Some(it) => {
-            text_in_sentences_sentence(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", callsItself=");
-    match its_calls_itself {
         Some(it) => {
             text_in_sentences_sentence(out, it);
         }
@@ -21422,6 +23088,51 @@ pub(crate) fn text_in_approvalwords_settled_words(
     match its_open_newer {
         Some(it) => {
             text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_approvalwords_left_out(random: &mut Random) -> approval_words::LeftOut {
+    approval_words::LeftOut {
+        heading: random.maybe(|random| make_in_sentences_sentence(random)),
+        command: random.maybe(|random| random.text()),
+        paths: random.some(|random| random.text()),
+        pattern: random.maybe(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_in_approvalwords_left_out(out: &mut String, from: &approval_words::LeftOut) {
+    let approval_words::LeftOut {
+        heading: its_heading,
+        command: its_command,
+        paths: its_paths,
+        pattern: its_pattern,
+    } = from;
+    out.push_str("LeftOut(");
+    out.push_str("heading=");
+    match its_heading {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", command=");
+    match its_command {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", paths=");
+    crate::examples::list(out, its_paths.iter(), |out, it| {
+        out.push_str(it);
+    });
+    out.push_str(", pattern=");
+    match its_pattern {
+        Some(it) => {
+            out.push_str(it);
         }
         _ => out.push_str("null"),
     }
@@ -21951,6 +23662,7 @@ pub(crate) fn make_in_approvalwords_text_words(random: &mut Random) -> approval_
     approval_words::TextWords {
         label: make_in_sentences_sentence(random),
         status: random.maybe(|random| make_in_sentences_sentence(random)),
+        notes: random.some(|random| make_in_sentences_sentence(random)),
     }
 }
 
@@ -21958,6 +23670,7 @@ pub(crate) fn text_in_approvalwords_text_words(out: &mut String, from: &approval
     let approval_words::TextWords {
         label: its_label,
         status: its_status,
+        notes: its_notes,
     } = from;
     out.push_str("TextWords(");
     out.push_str("label=");
@@ -21969,6 +23682,10 @@ pub(crate) fn text_in_approvalwords_text_words(out: &mut String, from: &approval
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", notes=");
+    crate::examples::list(out, its_notes.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
     out.push(')');
 }
 
@@ -22023,6 +23740,7 @@ pub(crate) fn make_in_approvalwords_option_words(
     random: &mut Random,
 ) -> approval_words::OptionWords {
     approval_words::OptionWords {
+        in_folder_choice: random.yes(),
         title: random.maybe(|random| make_in_sentences_sentence(random)),
         hint: random.maybe(|random| make_in_sentences_sentence(random)),
         pale: random.maybe(|random| make_in_sentences_sentence(random)),
@@ -22037,6 +23755,7 @@ pub(crate) fn text_in_approvalwords_option_words(
     from: &approval_words::OptionWords,
 ) {
     let approval_words::OptionWords {
+        in_folder_choice: its_in_folder_choice,
         title: its_title,
         hint: its_hint,
         pale: its_pale,
@@ -22045,7 +23764,9 @@ pub(crate) fn text_in_approvalwords_option_words(
         permission: its_permission,
     } = from;
     out.push_str("OptionWords(");
-    out.push_str("title=");
+    out.push_str("inFolderChoice=");
+    let _ = write!(out, "{}", its_in_folder_choice);
+    out.push_str(", title=");
     match its_title {
         Some(it) => {
             text_in_sentences_sentence(out, it);
@@ -22090,6 +23811,85 @@ pub(crate) fn text_in_approvalwords_option_words(
     out.push(')');
 }
 
+pub(crate) fn make_in_approvalwords_folder_words(
+    random: &mut Random,
+) -> approval_words::FolderWords {
+    approval_words::FolderWords {
+        title: make_in_sentences_sentence(random),
+        parts: random.some(|random| make_in_approvalwords_folder_part(random)),
+        covers: make_in_sentences_sentence(random),
+        button: make_in_sentences_sentence(random),
+        option: random.text(),
+    }
+}
+
+pub(crate) fn text_in_approvalwords_folder_words(
+    out: &mut String,
+    from: &approval_words::FolderWords,
+) {
+    let approval_words::FolderWords {
+        title: its_title,
+        parts: its_parts,
+        covers: its_covers,
+        button: its_button,
+        option: its_option,
+    } = from;
+    out.push_str("FolderWords(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", parts=");
+    crate::examples::list(out, its_parts.iter(), |out, it| {
+        text_in_approvalwords_folder_part(out, it);
+    });
+    out.push_str(", covers=");
+    text_in_sentences_sentence(out, its_covers);
+    out.push_str(", button=");
+    text_in_sentences_sentence(out, its_button);
+    out.push_str(", option=");
+    out.push_str(its_option);
+    out.push(')');
+}
+
+pub(crate) fn make_in_approvalwords_folder_part(random: &mut Random) -> approval_words::FolderPart {
+    approval_words::FolderPart {
+        name: random.text(),
+        folder: random.text(),
+        option: random.maybe(|random| random.text()),
+        is_chosen: random.yes(),
+        is_on_path: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_approvalwords_folder_part(
+    out: &mut String,
+    from: &approval_words::FolderPart,
+) {
+    let approval_words::FolderPart {
+        name: its_name,
+        folder: its_folder,
+        option: its_option,
+        is_chosen: its_is_chosen,
+        is_on_path: its_is_on_path,
+    } = from;
+    out.push_str("FolderPart(");
+    out.push_str("name=");
+    out.push_str(its_name);
+    out.push_str(", folder=");
+    out.push_str(its_folder);
+    out.push_str(", option=");
+    match its_option {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", isChosen=");
+    let _ = write!(out, "{}", its_is_chosen);
+    out.push_str(", isOnPath=");
+    let _ = write!(out, "{}", its_is_on_path);
+    out.push(')');
+}
+
 pub(crate) fn make_in_approvalwords_signed_words(
     random: &mut Random,
 ) -> approval_words::SignedWords {
@@ -22109,6 +23909,7 @@ pub(crate) fn make_in_approvalwords_signed_words(
         settings: random.maybe(|random| make_in_approvalwords_settings_words(random)),
         install: random.maybe(|random| make_in_approvalwords_install_words(random)),
         vault: random.maybe(|random| make_in_approvalwords_vault_words(random)),
+        transfer: random.maybe(|random| make_in_approvalwords_recovery_transfer_words(random)),
     }
 }
 
@@ -22132,6 +23933,7 @@ pub(crate) fn text_in_approvalwords_signed_words(
         settings: its_settings,
         install: its_install,
         vault: its_vault,
+        transfer: its_transfer,
     } = from;
     out.push_str("SignedWords(");
     out.push_str("question=");
@@ -22222,6 +24024,13 @@ pub(crate) fn text_in_approvalwords_signed_words(
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", transfer=");
+    match its_transfer {
+        Some(it) => {
+            text_in_approvalwords_recovery_transfer_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -22237,6 +24046,7 @@ pub(crate) fn make_in_approvalwords_request_words(
         expects: random.maybe(|random| make_in_sentences_sentence(random)),
         asked_from: random.maybe(|random| make_in_sentences_sentence(random)),
         signs_in: random.maybe(|random| make_in_sentences_sentence(random)),
+        program: random.maybe(|random| make_in_approvalwords_request_program_words(random)),
     }
 }
 
@@ -22253,6 +24063,7 @@ pub(crate) fn text_in_approvalwords_request_words(
         expects: its_expects,
         asked_from: its_asked_from,
         signs_in: its_signs_in,
+        program: its_program,
     } = from;
     out.push_str("RequestWords(");
     out.push_str("unreadable=");
@@ -22311,6 +24122,13 @@ pub(crate) fn text_in_approvalwords_request_words(
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", program=");
+    match its_program {
+        Some(it) => {
+            text_in_approvalwords_request_program_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -22341,6 +24159,47 @@ pub(crate) fn text_in_approvalwords_destination_words(
         }
         _ => out.push_str("null"),
     }
+    out.push(')');
+}
+
+pub(crate) fn make_in_approvalwords_request_program_words(
+    random: &mut Random,
+) -> approval_words::RequestProgramWords {
+    approval_words::RequestProgramWords {
+        path: make_in_sentences_sentence(random),
+        file: make_in_sentences_sentence(random),
+        arguments: make_in_sentences_sentence(random),
+        folder: make_in_sentences_sentence(random),
+        computer: make_in_sentences_sentence(random),
+        computer_name: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_approvalwords_request_program_words(
+    out: &mut String,
+    from: &approval_words::RequestProgramWords,
+) {
+    let approval_words::RequestProgramWords {
+        path: its_path,
+        file: its_file,
+        arguments: its_arguments,
+        folder: its_folder,
+        computer: its_computer,
+        computer_name: its_computer_name,
+    } = from;
+    out.push_str("RequestProgramWords(");
+    out.push_str("path=");
+    text_in_sentences_sentence(out, its_path);
+    out.push_str(", file=");
+    text_in_sentences_sentence(out, its_file);
+    out.push_str(", arguments=");
+    text_in_sentences_sentence(out, its_arguments);
+    out.push_str(", folder=");
+    text_in_sentences_sentence(out, its_folder);
+    out.push_str(", computer=");
+    text_in_sentences_sentence(out, its_computer);
+    out.push_str(", computerName=");
+    text_in_sentences_sentence(out, its_computer_name);
     out.push(')');
 }
 
@@ -22403,6 +24262,7 @@ pub(crate) fn make_in_approvalwords_permission_row(
         unnamed: random.maybe(|random| make_in_sentences_sentence(random)),
         resource: random.maybe(|random| make_in_sentences_sentence(random)),
         effects: random.some(|random| make_in_sentences_sentence(random)),
+        abilities: random.some::<_, Vec<_>>(|random| random.maybe(make_in_sentences_sentence)),
         methods: random.maybe(|random| make_in_sentences_sentence(random)),
         destination: random.maybe(|random| make_in_approvalwords_destination_words(random)),
         signs_in: random.maybe(|random| make_in_sentences_sentence(random)),
@@ -22419,6 +24279,7 @@ pub(crate) fn text_in_approvalwords_permission_row(
         unnamed: its_unnamed,
         resource: its_resource,
         effects: its_effects,
+        abilities: its_abilities,
         methods: its_methods,
         destination: its_destination,
         signs_in: its_signs_in,
@@ -22446,6 +24307,13 @@ pub(crate) fn text_in_approvalwords_permission_row(
     crate::examples::list(out, its_effects.iter(), |out, it| {
         text_in_sentences_sentence(out, it);
     });
+    out.push_str(", abilities=");
+    {
+        let crossing = crate::shown::approval_sentence_slots(its_abilities);
+        crate::examples::list(out, (&crossing).iter(), |out, it| {
+            text_approval_sentence_slot(out, it);
+        });
+    }
     out.push_str(", methods=");
     match its_methods {
         Some(it) => {
@@ -22474,6 +24342,12 @@ pub(crate) fn make_in_approvalwords_settings_words(
     random: &mut Random,
 ) -> approval_words::SettingsWords {
     approval_words::SettingsWords {
+        before_and_after: random.maybe(|random| {
+            (
+                make_in_sentences_sentence(random),
+                make_in_sentences_sentence(random),
+            )
+        }),
         changes: random.some(|random| make_in_approvalwords_change_words(random)),
         exact: random.maybe(|random| make_in_sentences_sentence(random)),
         safety: random.maybe(|random| {
@@ -22513,6 +24387,7 @@ pub(crate) fn text_in_approvalwords_settings_words(
     from: &approval_words::SettingsWords,
 ) {
     let approval_words::SettingsWords {
+        before_and_after: its_before_and_after,
         changes: its_changes,
         exact: its_exact,
         safety: its_safety,
@@ -22531,7 +24406,18 @@ pub(crate) fn text_in_approvalwords_settings_words(
         no_note: its_no_note,
     } = from;
     out.push_str("SettingsWords(");
-    out.push_str("changes=");
+    out.push_str("beforeAndAfter=");
+    match its_before_and_after {
+        Some(it) => {
+            out.push('(');
+            text_in_sentences_sentence(out, (&it.0));
+            out.push_str(", ");
+            text_in_sentences_sentence(out, (&it.1));
+            out.push(')');
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", changes=");
     crate::examples::list(out, its_changes.iter(), |out, it| {
         text_in_approvalwords_change_words(out, it);
     });
@@ -22644,6 +24530,9 @@ pub(crate) fn make_in_approvalwords_change_words(
 ) -> approval_words::ChangeWords {
     approval_words::ChangeWords {
         module: random.maybe(|random| make_in_sentences_sentence(random)),
+        title: random.maybe(|random| make_in_sentences_sentence(random)),
+        from: random.maybe(|random| make_in_sentences_sentence(random)),
+        to: random.maybe(|random| make_in_sentences_sentence(random)),
         values: random.maybe(|random| {
             (
                 make_in_approvalwords_setting_value(random),
@@ -22668,6 +24557,9 @@ pub(crate) fn text_in_approvalwords_change_words(
 ) {
     let approval_words::ChangeWords {
         module: its_module,
+        title: its_title,
+        from: its_from,
+        to: its_to,
         values: its_values,
         sources: its_sources,
         applies: its_applies,
@@ -22677,6 +24569,27 @@ pub(crate) fn text_in_approvalwords_change_words(
     out.push_str("ChangeWords(");
     out.push_str("module=");
     match its_module {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", title=");
+    match its_title {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", from=");
+    match its_from {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", to=");
+    match its_to {
         Some(it) => {
             text_in_sentences_sentence(out, it);
         }
@@ -23145,6 +25058,88 @@ pub(crate) fn text_in_approvalwords_vault_words(
     }
     out.push_str(", lasts=");
     text_in_sentences_sentence(out, its_lasts);
+    out.push(')');
+}
+
+pub(crate) fn make_in_approvalwords_recovery_transfer_words(
+    random: &mut Random,
+) -> approval_words::RecoveryTransferWords {
+    approval_words::RecoveryTransferWords {
+        title: make_in_sentences_sentence(random),
+        rows: std::array::from_fn(|_| make_in_approvalwords_heading(random)),
+    }
+}
+
+pub(crate) fn text_in_approvalwords_recovery_transfer_words(
+    out: &mut String,
+    from: &approval_words::RecoveryTransferWords,
+) {
+    let approval_words::RecoveryTransferWords {
+        title: its_title,
+        rows: its_rows,
+    } = from;
+    out.push_str("RecoveryTransferWords(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_approvalwords_heading(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_approvalwords_note_words(
+    random: &mut Random,
+) -> approval_words::standing::NoteWords {
+    approval_words::standing::NoteWords {
+        note: make_in_approvalwords_heading(random),
+        open_computer: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_approvalwords_note_words(
+    out: &mut String,
+    from: &approval_words::standing::NoteWords,
+) {
+    let approval_words::standing::NoteWords {
+        note: its_note,
+        open_computer: its_open_computer,
+    } = from;
+    out.push_str("NoteWords(");
+    out.push_str("note=");
+    text_in_approvalwords_heading(out, its_note);
+    out.push_str(", openComputer=");
+    match its_open_computer {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_approvalwords_vault_hold_words(
+    random: &mut Random,
+) -> approval_words::standing::VaultWords {
+    approval_words::standing::VaultWords {
+        text: make_in_sentences_sentence(random),
+        command: random.text(),
+    }
+}
+
+pub(crate) fn text_in_approvalwords_vault_hold_words(
+    out: &mut String,
+    from: &approval_words::standing::VaultWords,
+) {
+    let approval_words::standing::VaultWords {
+        text: its_text,
+        command: its_command,
+    } = from;
+    out.push_str("VaultHoldWords(");
+    out.push_str("text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", command=");
+    out.push_str(its_command);
     out.push(')');
 }
 
@@ -24688,6 +26683,7 @@ pub(crate) fn make_document_news(random: &mut Random) -> phone_core::DocumentNew
         number: (random.number() as u64),
         is_whole: random.yes(),
         page: make_in_documents_page(random),
+        folder: random.maybe(|random| random.text()),
         offers: random.maybe(|random| make_offers(random)),
         copy: make_copy_is(random),
         text: random.maybe(|random| make_document_text(random)),
@@ -24700,6 +26696,7 @@ pub(crate) fn text_document_news(out: &mut String, from: &phone_core::DocumentNe
         number: its_number,
         is_whole: its_is_whole,
         page: its_page,
+        folder: its_folder,
         offers: its_offers,
         copy: its_copy,
         text: its_text,
@@ -24712,6 +26709,13 @@ pub(crate) fn text_document_news(out: &mut String, from: &phone_core::DocumentNe
     let _ = write!(out, "{}", its_is_whole);
     out.push_str(", page=");
     text_in_documents_page(out, its_page);
+    out.push_str(", folder=");
+    match its_folder {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", offers=");
     match its_offers {
         Some(it) => {
@@ -25670,6 +27674,7 @@ pub(crate) fn make_text_stands(random: &mut Random) -> phone_core::TextStands {
             count: (random.number() as u64),
             section: make_part(random),
             line: random.maybe(|random| (random.number() as u64)),
+            has_changed: random.yes(),
         },
         2 => phone_core::TextStands::Blocks {
             count: (random.number() as u64),
@@ -25691,6 +27696,7 @@ pub(crate) fn text_text_stands(out: &mut String, from: &phone_core::TextStands) 
             count: its_count,
             section: its_section,
             line: its_line,
+            has_changed: its_has_changed,
         } => {
             out.push_str("Lines(");
             out.push_str("count=");
@@ -25704,6 +27710,8 @@ pub(crate) fn text_text_stands(out: &mut String, from: &phone_core::TextStands) 
                 }
                 _ => out.push_str("null"),
             }
+            out.push_str(", hasChanged=");
+            let _ = write!(out, "{}", its_has_changed);
             out.push(')');
         }
         phone_core::TextStands::Blocks { count: its_count } => {
@@ -25948,6 +27956,8 @@ pub(crate) fn make_account_facts(random: &mut Random) -> phone_core::AccountFact
         offers_deletion: random.yes(),
         arrival: random.maybe(|random| make_in_devices_arrival(random)),
         approvals: make_in_devices_approvals(random),
+        setup_request: random.maybe(|random| make_setup_request(random)),
+        setup_visit: random.maybe(|random| (random.number() as u64)),
     }
 }
 
@@ -25960,6 +27970,8 @@ pub(crate) fn text_account_facts(out: &mut String, from: &phone_core::AccountFac
         offers_deletion: its_offers_deletion,
         arrival: its_arrival,
         approvals: its_approvals,
+        setup_request: its_setup_request,
+        setup_visit: its_setup_visit,
     } = from;
     out.push_str("AccountFacts(");
     out.push_str("section=");
@@ -26000,6 +28012,20 @@ pub(crate) fn text_account_facts(out: &mut String, from: &phone_core::AccountFac
     }
     out.push_str(", approvals=");
     text_in_devices_approvals(out, its_approvals);
+    out.push_str(", setupRequest=");
+    match its_setup_request {
+        Some(it) => {
+            text_setup_request(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", setupVisit=");
+    match its_setup_visit {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -26034,13 +28060,14 @@ pub(crate) fn text_in_devices_section(out: &mut String, from: &phone_devices::Se
 }
 
 pub(crate) fn make_in_devices_row(random: &mut Random) -> phone_devices::Row {
-    match random.variant("phone_devices::Row", 3) {
+    match random.variant("phone_devices::Row", 4) {
         0 => phone_devices::Row::Deletion,
         1 => phone_devices::Row::Card(make_in_devices_card_row(random)),
-        _ => phone_devices::Row::Unreadable {
+        2 => phone_devices::Row::Unreadable {
             kind: make_in_devices_kind(random),
             id: random.maybe(|random| random.text()),
         },
+        _ => phone_devices::Row::Addition(make_in_devices_addition_row(random)),
     }
 }
 
@@ -26069,6 +28096,12 @@ pub(crate) fn text_in_devices_row(out: &mut String, from: &phone_devices::Row) {
                 }
                 _ => out.push_str("null"),
             }
+            out.push(')');
+        }
+        phone_devices::Row::Addition(its_addition_row) => {
+            out.push_str("Addition(");
+            out.push_str("additionRow=");
+            text_in_devices_addition_row(out, its_addition_row);
             out.push(')');
         }
     }
@@ -26263,6 +28296,25 @@ pub(crate) fn text_in_devices_then(out: &mut String, from: &phone_devices::Then)
     }
 }
 
+pub(crate) fn make_in_devices_addition_row(random: &mut Random) -> phone_devices::AdditionRow {
+    phone_devices::AdditionRow {
+        life: (random.number() as u64),
+        title: make_in_sentences_sentence(random),
+        text: make_in_sentences_sentence(random),
+        name: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_devices_addition_row(out: &mut String, from: &phone_devices::AdditionRow) {
+    let phone_devices::AdditionRow {
+        life: its_life,
+        title: its_title,
+        text: its_text,
+        name: its_name,
+    } = from;
+    out.push_str("AdditionRow(..)");
+}
+
 pub(crate) fn make_in_devices_check(random: &mut Random) -> phone_devices::Check {
     match random.variant("phone_devices::Check", 4) {
         0 => phone_devices::Check::NotYet,
@@ -26443,32 +28495,6 @@ pub(crate) fn text_in_devices_sign_in(out: &mut String, from: &phone_devices::Si
         }
         phone_devices::SignIn::NotRecorded => {
             out.push_str("NotRecorded");
-        }
-    }
-}
-
-pub(crate) fn make_in_devices_system(random: &mut Random) -> phone_devices::System {
-    match random.variant("phone_devices::System", 4) {
-        0 => phone_devices::System::MacOs,
-        1 => phone_devices::System::Linux,
-        2 => phone_devices::System::Windows,
-        _ => phone_devices::System::Android,
-    }
-}
-
-pub(crate) fn text_in_devices_system(out: &mut String, from: &phone_devices::System) {
-    match from {
-        phone_devices::System::MacOs => {
-            out.push_str("MacOs");
-        }
-        phone_devices::System::Linux => {
-            out.push_str("Linux");
-        }
-        phone_devices::System::Windows => {
-            out.push_str("Windows");
-        }
-        phone_devices::System::Android => {
-            out.push_str("Android");
         }
     }
 }
@@ -27444,6 +29470,26 @@ pub(crate) fn text_in_devices_arrival(out: &mut String, from: &phone_devices::Ar
     }
 }
 
+pub(crate) fn make_setup_request(random: &mut Random) -> phone_core::SetupRequest {
+    phone_core::SetupRequest {
+        card: make_in_devices_card_id(random),
+        handle: (random.number() as u64),
+    }
+}
+
+pub(crate) fn text_setup_request(out: &mut String, from: &phone_core::SetupRequest) {
+    let phone_core::SetupRequest {
+        card: its_card,
+        handle: its_handle,
+    } = from;
+    out.push_str("SetupRequest(");
+    out.push_str("card=");
+    text_in_devices_card_id(out, its_card);
+    out.push_str(", handle=");
+    let _ = write!(out, "{}", *its_handle as i64);
+    out.push(')');
+}
+
 pub(crate) fn make_in_chat_batch(random: &mut Random) -> phone_chat::Batch {
     phone_chat::Batch {
         page: random.text(),
@@ -28180,14 +30226,21 @@ pub(crate) fn make_in_chat_own(random: &mut Random) -> phone_chat::Own {
         text: random.text(),
         quote: random.maybe(|random| random.text()),
         files: random.some(|random| make_in_chat_file(random)),
-        state: make_in_outbox_state(random),
-        refused_by: random.maybe(|random| make_in_outbox_address(random)),
+        standing: make_in_causes_message_standing(random),
+        help_on: random.maybe(|random| make_other_computer_key(random)),
+        program_card: random.maybe(|random| make_in_chat_program_card(random)),
         taking_back: random.maybe(|random| make_in_outbox_taking_back(random)),
         shows_state: random.yes(),
         account_wait: random.maybe(|random| random.text()),
-        offers: make_in_outbox_offers(random),
+        shows_wait_strip: random.yes(),
+        shows_wait_summary: random.yes(),
+        take_back_first: random.yes(),
+        finish_edit: random.yes(),
+        edit_first: random.yes(),
+        warn_two_copies: random.yes(),
         offers_models: random.yes(),
         time: random.text(),
+        state: chat_outbox::State::OnItsWay,
     }
 }
 
@@ -28197,14 +30250,21 @@ pub(crate) fn text_in_chat_own(out: &mut String, from: &phone_chat::Own) {
         text: its_text,
         quote: its_quote,
         files: its_files,
-        state: its_state,
-        refused_by: its_refused_by,
+        standing: its_standing,
+        help_on: its_help_on,
+        program_card: its_program_card,
         taking_back: its_taking_back,
         shows_state: its_shows_state,
         account_wait: its_account_wait,
-        offers: its_offers,
+        shows_wait_strip: its_shows_wait_strip,
+        shows_wait_summary: its_shows_wait_summary,
+        take_back_first: its_take_back_first,
+        finish_edit: its_finish_edit,
+        edit_first: its_edit_first,
+        warn_two_copies: its_warn_two_copies,
         offers_models: its_offers_models,
         time: its_time,
+        ..
     } = from;
     out.push_str("Own(");
     out.push_str("id=");
@@ -28222,12 +30282,19 @@ pub(crate) fn text_in_chat_own(out: &mut String, from: &phone_chat::Own) {
     crate::examples::list(out, its_files.iter(), |out, it| {
         text_in_chat_file(out, it);
     });
-    out.push_str(", state=");
-    text_in_outbox_state(out, its_state);
-    out.push_str(", refusedBy=");
-    match its_refused_by {
+    out.push_str(", standing=");
+    text_in_causes_message_standing(out, its_standing);
+    out.push_str(", helpOn=");
+    match its_help_on {
         Some(it) => {
-            text_in_outbox_address(out, it);
+            text_other_computer_key(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", programCard=");
+    match its_program_card {
+        Some(it) => {
+            text_in_chat_program_card(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -28247,13 +30314,81 @@ pub(crate) fn text_in_chat_own(out: &mut String, from: &phone_chat::Own) {
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", offers=");
-    text_in_outbox_offers(out, its_offers);
+    out.push_str(", showsWaitStrip=");
+    let _ = write!(out, "{}", its_shows_wait_strip);
+    out.push_str(", showsWaitSummary=");
+    let _ = write!(out, "{}", its_shows_wait_summary);
+    out.push_str(", takeBackFirst=");
+    let _ = write!(out, "{}", its_take_back_first);
+    out.push_str(", finishEdit=");
+    let _ = write!(out, "{}", its_finish_edit);
+    out.push_str(", editFirst=");
+    let _ = write!(out, "{}", its_edit_first);
+    out.push_str(", warnTwoCopies=");
+    let _ = write!(out, "{}", its_warn_two_copies);
     out.push_str(", offersModels=");
     let _ = write!(out, "{}", its_offers_models);
     out.push_str(", time=");
     out.push_str(its_time);
     out.push(')');
+}
+
+pub(crate) fn make_in_chat_program_card(random: &mut Random) -> phone_chat::ProgramCard {
+    phone_chat::ProgramCard {
+        computer: make_other_computer_key(random),
+        program: random.maybe(|random| random.text()),
+        harness: random.text(),
+        is_broken: random.yes(),
+        since: random.number(),
+    }
+}
+
+pub(crate) fn text_in_chat_program_card(out: &mut String, from: &phone_chat::ProgramCard) {
+    let phone_chat::ProgramCard {
+        computer: its_computer,
+        program: its_program,
+        harness: its_harness,
+        is_broken: its_is_broken,
+        since: its_since,
+    } = from;
+    out.push_str("ProgramCard(");
+    out.push_str("computer=");
+    text_other_computer_key(out, its_computer);
+    out.push_str(", program=");
+    {
+        let crossing = (its_program).as_deref().map(phone_programs::Program::named);
+        match (&crossing) {
+            Some(it) => {
+                text_in_programs_program(out, it);
+            }
+            _ => out.push_str("null"),
+        }
+    }
+    out.push_str(", harness=");
+    out.push_str(its_harness);
+    out.push_str(", isBroken=");
+    let _ = write!(out, "{}", its_is_broken);
+    out.push_str(", since=");
+    let _ = write!(out, "{}", its_since);
+    out.push(')');
+}
+
+pub(crate) fn make_in_outbox_taking_back(random: &mut Random) -> chat_outbox::TakingBack {
+    match random.variant("chat_outbox::TakingBack", 2) {
+        0 => chat_outbox::TakingBack::Edit,
+        _ => chat_outbox::TakingBack::Delete,
+    }
+}
+
+pub(crate) fn text_in_outbox_taking_back(out: &mut String, from: &chat_outbox::TakingBack) {
+    match from {
+        chat_outbox::TakingBack::Edit => {
+            out.push_str("Edit");
+        }
+        chat_outbox::TakingBack::Delete => {
+            out.push_str("Delete");
+        }
+    }
 }
 
 pub(crate) fn make_in_chat_words(random: &mut Random) -> phone_chat::Words {
@@ -29900,12 +32035,16 @@ pub(crate) fn text_in_display_look(out: &mut String, from: &phone_display::Look)
 }
 
 pub(crate) fn make_in_display_opens(random: &mut Random) -> phone_display::Opens {
-    match random.variant("phone_display::Opens", 5) {
+    match random.variant("phone_display::Opens", 6) {
         0 => phone_display::Opens::Question(random.text()),
         1 => phone_display::Opens::Artifact(random.text()),
         2 => phone_display::Opens::Work(random.text()),
         3 => phone_display::Opens::Fonso(random.text()),
-        _ => phone_display::Opens::Shell(random.text()),
+        4 => phone_display::Opens::Shell(random.text()),
+        _ => phone_display::Opens::File {
+            file: make_in_display_call_file(random),
+            spot: random.maybe(|random| make_in_display_spot(random)),
+        },
     }
 }
 
@@ -29941,7 +32080,57 @@ pub(crate) fn text_in_display_opens(out: &mut String, from: &phone_display::Open
             out.push_str(its_id);
             out.push(')');
         }
+        phone_display::Opens::File {
+            file: its_file,
+            spot: its_spot,
+        } => {
+            out.push_str("File(");
+            out.push_str("file=");
+            text_in_display_call_file(out, its_file);
+            out.push_str(", spot=");
+            match its_spot {
+                Some(it) => {
+                    text_in_display_spot(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
     }
+}
+
+pub(crate) fn make_in_display_call_file(random: &mut Random) -> phone_display::CallFile {
+    phone_display::CallFile {
+        path: random.text(),
+        computer: random.text(),
+        name: random.text(),
+        folder: random.text(),
+    }
+}
+
+pub(crate) fn text_in_display_call_file(out: &mut String, from: &phone_display::CallFile) {
+    let phone_display::CallFile {
+        path: its_path,
+        computer: its_computer,
+        name: its_name,
+        folder: its_folder,
+    } = from;
+    out.push_str("CallFile(..)");
+}
+
+pub(crate) fn make_in_display_spot(random: &mut Random) -> phone_display::Spot {
+    phone_display::Spot {
+        line: (random.number() as u64),
+        found: random.maybe(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_in_display_spot(out: &mut String, from: &phone_display::Spot) {
+    let phone_display::Spot {
+        line: its_line,
+        found: its_found,
+    } = from;
+    out.push_str("Spot(..)");
 }
 
 pub(crate) fn make_in_display_table(random: &mut Random) -> phone_display::Table {
@@ -30286,6 +32475,7 @@ pub(crate) fn make_in_display_numbered_line(random: &mut Random) -> phone_displa
         number: random.maybe(|random| (random.number() as u64)),
         text: random.text(),
         marks: random.some(|random| ((random.count() as u32), (random.count() as u32))),
+        spot: random.maybe(|random| make_in_display_spot(random)),
     }
 }
 
@@ -30294,6 +32484,7 @@ pub(crate) fn text_in_display_numbered_line(out: &mut String, from: &phone_displ
         number: its_number,
         text: its_text,
         marks: its_marks,
+        spot: its_spot,
     } = from;
     out.push_str("NumberedLine(");
     out.push_str("number=");
@@ -30313,6 +32504,13 @@ pub(crate) fn text_in_display_numbered_line(out: &mut String, from: &phone_displ
         let _ = write!(out, "{}", (&it.1));
         out.push(')');
     });
+    out.push_str(", spot=");
+    match its_spot {
+        Some(it) => {
+            text_in_display_spot(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -30361,6 +32559,7 @@ pub(crate) fn make_in_display_match_group(random: &mut Random) -> phone_display:
         title: random.text(),
         detail: random.text(),
         opens: random.maybe(|random| make_in_display_opens(random)),
+        file: random.maybe(|random| make_in_display_in_file(random)),
         lines: random.some(|random| make_in_display_numbered_line(random)),
     }
 }
@@ -30370,6 +32569,7 @@ pub(crate) fn text_in_display_match_group(out: &mut String, from: &phone_display
         title: its_title,
         detail: its_detail,
         opens: its_opens,
+        file: its_file,
         lines: its_lines,
     } = from;
     out.push_str("MatchGroup(");
@@ -30384,10 +32584,37 @@ pub(crate) fn text_in_display_match_group(out: &mut String, from: &phone_display
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", file=");
+    match its_file {
+        Some(it) => {
+            text_in_display_in_file(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", lines=");
     crate::examples::list(out, its_lines.iter(), |out, it| {
         text_in_display_numbered_line(out, it);
     });
+    out.push(')');
+}
+
+pub(crate) fn make_in_display_in_file(random: &mut Random) -> phone_display::InFile {
+    phone_display::InFile {
+        folder: random.text(),
+        lines: (random.count() as u32),
+    }
+}
+
+pub(crate) fn text_in_display_in_file(out: &mut String, from: &phone_display::InFile) {
+    let phone_display::InFile {
+        folder: its_folder,
+        lines: its_lines,
+    } = from;
+    out.push_str("InFile(");
+    out.push_str("folder=");
+    out.push_str(its_folder);
+    out.push_str(", lines=");
+    let _ = write!(out, "{}", its_lines);
     out.push(')');
 }
 
@@ -30571,6 +32798,7 @@ pub(crate) fn make_in_display_state_row(random: &mut Random) -> phone_display::S
         detail: random.text(),
         state: random.maybe(|random| make_in_display_state(random)),
         opens: random.maybe(|random| make_in_display_opens(random)),
+        is_file: random.yes(),
     }
 }
 
@@ -30580,6 +32808,7 @@ pub(crate) fn text_in_display_state_row(out: &mut String, from: &phone_display::
         detail: its_detail,
         state: its_state,
         opens: its_opens,
+        is_file: its_is_file,
     } = from;
     out.push_str("StateRow(");
     out.push_str("label=");
@@ -30600,6 +32829,8 @@ pub(crate) fn text_in_display_state_row(out: &mut String, from: &phone_display::
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", isFile=");
+    let _ = write!(out, "{}", its_is_file);
     out.push(')');
 }
 
@@ -30749,10 +32980,11 @@ pub(crate) fn text_in_chat_letter(out: &mut String, from: &phone_chat::Letter) {
 }
 
 pub(crate) fn make_in_chat_who(random: &mut Random) -> phone_chat::Who {
-    match random.variant("phone_chat::Who", 3) {
+    match random.variant("phone_chat::Who", 4) {
         0 => phone_chat::Who::Fonso(random.text(), random.maybe(|random| random.text())),
         1 => phone_chat::Who::Worker(random.text()),
-        _ => phone_chat::Who::Other(random.text(), random.maybe(|random| random.text())),
+        2 => phone_chat::Who::Other(random.text(), random.maybe(|random| random.text())),
+        _ => phone_chat::Who::Mail,
     }
 }
 
@@ -30789,6 +33021,9 @@ pub(crate) fn text_in_chat_who(out: &mut String, from: &phone_chat::Who) {
                 _ => out.push_str("null"),
             }
             out.push(')');
+        }
+        phone_chat::Who::Mail => {
+            out.push_str("Mail");
         }
     }
 }
@@ -31519,6 +33754,7 @@ pub(crate) fn make_in_chat_facts(random: &mut Random) -> phone_chat::Facts {
         fonsos: random.some(|random| make_in_chat_named_fonso(random)),
         approvals: random
             .some(|random| (random.text(), make_in_approvalwords_glance_words(random))),
+        admission: random.maybe(|random| (make_in_chat_admission(random)).into()),
     }
 }
 
@@ -31541,6 +33777,7 @@ pub(crate) fn text_in_chat_facts(out: &mut String, from: &phone_chat::Facts) {
         looking: its_looking,
         fonsos: its_fonsos,
         approvals: its_approvals,
+        admission: its_admission,
     } = from;
     out.push_str("Facts(");
     out.push_str("whose=");
@@ -31595,6 +33832,13 @@ pub(crate) fn text_in_chat_facts(out: &mut String, from: &phone_chat::Facts) {
         text_in_approvalwords_glance_words(out, (&it.1));
         out.push(')');
     });
+    out.push_str(", admission=");
+    match its_admission {
+        Some(it) => {
+            text_in_chat_admission(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -31855,6 +34099,76 @@ pub(crate) fn text_in_chat_named_fonso(out: &mut String, from: &phone_chat::Name
         _ => out.push_str("null"),
     }
     out.push(')');
+}
+
+pub(crate) fn make_in_chat_admission(random: &mut Random) -> phone_chat::Admission {
+    match random.variant("phone_chat::Admission", 2) {
+        0 => phone_chat::Admission::Explained {
+            says: make_in_sentences_sentence(random),
+            help: make_in_sentences_sentence(random),
+            opens: random.maybe(|random| make_in_chat_admission_page(random)),
+        },
+        _ => phone_chat::Admission::Status {
+            temporary: random.yes(),
+        },
+    }
+}
+
+pub(crate) fn text_in_chat_admission(out: &mut String, from: &phone_chat::Admission) {
+    match from {
+        phone_chat::Admission::Explained {
+            says: its_says,
+            help: its_help,
+            opens: its_opens,
+        } => {
+            out.push_str("Explained(");
+            out.push_str("says=");
+            text_in_sentences_sentence(out, its_says);
+            out.push_str(", help=");
+            text_in_sentences_sentence(out, its_help);
+            out.push_str(", opens=");
+            match its_opens {
+                Some(it) => {
+                    text_in_chat_admission_page(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_chat::Admission::Status {
+            temporary: its_temporary,
+        } => {
+            out.push_str("Status(");
+            out.push_str("temporary=");
+            let _ = write!(out, "{}", its_temporary);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_chat_admission_page(random: &mut Random) -> phone_chat::AdmissionPage {
+    match random.variant("phone_chat::AdmissionPage", 2) {
+        0 => phone_chat::AdmissionPage::Folders {
+            computer: random.text(),
+        },
+        _ => phone_chat::AdmissionPage::Computers,
+    }
+}
+
+pub(crate) fn text_in_chat_admission_page(out: &mut String, from: &phone_chat::AdmissionPage) {
+    match from {
+        phone_chat::AdmissionPage::Folders {
+            computer: its_computer,
+        } => {
+            out.push_str("Folders(");
+            out.push_str("computer=");
+            out.push_str(its_computer);
+            out.push(')');
+        }
+        phone_chat::AdmissionPage::Computers => {
+            out.push_str("Computers");
+        }
+    }
 }
 
 pub(crate) fn make_in_chat_opens(random: &mut Random) -> phone_chat::Opens {
@@ -34266,6 +36580,7 @@ pub(crate) fn make_search_news(random: &mut Random) -> phone_core::SearchNews {
         state: make_in_chat_finding(random),
         hits: random.some(|random| (make_in_chat_hit(random)).into()),
         has_more: random.yes(),
+        gap: random.maybe(|random| make_search_gap_words(random)),
     }
 }
 
@@ -34276,6 +36591,7 @@ pub(crate) fn text_search_news(out: &mut String, from: &phone_core::SearchNews) 
         state: its_state,
         hits: its_hits,
         has_more: its_has_more,
+        gap: its_gap,
     } = from;
     out.push_str("SearchNews(");
     out.push_str("number=");
@@ -34290,6 +36606,13 @@ pub(crate) fn text_search_news(out: &mut String, from: &phone_core::SearchNews) 
     });
     out.push_str(", hasMore=");
     let _ = write!(out, "{}", its_has_more);
+    out.push_str(", gap=");
+    match its_gap {
+        Some(it) => {
+            text_search_gap_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -34392,19 +36715,57 @@ pub(crate) fn text_in_chat_speaker(out: &mut String, from: &phone_chat::Speaker)
     }
 }
 
+pub(crate) fn make_search_gap_words(random: &mut Random) -> phone_core::SearchGapWords {
+    match random.variant("phone_core::SearchGapWords", 3) {
+        0 => phone_core::SearchGapWords::Explained(make_in_sentences_sentence(random)),
+        1 => phone_core::SearchGapWords::Quoted(make_in_causes_quoted(random)),
+        _ => phone_core::SearchGapWords::Unexplained,
+    }
+}
+
+pub(crate) fn text_search_gap_words(out: &mut String, from: &phone_core::SearchGapWords) {
+    match from {
+        phone_core::SearchGapWords::Explained(its_sentence) => {
+            out.push_str("Explained(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_core::SearchGapWords::Quoted(its_quoted) => {
+            out.push_str("Quoted(");
+            out.push_str("quoted=");
+            text_in_causes_quoted(out, its_quoted);
+            out.push(')');
+        }
+        phone_core::SearchGapWords::Unexplained => {
+            out.push_str("Unexplained");
+        }
+    }
+}
+
 pub(crate) fn make_permissions_facts(random: &mut Random) -> phone_core::PermissionsFacts {
     phone_core::PermissionsFacts {
         shown: make_permissions_shown(random),
+        words: make_permissions_words(random),
         asking: random.maybe(|random| make_in_permissions_asking(random)),
         cannot_sign: random.maybe(|random| make_in_approval_not_here(random)),
+        troubles: random.some(|random| make_permission_trouble(random)),
+        headings: random.some(|random| make_linked_heading(random)),
+        also_ends: random.maybe(|random| make_also_ends(random)),
+        warnings: random.some(|random| make_permission_warning(random)),
     }
 }
 
 pub(crate) fn text_permissions_facts(out: &mut String, from: &phone_core::PermissionsFacts) {
     let phone_core::PermissionsFacts {
         shown: its_shown,
+        words: its_words,
         asking: its_asking,
         cannot_sign: its_cannot_sign,
+        troubles: its_troubles,
+        headings: its_headings,
+        also_ends: its_also_ends,
+        warnings: its_warnings,
     } = from;
     out.push_str("PermissionsFacts(..)");
 }
@@ -34534,7 +36895,7 @@ pub(crate) fn text_in_permissions_holder_key(
 }
 
 pub(crate) fn make_in_permissions_note(random: &mut Random) -> phone_permissions::Note {
-    match random.variant("phone_permissions::Note", 8) {
+    match random.variant("phone_permissions::Note", 9) {
         0 => phone_permissions::Note::NotYetRead {
             computer: (make_in_permissions_computer_name(random)).into(),
             since: random.maybe(|random| random.number()),
@@ -34542,25 +36903,34 @@ pub(crate) fn make_in_permissions_note(random: &mut Random) -> phone_permissions
         1 => phone_permissions::Note::Silent {
             computer: (make_in_permissions_computer_name(random)).into(),
             since: random.maybe(|random| random.number()),
+            why: None,
         },
         2 => phone_permissions::Note::NotAllowed {
             computer: (make_in_permissions_computer_name(random)).into(),
+            why: None,
         },
-        3 => phone_permissions::Note::ModuleOff {
+        3 => phone_permissions::Note::StillStarting {
+            computer: (make_in_permissions_computer_name(random)).into(),
+            takes_long: random.yes(),
+        },
+        4 => phone_permissions::Note::ModuleOff {
             computer: (make_in_permissions_computer_name(random)).into(),
             module: (make_in_permissions_module(random)).into(),
             read_at: random.maybe(|random| random.number()),
+            why: None,
         },
-        4 => phone_permissions::Note::ModuleUnread {
+        5 => phone_permissions::Note::ModuleUnread {
             computer: (make_in_permissions_computer_name(random)).into(),
             module: (make_in_permissions_module(random)).into(),
+            has_older_rows: random.yes(),
+            why: None,
         },
-        5 => phone_permissions::Note::NotKept {
+        6 => phone_permissions::Note::NotKept {
             computer: (make_in_permissions_computer_name(random)).into(),
             module: (make_in_permissions_module(random)).into(),
             count: (random.count() as u32),
         },
-        6 => phone_permissions::Note::ModuleIncomplete {
+        7 => phone_permissions::Note::ModuleIncomplete {
             computer: (make_in_permissions_computer_name(random)).into(),
             module: (make_in_permissions_module(random)).into(),
         },
@@ -34583,24 +36953,35 @@ pub(crate) fn text_in_permissions_note(out: &mut String, from: &phone_permission
         phone_permissions::Note::Silent {
             computer: its_computer,
             since: its_since,
+            ..
         } => {
             out.push_str("Silent(..)");
         }
         phone_permissions::Note::NotAllowed {
             computer: its_computer,
+            ..
         } => {
             out.push_str("NotAllowed(..)");
+        }
+        phone_permissions::Note::StillStarting {
+            computer: its_computer,
+            takes_long: its_takes_long,
+        } => {
+            out.push_str("StillStarting(..)");
         }
         phone_permissions::Note::ModuleOff {
             computer: its_computer,
             module: its_module,
             read_at: its_read_at,
+            ..
         } => {
             out.push_str("ModuleOff(..)");
         }
         phone_permissions::Note::ModuleUnread {
             computer: its_computer,
             module: its_module,
+            has_older_rows: its_has_older_rows,
+            ..
         } => {
             out.push_str("ModuleUnread(..)");
         }
@@ -34668,8 +37049,10 @@ pub(crate) fn make_in_permissions_said(random: &mut Random) -> phone_permissions
     phone_permissions::Said {
         id: (random.number() as u64),
         computer: (make_in_permissions_computer_name(random)).into(),
+        module: (make_in_permissions_module(random)).into(),
         subject: make_in_permissions_their_words(random),
         message: make_in_permissions_their_words(random),
+        why: None,
     }
 }
 
@@ -34677,8 +37060,10 @@ pub(crate) fn text_in_permissions_said(out: &mut String, from: &phone_permission
     let phone_permissions::Said {
         id: its_id,
         computer: its_computer,
+        module: its_module,
         subject: its_subject,
         message: its_message,
+        ..
     } = from;
     out.push_str("Said(..)");
 }
@@ -34753,6 +37138,7 @@ pub(crate) fn text_in_permissions_holder_page(
 pub(crate) fn make_in_permissions_row(random: &mut Random) -> phone_permissions::Row {
     phone_permissions::Row {
         key: make_in_permissions_row_key(random),
+        parent: random.maybe(|random| make_in_permissions_row_key(random)),
         holder: make_in_permissions_holder_key(random),
         held_by: random.maybe(|random| make_in_permissions_their_words(random)),
         through_worker: random.yes(),
@@ -34761,6 +37147,7 @@ pub(crate) fn make_in_permissions_row(random: &mut Random) -> phone_permissions:
         line: random.maybe(|random| make_in_permissions_their_words(random)),
         read: random.maybe(|random| make_in_permissions_permission_text(random)),
         module: (make_in_permissions_module(random)).into(),
+        identity: random.maybe(|random| make_in_permissions_permission_identity(random)),
         broad: random.yes(),
         effect: make_in_permissions_effect(random),
         everywhere: random.yes(),
@@ -34772,6 +37159,7 @@ pub(crate) fn make_in_permissions_row(random: &mut Random) -> phone_permissions:
         places: random.some(|random| make_in_permissions_place(random)),
         elsewhere: random.some(|random| make_in_permissions_elsewhere(random)),
         revoked: random.yes(),
+        removed_only_on: random.maybe(|random| make_computer_key(random)),
         offer: make_in_permissions_offer(random),
     }
 }
@@ -34779,6 +37167,7 @@ pub(crate) fn make_in_permissions_row(random: &mut Random) -> phone_permissions:
 pub(crate) fn text_in_permissions_row(out: &mut String, from: &phone_permissions::Row) {
     let phone_permissions::Row {
         key: its_key,
+        parent: its_parent,
         holder: its_holder,
         held_by: its_held_by,
         through_worker: its_through_worker,
@@ -34787,6 +37176,7 @@ pub(crate) fn text_in_permissions_row(out: &mut String, from: &phone_permissions
         line: its_line,
         read: its_read,
         module: its_module,
+        identity: its_identity,
         broad: its_broad,
         effect: its_effect,
         everywhere: its_everywhere,
@@ -34798,6 +37188,7 @@ pub(crate) fn text_in_permissions_row(out: &mut String, from: &phone_permissions
         places: its_places,
         elsewhere: its_elsewhere,
         revoked: its_revoked,
+        removed_only_on: its_removed_only_on,
         offer: its_offer,
     } = from;
     out.push_str("Row(..)");
@@ -34833,6 +37224,29 @@ pub(crate) fn text_in_permissions_permission_text(
         removal_note: its_removal_note,
     } = from;
     out.push_str("PermissionText(..)");
+}
+
+pub(crate) fn make_in_permissions_permission_identity(
+    random: &mut Random,
+) -> phone_permissions::PermissionIdentity {
+    match random.variant("phone_permissions::PermissionIdentity", 2) {
+        0 => phone_permissions::PermissionIdentity::GitHub,
+        _ => phone_permissions::PermissionIdentity::Plugin { id: random.text() },
+    }
+}
+
+pub(crate) fn text_in_permissions_permission_identity(
+    out: &mut String,
+    from: &phone_permissions::PermissionIdentity,
+) {
+    match from {
+        phone_permissions::PermissionIdentity::GitHub => {
+            out.push_str("GitHub");
+        }
+        phone_permissions::PermissionIdentity::Plugin { id: its_id } => {
+            out.push_str("Plugin(..)");
+        }
+    }
 }
 
 pub(crate) fn make_in_permissions_effect(random: &mut Random) -> phone_permissions::Effect {
@@ -35040,14 +37454,18 @@ pub(crate) fn make_in_permissions_place_state(
         },
         2 => phone_permissions::PlaceState::Revoked {
             stopping: random.yes(),
+            why: None,
         },
         3 => phone_permissions::PlaceState::Pending {
             since: random.maybe(|random| random.number()),
             message: random.maybe(|random| make_in_permissions_their_words(random)),
+            why: None,
         },
         4 => phone_permissions::PlaceState::NotKnown,
         5 => phone_permissions::PlaceState::NotReached,
-        6 => phone_permissions::PlaceState::NotRevoked(make_in_permissions_not_revoked(random)),
+        6 => {
+            phone_permissions::PlaceState::NotRevoked(make_in_permissions_not_revoked(random), None)
+        }
         7 => phone_permissions::PlaceState::Kept(make_in_permissions_kept(random)),
         _ => phone_permissions::PlaceState::Signed {
             change: make_in_permissions_signed_change(random),
@@ -35071,12 +37489,14 @@ pub(crate) fn text_in_permissions_place_state(
         }
         phone_permissions::PlaceState::Revoked {
             stopping: its_stopping,
+            ..
         } => {
             out.push_str("Revoked(..)");
         }
         phone_permissions::PlaceState::Pending {
             since: its_since,
             message: its_message,
+            ..
         } => {
             out.push_str("Pending(..)");
         }
@@ -35086,7 +37506,7 @@ pub(crate) fn text_in_permissions_place_state(
         phone_permissions::PlaceState::NotReached => {
             out.push_str("NotReached");
         }
-        phone_permissions::PlaceState::NotRevoked(its_why) => {
+        phone_permissions::PlaceState::NotRevoked(its_why, ..) => {
             out.push_str("NotRevoked(..)");
         }
         phone_permissions::PlaceState::Kept(its_kept) => {
@@ -35380,6 +37800,7 @@ pub(crate) fn make_in_permissions_other_row(random: &mut Random) -> phone_permis
         row: make_in_permissions_row_key(random),
         holder: make_in_permissions_holder_key(random),
         words: make_in_permissions_their_words(random),
+        names_actions: random.yes(),
         mail: random.maybe(|random| make_in_permissions_mail(random)),
     }
 }
@@ -35389,6 +37810,7 @@ pub(crate) fn text_in_permissions_other_row(out: &mut String, from: &phone_permi
         row: its_row,
         holder: its_holder,
         words: its_words,
+        names_actions: its_names_actions,
         mail: its_mail,
     } = from;
     out.push_str("OtherRow(..)");
@@ -35537,6 +37959,374 @@ pub(crate) fn text_in_permissions_found(out: &mut String, from: &phone_permissio
     out.push_str("Found(..)");
 }
 
+pub(crate) fn make_permissions_words(random: &mut Random) -> phone_core::PermissionsWords {
+    phone_core::PermissionsWords {
+        list: random.maybe(|random| make_list_words(random)),
+        holder: random.maybe(|random| make_holder_page_words(random)),
+        notes: random.some(|random| make_permission_lines(random)),
+        said: random.some(|random| make_in_sentences_sentence(random)),
+        rows: random.some(|random| make_permission_words(random)),
+        reading: make_in_sentences_sentence(random),
+        asking: random.maybe(|random| make_asking_words(random)),
+    }
+}
+
+pub(crate) fn text_permissions_words(out: &mut String, from: &phone_core::PermissionsWords) {
+    let phone_core::PermissionsWords {
+        list: its_list,
+        holder: its_holder,
+        notes: its_notes,
+        said: its_said,
+        rows: its_rows,
+        reading: its_reading,
+        asking: its_asking,
+    } = from;
+    out.push_str("PermissionsWords(..)");
+}
+
+pub(crate) fn make_list_words(random: &mut Random) -> phone_core::ListWords {
+    phone_core::ListWords {
+        title: make_in_sentences_sentence(random),
+        intro: make_in_sentences_sentence(random),
+        checked: random.maybe(|random| make_in_sentences_sentence(random)),
+        search: make_in_sentences_sentence(random),
+        fonsos: make_in_sentences_sentence(random),
+        others: make_in_sentences_sentence(random),
+        empty: random.maybe(|random| make_in_sentences_sentence(random)),
+        went_back: random.some(|random| make_went_back_words(random)),
+        holders: random.some(|random| make_holder_words(random)),
+    }
+}
+
+pub(crate) fn text_list_words(out: &mut String, from: &phone_core::ListWords) {
+    let phone_core::ListWords {
+        title: its_title,
+        intro: its_intro,
+        checked: its_checked,
+        search: its_search,
+        fonsos: its_fonsos,
+        others: its_others,
+        empty: its_empty,
+        went_back: its_went_back,
+        holders: its_holders,
+    } = from;
+    out.push_str("ListWords(..)");
+}
+
+pub(crate) fn make_went_back_words(random: &mut Random) -> phone_core::WentBackWords {
+    phone_core::WentBackWords {
+        notice: make_in_sentences_sentence(random),
+        dismiss: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_went_back_words(out: &mut String, from: &phone_core::WentBackWords) {
+    let phone_core::WentBackWords {
+        notice: its_notice,
+        dismiss: its_dismiss,
+    } = from;
+    out.push_str("WentBackWords(..)");
+}
+
+pub(crate) fn make_holder_words(random: &mut Random) -> phone_core::HolderWords {
+    phone_core::HolderWords {
+        title: make_in_sentences_sentence(random),
+        count: make_in_sentences_sentence(random),
+        note: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_holder_words(out: &mut String, from: &phone_core::HolderWords) {
+    let phone_core::HolderWords {
+        title: its_title,
+        count: its_count,
+        note: its_note,
+    } = from;
+    out.push_str("HolderWords(..)");
+}
+
+pub(crate) fn make_holder_page_words(random: &mut Random) -> phone_core::HolderPageWords {
+    phone_core::HolderPageWords {
+        holder: make_holder_words(random),
+        empty: random.maybe(|random| make_in_sentences_sentence(random)),
+        confirm_all: random.some(|random| make_confirm_all_words(random)),
+    }
+}
+
+pub(crate) fn text_holder_page_words(out: &mut String, from: &phone_core::HolderPageWords) {
+    let phone_core::HolderPageWords {
+        holder: its_holder,
+        empty: its_empty,
+        confirm_all: its_confirm_all,
+    } = from;
+    out.push_str("HolderPageWords(..)");
+}
+
+pub(crate) fn make_confirm_all_words(random: &mut Random) -> phone_core::ConfirmAllWords {
+    phone_core::ConfirmAllWords {
+        title: make_in_sentences_sentence(random),
+        count: random.maybe(|random| make_in_sentences_sentence(random)),
+        button: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_confirm_all_words(out: &mut String, from: &phone_core::ConfirmAllWords) {
+    let phone_core::ConfirmAllWords {
+        title: its_title,
+        count: its_count,
+        button: its_button,
+    } = from;
+    out.push_str("ConfirmAllWords(..)");
+}
+
+pub(crate) fn make_permission_lines(random: &mut Random) -> phone_core::PermissionLines {
+    phone_core::PermissionLines {
+        title: make_in_sentences_sentence(random),
+        text: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_permission_lines(out: &mut String, from: &phone_core::PermissionLines) {
+    let phone_core::PermissionLines {
+        title: its_title,
+        text: its_text,
+    } = from;
+    out.push_str("PermissionLines(..)");
+}
+
+pub(crate) fn make_permission_words(random: &mut Random) -> phone_core::PermissionWords {
+    phone_core::PermissionWords {
+        row: make_in_permissions_row_key(random),
+        mark: random.maybe(|random| make_in_sentences_sentence(random)),
+        worker: random.maybe(|random| make_in_sentences_sentence(random)),
+        mail: random.some(|random| make_in_sentences_sentence(random)),
+        methods: random.maybe(|random| make_in_sentences_sentence(random)),
+        reach: random.some(|random| make_in_sentences_sentence(random)),
+        left: random.maybe(|random| make_in_sentences_sentence(random)),
+        doesnt_count: random.maybe(|random| make_in_sentences_sentence(random)),
+        old: random.some(|random| make_in_sentences_sentence(random)),
+        states: random.some(|random| make_state_words(random)),
+        also: random.some(|random| make_in_sentences_sentence(random)),
+        on_computer: random.maybe(|random| make_in_sentences_sentence(random)),
+        stopped: random.some(|random| make_stopped_words(random)),
+        confirms: random.some(|random| make_confirm_words(random)),
+        problems: random.some(|random| make_problem_words(random)),
+        button: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_permission_words(out: &mut String, from: &phone_core::PermissionWords) {
+    let phone_core::PermissionWords {
+        row: its_row,
+        mark: its_mark,
+        worker: its_worker,
+        mail: its_mail,
+        methods: its_methods,
+        reach: its_reach,
+        left: its_left,
+        doesnt_count: its_doesnt_count,
+        old: its_old,
+        states: its_states,
+        also: its_also,
+        on_computer: its_on_computer,
+        stopped: its_stopped,
+        confirms: its_confirms,
+        problems: its_problems,
+        button: its_button,
+    } = from;
+    out.push_str("PermissionWords(..)");
+}
+
+pub(crate) fn make_state_words(random: &mut Random) -> phone_core::StateWords {
+    phone_core::StateWords {
+        words: make_in_sentences_sentence(random),
+        computer: random.maybe(|random| make_computer_key(random)),
+    }
+}
+
+pub(crate) fn text_state_words(out: &mut String, from: &phone_core::StateWords) {
+    let phone_core::StateWords {
+        words: its_words,
+        computer: its_computer,
+    } = from;
+    out.push_str("StateWords(..)");
+}
+
+pub(crate) fn make_stopped_words(random: &mut Random) -> phone_core::StoppedWords {
+    phone_core::StoppedWords {
+        words: make_in_sentences_sentence(random),
+        leads_to: random.maybe(|random| make_in_permissions_other_row(random)),
+    }
+}
+
+pub(crate) fn text_stopped_words(out: &mut String, from: &phone_core::StoppedWords) {
+    let phone_core::StoppedWords {
+        words: its_words,
+        leads_to: its_leads_to,
+    } = from;
+    out.push_str("StoppedWords(..)");
+}
+
+pub(crate) fn make_confirm_words(random: &mut Random) -> phone_core::ConfirmWords {
+    phone_core::ConfirmWords {
+        computer: make_computer_key(random),
+        waits: random.maybe(|random| make_in_sentences_sentence(random)),
+        button: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_confirm_words(out: &mut String, from: &phone_core::ConfirmWords) {
+    let phone_core::ConfirmWords {
+        computer: its_computer,
+        waits: its_waits,
+        button: its_button,
+    } = from;
+    out.push_str("ConfirmWords(..)");
+}
+
+pub(crate) fn make_problem_words(random: &mut Random) -> phone_core::ProblemWords {
+    phone_core::ProblemWords {
+        from: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_problem_words(out: &mut String, from: &phone_core::ProblemWords) {
+    let phone_core::ProblemWords { from: its_from } = from;
+    out.push_str("ProblemWords(..)");
+}
+
+pub(crate) fn make_asking_words(random: &mut Random) -> phone_core::AskingWords {
+    match random.variant("phone_core::AskingWords", 3) {
+        0 => phone_core::AskingWords::Question(make_question_words(random)),
+        1 => phone_core::AskingWords::Sheet(make_sheet_words(random)),
+        _ => phone_core::AskingWords::Instead(make_instead_words(random)),
+    }
+}
+
+pub(crate) fn text_asking_words(out: &mut String, from: &phone_core::AskingWords) {
+    match from {
+        phone_core::AskingWords::Question(its_words) => {
+            out.push_str("Question(..)");
+        }
+        phone_core::AskingWords::Sheet(its_words) => {
+            out.push_str("Sheet(..)");
+        }
+        phone_core::AskingWords::Instead(its_words) => {
+            out.push_str("Instead(..)");
+        }
+    }
+}
+
+pub(crate) fn make_question_words(random: &mut Random) -> phone_core::QuestionWords {
+    phone_core::QuestionWords {
+        title: make_in_sentences_sentence(random),
+        whom: make_in_sentences_sentence(random),
+        sentence: random.maybe(|random| make_in_sentences_sentence(random)),
+        mail: random.some(|random| make_in_sentences_sentence(random)),
+        afterwards: random.some(|random| make_in_sentences_sentence(random)),
+        choices: random.some(|random| make_choice_words(random)),
+    }
+}
+
+pub(crate) fn text_question_words(out: &mut String, from: &phone_core::QuestionWords) {
+    let phone_core::QuestionWords {
+        title: its_title,
+        whom: its_whom,
+        sentence: its_sentence,
+        mail: its_mail,
+        afterwards: its_afterwards,
+        choices: its_choices,
+    } = from;
+    out.push_str("QuestionWords(..)");
+}
+
+pub(crate) fn make_choice_words(random: &mut Random) -> phone_core::ChoiceWords {
+    phone_core::ChoiceWords {
+        title: make_in_sentences_sentence(random),
+        text: random.maybe(|random| make_in_sentences_sentence(random)),
+        button: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_choice_words(out: &mut String, from: &phone_core::ChoiceWords) {
+    let phone_core::ChoiceWords {
+        title: its_title,
+        text: its_text,
+        button: its_button,
+    } = from;
+    out.push_str("ChoiceWords(..)");
+}
+
+pub(crate) fn make_sheet_words(random: &mut Random) -> phone_core::SheetWords {
+    phone_core::SheetWords {
+        title: make_in_sentences_sentence(random),
+        some: random.maybe(|random| make_in_sentences_sentence(random)),
+        parts: random.some(|random| make_part_words(random)),
+        left_out: random.some(|random| make_left_out_words(random)),
+        afterwards: random.some(|random| make_in_sentences_sentence(random)),
+        button: random.maybe(|random| make_in_sentences_sentence(random)),
+        scroll: random.maybe(|random| make_in_sentences_sentence(random)),
+        blocked: random.maybe(|random| make_in_sentences_sentence(random)),
+        not_signed: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_sheet_words(out: &mut String, from: &phone_core::SheetWords) {
+    let phone_core::SheetWords {
+        title: its_title,
+        some: its_some,
+        parts: its_parts,
+        left_out: its_left_out,
+        afterwards: its_afterwards,
+        button: its_button,
+        scroll: its_scroll,
+        blocked: its_blocked,
+        not_signed: its_not_signed,
+    } = from;
+    out.push_str("SheetWords(..)");
+}
+
+pub(crate) fn make_part_words(random: &mut Random) -> phone_core::PartWords {
+    phone_core::PartWords {
+        reach: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_part_words(out: &mut String, from: &phone_core::PartWords) {
+    let phone_core::PartWords { reach: its_reach } = from;
+    out.push_str("PartWords(..)");
+}
+
+pub(crate) fn make_left_out_words(random: &mut Random) -> phone_core::LeftOutWords {
+    phone_core::LeftOutWords {
+        name: random.maybe(|random| make_in_sentences_sentence(random)),
+        reason: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_left_out_words(out: &mut String, from: &phone_core::LeftOutWords) {
+    let phone_core::LeftOutWords {
+        name: its_name,
+        reason: its_reason,
+    } = from;
+    out.push_str("LeftOutWords(..)");
+}
+
+pub(crate) fn make_instead_words(random: &mut Random) -> phone_core::InsteadWords {
+    phone_core::InsteadWords {
+        title: random.maybe(|random| make_in_sentences_sentence(random)),
+        left_out: random.some(|random| make_left_out_words(random)),
+    }
+}
+
+pub(crate) fn text_instead_words(out: &mut String, from: &phone_core::InsteadWords) {
+    let phone_core::InsteadWords {
+        title: its_title,
+        left_out: its_left_out,
+    } = from;
+    out.push_str("InsteadWords(..)");
+}
+
 pub(crate) fn make_in_permissions_asking(random: &mut Random) -> phone_permissions::Asking {
     match random.variant("phone_permissions::Asking", 10) {
         0 => phone_permissions::Asking::Reading,
@@ -35545,18 +38335,24 @@ pub(crate) fn make_in_permissions_asking(random: &mut Random) -> phone_permissio
         3 => phone_permissions::Asking::NothingLeft(
             random.some(|random| make_in_permissions_left_out(random)),
         ),
-        4 => phone_permissions::Asking::CantSign,
+        4 => phone_permissions::Asking::CantSign {
+            computer: (make_in_permissions_computer_name(random)).into(),
+            why: None,
+        },
         5 => phone_permissions::Asking::Over,
         6 => phone_permissions::Asking::NotHere,
         7 => phone_permissions::Asking::NoAnswer {
             computer: (make_in_permissions_computer_name(random)).into(),
+            why: None,
         },
         8 => phone_permissions::Asking::NotAllowed {
             computer: (make_in_permissions_computer_name(random)).into(),
+            why: None,
         },
         _ => phone_permissions::Asking::CantRead {
             computer: (make_in_permissions_computer_name(random)).into(),
             module: (make_in_permissions_module(random)).into(),
+            why: None,
         },
     }
 }
@@ -35575,8 +38371,11 @@ pub(crate) fn text_in_permissions_asking(out: &mut String, from: &phone_permissi
         phone_permissions::Asking::NothingLeft(its_list) => {
             out.push_str("NothingLeft(..)");
         }
-        phone_permissions::Asking::CantSign => {
-            out.push_str("CantSign");
+        phone_permissions::Asking::CantSign {
+            computer: its_computer,
+            ..
+        } => {
+            out.push_str("CantSign(..)");
         }
         phone_permissions::Asking::Over => {
             out.push_str("Over");
@@ -35586,17 +38385,20 @@ pub(crate) fn text_in_permissions_asking(out: &mut String, from: &phone_permissi
         }
         phone_permissions::Asking::NoAnswer {
             computer: its_computer,
+            ..
         } => {
             out.push_str("NoAnswer(..)");
         }
         phone_permissions::Asking::NotAllowed {
             computer: its_computer,
+            ..
         } => {
             out.push_str("NotAllowed(..)");
         }
         phone_permissions::Asking::CantRead {
             computer: its_computer,
             module: its_module,
+            ..
         } => {
             out.push_str("CantRead(..)");
         }
@@ -35614,13 +38416,17 @@ pub(crate) fn make_in_permissions_question(random: &mut Random) -> phone_permiss
         held_by: random.maybe(|random| make_in_permissions_their_words(random)),
         subject: make_in_permissions_their_words(random),
         sentence: random.maybe(|random| make_in_permissions_their_words(random)),
+        names_actions: random.yes(),
+        read: random.maybe(|random| make_in_permissions_permission_text(random)),
         mail: random.maybe(|random| make_in_permissions_mail(random)),
         removal_note: random.maybe(|random| make_in_permissions_their_words(random)),
         asks_again: random.yes(),
         counts_again: random.some(|random| make_in_permissions_other_row(random)),
         choices: random.some(|random| make_in_permissions_choice(random)),
+        fleet_targets: random.some(|random| make_in_permissions_which_computer(random)),
         silent: random.some(|random| (make_in_permissions_computer_name(random)).into()),
         elsewhere: random.some(|random| make_in_permissions_elsewhere(random)),
+        also_ends: Vec::new(),
     }
 }
 
@@ -35635,13 +38441,17 @@ pub(crate) fn text_in_permissions_question(out: &mut String, from: &phone_permis
         held_by: its_held_by,
         subject: its_subject,
         sentence: its_sentence,
+        names_actions: its_names_actions,
+        read: its_read,
         mail: its_mail,
         removal_note: its_removal_note,
         asks_again: its_asks_again,
         counts_again: its_counts_again,
         choices: its_choices,
+        fleet_targets: its_fleet_targets,
         silent: its_silent,
         elsewhere: its_elsewhere,
+        ..
     } = from;
     out.push_str("Question(..)");
 }
@@ -35715,9 +38525,9 @@ pub(crate) fn make_in_permissions_sheet(random: &mut Random) -> phone_permission
         belongs_together: random.yes(),
         waiting: random.maybe(|random| (random.count() as u32)),
         left_out: random.some(|random| make_in_permissions_left_out(random)),
-        removal_note: random.maybe(|random| make_in_permissions_their_words(random)),
         asks_again: random.yes(),
         counts_again: random.some(|random| make_in_permissions_other_row(random)),
+        not_known: random.some(|random| make_in_permissions_note(random)),
         state: make_in_permissions_sheet_state(random),
     }
 }
@@ -35734,9 +38544,9 @@ pub(crate) fn text_in_permissions_sheet(out: &mut String, from: &phone_permissio
         belongs_together: its_belongs_together,
         waiting: its_waiting,
         left_out: its_left_out,
-        removal_note: its_removal_note,
         asks_again: its_asks_again,
         counts_again: its_counts_again,
+        not_known: its_not_known,
         state: its_state,
     } = from;
     out.push_str("Sheet(..)");
@@ -35868,6 +38678,168 @@ pub(crate) fn text_in_permissions_not_signed(
             out.push_str("NotPossible");
         }
     }
+}
+
+pub(crate) fn make_permission_trouble(random: &mut Random) -> phone_core::PermissionTrouble {
+    phone_core::PermissionTrouble {
+        about: make_about_permission(random),
+        trouble: make_in_causes_trouble(random),
+    }
+}
+
+pub(crate) fn text_permission_trouble(out: &mut String, from: &phone_core::PermissionTrouble) {
+    let phone_core::PermissionTrouble {
+        about: its_about,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("PermissionTrouble(..)");
+}
+
+pub(crate) fn make_about_permission(random: &mut Random) -> phone_core::AboutPermission {
+    match random.variant("phone_core::AboutPermission", 5) {
+        0 => phone_core::AboutPermission::List {
+            computer: make_computer_key(random),
+        },
+        1 => phone_core::AboutPermission::Module {
+            computer: make_computer_key(random),
+            module: random.text(),
+        },
+        2 => phone_core::AboutPermission::Place {
+            row: make_in_permissions_row_key(random),
+            computer: make_computer_key(random),
+        },
+        3 => phone_core::AboutPermission::Said {
+            id: (random.number() as u64),
+        },
+        _ => phone_core::AboutPermission::Question,
+    }
+}
+
+pub(crate) fn text_about_permission(out: &mut String, from: &phone_core::AboutPermission) {
+    match from {
+        phone_core::AboutPermission::List {
+            computer: its_computer,
+        } => {
+            out.push_str("List(..)");
+        }
+        phone_core::AboutPermission::Module {
+            computer: its_computer,
+            module: its_module,
+        } => {
+            out.push_str("Module(..)");
+        }
+        phone_core::AboutPermission::Place {
+            row: its_row,
+            computer: its_computer,
+        } => {
+            out.push_str("Place(..)");
+        }
+        phone_core::AboutPermission::Said { id: its_id } => {
+            out.push_str("Said(..)");
+        }
+        phone_core::AboutPermission::Question => {
+            out.push_str("Question");
+        }
+    }
+}
+
+pub(crate) fn make_linked_heading(random: &mut Random) -> phone_core::LinkedHeading {
+    phone_core::LinkedHeading {
+        parent: make_in_permissions_row_key(random),
+        heading: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_linked_heading(out: &mut String, from: &phone_core::LinkedHeading) {
+    let phone_core::LinkedHeading {
+        parent: its_parent,
+        heading: its_heading,
+    } = from;
+    out.push_str("LinkedHeading(..)");
+}
+
+pub(crate) fn make_also_ends(random: &mut Random) -> phone_core::AlsoEnds {
+    phone_core::AlsoEnds {
+        question: make_in_permissions_question_id(random),
+        heading: make_in_sentences_sentence(random),
+        choices: random.some(|random| make_ends_with_choice(random)),
+    }
+}
+
+pub(crate) fn text_also_ends(out: &mut String, from: &phone_core::AlsoEnds) {
+    let phone_core::AlsoEnds {
+        question: its_question,
+        heading: its_heading,
+        choices: its_choices,
+    } = from;
+    out.push_str("AlsoEnds(..)");
+}
+
+pub(crate) fn make_ends_with_choice(random: &mut Random) -> phone_core::EndsWithChoice {
+    phone_core::EndsWithChoice {
+        ends: random.some(|random| make_also_ending(random)),
+    }
+}
+
+pub(crate) fn text_ends_with_choice(out: &mut String, from: &phone_core::EndsWithChoice) {
+    let phone_core::EndsWithChoice { ends: its_ends } = from;
+    out.push_str("EndsWithChoice(..)");
+}
+
+pub(crate) fn make_also_ending(random: &mut Random) -> phone_core::AlsoEnding {
+    phone_core::AlsoEnding {
+        words: make_also_ending_words(random),
+        places: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_also_ending(out: &mut String, from: &phone_core::AlsoEnding) {
+    let phone_core::AlsoEnding {
+        words: its_words,
+        places: its_places,
+    } = from;
+    out.push_str("AlsoEnding(..)");
+}
+
+pub(crate) fn make_also_ending_words(random: &mut Random) -> phone_core::AlsoEndingWords {
+    match random.variant("phone_core::AlsoEndingWords", 2) {
+        0 => phone_core::AlsoEndingWords::Ours {
+            paragraphs: random.some(|random| make_in_causes_paragraph(random)),
+        },
+        _ => phone_core::AlsoEndingWords::AsWritten {
+            text: random.text(),
+        },
+    }
+}
+
+pub(crate) fn text_also_ending_words(out: &mut String, from: &phone_core::AlsoEndingWords) {
+    match from {
+        phone_core::AlsoEndingWords::Ours {
+            paragraphs: its_paragraphs,
+        } => {
+            out.push_str("Ours(..)");
+        }
+        phone_core::AlsoEndingWords::AsWritten { text: its_text } => {
+            out.push_str("AsWritten(..)");
+        }
+    }
+}
+
+pub(crate) fn make_permission_warning(random: &mut Random) -> phone_core::PermissionWarning {
+    phone_core::PermissionWarning {
+        heading: make_in_sentences_sentence(random),
+        text: random.maybe(|random| make_in_sentences_sentence(random)),
+        reasons: random.some(|random| make_in_causes_trouble(random)),
+    }
+}
+
+pub(crate) fn text_permission_warning(out: &mut String, from: &phone_core::PermissionWarning) {
+    let phone_core::PermissionWarning {
+        heading: its_heading,
+        text: its_text,
+        reasons: its_reasons,
+    } = from;
+    out.push_str("PermissionWarning(..)");
 }
 
 pub(crate) fn make_share_facts(random: &mut Random) -> phone_core::ShareFacts {
@@ -36048,7 +39020,10 @@ pub(crate) fn make_became(random: &mut Random) -> phone_core::Became {
             computer: random.maybe(|random| (make_computer_name(random)).into()),
         },
         2 => phone_core::Became::Sent,
-        3 => phone_core::Became::Refused(make_in_outbox_why(random)),
+        3 => phone_core::Became::Refused {
+            why: random.maybe(|random| make_in_sentences_sentence(random)),
+            room_has_ended: random.yes(),
+        },
         4 => phone_core::Became::MayHaveArrived,
         _ => phone_core::Became::Gone,
     }
@@ -36075,10 +39050,20 @@ pub(crate) fn text_became(out: &mut String, from: &phone_core::Became) {
         phone_core::Became::Sent => {
             out.push_str("Sent");
         }
-        phone_core::Became::Refused(its_why) => {
+        phone_core::Became::Refused {
+            why: its_why,
+            room_has_ended: its_room_has_ended,
+        } => {
             out.push_str("Refused(");
             out.push_str("why=");
-            text_in_outbox_why(out, its_why);
+            match its_why {
+                Some(it) => {
+                    text_in_sentences_sentence(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push_str(", roomHasEnded=");
+            let _ = write!(out, "{}", its_room_has_ended);
             out.push(')');
         }
         phone_core::Became::MayHaveArrived => {
@@ -36117,6 +39102,8 @@ pub(crate) fn make_field_facts(random: &mut Random) -> phone_core::FieldFacts {
         in_room: random.maybe(|random| make_field_in_room(random)),
         left: random.maybe(|random| (random.count() as i32)),
         too_many_bytes: random.maybe(|random| (random.count() as usize)),
+        recording_on: random.maybe(|random| make_computer_key(random)),
+        recording_computer: random.maybe(|random| (make_computer_name(random)).into()),
     }
 }
 
@@ -36131,6 +39118,8 @@ pub(crate) fn text_field_facts(out: &mut String, from: &phone_core::FieldFacts) 
         in_room: its_in_room,
         left: its_left,
         too_many_bytes: its_too_many_bytes,
+        recording_on: its_recording_on,
+        recording_computer: its_recording_computer,
     } = from;
     out.push_str("FieldFacts(");
     out.push_str("field=");
@@ -36181,20 +39170,39 @@ pub(crate) fn text_field_facts(out: &mut String, from: &phone_core::FieldFacts) 
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", recordingOn=");
+    match its_recording_on {
+        Some(it) => {
+            text_computer_key(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", recordingComputer=");
+    match its_recording_computer {
+        Some(it) => {
+            text_computer_name(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
 pub(crate) fn make_writing_field(random: &mut Random) -> phone_core::WritingField {
-    match random.variant("phone_core::WritingField", 3) {
+    match random.variant("phone_core::WritingField", 4) {
         0 => phone_core::WritingField::Message(make_field(random)),
         1 => phone_core::WritingField::Question(
             make_question_id(random),
             make_in_question_field(random),
         ),
-        _ => phone_core::WritingField::Note(
+        2 => phone_core::WritingField::Note(
             make_in_notes_document(random),
             make_in_notes_field(random),
         ),
+        _ => phone_core::WritingField::Feature {
+            feature: random.text(),
+            form: random.text(),
+            name: random.text(),
+        },
     }
 }
 
@@ -36222,17 +39230,32 @@ pub(crate) fn text_writing_field(out: &mut String, from: &phone_core::WritingFie
             text_in_notes_field(out, its_field);
             out.push(')');
         }
+        phone_core::WritingField::Feature {
+            feature: its_feature,
+            form: its_form,
+            name: its_name,
+        } => {
+            out.push_str("Feature(");
+            out.push_str("feature=");
+            out.push_str(its_feature);
+            out.push_str(", form=");
+            out.push_str(its_form);
+            out.push_str(", name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
     }
 }
 
 pub(crate) fn make_in_question_field(random: &mut Random) -> phone_question::Field {
-    match random.variant("phone_question::Field", 6) {
+    match random.variant("phone_question::Field", 7) {
         0 => phone_question::Field::Words,
         1 => phone_question::Field::Question(random.text()),
         2 => phone_question::Field::Own(random.text()),
         3 => phone_question::Field::Reply,
         4 => phone_question::Field::Back,
-        _ => phone_question::Field::Note,
+        5 => phone_question::Field::Note,
+        _ => phone_question::Field::AgainNote,
     }
 }
 
@@ -36261,6 +39284,9 @@ pub(crate) fn text_in_question_field(out: &mut String, from: &phone_question::Fi
         }
         phone_question::Field::Note => {
             out.push_str("Note");
+        }
+        phone_question::Field::AgainNote => {
+            out.push_str("AgainNote");
         }
     }
 }
@@ -36597,6 +39623,7 @@ pub(crate) fn text_in_rooms_addresses(out: &mut String, from: &phone_rooms::Addr
 pub(crate) fn make_calls_facts(random: &mut Random) -> phone_core::CallsFacts {
     phone_core::CallsFacts {
         call: random.maybe(|random| make_call_page(random)),
+        asks: random.maybe(|random| make_call_consent(random)),
         can_be_called: random.some(|random| make_fonso_id(random)),
     }
 }
@@ -36604,6 +39631,7 @@ pub(crate) fn make_calls_facts(random: &mut Random) -> phone_core::CallsFacts {
 pub(crate) fn text_calls_facts(out: &mut String, from: &phone_core::CallsFacts) {
     let phone_core::CallsFacts {
         call: its_call,
+        asks: its_asks,
         can_be_called: its_can_be_called,
     } = from;
     out.push_str("CallsFacts(");
@@ -36611,6 +39639,13 @@ pub(crate) fn text_calls_facts(out: &mut String, from: &phone_core::CallsFacts) 
     match its_call {
         Some(it) => {
             text_call_page(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", asks=");
+    match its_asks {
+        Some(it) => {
+            text_call_consent(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -36976,6 +40011,34 @@ pub(crate) fn text_in_call_doing(out: &mut String, from: &phone_call::Doing) {
             out.push_str("PassedOn");
         }
     }
+}
+
+pub(crate) fn make_call_consent(random: &mut Random) -> phone_core::CallConsent {
+    phone_core::CallConsent {
+        call: make_call_number(random),
+        fonso: make_fonso_id(random),
+        provider: random.text(),
+        gets_updates: random.yes(),
+    }
+}
+
+pub(crate) fn text_call_consent(out: &mut String, from: &phone_core::CallConsent) {
+    let phone_core::CallConsent {
+        call: its_call,
+        fonso: its_fonso,
+        provider: its_provider,
+        gets_updates: its_gets_updates,
+    } = from;
+    out.push_str("CallConsent(");
+    out.push_str("call=");
+    text_call_number(out, its_call);
+    out.push_str(", fonso=");
+    text_fonso_id(out, its_fonso);
+    out.push_str(", provider=");
+    out.push_str(its_provider);
+    out.push_str(", getsUpdates=");
+    let _ = write!(out, "{}", its_gets_updates);
+    out.push(')');
 }
 
 pub(crate) fn make_shortcut(random: &mut Random) -> phone_core::Shortcut {
@@ -37348,9 +40411,10 @@ pub(crate) fn text_in_call_camera_id(out: &mut String, from: &phone_call::Camera
 }
 
 pub(crate) fn make_in_devices_place(random: &mut Random) -> phone_devices::Place {
-    match random.variant("phone_devices::Place", 2) {
+    match random.variant("phone_devices::Place", 3) {
         0 => phone_devices::Place::Page(make_in_devices_card_id(random)),
-        _ => phone_devices::Place::Bell,
+        1 => phone_devices::Place::Bell,
+        _ => phone_devices::Place::SetupRequest(make_in_devices_card_id(random)),
     }
 }
 
@@ -37364,6 +40428,12 @@ pub(crate) fn text_in_devices_place(out: &mut String, from: &phone_devices::Plac
         }
         phone_devices::Place::Bell => {
             out.push_str("Bell");
+        }
+        phone_devices::Place::SetupRequest(its_card) => {
+            out.push_str("SetupRequest(");
+            out.push_str("card=");
+            text_in_devices_card_id(out, its_card);
+            out.push(')');
         }
     }
 }
@@ -37469,6 +40539,31 @@ pub(crate) fn text_go_to(out: &mut String, from: &phone_feature::GoTo) {
             out.push_str("Web(");
             out.push_str("address=");
             out.push_str(its_address);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_adding_destination(random: &mut Random) -> phone_core::AddingDestination {
+    match random.variant("phone_core::AddingDestination", 3) {
+        0 => phone_core::AddingDestination::AndroidSettings,
+        1 => phone_core::AddingDestination::Computers,
+        _ => phone_core::AddingDestination::Computer(make_computer_key(random)),
+    }
+}
+
+pub(crate) fn text_adding_destination(out: &mut String, from: &phone_core::AddingDestination) {
+    match from {
+        phone_core::AddingDestination::AndroidSettings => {
+            out.push_str("AndroidSettings");
+        }
+        phone_core::AddingDestination::Computers => {
+            out.push_str("Computers");
+        }
+        phone_core::AddingDestination::Computer(its_computer) => {
+            out.push_str("Computer(");
+            out.push_str("computer=");
+            text_computer_key(out, its_computer);
             out.push(')');
         }
     }
@@ -37596,45 +40691,46 @@ pub(crate) fn text_in_alerts_alert_text(out: &mut String, from: &phone_alerts::A
 }
 
 pub(crate) fn make_in_alerts_fixed(random: &mut Random) -> phone_alerts::Fixed {
-    match random.variant("phone_alerts::Fixed", 19) {
+    match random.variant("phone_alerts::Fixed", 20) {
         0 => phone_alerts::Fixed::App,
         1 => phone_alerts::Fixed::Security,
-        2 => phone_alerts::Fixed::Decision,
-        3 => phone_alerts::Fixed::Update,
-        4 => phone_alerts::Fixed::Mention,
-        5 => phone_alerts::Fixed::Notice,
-        6 => phone_alerts::Fixed::Notices,
-        7 => phone_alerts::Fixed::Confirmation,
-        8 => phone_alerts::Fixed::Something,
-        9 => phone_alerts::Fixed::InRoom {
+        2 => phone_alerts::Fixed::ComputerAdded,
+        3 => phone_alerts::Fixed::Decision,
+        4 => phone_alerts::Fixed::Update,
+        5 => phone_alerts::Fixed::Mention,
+        6 => phone_alerts::Fixed::Notice,
+        7 => phone_alerts::Fixed::Notices,
+        8 => phone_alerts::Fixed::Confirmation,
+        9 => phone_alerts::Fixed::Something,
+        10 => phone_alerts::Fixed::InRoom {
             name: random.text(),
             room: random.text(),
         },
-        10 => phone_alerts::Fixed::AForm {
+        11 => phone_alerts::Fixed::AForm {
             title: random.text(),
             questions: (random.number() as u64),
             is_later: random.yes(),
         },
-        11 => phone_alerts::Fixed::OnQuestion {
+        12 => phone_alerts::Fixed::OnQuestion {
             question: random.text(),
             excerpt: random.text(),
         },
-        12 => phone_alerts::Fixed::Repository {
+        13 => phone_alerts::Fixed::Repository {
             name: random.maybe(|random| random.text()),
         },
-        13 => phone_alerts::Fixed::Settings,
-        14 => phone_alerts::Fixed::EscapeBy {
+        14 => phone_alerts::Fixed::Settings,
+        15 => phone_alerts::Fixed::EscapeBy {
             asker: make_in_alerts_asker(random),
         },
-        15 => phone_alerts::Fixed::Approve {
+        16 => phone_alerts::Fixed::Approve {
             kind: make_in_alerts_approval_kind(random),
             subject: random.maybe(|random| random.text()),
         },
-        16 => phone_alerts::Fixed::Replied {
+        17 => phone_alerts::Fixed::Replied {
             file: random.text(),
             notes: (random.number() as u64),
         },
-        17 => phone_alerts::Fixed::NoticesFrom {
+        18 => phone_alerts::Fixed::NoticesFrom {
             count: (random.number() as u64),
             names: random.some(|random| random.text()),
             has_more: random.yes(),
@@ -37652,6 +40748,9 @@ pub(crate) fn text_in_alerts_fixed(out: &mut String, from: &phone_alerts::Fixed)
         }
         phone_alerts::Fixed::Security => {
             out.push_str("Security");
+        }
+        phone_alerts::Fixed::ComputerAdded => {
+            out.push_str("ComputerAdded");
         }
         phone_alerts::Fixed::Decision => {
             out.push_str("Decision");
@@ -37779,17 +40878,19 @@ pub(crate) fn text_in_alerts_approval_kind(out: &mut String, from: &phone_alerts
     }
 }
 
-pub(crate) fn make_in_causes_notice_text(random: &mut Random) -> phone_causes::filed::NoticeText {
-    phone_causes::filed::NoticeText {
+pub(crate) fn make_in_causes_notice_text(random: &mut Random) -> card_words::filed::NoticeText {
+    card_words::filed::NoticeText {
         title: random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
         body: random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
+        resolution: random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
     }
 }
 
-pub(crate) fn text_in_causes_notice_text(out: &mut String, from: &phone_causes::filed::NoticeText) {
-    let phone_causes::filed::NoticeText {
+pub(crate) fn text_in_causes_notice_text(out: &mut String, from: &card_words::filed::NoticeText) {
+    let card_words::filed::NoticeText {
         title: its_title,
         body: its_body,
+        resolution: its_resolution,
     } = from;
     out.push_str("NoticeText(");
     out.push_str("title=");
@@ -37810,11 +40911,20 @@ pub(crate) fn text_in_causes_notice_text(out: &mut String, from: &phone_causes::
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", resolution=");
+    match its_resolution {
+        Some(it) => {
+            crate::examples::list(out, it.iter(), |out, it| {
+                text_in_causes_paragraph(out, it);
+            });
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
 pub(crate) fn make_in_alerts_target(random: &mut Random) -> phone_alerts::Target {
-    match random.variant("phone_alerts::Target", 11) {
+    match random.variant("phone_alerts::Target", 12) {
         0 => phone_alerts::Target::Question {
             computer: make_computer_key(random),
             id: make_question_id(random),
@@ -37856,7 +40966,8 @@ pub(crate) fn make_in_alerts_target(random: &mut Random) -> phone_alerts::Target
         },
         8 => phone_alerts::Target::Notices,
         9 => phone_alerts::Target::Bell,
-        _ => phone_alerts::Target::Account,
+        10 => phone_alerts::Target::Account,
+        _ => phone_alerts::Target::Additions,
     }
 }
 
@@ -37924,6 +41035,9 @@ pub(crate) fn text_in_alerts_target(out: &mut String, from: &phone_alerts::Targe
         phone_alerts::Target::Account => {
             out.push_str("Account");
         }
+        phone_alerts::Target::Additions => {
+            out.push_str("Additions");
+        }
     }
 }
 
@@ -37931,9 +41045,9 @@ pub(crate) fn make_of_feature(random: &mut Random) -> crate::OfFeature {
     match random.variant("crate::OfFeature", 2) {
         0 => crate::OfFeature::Page {
             follows: random.maybe(|random| (random.number() as u64)),
-            page: make_in_features_page(random),
+            page: (make_in_features_page(random)).into(),
         },
-        _ => crate::OfFeature::Opens(make_in_features_open(random)),
+        _ => crate::OfFeature::Opens((make_in_features_open(random)).into()),
     }
 }
 
@@ -37952,20 +41066,20 @@ pub(crate) fn text_of_feature(out: &mut String, from: &crate::OfFeature) {
                 _ => out.push_str("null"),
             }
             out.push_str(", page=");
-            text_in_features_page(out, its_page);
+            text_in_features_page(out, (&**its_page));
             out.push(')');
         }
         crate::OfFeature::Opens(its_open) => {
             out.push_str("Opens(");
             out.push_str("open=");
-            text_in_features_open(out, its_open);
+            text_in_features_open(out, (&**its_open));
             out.push(')');
         }
     }
 }
 
 pub(crate) fn make_in_features_page(random: &mut Random) -> phone_all::Page {
-    match random.variant("phone_all::Page", 30) {
+    match random.variant("phone_all::Page", 33) {
         0 => phone_all::Page::Programs(make_in_features_programs_page(random)),
         1 => phone_all::Page::Run(make_in_features_run_page(random)),
         2 => phone_all::Page::Budgets(make_in_features_budgets_page(random)),
@@ -37995,7 +41109,10 @@ pub(crate) fn make_in_features_page(random: &mut Random) -> phone_all::Page {
         26 => phone_all::Page::Artifacts(make_in_artifacts_page(random)),
         27 => phone_all::Page::Members(make_in_features_members_page(random)),
         28 => phone_all::Page::Worker(make_in_features_worker_page(random)),
-        _ => phone_all::Page::Restore(make_in_features_restore_page(random)),
+        29 => phone_all::Page::Restore(make_in_features_restore_page(random)),
+        30 => phone_all::Page::ComputerDevices(make_in_features_computer_devices_page(random)),
+        31 => phone_all::Page::Mail(make_in_mail_mail_content(random)),
+        _ => phone_all::Page::AllComputers(make_in_computers_page(random)),
     }
 }
 
@@ -38181,6 +41298,24 @@ pub(crate) fn text_in_features_page(out: &mut String, from: &phone_all::Page) {
             text_in_features_restore_page(out, its_restore_page);
             out.push(')');
         }
+        phone_all::Page::ComputerDevices(its_computer_devices_page) => {
+            out.push_str("ComputerDevices(");
+            out.push_str("computerDevicesPage=");
+            text_in_features_computer_devices_page(out, its_computer_devices_page);
+            out.push(')');
+        }
+        phone_all::Page::Mail(its_mail_page) => {
+            out.push_str("Mail(");
+            out.push_str("mailPage=");
+            text_in_mail_mail_content(out, its_mail_page);
+            out.push(')');
+        }
+        phone_all::Page::AllComputers(its_page) => {
+            out.push_str("AllComputers(");
+            out.push_str("page=");
+            text_in_computers_page(out, its_page);
+            out.push(')');
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -38364,6 +41499,19 @@ pub(crate) fn keep_in_features_page(
         ) => {
             keep_in_features_restore_page(random, new_restore_page, last_restore_page);
         }
+        (
+            phone_all::Page::ComputerDevices(new_computer_devices_page, ..),
+            phone_all::Page::ComputerDevices(last_computer_devices_page, ..),
+        ) => {
+            keep_in_features_computer_devices_page(
+                random,
+                new_computer_devices_page,
+                last_computer_devices_page,
+            );
+        }
+        (phone_all::Page::Mail(new_mail_page, ..), phone_all::Page::Mail(last_mail_page, ..)) => {
+            keep_in_mail_mail_content(random, new_mail_page, last_mail_page);
+        }
         #[allow(unreachable_patterns)]
         _ => {}
     }
@@ -38373,7 +41521,7 @@ pub(crate) fn make_in_features_programs_page(random: &mut Random) -> phone_all::
     phone_all::ProgramsPage {
         cards: random.some(|random| make_in_features_card_of_message(random)),
         sign_ins: random.some(|random| make_in_features_needs_of_sign_in(random)),
-        sheet: random.maybe(|random| make_in_programs_sheet(random)),
+        sheet: random.maybe(|random| (make_in_programs_sheet(random)).into()),
         computers: random.some(|random| {
             (
                 make_computer_key(random),
@@ -38402,7 +41550,7 @@ pub(crate) fn text_in_features_programs_page(out: &mut String, from: &phone_all:
     out.push_str(", sheet=");
     match its_sheet {
         Some(it) => {
-            text_in_programs_sheet(out, it);
+            text_in_programs_sheet(out, (&**it));
         }
         _ => out.push_str("null"),
     }
@@ -38427,12 +41575,14 @@ pub(crate) fn keep_in_features_programs_page(
             phone_all::ProgramsPage {
                 cards: new_cards,
                 sign_ins: new_sign_ins,
+                sheet: new_sheet,
                 computers: new_computers,
                 ..
             },
             phone_all::ProgramsPage {
                 cards: last_cards,
                 sign_ins: last_sign_ins,
+                sheet: last_sheet,
                 computers: last_computers,
                 ..
             },
@@ -38443,6 +41593,10 @@ pub(crate) fn keep_in_features_programs_page(
             }
             if random.yes() {
                 *new_sign_ins = last_sign_ins.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_sheet = last_sheet.clone();
             } else {
             }
             if random.yes() {
@@ -38515,6 +41669,7 @@ pub(crate) fn make_in_programs_line(random: &mut Random) -> phone_programs::Line
         kind: make_in_programs_install_kind(random),
         button: random.maybe(|random| make_in_programs_open_with(random)),
         no_install: random.maybe(|random| make_in_programs_no_install(random)),
+        explanation: random.maybe(|random| make_in_programs_explanation(random)),
     }
 }
 
@@ -38526,6 +41681,7 @@ pub(crate) fn text_in_programs_line(out: &mut String, from: &phone_programs::Lin
         kind: its_kind,
         button: its_button,
         no_install: its_no_install,
+        explanation: its_explanation,
     } = from;
     out.push_str("Line(");
     out.push_str("computer=");
@@ -38547,6 +41703,13 @@ pub(crate) fn text_in_programs_line(out: &mut String, from: &phone_programs::Lin
     match its_no_install {
         Some(it) => {
             text_in_programs_no_install(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", explanation=");
+    match its_explanation {
+        Some(it) => {
+            text_in_programs_explanation(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -38921,6 +42084,53 @@ pub(crate) fn text_in_programs_no_install(out: &mut String, from: &phone_program
     }
 }
 
+pub(crate) fn make_in_programs_explanation(random: &mut Random) -> phone_programs::Explanation {
+    phone_programs::Explanation {
+        place: make_in_programs_explanation_place(random),
+        trouble: make_in_causes_trouble(random),
+    }
+}
+
+pub(crate) fn text_in_programs_explanation(out: &mut String, from: &phone_programs::Explanation) {
+    let phone_programs::Explanation {
+        place: its_place,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("Explanation(");
+    out.push_str("place=");
+    text_in_programs_explanation_place(out, its_place);
+    out.push_str(", trouble=");
+    text_in_causes_trouble(out, its_trouble);
+    out.push(')');
+}
+
+pub(crate) fn make_in_programs_explanation_place(
+    random: &mut Random,
+) -> phone_programs::ExplanationPlace {
+    match random.variant("phone_programs::ExplanationPlace", 3) {
+        0 => phone_programs::ExplanationPlace::Heading,
+        1 => phone_programs::ExplanationPlace::Reason,
+        _ => phone_programs::ExplanationPlace::Advice,
+    }
+}
+
+pub(crate) fn text_in_programs_explanation_place(
+    out: &mut String,
+    from: &phone_programs::ExplanationPlace,
+) {
+    match from {
+        phone_programs::ExplanationPlace::Heading => {
+            out.push_str("Heading");
+        }
+        phone_programs::ExplanationPlace::Reason => {
+            out.push_str("Reason");
+        }
+        phone_programs::ExplanationPlace::Advice => {
+            out.push_str("Advice");
+        }
+    }
+}
+
 pub(crate) fn make_in_features_needs_of_sign_in(random: &mut Random) -> phone_all::NeedsOfSignIn {
     phone_all::NeedsOfSignIn {
         computer: make_computer_key(random),
@@ -38976,6 +42186,7 @@ pub(crate) fn make_in_programs_sheet(random: &mut Random) -> phone_programs::She
         page: make_in_programs_page(random),
         buttons: &[],
         is_connected: random.yes(),
+        explanation: random.maybe(|random| make_in_programs_explanation(random)),
     }
 }
 
@@ -38988,6 +42199,7 @@ pub(crate) fn text_in_programs_sheet(out: &mut String, from: &phone_programs::Sh
         page: its_page,
         buttons: its_buttons,
         is_connected: its_is_connected,
+        explanation: its_explanation,
     } = from;
     out.push_str("Sheet(");
     out.push_str("id=");
@@ -39006,6 +42218,13 @@ pub(crate) fn text_in_programs_sheet(out: &mut String, from: &phone_programs::Sh
     });
     out.push_str(", isConnected=");
     let _ = write!(out, "{}", its_is_connected);
+    out.push_str(", explanation=");
+    match its_explanation {
+        Some(it) => {
+            text_in_programs_explanation(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -39622,6 +42841,7 @@ pub(crate) fn make_in_run_card(random: &mut Random) -> phone_run::Card {
         time: make_in_details_work_time(random),
         paused_reason: random.maybe(|random| make_own_words(random)),
         failure: random.maybe(|random| make_own_words(random)),
+        cause: random.maybe(|random| make_in_sentences_sentence(random)),
         detail: random.maybe(|random| make_in_run_detail(random)),
         opens: random.maybe(|random| make_in_details_transcript(random)),
         after: random.some(|random| (random.count() as u32)),
@@ -39641,6 +42861,7 @@ pub(crate) fn text_in_run_card(out: &mut String, from: &phone_run::Card) {
         time: its_time,
         paused_reason: its_paused_reason,
         failure: its_failure,
+        cause: its_cause,
         detail: its_detail,
         opens: its_opens,
         after: its_after,
@@ -39683,6 +42904,13 @@ pub(crate) fn text_in_run_card(out: &mut String, from: &phone_run::Card) {
     match its_failure {
         Some(it) => {
             text_own_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", cause=");
+    match its_cause {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -40195,6 +43423,7 @@ pub(crate) fn make_in_budgets_shown(random: &mut Random) -> phone_budgets::Shown
     phone_budgets::Shown {
         computer: (make_in_budgets_computer_name(random)).into(),
         read_at: random.number(),
+        read_at_steady: random.number(),
         synced_at: random.maybe(|random| random.number()),
         answers: random.yes(),
         rows: random.some(|random| make_in_budgets_row(random)),
@@ -40206,6 +43435,7 @@ pub(crate) fn text_in_budgets_shown(out: &mut String, from: &phone_budgets::Show
     let phone_budgets::Shown {
         computer: its_computer,
         read_at: its_read_at,
+        read_at_steady: its_read_at_steady,
         synced_at: its_synced_at,
         answers: its_answers,
         rows: its_rows,
@@ -40216,6 +43446,8 @@ pub(crate) fn text_in_budgets_shown(out: &mut String, from: &phone_budgets::Show
     text_in_budgets_computer_name(out, (&**its_computer));
     out.push_str(", readAt=");
     let _ = write!(out, "{}", its_read_at);
+    out.push_str(", readAtSteady=");
+    let _ = write!(out, "{}", its_read_at_steady);
     out.push_str(", syncedAt=");
     match its_synced_at {
         Some(it) => {
@@ -41544,6 +44776,7 @@ pub(crate) fn make_in_features_sign_ins_page(random: &mut Random) -> phone_all::
         at: make_in_features_sign_ins_at(random),
         search: random.text(),
         list: (make_in_signins_page(random)).into(),
+        vault_holds: random.some(|random| make_in_features_vault_hold(random)),
         focus: random.maybe(|random| make_in_signins_place(random)),
         row: random.maybe(|random| (make_in_signins_row(random)).into()),
         one: random.maybe(|random| (make_in_signins_sign_in_page(random)).into()),
@@ -41559,6 +44792,7 @@ pub(crate) fn text_in_features_sign_ins_page(out: &mut String, from: &phone_all:
         at: its_at,
         search: its_search,
         list: its_list,
+        vault_holds: its_vault_holds,
         focus: its_focus,
         row: its_row,
         one: its_one,
@@ -41574,6 +44808,10 @@ pub(crate) fn text_in_features_sign_ins_page(out: &mut String, from: &phone_all:
     out.push_str(its_search);
     out.push_str(", list=");
     text_in_signins_page(out, (&**its_list));
+    out.push_str(", vaultHolds=");
+    crate::examples::list(out, its_vault_holds.iter(), |out, it| {
+        text_in_features_vault_hold(out, it);
+    });
     out.push_str(", focus=");
     match its_focus {
         Some(it) => {
@@ -41632,6 +44870,7 @@ pub(crate) fn keep_in_features_sign_ins_page(
         (
             phone_all::SignInsPage {
                 list: new_list,
+                vault_holds: new_vault_holds,
                 row: new_row,
                 one: new_one,
                 sheet: new_sheet,
@@ -41640,6 +44879,7 @@ pub(crate) fn keep_in_features_sign_ins_page(
             },
             phone_all::SignInsPage {
                 list: last_list,
+                vault_holds: last_vault_holds,
                 row: last_row,
                 one: last_one,
                 sheet: last_sheet,
@@ -41649,6 +44889,10 @@ pub(crate) fn keep_in_features_sign_ins_page(
         ) => {
             if random.yes() {
                 *new_list = last_list.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_vault_holds = last_vault_holds.clone();
             } else {
             }
             if random.yes() {
@@ -42635,6 +45879,26 @@ pub(crate) fn text_in_signins_note(out: &mut String, from: &phone_signins::Note)
             out.push(')');
         }
     }
+}
+
+pub(crate) fn make_in_features_vault_hold(random: &mut Random) -> phone_all::VaultHold {
+    phone_all::VaultHold {
+        computer: make_computer_key(random),
+        words: make_in_approvalwords_vault_hold_words(random),
+    }
+}
+
+pub(crate) fn text_in_features_vault_hold(out: &mut String, from: &phone_all::VaultHold) {
+    let phone_all::VaultHold {
+        computer: its_computer,
+        words: its_words,
+    } = from;
+    out.push_str("VaultHold(");
+    out.push_str("computer=");
+    text_computer_key(out, its_computer);
+    out.push_str(", words=");
+    text_in_approvalwords_vault_hold_words(out, its_words);
+    out.push(')');
 }
 
 pub(crate) fn make_in_signins_sign_in_page(random: &mut Random) -> phone_signins::SignInPage {
@@ -43635,6 +46899,7 @@ pub(crate) fn text_cause_on(out: &mut String, from: &phone_feature::causes::Caus
 pub(crate) fn make_in_features_secrets_page(random: &mut Random) -> phone_all::SecretsPage {
     phone_all::SecretsPage {
         list: random.maybe(|random| (make_in_secrets_page(random)).into()),
+        vault_holds: random.some(|random| make_in_features_vault_hold(random)),
         search: random.text(),
         sheet: random.maybe(|random| (make_in_secrets_sheet(random)).into()),
         fonsos: random.some(|random| make_in_features_secrets_fonso(random)),
@@ -43654,6 +46919,7 @@ pub(crate) fn make_in_features_secrets_page(random: &mut Random) -> phone_all::S
 pub(crate) fn text_in_features_secrets_page(out: &mut String, from: &phone_all::SecretsPage) {
     let phone_all::SecretsPage {
         list: its_list,
+        vault_holds: its_vault_holds,
         search: its_search,
         sheet: its_sheet,
         fonsos: its_fonsos,
@@ -43670,6 +46936,10 @@ pub(crate) fn text_in_features_secrets_page(out: &mut String, from: &phone_all::
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", vaultHolds=");
+    crate::examples::list(out, its_vault_holds.iter(), |out, it| {
+        text_in_features_vault_hold(out, it);
+    });
     out.push_str(", search=");
     out.push_str(its_search);
     out.push_str(", sheet=");
@@ -43722,6 +46992,7 @@ pub(crate) fn keep_in_features_secrets_page(
         (
             phone_all::SecretsPage {
                 list: new_list,
+                vault_holds: new_vault_holds,
                 sheet: new_sheet,
                 fonsos: new_fonsos,
                 computers: new_computers,
@@ -43731,6 +47002,7 @@ pub(crate) fn keep_in_features_secrets_page(
             },
             phone_all::SecretsPage {
                 list: last_list,
+                vault_holds: last_vault_holds,
                 sheet: last_sheet,
                 fonsos: last_fonsos,
                 computers: last_computers,
@@ -43741,6 +47013,10 @@ pub(crate) fn keep_in_features_secrets_page(
         ) => {
             if random.yes() {
                 *new_list = last_list.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_vault_holds = last_vault_holds.clone();
             } else {
             }
             if random.yes() {
@@ -43773,7 +47049,6 @@ pub(crate) fn make_in_secrets_page(random: &mut Random) -> phone_secrets::Page {
         asking: random.some(|random| make_in_secrets_at(random)),
         silent: random.some(|random| make_in_secrets_at(random)),
         no_changes: random.maybe(|random| make_in_secrets_no_changes(random)),
-        saving: random.some(|random| make_in_secrets_still_saving(random)),
         list: random.maybe(|random| make_in_secrets_shown(random)),
         is_reading: random.yes(),
         trouble: random.maybe(|random| make_in_secrets_list_trouble(random)),
@@ -43789,7 +47064,6 @@ pub(crate) fn text_in_secrets_page(out: &mut String, from: &phone_secrets::Page)
         asking: its_asking,
         silent: its_silent,
         no_changes: its_no_changes,
-        saving: its_saving,
         list: its_list,
         is_reading: its_is_reading,
         trouble: its_trouble,
@@ -43815,10 +47089,6 @@ pub(crate) fn text_in_secrets_page(out: &mut String, from: &phone_secrets::Page)
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", saving=");
-    crate::examples::list(out, its_saving.iter(), |out, it| {
-        text_in_secrets_still_saving(out, it);
-    });
     out.push_str(", list=");
     match its_list {
         Some(it) => {
@@ -43996,47 +47266,693 @@ pub(crate) fn text_in_secrets_no_changes(out: &mut String, from: &phone_secrets:
     }
 }
 
-pub(crate) fn make_in_secrets_still_saving(random: &mut Random) -> phone_secrets::StillSaving {
-    phone_secrets::StillSaving {
-        id: make_in_secrets_saving_id(random),
-        name: random.text(),
-        computer: make_in_secrets_at(random),
-        why: random.maybe(|random| make_in_secrets_why(random)),
+pub(crate) fn make_in_secrets_shown(random: &mut Random) -> phone_secrets::Shown {
+    phone_secrets::Shown {
+        checked_at: random.number(),
+        is_catching_up: random.yes(),
+        cards: random.some(|random| make_in_secrets_card(random)),
+        ssh_keys: random.some(|random| make_in_secrets_ssh_key(random)),
+        elsewhere: random.some(|random| make_in_secrets_elsewhere(random)),
+        programs_elsewhere: random.some(|random| make_in_secrets_program_elsewhere(random)),
+        reported: random.some(|random| make_in_secrets_reported_by(random)),
+        unreadable: (random.count() as u32),
+        is_empty: random.yes(),
+        shown_grants_incomplete: random.yes(),
     }
 }
 
-pub(crate) fn text_in_secrets_still_saving(out: &mut String, from: &phone_secrets::StillSaving) {
-    let phone_secrets::StillSaving {
-        id: its_id,
-        name: its_name,
-        computer: its_computer,
-        why: its_why,
+pub(crate) fn text_in_secrets_shown(out: &mut String, from: &phone_secrets::Shown) {
+    let phone_secrets::Shown {
+        checked_at: its_checked_at,
+        is_catching_up: its_is_catching_up,
+        cards: its_cards,
+        ssh_keys: its_ssh_keys,
+        elsewhere: its_elsewhere,
+        programs_elsewhere: its_programs_elsewhere,
+        reported: its_reported,
+        unreadable: its_unreadable,
+        is_empty: its_is_empty,
+        shown_grants_incomplete: its_shown_grants_incomplete,
     } = from;
-    out.push_str("StillSaving(");
-    out.push_str("id=");
-    text_in_secrets_saving_id(out, its_id);
-    out.push_str(", name=");
-    out.push_str(its_name);
-    out.push_str(", computer=");
-    text_in_secrets_at(out, its_computer);
-    out.push_str(", why=");
-    match its_why {
+    out.push_str("Shown(");
+    out.push_str("checkedAt=");
+    let _ = write!(out, "{}", its_checked_at);
+    out.push_str(", isCatchingUp=");
+    let _ = write!(out, "{}", its_is_catching_up);
+    out.push_str(", cards=");
+    crate::examples::list(out, its_cards.iter(), |out, it| {
+        text_in_secrets_card(out, it);
+    });
+    out.push_str(", sshKeys=");
+    crate::examples::list(out, its_ssh_keys.iter(), |out, it| {
+        text_in_secrets_ssh_key(out, it);
+    });
+    out.push_str(", elsewhere=");
+    crate::examples::list(out, its_elsewhere.iter(), |out, it| {
+        text_in_secrets_elsewhere(out, it);
+    });
+    out.push_str(", programsElsewhere=");
+    crate::examples::list(out, its_programs_elsewhere.iter(), |out, it| {
+        text_in_secrets_program_elsewhere(out, it);
+    });
+    out.push_str(", reported=");
+    crate::examples::list(out, its_reported.iter(), |out, it| {
+        text_in_secrets_reported_by(out, it);
+    });
+    out.push_str(", unreadable=");
+    let _ = write!(out, "{}", its_unreadable);
+    out.push_str(", isEmpty=");
+    let _ = write!(out, "{}", its_is_empty);
+    out.push_str(", shownGrantsIncomplete=");
+    let _ = write!(out, "{}", its_shown_grants_incomplete);
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_card(random: &mut Random) -> phone_secrets::Card {
+    phone_secrets::Card {
+        key: make_in_secrets_card_key(random),
+        kind: make_in_secrets_secret_kind(random),
+        used: make_in_secrets_used(random),
+        broken: random.maybe(|random| make_in_secrets_broken(random)),
+        only_on: random.maybe(|random| make_in_secrets_at(random)),
+        is_silent: random.yes(),
+        is_catching_up: random.yes(),
+        waiting: random.some(|random| random.maybe(make_in_secrets_at)),
+        here: random.some(|random| make_in_secrets_row(random)),
+        others: random.some(|random| make_in_secrets_on_other(random)),
+        unreadable: (random.count() as u32),
+        on_the_way: random.some(|random| make_in_sentences_sentence(random)),
+        edit: random.maybe(|random| make_in_secrets_edit_button(random)),
+        keeping: make_in_secrets_keeping(random),
+        delete: make_in_secrets_delete(random),
+    }
+}
+
+pub(crate) fn text_in_secrets_card(out: &mut String, from: &phone_secrets::Card) {
+    let phone_secrets::Card {
+        key: its_key,
+        kind: its_kind,
+        used: its_used,
+        broken: its_broken,
+        only_on: its_only_on,
+        is_silent: its_is_silent,
+        is_catching_up: its_is_catching_up,
+        waiting: its_waiting,
+        here: its_here,
+        others: its_others,
+        unreadable: its_unreadable,
+        on_the_way: its_on_the_way,
+        edit: its_edit,
+        keeping: its_keeping,
+        delete: its_delete,
+    } = from;
+    out.push_str("Card(");
+    out.push_str("key=");
+    text_in_secrets_card_key(out, its_key);
+    out.push_str(", kind=");
+    text_in_secrets_secret_kind(out, its_kind);
+    out.push_str(", used=");
+    text_in_secrets_used(out, its_used);
+    out.push_str(", broken=");
+    match its_broken {
         Some(it) => {
-            text_in_secrets_why(out, it);
+            text_in_secrets_broken(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", onlyOn=");
+    match its_only_on {
+        Some(it) => {
+            text_in_secrets_at(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", isSilent=");
+    let _ = write!(out, "{}", its_is_silent);
+    out.push_str(", isCatchingUp=");
+    let _ = write!(out, "{}", its_is_catching_up);
+    out.push_str(", waiting=");
+    {
+        let crossing = crate::shown::waiting_on(its_waiting);
+        crate::examples::list(out, (&crossing).iter(), |out, it| {
+            text_waiting_on(out, it);
+        });
+    }
+    out.push_str(", here=");
+    crate::examples::list(out, its_here.iter(), |out, it| {
+        text_in_secrets_row(out, it);
+    });
+    out.push_str(", others=");
+    crate::examples::list(out, its_others.iter(), |out, it| {
+        text_in_secrets_on_other(out, it);
+    });
+    out.push_str(", unreadable=");
+    let _ = write!(out, "{}", its_unreadable);
+    out.push_str(", onTheWay=");
+    crate::examples::list(out, its_on_the_way.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", edit=");
+    match its_edit {
+        Some(it) => {
+            text_in_secrets_edit_button(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", keeping=");
+    text_in_secrets_keeping(out, its_keeping);
+    out.push_str(", delete=");
+    text_in_secrets_delete(out, its_delete);
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_card_key(random: &mut Random) -> phone_secrets::CardKey {
+    phone_secrets::CardKey {
+        name: random.text(),
+        incarnation: random.text(),
+        vault: make_computer_key(random),
+    }
+}
+
+pub(crate) fn text_in_secrets_card_key(out: &mut String, from: &phone_secrets::CardKey) {
+    let phone_secrets::CardKey {
+        name: its_name,
+        incarnation: its_incarnation,
+        vault: its_vault,
+    } = from;
+    out.push_str("CardKey(");
+    out.push_str("name=");
+    out.push_str(its_name);
+    out.push_str(", incarnation=");
+    out.push_str(its_incarnation);
+    out.push_str(", vault=");
+    text_computer_key(out, its_vault);
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_secret_kind(random: &mut Random) -> phone_secrets::SecretKind {
+    match random.variant("phone_secrets::SecretKind", 4) {
+        0 => phone_secrets::SecretKind::Key,
+        1 => phone_secrets::SecretKind::Login,
+        2 => phone_secrets::SecretKind::Sudo,
+        _ => phone_secrets::SecretKind::Other,
+    }
+}
+
+pub(crate) fn text_in_secrets_secret_kind(out: &mut String, from: &phone_secrets::SecretKind) {
+    match from {
+        phone_secrets::SecretKind::Key => {
+            out.push_str("Key");
+        }
+        phone_secrets::SecretKind::Login => {
+            out.push_str("Login");
+        }
+        phone_secrets::SecretKind::Sudo => {
+            out.push_str("Sudo");
+        }
+        phone_secrets::SecretKind::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_secrets_used(random: &mut Random) -> phone_secrets::Used {
+    match random.variant("phone_secrets::Used", 4) {
+        0 => phone_secrets::Used::Key {
+            to: random.some(|random| make_in_secrets_destination(random)),
+            place: random.maybe(|random| make_in_secrets_place(random)),
+        },
+        1 => phone_secrets::Used::Login(random.some(|random| random.text())),
+        2 => phone_secrets::Used::Sudo(random.some(|random| random.text())),
+        _ => phone_secrets::Used::Unreadable,
+    }
+}
+
+pub(crate) fn text_in_secrets_used(out: &mut String, from: &phone_secrets::Used) {
+    match from {
+        phone_secrets::Used::Key {
+            to: its_to,
+            place: its_place,
+        } => {
+            out.push_str("Key(");
+            out.push_str("to=");
+            crate::examples::list(out, its_to.iter(), |out, it| {
+                text_in_secrets_destination(out, it);
+            });
+            out.push_str(", place=");
+            match its_place {
+                Some(it) => {
+                    text_in_secrets_place(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_secrets::Used::Login(its_list) => {
+            out.push_str("Login(");
+            out.push_str("list=");
+            crate::examples::list(out, its_list.iter(), |out, it| {
+                out.push_str(it);
+            });
+            out.push(')');
+        }
+        phone_secrets::Used::Sudo(its_list) => {
+            out.push_str("Sudo(");
+            out.push_str("list=");
+            crate::examples::list(out, its_list.iter(), |out, it| {
+                out.push_str(it);
+            });
+            out.push(')');
+        }
+        phone_secrets::Used::Unreadable => {
+            out.push_str("Unreadable");
+        }
+    }
+}
+
+pub(crate) fn make_in_secrets_destination(random: &mut Random) -> phone_secrets::Destination {
+    phone_secrets::Destination {
+        address: random.text(),
+        path: random.maybe(|random| random.text()),
+        any_below: random.maybe(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_in_secrets_destination(out: &mut String, from: &phone_secrets::Destination) {
+    let phone_secrets::Destination {
+        address: its_address,
+        path: its_path,
+        any_below: its_any_below,
+    } = from;
+    out.push_str("Destination(");
+    out.push_str("address=");
+    out.push_str(its_address);
+    out.push_str(", path=");
+    match its_path {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", anyBelow=");
+    match its_any_below {
+        Some(it) => {
+            out.push_str(it);
         }
         _ => out.push_str("null"),
     }
     out.push(')');
 }
 
-pub(crate) fn make_in_secrets_saving_id(random: &mut Random) -> phone_secrets::SavingId {
-    phone_secrets::SavingId(random.text())
+pub(crate) fn make_in_secrets_place(random: &mut Random) -> phone_secrets::Place {
+    match random.variant("phone_secrets::Place", 5) {
+        0 => phone_secrets::Place::Bearer,
+        1 => phone_secrets::Place::SignIn(random.text()),
+        2 => phone_secrets::Place::Header(random.text()),
+        3 => phone_secrets::Place::Query(random.text()),
+        _ => phone_secrets::Place::Json(random.text()),
+    }
 }
 
-pub(crate) fn text_in_secrets_saving_id(out: &mut String, from: &phone_secrets::SavingId) {
-    out.push_str("SavingId(text=");
-    out.push_str((&from.0));
+pub(crate) fn text_in_secrets_place(out: &mut String, from: &phone_secrets::Place) {
+    match from {
+        phone_secrets::Place::Bearer => {
+            out.push_str("Bearer");
+        }
+        phone_secrets::Place::SignIn(its_text) => {
+            out.push_str("SignIn(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_secrets::Place::Header(its_text) => {
+            out.push_str("Header(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_secrets::Place::Query(its_text) => {
+            out.push_str("Query(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_secrets::Place::Json(its_text) => {
+            out.push_str("Json(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_secrets_broken(random: &mut Random) -> phone_secrets::Broken {
+    match random.variant("phone_secrets::Broken", 4) {
+        0 => phone_secrets::Broken::CantRead,
+        1 => phone_secrets::Broken::AddressRefused,
+        2 => phone_secrets::Broken::OtherComputer,
+        _ => phone_secrets::Broken::Because(random.text()),
+    }
+}
+
+pub(crate) fn text_in_secrets_broken(out: &mut String, from: &phone_secrets::Broken) {
+    match from {
+        phone_secrets::Broken::CantRead => {
+            out.push_str("CantRead");
+        }
+        phone_secrets::Broken::AddressRefused => {
+            out.push_str("AddressRefused");
+        }
+        phone_secrets::Broken::OtherComputer => {
+            out.push_str("OtherComputer");
+        }
+        phone_secrets::Broken::Because(its_text) => {
+            out.push_str("Because(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_waiting_on(random: &mut Random) -> crate::WaitingOn {
+    match random.variant("crate::WaitingOn", 2) {
+        0 => crate::WaitingOn::NotPaired,
+        _ => crate::WaitingOn::Computer(make_in_secrets_at(random)),
+    }
+}
+
+pub(crate) fn text_waiting_on(out: &mut String, from: &crate::WaitingOn) {
+    match from {
+        crate::WaitingOn::NotPaired => {
+            out.push_str("NotPaired");
+        }
+        crate::WaitingOn::Computer(its_at) => {
+            out.push_str("Computer(");
+            out.push_str("at=");
+            text_in_secrets_at(out, its_at);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_secrets_row(random: &mut Random) -> phone_secrets::Row {
+    phone_secrets::Row {
+        key: make_in_secrets_row_key(random),
+        holder: make_in_secrets_holder(random),
+        lasts: make_in_secrets_lasts(random),
+        ends_at: random.maybe(|random| random.number()),
+        has_ended: random.yes(),
+        used_at: random.maybe(|random| random.number()),
+        methods: random.some(|random| random.text()),
+        covers: random.maybe(|random| make_in_sentences_sentence(random)),
+        sign_in: random.yes(),
+        program: random.maybe(|random| make_in_secrets_program(random)),
+        state: make_in_secrets_row_state(random),
+        can_revoke: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_secrets_row(out: &mut String, from: &phone_secrets::Row) {
+    let phone_secrets::Row {
+        key: its_key,
+        holder: its_holder,
+        lasts: its_lasts,
+        ends_at: its_ends_at,
+        has_ended: its_has_ended,
+        used_at: its_used_at,
+        methods: its_methods,
+        covers: its_covers,
+        sign_in: its_sign_in,
+        program: its_program,
+        state: its_state,
+        can_revoke: its_can_revoke,
+    } = from;
+    out.push_str("Row(");
+    out.push_str("key=");
+    text_in_secrets_row_key(out, its_key);
+    out.push_str(", holder=");
+    text_in_secrets_holder(out, its_holder);
+    out.push_str(", lasts=");
+    text_in_secrets_lasts(out, its_lasts);
+    out.push_str(", endsAt=");
+    match its_ends_at {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", hasEnded=");
+    let _ = write!(out, "{}", its_has_ended);
+    out.push_str(", usedAt=");
+    match its_used_at {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", methods=");
+    crate::examples::list(out, its_methods.iter(), |out, it| {
+        out.push_str(it);
+    });
+    out.push_str(", covers=");
+    match its_covers {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", signIn=");
+    let _ = write!(out, "{}", its_sign_in);
+    out.push_str(", program=");
+    match its_program {
+        Some(it) => {
+            text_in_secrets_program(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", state=");
+    text_in_secrets_row_state(out, its_state);
+    out.push_str(", canRevoke=");
+    let _ = write!(out, "{}", its_can_revoke);
     out.push(')');
+}
+
+pub(crate) fn make_in_secrets_row_key(random: &mut Random) -> phone_secrets::RowKey {
+    phone_secrets::RowKey {
+        id: random.text(),
+        digest: random.maybe(|random| random.text()),
+        on: random.text(),
+        vault: make_computer_key(random),
+    }
+}
+
+pub(crate) fn text_in_secrets_row_key(out: &mut String, from: &phone_secrets::RowKey) {
+    let phone_secrets::RowKey {
+        id: its_id,
+        digest: its_digest,
+        on: its_on,
+        vault: its_vault,
+    } = from;
+    out.push_str("RowKey(");
+    out.push_str("id=");
+    out.push_str(its_id);
+    out.push_str(", digest=");
+    match its_digest {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", on=");
+    out.push_str(its_on);
+    out.push_str(", vault=");
+    text_computer_key(out, its_vault);
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_holder(random: &mut Random) -> phone_secrets::Holder {
+    match random.variant("phone_secrets::Holder", 4) {
+        0 => phone_secrets::Holder::Fonso {
+            id: random.maybe(|random| make_fonso_id(random)),
+            workers: random.yes(),
+        },
+        1 => phone_secrets::Holder::Worker {
+            of: random.maybe(|random| make_fonso_id(random)),
+        },
+        2 => phone_secrets::Holder::Automation {
+            id: random.text(),
+            version: random.number(),
+        },
+        _ => phone_secrets::Holder::Other,
+    }
+}
+
+pub(crate) fn text_in_secrets_holder(out: &mut String, from: &phone_secrets::Holder) {
+    match from {
+        phone_secrets::Holder::Fonso {
+            id: its_id,
+            workers: its_workers,
+        } => {
+            out.push_str("Fonso(");
+            out.push_str("id=");
+            match its_id {
+                Some(it) => {
+                    text_fonso_id(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push_str(", workers=");
+            let _ = write!(out, "{}", its_workers);
+            out.push(')');
+        }
+        phone_secrets::Holder::Worker { of: its_of } => {
+            out.push_str("Worker(");
+            out.push_str("of=");
+            match its_of {
+                Some(it) => {
+                    text_fonso_id(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_secrets::Holder::Automation {
+            id: its_id,
+            version: its_version,
+        } => {
+            out.push_str("Automation(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push_str(", version=");
+            let _ = write!(out, "{}", its_version);
+            out.push(')');
+        }
+        phone_secrets::Holder::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_secrets_lasts(random: &mut Random) -> phone_secrets::Lasts {
+    match random.variant("phone_secrets::Lasts", 6) {
+        0 => phone_secrets::Lasts::Once,
+        1 => phone_secrets::Lasts::Hour,
+        2 => phone_secrets::Lasts::Day,
+        3 => phone_secrets::Lasts::UntilRevoked,
+        4 => phone_secrets::Lasts::Version,
+        _ => phone_secrets::Lasts::Other,
+    }
+}
+
+pub(crate) fn text_in_secrets_lasts(out: &mut String, from: &phone_secrets::Lasts) {
+    match from {
+        phone_secrets::Lasts::Once => {
+            out.push_str("Once");
+        }
+        phone_secrets::Lasts::Hour => {
+            out.push_str("Hour");
+        }
+        phone_secrets::Lasts::Day => {
+            out.push_str("Day");
+        }
+        phone_secrets::Lasts::UntilRevoked => {
+            out.push_str("UntilRevoked");
+        }
+        phone_secrets::Lasts::Version => {
+            out.push_str("Version");
+        }
+        phone_secrets::Lasts::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_secrets_program(random: &mut Random) -> phone_secrets::Program {
+    match random.variant("phone_secrets::Program", 2) {
+        0 => phone_secrets::Program::Sudo {
+            user: random.text(),
+        },
+        _ => phone_secrets::Program::Ssh {
+            user: random.text(),
+            address: random.text(),
+        },
+    }
+}
+
+pub(crate) fn text_in_secrets_program(out: &mut String, from: &phone_secrets::Program) {
+    match from {
+        phone_secrets::Program::Sudo { user: its_user } => {
+            out.push_str("Sudo(");
+            out.push_str("user=");
+            out.push_str(its_user);
+            out.push(')');
+        }
+        phone_secrets::Program::Ssh {
+            user: its_user,
+            address: its_address,
+        } => {
+            out.push_str("Ssh(");
+            out.push_str("user=");
+            out.push_str(its_user);
+            out.push_str(", address=");
+            out.push_str(its_address);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_secrets_row_state(random: &mut Random) -> phone_secrets::RowState {
+    match random.variant("phone_secrets::RowState", 10) {
+        0 => phone_secrets::RowState::Active,
+        1 => phone_secrets::RowState::NotYet,
+        2 => phone_secrets::RowState::NotConfirmed,
+        3 => phone_secrets::RowState::Revoking,
+        4 => phone_secrets::RowState::Removing,
+        5 => phone_secrets::RowState::RemovalNotConfirmed,
+        6 => phone_secrets::RowState::Removed,
+        7 => phone_secrets::RowState::NotKnown,
+        8 => phone_secrets::RowState::NotRevoked(make_in_secrets_why(random)),
+        _ => phone_secrets::RowState::Other,
+    }
+}
+
+pub(crate) fn text_in_secrets_row_state(out: &mut String, from: &phone_secrets::RowState) {
+    match from {
+        phone_secrets::RowState::Active => {
+            out.push_str("Active");
+        }
+        phone_secrets::RowState::NotYet => {
+            out.push_str("NotYet");
+        }
+        phone_secrets::RowState::NotConfirmed => {
+            out.push_str("NotConfirmed");
+        }
+        phone_secrets::RowState::Revoking => {
+            out.push_str("Revoking");
+        }
+        phone_secrets::RowState::Removing => {
+            out.push_str("Removing");
+        }
+        phone_secrets::RowState::RemovalNotConfirmed => {
+            out.push_str("RemovalNotConfirmed");
+        }
+        phone_secrets::RowState::Removed => {
+            out.push_str("Removed");
+        }
+        phone_secrets::RowState::NotKnown => {
+            out.push_str("NotKnown");
+        }
+        phone_secrets::RowState::NotRevoked(its_why) => {
+            out.push_str("NotRevoked(");
+            out.push_str("why=");
+            text_in_secrets_why(out, its_why);
+            out.push(')');
+        }
+        phone_secrets::RowState::Other => {
+            out.push_str("Other");
+        }
+    }
 }
 
 pub(crate) fn make_in_secrets_why(random: &mut Random) -> phone_secrets::Why {
@@ -44291,661 +48207,6 @@ pub(crate) fn text_in_secrets_link_trouble(out: &mut String, from: &phone_secret
     }
 }
 
-pub(crate) fn make_in_secrets_shown(random: &mut Random) -> phone_secrets::Shown {
-    phone_secrets::Shown {
-        checked_at: random.number(),
-        is_catching_up: random.yes(),
-        cards: random.some(|random| make_in_secrets_card(random)),
-        ssh_keys: random.some(|random| make_in_secrets_ssh_key(random)),
-        elsewhere: random.some(|random| make_in_secrets_elsewhere(random)),
-        programs_elsewhere: random.some(|random| make_in_secrets_program_elsewhere(random)),
-        unreadable: (random.count() as u32),
-        is_empty: random.yes(),
-    }
-}
-
-pub(crate) fn text_in_secrets_shown(out: &mut String, from: &phone_secrets::Shown) {
-    let phone_secrets::Shown {
-        checked_at: its_checked_at,
-        is_catching_up: its_is_catching_up,
-        cards: its_cards,
-        ssh_keys: its_ssh_keys,
-        elsewhere: its_elsewhere,
-        programs_elsewhere: its_programs_elsewhere,
-        unreadable: its_unreadable,
-        is_empty: its_is_empty,
-    } = from;
-    out.push_str("Shown(");
-    out.push_str("checkedAt=");
-    let _ = write!(out, "{}", its_checked_at);
-    out.push_str(", isCatchingUp=");
-    let _ = write!(out, "{}", its_is_catching_up);
-    out.push_str(", cards=");
-    crate::examples::list(out, its_cards.iter(), |out, it| {
-        text_in_secrets_card(out, it);
-    });
-    out.push_str(", sshKeys=");
-    crate::examples::list(out, its_ssh_keys.iter(), |out, it| {
-        text_in_secrets_ssh_key(out, it);
-    });
-    out.push_str(", elsewhere=");
-    crate::examples::list(out, its_elsewhere.iter(), |out, it| {
-        text_in_secrets_elsewhere(out, it);
-    });
-    out.push_str(", programsElsewhere=");
-    crate::examples::list(out, its_programs_elsewhere.iter(), |out, it| {
-        text_in_secrets_program_elsewhere(out, it);
-    });
-    out.push_str(", unreadable=");
-    let _ = write!(out, "{}", its_unreadable);
-    out.push_str(", isEmpty=");
-    let _ = write!(out, "{}", its_is_empty);
-    out.push(')');
-}
-
-pub(crate) fn make_in_secrets_card(random: &mut Random) -> phone_secrets::Card {
-    phone_secrets::Card {
-        key: make_in_secrets_card_key(random),
-        kind: make_in_secrets_secret_kind(random),
-        used: make_in_secrets_used(random),
-        broken: random.maybe(|random| make_in_secrets_broken(random)),
-        only_on: random.maybe(|random| make_in_secrets_at(random)),
-        is_silent: random.yes(),
-        is_catching_up: random.yes(),
-        waiting: random.some(|random| random.maybe(make_in_secrets_at)),
-        here: random.some(|random| make_in_secrets_row(random)),
-        others: random.some(|random| make_in_secrets_on_other(random)),
-        unreadable: (random.count() as u32),
-        keeping: make_in_secrets_keeping(random),
-        delete: make_in_secrets_delete(random),
-    }
-}
-
-pub(crate) fn text_in_secrets_card(out: &mut String, from: &phone_secrets::Card) {
-    let phone_secrets::Card {
-        key: its_key,
-        kind: its_kind,
-        used: its_used,
-        broken: its_broken,
-        only_on: its_only_on,
-        is_silent: its_is_silent,
-        is_catching_up: its_is_catching_up,
-        waiting: its_waiting,
-        here: its_here,
-        others: its_others,
-        unreadable: its_unreadable,
-        keeping: its_keeping,
-        delete: its_delete,
-    } = from;
-    out.push_str("Card(");
-    out.push_str("key=");
-    text_in_secrets_card_key(out, its_key);
-    out.push_str(", kind=");
-    text_in_secrets_secret_kind(out, its_kind);
-    out.push_str(", used=");
-    text_in_secrets_used(out, its_used);
-    out.push_str(", broken=");
-    match its_broken {
-        Some(it) => {
-            text_in_secrets_broken(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", onlyOn=");
-    match its_only_on {
-        Some(it) => {
-            text_in_secrets_at(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", isSilent=");
-    let _ = write!(out, "{}", its_is_silent);
-    out.push_str(", isCatchingUp=");
-    let _ = write!(out, "{}", its_is_catching_up);
-    out.push_str(", waiting=");
-    {
-        let crossing = crate::shown::waiting_on(its_waiting);
-        crate::examples::list(out, (&crossing).iter(), |out, it| {
-            text_waiting_on(out, it);
-        });
-    }
-    out.push_str(", here=");
-    crate::examples::list(out, its_here.iter(), |out, it| {
-        text_in_secrets_row(out, it);
-    });
-    out.push_str(", others=");
-    crate::examples::list(out, its_others.iter(), |out, it| {
-        text_in_secrets_on_other(out, it);
-    });
-    out.push_str(", unreadable=");
-    let _ = write!(out, "{}", its_unreadable);
-    out.push_str(", keeping=");
-    text_in_secrets_keeping(out, its_keeping);
-    out.push_str(", delete=");
-    text_in_secrets_delete(out, its_delete);
-    out.push(')');
-}
-
-pub(crate) fn make_in_secrets_card_key(random: &mut Random) -> phone_secrets::CardKey {
-    phone_secrets::CardKey {
-        name: random.text(),
-        incarnation: random.text(),
-        vault: make_computer_key(random),
-    }
-}
-
-pub(crate) fn text_in_secrets_card_key(out: &mut String, from: &phone_secrets::CardKey) {
-    let phone_secrets::CardKey {
-        name: its_name,
-        incarnation: its_incarnation,
-        vault: its_vault,
-    } = from;
-    out.push_str("CardKey(");
-    out.push_str("name=");
-    out.push_str(its_name);
-    out.push_str(", incarnation=");
-    out.push_str(its_incarnation);
-    out.push_str(", vault=");
-    text_computer_key(out, its_vault);
-    out.push(')');
-}
-
-pub(crate) fn make_in_secrets_secret_kind(random: &mut Random) -> phone_secrets::SecretKind {
-    match random.variant("phone_secrets::SecretKind", 4) {
-        0 => phone_secrets::SecretKind::Key,
-        1 => phone_secrets::SecretKind::Login,
-        2 => phone_secrets::SecretKind::Sudo,
-        _ => phone_secrets::SecretKind::Other,
-    }
-}
-
-pub(crate) fn text_in_secrets_secret_kind(out: &mut String, from: &phone_secrets::SecretKind) {
-    match from {
-        phone_secrets::SecretKind::Key => {
-            out.push_str("Key");
-        }
-        phone_secrets::SecretKind::Login => {
-            out.push_str("Login");
-        }
-        phone_secrets::SecretKind::Sudo => {
-            out.push_str("Sudo");
-        }
-        phone_secrets::SecretKind::Other => {
-            out.push_str("Other");
-        }
-    }
-}
-
-pub(crate) fn make_in_secrets_used(random: &mut Random) -> phone_secrets::Used {
-    match random.variant("phone_secrets::Used", 4) {
-        0 => phone_secrets::Used::Key {
-            to: random.some(|random| make_in_secrets_destination(random)),
-            place: random.maybe(|random| make_in_secrets_place(random)),
-        },
-        1 => phone_secrets::Used::Login(random.some(|random| random.text())),
-        2 => phone_secrets::Used::Sudo(random.some(|random| random.text())),
-        _ => phone_secrets::Used::Unreadable,
-    }
-}
-
-pub(crate) fn text_in_secrets_used(out: &mut String, from: &phone_secrets::Used) {
-    match from {
-        phone_secrets::Used::Key {
-            to: its_to,
-            place: its_place,
-        } => {
-            out.push_str("Key(");
-            out.push_str("to=");
-            crate::examples::list(out, its_to.iter(), |out, it| {
-                text_in_secrets_destination(out, it);
-            });
-            out.push_str(", place=");
-            match its_place {
-                Some(it) => {
-                    text_in_secrets_place(out, it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        phone_secrets::Used::Login(its_list) => {
-            out.push_str("Login(");
-            out.push_str("list=");
-            crate::examples::list(out, its_list.iter(), |out, it| {
-                out.push_str(it);
-            });
-            out.push(')');
-        }
-        phone_secrets::Used::Sudo(its_list) => {
-            out.push_str("Sudo(");
-            out.push_str("list=");
-            crate::examples::list(out, its_list.iter(), |out, it| {
-                out.push_str(it);
-            });
-            out.push(')');
-        }
-        phone_secrets::Used::Unreadable => {
-            out.push_str("Unreadable");
-        }
-    }
-}
-
-pub(crate) fn make_in_secrets_destination(random: &mut Random) -> phone_secrets::Destination {
-    phone_secrets::Destination {
-        address: random.text(),
-        path: random.maybe(|random| random.text()),
-        any_below: random.maybe(|random| random.text()),
-    }
-}
-
-pub(crate) fn text_in_secrets_destination(out: &mut String, from: &phone_secrets::Destination) {
-    let phone_secrets::Destination {
-        address: its_address,
-        path: its_path,
-        any_below: its_any_below,
-    } = from;
-    out.push_str("Destination(");
-    out.push_str("address=");
-    out.push_str(its_address);
-    out.push_str(", path=");
-    match its_path {
-        Some(it) => {
-            out.push_str(it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", anyBelow=");
-    match its_any_below {
-        Some(it) => {
-            out.push_str(it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push(')');
-}
-
-pub(crate) fn make_in_secrets_place(random: &mut Random) -> phone_secrets::Place {
-    match random.variant("phone_secrets::Place", 5) {
-        0 => phone_secrets::Place::Bearer,
-        1 => phone_secrets::Place::SignIn(random.text()),
-        2 => phone_secrets::Place::Header(random.text()),
-        3 => phone_secrets::Place::Query(random.text()),
-        _ => phone_secrets::Place::Json(random.text()),
-    }
-}
-
-pub(crate) fn text_in_secrets_place(out: &mut String, from: &phone_secrets::Place) {
-    match from {
-        phone_secrets::Place::Bearer => {
-            out.push_str("Bearer");
-        }
-        phone_secrets::Place::SignIn(its_text) => {
-            out.push_str("SignIn(");
-            out.push_str("text=");
-            out.push_str(its_text);
-            out.push(')');
-        }
-        phone_secrets::Place::Header(its_text) => {
-            out.push_str("Header(");
-            out.push_str("text=");
-            out.push_str(its_text);
-            out.push(')');
-        }
-        phone_secrets::Place::Query(its_text) => {
-            out.push_str("Query(");
-            out.push_str("text=");
-            out.push_str(its_text);
-            out.push(')');
-        }
-        phone_secrets::Place::Json(its_text) => {
-            out.push_str("Json(");
-            out.push_str("text=");
-            out.push_str(its_text);
-            out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_in_secrets_broken(random: &mut Random) -> phone_secrets::Broken {
-    match random.variant("phone_secrets::Broken", 4) {
-        0 => phone_secrets::Broken::CantRead,
-        1 => phone_secrets::Broken::AddressRefused,
-        2 => phone_secrets::Broken::OtherComputer,
-        _ => phone_secrets::Broken::Because(random.text()),
-    }
-}
-
-pub(crate) fn text_in_secrets_broken(out: &mut String, from: &phone_secrets::Broken) {
-    match from {
-        phone_secrets::Broken::CantRead => {
-            out.push_str("CantRead");
-        }
-        phone_secrets::Broken::AddressRefused => {
-            out.push_str("AddressRefused");
-        }
-        phone_secrets::Broken::OtherComputer => {
-            out.push_str("OtherComputer");
-        }
-        phone_secrets::Broken::Because(its_text) => {
-            out.push_str("Because(");
-            out.push_str("text=");
-            out.push_str(its_text);
-            out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_waiting_on(random: &mut Random) -> crate::WaitingOn {
-    match random.variant("crate::WaitingOn", 2) {
-        0 => crate::WaitingOn::NotPaired,
-        _ => crate::WaitingOn::Computer(make_in_secrets_at(random)),
-    }
-}
-
-pub(crate) fn text_waiting_on(out: &mut String, from: &crate::WaitingOn) {
-    match from {
-        crate::WaitingOn::NotPaired => {
-            out.push_str("NotPaired");
-        }
-        crate::WaitingOn::Computer(its_at) => {
-            out.push_str("Computer(");
-            out.push_str("at=");
-            text_in_secrets_at(out, its_at);
-            out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_in_secrets_row(random: &mut Random) -> phone_secrets::Row {
-    phone_secrets::Row {
-        key: make_in_secrets_row_key(random),
-        holder: make_in_secrets_holder(random),
-        lasts: make_in_secrets_lasts(random),
-        ends_at: random.maybe(|random| random.number()),
-        has_ended: random.yes(),
-        used_at: random.maybe(|random| random.number()),
-        methods: random.some(|random| random.text()),
-        sign_in: random.yes(),
-        program: random.maybe(|random| make_in_secrets_program(random)),
-        state: make_in_secrets_row_state(random),
-        can_revoke: random.yes(),
-    }
-}
-
-pub(crate) fn text_in_secrets_row(out: &mut String, from: &phone_secrets::Row) {
-    let phone_secrets::Row {
-        key: its_key,
-        holder: its_holder,
-        lasts: its_lasts,
-        ends_at: its_ends_at,
-        has_ended: its_has_ended,
-        used_at: its_used_at,
-        methods: its_methods,
-        sign_in: its_sign_in,
-        program: its_program,
-        state: its_state,
-        can_revoke: its_can_revoke,
-    } = from;
-    out.push_str("Row(");
-    out.push_str("key=");
-    text_in_secrets_row_key(out, its_key);
-    out.push_str(", holder=");
-    text_in_secrets_holder(out, its_holder);
-    out.push_str(", lasts=");
-    text_in_secrets_lasts(out, its_lasts);
-    out.push_str(", endsAt=");
-    match its_ends_at {
-        Some(it) => {
-            let _ = write!(out, "{}", it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", hasEnded=");
-    let _ = write!(out, "{}", its_has_ended);
-    out.push_str(", usedAt=");
-    match its_used_at {
-        Some(it) => {
-            let _ = write!(out, "{}", it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", methods=");
-    crate::examples::list(out, its_methods.iter(), |out, it| {
-        out.push_str(it);
-    });
-    out.push_str(", signIn=");
-    let _ = write!(out, "{}", its_sign_in);
-    out.push_str(", program=");
-    match its_program {
-        Some(it) => {
-            text_in_secrets_program(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", state=");
-    text_in_secrets_row_state(out, its_state);
-    out.push_str(", canRevoke=");
-    let _ = write!(out, "{}", its_can_revoke);
-    out.push(')');
-}
-
-pub(crate) fn make_in_secrets_row_key(random: &mut Random) -> phone_secrets::RowKey {
-    phone_secrets::RowKey {
-        id: random.text(),
-        digest: random.maybe(|random| random.text()),
-        on: random.text(),
-        vault: make_computer_key(random),
-    }
-}
-
-pub(crate) fn text_in_secrets_row_key(out: &mut String, from: &phone_secrets::RowKey) {
-    let phone_secrets::RowKey {
-        id: its_id,
-        digest: its_digest,
-        on: its_on,
-        vault: its_vault,
-    } = from;
-    out.push_str("RowKey(");
-    out.push_str("id=");
-    out.push_str(its_id);
-    out.push_str(", digest=");
-    match its_digest {
-        Some(it) => {
-            out.push_str(it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", on=");
-    out.push_str(its_on);
-    out.push_str(", vault=");
-    text_computer_key(out, its_vault);
-    out.push(')');
-}
-
-pub(crate) fn make_in_secrets_holder(random: &mut Random) -> phone_secrets::Holder {
-    match random.variant("phone_secrets::Holder", 4) {
-        0 => phone_secrets::Holder::Fonso {
-            id: random.maybe(|random| make_fonso_id(random)),
-            workers: random.yes(),
-        },
-        1 => phone_secrets::Holder::Worker {
-            of: random.maybe(|random| make_fonso_id(random)),
-        },
-        2 => phone_secrets::Holder::Automation {
-            id: random.text(),
-            version: random.number(),
-        },
-        _ => phone_secrets::Holder::Other,
-    }
-}
-
-pub(crate) fn text_in_secrets_holder(out: &mut String, from: &phone_secrets::Holder) {
-    match from {
-        phone_secrets::Holder::Fonso {
-            id: its_id,
-            workers: its_workers,
-        } => {
-            out.push_str("Fonso(");
-            out.push_str("id=");
-            match its_id {
-                Some(it) => {
-                    text_fonso_id(out, it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push_str(", workers=");
-            let _ = write!(out, "{}", its_workers);
-            out.push(')');
-        }
-        phone_secrets::Holder::Worker { of: its_of } => {
-            out.push_str("Worker(");
-            out.push_str("of=");
-            match its_of {
-                Some(it) => {
-                    text_fonso_id(out, it);
-                }
-                _ => out.push_str("null"),
-            }
-            out.push(')');
-        }
-        phone_secrets::Holder::Automation {
-            id: its_id,
-            version: its_version,
-        } => {
-            out.push_str("Automation(");
-            out.push_str("id=");
-            out.push_str(its_id);
-            out.push_str(", version=");
-            let _ = write!(out, "{}", its_version);
-            out.push(')');
-        }
-        phone_secrets::Holder::Other => {
-            out.push_str("Other");
-        }
-    }
-}
-
-pub(crate) fn make_in_secrets_lasts(random: &mut Random) -> phone_secrets::Lasts {
-    match random.variant("phone_secrets::Lasts", 6) {
-        0 => phone_secrets::Lasts::Once,
-        1 => phone_secrets::Lasts::Hour,
-        2 => phone_secrets::Lasts::Day,
-        3 => phone_secrets::Lasts::UntilRevoked,
-        4 => phone_secrets::Lasts::Version,
-        _ => phone_secrets::Lasts::Other,
-    }
-}
-
-pub(crate) fn text_in_secrets_lasts(out: &mut String, from: &phone_secrets::Lasts) {
-    match from {
-        phone_secrets::Lasts::Once => {
-            out.push_str("Once");
-        }
-        phone_secrets::Lasts::Hour => {
-            out.push_str("Hour");
-        }
-        phone_secrets::Lasts::Day => {
-            out.push_str("Day");
-        }
-        phone_secrets::Lasts::UntilRevoked => {
-            out.push_str("UntilRevoked");
-        }
-        phone_secrets::Lasts::Version => {
-            out.push_str("Version");
-        }
-        phone_secrets::Lasts::Other => {
-            out.push_str("Other");
-        }
-    }
-}
-
-pub(crate) fn make_in_secrets_program(random: &mut Random) -> phone_secrets::Program {
-    match random.variant("phone_secrets::Program", 2) {
-        0 => phone_secrets::Program::Sudo {
-            user: random.text(),
-        },
-        _ => phone_secrets::Program::Ssh {
-            user: random.text(),
-            address: random.text(),
-        },
-    }
-}
-
-pub(crate) fn text_in_secrets_program(out: &mut String, from: &phone_secrets::Program) {
-    match from {
-        phone_secrets::Program::Sudo { user: its_user } => {
-            out.push_str("Sudo(");
-            out.push_str("user=");
-            out.push_str(its_user);
-            out.push(')');
-        }
-        phone_secrets::Program::Ssh {
-            user: its_user,
-            address: its_address,
-        } => {
-            out.push_str("Ssh(");
-            out.push_str("user=");
-            out.push_str(its_user);
-            out.push_str(", address=");
-            out.push_str(its_address);
-            out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_in_secrets_row_state(random: &mut Random) -> phone_secrets::RowState {
-    match random.variant("phone_secrets::RowState", 10) {
-        0 => phone_secrets::RowState::Active,
-        1 => phone_secrets::RowState::NotYet,
-        2 => phone_secrets::RowState::NotConfirmed,
-        3 => phone_secrets::RowState::Revoking,
-        4 => phone_secrets::RowState::Removing,
-        5 => phone_secrets::RowState::RemovalNotConfirmed,
-        6 => phone_secrets::RowState::Removed,
-        7 => phone_secrets::RowState::NotKnown,
-        8 => phone_secrets::RowState::NotRevoked(make_in_secrets_why(random)),
-        _ => phone_secrets::RowState::Other,
-    }
-}
-
-pub(crate) fn text_in_secrets_row_state(out: &mut String, from: &phone_secrets::RowState) {
-    match from {
-        phone_secrets::RowState::Active => {
-            out.push_str("Active");
-        }
-        phone_secrets::RowState::NotYet => {
-            out.push_str("NotYet");
-        }
-        phone_secrets::RowState::NotConfirmed => {
-            out.push_str("NotConfirmed");
-        }
-        phone_secrets::RowState::Revoking => {
-            out.push_str("Revoking");
-        }
-        phone_secrets::RowState::Removing => {
-            out.push_str("Removing");
-        }
-        phone_secrets::RowState::RemovalNotConfirmed => {
-            out.push_str("RemovalNotConfirmed");
-        }
-        phone_secrets::RowState::Removed => {
-            out.push_str("Removed");
-        }
-        phone_secrets::RowState::NotKnown => {
-            out.push_str("NotKnown");
-        }
-        phone_secrets::RowState::NotRevoked(its_why) => {
-            out.push_str("NotRevoked(");
-            out.push_str("why=");
-            text_in_secrets_why(out, its_why);
-            out.push(')');
-        }
-        phone_secrets::RowState::Other => {
-            out.push_str("Other");
-        }
-    }
-}
-
 pub(crate) fn make_in_secrets_on_other(random: &mut Random) -> phone_secrets::OnOther {
     phone_secrets::OnOther {
         computer: random.maybe(|random| make_in_secrets_at(random)),
@@ -44978,6 +48239,35 @@ pub(crate) fn text_in_secrets_on_other(out: &mut String, from: &phone_secrets::O
     });
     out.push_str(", unreadable=");
     let _ = write!(out, "{}", its_unreadable);
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_edit_button(random: &mut Random) -> phone_secrets::EditButton {
+    phone_secrets::EditButton {
+        label: make_in_sentences_sentence(random),
+        can: random.yes(),
+        why: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_secrets_edit_button(out: &mut String, from: &phone_secrets::EditButton) {
+    let phone_secrets::EditButton {
+        label: its_label,
+        can: its_can,
+        why: its_why,
+    } = from;
+    out.push_str("EditButton(");
+    out.push_str("label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", can=");
+    let _ = write!(out, "{}", its_can);
+    out.push_str(", why=");
+    match its_why {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -45342,6 +48632,231 @@ pub(crate) fn text_in_signed_synced_version(out: &mut String, from: &phone_signe
     out.push(')');
 }
 
+pub(crate) fn make_in_secrets_reported_by(random: &mut Random) -> phone_secrets::ReportedBy {
+    phone_secrets::ReportedBy {
+        computer: make_in_secrets_reported_computer(random),
+        secrets: random.some(|random| make_in_secrets_reported_secret(random)),
+    }
+}
+
+pub(crate) fn text_in_secrets_reported_by(out: &mut String, from: &phone_secrets::ReportedBy) {
+    let phone_secrets::ReportedBy {
+        computer: its_computer,
+        secrets: its_secrets,
+    } = from;
+    out.push_str("ReportedBy(");
+    out.push_str("computer=");
+    text_in_secrets_reported_computer(out, its_computer);
+    out.push_str(", secrets=");
+    crate::examples::list(out, its_secrets.iter(), |out, it| {
+        text_in_secrets_reported_secret(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_reported_computer(
+    random: &mut Random,
+) -> phone_secrets::ReportedComputer {
+    phone_secrets::ReportedComputer {
+        member: make_member_computer(random),
+        mark: random.maybe(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_in_secrets_reported_computer(
+    out: &mut String,
+    from: &phone_secrets::ReportedComputer,
+) {
+    let phone_secrets::ReportedComputer {
+        member: its_member,
+        mark: its_mark,
+    } = from;
+    out.push_str("ReportedComputer(");
+    out.push_str("member=");
+    text_member_computer(out, its_member);
+    out.push_str(", mark=");
+    match its_mark {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_reported_secret(
+    random: &mut Random,
+) -> phone_secrets::ReportedSecret {
+    phone_secrets::ReportedSecret {
+        name: random.text(),
+        rows: random.some(|random| make_in_secrets_reported_row(random)),
+    }
+}
+
+pub(crate) fn text_in_secrets_reported_secret(
+    out: &mut String,
+    from: &phone_secrets::ReportedSecret,
+) {
+    let phone_secrets::ReportedSecret {
+        name: its_name,
+        rows: its_rows,
+    } = from;
+    out.push_str("ReportedSecret(");
+    out.push_str("name=");
+    out.push_str(its_name);
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_secrets_reported_row(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_reported_row(random: &mut Random) -> phone_secrets::ReportedRow {
+    phone_secrets::ReportedRow {
+        key: make_in_secrets_report_key(random),
+        holder: make_in_secrets_holder(random),
+        scope: make_in_secrets_reported_scope(random),
+        state: make_in_secrets_report_state(random),
+        can_revoke: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_secrets_reported_row(out: &mut String, from: &phone_secrets::ReportedRow) {
+    let phone_secrets::ReportedRow {
+        key: its_key,
+        holder: its_holder,
+        scope: its_scope,
+        state: its_state,
+        can_revoke: its_can_revoke,
+    } = from;
+    out.push_str("ReportedRow(");
+    out.push_str("key=");
+    text_in_secrets_report_key(out, its_key);
+    out.push_str(", holder=");
+    text_in_secrets_holder(out, its_holder);
+    out.push_str(", scope=");
+    text_in_secrets_reported_scope(out, its_scope);
+    out.push_str(", state=");
+    text_in_secrets_report_state(out, its_state);
+    out.push_str(", canRevoke=");
+    let _ = write!(out, "{}", its_can_revoke);
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_report_key(random: &mut Random) -> phone_secrets::ReportKey {
+    phone_secrets::ReportKey {
+        vault: make_computer_key(random),
+        reading: (random.number() as u64),
+        computer: random.text(),
+        id: random.text(),
+        digest: random.text(),
+    }
+}
+
+pub(crate) fn text_in_secrets_report_key(out: &mut String, from: &phone_secrets::ReportKey) {
+    let phone_secrets::ReportKey {
+        vault: its_vault,
+        reading: its_reading,
+        computer: its_computer,
+        id: its_id,
+        digest: its_digest,
+    } = from;
+    out.push_str("ReportKey(");
+    out.push_str("vault=");
+    text_computer_key(out, its_vault);
+    out.push_str(", reading=");
+    let _ = write!(out, "{}", *its_reading as i64);
+    out.push_str(", computer=");
+    out.push_str(its_computer);
+    out.push_str(", id=");
+    out.push_str(its_id);
+    out.push_str(", digest=");
+    out.push_str(its_digest);
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_reported_scope(random: &mut Random) -> phone_secrets::ReportedScope {
+    phone_secrets::ReportedScope {
+        lasts: make_in_secrets_lasts(random),
+        ends_at: random.maybe(|random| random.number()),
+        methods: random.some(|random| random.text()),
+        sign_in: random.yes(),
+        program: random.maybe(|random| make_in_secrets_program(random)),
+        install: random.maybe(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_in_secrets_reported_scope(
+    out: &mut String,
+    from: &phone_secrets::ReportedScope,
+) {
+    let phone_secrets::ReportedScope {
+        lasts: its_lasts,
+        ends_at: its_ends_at,
+        methods: its_methods,
+        sign_in: its_sign_in,
+        program: its_program,
+        install: its_install,
+    } = from;
+    out.push_str("ReportedScope(");
+    out.push_str("lasts=");
+    text_in_secrets_lasts(out, its_lasts);
+    out.push_str(", endsAt=");
+    match its_ends_at {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", methods=");
+    crate::examples::list(out, its_methods.iter(), |out, it| {
+        out.push_str(it);
+    });
+    out.push_str(", signIn=");
+    let _ = write!(out, "{}", its_sign_in);
+    out.push_str(", program=");
+    match its_program {
+        Some(it) => {
+            text_in_secrets_program(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", install=");
+    match its_install {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_report_state(random: &mut Random) -> phone_secrets::ReportState {
+    match random.variant("phone_secrets::ReportState", 4) {
+        0 => phone_secrets::ReportState::Reported,
+        1 => phone_secrets::ReportState::Asking,
+        2 => phone_secrets::ReportState::Started,
+        _ => phone_secrets::ReportState::NotKnown,
+    }
+}
+
+pub(crate) fn text_in_secrets_report_state(out: &mut String, from: &phone_secrets::ReportState) {
+    match from {
+        phone_secrets::ReportState::Reported => {
+            out.push_str("Reported");
+        }
+        phone_secrets::ReportState::Asking => {
+            out.push_str("Asking");
+        }
+        phone_secrets::ReportState::Started => {
+            out.push_str("Started");
+        }
+        phone_secrets::ReportState::NotKnown => {
+            out.push_str("NotKnown");
+        }
+    }
+}
+
 pub(crate) fn make_in_secrets_list_trouble(random: &mut Random) -> phone_secrets::ListTrouble {
     match random.variant("phone_secrets::ListTrouble", 3) {
         0 => phone_secrets::ListTrouble::NoAnswer,
@@ -45396,7 +48911,7 @@ pub(crate) fn text_in_secrets_said(out: &mut String, from: &phone_secrets::Said)
 }
 
 pub(crate) fn make_in_secrets_ended(random: &mut Random) -> phone_secrets::Ended {
-    match random.variant("phone_secrets::Ended", 13) {
+    match random.variant("phone_secrets::Ended", 15) {
         0 => phone_secrets::Ended::Deleted,
         1 => phone_secrets::Ended::NotDeletedChanged,
         2 => phone_secrets::Ended::NotDeleted(make_in_secrets_why(random)),
@@ -45405,10 +48920,12 @@ pub(crate) fn make_in_secrets_ended(random: &mut Random) -> phone_secrets::Ended
         5 => phone_secrets::Ended::NotConfirmedStillThere,
         6 => phone_secrets::Ended::NotKnown,
         7 => phone_secrets::Ended::RevokedBefore,
-        8 => phone_secrets::Ended::NotSaved,
-        9 => phone_secrets::Ended::DeletedSince,
-        10 => phone_secrets::Ended::SavingRefused(make_in_secrets_why(random)),
-        11 => phone_secrets::Ended::KeptOnOne(make_in_secrets_keep_end(random)),
+        8 => phone_secrets::Ended::RevocationNotStarted,
+        9 => phone_secrets::Ended::NotSaved,
+        10 => phone_secrets::Ended::DeletedSince,
+        11 => phone_secrets::Ended::SavingRefused(make_in_secrets_why(random)),
+        12 => phone_secrets::Ended::LeftUnclear(make_in_sentences_sentence(random)),
+        13 => phone_secrets::Ended::KeptOnOne(make_in_secrets_keep_end(random)),
         _ => phone_secrets::Ended::SharedAgain(make_in_secrets_keep_end(random)),
     }
 }
@@ -45442,6 +48959,9 @@ pub(crate) fn text_in_secrets_ended(out: &mut String, from: &phone_secrets::Ende
         phone_secrets::Ended::RevokedBefore => {
             out.push_str("RevokedBefore");
         }
+        phone_secrets::Ended::RevocationNotStarted => {
+            out.push_str("RevocationNotStarted");
+        }
         phone_secrets::Ended::NotSaved => {
             out.push_str("NotSaved");
         }
@@ -45452,6 +48972,12 @@ pub(crate) fn text_in_secrets_ended(out: &mut String, from: &phone_secrets::Ende
             out.push_str("SavingRefused(");
             out.push_str("why=");
             text_in_secrets_why(out, its_why);
+            out.push(')');
+        }
+        phone_secrets::Ended::LeftUnclear(its_sentence) => {
+            out.push_str("LeftUnclear(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
             out.push(')');
         }
         phone_secrets::Ended::KeptOnOne(its_end) => {
@@ -45544,11 +49070,13 @@ pub(crate) fn text_in_secrets_not_the_same(out: &mut String, from: &phone_secret
 }
 
 pub(crate) fn make_in_secrets_sheet(random: &mut Random) -> phone_secrets::Sheet {
-    match random.variant("phone_secrets::Sheet", 5) {
+    match random.variant("phone_secrets::Sheet", 7) {
         0 => phone_secrets::Sheet::Revoke(make_in_secrets_revoke_question(random)),
-        1 => phone_secrets::Sheet::Delete(make_in_secrets_delete_question(random)),
-        2 => phone_secrets::Sheet::Keep(make_in_secrets_keep_question(random)),
-        3 => phone_secrets::Sheet::Add((make_in_secrets_form_page(random)).into()),
+        1 => phone_secrets::Sheet::RevokeReported((make_in_secrets_report_question(random)).into()),
+        2 => phone_secrets::Sheet::Delete(make_in_secrets_delete_question(random)),
+        3 => phone_secrets::Sheet::Keep(make_in_secrets_keep_question(random)),
+        4 => phone_secrets::Sheet::Add((make_in_secrets_form_page(random)).into()),
+        5 => phone_secrets::Sheet::Edit((make_in_secrets_edit_page(random)).into()),
         _ => phone_secrets::Sheet::Service((make_in_secrets_service_page(random)).into()),
     }
 }
@@ -45559,6 +49087,12 @@ pub(crate) fn text_in_secrets_sheet(out: &mut String, from: &phone_secrets::Shee
             out.push_str("Revoke(");
             out.push_str("revokeQuestion=");
             text_in_secrets_revoke_question(out, its_revoke_question);
+            out.push(')');
+        }
+        phone_secrets::Sheet::RevokeReported(its_report_question) => {
+            out.push_str("RevokeReported(");
+            out.push_str("reportQuestion=");
+            text_in_secrets_report_question(out, (&**its_report_question));
             out.push(')');
         }
         phone_secrets::Sheet::Delete(its_delete_question) => {
@@ -45577,6 +49111,12 @@ pub(crate) fn text_in_secrets_sheet(out: &mut String, from: &phone_secrets::Shee
             out.push_str("Add(");
             out.push_str("formPage=");
             text_in_secrets_form_page(out, (&**its_form_page));
+            out.push(')');
+        }
+        phone_secrets::Sheet::Edit(its_edit_page) => {
+            out.push_str("Edit(");
+            out.push_str("editPage=");
+            text_in_secrets_edit_page(out, (&**its_edit_page));
             out.push(')');
         }
         phone_secrets::Sheet::Service(its_service_page) => {
@@ -45641,6 +49181,56 @@ pub(crate) fn make_in_secrets_sheet_id(random: &mut Random) -> phone_secrets::Sh
 pub(crate) fn text_in_secrets_sheet_id(out: &mut String, from: &phone_secrets::SheetId) {
     out.push_str("SheetId(number=");
     let _ = write!(out, "{}", *(&from.0) as i64);
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_report_question(
+    random: &mut Random,
+) -> phone_secrets::ReportQuestion {
+    phone_secrets::ReportQuestion {
+        id: make_in_secrets_sheet_id(random),
+        name: random.text(),
+        holder: make_in_secrets_holder(random),
+        computer: make_in_secrets_reported_computer(random),
+        vault: make_in_secrets_at(random),
+        has_same_name: random.yes(),
+        scope: random.maybe(|random| make_in_secrets_reported_scope(random)),
+    }
+}
+
+pub(crate) fn text_in_secrets_report_question(
+    out: &mut String,
+    from: &phone_secrets::ReportQuestion,
+) {
+    let phone_secrets::ReportQuestion {
+        id: its_id,
+        name: its_name,
+        holder: its_holder,
+        computer: its_computer,
+        vault: its_vault,
+        has_same_name: its_has_same_name,
+        scope: its_scope,
+    } = from;
+    out.push_str("ReportQuestion(");
+    out.push_str("id=");
+    text_in_secrets_sheet_id(out, its_id);
+    out.push_str(", name=");
+    out.push_str(its_name);
+    out.push_str(", holder=");
+    text_in_secrets_holder(out, its_holder);
+    out.push_str(", computer=");
+    text_in_secrets_reported_computer(out, its_computer);
+    out.push_str(", vault=");
+    text_in_secrets_at(out, its_vault);
+    out.push_str(", hasSameName=");
+    let _ = write!(out, "{}", its_has_same_name);
+    out.push_str(", scope=");
+    match its_scope {
+        Some(it) => {
+            text_in_secrets_reported_scope(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -46276,11 +49866,10 @@ pub(crate) fn text_in_secrets_field_name(out: &mut String, from: &phone_secrets:
 }
 
 pub(crate) fn make_in_secrets_saving(random: &mut Random) -> phone_secrets::Saving {
-    match random.variant("phone_secrets::Saving", 4) {
+    match random.variant("phone_secrets::Saving", 3) {
         0 => phone_secrets::Saving::Editing(random.maybe(|random| make_in_secrets_why(random))),
         1 => phone_secrets::Saving::Under,
-        2 => phone_secrets::Saving::Waits(make_in_secrets_why(random)),
-        _ => phone_secrets::Saving::StartingOver,
+        _ => phone_secrets::Saving::Waits(make_in_secrets_why(random)),
     }
 }
 
@@ -46306,10 +49895,517 @@ pub(crate) fn text_in_secrets_saving(out: &mut String, from: &phone_secrets::Sav
             text_in_secrets_why(out, its_why);
             out.push(')');
         }
-        phone_secrets::Saving::StartingOver => {
-            out.push_str("StartingOver");
+    }
+}
+
+pub(crate) fn make_in_secrets_saving_id(random: &mut Random) -> phone_secrets::SavingId {
+    phone_secrets::SavingId(random.text())
+}
+
+pub(crate) fn text_in_secrets_saving_id(out: &mut String, from: &phone_secrets::SavingId) {
+    out.push_str("SavingId(text=");
+    out.push_str((&from.0));
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_edit_page(random: &mut Random) -> phone_secrets::EditPage {
+    phone_secrets::EditPage {
+        seen: make_in_secrets_seen_edit(random),
+        computer: make_in_secrets_at(random),
+        fields: random.some(|random| make_in_secrets_website_field(random)),
+        is_filled: random.yes(),
+        has_typed: random.yes(),
+        page: make_in_keyedit_page(random),
+    }
+}
+
+pub(crate) fn text_in_secrets_edit_page(out: &mut String, from: &phone_secrets::EditPage) {
+    let phone_secrets::EditPage {
+        seen: its_seen,
+        computer: its_computer,
+        fields: its_fields,
+        is_filled: its_is_filled,
+        has_typed: its_has_typed,
+        page: its_page,
+    } = from;
+    out.push_str("EditPage(");
+    out.push_str("seen=");
+    text_in_secrets_seen_edit(out, its_seen);
+    out.push_str(", computer=");
+    text_in_secrets_at(out, its_computer);
+    out.push_str(", fields=");
+    crate::examples::list(out, its_fields.iter(), |out, it| {
+        text_in_secrets_website_field(out, it);
+    });
+    out.push_str(", isFilled=");
+    let _ = write!(out, "{}", its_is_filled);
+    out.push_str(", hasTyped=");
+    let _ = write!(out, "{}", its_has_typed);
+    out.push_str(", page=");
+    text_in_keyedit_page(out, its_page);
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_seen_edit(random: &mut Random) -> phone_secrets::SeenEdit {
+    phone_secrets::SeenEdit {
+        sheet: make_in_secrets_sheet_id(random),
+        state: (random.number() as u64),
+    }
+}
+
+pub(crate) fn text_in_secrets_seen_edit(out: &mut String, from: &phone_secrets::SeenEdit) {
+    let phone_secrets::SeenEdit {
+        sheet: its_sheet,
+        state: its_state,
+    } = from;
+    out.push_str("SeenEdit(");
+    out.push_str("sheet=");
+    text_in_secrets_sheet_id(out, its_sheet);
+    out.push_str(", state=");
+    let _ = write!(out, "{}", *its_state as i64);
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_website_field(random: &mut Random) -> phone_secrets::WebsiteField {
+    phone_secrets::WebsiteField {
+        id: make_in_secrets_field_id(random),
+        text: random.text(),
+        problem: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_secrets_website_field(out: &mut String, from: &phone_secrets::WebsiteField) {
+    let phone_secrets::WebsiteField {
+        id: its_id,
+        text: its_text,
+        problem: its_problem,
+    } = from;
+    out.push_str("WebsiteField(");
+    out.push_str("id=");
+    text_in_secrets_field_id(out, its_id);
+    out.push_str(", text=");
+    out.push_str(its_text);
+    out.push_str(", problem=");
+    match its_problem {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_secrets_field_id(random: &mut Random) -> phone_secrets::FieldId {
+    phone_secrets::FieldId((random.number() as u64))
+}
+
+pub(crate) fn text_in_secrets_field_id(out: &mut String, from: &phone_secrets::FieldId) {
+    out.push_str("FieldId(number=");
+    let _ = write!(out, "{}", *(&from.0) as i64);
+    out.push(')');
+}
+
+pub(crate) fn make_in_keyedit_page(random: &mut Random) -> key_edit::Page {
+    key_edit::Page {
+        kind: random.maybe(|random| make_in_keyedit_kind(random)),
+        title: make_in_sentences_sentence(random),
+        labels: make_in_keyedit_labels(random),
+        offer_edit: random.yes(),
+        offer_replace: random.yes(),
+        websites: random.some(|random| make_in_keyedit_field(random)),
+        can_add: random.yes(),
+        can_remove: random.yes(),
+        can_type: random.yes(),
+        current_websites: random.maybe(|random| random.some(|random| random.text())),
+        website_hints: random.some(|random| make_in_sentences_sentence(random)),
+        save_websites: make_in_keyedit_button(random),
+        replace_open: random.yes(),
+        new_value: make_in_sentences_sentence(random),
+        replace_title: make_in_sentences_sentence(random),
+        replacement_goes: make_in_sentences_sentence(random),
+        replacement_keeps: random.maybe(|random| make_in_sentences_sentence(random)),
+        key_problem: random.maybe(|random| make_in_sentences_sentence(random)),
+        replace_key: make_in_keyedit_button(random),
+        awaits: random.maybe(|random| make_in_sentences_sentence(random)),
+        behind: random.maybe(|random| make_in_sentences_sentence(random)),
+        coverage: random.some(|random| make_in_keyedit_coverage(random)),
+        missing: random.maybe(|random| make_in_sentences_sentence(random)),
+        closed: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_keyedit_page(out: &mut String, from: &key_edit::Page) {
+    let key_edit::Page {
+        kind: its_kind,
+        title: its_title,
+        labels: its_labels,
+        offer_edit: its_offer_edit,
+        offer_replace: its_offer_replace,
+        websites: its_websites,
+        can_add: its_can_add,
+        can_remove: its_can_remove,
+        can_type: its_can_type,
+        current_websites: its_current_websites,
+        website_hints: its_website_hints,
+        save_websites: its_save_websites,
+        replace_open: its_replace_open,
+        new_value: its_new_value,
+        replace_title: its_replace_title,
+        replacement_goes: its_replacement_goes,
+        replacement_keeps: its_replacement_keeps,
+        key_problem: its_key_problem,
+        replace_key: its_replace_key,
+        awaits: its_awaits,
+        behind: its_behind,
+        coverage: its_coverage,
+        missing: its_missing,
+        closed: its_closed,
+    } = from;
+    out.push_str("Page(..)");
+}
+
+pub(crate) fn make_in_keyedit_kind(random: &mut Random) -> key_edit::Kind {
+    match random.variant("key_edit::Kind", 2) {
+        0 => key_edit::Kind::ApiKey,
+        _ => key_edit::Kind::Login,
+    }
+}
+
+pub(crate) fn text_in_keyedit_kind(out: &mut String, from: &key_edit::Kind) {
+    match from {
+        key_edit::Kind::ApiKey => {
+            out.push_str("ApiKey");
+        }
+        key_edit::Kind::Login => {
+            out.push_str("Login");
         }
     }
+}
+
+pub(crate) fn make_in_keyedit_labels(random: &mut Random) -> key_edit::Labels {
+    key_edit::Labels {
+        edit: make_in_sentences_sentence(random),
+        websites: make_in_sentences_sentence(random),
+        key: make_in_sentences_sentence(random),
+        add: make_in_sentences_sentence(random),
+        remove: make_in_sentences_sentence(random),
+        cancel: make_in_sentences_sentence(random),
+        save_websites: make_in_sentences_sentence(random),
+        replace: make_in_sentences_sentence(random),
+        replace_key: make_in_sentences_sentence(random),
+        saved: make_in_sentences_sentence(random),
+        never_shown: make_in_sentences_sentence(random),
+        current_websites: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_keyedit_labels(out: &mut String, from: &key_edit::Labels) {
+    let key_edit::Labels {
+        edit: its_edit,
+        websites: its_websites,
+        key: its_key,
+        add: its_add,
+        remove: its_remove,
+        cancel: its_cancel,
+        save_websites: its_save_websites,
+        replace: its_replace,
+        replace_key: its_replace_key,
+        saved: its_saved,
+        never_shown: its_never_shown,
+        current_websites: its_current_websites,
+    } = from;
+    out.push_str("Labels(..)");
+}
+
+pub(crate) fn make_in_keyedit_field(random: &mut Random) -> key_edit::Field {
+    key_edit::Field {
+        text: random.text(),
+        trouble: random.maybe(|random| make_in_keyedit_field_trouble(random)),
+    }
+}
+
+pub(crate) fn text_in_keyedit_field(out: &mut String, from: &key_edit::Field) {
+    let key_edit::Field {
+        text: its_text,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("Field(..)");
+}
+
+pub(crate) fn make_in_keyedit_field_trouble(random: &mut Random) -> key_edit::FieldTrouble {
+    match random.variant("key_edit::FieldTrouble", 2) {
+        0 => key_edit::FieldTrouble::Empty,
+        _ => key_edit::FieldTrouble::Address(make_in_keyedit_address_trouble(random)),
+    }
+}
+
+pub(crate) fn text_in_keyedit_field_trouble(out: &mut String, from: &key_edit::FieldTrouble) {
+    match from {
+        key_edit::FieldTrouble::Empty => {
+            out.push_str("Empty");
+        }
+        key_edit::FieldTrouble::Address(its_address_trouble) => {
+            out.push_str("Address(");
+            out.push_str("addressTrouble=");
+            text_in_keyedit_address_trouble(out, its_address_trouble);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_keyedit_address_trouble(random: &mut Random) -> key_edit::AddressTrouble {
+    match random.variant("key_edit::AddressTrouble", 17) {
+        0 => key_edit::AddressTrouble::Space,
+        1 => key_edit::AddressTrouble::NotSecure,
+        2 => key_edit::AddressTrouble::OtherScheme,
+        3 => key_edit::AddressTrouble::UserName,
+        4 => key_edit::AddressTrouble::Question,
+        5 => key_edit::AddressTrouble::Fragment,
+        6 => key_edit::AddressTrouble::NotAName,
+        7 => key_edit::AddressTrouble::TooLong,
+        8 => key_edit::AddressTrouble::Star,
+        9 => key_edit::AddressTrouble::PublicDomain,
+        10 => key_edit::AddressTrouble::Port,
+        11 => key_edit::AddressTrouble::NoPortHere,
+        12 => key_edit::AddressTrouble::NoPortsYet,
+        13 => key_edit::AddressTrouble::UseTheName,
+        14 => key_edit::AddressTrouble::NumberForm,
+        15 => key_edit::AddressTrouble::NumberRefused,
+        _ => key_edit::AddressTrouble::Twice,
+    }
+}
+
+pub(crate) fn text_in_keyedit_address_trouble(out: &mut String, from: &key_edit::AddressTrouble) {
+    match from {
+        key_edit::AddressTrouble::Space => {
+            out.push_str("Space");
+        }
+        key_edit::AddressTrouble::NotSecure => {
+            out.push_str("NotSecure");
+        }
+        key_edit::AddressTrouble::OtherScheme => {
+            out.push_str("OtherScheme");
+        }
+        key_edit::AddressTrouble::UserName => {
+            out.push_str("UserName");
+        }
+        key_edit::AddressTrouble::Question => {
+            out.push_str("Question");
+        }
+        key_edit::AddressTrouble::Fragment => {
+            out.push_str("Fragment");
+        }
+        key_edit::AddressTrouble::NotAName => {
+            out.push_str("NotAName");
+        }
+        key_edit::AddressTrouble::TooLong => {
+            out.push_str("TooLong");
+        }
+        key_edit::AddressTrouble::Star => {
+            out.push_str("Star");
+        }
+        key_edit::AddressTrouble::PublicDomain => {
+            out.push_str("PublicDomain");
+        }
+        key_edit::AddressTrouble::Port => {
+            out.push_str("Port");
+        }
+        key_edit::AddressTrouble::NoPortHere => {
+            out.push_str("NoPortHere");
+        }
+        key_edit::AddressTrouble::NoPortsYet => {
+            out.push_str("NoPortsYet");
+        }
+        key_edit::AddressTrouble::UseTheName => {
+            out.push_str("UseTheName");
+        }
+        key_edit::AddressTrouble::NumberForm => {
+            out.push_str("NumberForm");
+        }
+        key_edit::AddressTrouble::NumberRefused => {
+            out.push_str("NumberRefused");
+        }
+        key_edit::AddressTrouble::Twice => {
+            out.push_str("Twice");
+        }
+    }
+}
+
+pub(crate) fn make_in_keyedit_button(random: &mut Random) -> key_edit::Button {
+    key_edit::Button {
+        blocked: random.maybe(|random| make_in_keyedit_blocked(random)),
+        under_way: random.yes(),
+        last_try: make_in_keyedit_said(random),
+        why: random.maybe(|random| make_in_sentences_sentence(random)),
+        lines: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_keyedit_button(out: &mut String, from: &key_edit::Button) {
+    let key_edit::Button {
+        blocked: its_blocked,
+        under_way: its_under_way,
+        last_try: its_last_try,
+        why: its_why,
+        lines: its_lines,
+    } = from;
+    out.push_str("Button(..)");
+}
+
+pub(crate) fn make_in_keyedit_blocked(random: &mut Random) -> key_edit::Blocked {
+    match random.variant("key_edit::Blocked", 13) {
+        0 => key_edit::Blocked::NothingChanged,
+        1 => key_edit::Blocked::SomethingWrong,
+        2 => key_edit::Blocked::TheOtherIsUnderWay,
+        3 => key_edit::Blocked::UnderWay,
+        4 => key_edit::Blocked::NoConnection,
+        5 => key_edit::Blocked::NoChangesHere(make_in_keyedit_no_changes(random)),
+        6 => key_edit::Blocked::WaitsForAnotherComputer,
+        7 => key_edit::Blocked::DifferentVersions,
+        8 => key_edit::Blocked::NotEditable,
+        9 => key_edit::Blocked::Gone,
+        10 => key_edit::Blocked::Reading,
+        11 => key_edit::Blocked::NotOpen,
+        _ => key_edit::Blocked::Ended,
+    }
+}
+
+pub(crate) fn text_in_keyedit_blocked(out: &mut String, from: &key_edit::Blocked) {
+    match from {
+        key_edit::Blocked::NothingChanged => {
+            out.push_str("NothingChanged");
+        }
+        key_edit::Blocked::SomethingWrong => {
+            out.push_str("SomethingWrong");
+        }
+        key_edit::Blocked::TheOtherIsUnderWay => {
+            out.push_str("TheOtherIsUnderWay");
+        }
+        key_edit::Blocked::UnderWay => {
+            out.push_str("UnderWay");
+        }
+        key_edit::Blocked::NoConnection => {
+            out.push_str("NoConnection");
+        }
+        key_edit::Blocked::NoChangesHere(its_no_changes) => {
+            out.push_str("NoChangesHere(");
+            out.push_str("noChanges=");
+            text_in_keyedit_no_changes(out, its_no_changes);
+            out.push(')');
+        }
+        key_edit::Blocked::WaitsForAnotherComputer => {
+            out.push_str("WaitsForAnotherComputer");
+        }
+        key_edit::Blocked::DifferentVersions => {
+            out.push_str("DifferentVersions");
+        }
+        key_edit::Blocked::NotEditable => {
+            out.push_str("NotEditable");
+        }
+        key_edit::Blocked::Gone => {
+            out.push_str("Gone");
+        }
+        key_edit::Blocked::Reading => {
+            out.push_str("Reading");
+        }
+        key_edit::Blocked::NotOpen => {
+            out.push_str("NotOpen");
+        }
+        key_edit::Blocked::Ended => {
+            out.push_str("Ended");
+        }
+    }
+}
+
+pub(crate) fn make_in_keyedit_no_changes(random: &mut Random) -> key_edit::NoChanges {
+    match random.variant("key_edit::NoChanges", 4) {
+        0 => key_edit::NoChanges::Unsupported,
+        1 => key_edit::NoChanges::ReadOnly,
+        2 => key_edit::NoChanges::Elsewhere,
+        _ => key_edit::NoChanges::MissingSetup,
+    }
+}
+
+pub(crate) fn text_in_keyedit_no_changes(out: &mut String, from: &key_edit::NoChanges) {
+    match from {
+        key_edit::NoChanges::Unsupported => {
+            out.push_str("Unsupported");
+        }
+        key_edit::NoChanges::ReadOnly => {
+            out.push_str("ReadOnly");
+        }
+        key_edit::NoChanges::Elsewhere => {
+            out.push_str("Elsewhere");
+        }
+        key_edit::NoChanges::MissingSetup => {
+            out.push_str("MissingSetup");
+        }
+    }
+}
+
+pub(crate) fn make_in_keyedit_said(random: &mut Random) -> key_edit::Said {
+    match random.variant("key_edit::Said", 10) {
+        0 => key_edit::Said::None,
+        1 => key_edit::Said::Done,
+        2 => key_edit::Said::Changed,
+        3 => key_edit::Said::Missing,
+        4 => key_edit::Said::Declined,
+        5 => key_edit::Said::NotAnswered,
+        6 => key_edit::Said::Refused,
+        7 => key_edit::Said::NotReached,
+        8 => key_edit::Said::Unclear,
+        _ => key_edit::Said::LeftUnclear,
+    }
+}
+
+pub(crate) fn text_in_keyedit_said(out: &mut String, from: &key_edit::Said) {
+    match from {
+        key_edit::Said::None => {
+            out.push_str("None");
+        }
+        key_edit::Said::Done => {
+            out.push_str("Done");
+        }
+        key_edit::Said::Changed => {
+            out.push_str("Changed");
+        }
+        key_edit::Said::Missing => {
+            out.push_str("Missing");
+        }
+        key_edit::Said::Declined => {
+            out.push_str("Declined");
+        }
+        key_edit::Said::NotAnswered => {
+            out.push_str("NotAnswered");
+        }
+        key_edit::Said::Refused => {
+            out.push_str("Refused");
+        }
+        key_edit::Said::NotReached => {
+            out.push_str("NotReached");
+        }
+        key_edit::Said::Unclear => {
+            out.push_str("Unclear");
+        }
+        key_edit::Said::LeftUnclear => {
+            out.push_str("LeftUnclear");
+        }
+    }
+}
+
+pub(crate) fn make_in_keyedit_coverage(random: &mut Random) -> key_edit::Coverage {
+    key_edit::Coverage {
+        permission: random.text(),
+        websites: random.some(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_in_keyedit_coverage(out: &mut String, from: &key_edit::Coverage) {
+    let key_edit::Coverage {
+        permission: its_permission,
+        websites: its_websites,
+    } = from;
+    out.push_str("Coverage(..)");
 }
 
 pub(crate) fn make_in_secrets_service_page(random: &mut Random) -> phone_secrets::ServicePage {
@@ -47177,6 +51273,7 @@ pub(crate) fn make_in_verify_sheet(random: &mut Random) -> phone_verify::Sheet {
         scope: make_in_verify_scope(random),
         ends_at: random.maybe(|random| random.number()),
         stage: make_in_verify_stage(random),
+        key_note: random.maybe(|random| make_in_approvalwords_heading(random)),
         approve: make_in_verify_approve(random),
         decline: make_in_verify_decline(random),
         close: random.maybe(|random| make_in_verify_close(random)),
@@ -47195,6 +51292,7 @@ pub(crate) fn text_in_verify_sheet(out: &mut String, from: &phone_verify::Sheet)
         scope: its_scope,
         ends_at: its_ends_at,
         stage: its_stage,
+        key_note: its_key_note,
         approve: its_approve,
         decline: its_decline,
         close: its_close,
@@ -47227,6 +51325,13 @@ pub(crate) fn text_in_verify_sheet(out: &mut String, from: &phone_verify::Sheet)
     }
     out.push_str(", stage=");
     text_in_verify_stage(out, its_stage);
+    out.push_str(", keyNote=");
+    match its_key_note {
+        Some(it) => {
+            text_in_approvalwords_heading(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", approve=");
     text_in_verify_approve(out, its_approve);
     out.push_str(", decline=");
@@ -47673,6 +51778,10 @@ pub(crate) fn make_in_features_folders_page(random: &mut Random) -> phone_all::F
         on: (make_computer_name(random)).into(),
         is_starting: random.yes(),
         its: (make_in_folders_page(random)).into(),
+        words: (make_in_features_folders_words(random)).into(),
+        trouble: random.maybe(|random| (make_in_causes_trouble(random)).into()),
+        row_troubles: random.some(|random| make_in_features_folder_row_trouble(random)),
+        tapped_troubles: random.some(|random| make_in_features_folder_tapped_trouble(random)),
     }
 }
 
@@ -47681,6 +51790,10 @@ pub(crate) fn text_in_features_folders_page(out: &mut String, from: &phone_all::
         on: its_on,
         is_starting: its_is_starting,
         its: its_its,
+        words: its_words,
+        trouble: its_trouble,
+        row_troubles: its_row_troubles,
+        tapped_troubles: its_tapped_troubles,
     } = from;
     out.push_str("FoldersPage(");
     out.push_str("on=");
@@ -47689,6 +51802,23 @@ pub(crate) fn text_in_features_folders_page(out: &mut String, from: &phone_all::
     let _ = write!(out, "{}", its_is_starting);
     out.push_str(", its=");
     text_in_folders_page(out, (&**its_its));
+    out.push_str(", words=");
+    text_in_features_folders_words(out, (&**its_words));
+    out.push_str(", trouble=");
+    match its_trouble {
+        Some(it) => {
+            text_in_causes_trouble(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", rowTroubles=");
+    crate::examples::list(out, its_row_troubles.iter(), |out, it| {
+        text_in_features_folder_row_trouble(out, it);
+    });
+    out.push_str(", tappedTroubles=");
+    crate::examples::list(out, its_tapped_troubles.iter(), |out, it| {
+        text_in_features_folder_tapped_trouble(out, it);
+    });
     out.push(')');
 }
 
@@ -47699,13 +51829,37 @@ pub(crate) fn keep_in_features_folders_page(
 ) {
     match (new, last) {
         (
-            phone_all::FoldersPage { its: new_its, .. },
-            phone_all::FoldersPage { its: last_its, .. },
+            phone_all::FoldersPage {
+                its: new_its,
+                words: new_words,
+                row_troubles: new_row_troubles,
+                tapped_troubles: new_tapped_troubles,
+                ..
+            },
+            phone_all::FoldersPage {
+                its: last_its,
+                words: last_words,
+                row_troubles: last_row_troubles,
+                tapped_troubles: last_tapped_troubles,
+                ..
+            },
         ) => {
             if random.yes() {
                 *new_its = last_its.clone();
             } else {
                 keep_in_folders_page(random, std::sync::Arc::make_mut(new_its), last_its);
+            }
+            if random.yes() {
+                *new_words = last_words.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_row_troubles = last_row_troubles.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_tapped_troubles = last_tapped_troubles.clone();
+            } else {
             }
         }
     }
@@ -47723,6 +51877,7 @@ pub(crate) fn make_in_folders_page(random: &mut Random) -> phone_folders::Page {
         tapped: random.some(|random| make_in_folders_tapped(random)),
         was_changed: random.yes(),
         sheet: random.maybe(|random| make_in_folders_sheet(random)),
+        causes: None,
     }
 }
 
@@ -47738,6 +51893,7 @@ pub(crate) fn text_in_folders_page(out: &mut String, from: &phone_folders::Page)
         tapped: its_tapped,
         was_changed: its_was_changed,
         sheet: its_sheet,
+        ..
     } = from;
     out.push_str("Page(");
     out.push_str("computer=");
@@ -47807,6 +51963,7 @@ pub(crate) fn make_in_folders_row(random: &mut Random) -> phone_folders::Row {
         path: random.some(|random| make_in_approval_path_step(random)),
         state: make_in_folders_state(random),
         why: random.maybe(|random| make_in_folders_why(random)),
+        causes: None,
     }
 }
 
@@ -47817,6 +51974,7 @@ pub(crate) fn text_in_folders_row(out: &mut String, from: &phone_folders::Row) {
         path: its_path,
         state: its_state,
         why: its_why,
+        ..
     } = from;
     out.push_str("Row(");
     out.push_str("key=");
@@ -47994,6 +52152,7 @@ pub(crate) fn make_in_folders_tapped(random: &mut Random) -> phone_folders::Tapp
         name: random.some(|random| make_in_approval_part(random)),
         path: random.some(|random| make_in_approval_path_step(random)),
         state: make_in_folders_tapped_state(random),
+        causes: None,
     }
 }
 
@@ -48003,6 +52162,7 @@ pub(crate) fn text_in_folders_tapped(out: &mut String, from: &phone_folders::Tap
         name: its_name,
         path: its_path,
         state: its_state,
+        ..
     } = from;
     out.push_str("Tapped(");
     out.push_str("kind=");
@@ -48177,19 +52337,210 @@ pub(crate) fn text_in_folders_sheet_state(out: &mut String, from: &phone_folders
     }
 }
 
+pub(crate) fn make_in_features_folders_words(random: &mut Random) -> phone_all::FoldersWords {
+    phone_all::FoldersWords {
+        title: make_in_sentences_sentence(random),
+        warning: make_in_sentences_sentence(random),
+        workspaces: make_in_sentences_sentence(random),
+        projects: make_in_sentences_sentence(random),
+        notes: random.some(|random| make_in_sentences_sentence(random)),
+        retry: random.maybe(|random| make_in_sentences_sentence(random)),
+        rows: random.some(|random| make_in_features_folder_row_words(random)),
+        tapped: random.some(|random| make_in_sentences_sentence(random)),
+        sheet: random.maybe(|random| make_in_features_folder_sheet_words(random)),
+    }
+}
+
+pub(crate) fn text_in_features_folders_words(out: &mut String, from: &phone_all::FoldersWords) {
+    let phone_all::FoldersWords {
+        title: its_title,
+        warning: its_warning,
+        workspaces: its_workspaces,
+        projects: its_projects,
+        notes: its_notes,
+        retry: its_retry,
+        rows: its_rows,
+        tapped: its_tapped,
+        sheet: its_sheet,
+    } = from;
+    out.push_str("FoldersWords(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", warning=");
+    text_in_sentences_sentence(out, its_warning);
+    out.push_str(", workspaces=");
+    text_in_sentences_sentence(out, its_workspaces);
+    out.push_str(", projects=");
+    text_in_sentences_sentence(out, its_projects);
+    out.push_str(", notes=");
+    crate::examples::list(out, its_notes.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", retry=");
+    match its_retry {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_features_folder_row_words(out, it);
+    });
+    out.push_str(", tapped=");
+    crate::examples::list(out, its_tapped.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", sheet=");
+    match its_sheet {
+        Some(it) => {
+            text_in_features_folder_sheet_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_folder_row_words(random: &mut Random) -> phone_all::FolderRowWords {
+    phone_all::FolderRowWords {
+        row: make_in_folders_row_key(random),
+        state: random.maybe(|random| make_in_sentences_sentence(random)),
+        why: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_features_folder_row_words(
+    out: &mut String,
+    from: &phone_all::FolderRowWords,
+) {
+    let phone_all::FolderRowWords {
+        row: its_row,
+        state: its_state,
+        why: its_why,
+    } = from;
+    out.push_str("FolderRowWords(");
+    out.push_str("row=");
+    text_in_folders_row_key(out, its_row);
+    out.push_str(", state=");
+    match its_state {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", why=");
+    match its_why {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_folder_sheet_words(
+    random: &mut Random,
+) -> phone_all::FolderSheetWords {
+    phone_all::FolderSheetWords {
+        title: make_in_sentences_sentence(random),
+        warning: make_in_sentences_sentence(random),
+        status: random.maybe(|random| make_in_sentences_sentence(random)),
+        approve: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_features_folder_sheet_words(
+    out: &mut String,
+    from: &phone_all::FolderSheetWords,
+) {
+    let phone_all::FolderSheetWords {
+        title: its_title,
+        warning: its_warning,
+        status: its_status,
+        approve: its_approve,
+    } = from;
+    out.push_str("FolderSheetWords(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", warning=");
+    text_in_sentences_sentence(out, its_warning);
+    out.push_str(", status=");
+    match its_status {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", approve=");
+    text_in_sentences_sentence(out, its_approve);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_folder_row_trouble(
+    random: &mut Random,
+) -> phone_all::FolderRowTrouble {
+    phone_all::FolderRowTrouble {
+        row: make_in_folders_row_key(random),
+        trouble: make_in_causes_trouble(random),
+    }
+}
+
+pub(crate) fn text_in_features_folder_row_trouble(
+    out: &mut String,
+    from: &phone_all::FolderRowTrouble,
+) {
+    let phone_all::FolderRowTrouble {
+        row: its_row,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("FolderRowTrouble(");
+    out.push_str("row=");
+    text_in_folders_row_key(out, its_row);
+    out.push_str(", trouble=");
+    text_in_causes_trouble(out, its_trouble);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_folder_tapped_trouble(
+    random: &mut Random,
+) -> phone_all::FolderTappedTrouble {
+    phone_all::FolderTappedTrouble {
+        at: (random.count() as usize),
+        trouble: make_in_causes_trouble(random),
+    }
+}
+
+pub(crate) fn text_in_features_folder_tapped_trouble(
+    out: &mut String,
+    from: &phone_all::FolderTappedTrouble,
+) {
+    let phone_all::FolderTappedTrouble {
+        at: its_at,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("FolderTappedTrouble(");
+    out.push_str("at=");
+    let _ = write!(out, "{}", *its_at as i64);
+    out.push_str(", trouble=");
+    text_in_causes_trouble(out, its_trouble);
+    out.push(')');
+}
+
 pub(crate) fn make_in_features_history_page(random: &mut Random) -> phone_all::HistoryPage {
     phone_all::HistoryPage {
         its: (make_in_history_page(random)).into(),
+        words: (make_in_features_history_words(random)).into(),
         answer: random.maybe(|random| (make_in_features_open_answer(random)).into()),
         question: random.maybe(|random| make_in_history_question(random)),
         faces: random.some(|random| make_in_features_face_of(random)),
-        troubles: random.some(|random| make_cause_on(random)),
+        troubles: random.some(|random| make_in_features_history_trouble(random)),
     }
 }
 
 pub(crate) fn text_in_features_history_page(out: &mut String, from: &phone_all::HistoryPage) {
     let phone_all::HistoryPage {
         its: its_its,
+        words: its_words,
         answer: its_answer,
         question: its_question,
         faces: its_faces,
@@ -48198,6 +52549,8 @@ pub(crate) fn text_in_features_history_page(out: &mut String, from: &phone_all::
     out.push_str("HistoryPage(");
     out.push_str("its=");
     text_in_history_page(out, (&**its_its));
+    out.push_str(", words=");
+    text_in_features_history_words(out, (&**its_words));
     out.push_str(", answer=");
     match its_answer {
         Some(it) => {
@@ -48218,7 +52571,7 @@ pub(crate) fn text_in_features_history_page(out: &mut String, from: &phone_all::
     });
     out.push_str(", troubles=");
     crate::examples::list(out, its_troubles.iter(), |out, it| {
-        text_cause_on(out, it);
+        text_in_features_history_trouble(out, it);
     });
     out.push(')');
 }
@@ -48232,6 +52585,7 @@ pub(crate) fn keep_in_features_history_page(
         (
             phone_all::HistoryPage {
                 its: new_its,
+                words: new_words,
                 answer: new_answer,
                 faces: new_faces,
                 troubles: new_troubles,
@@ -48239,6 +52593,7 @@ pub(crate) fn keep_in_features_history_page(
             },
             phone_all::HistoryPage {
                 its: last_its,
+                words: last_words,
                 answer: last_answer,
                 faces: last_faces,
                 troubles: last_troubles,
@@ -48249,6 +52604,10 @@ pub(crate) fn keep_in_features_history_page(
                 *new_its = last_its.clone();
             } else {
                 keep_in_history_page(random, std::sync::Arc::make_mut(new_its), last_its);
+            }
+            if random.yes() {
+                *new_words = last_words.clone();
+            } else {
             }
             if random.yes() {
                 *new_answer = last_answer.clone();
@@ -48437,13 +52796,14 @@ pub(crate) fn text_in_history_row(out: &mut String, from: &phone_history::Row) {
 }
 
 pub(crate) fn make_in_history_who(random: &mut Random) -> phone_history::Who {
-    match random.variant("phone_history::Who", 4) {
+    match random.variant("phone_history::Who", 5) {
         0 => phone_history::Who::Fonso(make_in_history_named(random)),
         1 => phone_history::Who::Worker {
             of: make_in_history_named(random),
             title: random.maybe(|random| make_in_approval_card_text(random)),
         },
         2 => phone_history::Who::Other(make_in_approval_card_text(random)),
+        3 => phone_history::Who::Part(random.text()),
         _ => phone_history::Who::NotNamed,
     }
 }
@@ -48476,6 +52836,12 @@ pub(crate) fn text_in_history_who(out: &mut String, from: &phone_history::Who) {
             out.push_str("Other(");
             out.push_str("text=");
             text_in_approval_card_text(out, its_text);
+            out.push(')');
+        }
+        phone_history::Who::Part(its_text) => {
+            out.push_str("Part(");
+            out.push_str("text=");
+            out.push_str(its_text);
             out.push(')');
         }
         phone_history::Who::NotNamed => {
@@ -48875,6 +53241,7 @@ pub(crate) fn make_in_history_missing(random: &mut Random) -> phone_history::Mis
         1 => phone_history::Missing::NeedsUpdate,
         2 => phone_history::Missing::Refused {
             code: random.maybe(|random| random.text()),
+            why: None,
         },
         3 => phone_history::Missing::Unreadable,
         4 => phone_history::Missing::Reading,
@@ -48890,7 +53257,7 @@ pub(crate) fn text_in_history_missing(out: &mut String, from: &phone_history::Mi
         phone_history::Missing::NeedsUpdate => {
             out.push_str("NeedsUpdate");
         }
-        phone_history::Missing::Refused { code: its_code } => {
+        phone_history::Missing::Refused { code: its_code, .. } => {
             out.push_str("Refused(");
             out.push_str("code=");
             match its_code {
@@ -48953,6 +53320,7 @@ pub(crate) fn make_in_history_deleting(random: &mut Random) -> phone_history::De
         8 => phone_history::Deleting::NotKnown,
         _ => phone_history::Deleting::Refused {
             code: random.maybe(|random| random.text()),
+            why: None,
         },
     }
 }
@@ -48989,7 +53357,7 @@ pub(crate) fn text_in_history_deleting(out: &mut String, from: &phone_history::D
         phone_history::Deleting::NotKnown => {
             out.push_str("NotKnown");
         }
-        phone_history::Deleting::Refused { code: its_code } => {
+        phone_history::Deleting::Refused { code: its_code, .. } => {
             out.push_str("Refused(");
             out.push_str("code=");
             match its_code {
@@ -49003,10 +53371,260 @@ pub(crate) fn text_in_history_deleting(out: &mut String, from: &phone_history::D
     }
 }
 
+pub(crate) fn make_in_features_history_words(random: &mut Random) -> phone_all::HistoryWords {
+    phone_all::HistoryWords {
+        title: make_in_sentences_sentence(random),
+        answered_by: make_in_sentences_sentence(random),
+        by: random.some(|random| {
+            (
+                make_in_history_whose(random),
+                make_in_sentences_sentence(random),
+            )
+        }),
+        fonso: make_in_sentences_sentence(random),
+        all_fonsos: make_in_sentences_sentence(random),
+        fonsos: random.some(|random| make_in_sentences_sentence(random)),
+        empty: random.maybe(|random| make_in_sentences_sentence(random)),
+        show_all: random.maybe(|random| make_in_sentences_sentence(random)),
+        older: random.maybe(|random| make_in_sentences_sentence(random)),
+        notes: random.some(|random| make_in_features_history_lines(random)),
+        pull: random.maybe(|random| make_in_sentences_sentence(random)),
+        delete: random.some(|random| make_in_sentences_sentence(random)),
+        deletions: random.some(|random| make_in_features_history_lines(random)),
+        rows: random.some(|random| (make_in_features_history_row_words(random)).into()),
+        question: random.maybe(|random| make_in_features_history_question_words(random)),
+    }
+}
+
+pub(crate) fn text_in_features_history_words(out: &mut String, from: &phone_all::HistoryWords) {
+    let phone_all::HistoryWords {
+        title: its_title,
+        answered_by: its_answered_by,
+        by: its_by,
+        fonso: its_fonso,
+        all_fonsos: its_all_fonsos,
+        fonsos: its_fonsos,
+        empty: its_empty,
+        show_all: its_show_all,
+        older: its_older,
+        notes: its_notes,
+        pull: its_pull,
+        delete: its_delete,
+        deletions: its_deletions,
+        rows: its_rows,
+        question: its_question,
+    } = from;
+    out.push_str("HistoryWords(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", answeredBy=");
+    text_in_sentences_sentence(out, its_answered_by);
+    out.push_str(", by=");
+    crate::examples::list(out, its_by.iter(), |out, it| {
+        out.push('(');
+        text_in_history_whose(out, (&it.0));
+        out.push_str(", ");
+        text_in_sentences_sentence(out, (&it.1));
+        out.push(')');
+    });
+    out.push_str(", fonso=");
+    text_in_sentences_sentence(out, its_fonso);
+    out.push_str(", allFonsos=");
+    text_in_sentences_sentence(out, its_all_fonsos);
+    out.push_str(", fonsos=");
+    crate::examples::list(out, its_fonsos.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", empty=");
+    match its_empty {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", showAll=");
+    match its_show_all {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", older=");
+    match its_older {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", notes=");
+    crate::examples::list(out, its_notes.iter(), |out, it| {
+        text_in_features_history_lines(out, it);
+    });
+    out.push_str(", pull=");
+    match its_pull {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", delete=");
+    crate::examples::list(out, its_delete.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", deletions=");
+    crate::examples::list(out, its_deletions.iter(), |out, it| {
+        text_in_features_history_lines(out, it);
+    });
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_features_history_row_words(out, (&**it));
+    });
+    out.push_str(", question=");
+    match its_question {
+        Some(it) => {
+            text_in_features_history_question_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_history_lines(random: &mut Random) -> phone_all::HistoryLines {
+    phone_all::HistoryLines {
+        title: make_in_sentences_sentence(random),
+        text: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_features_history_lines(out: &mut String, from: &phone_all::HistoryLines) {
+    let phone_all::HistoryLines {
+        title: its_title,
+        text: its_text,
+    } = from;
+    out.push_str("HistoryLines(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", text=");
+    match its_text {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_history_row_words(
+    random: &mut Random,
+) -> phone_all::HistoryRowWords {
+    phone_all::HistoryRowWords {
+        title: random.maybe(|random| make_in_sentences_sentence(random)),
+        asker: random.some(|random| make_in_features_answer_byline(random)),
+        answer: random.maybe(|random| make_in_sentences_sentence(random)),
+        by: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_features_history_row_words(
+    out: &mut String,
+    from: &phone_all::HistoryRowWords,
+) {
+    let phone_all::HistoryRowWords {
+        title: its_title,
+        asker: its_asker,
+        answer: its_answer,
+        by: its_by,
+    } = from;
+    out.push_str("HistoryRowWords(");
+    out.push_str("title=");
+    match its_title {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", asker=");
+    crate::examples::list(out, its_asker.iter(), |out, it| {
+        text_in_features_answer_byline(out, it);
+    });
+    out.push_str(", answer=");
+    match its_answer {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", by=");
+    text_in_sentences_sentence(out, its_by);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_answer_byline(random: &mut Random) -> phone_all::AnswerByline {
+    match random.variant("phone_all::AnswerByline", 2) {
+        0 => phone_all::AnswerByline::Words {
+            sentence: make_in_sentences_sentence(random),
+        },
+        _ => phone_all::AnswerByline::AsWritten {
+            text: random.text(),
+        },
+    }
+}
+
+pub(crate) fn text_in_features_answer_byline(out: &mut String, from: &phone_all::AnswerByline) {
+    match from {
+        phone_all::AnswerByline::Words {
+            sentence: its_sentence,
+        } => {
+            out.push_str("Words(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_all::AnswerByline::AsWritten { text: its_text } => {
+            out.push_str("AsWritten(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_features_history_question_words(
+    random: &mut Random,
+) -> phone_all::HistoryQuestionWords {
+    phone_all::HistoryQuestionWords {
+        title: make_in_sentences_sentence(random),
+        paragraphs: random.some(|random| make_in_sentences_sentence(random)),
+        button: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_features_history_question_words(
+    out: &mut String,
+    from: &phone_all::HistoryQuestionWords,
+) {
+    let phone_all::HistoryQuestionWords {
+        title: its_title,
+        paragraphs: its_paragraphs,
+        button: its_button,
+    } = from;
+    out.push_str("HistoryQuestionWords(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", paragraphs=");
+    crate::examples::list(out, its_paragraphs.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", button=");
+    text_in_sentences_sentence(out, its_button);
+    out.push(')');
+}
+
 pub(crate) fn make_in_features_open_answer(random: &mut Random) -> phone_all::OpenAnswer {
     phone_all::OpenAnswer {
         its: make_in_history_answer(random),
         face: random.maybe(|random| make_face(random)),
+        words: make_in_features_answer_words(random),
     }
 }
 
@@ -49014,6 +53632,7 @@ pub(crate) fn text_in_features_open_answer(out: &mut String, from: &phone_all::O
     let phone_all::OpenAnswer {
         its: its_its,
         face: its_face,
+        words: its_words,
     } = from;
     out.push_str("OpenAnswer(");
     out.push_str("its=");
@@ -49025,6 +53644,8 @@ pub(crate) fn text_in_features_open_answer(out: &mut String, from: &phone_all::O
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", words=");
+    text_in_features_answer_words(out, its_words);
     out.push(')');
 }
 
@@ -49189,6 +53810,117 @@ pub(crate) fn text_in_history_detail(out: &mut String, from: &phone_history::Det
     out.push(')');
 }
 
+pub(crate) fn make_in_features_answer_words(random: &mut Random) -> phone_all::AnswerWords {
+    phone_all::AnswerWords {
+        page: make_in_sentences_sentence(random),
+        title: random.maybe(|random| make_in_sentences_sentence(random)),
+        byline: random.some(|random| make_in_features_answer_byline(random)),
+        allowed_heading: random.maybe(|random| make_in_sentences_sentence(random)),
+        refused_heading: random.maybe(|random| make_in_sentences_sentence(random)),
+        heading: make_in_sentences_sentence(random),
+        answer: random.maybe(|random| make_in_sentences_sentence(random)),
+        moment: make_in_sentences_sentence(random),
+        from: make_in_features_answer_fact(random),
+        verified: random.maybe(|random| make_in_features_answer_fact(random)),
+        notes: random.some(|random| make_in_sentences_sentence(random)),
+        permissions: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_features_answer_words(out: &mut String, from: &phone_all::AnswerWords) {
+    let phone_all::AnswerWords {
+        page: its_page,
+        title: its_title,
+        byline: its_byline,
+        allowed_heading: its_allowed_heading,
+        refused_heading: its_refused_heading,
+        heading: its_heading,
+        answer: its_answer,
+        moment: its_moment,
+        from: its_from,
+        verified: its_verified,
+        notes: its_notes,
+        permissions: its_permissions,
+    } = from;
+    out.push_str("AnswerWords(");
+    out.push_str("page=");
+    text_in_sentences_sentence(out, its_page);
+    out.push_str(", title=");
+    match its_title {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", byline=");
+    crate::examples::list(out, its_byline.iter(), |out, it| {
+        text_in_features_answer_byline(out, it);
+    });
+    out.push_str(", allowedHeading=");
+    match its_allowed_heading {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", refusedHeading=");
+    match its_refused_heading {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", heading=");
+    text_in_sentences_sentence(out, its_heading);
+    out.push_str(", answer=");
+    match its_answer {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", moment=");
+    text_in_sentences_sentence(out, its_moment);
+    out.push_str(", from=");
+    text_in_features_answer_fact(out, its_from);
+    out.push_str(", verified=");
+    match its_verified {
+        Some(it) => {
+            text_in_features_answer_fact(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", notes=");
+    crate::examples::list(out, its_notes.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", permissions=");
+    crate::examples::list(out, its_permissions.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_answer_fact(random: &mut Random) -> phone_all::AnswerFact {
+    phone_all::AnswerFact {
+        label: make_in_sentences_sentence(random),
+        value: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_features_answer_fact(out: &mut String, from: &phone_all::AnswerFact) {
+    let phone_all::AnswerFact {
+        label: its_label,
+        value: its_value,
+    } = from;
+    out.push_str("AnswerFact(");
+    out.push_str("label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", value=");
+    text_in_sentences_sentence(out, its_value);
+    out.push(')');
+}
+
 pub(crate) fn make_in_history_question(random: &mut Random) -> phone_history::Question {
     phone_history::Question {
         id: make_in_history_question_id(random),
@@ -49237,6 +53969,48 @@ pub(crate) fn text_in_features_face_of(out: &mut String, from: &phone_all::FaceO
     out.push_str(", face=");
     text_face(out, its_face);
     out.push(')');
+}
+
+pub(crate) fn make_in_features_history_trouble(random: &mut Random) -> phone_all::HistoryTrouble {
+    phone_all::HistoryTrouble {
+        about: make_in_features_about_history(random),
+        computer: make_computer_key(random),
+        trouble: make_in_causes_trouble(random),
+    }
+}
+
+pub(crate) fn text_in_features_history_trouble(out: &mut String, from: &phone_all::HistoryTrouble) {
+    let phone_all::HistoryTrouble {
+        about: its_about,
+        computer: its_computer,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("HistoryTrouble(");
+    out.push_str("about=");
+    text_in_features_about_history(out, its_about);
+    out.push_str(", computer=");
+    text_computer_key(out, its_computer);
+    out.push_str(", trouble=");
+    text_in_causes_trouble(out, its_trouble);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_about_history(random: &mut Random) -> phone_all::AboutHistory {
+    match random.variant("phone_all::AboutHistory", 2) {
+        0 => phone_all::AboutHistory::Note,
+        _ => phone_all::AboutHistory::Deletion,
+    }
+}
+
+pub(crate) fn text_in_features_about_history(out: &mut String, from: &phone_all::AboutHistory) {
+    match from {
+        phone_all::AboutHistory::Note => {
+            out.push_str("Note");
+        }
+        phone_all::AboutHistory::Deletion => {
+            out.push_str("Deletion");
+        }
+    }
 }
 
 pub(crate) fn make_in_features_profile_page(random: &mut Random) -> phone_all::ProfilePage {
@@ -50531,29 +55305,25 @@ pub(crate) fn keep_in_features_hiring_page(
 }
 
 pub(crate) fn make_in_features_hiring_at(random: &mut Random) -> phone_all::HiringAt {
-    match random.variant("phone_all::HiringAt", 4) {
-        0 => phone_all::HiringAt::Places((make_in_features_places_page(random)).into()),
-        1 => phone_all::HiringAt::Proposal(make_in_features_proposal_now(random)),
-        2 => phone_all::HiringAt::Form {
+    match random.variant("phone_all::HiringAt", 2) {
+        0 => phone_all::HiringAt::Proposal(make_in_features_proposal_now(random)),
+        _ => phone_all::HiringAt::Form {
             form: (make_in_hiring_form_page(random)).into(),
+            purpose_form: random.text(),
+            place: (make_in_features_place_rows(random)).into(),
+            picker: random.maybe(|random| (make_in_features_picker_page(random)).into()),
             creature: make_face(random),
+            looks: random.maybe(|random| (make_in_features_looks_page(random)).into()),
             models: make_in_features_read_now(random),
             models_trouble: random.maybe(|random| (make_in_causes_trouble(random)).into()),
-            computer: make_computer_key(random),
+            computer: random.maybe(|random| make_computer_key(random)),
             saved: phone_hiring::Saved::new(random.bytes()),
         },
-        _ => phone_all::HiringAt::Hire(random.maybe(|random| make_in_features_hire_of(random))),
     }
 }
 
 pub(crate) fn text_in_features_hiring_at(out: &mut String, from: &phone_all::HiringAt) {
     match from {
-        phone_all::HiringAt::Places(its_places_page) => {
-            out.push_str("Places(");
-            out.push_str("placesPage=");
-            text_in_features_places_page(out, (&**its_places_page));
-            out.push(')');
-        }
         phone_all::HiringAt::Proposal(its_proposal) => {
             out.push_str("Proposal(");
             out.push_str("proposal=");
@@ -50562,7 +55332,11 @@ pub(crate) fn text_in_features_hiring_at(out: &mut String, from: &phone_all::Hir
         }
         phone_all::HiringAt::Form {
             form: its_form,
+            purpose_form: its_purpose_form,
+            place: its_place,
+            picker: its_picker,
             creature: its_creature,
+            looks: its_looks,
             models: its_models,
             models_trouble: its_models_trouble,
             computer: its_computer,
@@ -50571,8 +55345,26 @@ pub(crate) fn text_in_features_hiring_at(out: &mut String, from: &phone_all::Hir
             out.push_str("Form(");
             out.push_str("form=");
             text_in_hiring_form_page(out, (&**its_form));
+            out.push_str(", purposeForm=");
+            out.push_str(its_purpose_form);
+            out.push_str(", place=");
+            text_in_features_place_rows(out, (&**its_place));
+            out.push_str(", picker=");
+            match its_picker {
+                Some(it) => {
+                    text_in_features_picker_page(out, (&**it));
+                }
+                _ => out.push_str("null"),
+            }
             out.push_str(", creature=");
             text_face(out, its_creature);
+            out.push_str(", looks=");
+            match its_looks {
+                Some(it) => {
+                    text_in_features_looks_page(out, (&**it));
+                }
+                _ => out.push_str("null"),
+            }
             out.push_str(", models=");
             text_in_features_read_now(out, its_models);
             out.push_str(", modelsTrouble=");
@@ -50583,22 +55375,16 @@ pub(crate) fn text_in_features_hiring_at(out: &mut String, from: &phone_all::Hir
                 _ => out.push_str("null"),
             }
             out.push_str(", computer=");
-            text_computer_key(out, its_computer);
+            match its_computer {
+                Some(it) => {
+                    text_computer_key(out, it);
+                }
+                _ => out.push_str("null"),
+            }
             out.push_str(", saved=");
             {
                 let crossing = crate::shown::saved_form(its_saved);
                 text_saved_form(out, (&crossing));
-            }
-            out.push(')');
-        }
-        phone_all::HiringAt::Hire(its_hire) => {
-            out.push_str("Hire(");
-            out.push_str("hire=");
-            match its_hire {
-                Some(it) => {
-                    text_in_features_hire_of(out, it);
-                }
-                _ => out.push_str("null"),
             }
             out.push(')');
         }
@@ -50612,241 +55398,28 @@ pub(crate) fn keep_in_features_hiring_at(
 ) {
     match (new, last) {
         (
-            phone_all::HiringAt::Places(new_places_page, ..),
-            phone_all::HiringAt::Places(last_places_page, ..),
-        ) => {
-            if random.yes() {
-                *new_places_page = last_places_page.clone();
-            } else {
-            }
-        }
-        (
-            phone_all::HiringAt::Form { form: new_form, .. },
             phone_all::HiringAt::Form {
-                form: last_form, ..
+                form: new_form,
+                picker: new_picker,
+                ..
+            },
+            phone_all::HiringAt::Form {
+                form: last_form,
+                picker: last_picker,
+                ..
             },
         ) => {
             if random.yes() {
                 *new_form = last_form.clone();
             } else {
             }
+            if random.yes() {
+                *new_picker = last_picker.clone();
+            } else {
+            }
         }
         #[allow(unreachable_patterns)]
         _ => {}
-    }
-}
-
-pub(crate) fn make_in_features_places_page(random: &mut Random) -> phone_all::PlacesPage {
-    phone_all::PlacesPage {
-        rows: random.some(|random| make_in_hiring_place_row(random)),
-        computers: random.some(|random| make_in_features_computer_of_places(random)),
-    }
-}
-
-pub(crate) fn text_in_features_places_page(out: &mut String, from: &phone_all::PlacesPage) {
-    let phone_all::PlacesPage {
-        rows: its_rows,
-        computers: its_computers,
-    } = from;
-    out.push_str("PlacesPage(");
-    out.push_str("rows=");
-    crate::examples::list(out, its_rows.iter(), |out, it| {
-        text_in_hiring_place_row(out, it);
-    });
-    out.push_str(", computers=");
-    crate::examples::list(out, its_computers.iter(), |out, it| {
-        text_in_features_computer_of_places(out, it);
-    });
-    out.push(')');
-}
-
-pub(crate) fn make_in_hiring_place_row(random: &mut Random) -> phone_hiring::PlaceRow {
-    phone_hiring::PlaceRow {
-        place: make_in_hiring_place(random),
-        computer: make_computer_key(random),
-        computer_name: (make_computer_name(random)).into(),
-        can_be_chosen: random.yes(),
-        also_on: random.some(|random| make_in_hiring_also_on(random)),
-    }
-}
-
-pub(crate) fn text_in_hiring_place_row(out: &mut String, from: &phone_hiring::PlaceRow) {
-    let phone_hiring::PlaceRow {
-        place: its_place,
-        computer: its_computer,
-        computer_name: its_computer_name,
-        can_be_chosen: its_can_be_chosen,
-        also_on: its_also_on,
-    } = from;
-    out.push_str("PlaceRow(");
-    out.push_str("place=");
-    text_in_hiring_place(out, its_place);
-    out.push_str(", computer=");
-    text_computer_key(out, its_computer);
-    out.push_str(", computerName=");
-    text_computer_name(out, (&**its_computer_name));
-    out.push_str(", canBeChosen=");
-    let _ = write!(out, "{}", its_can_be_chosen);
-    out.push_str(", alsoOn=");
-    crate::examples::list(out, its_also_on.iter(), |out, it| {
-        text_in_hiring_also_on(out, it);
-    });
-    out.push(')');
-}
-
-pub(crate) fn make_in_hiring_place(random: &mut Random) -> phone_hiring::Place {
-    phone_hiring::Place {
-        kind: make_in_hiring_place_kind(random),
-        name: random.text(),
-        folders: random.some(|random| random.text()),
-    }
-}
-
-pub(crate) fn text_in_hiring_place(out: &mut String, from: &phone_hiring::Place) {
-    let phone_hiring::Place {
-        kind: its_kind,
-        name: its_name,
-        folders: its_folders,
-    } = from;
-    out.push_str("Place(");
-    out.push_str("kind=");
-    text_in_hiring_place_kind(out, its_kind);
-    out.push_str(", name=");
-    out.push_str(its_name);
-    out.push_str(", folders=");
-    crate::examples::list(out, its_folders.iter(), |out, it| {
-        out.push_str(it);
-    });
-    out.push(')');
-}
-
-pub(crate) fn make_in_hiring_place_kind(random: &mut Random) -> phone_hiring::PlaceKind {
-    match random.variant("phone_hiring::PlaceKind", 2) {
-        0 => phone_hiring::PlaceKind::Project {
-            id: random.text(),
-            head: make_asker(random),
-        },
-        _ => phone_hiring::PlaceKind::Workspace {
-            id: random.text(),
-            heads: random.some(|random| make_asker(random)),
-        },
-    }
-}
-
-pub(crate) fn text_in_hiring_place_kind(out: &mut String, from: &phone_hiring::PlaceKind) {
-    match from {
-        phone_hiring::PlaceKind::Project {
-            id: its_id,
-            head: its_head,
-        } => {
-            out.push_str("Project(");
-            out.push_str("id=");
-            out.push_str(its_id);
-            out.push_str(", head=");
-            text_asker(out, its_head);
-            out.push(')');
-        }
-        phone_hiring::PlaceKind::Workspace {
-            id: its_id,
-            heads: its_heads,
-        } => {
-            out.push_str("Workspace(");
-            out.push_str("id=");
-            out.push_str(its_id);
-            out.push_str(", heads=");
-            crate::examples::list(out, its_heads.iter(), |out, it| {
-                text_asker(out, it);
-            });
-            out.push(')');
-        }
-    }
-}
-
-pub(crate) fn make_in_hiring_also_on(random: &mut Random) -> phone_hiring::AlsoOn {
-    phone_hiring::AlsoOn {
-        name: random.maybe(|random| random.text()),
-        is_away: random.yes(),
-    }
-}
-
-pub(crate) fn text_in_hiring_also_on(out: &mut String, from: &phone_hiring::AlsoOn) {
-    let phone_hiring::AlsoOn {
-        name: its_name,
-        is_away: its_is_away,
-    } = from;
-    out.push_str("AlsoOn(");
-    out.push_str("name=");
-    match its_name {
-        Some(it) => {
-            out.push_str(it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", isAway=");
-    let _ = write!(out, "{}", its_is_away);
-    out.push(')');
-}
-
-pub(crate) fn make_in_features_computer_of_places(
-    random: &mut Random,
-) -> phone_all::ComputerOfPlaces {
-    phone_all::ComputerOfPlaces {
-        key: make_computer_key(random),
-        name: (make_computer_name(random)).into(),
-        read: make_in_features_read_now(random),
-        cannot_hire: random.yes(),
-    }
-}
-
-pub(crate) fn text_in_features_computer_of_places(
-    out: &mut String,
-    from: &phone_all::ComputerOfPlaces,
-) {
-    let phone_all::ComputerOfPlaces {
-        key: its_key,
-        name: its_name,
-        read: its_read,
-        cannot_hire: its_cannot_hire,
-    } = from;
-    out.push_str("ComputerOfPlaces(");
-    out.push_str("key=");
-    text_computer_key(out, its_key);
-    out.push_str(", name=");
-    text_computer_name(out, (&**its_name));
-    out.push_str(", read=");
-    text_in_features_read_now(out, its_read);
-    out.push_str(", cannotHire=");
-    let _ = write!(out, "{}", its_cannot_hire);
-    out.push(')');
-}
-
-pub(crate) fn make_in_features_read_now(random: &mut Random) -> phone_all::ReadNow {
-    match random.variant("phone_all::ReadNow", 5) {
-        0 => phone_all::ReadNow::Yes,
-        1 => phone_all::ReadNow::NotYet,
-        2 => phone_all::ReadNow::NotRead,
-        3 => phone_all::ReadNow::NotOffered,
-        _ => phone_all::ReadNow::Away,
-    }
-}
-
-pub(crate) fn text_in_features_read_now(out: &mut String, from: &phone_all::ReadNow) {
-    match from {
-        phone_all::ReadNow::Yes => {
-            out.push_str("Yes");
-        }
-        phone_all::ReadNow::NotYet => {
-            out.push_str("NotYet");
-        }
-        phone_all::ReadNow::NotRead => {
-            out.push_str("NotRead");
-        }
-        phone_all::ReadNow::NotOffered => {
-            out.push_str("NotOffered");
-        }
-        phone_all::ReadNow::Away => {
-            out.push_str("Away");
-        }
     }
 }
 
@@ -50885,11 +55458,42 @@ pub(crate) fn text_in_features_proposal_now(out: &mut String, from: &phone_all::
     }
 }
 
+pub(crate) fn make_in_features_read_now(random: &mut Random) -> phone_all::ReadNow {
+    match random.variant("phone_all::ReadNow", 5) {
+        0 => phone_all::ReadNow::Yes,
+        1 => phone_all::ReadNow::NotYet,
+        2 => phone_all::ReadNow::NotRead,
+        3 => phone_all::ReadNow::NotOffered,
+        _ => phone_all::ReadNow::Away,
+    }
+}
+
+pub(crate) fn text_in_features_read_now(out: &mut String, from: &phone_all::ReadNow) {
+    match from {
+        phone_all::ReadNow::Yes => {
+            out.push_str("Yes");
+        }
+        phone_all::ReadNow::NotYet => {
+            out.push_str("NotYet");
+        }
+        phone_all::ReadNow::NotRead => {
+            out.push_str("NotRead");
+        }
+        phone_all::ReadNow::NotOffered => {
+            out.push_str("NotOffered");
+        }
+        phone_all::ReadNow::Away => {
+            out.push_str("Away");
+        }
+    }
+}
+
 pub(crate) fn make_in_hiring_form_page(random: &mut Random) -> phone_hiring::FormPage {
     phone_hiring::FormPage {
         number: (random.number() as u64),
-        place: make_in_hiring_place(random),
-        computer: (make_computer_name(random)).into(),
+        place: random.maybe(|random| make_in_hiring_place(random)),
+        workspace: random.maybe(|random| make_in_hiring_in_workspace(random)),
+        computer: random.maybe(|random| (make_computer_name(random)).into()),
         purpose: make_in_hiring_text_field(random),
         needs_purpose: random.yes(),
         name: make_in_hiring_text_field(random),
@@ -50915,6 +55519,7 @@ pub(crate) fn make_in_hiring_form_page(random: &mut Random) -> phone_hiring::For
             Err(make_in_hiring_not_yet(random))
         },
         hire: random.maybe(|random| make_in_hiring_hire_page(random)),
+        register: None,
     }
 }
 
@@ -50922,6 +55527,7 @@ pub(crate) fn text_in_hiring_form_page(out: &mut String, from: &phone_hiring::Fo
     let phone_hiring::FormPage {
         number: its_number,
         place: its_place,
+        workspace: its_workspace,
         computer: its_computer,
         purpose: its_purpose,
         needs_purpose: its_needs_purpose,
@@ -50944,14 +55550,32 @@ pub(crate) fn text_in_hiring_form_page(out: &mut String, from: &phone_hiring::Fo
         is_proposed: its_is_proposed,
         can: its_can,
         hire: its_hire,
+        ..
     } = from;
     out.push_str("FormPage(");
     out.push_str("number=");
     let _ = write!(out, "{}", *its_number as i64);
     out.push_str(", place=");
-    text_in_hiring_place(out, its_place);
+    match its_place {
+        Some(it) => {
+            text_in_hiring_place(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", workspace=");
+    match its_workspace {
+        Some(it) => {
+            text_in_hiring_in_workspace(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", computer=");
-    text_computer_name(out, (&**its_computer));
+    match its_computer {
+        Some(it) => {
+            text_computer_name(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", purpose=");
     text_in_hiring_text_field(out, its_purpose);
     out.push_str(", needsPurpose=");
@@ -51052,6 +55676,192 @@ pub(crate) fn text_in_hiring_form_page(out: &mut String, from: &phone_hiring::Fo
         _ => out.push_str("null"),
     }
     out.push(')');
+}
+
+pub(crate) fn make_in_hiring_place(random: &mut Random) -> phone_hiring::Place {
+    phone_hiring::Place {
+        kind: make_in_hiring_place_kind(random),
+        name: random.text(),
+        workspace: make_in_hiring_in_workspace(random),
+        folders: random.some(|random| random.text()),
+        has_own_folder: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_hiring_place(out: &mut String, from: &phone_hiring::Place) {
+    let phone_hiring::Place {
+        kind: its_kind,
+        name: its_name,
+        workspace: its_workspace,
+        folders: its_folders,
+        has_own_folder: its_has_own_folder,
+    } = from;
+    out.push_str("Place(");
+    out.push_str("kind=");
+    text_in_hiring_place_kind(out, its_kind);
+    out.push_str(", name=");
+    out.push_str(its_name);
+    out.push_str(", workspace=");
+    text_in_hiring_in_workspace(out, its_workspace);
+    out.push_str(", folders=");
+    crate::examples::list(out, its_folders.iter(), |out, it| {
+        out.push_str(it);
+    });
+    out.push_str(", hasOwnFolder=");
+    let _ = write!(out, "{}", its_has_own_folder);
+    out.push(')');
+}
+
+pub(crate) fn make_in_hiring_place_kind(random: &mut Random) -> phone_hiring::PlaceKind {
+    match random.variant("phone_hiring::PlaceKind", 3) {
+        0 => phone_hiring::PlaceKind::Project {
+            id: random.text(),
+            head: random.maybe(|random| make_asker(random)),
+        },
+        1 => phone_hiring::PlaceKind::Workspace {
+            id: random.text(),
+            heads: random.some(|random| make_asker(random)),
+        },
+        _ => phone_hiring::PlaceKind::New {
+            project: make_in_hiring_new_project(random),
+            workspace: make_in_hiring_new_workspace(random),
+        },
+    }
+}
+
+pub(crate) fn text_in_hiring_place_kind(out: &mut String, from: &phone_hiring::PlaceKind) {
+    match from {
+        phone_hiring::PlaceKind::Project {
+            id: its_id,
+            head: its_head,
+        } => {
+            out.push_str("Project(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push_str(", head=");
+            match its_head {
+                Some(it) => {
+                    text_asker(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_hiring::PlaceKind::Workspace {
+            id: its_id,
+            heads: its_heads,
+        } => {
+            out.push_str("Workspace(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push_str(", heads=");
+            crate::examples::list(out, its_heads.iter(), |out, it| {
+                text_asker(out, it);
+            });
+            out.push(')');
+        }
+        phone_hiring::PlaceKind::New {
+            project: its_project,
+            workspace: its_workspace,
+        } => {
+            out.push_str("New(");
+            out.push_str("project=");
+            text_in_hiring_new_project(out, its_project);
+            out.push_str(", workspace=");
+            text_in_hiring_new_workspace(out, its_workspace);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_hiring_new_project(random: &mut Random) -> phone_hiring::NewProject {
+    match random.variant("phone_hiring::NewProject", 2) {
+        0 => phone_hiring::NewProject::Named(random.text()),
+        _ => phone_hiring::NewProject::LikeTheFonso,
+    }
+}
+
+pub(crate) fn text_in_hiring_new_project(out: &mut String, from: &phone_hiring::NewProject) {
+    match from {
+        phone_hiring::NewProject::Named(its_name) => {
+            out.push_str("Named(");
+            out.push_str("name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+        phone_hiring::NewProject::LikeTheFonso => {
+            out.push_str("LikeTheFonso");
+        }
+    }
+}
+
+pub(crate) fn make_in_hiring_new_workspace(random: &mut Random) -> phone_hiring::NewWorkspace {
+    match random.variant("phone_hiring::NewWorkspace", 3) {
+        0 => phone_hiring::NewWorkspace::Missing,
+        1 => phone_hiring::NewWorkspace::There {
+            id: random.text(),
+            name: random.text(),
+        },
+        _ => phone_hiring::NewWorkspace::Named(random.text()),
+    }
+}
+
+pub(crate) fn text_in_hiring_new_workspace(out: &mut String, from: &phone_hiring::NewWorkspace) {
+    match from {
+        phone_hiring::NewWorkspace::Missing => {
+            out.push_str("Missing");
+        }
+        phone_hiring::NewWorkspace::There {
+            id: its_id,
+            name: its_name,
+        } => {
+            out.push_str("There(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push_str(", name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+        phone_hiring::NewWorkspace::Named(its_name) => {
+            out.push_str("Named(");
+            out.push_str("name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_hiring_in_workspace(random: &mut Random) -> phone_hiring::InWorkspace {
+    match random.variant("phone_hiring::InWorkspace", 3) {
+        0 => phone_hiring::InWorkspace::Unknown,
+        1 => phone_hiring::InWorkspace::Nowhere,
+        _ => phone_hiring::InWorkspace::In {
+            id: random.text(),
+            name: random.text(),
+        },
+    }
+}
+
+pub(crate) fn text_in_hiring_in_workspace(out: &mut String, from: &phone_hiring::InWorkspace) {
+    match from {
+        phone_hiring::InWorkspace::Unknown => {
+            out.push_str("Unknown");
+        }
+        phone_hiring::InWorkspace::Nowhere => {
+            out.push_str("Nowhere");
+        }
+        phone_hiring::InWorkspace::In {
+            id: its_id,
+            name: its_name,
+        } => {
+            out.push_str("In(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push_str(", name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+    }
 }
 
 pub(crate) fn make_in_hiring_text_field(random: &mut Random) -> phone_hiring::TextField {
@@ -51488,20 +56298,33 @@ pub(crate) fn text_in_programs_models_why(out: &mut String, from: &phone_program
 }
 
 pub(crate) fn make_in_hiring_not_yet(random: &mut Random) -> phone_hiring::NotYet {
-    match random.variant("phone_hiring::NotYet", 8) {
-        0 => phone_hiring::NotYet::NameMissing,
-        1 => phone_hiring::NotYet::NameTooLong,
-        2 => phone_hiring::NotYet::PurposeMissing,
-        3 => phone_hiring::NotYet::ModelMissing,
-        4 => phone_hiring::NotYet::PictureMissing,
-        5 => phone_hiring::NotYet::ProposalMissing,
-        6 => phone_hiring::NotYet::Checking,
-        _ => phone_hiring::NotYet::Hiring,
+    match random.variant("phone_hiring::NotYet", 12) {
+        0 => phone_hiring::NotYet::PlaceMissing,
+        1 => phone_hiring::NotYet::WorkspaceMissing,
+        2 => phone_hiring::NotYet::ProjectName,
+        3 => phone_hiring::NotYet::NameMissing,
+        4 => phone_hiring::NotYet::NameTooLong,
+        5 => phone_hiring::NotYet::PurposeMissing,
+        6 => phone_hiring::NotYet::ModelMissing,
+        7 => phone_hiring::NotYet::PictureMissing,
+        8 => phone_hiring::NotYet::ProposalMissing,
+        9 => phone_hiring::NotYet::Checking,
+        10 => phone_hiring::NotYet::Hiring,
+        _ => phone_hiring::NotYet::PurposeTooLong,
     }
 }
 
 pub(crate) fn text_in_hiring_not_yet(out: &mut String, from: &phone_hiring::NotYet) {
     match from {
+        phone_hiring::NotYet::PlaceMissing => {
+            out.push_str("PlaceMissing");
+        }
+        phone_hiring::NotYet::WorkspaceMissing => {
+            out.push_str("WorkspaceMissing");
+        }
+        phone_hiring::NotYet::ProjectName => {
+            out.push_str("ProjectName");
+        }
         phone_hiring::NotYet::NameMissing => {
             out.push_str("NameMissing");
         }
@@ -51525,6 +56348,9 @@ pub(crate) fn text_in_hiring_not_yet(out: &mut String, from: &phone_hiring::NotY
         }
         phone_hiring::NotYet::Hiring => {
             out.push_str("Hiring");
+        }
+        phone_hiring::NotYet::PurposeTooLong => {
+            out.push_str("PurposeTooLong");
         }
     }
 }
@@ -51721,6 +56547,476 @@ pub(crate) fn text_in_hiring_offers(out: &mut String, from: &phone_hiring::Offer
     out.push(')');
 }
 
+pub(crate) fn make_in_features_place_rows(random: &mut Random) -> phone_all::PlaceRows {
+    phone_all::PlaceRows {
+        can_change: random.yes(),
+        workspace: random.maybe(|random| make_in_hiring_in_workspace(random)),
+        shows_computer: random.yes(),
+        computers: random.some(|random| make_in_features_computer_to_pick(random)),
+        new_project: random.maybe(|random| make_in_sentences_sentence(random)),
+        new_workspace: random.maybe(|random| make_in_sentences_sentence(random)),
+        register: random.maybe(|random| make_in_features_register_words(random)),
+        project_note: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_features_place_rows(out: &mut String, from: &phone_all::PlaceRows) {
+    let phone_all::PlaceRows {
+        can_change: its_can_change,
+        workspace: its_workspace,
+        shows_computer: its_shows_computer,
+        computers: its_computers,
+        new_project: its_new_project,
+        new_workspace: its_new_workspace,
+        register: its_register,
+        project_note: its_project_note,
+    } = from;
+    out.push_str("PlaceRows(");
+    out.push_str("canChange=");
+    let _ = write!(out, "{}", its_can_change);
+    out.push_str(", workspace=");
+    match its_workspace {
+        Some(it) => {
+            text_in_hiring_in_workspace(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", showsComputer=");
+    let _ = write!(out, "{}", its_shows_computer);
+    out.push_str(", computers=");
+    crate::examples::list(out, its_computers.iter(), |out, it| {
+        text_in_features_computer_to_pick(out, it);
+    });
+    out.push_str(", newProject=");
+    match its_new_project {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", newWorkspace=");
+    match its_new_workspace {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", register=");
+    match its_register {
+        Some(it) => {
+            text_in_features_register_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", projectNote=");
+    match its_project_note {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_computer_to_pick(random: &mut Random) -> phone_all::ComputerToPick {
+    phone_all::ComputerToPick {
+        key: make_computer_key(random),
+        name: (make_computer_name(random)).into(),
+        is_chosen: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_features_computer_to_pick(
+    out: &mut String,
+    from: &phone_all::ComputerToPick,
+) {
+    let phone_all::ComputerToPick {
+        key: its_key,
+        name: its_name,
+        is_chosen: its_is_chosen,
+    } = from;
+    out.push_str("ComputerToPick(");
+    out.push_str("key=");
+    text_computer_key(out, its_key);
+    out.push_str(", name=");
+    text_computer_name(out, (&**its_name));
+    out.push_str(", isChosen=");
+    let _ = write!(out, "{}", its_is_chosen);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_register_words(random: &mut Random) -> phone_all::RegisterWords {
+    match random.variant("phone_all::RegisterWords", 8) {
+        0 => phone_all::RegisterWords::Making(make_in_sentences_sentence(random)),
+        1 => phone_all::RegisterWords::TryAgain(make_in_sentences_sentence(random)),
+        2 => phone_all::RegisterWords::AtProject(make_in_sentences_sentence(random)),
+        3 => phone_all::RegisterWords::AtWorkspace(make_in_sentences_sentence(random)),
+        4 => phone_all::RegisterWords::NotVerified(make_in_sentences_sentence(random)),
+        5 => phone_all::RegisterWords::NotSent,
+        6 => phone_all::RegisterWords::Refused {
+            code: random.text(),
+            trouble: random.maybe(|random| (make_in_causes_trouble(random)).into()),
+        },
+        _ => phone_all::RegisterWords::Made(make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_features_register_words(out: &mut String, from: &phone_all::RegisterWords) {
+    match from {
+        phone_all::RegisterWords::Making(its_sentence) => {
+            out.push_str("Making(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_all::RegisterWords::TryAgain(its_sentence) => {
+            out.push_str("TryAgain(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_all::RegisterWords::AtProject(its_sentence) => {
+            out.push_str("AtProject(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_all::RegisterWords::AtWorkspace(its_sentence) => {
+            out.push_str("AtWorkspace(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_all::RegisterWords::NotVerified(its_sentence) => {
+            out.push_str("NotVerified(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_all::RegisterWords::NotSent => {
+            out.push_str("NotSent");
+        }
+        phone_all::RegisterWords::Refused {
+            code: its_code,
+            trouble: its_trouble,
+        } => {
+            out.push_str("Refused(");
+            out.push_str("code=");
+            out.push_str(its_code);
+            out.push_str(", trouble=");
+            match its_trouble {
+                Some(it) => {
+                    text_in_causes_trouble(out, (&**it));
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_all::RegisterWords::Made(its_sentence) => {
+            out.push_str("Made(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_features_picker_page(random: &mut Random) -> phone_all::PickerPage {
+    phone_all::PickerPage {
+        picker: make_in_features_picker(random),
+        typed: random.text(),
+        hint: make_in_sentences_sentence(random),
+        line: random.maybe(|random| make_in_sentences_sentence(random)),
+        sections: random.some(|random| make_in_features_picker_section(random)),
+        computers: random.some(|random| make_in_features_computer_of_places(random)),
+    }
+}
+
+pub(crate) fn text_in_features_picker_page(out: &mut String, from: &phone_all::PickerPage) {
+    let phone_all::PickerPage {
+        picker: its_picker,
+        typed: its_typed,
+        hint: its_hint,
+        line: its_line,
+        sections: its_sections,
+        computers: its_computers,
+    } = from;
+    out.push_str("PickerPage(");
+    out.push_str("picker=");
+    text_in_features_picker(out, its_picker);
+    out.push_str(", typed=");
+    out.push_str(its_typed);
+    out.push_str(", hint=");
+    text_in_sentences_sentence(out, its_hint);
+    out.push_str(", line=");
+    match its_line {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", sections=");
+    crate::examples::list(out, its_sections.iter(), |out, it| {
+        text_in_features_picker_section(out, it);
+    });
+    out.push_str(", computers=");
+    crate::examples::list(out, its_computers.iter(), |out, it| {
+        text_in_features_computer_of_places(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_picker(random: &mut Random) -> phone_all::Picker {
+    match random.variant("phone_all::Picker", 2) {
+        0 => phone_all::Picker::Project,
+        _ => phone_all::Picker::Workspace,
+    }
+}
+
+pub(crate) fn text_in_features_picker(out: &mut String, from: &phone_all::Picker) {
+    match from {
+        phone_all::Picker::Project => {
+            out.push_str("Project");
+        }
+        phone_all::Picker::Workspace => {
+            out.push_str("Workspace");
+        }
+    }
+}
+
+pub(crate) fn make_in_features_picker_section(random: &mut Random) -> phone_all::PickerSection {
+    phone_all::PickerSection {
+        title: random.maybe(|random| make_in_sentences_sentence(random)),
+        rows: random.some(|random| make_in_features_picker_row(random)),
+    }
+}
+
+pub(crate) fn text_in_features_picker_section(out: &mut String, from: &phone_all::PickerSection) {
+    let phone_all::PickerSection {
+        title: its_title,
+        rows: its_rows,
+    } = from;
+    out.push_str("PickerSection(");
+    out.push_str("title=");
+    match its_title {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_features_picker_row(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_picker_row(random: &mut Random) -> phone_all::PickerRow {
+    phone_all::PickerRow {
+        title: make_in_sentences_sentence(random),
+        detail: random.maybe(|random| make_in_sentences_sentence(random)),
+        shows_detail: random.yes(),
+        is_chosen: random.yes(),
+        picks: make_in_features_picks(random),
+        head: random.maybe(|random| make_fonso_id(random)),
+    }
+}
+
+pub(crate) fn text_in_features_picker_row(out: &mut String, from: &phone_all::PickerRow) {
+    let phone_all::PickerRow {
+        title: its_title,
+        detail: its_detail,
+        shows_detail: its_shows_detail,
+        is_chosen: its_is_chosen,
+        picks: its_picks,
+        head: its_head,
+    } = from;
+    out.push_str("PickerRow(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", detail=");
+    match its_detail {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", showsDetail=");
+    let _ = write!(out, "{}", its_shows_detail);
+    out.push_str(", isChosen=");
+    let _ = write!(out, "{}", its_is_chosen);
+    out.push_str(", picks=");
+    text_in_features_picks(out, its_picks);
+    out.push_str(", head=");
+    match its_head {
+        Some(it) => {
+            text_fonso_id(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_picks(random: &mut Random) -> phone_all::Picks {
+    match random.variant("phone_all::Picks", 5) {
+        0 => phone_all::Picks::Project { id: random.text() },
+        1 => phone_all::Picks::Workspace {
+            id: random.maybe(|random| random.text()),
+        },
+        2 => phone_all::Picks::WorkspaceHead { id: random.text() },
+        3 => phone_all::Picks::Name,
+        _ => phone_all::Picks::Make(make_in_features_place_to_make(random)),
+    }
+}
+
+pub(crate) fn text_in_features_picks(out: &mut String, from: &phone_all::Picks) {
+    match from {
+        phone_all::Picks::Project { id: its_id } => {
+            out.push_str("Project(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push(')');
+        }
+        phone_all::Picks::Workspace { id: its_id } => {
+            out.push_str("Workspace(");
+            out.push_str("id=");
+            match its_id {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_all::Picks::WorkspaceHead { id: its_id } => {
+            out.push_str("WorkspaceHead(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push(')');
+        }
+        phone_all::Picks::Name => {
+            out.push_str("Name");
+        }
+        phone_all::Picks::Make(its_value) => {
+            out.push_str("Make(");
+            out.push_str("value=");
+            text_in_features_place_to_make(out, its_value);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_features_place_to_make(random: &mut Random) -> phone_all::PlaceToMake {
+    match random.variant("phone_all::PlaceToMake", 3) {
+        0 => phone_all::PlaceToMake::LikeTheFonso,
+        1 => phone_all::PlaceToMake::Project(random.text()),
+        _ => phone_all::PlaceToMake::Workspace(random.text()),
+    }
+}
+
+pub(crate) fn text_in_features_place_to_make(out: &mut String, from: &phone_all::PlaceToMake) {
+    match from {
+        phone_all::PlaceToMake::LikeTheFonso => {
+            out.push_str("LikeTheFonso");
+        }
+        phone_all::PlaceToMake::Project(its_name) => {
+            out.push_str("Project(");
+            out.push_str("name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+        phone_all::PlaceToMake::Workspace(its_name) => {
+            out.push_str("Workspace(");
+            out.push_str("name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_features_computer_of_places(
+    random: &mut Random,
+) -> phone_all::ComputerOfPlaces {
+    phone_all::ComputerOfPlaces {
+        key: make_computer_key(random),
+        name: (make_computer_name(random)).into(),
+        read: make_in_features_read_now(random),
+        cannot_hire: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_features_computer_of_places(
+    out: &mut String,
+    from: &phone_all::ComputerOfPlaces,
+) {
+    let phone_all::ComputerOfPlaces {
+        key: its_key,
+        name: its_name,
+        read: its_read,
+        cannot_hire: its_cannot_hire,
+    } = from;
+    out.push_str("ComputerOfPlaces(");
+    out.push_str("key=");
+    text_computer_key(out, its_key);
+    out.push_str(", name=");
+    text_computer_name(out, (&**its_name));
+    out.push_str(", read=");
+    text_in_features_read_now(out, its_read);
+    out.push_str(", cannotHire=");
+    let _ = write!(out, "{}", its_cannot_hire);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_looks_page(random: &mut Random) -> phone_all::LooksPage {
+    phone_all::LooksPage {
+        creature: make_face(random),
+        kinds: random.some(|random| make_in_features_look_row(random)),
+    }
+}
+
+pub(crate) fn text_in_features_looks_page(out: &mut String, from: &phone_all::LooksPage) {
+    let phone_all::LooksPage {
+        creature: its_creature,
+        kinds: its_kinds,
+    } = from;
+    out.push_str("LooksPage(");
+    out.push_str("creature=");
+    text_face(out, its_creature);
+    out.push_str(", kinds=");
+    crate::examples::list(out, its_kinds.iter(), |out, it| {
+        text_in_features_look_row(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_look_row(random: &mut Random) -> phone_all::LookRow {
+    phone_all::LookRow {
+        kind: random.text(),
+        of: random.text(),
+        creature: make_face(random),
+        is_chosen: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_features_look_row(out: &mut String, from: &phone_all::LookRow) {
+    let phone_all::LookRow {
+        kind: its_kind,
+        of: its_of,
+        creature: its_creature,
+        is_chosen: its_is_chosen,
+    } = from;
+    out.push_str("LookRow(");
+    out.push_str("kind=");
+    out.push_str(its_kind);
+    out.push_str(", of=");
+    out.push_str(its_of);
+    out.push_str(", creature=");
+    text_face(out, its_creature);
+    out.push_str(", isChosen=");
+    let _ = write!(out, "{}", its_is_chosen);
+    out.push(')');
+}
+
 pub(crate) fn make_saved_form(random: &mut Random) -> crate::SavedForm {
     crate::SavedForm(phone_core::Zeroizing::new(random.bytes()))
 }
@@ -51765,6 +57061,7 @@ pub(crate) fn make_in_features_setup_page(random: &mut Random) -> phone_all::Set
         models: random.some(|random| make_in_features_name_of_model(random)),
         models_trouble: random.maybe(|random| (make_in_causes_trouble(random)).into()),
         refused: random.some(|random| make_in_features_setup_refused(random)),
+        stopped_explanation: random.maybe(|random| make_in_setup_move_explanation(random)),
     }
 }
 
@@ -51780,6 +57077,7 @@ pub(crate) fn text_in_features_setup_page(out: &mut String, from: &phone_all::Se
         models: its_models,
         models_trouble: its_models_trouble,
         refused: its_refused,
+        stopped_explanation: its_stopped_explanation,
     } = from;
     out.push_str("SetupPage(");
     out.push_str("place=");
@@ -51828,6 +57126,13 @@ pub(crate) fn text_in_features_setup_page(out: &mut String, from: &phone_all::Se
     crate::examples::list(out, its_refused.iter(), |out, it| {
         text_in_features_setup_refused(out, it);
     });
+    out.push_str(", stoppedExplanation=");
+    match its_stopped_explanation {
+        Some(it) => {
+            text_in_setup_move_explanation(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -53917,10 +59222,39 @@ pub(crate) fn text_in_setup_refused(out: &mut String, from: &phone_setup::Refuse
     }
 }
 
+pub(crate) fn make_in_setup_move_explanation(random: &mut Random) -> phone_setup::MoveExplanation {
+    phone_setup::MoveExplanation {
+        says: make_in_sentences_sentence(random),
+        help: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_setup_move_explanation(
+    out: &mut String,
+    from: &phone_setup::MoveExplanation,
+) {
+    let phone_setup::MoveExplanation {
+        says: its_says,
+        help: its_help,
+    } = from;
+    out.push_str("MoveExplanation(");
+    out.push_str("says=");
+    text_in_sentences_sentence(out, its_says);
+    out.push_str(", help=");
+    match its_help {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
 pub(crate) fn make_in_features_journey_page(random: &mut Random) -> phone_all::JourneyPage {
     phone_all::JourneyPage {
         name: random.maybe(|random| random.text()),
         its: (make_in_journey_page(random)).into(),
+        stopped_explanation: random.maybe(|random| (make_in_causes_trouble(random)).into()),
     }
 }
 
@@ -53928,6 +59262,7 @@ pub(crate) fn text_in_features_journey_page(out: &mut String, from: &phone_all::
     let phone_all::JourneyPage {
         name: its_name,
         its: its_its,
+        stopped_explanation: its_stopped_explanation,
     } = from;
     out.push_str("JourneyPage(");
     out.push_str("name=");
@@ -53939,6 +59274,13 @@ pub(crate) fn text_in_features_journey_page(out: &mut String, from: &phone_all::
     }
     out.push_str(", its=");
     text_in_journey_page(out, (&**its_its));
+    out.push_str(", stoppedExplanation=");
+    match its_stopped_explanation {
+        Some(it) => {
+            text_in_causes_trouble(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -53949,13 +59291,25 @@ pub(crate) fn keep_in_features_journey_page(
 ) {
     match (new, last) {
         (
-            phone_all::JourneyPage { its: new_its, .. },
-            phone_all::JourneyPage { its: last_its, .. },
+            phone_all::JourneyPage {
+                its: new_its,
+                stopped_explanation: new_stopped_explanation,
+                ..
+            },
+            phone_all::JourneyPage {
+                its: last_its,
+                stopped_explanation: last_stopped_explanation,
+                ..
+            },
         ) => {
             if random.yes() {
                 *new_its = last_its.clone();
             } else {
                 keep_in_journey_page(random, std::sync::Arc::make_mut(new_its), last_its);
+            }
+            if random.yes() {
+                *new_stopped_explanation = last_stopped_explanation.clone();
+            } else {
             }
         }
     }
@@ -55097,7 +60451,7 @@ pub(crate) fn text_in_journey_why_stopped(out: &mut String, from: &phone_journey
 
 pub(crate) fn make_in_journey_service_said(random: &mut Random) -> phone_journey::ServiceSaid {
     match random.variant("phone_journey::ServiceSaid", 4) {
-        0 => phone_journey::ServiceSaid::HasNewerData,
+        0 => phone_journey::ServiceSaid::HasOtherData,
         1 => phone_journey::ServiceSaid::CouldntVerify,
         2 => phone_journey::ServiceSaid::CouldntPrepare,
         _ => phone_journey::ServiceSaid::Refused,
@@ -55106,8 +60460,8 @@ pub(crate) fn make_in_journey_service_said(random: &mut Random) -> phone_journey
 
 pub(crate) fn text_in_journey_service_said(out: &mut String, from: &phone_journey::ServiceSaid) {
     match from {
-        phone_journey::ServiceSaid::HasNewerData => {
-            out.push_str("HasNewerData");
+        phone_journey::ServiceSaid::HasOtherData => {
+            out.push_str("HasOtherData");
         }
         phone_journey::ServiceSaid::CouldntVerify => {
             out.push_str("CouldntVerify");
@@ -55127,8 +60481,16 @@ pub(crate) fn make_in_features_automations_page(random: &mut Random) -> phone_al
         lines: random.some(|random| make_in_automations_line(random)),
         facts: (make_in_automations_facts(random)).into(),
         sheet: random.maybe(|random| (make_in_automations_sheet(random)).into()),
+        standing_explanation: random.maybe(|random| (make_in_causes_trouble(random)).into()),
+        details_explanation: random.maybe(|random| (make_in_causes_trouble(random)).into()),
+        run_explanations: random.some(|random| make_in_features_run_explanation(random)),
+        change_explanations: random.some(|random| make_in_features_automation_refusal(random)),
         longest_search: (random.count() as u32),
         fonsos: random.some(|random| make_fonso(random)),
+        workspaces: random.some(|random| make_in_features_in_filter(random)),
+        reviews: random.some(|random| make_in_features_review_page(random)),
+        held: random.some(|random| make_in_features_held_automation(random)),
+        row_explanations: random.some(|random| make_in_features_row_explanation(random)),
     }
 }
 
@@ -55141,8 +60503,16 @@ pub(crate) fn text_in_features_automations_page(
         lines: its_lines,
         facts: its_facts,
         sheet: its_sheet,
+        standing_explanation: its_standing_explanation,
+        details_explanation: its_details_explanation,
+        run_explanations: its_run_explanations,
+        change_explanations: its_change_explanations,
         longest_search: its_longest_search,
         fonsos: its_fonsos,
+        workspaces: its_workspaces,
+        reviews: its_reviews,
+        held: its_held,
+        row_explanations: its_row_explanations,
     } = from;
     out.push_str("AutomationsPage(");
     out.push_str("view=");
@@ -55160,11 +60530,49 @@ pub(crate) fn text_in_features_automations_page(
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", standingExplanation=");
+    match its_standing_explanation {
+        Some(it) => {
+            text_in_causes_trouble(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", detailsExplanation=");
+    match its_details_explanation {
+        Some(it) => {
+            text_in_causes_trouble(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", runExplanations=");
+    crate::examples::list(out, its_run_explanations.iter(), |out, it| {
+        text_in_features_run_explanation(out, it);
+    });
+    out.push_str(", changeExplanations=");
+    crate::examples::list(out, its_change_explanations.iter(), |out, it| {
+        text_in_features_automation_refusal(out, it);
+    });
     out.push_str(", longestSearch=");
     let _ = write!(out, "{}", its_longest_search);
     out.push_str(", fonsos=");
     crate::examples::list(out, its_fonsos.iter(), |out, it| {
         text_fonso(out, it);
+    });
+    out.push_str(", workspaces=");
+    crate::examples::list(out, its_workspaces.iter(), |out, it| {
+        text_in_features_in_filter(out, it);
+    });
+    out.push_str(", reviews=");
+    crate::examples::list(out, its_reviews.iter(), |out, it| {
+        text_in_features_review_page(out, it);
+    });
+    out.push_str(", held=");
+    crate::examples::list(out, its_held.iter(), |out, it| {
+        text_in_features_held_automation(out, it);
+    });
+    out.push_str(", rowExplanations=");
+    crate::examples::list(out, its_row_explanations.iter(), |out, it| {
+        text_in_features_row_explanation(out, it);
     });
     out.push(')');
 }
@@ -55181,6 +60589,9 @@ pub(crate) fn keep_in_features_automations_page(
                 facts: new_facts,
                 sheet: new_sheet,
                 fonsos: new_fonsos,
+                workspaces: new_workspaces,
+                reviews: new_reviews,
+                held: new_held,
                 ..
             },
             phone_all::AutomationsPage {
@@ -55188,6 +60599,9 @@ pub(crate) fn keep_in_features_automations_page(
                 facts: last_facts,
                 sheet: last_sheet,
                 fonsos: last_fonsos,
+                workspaces: last_workspaces,
+                reviews: last_reviews,
+                held: last_held,
                 ..
             },
         ) => {
@@ -55211,42 +60625,71 @@ pub(crate) fn keep_in_features_automations_page(
                 *new_fonsos = last_fonsos.clone();
             } else {
             }
+            if random.yes() {
+                *new_workspaces = last_workspaces.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_reviews = last_reviews.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_held = last_held.clone();
+            } else {
+            }
         }
     }
 }
 
 pub(crate) fn make_in_automations_view(random: &mut Random) -> phone_automations::View {
-    match random.variant("phone_automations::View", 5) {
-        0 => phone_automations::View::Groups {
+    match random.variant("phone_automations::View", 6) {
+        0 => phone_automations::View::All {
             search: random.text(),
             filter: make_in_automations_filter(random),
         },
-        1 => phone_automations::View::Group(make_in_automations_group_key(random)),
-        2 => phone_automations::View::Templates {
+        1 => phone_automations::View::Kind {
+            id: random.text(),
+            filter: make_in_automations_filter(random),
+        },
+        2 => phone_automations::View::Paused {
+            filter: make_in_automations_filter(random),
+        },
+        3 => phone_automations::View::Templates {
             search: random.text(),
         },
-        3 => phone_automations::View::Template(random.text()),
+        4 => phone_automations::View::Template(random.text()),
         _ => phone_automations::View::Removed,
     }
 }
 
 pub(crate) fn text_in_automations_view(out: &mut String, from: &phone_automations::View) {
     match from {
-        phone_automations::View::Groups {
+        phone_automations::View::All {
             search: its_search,
             filter: its_filter,
         } => {
-            out.push_str("Groups(");
+            out.push_str("All(");
             out.push_str("search=");
             out.push_str(its_search);
             out.push_str(", filter=");
             text_in_automations_filter(out, its_filter);
             out.push(')');
         }
-        phone_automations::View::Group(its_group) => {
-            out.push_str("Group(");
-            out.push_str("group=");
-            text_in_automations_group_key(out, its_group);
+        phone_automations::View::Kind {
+            id: its_id,
+            filter: its_filter,
+        } => {
+            out.push_str("Kind(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push_str(", filter=");
+            text_in_automations_filter(out, its_filter);
+            out.push(')');
+        }
+        phone_automations::View::Paused { filter: its_filter } => {
+            out.push_str("Paused(");
+            out.push_str("filter=");
+            text_in_automations_filter(out, its_filter);
             out.push(')');
         }
         phone_automations::View::Templates { search: its_search } => {
@@ -55269,90 +60712,185 @@ pub(crate) fn text_in_automations_view(out: &mut String, from: &phone_automation
 
 pub(crate) fn make_in_automations_filter(random: &mut Random) -> phone_automations::Filter {
     phone_automations::Filter {
-        which: make_in_automations_which(random),
-        fonso: random.maybe(|random| make_fonso_id(random)),
+        fonsos: random.some(|random| make_fonso_id(random)),
+        workspaces: random.some(|random| random.text()),
     }
 }
 
 pub(crate) fn text_in_automations_filter(out: &mut String, from: &phone_automations::Filter) {
     let phone_automations::Filter {
-        which: its_which,
-        fonso: its_fonso,
+        fonsos: its_fonsos,
+        workspaces: its_workspaces,
     } = from;
     out.push_str("Filter(");
-    out.push_str("which=");
-    text_in_automations_which(out, its_which);
-    out.push_str(", fonso=");
-    match its_fonso {
-        Some(it) => {
-            text_fonso_id(out, it);
-        }
-        _ => out.push_str("null"),
-    }
+    out.push_str("fonsos=");
+    crate::examples::list(out, its_fonsos.iter(), |out, it| {
+        text_fonso_id(out, it);
+    });
+    out.push_str(", workspaces=");
+    crate::examples::list(out, its_workspaces.iter(), |out, it| {
+        out.push_str(it);
+    });
     out.push(')');
 }
 
-pub(crate) fn make_in_automations_which(random: &mut Random) -> phone_automations::Which {
-    match random.variant("phone_automations::Which", 4) {
-        0 => phone_automations::Which::All,
-        1 => phone_automations::Which::Running,
-        2 => phone_automations::Which::Paused,
-        _ => phone_automations::Which::Failed,
+pub(crate) fn make_in_automations_line(random: &mut Random) -> phone_automations::Line {
+    phone_automations::Line {
+        key: make_in_automations_line_key(random),
+        shows: make_in_automations_shows(random),
     }
 }
 
-pub(crate) fn text_in_automations_which(out: &mut String, from: &phone_automations::Which) {
-    match from {
-        phone_automations::Which::All => {
-            out.push_str("All");
-        }
-        phone_automations::Which::Running => {
-            out.push_str("Running");
-        }
-        phone_automations::Which::Paused => {
-            out.push_str("Paused");
-        }
-        phone_automations::Which::Failed => {
-            out.push_str("Failed");
-        }
-    }
+pub(crate) fn text_in_automations_line(out: &mut String, from: &phone_automations::Line) {
+    let phone_automations::Line {
+        key: its_key,
+        shows: its_shows,
+    } = from;
+    out.push_str("Line(");
+    out.push_str("key=");
+    text_in_automations_line_key(out, its_key);
+    out.push_str(", shows=");
+    text_in_automations_shows(out, its_shows);
+    out.push(')');
 }
 
-pub(crate) fn make_in_automations_group_key(random: &mut Random) -> phone_automations::GroupKey {
-    match random.variant("phone_automations::GroupKey", 3) {
-        0 => phone_automations::GroupKey::Persona {
+pub(crate) fn make_in_automations_line_key(random: &mut Random) -> phone_automations::LineKey {
+    match random.variant("phone_automations::LineKey", 7) {
+        0 => phone_automations::LineKey::Heading(make_in_automations_heading(random)),
+        1 => phone_automations::LineKey::Kind(random.text()),
+        2 => phone_automations::LineKey::KindInNeed {
             id: random.text(),
-            package: random.text(),
+            need: make_in_automations_need(random),
         },
-        1 => phone_automations::GroupKey::Template(random.text()),
-        _ => phone_automations::GroupKey::Single(make_in_automations_automation_key(random)),
+        3 => phone_automations::LineKey::Automation(make_in_automations_automation_key(random)),
+        4 => {
+            phone_automations::LineKey::AutomationInNeed(make_in_automations_automation_key(random))
+        }
+        5 => phone_automations::LineKey::Template(random.text()),
+        _ => phone_automations::LineKey::Computer(make_computer_key(random)),
     }
 }
 
-pub(crate) fn text_in_automations_group_key(out: &mut String, from: &phone_automations::GroupKey) {
+pub(crate) fn text_in_automations_line_key(out: &mut String, from: &phone_automations::LineKey) {
     match from {
-        phone_automations::GroupKey::Persona {
+        phone_automations::LineKey::Heading(its_heading) => {
+            out.push_str("Heading(");
+            out.push_str("heading=");
+            text_in_automations_heading(out, its_heading);
+            out.push(')');
+        }
+        phone_automations::LineKey::Kind(its_text) => {
+            out.push_str("Kind(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_automations::LineKey::KindInNeed {
             id: its_id,
-            package: its_package,
+            need: its_need,
         } => {
-            out.push_str("Persona(");
+            out.push_str("KindInNeed(");
             out.push_str("id=");
             out.push_str(its_id);
-            out.push_str(", package=");
-            out.push_str(its_package);
+            out.push_str(", need=");
+            text_in_automations_need(out, its_need);
             out.push(')');
         }
-        phone_automations::GroupKey::Template(its_template) => {
-            out.push_str("Template(");
-            out.push_str("template=");
-            out.push_str(its_template);
-            out.push(')');
-        }
-        phone_automations::GroupKey::Single(its_automation) => {
-            out.push_str("Single(");
+        phone_automations::LineKey::Automation(its_automation) => {
+            out.push_str("Automation(");
             out.push_str("automation=");
             text_in_automations_automation_key(out, its_automation);
             out.push(')');
+        }
+        phone_automations::LineKey::AutomationInNeed(its_automation) => {
+            out.push_str("AutomationInNeed(");
+            out.push_str("automation=");
+            text_in_automations_automation_key(out, its_automation);
+            out.push(')');
+        }
+        phone_automations::LineKey::Template(its_text) => {
+            out.push_str("Template(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_automations::LineKey::Computer(its_computer) => {
+            out.push_str("Computer(");
+            out.push_str("computer=");
+            text_computer_key(out, its_computer);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_automations_heading(random: &mut Random) -> phone_automations::Heading {
+    match random.variant("phone_automations::Heading", 6) {
+        0 => phone_automations::Heading::NeedsYou,
+        1 => phone_automations::Heading::Running,
+        2 => phone_automations::Heading::Today,
+        3 => phone_automations::Heading::Tomorrow,
+        4 => phone_automations::Heading::Later,
+        _ => phone_automations::Heading::Paused,
+    }
+}
+
+pub(crate) fn text_in_automations_heading(out: &mut String, from: &phone_automations::Heading) {
+    match from {
+        phone_automations::Heading::NeedsYou => {
+            out.push_str("NeedsYou");
+        }
+        phone_automations::Heading::Running => {
+            out.push_str("Running");
+        }
+        phone_automations::Heading::Today => {
+            out.push_str("Today");
+        }
+        phone_automations::Heading::Tomorrow => {
+            out.push_str("Tomorrow");
+        }
+        phone_automations::Heading::Later => {
+            out.push_str("Later");
+        }
+        phone_automations::Heading::Paused => {
+            out.push_str("Paused");
+        }
+    }
+}
+
+pub(crate) fn make_in_automations_need(random: &mut Random) -> phone_automations::Need {
+    match random.variant("phone_automations::Need", 7) {
+        0 => phone_automations::Need::Approval,
+        1 => phone_automations::Need::UpdateApproval,
+        2 => phone_automations::Need::Key,
+        3 => phone_automations::Need::RunFailed,
+        4 => phone_automations::Need::Decision,
+        5 => phone_automations::Need::StoppedByComputer,
+        _ => phone_automations::Need::StoppedByMove,
+    }
+}
+
+pub(crate) fn text_in_automations_need(out: &mut String, from: &phone_automations::Need) {
+    match from {
+        phone_automations::Need::Approval => {
+            out.push_str("Approval");
+        }
+        phone_automations::Need::UpdateApproval => {
+            out.push_str("UpdateApproval");
+        }
+        phone_automations::Need::Key => {
+            out.push_str("Key");
+        }
+        phone_automations::Need::RunFailed => {
+            out.push_str("RunFailed");
+        }
+        phone_automations::Need::Decision => {
+            out.push_str("Decision");
+        }
+        phone_automations::Need::StoppedByComputer => {
+            out.push_str("StoppedByComputer");
+        }
+        phone_automations::Need::StoppedByMove => {
+            out.push_str("StoppedByMove");
         }
     }
 }
@@ -55382,71 +60920,13 @@ pub(crate) fn text_in_automations_automation_key(
     out.push(')');
 }
 
-pub(crate) fn make_in_automations_line(random: &mut Random) -> phone_automations::Line {
-    phone_automations::Line {
-        key: make_in_automations_line_key(random),
-        shows: make_in_automations_shows(random),
-    }
-}
-
-pub(crate) fn text_in_automations_line(out: &mut String, from: &phone_automations::Line) {
-    let phone_automations::Line {
-        key: its_key,
-        shows: its_shows,
-    } = from;
-    out.push_str("Line(");
-    out.push_str("key=");
-    text_in_automations_line_key(out, its_key);
-    out.push_str(", shows=");
-    text_in_automations_shows(out, its_shows);
-    out.push(')');
-}
-
-pub(crate) fn make_in_automations_line_key(random: &mut Random) -> phone_automations::LineKey {
-    match random.variant("phone_automations::LineKey", 4) {
-        0 => phone_automations::LineKey::Group(make_in_automations_group_key(random)),
-        1 => phone_automations::LineKey::Automation(make_in_automations_automation_key(random)),
-        2 => phone_automations::LineKey::Template(random.text()),
-        _ => phone_automations::LineKey::Computer(make_computer_key(random)),
-    }
-}
-
-pub(crate) fn text_in_automations_line_key(out: &mut String, from: &phone_automations::LineKey) {
-    match from {
-        phone_automations::LineKey::Group(its_group) => {
-            out.push_str("Group(");
-            out.push_str("group=");
-            text_in_automations_group_key(out, its_group);
-            out.push(')');
-        }
-        phone_automations::LineKey::Automation(its_automation) => {
-            out.push_str("Automation(");
-            out.push_str("automation=");
-            text_in_automations_automation_key(out, its_automation);
-            out.push(')');
-        }
-        phone_automations::LineKey::Template(its_text) => {
-            out.push_str("Template(");
-            out.push_str("text=");
-            out.push_str(its_text);
-            out.push(')');
-        }
-        phone_automations::LineKey::Computer(its_computer) => {
-            out.push_str("Computer(");
-            out.push_str("computer=");
-            text_computer_key(out, its_computer);
-            out.push(')');
-        }
-    }
-}
-
 pub(crate) fn make_in_automations_shows(random: &mut Random) -> phone_automations::Shows {
     match random.variant("phone_automations::Shows", 5) {
-        0 => phone_automations::Shows::Group((make_in_automations_group_card(random)).into()),
-        1 => phone_automations::Shows::Heading((make_in_automations_heading(random)).into()),
+        0 => phone_automations::Shows::Heading(make_in_sentences_sentence(random)),
+        1 => phone_automations::Shows::Kind((make_in_automations_kind_card(random)).into()),
         2 => phone_automations::Shows::Automation(
             (make_in_automations_card(random)).into(),
-            (make_in_automations_marks(random)).into(),
+            (make_in_automations_beside(random)).into(),
         ),
         3 => phone_automations::Shows::Template(
             (make_in_automations_template_card(random)).into(),
@@ -55458,24 +60938,24 @@ pub(crate) fn make_in_automations_shows(random: &mut Random) -> phone_automation
 
 pub(crate) fn text_in_automations_shows(out: &mut String, from: &phone_automations::Shows) {
     match from {
-        phone_automations::Shows::Group(its_group_card) => {
-            out.push_str("Group(");
-            out.push_str("groupCard=");
-            text_in_automations_group_card(out, (&**its_group_card));
-            out.push(')');
-        }
-        phone_automations::Shows::Heading(its_heading) => {
+        phone_automations::Shows::Heading(its_sentence) => {
             out.push_str("Heading(");
-            out.push_str("heading=");
-            text_in_automations_heading(out, (&**its_heading));
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
             out.push(')');
         }
-        phone_automations::Shows::Automation(its_card, its_marks) => {
+        phone_automations::Shows::Kind(its_kind_card) => {
+            out.push_str("Kind(");
+            out.push_str("kindCard=");
+            text_in_automations_kind_card(out, (&**its_kind_card));
+            out.push(')');
+        }
+        phone_automations::Shows::Automation(its_card, its_beside) => {
             out.push_str("Automation(");
             out.push_str("card=");
             text_in_automations_card(out, (&**its_card));
-            out.push_str(", marks=");
-            text_in_automations_marks(out, (&**its_marks));
+            out.push_str(", beside=");
+            text_in_automations_beside(out, (&**its_beside));
             out.push(')');
         }
         phone_automations::Shows::Template(its_template_card, its_marks) => {
@@ -55495,47 +60975,31 @@ pub(crate) fn text_in_automations_shows(out: &mut String, from: &phone_automatio
     }
 }
 
-pub(crate) fn make_in_automations_group_card(random: &mut Random) -> phone_automations::GroupCard {
-    phone_automations::GroupCard {
-        key: make_in_automations_group_key(random),
+pub(crate) fn make_in_automations_kind_card(random: &mut Random) -> phone_automations::KindCard {
+    phone_automations::KindCard {
+        id: random.text(),
         title: make_in_automations_their_words(random),
-        persona: random.maybe(|random| make_in_automations_their_words(random)),
         icon: random.maybe(|random| random.text()),
-        does: random.maybe(|random| make_in_automations_their_words(random)),
-        fonsos: (random.count() as u32),
-        copies: (random.count() as u32),
-        failed: (random.count() as u32),
-        computer: random.maybe(|random| (make_in_automations_computer_name(random)).into()),
+        below: random.maybe(|random| make_in_automations_below(random)),
+        count: random.maybe(|random| (random.count() as u32)),
+        need: random.maybe(|random| make_in_automations_need(random)),
     }
 }
 
-pub(crate) fn text_in_automations_group_card(
-    out: &mut String,
-    from: &phone_automations::GroupCard,
-) {
-    let phone_automations::GroupCard {
-        key: its_key,
+pub(crate) fn text_in_automations_kind_card(out: &mut String, from: &phone_automations::KindCard) {
+    let phone_automations::KindCard {
+        id: its_id,
         title: its_title,
-        persona: its_persona,
         icon: its_icon,
-        does: its_does,
-        fonsos: its_fonsos,
-        copies: its_copies,
-        failed: its_failed,
-        computer: its_computer,
+        below: its_below,
+        count: its_count,
+        need: its_need,
     } = from;
-    out.push_str("GroupCard(");
-    out.push_str("key=");
-    text_in_automations_group_key(out, its_key);
+    out.push_str("KindCard(");
+    out.push_str("id=");
+    out.push_str(its_id);
     out.push_str(", title=");
     text_in_automations_their_words(out, its_title);
-    out.push_str(", persona=");
-    match its_persona {
-        Some(it) => {
-            text_in_automations_their_words(out, it);
-        }
-        _ => out.push_str("null"),
-    }
     out.push_str(", icon=");
     match its_icon {
         Some(it) => {
@@ -55543,23 +61007,24 @@ pub(crate) fn text_in_automations_group_card(
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", does=");
-    match its_does {
+    out.push_str(", below=");
+    match its_below {
         Some(it) => {
-            text_in_automations_their_words(out, it);
+            text_in_automations_below(out, it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", fonsos=");
-    let _ = write!(out, "{}", its_fonsos);
-    out.push_str(", copies=");
-    let _ = write!(out, "{}", its_copies);
-    out.push_str(", failed=");
-    let _ = write!(out, "{}", its_failed);
-    out.push_str(", computer=");
-    match its_computer {
+    out.push_str(", count=");
+    match its_count {
         Some(it) => {
-            text_in_automations_computer_name(out, (&**it));
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", need=");
+    match its_need {
+        Some(it) => {
+            text_in_automations_need(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -55581,66 +61046,28 @@ pub(crate) fn text_in_automations_their_words(
     out.push(')');
 }
 
-pub(crate) fn make_in_automations_computer_name(
-    random: &mut Random,
-) -> phone_automations::ComputerName {
-    phone_automations::ComputerName {
-        key: make_computer_key(random),
-        name: random.text(),
-        mark: random.maybe(|random| random.text()),
+pub(crate) fn make_in_automations_below(random: &mut Random) -> phone_automations::Below {
+    match random.variant("phone_automations::Below", 2) {
+        0 => phone_automations::Below::Theirs(make_in_automations_their_words(random)),
+        _ => phone_automations::Below::Ours(make_in_sentences_sentence(random)),
     }
 }
 
-pub(crate) fn text_in_automations_computer_name(
-    out: &mut String,
-    from: &phone_automations::ComputerName,
-) {
-    let phone_automations::ComputerName {
-        key: its_key,
-        name: its_name,
-        mark: its_mark,
-    } = from;
-    out.push_str("ComputerName(");
-    out.push_str("key=");
-    text_computer_key(out, its_key);
-    out.push_str(", name=");
-    out.push_str(its_name);
-    out.push_str(", mark=");
-    match its_mark {
-        Some(it) => {
-            out.push_str(it);
+pub(crate) fn text_in_automations_below(out: &mut String, from: &phone_automations::Below) {
+    match from {
+        phone_automations::Below::Theirs(its_their_words) => {
+            out.push_str("Theirs(");
+            out.push_str("theirWords=");
+            text_in_automations_their_words(out, its_their_words);
+            out.push(')');
         }
-        _ => out.push_str("null"),
+        phone_automations::Below::Ours(its_sentence) => {
+            out.push_str("Ours(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
     }
-    out.push(')');
-}
-
-pub(crate) fn make_in_automations_heading(random: &mut Random) -> phone_automations::Heading {
-    phone_automations::Heading {
-        group: make_in_automations_group_key(random),
-        title: make_in_automations_their_words(random),
-        found: (random.count() as u32),
-        copies: (random.count() as u32),
-    }
-}
-
-pub(crate) fn text_in_automations_heading(out: &mut String, from: &phone_automations::Heading) {
-    let phone_automations::Heading {
-        group: its_group,
-        title: its_title,
-        found: its_found,
-        copies: its_copies,
-    } = from;
-    out.push_str("Heading(");
-    out.push_str("group=");
-    text_in_automations_group_key(out, its_group);
-    out.push_str(", title=");
-    text_in_automations_their_words(out, its_title);
-    out.push_str(", found=");
-    let _ = write!(out, "{}", its_found);
-    out.push_str(", copies=");
-    let _ = write!(out, "{}", its_copies);
-    out.push(')');
 }
 
 pub(crate) fn make_in_automations_card(random: &mut Random) -> phone_automations::Card {
@@ -55652,10 +61079,10 @@ pub(crate) fn make_in_automations_card(random: &mut Random) -> phone_automations
         does: random.maybe(|random| make_in_automations_their_words(random)),
         words: random.some(|random| make_in_automations_their_words(random)),
         reaches: make_in_automations_reaches(random),
+        fonso: random.maybe(|random| make_fonso_id(random)),
         installed_by: random.maybe(|random| make_fonso_id(random)),
         installer_name: random.maybe(|random| random.text()),
         standing: make_in_automations_standing(random),
-        has_failed: random.yes(),
         version: random.maybe(|random| random.number()),
         last_run: random.maybe(|random| make_in_automations_last_run(random)),
         update: random.maybe(|random| make_in_automations_update(random)),
@@ -55674,10 +61101,10 @@ pub(crate) fn text_in_automations_card(out: &mut String, from: &phone_automation
         does: its_does,
         words: its_words,
         reaches: its_reaches,
+        fonso: its_fonso,
         installed_by: its_installed_by,
         installer_name: its_installer_name,
         standing: its_standing,
-        has_failed: its_has_failed,
         version: its_version,
         last_run: its_last_run,
         update: its_update,
@@ -55717,6 +61144,13 @@ pub(crate) fn text_in_automations_card(out: &mut String, from: &phone_automation
     });
     out.push_str(", reaches=");
     text_in_automations_reaches(out, its_reaches);
+    out.push_str(", fonso=");
+    match its_fonso {
+        Some(it) => {
+            text_fonso_id(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", installedBy=");
     match its_installed_by {
         Some(it) => {
@@ -55733,8 +61167,6 @@ pub(crate) fn text_in_automations_card(out: &mut String, from: &phone_automation
     }
     out.push_str(", standing=");
     text_in_automations_standing(out, its_standing);
-    out.push_str(", hasFailed=");
-    let _ = write!(out, "{}", its_has_failed);
     out.push_str(", version=");
     match its_version {
         Some(it) => {
@@ -55800,6 +61232,40 @@ pub(crate) fn keep_in_automations_card(
             }
         }
     }
+}
+
+pub(crate) fn make_in_automations_computer_name(
+    random: &mut Random,
+) -> phone_automations::ComputerName {
+    phone_automations::ComputerName {
+        key: make_computer_key(random),
+        name: random.text(),
+        mark: random.maybe(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_in_automations_computer_name(
+    out: &mut String,
+    from: &phone_automations::ComputerName,
+) {
+    let phone_automations::ComputerName {
+        key: its_key,
+        name: its_name,
+        mark: its_mark,
+    } = from;
+    out.push_str("ComputerName(");
+    out.push_str("key=");
+    text_computer_key(out, its_key);
+    out.push_str(", name=");
+    out.push_str(its_name);
+    out.push_str(", mark=");
+    match its_mark {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
 }
 
 pub(crate) fn make_in_automations_name(random: &mut Random) -> phone_automations::Name {
@@ -56333,58 +61799,69 @@ pub(crate) fn text_in_automations_refusal(out: &mut String, from: &phone_automat
     }
 }
 
-pub(crate) fn make_in_automations_marks(random: &mut Random) -> phone_automations::Marks {
-    phone_automations::Marks {
-        name: random.some(|random| make_in_automations_mark(random)),
-        does: random.some(|random| make_in_automations_mark(random)),
-        words: random.some(|random| make_in_automations_mark(random)),
+pub(crate) fn make_in_automations_beside(random: &mut Random) -> phone_automations::Beside {
+    phone_automations::Beside {
+        need: random.maybe(|random| make_in_automations_need(random)),
+        below: random.maybe(|random| make_in_automations_their_words(random)),
+        end: random.maybe(|random| make_in_automations_at_end(random)),
     }
 }
 
-pub(crate) fn text_in_automations_marks(out: &mut String, from: &phone_automations::Marks) {
-    let phone_automations::Marks {
-        name: its_name,
-        does: its_does,
-        words: its_words,
+pub(crate) fn text_in_automations_beside(out: &mut String, from: &phone_automations::Beside) {
+    let phone_automations::Beside {
+        need: its_need,
+        below: its_below,
+        end: its_end,
     } = from;
-    out.push_str("Marks(");
-    out.push_str("name=");
-    crate::examples::list(out, its_name.iter(), |out, it| {
-        text_in_automations_mark(out, it);
-    });
-    out.push_str(", does=");
-    crate::examples::list(out, its_does.iter(), |out, it| {
-        text_in_automations_mark(out, it);
-    });
-    out.push_str(", words=");
-    crate::examples::list(out, its_words.iter(), |out, it| {
-        text_in_automations_mark(out, it);
-    });
+    out.push_str("Beside(");
+    out.push_str("need=");
+    match its_need {
+        Some(it) => {
+            text_in_automations_need(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", below=");
+    match its_below {
+        Some(it) => {
+            text_in_automations_their_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", end=");
+    match its_end {
+        Some(it) => {
+            text_in_automations_at_end(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
-pub(crate) fn make_in_automations_mark(random: &mut Random) -> phone_automations::Mark {
-    phone_automations::Mark {
-        text: (random.count() as u32),
-        from: (random.count() as u32),
-        to: (random.count() as u32),
+pub(crate) fn make_in_automations_at_end(random: &mut Random) -> phone_automations::AtEnd {
+    match random.variant("phone_automations::AtEnd", 2) {
+        0 => phone_automations::AtEnd::Ran {
+            at: random.number(),
+        },
+        _ => phone_automations::AtEnd::Says(make_in_sentences_sentence(random)),
     }
 }
 
-pub(crate) fn text_in_automations_mark(out: &mut String, from: &phone_automations::Mark) {
-    let phone_automations::Mark {
-        text: its_text,
-        from: its_from,
-        to: its_to,
-    } = from;
-    out.push_str("Mark(");
-    out.push_str("text=");
-    let _ = write!(out, "{}", its_text);
-    out.push_str(", from=");
-    let _ = write!(out, "{}", its_from);
-    out.push_str(", to=");
-    let _ = write!(out, "{}", its_to);
-    out.push(')');
+pub(crate) fn text_in_automations_at_end(out: &mut String, from: &phone_automations::AtEnd) {
+    match from {
+        phone_automations::AtEnd::Ran { at: its_at } => {
+            out.push_str("Ran(");
+            out.push_str("at=");
+            let _ = write!(out, "{}", its_at);
+            out.push(')');
+        }
+        phone_automations::AtEnd::Says(its_sentence) => {
+            out.push_str("Says(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+    }
 }
 
 pub(crate) fn make_in_automations_template_card(
@@ -56555,6 +62032,50 @@ pub(crate) fn text_in_automations_persona_name(
     out.push(')');
 }
 
+pub(crate) fn make_in_automations_marks(random: &mut Random) -> phone_automations::Marks {
+    phone_automations::Marks {
+        name: random.some(|random| make_in_automations_mark(random)),
+        does: random.some(|random| make_in_automations_mark(random)),
+    }
+}
+
+pub(crate) fn text_in_automations_marks(out: &mut String, from: &phone_automations::Marks) {
+    let phone_automations::Marks {
+        name: its_name,
+        does: its_does,
+    } = from;
+    out.push_str("Marks(");
+    out.push_str("name=");
+    crate::examples::list(out, its_name.iter(), |out, it| {
+        text_in_automations_mark(out, it);
+    });
+    out.push_str(", does=");
+    crate::examples::list(out, its_does.iter(), |out, it| {
+        text_in_automations_mark(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_automations_mark(random: &mut Random) -> phone_automations::Mark {
+    phone_automations::Mark {
+        from: (random.count() as u32),
+        to: (random.count() as u32),
+    }
+}
+
+pub(crate) fn text_in_automations_mark(out: &mut String, from: &phone_automations::Mark) {
+    let phone_automations::Mark {
+        from: its_from,
+        to: its_to,
+    } = from;
+    out.push_str("Mark(");
+    out.push_str("from=");
+    let _ = write!(out, "{}", its_from);
+    out.push_str(", to=");
+    let _ = write!(out, "{}", its_to);
+    out.push(')');
+}
+
 pub(crate) fn make_in_automations_removed_on(random: &mut Random) -> phone_automations::RemovedOn {
     phone_automations::RemovedOn {
         computer: (make_in_automations_computer_name(random)).into(),
@@ -56685,44 +62206,63 @@ pub(crate) fn keep_in_automations_facts(
 }
 
 pub(crate) fn make_in_automations_head(random: &mut Random) -> phone_automations::Head {
-    match random.variant("phone_automations::Head", 5) {
-        0 => phone_automations::Head::Groups {
-            removed: (random.count() as u32),
+    match random.variant("phone_automations::Head", 6) {
+        0 => phone_automations::Head::All {
+            links: random.maybe(|random| make_in_automations_links(random)),
         },
-        1 => phone_automations::Head::Group(
-            random.maybe(|random| (make_in_automations_group_card(random)).into()),
+        1 => phone_automations::Head::Kind(
+            random.maybe(|random| (make_in_automations_kind_head(random)).into()),
         ),
-        2 => phone_automations::Head::Templates,
-        3 => phone_automations::Head::Template(
+        2 => phone_automations::Head::Paused {
+            title: make_in_sentences_sentence(random),
+        },
+        3 => phone_automations::Head::Templates {
+            title: make_in_sentences_sentence(random),
+        },
+        4 => phone_automations::Head::Template(
             random.maybe(|random| (make_in_automations_template_page(random)).into()),
         ),
-        _ => phone_automations::Head::Removed,
+        _ => phone_automations::Head::Removed {
+            title: make_in_sentences_sentence(random),
+        },
     }
 }
 
 pub(crate) fn text_in_automations_head(out: &mut String, from: &phone_automations::Head) {
     match from {
-        phone_automations::Head::Groups {
-            removed: its_removed,
-        } => {
-            out.push_str("Groups(");
-            out.push_str("removed=");
-            let _ = write!(out, "{}", its_removed);
-            out.push(')');
-        }
-        phone_automations::Head::Group(its_group_card) => {
-            out.push_str("Group(");
-            out.push_str("groupCard=");
-            match its_group_card {
+        phone_automations::Head::All { links: its_links } => {
+            out.push_str("All(");
+            out.push_str("links=");
+            match its_links {
                 Some(it) => {
-                    text_in_automations_group_card(out, (&**it));
+                    text_in_automations_links(out, it);
                 }
                 _ => out.push_str("null"),
             }
             out.push(')');
         }
-        phone_automations::Head::Templates => {
-            out.push_str("Templates");
+        phone_automations::Head::Kind(its_kind_head) => {
+            out.push_str("Kind(");
+            out.push_str("kindHead=");
+            match its_kind_head {
+                Some(it) => {
+                    text_in_automations_kind_head(out, (&**it));
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_automations::Head::Paused { title: its_title } => {
+            out.push_str("Paused(");
+            out.push_str("title=");
+            text_in_sentences_sentence(out, its_title);
+            out.push(')');
+        }
+        phone_automations::Head::Templates { title: its_title } => {
+            out.push_str("Templates(");
+            out.push_str("title=");
+            text_in_sentences_sentence(out, its_title);
+            out.push(')');
         }
         phone_automations::Head::Template(its_template_page) => {
             out.push_str("Template(");
@@ -56735,8 +62275,11 @@ pub(crate) fn text_in_automations_head(out: &mut String, from: &phone_automation
             }
             out.push(')');
         }
-        phone_automations::Head::Removed => {
-            out.push_str("Removed");
+        phone_automations::Head::Removed { title: its_title } => {
+            out.push_str("Removed(");
+            out.push_str("title=");
+            text_in_sentences_sentence(out, its_title);
+            out.push(')');
         }
     }
 }
@@ -56764,13 +62307,101 @@ pub(crate) fn keep_in_automations_head(
     }
 }
 
+pub(crate) fn make_in_automations_links(random: &mut Random) -> phone_automations::Links {
+    phone_automations::Links {
+        paused: random.maybe(|random| make_in_automations_paused_link(random)),
+        removed: random.maybe(|random| make_in_sentences_sentence(random)),
+        can_set_up: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_automations_links(out: &mut String, from: &phone_automations::Links) {
+    let phone_automations::Links {
+        paused: its_paused,
+        removed: its_removed,
+        can_set_up: its_can_set_up,
+    } = from;
+    out.push_str("Links(");
+    out.push_str("paused=");
+    match its_paused {
+        Some(it) => {
+            text_in_automations_paused_link(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", removed=");
+    match its_removed {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", canSetUp=");
+    text_in_sentences_sentence(out, its_can_set_up);
+    out.push(')');
+}
+
+pub(crate) fn make_in_automations_paused_link(
+    random: &mut Random,
+) -> phone_automations::PausedLink {
+    phone_automations::PausedLink {
+        label: make_in_sentences_sentence(random),
+        count: (random.count() as u32),
+    }
+}
+
+pub(crate) fn text_in_automations_paused_link(
+    out: &mut String,
+    from: &phone_automations::PausedLink,
+) {
+    let phone_automations::PausedLink {
+        label: its_label,
+        count: its_count,
+    } = from;
+    out.push_str("PausedLink(");
+    out.push_str("label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", count=");
+    let _ = write!(out, "{}", its_count);
+    out.push(')');
+}
+
+pub(crate) fn make_in_automations_kind_head(random: &mut Random) -> phone_automations::KindHead {
+    phone_automations::KindHead {
+        title: make_in_automations_their_words(random),
+        does: random.maybe(|random| make_in_automations_their_words(random)),
+        is_whole: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_automations_kind_head(out: &mut String, from: &phone_automations::KindHead) {
+    let phone_automations::KindHead {
+        title: its_title,
+        does: its_does,
+        is_whole: its_is_whole,
+    } = from;
+    out.push_str("KindHead(");
+    out.push_str("title=");
+    text_in_automations_their_words(out, its_title);
+    out.push_str(", does=");
+    match its_does {
+        Some(it) => {
+            text_in_automations_their_words(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", isWhole=");
+    let _ = write!(out, "{}", its_is_whole);
+    out.push(')');
+}
+
 pub(crate) fn make_in_automations_template_page(
     random: &mut Random,
 ) -> phone_automations::TemplatePage {
     phone_automations::TemplatePage {
         card: (make_in_automations_template_card(random)).into(),
         asks_for: random.some(|random| make_in_automations_asks_for(random)),
-        groups: random.some(|random| make_in_automations_group_key(random)),
+        kind: random.maybe(|random| random.text()),
     }
 }
 
@@ -56781,7 +62412,7 @@ pub(crate) fn text_in_automations_template_page(
     let phone_automations::TemplatePage {
         card: its_card,
         asks_for: its_asks_for,
-        groups: its_groups,
+        kind: its_kind,
     } = from;
     out.push_str("TemplatePage(");
     out.push_str("card=");
@@ -56790,10 +62421,13 @@ pub(crate) fn text_in_automations_template_page(
     crate::examples::list(out, its_asks_for.iter(), |out, it| {
         text_in_automations_asks_for(out, it);
     });
-    out.push_str(", groups=");
-    crate::examples::list(out, its_groups.iter(), |out, it| {
-        text_in_automations_group_key(out, it);
-    });
+    out.push_str(", kind=");
+    match its_kind {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -56857,7 +62491,7 @@ pub(crate) fn text_in_automations_asks_for(out: &mut String, from: &phone_automa
 }
 
 pub(crate) fn make_in_automations_param_kind(random: &mut Random) -> phone_automations::ParamKind {
-    match random.variant("phone_automations::ParamKind", 4) {
+    match random.variant("phone_automations::ParamKind", 5) {
         0 => phone_automations::ParamKind::Choice(
             random.some(|random| make_in_automations_their_words(random)),
         ),
@@ -56867,6 +62501,10 @@ pub(crate) fn make_in_automations_param_kind(random: &mut Random) -> phone_autom
         },
         2 => phone_automations::ParamKind::Moment {
             within: random.maybe(|random| (random.number() as u64)),
+        },
+        3 => phone_automations::ParamKind::Duration {
+            min: make_in_automations_duration_bound(random),
+            max: make_in_automations_duration_bound(random),
         },
         _ => phone_automations::ParamKind::Other {
             word: random.maybe(|random| random.text()),
@@ -56919,6 +62557,17 @@ pub(crate) fn text_in_automations_param_kind(
             }
             out.push(')');
         }
+        phone_automations::ParamKind::Duration {
+            min: its_min,
+            max: its_max,
+        } => {
+            out.push_str("Duration(");
+            out.push_str("min=");
+            text_in_automations_duration_bound(out, its_min);
+            out.push_str(", max=");
+            text_in_automations_duration_bound(out, its_max);
+            out.push(')');
+        }
         phone_automations::ParamKind::Other { word: its_word } => {
             out.push_str("Other(");
             out.push_str("word=");
@@ -56933,8 +62582,64 @@ pub(crate) fn text_in_automations_param_kind(
     }
 }
 
+pub(crate) fn make_in_automations_duration_bound(
+    random: &mut Random,
+) -> phone_automations::DurationBound {
+    phone_automations::DurationBound {
+        count: (random.count() as u32),
+        unit: make_in_automations_duration_unit(random),
+    }
+}
+
+pub(crate) fn text_in_automations_duration_bound(
+    out: &mut String,
+    from: &phone_automations::DurationBound,
+) {
+    let phone_automations::DurationBound {
+        count: its_count,
+        unit: its_unit,
+    } = from;
+    out.push_str("DurationBound(");
+    out.push_str("count=");
+    let _ = write!(out, "{}", its_count);
+    out.push_str(", unit=");
+    text_in_automations_duration_unit(out, its_unit);
+    out.push(')');
+}
+
+pub(crate) fn make_in_automations_duration_unit(
+    random: &mut Random,
+) -> phone_automations::DurationUnit {
+    match random.variant("phone_automations::DurationUnit", 4) {
+        0 => phone_automations::DurationUnit::Seconds,
+        1 => phone_automations::DurationUnit::Minutes,
+        2 => phone_automations::DurationUnit::Hours,
+        _ => phone_automations::DurationUnit::Days,
+    }
+}
+
+pub(crate) fn text_in_automations_duration_unit(
+    out: &mut String,
+    from: &phone_automations::DurationUnit,
+) {
+    match from {
+        phone_automations::DurationUnit::Seconds => {
+            out.push_str("Seconds");
+        }
+        phone_automations::DurationUnit::Minutes => {
+            out.push_str("Minutes");
+        }
+        phone_automations::DurationUnit::Hours => {
+            out.push_str("Hours");
+        }
+        phone_automations::DurationUnit::Days => {
+            out.push_str("Days");
+        }
+    }
+}
+
 pub(crate) fn make_in_automations_note(random: &mut Random) -> phone_automations::Note {
-    match random.variant("phone_automations::Note", 8) {
+    match random.variant("phone_automations::Note", 7) {
         0 => phone_automations::Note::NotYetRead {
             computer: (make_in_automations_computer_name(random)).into(),
         },
@@ -56956,11 +62661,8 @@ pub(crate) fn make_in_automations_note(random: &mut Random) -> phone_automations
         5 => phone_automations::Note::NoTemplates {
             computer: (make_in_automations_computer_name(random)).into(),
         },
-        6 => phone_automations::Note::TemplatesUnreadable {
+        _ => phone_automations::Note::TemplatesUnreadable {
             computer: (make_in_automations_computer_name(random)).into(),
-            count: (random.count() as u32),
-        },
-        _ => phone_automations::Note::MayReach {
             count: (random.count() as u32),
         },
     }
@@ -57041,20 +62743,16 @@ pub(crate) fn text_in_automations_note(out: &mut String, from: &phone_automation
             let _ = write!(out, "{}", its_count);
             out.push(')');
         }
-        phone_automations::Note::MayReach { count: its_count } => {
-            out.push_str("MayReach(");
-            out.push_str("count=");
-            let _ = write!(out, "{}", its_count);
-            out.push(')');
-        }
     }
 }
 
 pub(crate) fn make_in_automations_empty(random: &mut Random) -> phone_automations::Empty {
-    match random.variant("phone_automations::Empty", 4) {
+    match random.variant("phone_automations::Empty", 6) {
         0 => phone_automations::Empty::Reading,
         1 => phone_automations::Empty::Nothing,
-        2 => phone_automations::Empty::NoHits,
+        2 => phone_automations::Empty::NothingYet(make_in_sentences_sentence(random)),
+        3 => phone_automations::Empty::NoHits,
+        4 => phone_automations::Empty::Hidden,
         _ => phone_automations::Empty::NotKnown,
     }
 }
@@ -57067,8 +62765,17 @@ pub(crate) fn text_in_automations_empty(out: &mut String, from: &phone_automatio
         phone_automations::Empty::Nothing => {
             out.push_str("Nothing");
         }
+        phone_automations::Empty::NothingYet(its_sentence) => {
+            out.push_str("NothingYet(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
         phone_automations::Empty::NoHits => {
             out.push_str("NoHits");
+        }
+        phone_automations::Empty::Hidden => {
+            out.push_str("Hidden");
         }
         phone_automations::Empty::NotKnown => {
             out.push_str("NotKnown");
@@ -57085,6 +62792,7 @@ pub(crate) fn make_in_automations_sheet(random: &mut Random) -> phone_automation
         ends_with_first_match: random.yes(),
         ends_at: random.maybe(|random| random.number()),
         keys: random.some(|random| make_in_automations_key_needed(random)),
+        runs: random.maybe(|random| make_in_automations_runs_in_short(random)),
         kept_by: random.maybe(|random| make_in_automations_kept_by(random)),
         details: make_in_automations_details(random),
         asking: random.maybe(|random| make_in_automations_question(random)),
@@ -57100,6 +62808,7 @@ pub(crate) fn text_in_automations_sheet(out: &mut String, from: &phone_automatio
         ends_with_first_match: its_ends_with_first_match,
         ends_at: its_ends_at,
         keys: its_keys,
+        runs: its_runs,
         kept_by: its_kept_by,
         details: its_details,
         asking: its_asking,
@@ -57126,6 +62835,13 @@ pub(crate) fn text_in_automations_sheet(out: &mut String, from: &phone_automatio
     crate::examples::list(out, its_keys.iter(), |out, it| {
         text_in_automations_key_needed(out, it);
     });
+    out.push_str(", runs=");
+    match its_runs {
+        Some(it) => {
+            text_in_automations_runs_in_short(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", keptBy=");
     match its_kept_by {
         Some(it) => {
@@ -57463,6 +63179,76 @@ pub(crate) fn text_in_automations_key_needed(
         _ => out.push_str("null"),
     }
     out.push(')');
+}
+
+pub(crate) fn make_in_automations_runs_in_short(
+    random: &mut Random,
+) -> phone_automations::RunsInShort {
+    phone_automations::RunsInShort {
+        heading: make_in_sentences_sentence(random),
+        says: make_in_automations_last_runs(random),
+    }
+}
+
+pub(crate) fn text_in_automations_runs_in_short(
+    out: &mut String,
+    from: &phone_automations::RunsInShort,
+) {
+    let phone_automations::RunsInShort {
+        heading: its_heading,
+        says: its_says,
+    } = from;
+    out.push_str("RunsInShort(");
+    out.push_str("heading=");
+    text_in_sentences_sentence(out, its_heading);
+    out.push_str(", says=");
+    text_in_automations_last_runs(out, its_says);
+    out.push(')');
+}
+
+pub(crate) fn make_in_automations_last_runs(random: &mut Random) -> phone_automations::LastRuns {
+    match random.variant("phone_automations::LastRuns", 2) {
+        0 => phone_automations::LastRuns::Never(make_in_sentences_sentence(random)),
+        _ => phone_automations::LastRuns::Ran {
+            label: make_in_sentences_sentence(random),
+            result: make_in_sentences_sentence(random),
+            has_failed: random.yes(),
+            last_failure: random.maybe(|random| random.number()),
+        },
+    }
+}
+
+pub(crate) fn text_in_automations_last_runs(out: &mut String, from: &phone_automations::LastRuns) {
+    match from {
+        phone_automations::LastRuns::Never(its_sentence) => {
+            out.push_str("Never(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        phone_automations::LastRuns::Ran {
+            label: its_label,
+            result: its_result,
+            has_failed: its_has_failed,
+            last_failure: its_last_failure,
+        } => {
+            out.push_str("Ran(");
+            out.push_str("label=");
+            text_in_sentences_sentence(out, its_label);
+            out.push_str(", result=");
+            text_in_sentences_sentence(out, its_result);
+            out.push_str(", hasFailed=");
+            let _ = write!(out, "{}", its_has_failed);
+            out.push_str(", lastFailure=");
+            match its_last_failure {
+                Some(it) => {
+                    let _ = write!(out, "{}", it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+    }
 }
 
 pub(crate) fn make_in_automations_kept_by(random: &mut Random) -> phone_automations::KeptBy {
@@ -57943,6 +63729,60 @@ pub(crate) fn text_in_automations_question_id(
     out.push(')');
 }
 
+pub(crate) fn make_in_features_run_explanation(random: &mut Random) -> phone_all::RunExplanation {
+    phone_all::RunExplanation {
+        id: random.text(),
+        trouble: make_in_causes_trouble(random),
+    }
+}
+
+pub(crate) fn text_in_features_run_explanation(out: &mut String, from: &phone_all::RunExplanation) {
+    let phone_all::RunExplanation {
+        id: its_id,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("RunExplanation(");
+    out.push_str("id=");
+    out.push_str(its_id);
+    out.push_str(", trouble=");
+    text_in_causes_trouble(out, its_trouble);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_automation_refusal(
+    random: &mut Random,
+) -> phone_all::AutomationRefusal {
+    phone_all::AutomationRefusal {
+        key: make_in_automations_automation_key(random),
+        trouble: make_in_causes_trouble(random),
+        approval: random.maybe(|random| make_approval_id(random)),
+    }
+}
+
+pub(crate) fn text_in_features_automation_refusal(
+    out: &mut String,
+    from: &phone_all::AutomationRefusal,
+) {
+    let phone_all::AutomationRefusal {
+        key: its_key,
+        trouble: its_trouble,
+        approval: its_approval,
+    } = from;
+    out.push_str("AutomationRefusal(");
+    out.push_str("key=");
+    text_in_automations_automation_key(out, its_key);
+    out.push_str(", trouble=");
+    text_in_causes_trouble(out, its_trouble);
+    out.push_str(", approval=");
+    match its_approval {
+        Some(it) => {
+            text_approval_id(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
 pub(crate) fn make_fonso(random: &mut Random) -> phone_feature::Fonso {
     phone_feature::Fonso {
         id: make_fonso_id(random),
@@ -57956,7 +63796,9 @@ pub(crate) fn make_fonso(random: &mut Random) -> phone_feature::Fonso {
         project_id: random.maybe(|random| random.text()),
         leads: random.yes(),
         row: random.maybe(|random| (make_fleet_row(random)).into()),
+        pause: random.maybe(|random| make_pause_words(random)),
         next_model: random.maybe(|random| (make_next_model(random)).into()),
+        model_change: None,
     }
 }
 
@@ -57973,7 +63815,9 @@ pub(crate) fn text_fonso(out: &mut String, from: &phone_feature::Fonso) {
         project_id: its_project_id,
         leads: its_leads,
         row: its_row,
+        pause: its_pause,
         next_model: its_next_model,
+        ..
     } = from;
     out.push_str("Fonso(");
     out.push_str("id=");
@@ -58025,6 +63869,13 @@ pub(crate) fn text_fonso(out: &mut String, from: &phone_feature::Fonso) {
     match its_row {
         Some(it) => {
             text_fleet_row(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", pause=");
+    match its_pause {
+        Some(it) => {
+            text_pause_words(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -58181,6 +64032,7 @@ pub(crate) fn make_fleet_row(random: &mut Random) -> phone_wire::FleetRow {
         held: random.maybe(|random| make_held(random)),
         last_turn_failed: random.maybe(|random| make_last_turn_failed(random)),
         left_out: random.some(|random| "a fixed text"),
+        paused: None,
     }
 }
 
@@ -58209,6 +64061,7 @@ pub(crate) fn text_fleet_row(out: &mut String, from: &phone_wire::FleetRow) {
         held: its_held,
         last_turn_failed: its_last_turn_failed,
         left_out: its_left_out,
+        ..
     } = from;
     out.push_str("FleetRow(");
     out.push_str("agentId=");
@@ -59079,6 +64932,7 @@ pub(crate) fn make_held(random: &mut Random) -> phone_wire::Held {
         code: random.text(),
         text: random.text(),
         card_id: random.maybe(|random| random.text()),
+        admission_reason: random.maybe(|random| random.text()),
     }
 }
 
@@ -59088,6 +64942,7 @@ pub(crate) fn text_held(out: &mut String, from: &phone_wire::Held) {
         code: its_code,
         text: its_text,
         card_id: its_card_id,
+        admission_reason: its_admission_reason,
     } = from;
     out.push_str("Held(");
     out.push_str("state=");
@@ -59098,6 +64953,13 @@ pub(crate) fn text_held(out: &mut String, from: &phone_wire::Held) {
     out.push_str(its_text);
     out.push_str(", cardId=");
     match its_card_id {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", admissionReason=");
+    match its_admission_reason {
         Some(it) => {
             out.push_str(it);
         }
@@ -59245,11 +65107,460 @@ pub(crate) fn text_stand_in(out: &mut String, from: &phone_feature::StandIn) {
     out.push(')');
 }
 
+pub(crate) fn make_in_features_in_filter(random: &mut Random) -> phone_all::InFilter {
+    phone_all::InFilter {
+        id: random.text(),
+        name: random.text(),
+    }
+}
+
+pub(crate) fn text_in_features_in_filter(out: &mut String, from: &phone_all::InFilter) {
+    let phone_all::InFilter {
+        id: its_id,
+        name: its_name,
+    } = from;
+    out.push_str("InFilter(");
+    out.push_str("id=");
+    out.push_str(its_id);
+    out.push_str(", name=");
+    out.push_str(its_name);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_review_page(random: &mut Random) -> phone_all::ReviewPage {
+    phone_all::ReviewPage {
+        computer: make_computer_key(random),
+        seen: random.maybe(|random| (random.number() as u64)),
+        notice: random.maybe(|random| make_in_features_review_notice(random)),
+        card: random.maybe(|random| make_in_features_review_card(random)),
+    }
+}
+
+pub(crate) fn text_in_features_review_page(out: &mut String, from: &phone_all::ReviewPage) {
+    let phone_all::ReviewPage {
+        computer: its_computer,
+        seen: its_seen,
+        notice: its_notice,
+        card: its_card,
+    } = from;
+    out.push_str("ReviewPage(");
+    out.push_str("computer=");
+    text_computer_key(out, its_computer);
+    out.push_str(", seen=");
+    match its_seen {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", notice=");
+    match its_notice {
+        Some(it) => {
+            text_in_features_review_notice(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", card=");
+    match its_card {
+        Some(it) => {
+            text_in_features_review_card(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_review_notice(random: &mut Random) -> phone_all::ReviewNotice {
+    phone_all::ReviewNotice {
+        kind: make_in_features_review_notice_kind(random),
+        text: make_in_sentences_sentence(random),
+        causes: random.some(|random| make_in_causes_trouble(random)),
+        check_again: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_features_review_notice(out: &mut String, from: &phone_all::ReviewNotice) {
+    let phone_all::ReviewNotice {
+        kind: its_kind,
+        text: its_text,
+        causes: its_causes,
+        check_again: its_check_again,
+    } = from;
+    out.push_str("ReviewNotice(");
+    out.push_str("kind=");
+    text_in_features_review_notice_kind(out, its_kind);
+    out.push_str(", text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", causes=");
+    crate::examples::list(out, its_causes.iter(), |out, it| {
+        text_in_causes_trouble(out, it);
+    });
+    out.push_str(", checkAgain=");
+    match its_check_again {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_review_notice_kind(
+    random: &mut Random,
+) -> phone_all::ReviewNoticeKind {
+    match random.variant("phone_all::ReviewNoticeKind", 3) {
+        0 => phone_all::ReviewNoticeKind::UnderWay,
+        1 => phone_all::ReviewNoticeKind::Recorded,
+        _ => phone_all::ReviewNoticeKind::Attention,
+    }
+}
+
+pub(crate) fn text_in_features_review_notice_kind(
+    out: &mut String,
+    from: &phone_all::ReviewNoticeKind,
+) {
+    match from {
+        phone_all::ReviewNoticeKind::UnderWay => {
+            out.push_str("UnderWay");
+        }
+        phone_all::ReviewNoticeKind::Recorded => {
+            out.push_str("Recorded");
+        }
+        phone_all::ReviewNoticeKind::Attention => {
+            out.push_str("Attention");
+        }
+    }
+}
+
+pub(crate) fn make_in_features_review_card(random: &mut Random) -> phone_all::ReviewCard {
+    phone_all::ReviewCard {
+        heading: make_in_sentences_sentence(random),
+        intro: random.maybe(|random| make_in_sentences_sentence(random)),
+        can_go_on: make_in_features_review_link(random),
+        reminders: make_in_features_review_link(random),
+        can_open: random.yes(),
+        buttons: random.some(|random| make_in_features_review_button(random)),
+        can_press: random.yes(),
+        sending: random.maybe(|random| make_in_features_review_action(random)),
+        advice: random.maybe(|random| make_in_sentences_sentence(random)),
+        detail: random.maybe(|random| make_in_features_review_detail(random)),
+    }
+}
+
+pub(crate) fn text_in_features_review_card(out: &mut String, from: &phone_all::ReviewCard) {
+    let phone_all::ReviewCard {
+        heading: its_heading,
+        intro: its_intro,
+        can_go_on: its_can_go_on,
+        reminders: its_reminders,
+        can_open: its_can_open,
+        buttons: its_buttons,
+        can_press: its_can_press,
+        sending: its_sending,
+        advice: its_advice,
+        detail: its_detail,
+    } = from;
+    out.push_str("ReviewCard(");
+    out.push_str("heading=");
+    text_in_sentences_sentence(out, its_heading);
+    out.push_str(", intro=");
+    match its_intro {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", canGoOn=");
+    text_in_features_review_link(out, its_can_go_on);
+    out.push_str(", reminders=");
+    text_in_features_review_link(out, its_reminders);
+    out.push_str(", canOpen=");
+    let _ = write!(out, "{}", its_can_open);
+    out.push_str(", buttons=");
+    crate::examples::list(out, its_buttons.iter(), |out, it| {
+        text_in_features_review_button(out, it);
+    });
+    out.push_str(", canPress=");
+    let _ = write!(out, "{}", its_can_press);
+    out.push_str(", sending=");
+    match its_sending {
+        Some(it) => {
+            text_in_features_review_action(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", advice=");
+    match its_advice {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", detail=");
+    match its_detail {
+        Some(it) => {
+            text_in_features_review_detail(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_review_link(random: &mut Random) -> phone_all::ReviewLink {
+    phone_all::ReviewLink {
+        label: make_in_sentences_sentence(random),
+        count: (random.count() as u32),
+    }
+}
+
+pub(crate) fn text_in_features_review_link(out: &mut String, from: &phone_all::ReviewLink) {
+    let phone_all::ReviewLink {
+        label: its_label,
+        count: its_count,
+    } = from;
+    out.push_str("ReviewLink(");
+    out.push_str("label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", count=");
+    let _ = write!(out, "{}", its_count);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_review_button(random: &mut Random) -> phone_all::ReviewButton {
+    phone_all::ReviewButton {
+        label: make_in_sentences_sentence(random),
+        action: make_in_features_review_action(random),
+    }
+}
+
+pub(crate) fn text_in_features_review_button(out: &mut String, from: &phone_all::ReviewButton) {
+    let phone_all::ReviewButton {
+        label: its_label,
+        action: its_action,
+    } = from;
+    out.push_str("ReviewButton(");
+    out.push_str("label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", action=");
+    text_in_features_review_action(out, its_action);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_review_action(random: &mut Random) -> phone_all::ReviewAction {
+    match random.variant("phone_all::ReviewAction", 7) {
+        0 => phone_all::ReviewAction::Refresh,
+        1 => phone_all::ReviewAction::Check,
+        2 => phone_all::ReviewAction::CanGoOn,
+        3 => phone_all::ReviewAction::Reminders,
+        4 => phone_all::ReviewAction::MoreReminders,
+        5 => phone_all::ReviewAction::SwitchBackOn,
+        _ => phone_all::ReviewAction::KeepOff,
+    }
+}
+
+pub(crate) fn text_in_features_review_action(out: &mut String, from: &phone_all::ReviewAction) {
+    match from {
+        phone_all::ReviewAction::Refresh => {
+            out.push_str("Refresh");
+        }
+        phone_all::ReviewAction::Check => {
+            out.push_str("Check");
+        }
+        phone_all::ReviewAction::CanGoOn => {
+            out.push_str("CanGoOn");
+        }
+        phone_all::ReviewAction::Reminders => {
+            out.push_str("Reminders");
+        }
+        phone_all::ReviewAction::MoreReminders => {
+            out.push_str("MoreReminders");
+        }
+        phone_all::ReviewAction::SwitchBackOn => {
+            out.push_str("SwitchBackOn");
+        }
+        phone_all::ReviewAction::KeepOff => {
+            out.push_str("KeepOff");
+        }
+    }
+}
+
+pub(crate) fn make_in_features_review_detail(random: &mut Random) -> phone_all::ReviewDetail {
+    match random.variant("phone_all::ReviewDetail", 2) {
+        0 => phone_all::ReviewDetail::CanGoOn {
+            title: make_in_sentences_sentence(random),
+            intro: make_in_sentences_sentence(random),
+            rows: random.some(|random| make_in_automations_card(random)),
+            incomplete: random.maybe(|random| make_in_sentences_sentence(random)),
+        },
+        _ => phone_all::ReviewDetail::Reminders {
+            title: make_in_sentences_sentence(random),
+            intro: make_in_sentences_sentence(random),
+            rows: random.some(|random| make_in_features_review_reminder(random)),
+            is_reading: random.yes(),
+            can_read_more: random.yes(),
+            incomplete: random.maybe(|random| make_in_sentences_sentence(random)),
+        },
+    }
+}
+
+pub(crate) fn text_in_features_review_detail(out: &mut String, from: &phone_all::ReviewDetail) {
+    match from {
+        phone_all::ReviewDetail::CanGoOn {
+            title: its_title,
+            intro: its_intro,
+            rows: its_rows,
+            incomplete: its_incomplete,
+        } => {
+            out.push_str("CanGoOn(");
+            out.push_str("title=");
+            text_in_sentences_sentence(out, its_title);
+            out.push_str(", intro=");
+            text_in_sentences_sentence(out, its_intro);
+            out.push_str(", rows=");
+            crate::examples::list(out, its_rows.iter(), |out, it| {
+                text_in_automations_card(out, it);
+            });
+            out.push_str(", incomplete=");
+            match its_incomplete {
+                Some(it) => {
+                    text_in_sentences_sentence(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_all::ReviewDetail::Reminders {
+            title: its_title,
+            intro: its_intro,
+            rows: its_rows,
+            is_reading: its_is_reading,
+            can_read_more: its_can_read_more,
+            incomplete: its_incomplete,
+        } => {
+            out.push_str("Reminders(");
+            out.push_str("title=");
+            text_in_sentences_sentence(out, its_title);
+            out.push_str(", intro=");
+            text_in_sentences_sentence(out, its_intro);
+            out.push_str(", rows=");
+            crate::examples::list(out, its_rows.iter(), |out, it| {
+                text_in_features_review_reminder(out, it);
+            });
+            out.push_str(", isReading=");
+            let _ = write!(out, "{}", its_is_reading);
+            out.push_str(", canReadMore=");
+            let _ = write!(out, "{}", its_can_read_more);
+            out.push_str(", incomplete=");
+            match its_incomplete {
+                Some(it) => {
+                    text_in_sentences_sentence(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_features_review_reminder(random: &mut Random) -> phone_all::ReviewReminder {
+    phone_all::ReviewReminder {
+        fonso: random.maybe(|random| make_fonso_id(random)),
+        heading: random.maybe(|random| make_in_sentences_sentence(random)),
+        text: random.maybe(|random| make_in_sentences_sentence(random)),
+        outcome: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_features_review_reminder(out: &mut String, from: &phone_all::ReviewReminder) {
+    let phone_all::ReviewReminder {
+        fonso: its_fonso,
+        heading: its_heading,
+        text: its_text,
+        outcome: its_outcome,
+    } = from;
+    out.push_str("ReviewReminder(");
+    out.push_str("fonso=");
+    match its_fonso {
+        Some(it) => {
+            text_fonso_id(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", heading=");
+    match its_heading {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", text=");
+    match its_text {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", outcome=");
+    text_in_sentences_sentence(out, its_outcome);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_held_automation(random: &mut Random) -> phone_all::HeldAutomation {
+    phone_all::HeldAutomation {
+        key: make_in_automations_automation_key(random),
+        label: make_in_sentences_sentence(random),
+        causes: random.some(|random| make_in_causes_trouble(random)),
+        is_on_card: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_features_held_automation(out: &mut String, from: &phone_all::HeldAutomation) {
+    let phone_all::HeldAutomation {
+        key: its_key,
+        label: its_label,
+        causes: its_causes,
+        is_on_card: its_is_on_card,
+    } = from;
+    out.push_str("HeldAutomation(");
+    out.push_str("key=");
+    text_in_automations_automation_key(out, its_key);
+    out.push_str(", label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", causes=");
+    crate::examples::list(out, its_causes.iter(), |out, it| {
+        text_in_causes_trouble(out, it);
+    });
+    out.push_str(", isOnCard=");
+    let _ = write!(out, "{}", its_is_on_card);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_row_explanation(random: &mut Random) -> phone_all::RowExplanation {
+    phone_all::RowExplanation {
+        key: make_in_automations_automation_key(random),
+        trouble: make_in_causes_trouble(random),
+    }
+}
+
+pub(crate) fn text_in_features_row_explanation(out: &mut String, from: &phone_all::RowExplanation) {
+    let phone_all::RowExplanation {
+        key: its_key,
+        trouble: its_trouble,
+    } = from;
+    out.push_str("RowExplanation(");
+    out.push_str("key=");
+    text_in_automations_automation_key(out, its_key);
+    out.push_str(", trouble=");
+    text_in_causes_trouble(out, its_trouble);
+    out.push(')');
+}
+
 pub(crate) fn make_in_features_project_page(random: &mut Random) -> phone_all::ProjectPage {
     phone_all::ProjectPage {
         page: (make_in_project_page(random)).into(),
         mark: random.maybe(|random| random.text()),
         fonsos: random.some(|random| make_fonso(random)),
+        words: (make_in_features_project_words(random)).into(),
     }
 }
 
@@ -59258,6 +65569,7 @@ pub(crate) fn text_in_features_project_page(out: &mut String, from: &phone_all::
         page: its_page,
         mark: its_mark,
         fonsos: its_fonsos,
+        words: its_words,
     } = from;
     out.push_str("ProjectPage(");
     out.push_str("page=");
@@ -59273,6 +65585,8 @@ pub(crate) fn text_in_features_project_page(out: &mut String, from: &phone_all::
     crate::examples::list(out, its_fonsos.iter(), |out, it| {
         text_fonso(out, it);
     });
+    out.push_str(", words=");
+    text_in_features_project_words(out, (&**its_words));
     out.push(')');
 }
 
@@ -59286,11 +65600,13 @@ pub(crate) fn keep_in_features_project_page(
             phone_all::ProjectPage {
                 page: new_page,
                 fonsos: new_fonsos,
+                words: new_words,
                 ..
             },
             phone_all::ProjectPage {
                 page: last_page,
                 fonsos: last_fonsos,
+                words: last_words,
                 ..
             },
         ) => {
@@ -59300,6 +65616,10 @@ pub(crate) fn keep_in_features_project_page(
             }
             if random.yes() {
                 *new_fonsos = last_fonsos.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_words = last_words.clone();
             } else {
             }
         }
@@ -60249,6 +66569,486 @@ pub(crate) fn text_in_project_refusal(out: &mut String, from: &phone_project::Re
             out.push_str("Other");
         }
     }
+}
+
+pub(crate) fn make_in_features_project_words(random: &mut Random) -> phone_all::ProjectWords {
+    phone_all::ProjectWords {
+        page: make_in_packagewords_project_says(random),
+        kinds: random.maybe(|random| make_in_packagewords_list_says(random)),
+        packs: random.maybe(|random| make_in_packagewords_list_says(random)),
+        sheet: random.maybe(|random| make_in_packagewords_sheet_says(random)),
+        roles: random.some(|random| (make_fonso_id(random), make_in_sentences_sentence(random))),
+    }
+}
+
+pub(crate) fn text_in_features_project_words(out: &mut String, from: &phone_all::ProjectWords) {
+    let phone_all::ProjectWords {
+        page: its_page,
+        kinds: its_kinds,
+        packs: its_packs,
+        sheet: its_sheet,
+        roles: its_roles,
+    } = from;
+    out.push_str("ProjectWords(");
+    out.push_str("page=");
+    text_in_packagewords_project_says(out, its_page);
+    out.push_str(", kinds=");
+    match its_kinds {
+        Some(it) => {
+            text_in_packagewords_list_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", packs=");
+    match its_packs {
+        Some(it) => {
+            text_in_packagewords_list_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", sheet=");
+    match its_sheet {
+        Some(it) => {
+            text_in_packagewords_sheet_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", roles=");
+    crate::examples::list(out, its_roles.iter(), |out, it| {
+        out.push('(');
+        text_fonso_id(out, (&it.0));
+        out.push_str(", ");
+        text_in_sentences_sentence(out, (&it.1));
+        out.push(')');
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_project_says(
+    random: &mut Random,
+) -> package_words::project::PageSays {
+    package_words::project::PageSays {
+        title: make_in_packagewords_line(random),
+        gone: random.maybe(|random| make_in_sentences_sentence(random)),
+        kind: make_in_packagewords_kind_says(random),
+        pack: make_in_packagewords_pack_says(random),
+        change: make_in_sentences_sentence(random),
+        only_there: random.maybe(|random| make_in_sentences_sentence(random)),
+        back: random.maybe(|random| make_in_sentences_sentence(random)),
+        status: random.maybe(|random| {
+            (
+                make_in_sentences_sentence(random),
+                make_in_sentences_sentence(random),
+            )
+        }),
+        folders: (
+            make_in_sentences_sentence(random),
+            random.maybe(|random| make_in_sentences_sentence(random)),
+        ),
+        fonsos: (
+            make_in_sentences_sentence(random),
+            random.maybe(|random| make_in_sentences_sentence(random)),
+        ),
+    }
+}
+
+pub(crate) fn text_in_packagewords_project_says(
+    out: &mut String,
+    from: &package_words::project::PageSays,
+) {
+    let package_words::project::PageSays {
+        title: its_title,
+        gone: its_gone,
+        kind: its_kind,
+        pack: its_pack,
+        change: its_change,
+        only_there: its_only_there,
+        back: its_back,
+        status: its_status,
+        folders: its_folders,
+        fonsos: its_fonsos,
+    } = from;
+    out.push_str("ProjectSays(");
+    out.push_str("title=");
+    text_in_packagewords_line(out, its_title);
+    out.push_str(", gone=");
+    match its_gone {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", kind=");
+    text_in_packagewords_kind_says(out, its_kind);
+    out.push_str(", pack=");
+    text_in_packagewords_pack_says(out, its_pack);
+    out.push_str(", change=");
+    text_in_sentences_sentence(out, its_change);
+    out.push_str(", onlyThere=");
+    match its_only_there {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", back=");
+    match its_back {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", status=");
+    match its_status {
+        Some(it) => {
+            out.push('(');
+            text_in_sentences_sentence(out, (&it.0));
+            out.push_str(", ");
+            text_in_sentences_sentence(out, (&it.1));
+            out.push(')');
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", folders=");
+    out.push('(');
+    text_in_sentences_sentence(out, (&its_folders.0));
+    out.push_str(", ");
+    match (&its_folders.1) {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+    out.push_str(", fonsos=");
+    out.push('(');
+    text_in_sentences_sentence(out, (&its_fonsos.0));
+    out.push_str(", ");
+    match (&its_fonsos.1) {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_line(random: &mut Random) -> package_words::Line {
+    match random.variant("package_words::Line", 3) {
+        0 => package_words::Line::Ours(make_in_sentences_sentence(random)),
+        1 => package_words::Line::Own(random.text()),
+        _ => package_words::Line::Prose(make_in_install_prose(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_line(out: &mut String, from: &package_words::Line) {
+    match from {
+        package_words::Line::Ours(its_sentence) => {
+            out.push_str("Ours(");
+            out.push_str("sentence=");
+            text_in_sentences_sentence(out, its_sentence);
+            out.push(')');
+        }
+        package_words::Line::Own(its_text) => {
+            out.push_str("Own(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        package_words::Line::Prose(its_prose) => {
+            out.push_str("Prose(");
+            out.push_str("prose=");
+            text_in_install_prose(out, its_prose);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_install_prose(random: &mut Random) -> phone_install::Prose {
+    phone_install::Prose {
+        paragraphs: random.some(|random| make_in_approval_paragraph(random)),
+    }
+}
+
+pub(crate) fn text_in_install_prose(out: &mut String, from: &phone_install::Prose) {
+    let phone_install::Prose {
+        paragraphs: its_paragraphs,
+    } = from;
+    out.push_str("Prose(");
+    out.push_str("paragraphs=");
+    crate::examples::list(out, its_paragraphs.iter(), |out, it| {
+        text_in_approval_paragraph(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_kind_says(
+    random: &mut Random,
+) -> package_words::project::KindSays {
+    package_words::project::KindSays {
+        label: make_in_sentences_sentence(random),
+        value: make_in_packagewords_line(random),
+        note: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_kind_says(
+    out: &mut String,
+    from: &package_words::project::KindSays,
+) {
+    let package_words::project::KindSays {
+        label: its_label,
+        value: its_value,
+        note: its_note,
+    } = from;
+    out.push_str("KindSays(");
+    out.push_str("label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", value=");
+    text_in_packagewords_line(out, its_value);
+    out.push_str(", note=");
+    match its_note {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_pack_says(
+    random: &mut Random,
+) -> package_words::project::PackSays {
+    package_words::project::PackSays {
+        label: make_in_sentences_sentence(random),
+        value: make_in_packagewords_line(random),
+        by: random.maybe(|random| make_in_packagewords_by(random)),
+        notes: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_pack_says(
+    out: &mut String,
+    from: &package_words::project::PackSays,
+) {
+    let package_words::project::PackSays {
+        label: its_label,
+        value: its_value,
+        by: its_by,
+        notes: its_notes,
+    } = from;
+    out.push_str("PackSays(");
+    out.push_str("label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", value=");
+    text_in_packagewords_line(out, its_value);
+    out.push_str(", by=");
+    match its_by {
+        Some(it) => {
+            text_in_packagewords_by(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", notes=");
+    crate::examples::list(out, its_notes.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_by(random: &mut Random) -> package_words::By {
+    package_words::By {
+        name: make_in_packagewords_line(random),
+        certified: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_by(out: &mut String, from: &package_words::By) {
+    let package_words::By {
+        name: its_name,
+        certified: its_certified,
+    } = from;
+    out.push_str("By(");
+    out.push_str("name=");
+    text_in_packagewords_line(out, its_name);
+    out.push_str(", certified=");
+    match its_certified {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_list_says(
+    random: &mut Random,
+) -> package_words::project::ListSays {
+    package_words::project::ListSays {
+        title: make_in_sentences_sentence(random),
+        note: make_in_sentences_sentence(random),
+        choices: random.some(|random| make_in_packagewords_choice_says(random)),
+        cancel: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_list_says(
+    out: &mut String,
+    from: &package_words::project::ListSays,
+) {
+    let package_words::project::ListSays {
+        title: its_title,
+        note: its_note,
+        choices: its_choices,
+        cancel: its_cancel,
+    } = from;
+    out.push_str("ListSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", note=");
+    text_in_sentences_sentence(out, its_note);
+    out.push_str(", choices=");
+    crate::examples::list(out, its_choices.iter(), |out, it| {
+        text_in_packagewords_choice_says(out, it);
+    });
+    out.push_str(", cancel=");
+    text_in_sentences_sentence(out, its_cancel);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_choice_says(
+    random: &mut Random,
+) -> package_words::project::ChoiceSays {
+    package_words::project::ChoiceSays {
+        title: make_in_packagewords_line(random),
+        name: random.maybe(|random| make_in_packagewords_line(random)),
+        by: random.maybe(|random| make_in_packagewords_by(random)),
+        summary: random.maybe(|random| make_in_packagewords_line(random)),
+        notes: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_choice_says(
+    out: &mut String,
+    from: &package_words::project::ChoiceSays,
+) {
+    let package_words::project::ChoiceSays {
+        title: its_title,
+        name: its_name,
+        by: its_by,
+        summary: its_summary,
+        notes: its_notes,
+    } = from;
+    out.push_str("ChoiceSays(");
+    out.push_str("title=");
+    text_in_packagewords_line(out, its_title);
+    out.push_str(", name=");
+    match its_name {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", by=");
+    match its_by {
+        Some(it) => {
+            text_in_packagewords_by(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", summary=");
+    match its_summary {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", notes=");
+    crate::examples::list(out, its_notes.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_sheet_says(
+    random: &mut Random,
+) -> package_words::project::SheetSays {
+    package_words::project::SheetSays {
+        title: make_in_sentences_sentence(random),
+        pack: random.maybe(|random| make_in_packagewords_pack_says(random)),
+        name: random.maybe(|random| make_in_packagewords_line(random)),
+        meaning: random.some(|random| make_in_sentences_sentence(random)),
+        state: random.maybe(|random| make_in_sentences_sentence(random)),
+        is_busy: random.yes(),
+        yes: random.maybe(|random| make_in_sentences_sentence(random)),
+        check: random.maybe(|random| make_in_sentences_sentence(random)),
+        close: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_sheet_says(
+    out: &mut String,
+    from: &package_words::project::SheetSays,
+) {
+    let package_words::project::SheetSays {
+        title: its_title,
+        pack: its_pack,
+        name: its_name,
+        meaning: its_meaning,
+        state: its_state,
+        is_busy: its_is_busy,
+        yes: its_yes,
+        check: its_check,
+        close: its_close,
+    } = from;
+    out.push_str("SheetSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", pack=");
+    match its_pack {
+        Some(it) => {
+            text_in_packagewords_pack_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", name=");
+    match its_name {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", meaning=");
+    crate::examples::list(out, its_meaning.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", state=");
+    match its_state {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", isBusy=");
+    let _ = write!(out, "{}", its_is_busy);
+    out.push_str(", yes=");
+    match its_yes {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", check=");
+    match its_check {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", close=");
+    text_in_sentences_sentence(out, its_close);
+    out.push(')');
 }
 
 pub(crate) fn make_in_features_makeup_page(random: &mut Random) -> phone_all::MakeupPage {
@@ -61906,6 +68706,9 @@ pub(crate) fn make_in_makeup_ability_row(random: &mut Random) -> phone_makeup::A
         version: random.text(),
         acts: random.yes(),
         checked: random.maybe(|random| random.yes()),
+        saved_changes: random.yes(),
+        changes: random.maybe(|random| random.yes()),
+        can_edit_changes: random.yes(),
         can_change: random.yes(),
         is_changed: random.yes(),
         unavailable: random.maybe(|random| random.text()),
@@ -61924,6 +68727,9 @@ pub(crate) fn text_in_makeup_ability_row(out: &mut String, from: &phone_makeup::
         version: its_version,
         acts: its_acts,
         checked: its_checked,
+        saved_changes: its_saved_changes,
+        changes: its_changes,
+        can_edit_changes: its_can_edit_changes,
         can_change: its_can_change,
         is_changed: its_is_changed,
         unavailable: its_unavailable,
@@ -61949,6 +68755,17 @@ pub(crate) fn text_in_makeup_ability_row(out: &mut String, from: &phone_makeup::
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", savedChanges=");
+    let _ = write!(out, "{}", its_saved_changes);
+    out.push_str(", changes=");
+    match its_changes {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", canEditChanges=");
+    let _ = write!(out, "{}", its_can_edit_changes);
     out.push_str(", canChange=");
     let _ = write!(out, "{}", its_can_change);
     out.push_str(", isChanged=");
@@ -61986,13 +68803,15 @@ pub(crate) fn text_in_makeup_ability_row(out: &mut String, from: &phone_makeup::
 }
 
 pub(crate) fn make_in_makeup_ability_note(random: &mut Random) -> phone_makeup::AbilityNote {
-    match random.variant("phone_makeup::AbilityNote", 5) {
+    match random.variant("phone_makeup::AbilityNote", 7) {
         0 => phone_makeup::AbilityNote::MayStillFinish {
             message: random.maybe(|random| random.text()),
         },
         1 => phone_makeup::AbilityNote::NotSaved(make_in_makeup_not_saved(random)),
         2 => phone_makeup::AbilityNote::NotRead(make_in_makeup_trouble(random)),
         3 => phone_makeup::AbilityNote::ChooseAgain,
+        4 => phone_makeup::AbilityNote::ChangesStillOff,
+        5 => phone_makeup::AbilityNote::SaveUnconfirmed,
         _ => phone_makeup::AbilityNote::NotKnown,
     }
 }
@@ -62026,6 +68845,12 @@ pub(crate) fn text_in_makeup_ability_note(out: &mut String, from: &phone_makeup:
         }
         phone_makeup::AbilityNote::ChooseAgain => {
             out.push_str("ChooseAgain");
+        }
+        phone_makeup::AbilityNote::ChangesStillOff => {
+            out.push_str("ChangesStillOff");
+        }
+        phone_makeup::AbilityNote::SaveUnconfirmed => {
+            out.push_str("SaveUnconfirmed");
         }
         phone_makeup::AbilityNote::NotKnown => {
             out.push_str("NotKnown");
@@ -62923,6 +69748,7 @@ pub(crate) fn make_in_features_context_tab(random: &mut Random) -> phone_all::Co
     phone_all::ContextTab {
         steps: random.some(|random| (make_in_features_steps_piece(random)).into()),
         facts: (make_in_context_facts(random)).into(),
+        summary_trouble: random.maybe(|random| (make_in_causes_trouble(random)).into()),
         heard_at: random.maybe(|random| random.number()),
     }
 }
@@ -62931,6 +69757,7 @@ pub(crate) fn text_in_features_context_tab(out: &mut String, from: &phone_all::C
     let phone_all::ContextTab {
         steps: its_steps,
         facts: its_facts,
+        summary_trouble: its_summary_trouble,
         heard_at: its_heard_at,
     } = from;
     out.push_str("ContextTab(");
@@ -62940,6 +69767,13 @@ pub(crate) fn text_in_features_context_tab(out: &mut String, from: &phone_all::C
     });
     out.push_str(", facts=");
     text_in_context_facts(out, (&**its_facts));
+    out.push_str(", summaryTrouble=");
+    match its_summary_trouble {
+        Some(it) => {
+            text_in_causes_trouble(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", heardAt=");
     match its_heard_at {
         Some(it) => {
@@ -62960,11 +69794,13 @@ pub(crate) fn keep_in_features_context_tab(
             phone_all::ContextTab {
                 steps: new_steps,
                 facts: new_facts,
+                summary_trouble: new_summary_trouble,
                 ..
             },
             phone_all::ContextTab {
                 steps: last_steps,
                 facts: last_facts,
+                summary_trouble: last_summary_trouble,
                 ..
             },
         ) => {
@@ -62976,6 +69812,10 @@ pub(crate) fn keep_in_features_context_tab(
                 *new_facts = last_facts.clone();
             } else {
                 keep_in_context_facts(random, std::sync::Arc::make_mut(new_facts), last_facts);
+            }
+            if random.yes() {
+                *new_summary_trouble = last_summary_trouble.clone();
+            } else {
             }
         }
     }
@@ -63910,6 +70750,7 @@ pub(crate) fn make_in_context_summary(random: &mut Random) -> phone_context::Sum
         began_at: random.maybe(|random| random.number()),
         next_try: random.maybe(|random| random.number()),
         ended_at: random.maybe(|random| random.number()),
+        reasons: None,
     }
 }
 
@@ -63923,6 +70764,7 @@ pub(crate) fn text_in_context_summary(out: &mut String, from: &phone_context::Su
         began_at: its_began_at,
         next_try: its_next_try,
         ended_at: its_ended_at,
+        ..
     } = from;
     out.push_str("Summary(");
     out.push_str("stands=");
@@ -63980,17 +70822,19 @@ pub(crate) fn text_in_context_summary(out: &mut String, from: &phone_context::Su
 }
 
 pub(crate) fn make_in_context_summary_stands(random: &mut Random) -> phone_context::SummaryStands {
-    match random.variant("phone_context::SummaryStands", 11) {
+    match random.variant("phone_context::SummaryStands", 13) {
         0 => phone_context::SummaryStands::Running,
         1 => phone_context::SummaryStands::WaitsForAccount,
         2 => phone_context::SummaryStands::WaitsForSignIn,
         3 => phone_context::SummaryStands::WaitsForModel,
-        4 => phone_context::SummaryStands::Waits,
-        5 => phone_context::SummaryStands::Paused,
-        6 => phone_context::SummaryStands::PausedAfterFailure,
-        7 => phone_context::SummaryStands::NoModel,
-        8 => phone_context::SummaryStands::Finished,
-        9 => phone_context::SummaryStands::Stopped,
+        4 => phone_context::SummaryStands::WaitsForSpendLimit,
+        5 => phone_context::SummaryStands::WaitsForSpendCheck,
+        6 => phone_context::SummaryStands::Waits,
+        7 => phone_context::SummaryStands::Paused,
+        8 => phone_context::SummaryStands::PausedAfterFailure,
+        9 => phone_context::SummaryStands::NoModel,
+        10 => phone_context::SummaryStands::Finished,
+        11 => phone_context::SummaryStands::Stopped,
         _ => phone_context::SummaryStands::StoppedByAChange,
     }
 }
@@ -64011,6 +70855,12 @@ pub(crate) fn text_in_context_summary_stands(
         }
         phone_context::SummaryStands::WaitsForModel => {
             out.push_str("WaitsForModel");
+        }
+        phone_context::SummaryStands::WaitsForSpendLimit => {
+            out.push_str("WaitsForSpendLimit");
+        }
+        phone_context::SummaryStands::WaitsForSpendCheck => {
+            out.push_str("WaitsForSpendCheck");
         }
         phone_context::SummaryStands::Waits => {
             out.push_str("Waits");
@@ -64220,6 +71070,7 @@ pub(crate) fn make_in_notices_page(random: &mut Random) -> phone_notices::Page {
     phone_notices::Page {
         rows: random.some(|random| (make_in_notices_row(random)).into()),
         first_unread: random.some(|random| (make_in_notices_row(random)).into()),
+        read_all: random.some(|random| make_in_notices_read_up_to(random)),
         more: random.yes(),
         loading: random.yes(),
         muted: random.some(|random| make_in_notices_muted(random)),
@@ -64234,6 +71085,7 @@ pub(crate) fn text_in_notices_page(out: &mut String, from: &phone_notices::Page)
     let phone_notices::Page {
         rows: its_rows,
         first_unread: its_first_unread,
+        read_all: its_read_all,
         more: its_more,
         loading: its_loading,
         muted: its_muted,
@@ -64250,6 +71102,10 @@ pub(crate) fn text_in_notices_page(out: &mut String, from: &phone_notices::Page)
     out.push_str(", firstUnread=");
     crate::examples::list(out, its_first_unread.iter(), |out, it| {
         text_in_notices_row(out, (&**it));
+    });
+    out.push_str(", readAll=");
+    crate::examples::list(out, its_read_all.iter(), |out, it| {
+        text_in_notices_read_up_to(out, it);
     });
     out.push_str(", more=");
     let _ = write!(out, "{}", its_more);
@@ -64292,6 +71148,7 @@ pub(crate) fn keep_in_notices_page(
             phone_notices::Page {
                 rows: new_rows,
                 first_unread: new_first_unread,
+                read_all: new_read_all,
                 muted: new_muted,
                 unread_from: new_unread_from,
                 open: new_open,
@@ -64300,6 +71157,7 @@ pub(crate) fn keep_in_notices_page(
             phone_notices::Page {
                 rows: last_rows,
                 first_unread: last_first_unread,
+                read_all: last_read_all,
                 muted: last_muted,
                 unread_from: last_unread_from,
                 open: last_open,
@@ -64312,6 +71170,10 @@ pub(crate) fn keep_in_notices_page(
             }
             if random.yes() {
                 *new_first_unread = last_first_unread.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_read_all = last_read_all.clone();
             } else {
             }
             if random.yes() {
@@ -64522,16 +71384,29 @@ pub(crate) fn text_in_notices_who(out: &mut String, from: &phone_notices::Who) {
 pub(crate) fn make_in_notices_resolved(random: &mut Random) -> phone_notices::Resolved {
     phone_notices::Resolved {
         words: random.maybe(|random| random.text()),
+        read: random.maybe(|random| random.some(|random| make_in_causes_paragraph(random))),
     }
 }
 
 pub(crate) fn text_in_notices_resolved(out: &mut String, from: &phone_notices::Resolved) {
-    let phone_notices::Resolved { words: its_words } = from;
+    let phone_notices::Resolved {
+        words: its_words,
+        read: its_read,
+    } = from;
     out.push_str("Resolved(");
     out.push_str("words=");
     match its_words {
         Some(it) => {
             out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", read=");
+    match its_read {
+        Some(it) => {
+            crate::examples::list(out, it.iter(), |out, it| {
+                text_in_causes_paragraph(out, it);
+            });
         }
         _ => out.push_str("null"),
     }
@@ -64630,6 +71505,26 @@ pub(crate) fn text_in_notices_leads_to(out: &mut String, from: &phone_notices::L
             out.push_str("Nowhere");
         }
     }
+}
+
+pub(crate) fn make_in_notices_read_up_to(random: &mut Random) -> phone_notices::ReadUpTo {
+    phone_notices::ReadUpTo {
+        computer: make_computer_key(random),
+        through: random.number(),
+    }
+}
+
+pub(crate) fn text_in_notices_read_up_to(out: &mut String, from: &phone_notices::ReadUpTo) {
+    let phone_notices::ReadUpTo {
+        computer: its_computer,
+        through: its_through,
+    } = from;
+    out.push_str("ReadUpTo(");
+    out.push_str("computer=");
+    text_computer_key(out, its_computer);
+    out.push_str(", through=");
+    let _ = write!(out, "{}", its_through);
+    out.push(')');
 }
 
 pub(crate) fn make_in_notices_muted(random: &mut Random) -> phone_notices::Muted {
@@ -66418,6 +73313,8 @@ pub(crate) fn make_in_panel_page(random: &mut Random) -> phone_panel::Page {
         line: make_in_panel_line(random),
         stands_in: random.maybe(|random| make_in_panel_stands_in(random)),
         below: make_in_panel_below(random),
+        change: random.maybe(|random| make_in_panel_change_row(random)),
+        sheet: random.maybe(|random| make_in_panel_change_sheet(random)),
         list: make_in_panel_list(random),
         is_current: random.yes(),
     }
@@ -66428,6 +73325,8 @@ pub(crate) fn text_in_panel_page(out: &mut String, from: &phone_panel::Page) {
         line: its_line,
         stands_in: its_stands_in,
         below: its_below,
+        change: its_change,
+        sheet: its_sheet,
         list: its_list,
         is_current: its_is_current,
     } = from;
@@ -66443,6 +73342,20 @@ pub(crate) fn text_in_panel_page(out: &mut String, from: &phone_panel::Page) {
     }
     out.push_str(", below=");
     text_in_panel_below(out, its_below);
+    out.push_str(", change=");
+    match its_change {
+        Some(it) => {
+            text_in_panel_change_row(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", sheet=");
+    match its_sheet {
+        Some(it) => {
+            text_in_panel_change_sheet(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", list=");
     text_in_panel_list(out, its_list);
     out.push_str(", isCurrent=");
@@ -66753,6 +73666,152 @@ pub(crate) fn text_in_panel_provider(out: &mut String, from: &phone_panel::Provi
     out.push(')');
 }
 
+pub(crate) fn make_in_panel_change_row(random: &mut Random) -> phone_panel::ChangeRow {
+    phone_panel::ChangeRow {
+        seen: make_in_panel_decision_id(random),
+        text: make_in_sentences_sentence(random),
+        problem: random.yes(),
+        keep: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_panel_change_row(out: &mut String, from: &phone_panel::ChangeRow) {
+    let phone_panel::ChangeRow {
+        seen: its_seen,
+        text: its_text,
+        problem: its_problem,
+        keep: its_keep,
+    } = from;
+    out.push_str("ChangeRow(");
+    out.push_str("seen=");
+    text_in_panel_decision_id(out, its_seen);
+    out.push_str(", text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", problem=");
+    let _ = write!(out, "{}", its_problem);
+    out.push_str(", keep=");
+    text_in_sentences_sentence(out, its_keep);
+    out.push(')');
+}
+
+pub(crate) fn make_in_panel_decision_id(random: &mut Random) -> phone_panel::DecisionId {
+    phone_panel::DecisionId((random.number() as u64))
+}
+
+pub(crate) fn text_in_panel_decision_id(out: &mut String, from: &phone_panel::DecisionId) {
+    out.push_str("DecisionId(number=");
+    let _ = write!(out, "{}", *(&from.0) as i64);
+    out.push(')');
+}
+
+pub(crate) fn make_in_panel_change_sheet(random: &mut Random) -> phone_panel::ChangeSheet {
+    phone_panel::ChangeSheet {
+        seen: make_in_panel_decision_id(random),
+        title: make_in_sentences_sentence(random),
+        lines: random.some(|random| make_in_panel_change_line(random)),
+        buttons: random.some(|random| make_in_panel_change_button(random)),
+    }
+}
+
+pub(crate) fn text_in_panel_change_sheet(out: &mut String, from: &phone_panel::ChangeSheet) {
+    let phone_panel::ChangeSheet {
+        seen: its_seen,
+        title: its_title,
+        lines: its_lines,
+        buttons: its_buttons,
+    } = from;
+    out.push_str("ChangeSheet(");
+    out.push_str("seen=");
+    text_in_panel_decision_id(out, its_seen);
+    out.push_str(", title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", lines=");
+    crate::examples::list(out, its_lines.iter(), |out, it| {
+        text_in_panel_change_line(out, it);
+    });
+    out.push_str(", buttons=");
+    crate::examples::list(out, its_buttons.iter(), |out, it| {
+        text_in_panel_change_button(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_panel_change_line(random: &mut Random) -> phone_panel::ChangeLine {
+    phone_panel::ChangeLine {
+        says: make_in_sentences_sentence(random),
+        kind: make_in_panel_change_line_kind(random),
+    }
+}
+
+pub(crate) fn text_in_panel_change_line(out: &mut String, from: &phone_panel::ChangeLine) {
+    let phone_panel::ChangeLine {
+        says: its_says,
+        kind: its_kind,
+    } = from;
+    out.push_str("ChangeLine(");
+    out.push_str("says=");
+    text_in_sentences_sentence(out, its_says);
+    out.push_str(", kind=");
+    text_in_panel_change_line_kind(out, its_kind);
+    out.push(')');
+}
+
+pub(crate) fn make_in_panel_change_line_kind(random: &mut Random) -> phone_panel::ChangeLineKind {
+    match random.variant("phone_panel::ChangeLineKind", 4) {
+        0 => phone_panel::ChangeLineKind::Reading,
+        1 => phone_panel::ChangeLineKind::Holds,
+        2 => phone_panel::ChangeLineKind::Problem,
+        _ => phone_panel::ChangeLineKind::Cost,
+    }
+}
+
+pub(crate) fn text_in_panel_change_line_kind(out: &mut String, from: &phone_panel::ChangeLineKind) {
+    match from {
+        phone_panel::ChangeLineKind::Reading => {
+            out.push_str("Reading");
+        }
+        phone_panel::ChangeLineKind::Holds => {
+            out.push_str("Holds");
+        }
+        phone_panel::ChangeLineKind::Problem => {
+            out.push_str("Problem");
+        }
+        phone_panel::ChangeLineKind::Cost => {
+            out.push_str("Cost");
+        }
+    }
+}
+
+pub(crate) fn make_in_panel_change_button(random: &mut Random) -> phone_panel::ChangeButton {
+    phone_panel::ChangeButton {
+        id: random.text(),
+        title: make_in_sentences_sentence(random),
+        below: random.some(|random| make_in_sentences_sentence(random)),
+        filled: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_panel_change_button(out: &mut String, from: &phone_panel::ChangeButton) {
+    let phone_panel::ChangeButton {
+        id: its_id,
+        title: its_title,
+        below: its_below,
+        filled: its_filled,
+    } = from;
+    out.push_str("ChangeButton(");
+    out.push_str("id=");
+    out.push_str(its_id);
+    out.push_str(", title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", below=");
+    crate::examples::list(out, its_below.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", filled=");
+    let _ = write!(out, "{}", its_filled);
+    out.push(')');
+}
+
 pub(crate) fn make_in_panel_list(random: &mut Random) -> phone_panel::List {
     phone_panel::List {
         is_open: random.yes(),
@@ -66969,6 +74028,7 @@ pub(crate) fn make_in_features_catalog_page(random: &mut Random) -> phone_all::C
                 (make_computer_name(random)).into(),
             )
         }),
+        words: (make_in_features_catalog_words(random)).into(),
     }
 }
 
@@ -66981,6 +74041,7 @@ pub(crate) fn text_in_features_catalog_page(out: &mut String, from: &phone_all::
         pictures: its_pictures,
         faces: its_faces,
         computers: its_computers,
+        words: its_words,
     } = from;
     out.push_str("CatalogPage(");
     out.push_str("list=");
@@ -67026,6 +74087,8 @@ pub(crate) fn text_in_features_catalog_page(out: &mut String, from: &phone_all::
         text_computer_name(out, (&**(&it.1)));
         out.push(')');
     });
+    out.push_str(", words=");
+    text_in_features_catalog_words(out, (&**its_words));
     out.push(')');
 }
 
@@ -67044,6 +74107,7 @@ pub(crate) fn keep_in_features_catalog_page(
                 pictures: new_pictures,
                 faces: new_faces,
                 computers: new_computers,
+                words: new_words,
                 ..
             },
             phone_all::CatalogPage {
@@ -67054,6 +74118,7 @@ pub(crate) fn keep_in_features_catalog_page(
                 pictures: last_pictures,
                 faces: last_faces,
                 computers: last_computers,
+                words: last_words,
                 ..
             },
         ) => {
@@ -67091,6 +74156,15 @@ pub(crate) fn keep_in_features_catalog_page(
                 *new_computers = last_computers.clone();
             } else {
             }
+            if random.yes() {
+                *new_words = last_words.clone();
+            } else {
+                keep_in_features_catalog_words(
+                    random,
+                    std::sync::Arc::make_mut(new_words),
+                    last_words,
+                );
+            }
         }
     }
 }
@@ -67103,6 +74177,7 @@ pub(crate) fn make_in_catalog_list(random: &mut Random) -> phone_catalog::List {
         notes: random.some(|random| make_in_catalog_note(random)),
         switch: random.maybe(|random| make_in_catalog_switch(random)),
         is_surely_empty: random.yes(),
+        can_count_plugins: random.yes(),
     }
 }
 
@@ -67114,6 +74189,7 @@ pub(crate) fn text_in_catalog_list(out: &mut String, from: &phone_catalog::List)
         notes: its_notes,
         switch: its_switch,
         is_surely_empty: its_is_surely_empty,
+        can_count_plugins: its_can_count_plugins,
     } = from;
     out.push_str("List(");
     out.push_str("rows=");
@@ -67142,6 +74218,8 @@ pub(crate) fn text_in_catalog_list(out: &mut String, from: &phone_catalog::List)
     }
     out.push_str(", isSurelyEmpty=");
     let _ = write!(out, "{}", its_is_surely_empty);
+    out.push_str(", canCountPlugins=");
+    let _ = write!(out, "{}", its_can_count_plugins);
     out.push(')');
 }
 
@@ -67149,6 +74227,8 @@ pub(crate) fn make_in_catalog_row(random: &mut Random) -> phone_catalog::Row {
     phone_catalog::Row {
         id: make_in_catalog_package_id(random),
         kind: make_in_catalog_kind(random),
+        category: random.maybe(|random| random.text()),
+        tools_from_server: random.yes(),
         picture: random.maybe(|random| random.text()),
         title: make_in_catalog_title(random),
         publisher: random.maybe(|random| make_in_catalog_publisher(random)),
@@ -67166,6 +74246,8 @@ pub(crate) fn text_in_catalog_row(out: &mut String, from: &phone_catalog::Row) {
     let phone_catalog::Row {
         id: its_id,
         kind: its_kind,
+        category: its_category,
+        tools_from_server: its_tools_from_server,
         picture: its_picture,
         title: its_title,
         publisher: its_publisher,
@@ -67182,6 +74264,15 @@ pub(crate) fn text_in_catalog_row(out: &mut String, from: &phone_catalog::Row) {
     text_in_catalog_package_id(out, its_id);
     out.push_str(", kind=");
     text_in_catalog_kind(out, its_kind);
+    out.push_str(", category=");
+    match its_category {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", toolsFromServer=");
+    let _ = write!(out, "{}", its_tools_from_server);
     out.push_str(", picture=");
     match its_picture {
         Some(it) => {
@@ -69886,24 +76977,6 @@ pub(crate) fn text_in_install_subject(out: &mut String, from: &phone_install::Su
     out.push(')');
 }
 
-pub(crate) fn make_in_install_prose(random: &mut Random) -> phone_install::Prose {
-    phone_install::Prose {
-        paragraphs: random.some(|random| make_in_approval_paragraph(random)),
-    }
-}
-
-pub(crate) fn text_in_install_prose(out: &mut String, from: &phone_install::Prose) {
-    let phone_install::Prose {
-        paragraphs: its_paragraphs,
-    } = from;
-    out.push_str("Prose(");
-    out.push_str("paragraphs=");
-    crate::examples::list(out, its_paragraphs.iter(), |out, it| {
-        text_in_approval_paragraph(out, it);
-    });
-    out.push(')');
-}
-
 pub(crate) fn make_in_install_proposal(random: &mut Random) -> phone_install::Proposal {
     phone_install::Proposal {
         asked_by: random.maybe(|random| random.text()),
@@ -69945,6 +77018,7 @@ pub(crate) fn make_in_install_package(random: &mut Random) -> phone_install::Pac
         summary: make_in_install_prose(random),
         skills: random.some(|random| random.text()),
         needs_approval_here: random.yes(),
+        changelog: random.maybe(|random| make_in_install_changelog(random)),
     }
 }
 
@@ -69959,6 +77033,7 @@ pub(crate) fn text_in_install_package(out: &mut String, from: &phone_install::Pa
         summary: its_summary,
         skills: its_skills,
         needs_approval_here: its_needs_approval_here,
+        changelog: its_changelog,
     } = from;
     out.push_str("Package(");
     out.push_str("name=");
@@ -69983,6 +77058,13 @@ pub(crate) fn text_in_install_package(out: &mut String, from: &phone_install::Pa
     });
     out.push_str(", needsApprovalHere=");
     let _ = write!(out, "{}", its_needs_approval_here);
+    out.push_str(", changelog=");
+    match its_changelog {
+        Some(it) => {
+            text_in_install_changelog(out, it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push(')');
 }
 
@@ -70062,6 +77144,55 @@ pub(crate) fn text_in_install_from(out: &mut String, from: &phone_install::From)
             out.push(')');
         }
     }
+}
+
+pub(crate) fn make_in_install_changelog(random: &mut Random) -> phone_install::Changelog {
+    phone_install::Changelog {
+        entries: random.some(|random| make_in_install_changelog_entry(random)),
+        earlier_are_missing: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_install_changelog(out: &mut String, from: &phone_install::Changelog) {
+    let phone_install::Changelog {
+        entries: its_entries,
+        earlier_are_missing: its_earlier_are_missing,
+    } = from;
+    out.push_str("Changelog(");
+    out.push_str("entries=");
+    crate::examples::list(out, its_entries.iter(), |out, it| {
+        text_in_install_changelog_entry(out, it);
+    });
+    out.push_str(", earlierAreMissing=");
+    let _ = write!(out, "{}", its_earlier_are_missing);
+    out.push(')');
+}
+
+pub(crate) fn make_in_install_changelog_entry(
+    random: &mut Random,
+) -> phone_install::ChangelogEntry {
+    phone_install::ChangelogEntry {
+        version: random.text(),
+        changes: random.some(|random| make_in_install_prose(random)),
+    }
+}
+
+pub(crate) fn text_in_install_changelog_entry(
+    out: &mut String,
+    from: &phone_install::ChangelogEntry,
+) {
+    let phone_install::ChangelogEntry {
+        version: its_version,
+        changes: its_changes,
+    } = from;
+    out.push_str("ChangelogEntry(");
+    out.push_str("version=");
+    out.push_str(its_version);
+    out.push_str(", changes=");
+    crate::examples::list(out, its_changes.iter(), |out, it| {
+        text_in_install_prose(out, it);
+    });
+    out.push(')');
 }
 
 pub(crate) fn make_in_install_section(random: &mut Random) -> phone_install::Section {
@@ -70421,8 +77552,8 @@ pub(crate) fn make_in_install_more(random: &mut Random) -> phone_install::More {
         38 => phone_install::More::EventTrigger {
             source: random.text(),
         },
-        39 => phone_install::More::TemplateSettingsChanged,
-        _ => phone_install::More::TemplateChanged,
+        39 => phone_install::More::TemplateSettingsChanged(phone_install::TemplateSays::default()),
+        _ => phone_install::More::TemplateChanged(phone_install::TemplateSays::default()),
     }
 }
 
@@ -70613,10 +77744,10 @@ pub(crate) fn text_in_install_more(out: &mut String, from: &phone_install::More)
             out.push_str(its_source);
             out.push(')');
         }
-        phone_install::More::TemplateSettingsChanged => {
+        phone_install::More::TemplateSettingsChanged(..) => {
             out.push_str("TemplateSettingsChanged");
         }
-        phone_install::More::TemplateChanged => {
+        phone_install::More::TemplateChanged(..) => {
             out.push_str("TemplateChanged");
         }
     }
@@ -71129,6 +78260,7 @@ pub(crate) fn text_in_install_risk(out: &mut String, from: &phone_install::Risk)
 pub(crate) fn make_in_install_sign_in(random: &mut Random) -> phone_install::SignIn {
     phone_install::SignIn {
         need: make_in_install_need(random),
+        reference: random.maybe(|random| random.text()),
         needed_by: random.some(|random| make_in_install_needed_by(random)),
     }
 }
@@ -71136,11 +78268,19 @@ pub(crate) fn make_in_install_sign_in(random: &mut Random) -> phone_install::Sig
 pub(crate) fn text_in_install_sign_in(out: &mut String, from: &phone_install::SignIn) {
     let phone_install::SignIn {
         need: its_need,
+        reference: its_reference,
         needed_by: its_needed_by,
     } = from;
     out.push_str("SignIn(");
     out.push_str("need=");
     text_in_install_need(out, its_need);
+    out.push_str(", reference=");
+    match its_reference {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
     out.push_str(", neededBy=");
     crate::examples::list(out, its_needed_by.iter(), |out, it| {
         text_in_install_needed_by(out, it);
@@ -71281,6 +78421,7 @@ pub(crate) fn make_in_install_update(random: &mut Random) -> phone_install::Upda
     phone_install::Update {
         files: random.some(|random| make_in_install_files(random)),
         used_by: random.maybe(|random| make_in_install_used_by(random)),
+        adds_no_access: random.yes(),
     }
 }
 
@@ -71288,6 +78429,7 @@ pub(crate) fn text_in_install_update(out: &mut String, from: &phone_install::Upd
     let phone_install::Update {
         files: its_files,
         used_by: its_used_by,
+        adds_no_access: its_adds_no_access,
     } = from;
     out.push_str("Update(");
     out.push_str("files=");
@@ -71301,6 +78443,8 @@ pub(crate) fn text_in_install_update(out: &mut String, from: &phone_install::Upd
         }
         _ => out.push_str("null"),
     }
+    out.push_str(", addsNoAccess=");
+    let _ = write!(out, "{}", its_adds_no_access);
     out.push(')');
 }
 
@@ -72153,14 +79297,2404 @@ pub(crate) fn text_in_features_package_picture(out: &mut String, from: &phone_al
     out.push_str("PackagePicture(..)");
 }
 
+pub(crate) fn make_in_features_catalog_words(random: &mut Random) -> phone_all::CatalogWords {
+    phone_all::CatalogWords {
+        list: (make_in_packagewords_catalog_says(random)).into(),
+        filters: random.some(|random| make_in_sentences_sentence(random)),
+        rows: random.some(|random| make_in_features_row_words(random)),
+        topics: random.some(|random| make_in_features_plugin_topic(random)),
+        package: random.maybe(|random| (make_in_packagewords_catalog_package_says(random)).into()),
+        missing: random.some(|random| make_in_sentences_sentence(random)),
+        under_way: random.some(|random| make_in_packagewords_under_way_says(random)),
+        install: random.maybe(|random| (make_in_packagewords_install_says(random)).into()),
+        review: random.maybe(|random| (make_in_packagewords_review_says(random)).into()),
+        text: random.maybe(|random| (make_in_packagewords_text_says(random)).into()),
+    }
+}
+
+pub(crate) fn text_in_features_catalog_words(out: &mut String, from: &phone_all::CatalogWords) {
+    let phone_all::CatalogWords {
+        list: its_list,
+        filters: its_filters,
+        rows: its_rows,
+        topics: its_topics,
+        package: its_package,
+        missing: its_missing,
+        under_way: its_under_way,
+        install: its_install,
+        review: its_review,
+        text: its_text,
+    } = from;
+    out.push_str("CatalogWords(");
+    out.push_str("list=");
+    text_in_packagewords_catalog_says(out, (&**its_list));
+    out.push_str(", filters=");
+    crate::examples::list(out, its_filters.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_features_row_words(out, it);
+    });
+    out.push_str(", topics=");
+    crate::examples::list(out, its_topics.iter(), |out, it| {
+        text_in_features_plugin_topic(out, it);
+    });
+    out.push_str(", package=");
+    match its_package {
+        Some(it) => {
+            text_in_packagewords_catalog_package_says(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", missing=");
+    crate::examples::list(out, its_missing.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", underWay=");
+    crate::examples::list(out, its_under_way.iter(), |out, it| {
+        text_in_packagewords_under_way_says(out, it);
+    });
+    out.push_str(", install=");
+    match its_install {
+        Some(it) => {
+            text_in_packagewords_install_says(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", review=");
+    match its_review {
+        Some(it) => {
+            text_in_packagewords_review_says(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", text=");
+    match its_text {
+        Some(it) => {
+            text_in_packagewords_text_says(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn keep_in_features_catalog_words(
+    random: &mut Random,
+    new: &mut phone_all::CatalogWords,
+    last: &phone_all::CatalogWords,
+) {
+    match (new, last) {
+        (
+            phone_all::CatalogWords {
+                list: new_list,
+                filters: new_filters,
+                rows: new_rows,
+                topics: new_topics,
+                package: new_package,
+                install: new_install,
+                review: new_review,
+                text: new_text,
+                ..
+            },
+            phone_all::CatalogWords {
+                list: last_list,
+                filters: last_filters,
+                rows: last_rows,
+                topics: last_topics,
+                package: last_package,
+                install: last_install,
+                review: last_review,
+                text: last_text,
+                ..
+            },
+        ) => {
+            if random.yes() {
+                *new_list = last_list.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_filters = last_filters.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_rows = last_rows.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_topics = last_topics.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_package = last_package.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_install = last_install.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_review = last_review.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_text = last_text.clone();
+            } else {
+            }
+        }
+    }
+}
+
+pub(crate) fn make_in_packagewords_catalog_says(
+    random: &mut Random,
+) -> package_words::catalog::PageSays {
+    package_words::catalog::PageSays {
+        title: make_in_sentences_sentence(random),
+        search: make_in_sentences_sentence(random),
+        in_use: make_in_sentences_sentence(random),
+        find: make_in_sentences_sentence(random),
+        switch: random.maybe(|random| make_in_packagewords_switch_says(random)),
+        empty: random.maybe(|random| make_in_sentences_sentence(random)),
+        public: random.some(|random| make_in_sentences_sentence(random)),
+        notes: random.some(|random| make_in_packagewords_note_says(random)),
+        try_again: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_catalog_says(
+    out: &mut String,
+    from: &package_words::catalog::PageSays,
+) {
+    let package_words::catalog::PageSays {
+        title: its_title,
+        search: its_search,
+        in_use: its_in_use,
+        find: its_find,
+        switch: its_switch,
+        empty: its_empty,
+        public: its_public,
+        notes: its_notes,
+        try_again: its_try_again,
+    } = from;
+    out.push_str("CatalogSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", search=");
+    text_in_sentences_sentence(out, its_search);
+    out.push_str(", inUse=");
+    text_in_sentences_sentence(out, its_in_use);
+    out.push_str(", find=");
+    text_in_sentences_sentence(out, its_find);
+    out.push_str(", switch=");
+    match its_switch {
+        Some(it) => {
+            text_in_packagewords_switch_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", empty=");
+    match its_empty {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", public=");
+    crate::examples::list(out, its_public.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", notes=");
+    crate::examples::list(out, its_notes.iter(), |out, it| {
+        text_in_packagewords_note_says(out, it);
+    });
+    out.push_str(", tryAgain=");
+    match its_try_again {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_switch_says(
+    random: &mut Random,
+) -> package_words::catalog::SwitchSays {
+    package_words::catalog::SwitchSays {
+        title: make_in_sentences_sentence(random),
+        status: random.maybe(|random| make_in_sentences_sentence(random)),
+        scope: make_in_sentences_sentence(random),
+        access: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_switch_says(
+    out: &mut String,
+    from: &package_words::catalog::SwitchSays,
+) {
+    let package_words::catalog::SwitchSays {
+        title: its_title,
+        status: its_status,
+        scope: its_scope,
+        access: its_access,
+    } = from;
+    out.push_str("SwitchSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", status=");
+    match its_status {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", scope=");
+    text_in_sentences_sentence(out, its_scope);
+    out.push_str(", access=");
+    text_in_sentences_sentence(out, its_access);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_note_says(
+    random: &mut Random,
+) -> package_words::catalog::NoteSays {
+    package_words::catalog::NoteSays {
+        words: make_in_sentences_sentence(random),
+        is_checking: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_packagewords_note_says(
+    out: &mut String,
+    from: &package_words::catalog::NoteSays,
+) {
+    let package_words::catalog::NoteSays {
+        words: its_words,
+        is_checking: its_is_checking,
+    } = from;
+    out.push_str("NoteSays(");
+    out.push_str("words=");
+    text_in_sentences_sentence(out, its_words);
+    out.push_str(", isChecking=");
+    let _ = write!(out, "{}", its_is_checking);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_row_words(random: &mut Random) -> phone_all::RowWords {
+    phone_all::RowWords {
+        row: make_in_packagewords_row_says(random),
+        in_use: random.maybe(|random| make_in_packagewords_row_says(random)),
+        topic: random.maybe(|random| make_in_packagewords_category(random)),
+    }
+}
+
+pub(crate) fn text_in_features_row_words(out: &mut String, from: &phone_all::RowWords) {
+    let phone_all::RowWords {
+        row: its_row,
+        in_use: its_in_use,
+        topic: its_topic,
+    } = from;
+    out.push_str("RowWords(");
+    out.push_str("row=");
+    text_in_packagewords_row_says(out, its_row);
+    out.push_str(", inUse=");
+    match its_in_use {
+        Some(it) => {
+            text_in_packagewords_row_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", topic=");
+    match its_topic {
+        Some(it) => {
+            text_in_packagewords_category(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_row_says(
+    random: &mut Random,
+) -> package_words::catalog::RowSays {
+    package_words::catalog::RowSays {
+        title: make_in_packagewords_line(random),
+        by: random.maybe(|random| make_in_packagewords_by(random)),
+        summary: random.maybe(|random| make_in_packagewords_line(random)),
+        detail: make_in_sentences_sentence(random),
+        update: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_row_says(
+    out: &mut String,
+    from: &package_words::catalog::RowSays,
+) {
+    let package_words::catalog::RowSays {
+        title: its_title,
+        by: its_by,
+        summary: its_summary,
+        detail: its_detail,
+        update: its_update,
+    } = from;
+    out.push_str("RowSays(");
+    out.push_str("title=");
+    text_in_packagewords_line(out, its_title);
+    out.push_str(", by=");
+    match its_by {
+        Some(it) => {
+            text_in_packagewords_by(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", summary=");
+    match its_summary {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", detail=");
+    text_in_sentences_sentence(out, its_detail);
+    out.push_str(", update=");
+    match its_update {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_category(
+    random: &mut Random,
+) -> package_words::catalog::Category {
+    match random.variant("package_words::catalog::Category", 18) {
+        0 => package_words::catalog::Category::AiModels,
+        1 => package_words::catalog::Category::Browser,
+        2 => package_words::catalog::Category::Calendar,
+        3 => package_words::catalog::Category::Code,
+        4 => package_words::catalog::Category::Communication,
+        5 => package_words::catalog::Category::Data,
+        6 => package_words::catalog::Category::Design,
+        7 => package_words::catalog::Category::Documents,
+        8 => package_words::catalog::Category::Finance,
+        9 => package_words::catalog::Category::Infrastructure,
+        10 => package_words::catalog::Category::Lifestyle,
+        11 => package_words::catalog::Category::Media,
+        12 => package_words::catalog::Category::Meetings,
+        13 => package_words::catalog::Category::Observability,
+        14 => package_words::catalog::Category::Sales,
+        15 => package_words::catalog::Category::Search,
+        16 => package_words::catalog::Category::Tasks,
+        _ => package_words::catalog::Category::Other,
+    }
+}
+
+pub(crate) fn text_in_packagewords_category(
+    out: &mut String,
+    from: &package_words::catalog::Category,
+) {
+    match from {
+        package_words::catalog::Category::AiModels => {
+            out.push_str("AiModels");
+        }
+        package_words::catalog::Category::Browser => {
+            out.push_str("Browser");
+        }
+        package_words::catalog::Category::Calendar => {
+            out.push_str("Calendar");
+        }
+        package_words::catalog::Category::Code => {
+            out.push_str("Code");
+        }
+        package_words::catalog::Category::Communication => {
+            out.push_str("Communication");
+        }
+        package_words::catalog::Category::Data => {
+            out.push_str("Data");
+        }
+        package_words::catalog::Category::Design => {
+            out.push_str("Design");
+        }
+        package_words::catalog::Category::Documents => {
+            out.push_str("Documents");
+        }
+        package_words::catalog::Category::Finance => {
+            out.push_str("Finance");
+        }
+        package_words::catalog::Category::Infrastructure => {
+            out.push_str("Infrastructure");
+        }
+        package_words::catalog::Category::Lifestyle => {
+            out.push_str("Lifestyle");
+        }
+        package_words::catalog::Category::Media => {
+            out.push_str("Media");
+        }
+        package_words::catalog::Category::Meetings => {
+            out.push_str("Meetings");
+        }
+        package_words::catalog::Category::Observability => {
+            out.push_str("Observability");
+        }
+        package_words::catalog::Category::Sales => {
+            out.push_str("Sales");
+        }
+        package_words::catalog::Category::Search => {
+            out.push_str("Search");
+        }
+        package_words::catalog::Category::Tasks => {
+            out.push_str("Tasks");
+        }
+        package_words::catalog::Category::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_features_plugin_topic(random: &mut Random) -> phone_all::PluginTopic {
+    phone_all::PluginTopic {
+        category: make_in_packagewords_category(random),
+        code: "a fixed text",
+        label: make_in_sentences_sentence(random),
+        examples: random.maybe(|random| make_in_packagewords_line(random)),
+    }
+}
+
+pub(crate) fn text_in_features_plugin_topic(out: &mut String, from: &phone_all::PluginTopic) {
+    let phone_all::PluginTopic {
+        category: its_category,
+        code: its_code,
+        label: its_label,
+        examples: its_examples,
+    } = from;
+    out.push_str("PluginTopic(");
+    out.push_str("category=");
+    text_in_packagewords_category(out, its_category);
+    out.push_str(", code=");
+    out.push_str(its_code);
+    out.push_str(", label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", examples=");
+    match its_examples {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_catalog_package_says(
+    random: &mut Random,
+) -> package_words::catalog::PackageSays {
+    package_words::catalog::PackageSays {
+        title: make_in_packagewords_line(random),
+        name: make_in_packagewords_line(random),
+        kind: make_in_sentences_sentence(random),
+        by: random.maybe(|random| make_in_packagewords_by(random)),
+        version: random.maybe(|random| make_in_sentences_sentence(random)),
+        summary: random.maybe(|random| make_in_packagewords_line(random)),
+        outside: random.maybe(|random| make_in_sentences_sentence(random)),
+        public: random.some(|random| make_in_sentences_sentence(random)),
+        facts: random.some(|random| make_in_packagewords_fact(random)),
+        tools: random.maybe(|random| make_in_packagewords_tools_says(random)),
+        button: make_in_packagewords_button_says(random),
+        on_computers: make_in_sentences_sentence(random),
+        computers: random.some(|random| make_in_packagewords_computer_says(random)),
+        users: random.maybe(|random| make_in_packagewords_users_says(random)),
+        turn_on: random.maybe(|random| {
+            (
+                make_in_sentences_sentence(random),
+                make_in_sentences_sentence(random),
+            )
+        }),
+        remove: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_catalog_package_says(
+    out: &mut String,
+    from: &package_words::catalog::PackageSays,
+) {
+    let package_words::catalog::PackageSays {
+        title: its_title,
+        name: its_name,
+        kind: its_kind,
+        by: its_by,
+        version: its_version,
+        summary: its_summary,
+        outside: its_outside,
+        public: its_public,
+        facts: its_facts,
+        tools: its_tools,
+        button: its_button,
+        on_computers: its_on_computers,
+        computers: its_computers,
+        users: its_users,
+        turn_on: its_turn_on,
+        remove: its_remove,
+    } = from;
+    out.push_str("CatalogPackageSays(");
+    out.push_str("title=");
+    text_in_packagewords_line(out, its_title);
+    out.push_str(", name=");
+    text_in_packagewords_line(out, its_name);
+    out.push_str(", kind=");
+    text_in_sentences_sentence(out, its_kind);
+    out.push_str(", by=");
+    match its_by {
+        Some(it) => {
+            text_in_packagewords_by(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", version=");
+    match its_version {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", summary=");
+    match its_summary {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", outside=");
+    match its_outside {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", public=");
+    crate::examples::list(out, its_public.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", facts=");
+    crate::examples::list(out, its_facts.iter(), |out, it| {
+        text_in_packagewords_fact(out, it);
+    });
+    out.push_str(", tools=");
+    match its_tools {
+        Some(it) => {
+            text_in_packagewords_tools_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", button=");
+    text_in_packagewords_button_says(out, its_button);
+    out.push_str(", onComputers=");
+    text_in_sentences_sentence(out, its_on_computers);
+    out.push_str(", computers=");
+    crate::examples::list(out, its_computers.iter(), |out, it| {
+        text_in_packagewords_computer_says(out, it);
+    });
+    out.push_str(", users=");
+    match its_users {
+        Some(it) => {
+            text_in_packagewords_users_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", turnOn=");
+    match its_turn_on {
+        Some(it) => {
+            out.push('(');
+            text_in_sentences_sentence(out, (&it.0));
+            out.push_str(", ");
+            text_in_sentences_sentence(out, (&it.1));
+            out.push(')');
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", remove=");
+    match its_remove {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_fact(random: &mut Random) -> package_words::Fact {
+    package_words::Fact {
+        label: make_in_sentences_sentence(random),
+        values: random.some(|random| make_in_packagewords_line(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_fact(out: &mut String, from: &package_words::Fact) {
+    let package_words::Fact {
+        label: its_label,
+        values: its_values,
+    } = from;
+    out.push_str("Fact(");
+    out.push_str("label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", values=");
+    crate::examples::list(out, its_values.iter(), |out, it| {
+        text_in_packagewords_line(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_tools_says(
+    random: &mut Random,
+) -> package_words::catalog::ToolsSays {
+    package_words::catalog::ToolsSays {
+        title: make_in_sentences_sentence(random),
+        facts: random.some(|random| make_in_packagewords_fact(random)),
+        note: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_tools_says(
+    out: &mut String,
+    from: &package_words::catalog::ToolsSays,
+) {
+    let package_words::catalog::ToolsSays {
+        title: its_title,
+        facts: its_facts,
+        note: its_note,
+    } = from;
+    out.push_str("ToolsSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", facts=");
+    crate::examples::list(out, its_facts.iter(), |out, it| {
+        text_in_packagewords_fact(out, it);
+    });
+    out.push_str(", note=");
+    match its_note {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_button_says(
+    random: &mut Random,
+) -> package_words::catalog::ButtonSays {
+    match random.variant("package_words::catalog::ButtonSays", 4) {
+        0 => package_words::catalog::ButtonSays::Review(make_in_sentences_sentence(random)),
+        1 => package_words::catalog::ButtonSays::Checking(make_in_sentences_sentence(random)),
+        2 => package_words::catalog::ButtonSays::Not(make_in_sentences_sentence(random)),
+        _ => package_words::catalog::ButtonSays::Nothing,
+    }
+}
+
+pub(crate) fn text_in_packagewords_button_says(
+    out: &mut String,
+    from: &package_words::catalog::ButtonSays,
+) {
+    match from {
+        package_words::catalog::ButtonSays::Review(its_label) => {
+            out.push_str("Review(");
+            out.push_str("label=");
+            text_in_sentences_sentence(out, its_label);
+            out.push(')');
+        }
+        package_words::catalog::ButtonSays::Checking(its_label) => {
+            out.push_str("Checking(");
+            out.push_str("label=");
+            text_in_sentences_sentence(out, its_label);
+            out.push(')');
+        }
+        package_words::catalog::ButtonSays::Not(its_label) => {
+            out.push_str("Not(");
+            out.push_str("label=");
+            text_in_sentences_sentence(out, its_label);
+            out.push(')');
+        }
+        package_words::catalog::ButtonSays::Nothing => {
+            out.push_str("Nothing");
+        }
+    }
+}
+
+pub(crate) fn make_in_packagewords_computer_says(
+    random: &mut Random,
+) -> package_words::catalog::ComputerSays {
+    package_words::catalog::ComputerSays {
+        name: make_in_sentences_sentence(random),
+        state: make_in_sentences_sentence(random),
+        seen: random.maybe(|random| make_in_sentences_sentence(random)),
+        trouble: random.maybe(|random| make_in_sentences_sentence(random)),
+        review: random.maybe(|random| make_in_sentences_sentence(random)),
+        chosen: random.maybe(|random| make_in_sentences_sentence(random)),
+        versions: random.some(|random| make_in_packagewords_version_says(random)),
+        check: random.some(|random| {
+            (
+                make_in_sentences_sentence(random),
+                random.maybe(|random| make_in_packagewords_line(random)),
+            )
+        }),
+    }
+}
+
+pub(crate) fn text_in_packagewords_computer_says(
+    out: &mut String,
+    from: &package_words::catalog::ComputerSays,
+) {
+    let package_words::catalog::ComputerSays {
+        name: its_name,
+        state: its_state,
+        seen: its_seen,
+        trouble: its_trouble,
+        review: its_review,
+        chosen: its_chosen,
+        versions: its_versions,
+        check: its_check,
+    } = from;
+    out.push_str("ComputerSays(");
+    out.push_str("name=");
+    text_in_sentences_sentence(out, its_name);
+    out.push_str(", state=");
+    text_in_sentences_sentence(out, its_state);
+    out.push_str(", seen=");
+    match its_seen {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", trouble=");
+    match its_trouble {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", review=");
+    match its_review {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", chosen=");
+    match its_chosen {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", versions=");
+    crate::examples::list(out, its_versions.iter(), |out, it| {
+        text_in_packagewords_version_says(out, it);
+    });
+    out.push_str(", check=");
+    crate::examples::list(out, its_check.iter(), |out, it| {
+        out.push('(');
+        text_in_sentences_sentence(out, (&it.0));
+        out.push_str(", ");
+        match (&it.1) {
+            Some(it) => {
+                text_in_packagewords_line(out, it);
+            }
+            _ => out.push_str("null"),
+        }
+        out.push(')');
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_version_says(
+    random: &mut Random,
+) -> package_words::catalog::VersionSays {
+    package_words::catalog::VersionSays {
+        version: make_in_packagewords_line(random),
+        title: random.maybe(|random| make_in_packagewords_line(random)),
+        by: random.maybe(|random| make_in_packagewords_by(random)),
+        selection: make_in_sentences_sentence(random),
+        state: make_in_sentences_sentence(random),
+        update: random.some(|random| make_in_sentences_sentence(random)),
+        came_by_itself: random.maybe(|random| make_in_sentences_sentence(random)),
+        needed: random.maybe(|random| {
+            (
+                make_in_sentences_sentence(random),
+                random.some(|random| make_in_packagewords_line(random)),
+            )
+        }),
+        memory: random.some(|random| make_in_packagewords_line(random)),
+        github: random.some(|random| make_in_packagewords_fact(random)),
+        users: random.maybe(|random| make_in_packagewords_users_says(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_version_says(
+    out: &mut String,
+    from: &package_words::catalog::VersionSays,
+) {
+    let package_words::catalog::VersionSays {
+        version: its_version,
+        title: its_title,
+        by: its_by,
+        selection: its_selection,
+        state: its_state,
+        update: its_update,
+        came_by_itself: its_came_by_itself,
+        needed: its_needed,
+        memory: its_memory,
+        github: its_github,
+        users: its_users,
+    } = from;
+    out.push_str("VersionSays(");
+    out.push_str("version=");
+    text_in_packagewords_line(out, its_version);
+    out.push_str(", title=");
+    match its_title {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", by=");
+    match its_by {
+        Some(it) => {
+            text_in_packagewords_by(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", selection=");
+    text_in_sentences_sentence(out, its_selection);
+    out.push_str(", state=");
+    text_in_sentences_sentence(out, its_state);
+    out.push_str(", update=");
+    crate::examples::list(out, its_update.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", cameByItself=");
+    match its_came_by_itself {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", needed=");
+    match its_needed {
+        Some(it) => {
+            out.push('(');
+            text_in_sentences_sentence(out, (&it.0));
+            out.push_str(", ");
+            crate::examples::list(out, (&it.1).iter(), |out, it| {
+                text_in_packagewords_line(out, it);
+            });
+            out.push(')');
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", memory=");
+    crate::examples::list(out, its_memory.iter(), |out, it| {
+        text_in_packagewords_line(out, it);
+    });
+    out.push_str(", github=");
+    crate::examples::list(out, its_github.iter(), |out, it| {
+        text_in_packagewords_fact(out, it);
+    });
+    out.push_str(", users=");
+    match its_users {
+        Some(it) => {
+            text_in_packagewords_users_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_users_says(
+    random: &mut Random,
+) -> package_words::catalog::UsersSays {
+    package_words::catalog::UsersSays {
+        title: make_in_sentences_sentence(random),
+        fonsos: random.some(|random| make_in_packagewords_line(random)),
+        projects: random.some(|random| make_in_packagewords_line(random)),
+        computers: random.some(|random| make_in_sentences_sentence(random)),
+        show_all: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_users_says(
+    out: &mut String,
+    from: &package_words::catalog::UsersSays,
+) {
+    let package_words::catalog::UsersSays {
+        title: its_title,
+        fonsos: its_fonsos,
+        projects: its_projects,
+        computers: its_computers,
+        show_all: its_show_all,
+    } = from;
+    out.push_str("UsersSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", fonsos=");
+    crate::examples::list(out, its_fonsos.iter(), |out, it| {
+        text_in_packagewords_line(out, it);
+    });
+    out.push_str(", projects=");
+    crate::examples::list(out, its_projects.iter(), |out, it| {
+        text_in_packagewords_line(out, it);
+    });
+    out.push_str(", computers=");
+    crate::examples::list(out, its_computers.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", showAll=");
+    text_in_sentences_sentence(out, its_show_all);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_under_way_says(
+    random: &mut Random,
+) -> package_words::install::UnderWaySays {
+    package_words::install::UnderWaySays {
+        title: make_in_sentences_sentence(random),
+        state: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_under_way_says(
+    out: &mut String,
+    from: &package_words::install::UnderWaySays,
+) {
+    let package_words::install::UnderWaySays {
+        title: its_title,
+        state: its_state,
+    } = from;
+    out.push_str("UnderWaySays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", state=");
+    text_in_sentences_sentence(out, its_state);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_install_says(
+    random: &mut Random,
+) -> package_words::install::PageSays {
+    package_words::install::PageSays {
+        title: make_in_sentences_sentence(random),
+        package: make_in_packagewords_line(random),
+        name: make_in_packagewords_line(random),
+        state: random.some(|random| make_in_sentences_sentence(random)),
+        is_busy: random.yes(),
+        about: random.some(|random| make_in_packagewords_line(random)),
+        computers: random.some(|random| {
+            (
+                make_in_sentences_sentence(random),
+                make_in_sentences_sentence(random),
+            )
+        }),
+        news: random.maybe(|random| make_in_sentences_sentence(random)),
+        changed: random.maybe(|random| make_in_packagewords_changed_says(random)),
+        access: random.some(|random| make_in_packagewords_access_says(random)),
+        only_here: random.some(|random| make_in_packagewords_only_here_says(random)),
+        ticks: random.maybe(|random| make_in_packagewords_ticks_says(random)),
+        yes: random.maybe(|random| make_in_packagewords_yes_says(random)),
+        end: random.maybe(|random| make_in_sentences_sentence(random)),
+        check_again: random.maybe(|random| make_in_sentences_sentence(random)),
+        close: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_install_says(
+    out: &mut String,
+    from: &package_words::install::PageSays,
+) {
+    let package_words::install::PageSays {
+        title: its_title,
+        package: its_package,
+        name: its_name,
+        state: its_state,
+        is_busy: its_is_busy,
+        about: its_about,
+        computers: its_computers,
+        news: its_news,
+        changed: its_changed,
+        access: its_access,
+        only_here: its_only_here,
+        ticks: its_ticks,
+        yes: its_yes,
+        end: its_end,
+        check_again: its_check_again,
+        close: its_close,
+    } = from;
+    out.push_str("InstallSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", package=");
+    text_in_packagewords_line(out, its_package);
+    out.push_str(", name=");
+    text_in_packagewords_line(out, its_name);
+    out.push_str(", state=");
+    crate::examples::list(out, its_state.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", isBusy=");
+    let _ = write!(out, "{}", its_is_busy);
+    out.push_str(", about=");
+    crate::examples::list(out, its_about.iter(), |out, it| {
+        text_in_packagewords_line(out, it);
+    });
+    out.push_str(", computers=");
+    crate::examples::list(out, its_computers.iter(), |out, it| {
+        out.push('(');
+        text_in_sentences_sentence(out, (&it.0));
+        out.push_str(", ");
+        text_in_sentences_sentence(out, (&it.1));
+        out.push(')');
+    });
+    out.push_str(", news=");
+    match its_news {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", changed=");
+    match its_changed {
+        Some(it) => {
+            text_in_packagewords_changed_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", access=");
+    crate::examples::list(out, its_access.iter(), |out, it| {
+        text_in_packagewords_access_says(out, it);
+    });
+    out.push_str(", onlyHere=");
+    crate::examples::list(out, its_only_here.iter(), |out, it| {
+        text_in_packagewords_only_here_says(out, it);
+    });
+    out.push_str(", ticks=");
+    match its_ticks {
+        Some(it) => {
+            text_in_packagewords_ticks_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", yes=");
+    match its_yes {
+        Some(it) => {
+            text_in_packagewords_yes_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", end=");
+    match its_end {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", checkAgain=");
+    match its_check_again {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", close=");
+    text_in_sentences_sentence(out, its_close);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_changed_says(
+    random: &mut Random,
+) -> package_words::install::ChangedSays {
+    package_words::install::ChangedSays {
+        words: make_in_sentences_sentence(random),
+        title: make_in_sentences_sentence(random),
+        packages: random.some(|random| {
+            (
+                make_in_packagewords_line(random),
+                random.some(|random| make_in_sentences_sentence(random)),
+            )
+        }),
+    }
+}
+
+pub(crate) fn text_in_packagewords_changed_says(
+    out: &mut String,
+    from: &package_words::install::ChangedSays,
+) {
+    let package_words::install::ChangedSays {
+        words: its_words,
+        title: its_title,
+        packages: its_packages,
+    } = from;
+    out.push_str("ChangedSays(");
+    out.push_str("words=");
+    text_in_sentences_sentence(out, its_words);
+    out.push_str(", title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", packages=");
+    crate::examples::list(out, its_packages.iter(), |out, it| {
+        out.push('(');
+        text_in_packagewords_line(out, (&it.0));
+        out.push_str(", ");
+        crate::examples::list(out, (&it.1).iter(), |out, it| {
+            text_in_sentences_sentence(out, it);
+        });
+        out.push(')');
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_access_says(
+    random: &mut Random,
+) -> package_words::install::AccessSays {
+    package_words::install::AccessSays {
+        package: random.text(),
+        title: make_in_sentences_sentence(random),
+        rights: random.some(|random| make_in_packagewords_right_says(random)),
+        allow: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_access_says(
+    out: &mut String,
+    from: &package_words::install::AccessSays,
+) {
+    let package_words::install::AccessSays {
+        package: its_package,
+        title: its_title,
+        rights: its_rights,
+        allow: its_allow,
+    } = from;
+    out.push_str("AccessSays(");
+    out.push_str("package=");
+    out.push_str(its_package);
+    out.push_str(", title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", rights=");
+    crate::examples::list(out, its_rights.iter(), |out, it| {
+        text_in_packagewords_right_says(out, it);
+    });
+    out.push_str(", allow=");
+    text_in_sentences_sentence(out, its_allow);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_right_says(
+    random: &mut Random,
+) -> package_words::install::RightSays {
+    package_words::install::RightSays {
+        words: make_in_sentences_sentence(random),
+        exact: random.some(|random| random.text()),
+    }
+}
+
+pub(crate) fn text_in_packagewords_right_says(
+    out: &mut String,
+    from: &package_words::install::RightSays,
+) {
+    let package_words::install::RightSays {
+        words: its_words,
+        exact: its_exact,
+    } = from;
+    out.push_str("RightSays(");
+    out.push_str("words=");
+    text_in_sentences_sentence(out, its_words);
+    out.push_str(", exact=");
+    crate::examples::list(out, its_exact.iter(), |out, it| {
+        out.push_str(it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_only_here_says(
+    random: &mut Random,
+) -> (String, String, sentences::Sentence) {
+    (
+        random.text(),
+        random.text(),
+        make_in_sentences_sentence(random),
+    )
+}
+
+pub(crate) fn text_in_packagewords_only_here_says(
+    out: &mut String,
+    from: &(String, String, sentences::Sentence),
+) {
+    let (its_list, its_choice, its_words) = from;
+    out.push_str("OnlyHereSays(");
+    out.push_str("list=");
+    out.push_str(its_list);
+    out.push_str(", choice=");
+    out.push_str(its_choice);
+    out.push_str(", words=");
+    text_in_sentences_sentence(out, its_words);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_ticks_says(
+    random: &mut Random,
+) -> package_words::install::TicksSays {
+    package_words::install::TicksSays {
+        words: make_in_approvalwords_ticks_words(random),
+        count: random.maybe(|random| make_in_sentences_sentence(random)),
+        too_many: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_ticks_says(
+    out: &mut String,
+    from: &package_words::install::TicksSays,
+) {
+    let package_words::install::TicksSays {
+        words: its_words,
+        count: its_count,
+        too_many: its_too_many,
+    } = from;
+    out.push_str("TicksSays(");
+    out.push_str("words=");
+    text_in_approvalwords_ticks_words(out, its_words);
+    out.push_str(", count=");
+    match its_count {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", tooMany=");
+    crate::examples::list(out, its_too_many.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_yes_says(
+    random: &mut Random,
+) -> package_words::install::YesSays {
+    package_words::install::YesSays {
+        button: make_in_sentences_sentence(random),
+        is_verifying: random.yes(),
+        why_not: random.maybe(|random| make_in_sentences_sentence(random)),
+        scroll: random.maybe(|random| make_in_sentences_sentence(random)),
+        asks_once_more: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_yes_says(
+    out: &mut String,
+    from: &package_words::install::YesSays,
+) {
+    let package_words::install::YesSays {
+        button: its_button,
+        is_verifying: its_is_verifying,
+        why_not: its_why_not,
+        scroll: its_scroll,
+        asks_once_more: its_asks_once_more,
+    } = from;
+    out.push_str("YesSays(");
+    out.push_str("button=");
+    text_in_sentences_sentence(out, its_button);
+    out.push_str(", isVerifying=");
+    let _ = write!(out, "{}", its_is_verifying);
+    out.push_str(", whyNot=");
+    match its_why_not {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", scroll=");
+    match its_scroll {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", asksOnceMore=");
+    match its_asks_once_more {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_review_says(
+    random: &mut Random,
+) -> package_words::install::ReviewSays {
+    package_words::install::ReviewSays {
+        tabs: std::array::from_fn(|_| make_in_sentences_sentence(random)),
+        summary: random.maybe(|random| make_in_packagewords_line(random)),
+        notes: random.some(|random| make_in_sentences_sentence(random)),
+        not_checked: random.maybe(|random| make_in_packagewords_not_checked_says(random)),
+        flaws: random.some(|random| make_in_sentences_sentence(random)),
+        outside: random.maybe(|random| make_in_packagewords_outside_says(random)),
+        no_more_access: random.maybe(|random| make_in_sentences_sentence(random)),
+        packages: random.some(|random| make_in_packagewords_package_says(random)),
+        sections: random.some(|random| make_in_packagewords_section_says(random)),
+        sign_ins: random.maybe(|random| make_in_packagewords_sign_ins_says(random)),
+        choices: random.some(|random| make_in_packagewords_choices_says(random)),
+        no_notes: random.maybe(|random| make_in_sentences_sentence(random)),
+        used_by: random.maybe(|random| make_in_packagewords_used_by_says(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_review_says(
+    out: &mut String,
+    from: &package_words::install::ReviewSays,
+) {
+    let package_words::install::ReviewSays {
+        tabs: its_tabs,
+        summary: its_summary,
+        notes: its_notes,
+        not_checked: its_not_checked,
+        flaws: its_flaws,
+        outside: its_outside,
+        no_more_access: its_no_more_access,
+        packages: its_packages,
+        sections: its_sections,
+        sign_ins: its_sign_ins,
+        choices: its_choices,
+        no_notes: its_no_notes,
+        used_by: its_used_by,
+    } = from;
+    out.push_str("ReviewSays(");
+    out.push_str("tabs=");
+    crate::examples::list(out, its_tabs.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", summary=");
+    match its_summary {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", notes=");
+    crate::examples::list(out, its_notes.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", notChecked=");
+    match its_not_checked {
+        Some(it) => {
+            text_in_packagewords_not_checked_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", flaws=");
+    crate::examples::list(out, its_flaws.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", outside=");
+    match its_outside {
+        Some(it) => {
+            text_in_packagewords_outside_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", noMoreAccess=");
+    match its_no_more_access {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", packages=");
+    crate::examples::list(out, its_packages.iter(), |out, it| {
+        text_in_packagewords_package_says(out, it);
+    });
+    out.push_str(", sections=");
+    crate::examples::list(out, its_sections.iter(), |out, it| {
+        text_in_packagewords_section_says(out, it);
+    });
+    out.push_str(", signIns=");
+    match its_sign_ins {
+        Some(it) => {
+            text_in_packagewords_sign_ins_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", choices=");
+    crate::examples::list(out, its_choices.iter(), |out, it| {
+        text_in_packagewords_choices_says(out, it);
+    });
+    out.push_str(", noNotes=");
+    match its_no_notes {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", usedBy=");
+    match its_used_by {
+        Some(it) => {
+            text_in_packagewords_used_by_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_not_checked_says(
+    random: &mut Random,
+) -> package_words::install::NotCheckedSays {
+    package_words::install::NotCheckedSays {
+        title: make_in_sentences_sentence(random),
+        lines: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_not_checked_says(
+    out: &mut String,
+    from: &package_words::install::NotCheckedSays,
+) {
+    let package_words::install::NotCheckedSays {
+        title: its_title,
+        lines: its_lines,
+    } = from;
+    out.push_str("NotCheckedSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", lines=");
+    crate::examples::list(out, its_lines.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_outside_says(
+    random: &mut Random,
+) -> package_words::install::OutsideSays {
+    package_words::install::OutsideSays {
+        words: make_in_sentences_sentence(random),
+        packages: random.some(|random| make_in_packagewords_line(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_outside_says(
+    out: &mut String,
+    from: &package_words::install::OutsideSays,
+) {
+    let package_words::install::OutsideSays {
+        words: its_words,
+        packages: its_packages,
+    } = from;
+    out.push_str("OutsideSays(");
+    out.push_str("words=");
+    text_in_sentences_sentence(out, its_words);
+    out.push_str(", packages=");
+    crate::examples::list(out, its_packages.iter(), |out, it| {
+        text_in_packagewords_line(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_package_says(
+    random: &mut Random,
+) -> package_words::install::PackageSays {
+    package_words::install::PackageSays {
+        title: make_in_packagewords_line(random),
+        name: make_in_packagewords_line(random),
+        kind: make_in_sentences_sentence(random),
+        by: make_in_packagewords_by(random),
+        version: make_in_sentences_sentence(random),
+        status: make_in_sentences_sentence(random),
+        approval: random.maybe(|random| make_in_sentences_sentence(random)),
+        parents: random.some(|random| make_in_sentences_sentence(random)),
+        summary: random.maybe(|random| make_in_packagewords_line(random)),
+        skills: random.maybe(|random| make_in_packagewords_fact(random)),
+        checksum: random.maybe(|random| make_in_packagewords_fact(random)),
+        flow: random.maybe(|random| make_in_packagewords_flow_says(random)),
+        plugin: random.maybe(|random| make_in_packagewords_plugin_says(random)),
+        notes: random.maybe(|random| make_in_packagewords_notes_says(random)),
+        compare: random.maybe(|random| {
+            (
+                make_in_sentences_sentence(random),
+                random.maybe(|random| make_in_sentences_sentence(random)),
+            )
+        }),
+    }
+}
+
+pub(crate) fn text_in_packagewords_package_says(
+    out: &mut String,
+    from: &package_words::install::PackageSays,
+) {
+    let package_words::install::PackageSays {
+        title: its_title,
+        name: its_name,
+        kind: its_kind,
+        by: its_by,
+        version: its_version,
+        status: its_status,
+        approval: its_approval,
+        parents: its_parents,
+        summary: its_summary,
+        skills: its_skills,
+        checksum: its_checksum,
+        flow: its_flow,
+        plugin: its_plugin,
+        notes: its_notes,
+        compare: its_compare,
+    } = from;
+    out.push_str("PackageSays(");
+    out.push_str("title=");
+    text_in_packagewords_line(out, its_title);
+    out.push_str(", name=");
+    text_in_packagewords_line(out, its_name);
+    out.push_str(", kind=");
+    text_in_sentences_sentence(out, its_kind);
+    out.push_str(", by=");
+    text_in_packagewords_by(out, its_by);
+    out.push_str(", version=");
+    text_in_sentences_sentence(out, its_version);
+    out.push_str(", status=");
+    text_in_sentences_sentence(out, its_status);
+    out.push_str(", approval=");
+    match its_approval {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", parents=");
+    crate::examples::list(out, its_parents.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", summary=");
+    match its_summary {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", skills=");
+    match its_skills {
+        Some(it) => {
+            text_in_packagewords_fact(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", checksum=");
+    match its_checksum {
+        Some(it) => {
+            text_in_packagewords_fact(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", flow=");
+    match its_flow {
+        Some(it) => {
+            text_in_packagewords_flow_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", plugin=");
+    match its_plugin {
+        Some(it) => {
+            text_in_packagewords_plugin_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", notes=");
+    match its_notes {
+        Some(it) => {
+            text_in_packagewords_notes_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", compare=");
+    match its_compare {
+        Some(it) => {
+            out.push('(');
+            text_in_sentences_sentence(out, (&it.0));
+            out.push_str(", ");
+            match (&it.1) {
+                Some(it) => {
+                    text_in_sentences_sentence(out, it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_flow_says(
+    random: &mut Random,
+) -> package_words::install::FlowSays {
+    package_words::install::FlowSays {
+        purpose: random.maybe(|random| make_in_packagewords_line(random)),
+        warnings: random.some(|random| make_in_packagewords_line(random)),
+        can_read: make_in_packagewords_fact(random),
+        can_change: make_in_packagewords_fact(random),
+        more: random.some(|random| {
+            (
+                make_in_packagewords_line(random),
+                make_in_packagewords_line(random),
+            )
+        }),
+        changes: random.some(|random| make_in_packagewords_change_says(random)),
+        access: random.some(|random| make_in_sentences_sentence(random)),
+        news: random.maybe(|random| make_in_packagewords_fact(random)),
+        details: make_in_sentences_sentence(random),
+        account: random.some(|random| make_in_packagewords_fact(random)),
+        source: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_flow_says(
+    out: &mut String,
+    from: &package_words::install::FlowSays,
+) {
+    let package_words::install::FlowSays {
+        purpose: its_purpose,
+        warnings: its_warnings,
+        can_read: its_can_read,
+        can_change: its_can_change,
+        more: its_more,
+        changes: its_changes,
+        access: its_access,
+        news: its_news,
+        details: its_details,
+        account: its_account,
+        source: its_source,
+    } = from;
+    out.push_str("FlowSays(");
+    out.push_str("purpose=");
+    match its_purpose {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", warnings=");
+    crate::examples::list(out, its_warnings.iter(), |out, it| {
+        text_in_packagewords_line(out, it);
+    });
+    out.push_str(", canRead=");
+    text_in_packagewords_fact(out, its_can_read);
+    out.push_str(", canChange=");
+    text_in_packagewords_fact(out, its_can_change);
+    out.push_str(", more=");
+    crate::examples::list(out, its_more.iter(), |out, it| {
+        out.push('(');
+        text_in_packagewords_line(out, (&it.0));
+        out.push_str(", ");
+        text_in_packagewords_line(out, (&it.1));
+        out.push(')');
+    });
+    out.push_str(", changes=");
+    crate::examples::list(out, its_changes.iter(), |out, it| {
+        text_in_packagewords_change_says(out, it);
+    });
+    out.push_str(", access=");
+    crate::examples::list(out, its_access.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", news=");
+    match its_news {
+        Some(it) => {
+            text_in_packagewords_fact(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", details=");
+    text_in_sentences_sentence(out, its_details);
+    out.push_str(", account=");
+    crate::examples::list(out, its_account.iter(), |out, it| {
+        text_in_packagewords_fact(out, it);
+    });
+    out.push_str(", source=");
+    text_in_sentences_sentence(out, its_source);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_change_says(
+    random: &mut Random,
+) -> package_words::install::ChangeSays {
+    package_words::install::ChangeSays {
+        title: make_in_packagewords_line(random),
+        name: random.maybe(|random| make_in_packagewords_line(random)),
+        mark: make_in_sentences_sentence(random),
+        before: random.maybe(|random| make_in_packagewords_fact(random)),
+        after: random.maybe(|random| make_in_packagewords_fact(random)),
+        also: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_change_says(
+    out: &mut String,
+    from: &package_words::install::ChangeSays,
+) {
+    let package_words::install::ChangeSays {
+        title: its_title,
+        name: its_name,
+        mark: its_mark,
+        before: its_before,
+        after: its_after,
+        also: its_also,
+    } = from;
+    out.push_str("ChangeSays(");
+    out.push_str("title=");
+    text_in_packagewords_line(out, its_title);
+    out.push_str(", name=");
+    match its_name {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", mark=");
+    text_in_sentences_sentence(out, its_mark);
+    out.push_str(", before=");
+    match its_before {
+        Some(it) => {
+            text_in_packagewords_fact(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", after=");
+    match its_after {
+        Some(it) => {
+            text_in_packagewords_fact(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", also=");
+    crate::examples::list(out, its_also.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_plugin_says(
+    random: &mut Random,
+) -> package_words::install::PluginSays {
+    package_words::install::PluginSays {
+        warnings: random.some(|random| make_in_packagewords_line(random)),
+        service: random.maybe(|random| make_in_packagewords_service_says(random)),
+        no_service: random.maybe(|random| make_in_sentences_sentence(random)),
+        sign_ins: random.maybe(|random| make_in_packagewords_fact(random)),
+        scopes: random.maybe(|random| make_in_packagewords_scopes_says(random)),
+        changes: random.maybe(|random| {
+            (
+                make_in_sentences_sentence(random),
+                random.some(|random| make_in_packagewords_change_says(random)),
+            )
+        }),
+        keeps_access: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_plugin_says(
+    out: &mut String,
+    from: &package_words::install::PluginSays,
+) {
+    let package_words::install::PluginSays {
+        warnings: its_warnings,
+        service: its_service,
+        no_service: its_no_service,
+        sign_ins: its_sign_ins,
+        scopes: its_scopes,
+        changes: its_changes,
+        keeps_access: its_keeps_access,
+    } = from;
+    out.push_str("PluginSays(");
+    out.push_str("warnings=");
+    crate::examples::list(out, its_warnings.iter(), |out, it| {
+        text_in_packagewords_line(out, it);
+    });
+    out.push_str(", service=");
+    match its_service {
+        Some(it) => {
+            text_in_packagewords_service_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", noService=");
+    match its_no_service {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", signIns=");
+    match its_sign_ins {
+        Some(it) => {
+            text_in_packagewords_fact(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", scopes=");
+    match its_scopes {
+        Some(it) => {
+            text_in_packagewords_scopes_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", changes=");
+    match its_changes {
+        Some(it) => {
+            out.push('(');
+            text_in_sentences_sentence(out, (&it.0));
+            out.push_str(", ");
+            crate::examples::list(out, (&it.1).iter(), |out, it| {
+                text_in_packagewords_change_says(out, it);
+            });
+            out.push(')');
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", keepsAccess=");
+    match its_keeps_access {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_service_says(
+    random: &mut Random,
+) -> package_words::install::ServiceSays {
+    package_words::install::ServiceSays {
+        title: make_in_sentences_sentence(random),
+        name: make_in_packagewords_line(random),
+        address: make_in_packagewords_fact(random),
+        tools: random.some(|random| make_in_packagewords_fact(random)),
+        tools_note: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_service_says(
+    out: &mut String,
+    from: &package_words::install::ServiceSays,
+) {
+    let package_words::install::ServiceSays {
+        title: its_title,
+        name: its_name,
+        address: its_address,
+        tools: its_tools,
+        tools_note: its_tools_note,
+    } = from;
+    out.push_str("ServiceSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", name=");
+    text_in_packagewords_line(out, its_name);
+    out.push_str(", address=");
+    text_in_packagewords_fact(out, its_address);
+    out.push_str(", tools=");
+    crate::examples::list(out, its_tools.iter(), |out, it| {
+        text_in_packagewords_fact(out, it);
+    });
+    out.push_str(", toolsNote=");
+    match its_tools_note {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_scopes_says(
+    random: &mut Random,
+) -> package_words::install::ScopesSays {
+    package_words::install::ScopesSays {
+        title: make_in_sentences_sentence(random),
+        rows: random.some(|random| make_in_packagewords_scope_says(random)),
+        note: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_scopes_says(
+    out: &mut String,
+    from: &package_words::install::ScopesSays,
+) {
+    let package_words::install::ScopesSays {
+        title: its_title,
+        rows: its_rows,
+        note: its_note,
+    } = from;
+    out.push_str("ScopesSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_packagewords_scope_says(out, it);
+    });
+    out.push_str(", note=");
+    text_in_sentences_sentence(out, its_note);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_scope_says(
+    random: &mut Random,
+) -> package_words::install::ScopeSays {
+    package_words::install::ScopeSays {
+        title: make_in_packagewords_line(random),
+        scope: make_in_packagewords_line(random),
+        mark: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_scope_says(
+    out: &mut String,
+    from: &package_words::install::ScopeSays,
+) {
+    let package_words::install::ScopeSays {
+        title: its_title,
+        scope: its_scope,
+        mark: its_mark,
+    } = from;
+    out.push_str("ScopeSays(");
+    out.push_str("title=");
+    text_in_packagewords_line(out, its_title);
+    out.push_str(", scope=");
+    text_in_packagewords_line(out, its_scope);
+    out.push_str(", mark=");
+    match its_mark {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_notes_says(
+    random: &mut Random,
+) -> package_words::install::NotesSays {
+    package_words::install::NotesSays {
+        title: make_in_sentences_sentence(random),
+        by: make_in_sentences_sentence(random),
+        versions: random.some(|random| {
+            (
+                make_in_packagewords_line(random),
+                random.some(|random| make_in_install_prose(random)),
+            )
+        }),
+        missing: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_notes_says(
+    out: &mut String,
+    from: &package_words::install::NotesSays,
+) {
+    let package_words::install::NotesSays {
+        title: its_title,
+        by: its_by,
+        versions: its_versions,
+        missing: its_missing,
+    } = from;
+    out.push_str("NotesSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", by=");
+    text_in_sentences_sentence(out, its_by);
+    out.push_str(", versions=");
+    crate::examples::list(out, its_versions.iter(), |out, it| {
+        out.push('(');
+        text_in_packagewords_line(out, (&it.0));
+        out.push_str(", ");
+        crate::examples::list(out, (&it.1).iter(), |out, it| {
+            text_in_install_prose(out, it);
+        });
+        out.push(')');
+    });
+    out.push_str(", missing=");
+    match its_missing {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_section_says(
+    random: &mut Random,
+) -> package_words::install::SectionSays {
+    package_words::install::SectionSays {
+        title: make_in_packagewords_line(random),
+        packages: random.some(|random| make_in_sentences_sentence(random)),
+        text: make_in_install_prose(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_section_says(
+    out: &mut String,
+    from: &package_words::install::SectionSays,
+) {
+    let package_words::install::SectionSays {
+        title: its_title,
+        packages: its_packages,
+        text: its_text,
+    } = from;
+    out.push_str("SectionSays(");
+    out.push_str("title=");
+    text_in_packagewords_line(out, its_title);
+    out.push_str(", packages=");
+    crate::examples::list(out, its_packages.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", text=");
+    text_in_install_prose(out, its_text);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_sign_ins_says(
+    random: &mut Random,
+) -> package_words::install::SignInsSays {
+    package_words::install::SignInsSays {
+        title: make_in_sentences_sentence(random),
+        rows: random.some(|random| {
+            (
+                make_in_packagewords_line(random),
+                random.some(|random| make_in_sentences_sentence(random)),
+            )
+        }),
+        note: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_sign_ins_says(
+    out: &mut String,
+    from: &package_words::install::SignInsSays,
+) {
+    let package_words::install::SignInsSays {
+        title: its_title,
+        rows: its_rows,
+        note: its_note,
+    } = from;
+    out.push_str("SignInsSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        out.push('(');
+        text_in_packagewords_line(out, (&it.0));
+        out.push_str(", ");
+        crate::examples::list(out, (&it.1).iter(), |out, it| {
+            text_in_sentences_sentence(out, it);
+        });
+        out.push(')');
+    });
+    out.push_str(", note=");
+    text_in_sentences_sentence(out, its_note);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_choices_says(
+    random: &mut Random,
+) -> package_words::install::ChoicesSays {
+    package_words::install::ChoicesSays {
+        key: random.text(),
+        title: make_in_packagewords_line(random),
+        packages: random.some(|random| make_in_sentences_sentence(random)),
+        note: random.maybe(|random| make_in_packagewords_line(random)),
+        options: random.some(|random| make_in_packagewords_option_says(random)),
+        limit: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_packagewords_choices_says(
+    out: &mut String,
+    from: &package_words::install::ChoicesSays,
+) {
+    let package_words::install::ChoicesSays {
+        key: its_key,
+        title: its_title,
+        packages: its_packages,
+        note: its_note,
+        options: its_options,
+        limit: its_limit,
+    } = from;
+    out.push_str("ChoicesSays(");
+    out.push_str("key=");
+    out.push_str(its_key);
+    out.push_str(", title=");
+    text_in_packagewords_line(out, its_title);
+    out.push_str(", packages=");
+    crate::examples::list(out, its_packages.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", note=");
+    match its_note {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", options=");
+    crate::examples::list(out, its_options.iter(), |out, it| {
+        text_in_packagewords_option_says(out, it);
+    });
+    out.push_str(", limit=");
+    text_in_sentences_sentence(out, its_limit);
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_option_says(
+    random: &mut Random,
+) -> package_words::install::OptionSays {
+    package_words::install::OptionSays {
+        id: random.text(),
+        title: make_in_packagewords_line(random),
+        mark: random.maybe(|random| make_in_packagewords_line(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_option_says(
+    out: &mut String,
+    from: &package_words::install::OptionSays,
+) {
+    let package_words::install::OptionSays {
+        id: its_id,
+        title: its_title,
+        mark: its_mark,
+    } = from;
+    out.push_str("OptionSays(");
+    out.push_str("id=");
+    out.push_str(its_id);
+    out.push_str(", title=");
+    text_in_packagewords_line(out, its_title);
+    out.push_str(", mark=");
+    match its_mark {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_used_by_says(
+    random: &mut Random,
+) -> package_words::install::UsedBySays {
+    package_words::install::UsedBySays {
+        title: make_in_sentences_sentence(random),
+        fonsos: random.some(|random| (random.text(), make_in_packagewords_line(random))),
+        show_all: make_in_sentences_sentence(random),
+        note: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_used_by_says(
+    out: &mut String,
+    from: &package_words::install::UsedBySays,
+) {
+    let package_words::install::UsedBySays {
+        title: its_title,
+        fonsos: its_fonsos,
+        show_all: its_show_all,
+        note: its_note,
+    } = from;
+    out.push_str("UsedBySays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", fonsos=");
+    crate::examples::list(out, its_fonsos.iter(), |out, it| {
+        out.push('(');
+        out.push_str((&it.0));
+        out.push_str(", ");
+        text_in_packagewords_line(out, (&it.1));
+        out.push(')');
+    });
+    out.push_str(", showAll=");
+    text_in_sentences_sentence(out, its_show_all);
+    out.push_str(", note=");
+    match its_note {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_text_says(
+    random: &mut Random,
+) -> package_words::install::TextSays {
+    package_words::install::TextSays {
+        title: make_in_sentences_sentence(random),
+        package: make_in_packagewords_line(random),
+        state: random.maybe(|random| make_in_sentences_sentence(random)),
+        loaded: random.maybe(|random| make_in_sentences_sentence(random)),
+        try_again: random.maybe(|random| make_in_sentences_sentence(random)),
+        language: random.maybe(|random| make_in_packagewords_line(random)),
+        cut: random.maybe(|random| make_in_sentences_sentence(random)),
+        files_title: random.maybe(|random| make_in_sentences_sentence(random)),
+        files: random.some(|random| make_in_packagewords_file_says(random)),
+        used_by: random.maybe(|random| make_in_packagewords_used_by_says(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_text_says(
+    out: &mut String,
+    from: &package_words::install::TextSays,
+) {
+    let package_words::install::TextSays {
+        title: its_title,
+        package: its_package,
+        state: its_state,
+        loaded: its_loaded,
+        try_again: its_try_again,
+        language: its_language,
+        cut: its_cut,
+        files_title: its_files_title,
+        files: its_files,
+        used_by: its_used_by,
+    } = from;
+    out.push_str("TextSays(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", package=");
+    text_in_packagewords_line(out, its_package);
+    out.push_str(", state=");
+    match its_state {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", loaded=");
+    match its_loaded {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", tryAgain=");
+    match its_try_again {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", language=");
+    match its_language {
+        Some(it) => {
+            text_in_packagewords_line(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", cut=");
+    match its_cut {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", filesTitle=");
+    match its_files_title {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", files=");
+    crate::examples::list(out, its_files.iter(), |out, it| {
+        text_in_packagewords_file_says(out, it);
+    });
+    out.push_str(", usedBy=");
+    match its_used_by {
+        Some(it) => {
+            text_in_packagewords_used_by_says(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_packagewords_file_says(
+    random: &mut Random,
+) -> package_words::install::FileSays {
+    package_words::install::FileSays {
+        path: make_in_packagewords_line(random),
+        mark: make_in_sentences_sentence(random),
+        before: random.maybe(|random| make_in_packagewords_fact(random)),
+        after: random.maybe(|random| make_in_packagewords_fact(random)),
+        lines: random.maybe(|random| make_in_install_prose(random)),
+        no_lines: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_packagewords_file_says(
+    out: &mut String,
+    from: &package_words::install::FileSays,
+) {
+    let package_words::install::FileSays {
+        path: its_path,
+        mark: its_mark,
+        before: its_before,
+        after: its_after,
+        lines: its_lines,
+        no_lines: its_no_lines,
+    } = from;
+    out.push_str("FileSays(");
+    out.push_str("path=");
+    text_in_packagewords_line(out, its_path);
+    out.push_str(", mark=");
+    text_in_sentences_sentence(out, its_mark);
+    out.push_str(", before=");
+    match its_before {
+        Some(it) => {
+            text_in_packagewords_fact(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", after=");
+    match its_after {
+        Some(it) => {
+            text_in_packagewords_fact(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", lines=");
+    match its_lines {
+        Some(it) => {
+            text_in_install_prose(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", noLines=");
+    match its_no_lines {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
 pub(crate) fn make_in_features_connections_page(random: &mut Random) -> phone_all::ConnectionsPage {
     phone_all::ConnectionsPage {
         at: make_in_features_connections_at(random),
         list: (make_in_connections_list_page(random)).into(),
         one: random.maybe(|random| (make_in_connections_connection_page(random)).into()),
+        problem_explanation: random.maybe(|random| (make_in_causes_trouble(random)).into()),
+        change_explanation: random.maybe(|random| (make_in_causes_trouble(random)).into()),
+        draft_explanation: random.maybe(|random| (make_in_causes_trouble(random)).into()),
         tools: random.maybe(|random| (make_in_connections_tools_page(random)).into()),
         history: random.maybe(|random| (make_in_connections_history_page(random)).into()),
         draft: random.maybe(|random| (make_in_connections_draft_page(random)).into()),
+        only_here: random.maybe(|random| make_in_connections_only_here(random)),
+        rule_sheet: random.maybe(|random| (make_in_connections_rule_sheet(random)).into()),
+        cannot_sign: random.maybe(|random| make_in_approval_not_here(random)),
+        sharing: random.maybe(|random| make_in_connections_rule_sharing(random)),
         one_use: random.maybe(|random| (make_in_connections_use_page(random)).into()),
         is_changing: random.yes(),
         is_adding: random.yes(),
@@ -72176,9 +81710,16 @@ pub(crate) fn text_in_features_connections_page(
         at: its_at,
         list: its_list,
         one: its_one,
+        problem_explanation: its_problem_explanation,
+        change_explanation: its_change_explanation,
+        draft_explanation: its_draft_explanation,
         tools: its_tools,
         history: its_history,
         draft: its_draft,
+        only_here: its_only_here,
+        rule_sheet: its_rule_sheet,
+        cannot_sign: its_cannot_sign,
+        sharing: its_sharing,
         one_use: its_one_use,
         is_changing: its_is_changing,
         is_adding: its_is_adding,
@@ -72193,6 +81734,27 @@ pub(crate) fn text_in_features_connections_page(
     match its_one {
         Some(it) => {
             text_in_connections_connection_page(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", problemExplanation=");
+    match its_problem_explanation {
+        Some(it) => {
+            text_in_causes_trouble(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", changeExplanation=");
+    match its_change_explanation {
+        Some(it) => {
+            text_in_causes_trouble(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", draftExplanation=");
+    match its_draft_explanation {
+        Some(it) => {
+            text_in_causes_trouble(out, (&**it));
         }
         _ => out.push_str("null"),
     }
@@ -72214,6 +81776,34 @@ pub(crate) fn text_in_features_connections_page(
     match its_draft {
         Some(it) => {
             text_in_connections_draft_page(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", onlyHere=");
+    match its_only_here {
+        Some(it) => {
+            text_in_connections_only_here(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", ruleSheet=");
+    match its_rule_sheet {
+        Some(it) => {
+            text_in_connections_rule_sheet(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", cannotSign=");
+    match its_cannot_sign {
+        Some(it) => {
+            text_in_approval_not_here(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", sharing=");
+    match its_sharing {
+        Some(it) => {
+            text_in_connections_rule_sharing(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -72248,6 +81838,7 @@ pub(crate) fn keep_in_features_connections_page(
                 tools: new_tools,
                 history: new_history,
                 draft: new_draft,
+                rule_sheet: new_rule_sheet,
                 one_use: new_one_use,
                 faces: new_faces,
                 ..
@@ -72258,6 +81849,7 @@ pub(crate) fn keep_in_features_connections_page(
                 tools: last_tools,
                 history: last_history,
                 draft: last_draft,
+                rule_sheet: last_rule_sheet,
                 one_use: last_one_use,
                 faces: last_faces,
                 ..
@@ -72281,6 +81873,10 @@ pub(crate) fn keep_in_features_connections_page(
             }
             if random.yes() {
                 *new_draft = last_draft.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_rule_sheet = last_rule_sheet.clone();
             } else {
             }
             if random.yes() {
@@ -72554,8 +82150,12 @@ pub(crate) fn text_in_connections_start_error(
 }
 
 pub(crate) fn make_in_connections_note(random: &mut Random) -> phone_connections::Note {
-    match random.variant("phone_connections::Note", 2) {
-        0 => phone_connections::Note::NotAnswering {
+    match random.variant("phone_connections::Note", 3) {
+        0 => phone_connections::Note::GithubEnded {
+            computer: random.maybe(|random| (make_in_connections_computer_name(random)).into()),
+            explanation: make_in_sentences_sentence(random),
+        },
+        1 => phone_connections::Note::NotAnswering {
             computer: (make_in_connections_computer_name(random)).into(),
         },
         _ => phone_connections::Note::CantRead {
@@ -72566,6 +82166,22 @@ pub(crate) fn make_in_connections_note(random: &mut Random) -> phone_connections
 
 pub(crate) fn text_in_connections_note(out: &mut String, from: &phone_connections::Note) {
     match from {
+        phone_connections::Note::GithubEnded {
+            computer: its_computer,
+            explanation: its_explanation,
+        } => {
+            out.push_str("GithubEnded(");
+            out.push_str("computer=");
+            match its_computer {
+                Some(it) => {
+                    text_in_connections_computer_name(out, (&**it));
+                }
+                _ => out.push_str("null"),
+            }
+            out.push_str(", explanation=");
+            text_in_sentences_sentence(out, its_explanation);
+            out.push(')');
+        }
         phone_connections::Note::NotAnswering {
             computer: its_computer,
         } => {
@@ -74912,6 +84528,119 @@ pub(crate) fn text_in_connections_rule_sentence(
     out.push(')');
 }
 
+pub(crate) fn make_in_connections_only_here(random: &mut Random) -> phone_connections::OnlyHere {
+    phone_connections::OnlyHere {
+        from_ms: random.maybe(|random| random.number()),
+        was_shared: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_connections_only_here(out: &mut String, from: &phone_connections::OnlyHere) {
+    let phone_connections::OnlyHere {
+        from_ms: its_from_ms,
+        was_shared: its_was_shared,
+    } = from;
+    out.push_str("OnlyHere(");
+    out.push_str("fromMs=");
+    match its_from_ms {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", wasShared=");
+    let _ = write!(out, "{}", its_was_shared);
+    out.push(')');
+}
+
+pub(crate) fn make_in_connections_rule_sheet(random: &mut Random) -> phone_connections::RuleSheet {
+    phone_connections::RuleSheet {
+        sheet: make_in_permissions_sheet(random),
+        has_changed: random.yes(),
+        takes_a_tap: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_connections_rule_sheet(
+    out: &mut String,
+    from: &phone_connections::RuleSheet,
+) {
+    let phone_connections::RuleSheet {
+        sheet: its_sheet,
+        has_changed: its_has_changed,
+        takes_a_tap: its_takes_a_tap,
+    } = from;
+    out.push_str("RuleSheet(");
+    out.push_str("sheet=");
+    text_in_permissions_sheet(out, its_sheet);
+    out.push_str(", hasChanged=");
+    let _ = write!(out, "{}", its_has_changed);
+    out.push_str(", takesATap=");
+    let _ = write!(out, "{}", its_takes_a_tap);
+    out.push(')');
+}
+
+pub(crate) fn make_in_connections_rule_sharing(
+    random: &mut Random,
+) -> phone_connections::RuleSharing {
+    match random.variant("phone_connections::RuleSharing", 9) {
+        0 => phone_connections::RuleSharing::Outdated,
+        1 => phone_connections::RuleSharing::CantConfirm,
+        2 => phone_connections::RuleSharing::Adding,
+        3 => phone_connections::RuleSharing::AddNotKnown,
+        4 => phone_connections::RuleSharing::Publishing,
+        5 => phone_connections::RuleSharing::Published,
+        6 => phone_connections::RuleSharing::NotPublished {
+            code: random.maybe(|random| random.text()),
+        },
+        7 => phone_connections::RuleSharing::PublishNotSent,
+        _ => phone_connections::RuleSharing::PublishNotKnown,
+    }
+}
+
+pub(crate) fn text_in_connections_rule_sharing(
+    out: &mut String,
+    from: &phone_connections::RuleSharing,
+) {
+    match from {
+        phone_connections::RuleSharing::Outdated => {
+            out.push_str("Outdated");
+        }
+        phone_connections::RuleSharing::CantConfirm => {
+            out.push_str("CantConfirm");
+        }
+        phone_connections::RuleSharing::Adding => {
+            out.push_str("Adding");
+        }
+        phone_connections::RuleSharing::AddNotKnown => {
+            out.push_str("AddNotKnown");
+        }
+        phone_connections::RuleSharing::Publishing => {
+            out.push_str("Publishing");
+        }
+        phone_connections::RuleSharing::Published => {
+            out.push_str("Published");
+        }
+        phone_connections::RuleSharing::NotPublished { code: its_code } => {
+            out.push_str("NotPublished(");
+            out.push_str("code=");
+            match its_code {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_connections::RuleSharing::PublishNotSent => {
+            out.push_str("PublishNotSent");
+        }
+        phone_connections::RuleSharing::PublishNotKnown => {
+            out.push_str("PublishNotKnown");
+        }
+    }
+}
+
 pub(crate) fn make_in_connections_use_page(random: &mut Random) -> phone_connections::UsePage {
     phone_connections::UsePage {
         row: make_in_connections_use_row(random),
@@ -75084,6 +84813,12 @@ pub(crate) fn keep_in_features_recovery_page(
 ) {
     match (new, last) {
         (
+            phone_all::RecoveryPage::Card(new_card_page, ..),
+            phone_all::RecoveryPage::Card(last_card_page, ..),
+        ) => {
+            keep_in_features_card_page(random, new_card_page, last_card_page);
+        }
+        (
             phone_all::RecoveryPage::File(new_file_page, ..),
             phone_all::RecoveryPage::File(last_file_page, ..),
         ) => {
@@ -75127,6 +84862,18 @@ pub(crate) fn text_in_features_card_page(out: &mut String, from: &phone_all::Car
     out.push(')');
 }
 
+pub(crate) fn keep_in_features_card_page(
+    random: &mut Random,
+    new: &mut phone_all::CardPage,
+    last: &phone_all::CardPage,
+) {
+    match (new, last) {
+        (phone_all::CardPage { now: new_now, .. }, phone_all::CardPage { now: last_now, .. }) => {
+            keep_in_features_card_now(random, new_now, last_now);
+        }
+    }
+}
+
 pub(crate) fn make_in_features_card_now(random: &mut Random) -> phone_all::CardNow {
     match random.variant("phone_all::CardNow", 4) {
         0 => phone_all::CardNow::Reading,
@@ -75156,12 +84903,30 @@ pub(crate) fn text_in_features_card_now(out: &mut String, from: &phone_all::Card
     }
 }
 
+pub(crate) fn keep_in_features_card_now(
+    random: &mut Random,
+    new: &mut phone_all::CardNow,
+    last: &phone_all::CardNow,
+) {
+    match (new, last) {
+        (phone_all::CardNow::Is(new_making, ..), phone_all::CardNow::Is(last_making, ..)) => {
+            if random.yes() {
+                *new_making = last_making.clone();
+            } else {
+            }
+        }
+        #[allow(unreachable_patterns)]
+        _ => {}
+    }
+}
+
 pub(crate) fn make_in_features_making_now(random: &mut Random) -> phone_all::MakingNow {
     phone_all::MakingNow {
         page: make_in_recovery_page(random),
         short_key: random.maybe(|random| random.text()),
         passkey: random.maybe(|random| random.text()),
         remedy: random.maybe(|random| (make_computer_name(random)).into()),
+        explanation: random.maybe(|random| make_in_causes_trouble(random)),
     }
 }
 
@@ -75171,6 +84936,7 @@ pub(crate) fn text_in_features_making_now(out: &mut String, from: &phone_all::Ma
         short_key: its_short_key,
         passkey: its_passkey,
         remedy: its_remedy,
+        explanation: its_explanation,
     } = from;
     out.push_str("MakingNow(");
     out.push_str("page=");
@@ -75193,6 +84959,13 @@ pub(crate) fn text_in_features_making_now(out: &mut String, from: &phone_all::Ma
     match its_remedy {
         Some(it) => {
             text_computer_name(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", explanation=");
+    match its_explanation {
+        Some(it) => {
+            text_in_causes_trouble(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -77819,40 +87592,40 @@ pub(crate) fn text_in_worker_notice(out: &mut String, from: &phone_worker::Notic
 pub(crate) fn make_in_features_restore_page(random: &mut Random) -> phone_all::RestorePage {
     phone_all::RestorePage {
         computer: make_computer_key(random),
-        card: random.maybe(|random| (make_in_restore_card(random)).into()),
-        notice: random.maybe(|random| make_in_restore_notice(random)),
-        trouble: random.maybe(|random| (make_in_causes_trouble(random)).into()),
+        run: random.maybe(|random| (make_in_features_restore_run(random)).into()),
+        checklist: random.maybe(|random| (make_in_features_restore_checklist(random)).into()),
+        notice: random.maybe(|random| (make_in_features_restore_notice(random)).into()),
     }
 }
 
 pub(crate) fn text_in_features_restore_page(out: &mut String, from: &phone_all::RestorePage) {
     let phone_all::RestorePage {
         computer: its_computer,
-        card: its_card,
+        run: its_run,
+        checklist: its_checklist,
         notice: its_notice,
-        trouble: its_trouble,
     } = from;
     out.push_str("RestorePage(");
     out.push_str("computer=");
     text_computer_key(out, its_computer);
-    out.push_str(", card=");
-    match its_card {
+    out.push_str(", run=");
+    match its_run {
         Some(it) => {
-            text_in_restore_card(out, (&**it));
+            text_in_features_restore_run(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", checklist=");
+    match its_checklist {
+        Some(it) => {
+            text_in_features_restore_checklist(out, (&**it));
         }
         _ => out.push_str("null"),
     }
     out.push_str(", notice=");
     match its_notice {
         Some(it) => {
-            text_in_restore_notice(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", trouble=");
-    match its_trouble {
-        Some(it) => {
-            text_in_causes_trouble(out, (&**it));
+            text_in_features_restore_notice(out, (&**it));
         }
         _ => out.push_str("null"),
     }
@@ -77867,289 +87640,623 @@ pub(crate) fn keep_in_features_restore_page(
     match (new, last) {
         (
             phone_all::RestorePage {
-                card: new_card,
-                trouble: new_trouble,
+                run: new_run,
+                checklist: new_checklist,
+                notice: new_notice,
                 ..
             },
             phone_all::RestorePage {
-                card: last_card,
-                trouble: last_trouble,
+                run: last_run,
+                checklist: last_checklist,
+                notice: last_notice,
                 ..
             },
         ) => {
             if random.yes() {
-                *new_card = last_card.clone();
+                *new_run = last_run.clone();
             } else {
             }
             if random.yes() {
-                *new_trouble = last_trouble.clone();
+                *new_checklist = last_checklist.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_notice = last_notice.clone();
             } else {
             }
         }
     }
 }
 
-pub(crate) fn make_in_restore_card(random: &mut Random) -> phone_restore::Card {
-    phone_restore::Card {
-        run: random.maybe(|random| make_in_restore_run(random)),
-        todo: random.some(|random| make_in_restore_task(random)),
+pub(crate) fn make_in_features_restore_run(random: &mut Random) -> phone_all::RestoreRun {
+    phone_all::RestoreRun {
+        id: random.maybe(|random| random.text()),
+        heading: make_in_sentences_sentence(random),
+        phase: random.maybe(|random| make_in_sentences_sentence(random)),
+        progress: random.maybe(|random| make_in_features_restore_progress(random)),
+        causes: random.some(|random| make_in_features_restore_cause(random)),
+        unchanged: random.maybe(|random| make_in_sentences_sentence(random)),
+        lost_removed: random.maybe(|random| make_in_sentences_sentence(random)),
+        continuation: random.maybe(|random| make_in_sentences_sentence(random)),
+        is_unfinished: random.yes(),
+        chats: random.maybe(|random| make_in_sentences_sentence(random)),
+        parts: random.some(|random| make_in_features_restore_part(random)),
     }
 }
 
-pub(crate) fn text_in_restore_card(out: &mut String, from: &phone_restore::Card) {
-    let phone_restore::Card {
-        run: its_run,
-        todo: its_todo,
-    } = from;
-    out.push_str("Card(");
-    out.push_str("run=");
-    match its_run {
-        Some(it) => {
-            text_in_restore_run(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", todo=");
-    crate::examples::list(out, its_todo.iter(), |out, it| {
-        text_in_restore_task(out, it);
-    });
-    out.push(')');
-}
-
-pub(crate) fn make_in_restore_run(random: &mut Random) -> phone_restore::Run {
-    phone_restore::Run {
-        state: random.maybe(|random| make_in_restore_state(random)),
-        phase: random.maybe(|random| make_in_restore_phase(random)),
-        step_part: random.maybe(|random| random.text()),
-        undoing: random.maybe(|random| random.yes()),
-        bytes: random.maybe(|random| make_in_restore_bytes(random)),
-        alive: random.maybe(|random| random.yes()),
-        changed: random.maybe(|random| random.yes()),
-        lost_removed: random.maybe(|random| random.yes()),
-        lost_name: random.maybe(|random| random.text()),
-        lost_this_computer: random.maybe(|random| random.yes()),
-        parts: random.some(|random| make_in_restore_part(random)),
-        trouble: random.maybe(|random| make_in_causes_trouble(random)),
-    }
-}
-
-pub(crate) fn text_in_restore_run(out: &mut String, from: &phone_restore::Run) {
-    let phone_restore::Run {
-        state: its_state,
+pub(crate) fn text_in_features_restore_run(out: &mut String, from: &phone_all::RestoreRun) {
+    let phone_all::RestoreRun {
+        id: its_id,
+        heading: its_heading,
         phase: its_phase,
-        step_part: its_step_part,
-        undoing: its_undoing,
-        bytes: its_bytes,
-        alive: its_alive,
-        changed: its_changed,
+        progress: its_progress,
+        causes: its_causes,
+        unchanged: its_unchanged,
         lost_removed: its_lost_removed,
-        lost_name: its_lost_name,
-        lost_this_computer: its_lost_this_computer,
+        continuation: its_continuation,
+        is_unfinished: its_is_unfinished,
+        chats: its_chats,
         parts: its_parts,
-        trouble: its_trouble,
     } = from;
-    out.push_str("Run(");
-    out.push_str("state=");
-    match its_state {
-        Some(it) => {
-            text_in_restore_state(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", phase=");
-    match its_phase {
-        Some(it) => {
-            text_in_restore_phase(out, it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", stepPart=");
-    match its_step_part {
+    out.push_str("RestoreRun(");
+    out.push_str("id=");
+    match its_id {
         Some(it) => {
             out.push_str(it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", undoing=");
-    match its_undoing {
+    out.push_str(", heading=");
+    text_in_sentences_sentence(out, its_heading);
+    out.push_str(", phase=");
+    match its_phase {
         Some(it) => {
-            let _ = write!(out, "{}", it);
+            text_in_sentences_sentence(out, it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", bytes=");
-    match its_bytes {
+    out.push_str(", progress=");
+    match its_progress {
         Some(it) => {
-            text_in_restore_bytes(out, it);
+            text_in_features_restore_progress(out, it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", alive=");
-    match its_alive {
+    out.push_str(", causes=");
+    crate::examples::list(out, its_causes.iter(), |out, it| {
+        text_in_features_restore_cause(out, it);
+    });
+    out.push_str(", unchanged=");
+    match its_unchanged {
         Some(it) => {
-            let _ = write!(out, "{}", it);
-        }
-        _ => out.push_str("null"),
-    }
-    out.push_str(", changed=");
-    match its_changed {
-        Some(it) => {
-            let _ = write!(out, "{}", it);
+            text_in_sentences_sentence(out, it);
         }
         _ => out.push_str("null"),
     }
     out.push_str(", lostRemoved=");
     match its_lost_removed {
         Some(it) => {
-            let _ = write!(out, "{}", it);
+            text_in_sentences_sentence(out, it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", lostName=");
-    match its_lost_name {
+    out.push_str(", continuation=");
+    match its_continuation {
         Some(it) => {
-            out.push_str(it);
+            text_in_sentences_sentence(out, it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", lostThisComputer=");
-    match its_lost_this_computer {
+    out.push_str(", isUnfinished=");
+    let _ = write!(out, "{}", its_is_unfinished);
+    out.push_str(", chats=");
+    match its_chats {
         Some(it) => {
-            let _ = write!(out, "{}", it);
+            text_in_sentences_sentence(out, it);
         }
         _ => out.push_str("null"),
     }
     out.push_str(", parts=");
     crate::examples::list(out, its_parts.iter(), |out, it| {
-        text_in_restore_part(out, it);
+        text_in_features_restore_part(out, it);
     });
-    out.push_str(", trouble=");
-    match its_trouble {
-        Some(it) => {
-            text_in_causes_trouble(out, it);
-        }
-        _ => out.push_str("null"),
-    }
     out.push(')');
 }
 
-pub(crate) fn make_in_restore_state(random: &mut Random) -> phone_restore::State {
-    match random.variant("phone_restore::State", 7) {
-        0 => phone_restore::State::Running,
-        1 => phone_restore::State::Stopped,
-        2 => phone_restore::State::Partial,
-        3 => phone_restore::State::Done,
-        4 => phone_restore::State::Undone,
-        5 => phone_restore::State::Expired,
-        _ => phone_restore::State::Other,
-    }
-}
-
-pub(crate) fn text_in_restore_state(out: &mut String, from: &phone_restore::State) {
-    match from {
-        phone_restore::State::Running => {
-            out.push_str("Running");
-        }
-        phone_restore::State::Stopped => {
-            out.push_str("Stopped");
-        }
-        phone_restore::State::Partial => {
-            out.push_str("Partial");
-        }
-        phone_restore::State::Done => {
-            out.push_str("Done");
-        }
-        phone_restore::State::Undone => {
-            out.push_str("Undone");
-        }
-        phone_restore::State::Expired => {
-            out.push_str("Expired");
-        }
-        phone_restore::State::Other => {
-            out.push_str("Other");
-        }
-    }
-}
-
-pub(crate) fn make_in_restore_phase(random: &mut Random) -> phone_restore::Phase {
-    match random.variant("phone_restore::Phase", 7) {
-        0 => phone_restore::Phase::Here,
-        1 => phone_restore::Phase::Prepare,
-        2 => phone_restore::Phase::Check,
-        3 => phone_restore::Phase::Place,
-        4 => phone_restore::Phase::Start,
-        5 => phone_restore::Phase::Undo,
-        _ => phone_restore::Phase::Other,
-    }
-}
-
-pub(crate) fn text_in_restore_phase(out: &mut String, from: &phone_restore::Phase) {
-    match from {
-        phone_restore::Phase::Here => {
-            out.push_str("Here");
-        }
-        phone_restore::Phase::Prepare => {
-            out.push_str("Prepare");
-        }
-        phone_restore::Phase::Check => {
-            out.push_str("Check");
-        }
-        phone_restore::Phase::Place => {
-            out.push_str("Place");
-        }
-        phone_restore::Phase::Start => {
-            out.push_str("Start");
-        }
-        phone_restore::Phase::Undo => {
-            out.push_str("Undo");
-        }
-        phone_restore::Phase::Other => {
-            out.push_str("Other");
-        }
-    }
-}
-
-pub(crate) fn make_in_restore_bytes(random: &mut Random) -> phone_restore::Bytes {
-    phone_restore::Bytes {
+pub(crate) fn make_in_features_restore_progress(random: &mut Random) -> phone_all::RestoreProgress {
+    phone_all::RestoreProgress {
+        text: make_in_sentences_sentence(random),
         done: random.number(),
         total: random.number(),
     }
 }
 
-pub(crate) fn text_in_restore_bytes(out: &mut String, from: &phone_restore::Bytes) {
-    let phone_restore::Bytes {
+pub(crate) fn text_in_features_restore_progress(
+    out: &mut String,
+    from: &phone_all::RestoreProgress,
+) {
+    let phone_all::RestoreProgress {
+        text: its_text,
         done: its_done,
         total: its_total,
     } = from;
-    out.push_str("Bytes(");
-    out.push_str("done=");
+    out.push_str("RestoreProgress(");
+    out.push_str("text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", done=");
     let _ = write!(out, "{}", its_done);
     out.push_str(", total=");
     let _ = write!(out, "{}", its_total);
     out.push(')');
 }
 
-pub(crate) fn make_in_restore_part(random: &mut Random) -> phone_restore::Part {
-    phone_restore::Part {
-        id: random.maybe(|random| random.text()),
-        name: random.maybe(|random| random.text()),
-        state: random.maybe(|random| make_in_restore_part_state(random)),
-        trouble: random.maybe(|random| make_in_causes_trouble(random)),
+pub(crate) fn make_in_features_restore_cause(random: &mut Random) -> phone_all::RestoreCause {
+    phone_all::RestoreCause {
+        text: make_in_sentences_sentence(random),
+        advice: random.maybe(|random| make_in_sentences_sentence(random)),
+        step: random.maybe(|random| make_in_causes_leads(random)),
     }
 }
 
-pub(crate) fn text_in_restore_part(out: &mut String, from: &phone_restore::Part) {
-    let phone_restore::Part {
-        id: its_id,
+pub(crate) fn text_in_features_restore_cause(out: &mut String, from: &phone_all::RestoreCause) {
+    let phone_all::RestoreCause {
+        text: its_text,
+        advice: its_advice,
+        step: its_step,
+    } = from;
+    out.push_str("RestoreCause(");
+    out.push_str("text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", advice=");
+    match its_advice {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", step=");
+    match its_step {
+        Some(it) => {
+            text_in_causes_leads(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_restore_part(random: &mut Random) -> phone_all::RestorePart {
+    phone_all::RestorePart {
+        name: make_in_sentences_sentence(random),
+        state: random.maybe(|random| make_in_sentences_sentence(random)),
+        is_back: random.yes(),
+        progress: random.maybe(|random| make_in_features_restore_progress(random)),
+        causes: random.some(|random| make_in_features_restore_cause(random)),
+    }
+}
+
+pub(crate) fn text_in_features_restore_part(out: &mut String, from: &phone_all::RestorePart) {
+    let phone_all::RestorePart {
         name: its_name,
         state: its_state,
-        trouble: its_trouble,
+        is_back: its_is_back,
+        progress: its_progress,
+        causes: its_causes,
     } = from;
-    out.push_str("Part(");
+    out.push_str("RestorePart(");
+    out.push_str("name=");
+    text_in_sentences_sentence(out, its_name);
+    out.push_str(", state=");
+    match its_state {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", isBack=");
+    let _ = write!(out, "{}", its_is_back);
+    out.push_str(", progress=");
+    match its_progress {
+        Some(it) => {
+            text_in_features_restore_progress(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", causes=");
+    crate::examples::list(out, its_causes.iter(), |out, it| {
+        text_in_features_restore_cause(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_restore_checklist(
+    random: &mut Random,
+) -> phone_all::RestoreChecklist {
+    phone_all::RestoreChecklist {
+        run: random.maybe(|random| random.text()),
+        heading: make_in_sentences_sentence(random),
+        rows: random.some(|random| make_in_features_restore_task(random)),
+    }
+}
+
+pub(crate) fn text_in_features_restore_checklist(
+    out: &mut String,
+    from: &phone_all::RestoreChecklist,
+) {
+    let phone_all::RestoreChecklist {
+        run: its_run,
+        heading: its_heading,
+        rows: its_rows,
+    } = from;
+    out.push_str("RestoreChecklist(");
+    out.push_str("run=");
+    match its_run {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", heading=");
+    text_in_sentences_sentence(out, its_heading);
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_features_restore_task(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_restore_task(random: &mut Random) -> phone_all::RestoreTask {
+    phone_all::RestoreTask {
+        id: random.maybe(|random| random.text()),
+        can_tick: random.yes(),
+        done: random.maybe(|random| random.yes()),
+        pending: random.yes(),
+        causes: random.some(|random| make_in_features_restore_cause(random)),
+    }
+}
+
+pub(crate) fn text_in_features_restore_task(out: &mut String, from: &phone_all::RestoreTask) {
+    let phone_all::RestoreTask {
+        id: its_id,
+        can_tick: its_can_tick,
+        done: its_done,
+        pending: its_pending,
+        causes: its_causes,
+    } = from;
+    out.push_str("RestoreTask(");
     out.push_str("id=");
     match its_id {
         Some(it) => {
             out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", canTick=");
+    let _ = write!(out, "{}", its_can_tick);
+    out.push_str(", done=");
+    match its_done {
+        Some(it) => {
+            let _ = write!(out, "{}", it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", pending=");
+    let _ = write!(out, "{}", its_pending);
+    out.push_str(", causes=");
+    crate::examples::list(out, its_causes.iter(), |out, it| {
+        text_in_features_restore_cause(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_restore_notice(random: &mut Random) -> phone_all::RestoreNotice {
+    phone_all::RestoreNotice {
+        text: make_in_sentences_sentence(random),
+        causes: random.some(|random| make_in_features_restore_cause(random)),
+    }
+}
+
+pub(crate) fn text_in_features_restore_notice(out: &mut String, from: &phone_all::RestoreNotice) {
+    let phone_all::RestoreNotice {
+        text: its_text,
+        causes: its_causes,
+    } = from;
+    out.push_str("RestoreNotice(");
+    out.push_str("text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", causes=");
+    crate::examples::list(out, its_causes.iter(), |out, it| {
+        text_in_features_restore_cause(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_computer_devices_page(
+    random: &mut Random,
+) -> phone_all::ComputerDevicesPage {
+    phone_all::ComputerDevicesPage {
+        computer: make_computer_key(random),
+        status: make_in_features_devices_status(random),
+        section: random.maybe(|random| (make_in_features_devices_section(random)).into()),
+        approval_key: random.maybe(|random| (make_in_features_approval_key_card(random)).into()),
+        busy: random.yes(),
+        confirmation: random.maybe(|random| make_in_features_devices_confirmation(random)),
+        outcome: random.maybe(|random| make_in_features_devices_outcome(random)),
+    }
+}
+
+pub(crate) fn text_in_features_computer_devices_page(
+    out: &mut String,
+    from: &phone_all::ComputerDevicesPage,
+) {
+    let phone_all::ComputerDevicesPage {
+        computer: its_computer,
+        status: its_status,
+        section: its_section,
+        approval_key: its_approval_key,
+        busy: its_busy,
+        confirmation: its_confirmation,
+        outcome: its_outcome,
+    } = from;
+    out.push_str("ComputerDevicesPage(");
+    out.push_str("computer=");
+    text_computer_key(out, its_computer);
+    out.push_str(", status=");
+    text_in_features_devices_status(out, its_status);
+    out.push_str(", section=");
+    match its_section {
+        Some(it) => {
+            text_in_features_devices_section(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", approvalKey=");
+    match its_approval_key {
+        Some(it) => {
+            text_in_features_approval_key_card(out, (&**it));
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", busy=");
+    let _ = write!(out, "{}", its_busy);
+    out.push_str(", confirmation=");
+    match its_confirmation {
+        Some(it) => {
+            text_in_features_devices_confirmation(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", outcome=");
+    match its_outcome {
+        Some(it) => {
+            text_in_features_devices_outcome(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn keep_in_features_computer_devices_page(
+    random: &mut Random,
+    new: &mut phone_all::ComputerDevicesPage,
+    last: &phone_all::ComputerDevicesPage,
+) {
+    match (new, last) {
+        (
+            phone_all::ComputerDevicesPage {
+                section: new_section,
+                approval_key: new_approval_key,
+                ..
+            },
+            phone_all::ComputerDevicesPage {
+                section: last_section,
+                approval_key: last_approval_key,
+                ..
+            },
+        ) => {
+            if random.yes() {
+                *new_section = last_section.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_approval_key = last_approval_key.clone();
+            } else {
+            }
+        }
+    }
+}
+
+pub(crate) fn make_in_features_devices_status(random: &mut Random) -> phone_all::DevicesStatus {
+    match random.variant("phone_all::DevicesStatus", 3) {
+        0 => phone_all::DevicesStatus::Waiting(make_in_features_devices_blocked(random)),
+        1 => phone_all::DevicesStatus::Unsupported,
+        _ => phone_all::DevicesStatus::Current,
+    }
+}
+
+pub(crate) fn text_in_features_devices_status(out: &mut String, from: &phone_all::DevicesStatus) {
+    match from {
+        phone_all::DevicesStatus::Waiting(its_devices_blocked) => {
+            out.push_str("Waiting(");
+            out.push_str("devicesBlocked=");
+            text_in_features_devices_blocked(out, its_devices_blocked);
+            out.push(')');
+        }
+        phone_all::DevicesStatus::Unsupported => {
+            out.push_str("Unsupported");
+        }
+        phone_all::DevicesStatus::Current => {
+            out.push_str("Current");
+        }
+    }
+}
+
+pub(crate) fn make_in_features_devices_blocked(random: &mut Random) -> phone_all::DevicesBlocked {
+    match random.variant("phone_all::DevicesBlocked", 10) {
+        0 => phone_all::DevicesBlocked::Offline,
+        1 => phone_all::DevicesBlocked::NoPhoneProof,
+        2 => phone_all::DevicesBlocked::Identity,
+        3 => phone_all::DevicesBlocked::NoReading,
+        4 => phone_all::DevicesBlocked::MissingOperation,
+        5 => phone_all::DevicesBlocked::Offer(make_in_features_devices_offer(random)),
+        6 => phone_all::DevicesBlocked::NoApprovalKey,
+        7 => phone_all::DevicesBlocked::Busy,
+        8 => phone_all::DevicesBlocked::RefreshNeedsCheck,
+        _ => phone_all::DevicesBlocked::Unsettled,
+    }
+}
+
+pub(crate) fn text_in_features_devices_blocked(out: &mut String, from: &phone_all::DevicesBlocked) {
+    match from {
+        phone_all::DevicesBlocked::Offline => {
+            out.push_str("Offline");
+        }
+        phone_all::DevicesBlocked::NoPhoneProof => {
+            out.push_str("NoPhoneProof");
+        }
+        phone_all::DevicesBlocked::Identity => {
+            out.push_str("Identity");
+        }
+        phone_all::DevicesBlocked::NoReading => {
+            out.push_str("NoReading");
+        }
+        phone_all::DevicesBlocked::MissingOperation => {
+            out.push_str("MissingOperation");
+        }
+        phone_all::DevicesBlocked::Offer(its_devices_offer) => {
+            out.push_str("Offer(");
+            out.push_str("devicesOffer=");
+            text_in_features_devices_offer(out, its_devices_offer);
+            out.push(')');
+        }
+        phone_all::DevicesBlocked::NoApprovalKey => {
+            out.push_str("NoApprovalKey");
+        }
+        phone_all::DevicesBlocked::Busy => {
+            out.push_str("Busy");
+        }
+        phone_all::DevicesBlocked::RefreshNeedsCheck => {
+            out.push_str("RefreshNeedsCheck");
+        }
+        phone_all::DevicesBlocked::Unsettled => {
+            out.push_str("Unsettled");
+        }
+    }
+}
+
+pub(crate) fn make_in_features_devices_offer(random: &mut Random) -> phone_all::DevicesOffer {
+    match random.variant("phone_all::DevicesOffer", 6) {
+        0 => phone_all::DevicesOffer::Yes,
+        1 => phone_all::DevicesOffer::Check,
+        2 => phone_all::DevicesOffer::ThisPhone,
+        3 => phone_all::DevicesOffer::NotSignedIn,
+        4 => phone_all::DevicesOffer::Unavailable,
+        _ => phone_all::DevicesOffer::Unknown,
+    }
+}
+
+pub(crate) fn text_in_features_devices_offer(out: &mut String, from: &phone_all::DevicesOffer) {
+    match from {
+        phone_all::DevicesOffer::Yes => {
+            out.push_str("Yes");
+        }
+        phone_all::DevicesOffer::Check => {
+            out.push_str("Check");
+        }
+        phone_all::DevicesOffer::ThisPhone => {
+            out.push_str("ThisPhone");
+        }
+        phone_all::DevicesOffer::NotSignedIn => {
+            out.push_str("NotSignedIn");
+        }
+        phone_all::DevicesOffer::Unavailable => {
+            out.push_str("Unavailable");
+        }
+        phone_all::DevicesOffer::Unknown => {
+            out.push_str("Unknown");
+        }
+    }
+}
+
+pub(crate) fn make_in_features_devices_section(random: &mut Random) -> phone_all::DevicesSection {
+    phone_all::DevicesSection {
+        title: make_in_sentences_sentence(random),
+        rename: random.maybe(|random| make_in_features_devices_rename(random)),
+        rows: random.some(|random| make_in_features_devices_row(random)),
+        links: random.some(|random| make_in_features_devices_link(random)),
+        lines: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_features_devices_section(out: &mut String, from: &phone_all::DevicesSection) {
+    let phone_all::DevicesSection {
+        title: its_title,
+        rename: its_rename,
+        rows: its_rows,
+        links: its_links,
+        lines: its_lines,
+    } = from;
+    out.push_str("DevicesSection(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", rename=");
+    match its_rename {
+        Some(it) => {
+            text_in_features_devices_rename(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_features_devices_row(out, it);
+    });
+    out.push_str(", links=");
+    crate::examples::list(out, its_links.iter(), |out, it| {
+        text_in_features_devices_link(out, it);
+    });
+    out.push_str(", lines=");
+    crate::examples::list(out, its_lines.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_devices_rename(random: &mut Random) -> phone_all::DevicesRename {
+    phone_all::DevicesRename {
+        label: make_in_sentences_sentence(random),
+        main: random.maybe(|random| make_in_sentences_sentence(random)),
+        name: random.maybe(|random| random.text()),
+        no_name: make_in_sentences_sentence(random),
+        button: random.maybe(|random| make_in_features_devices_button(random)),
+        why: random.maybe(|random| make_in_sentences_sentence(random)),
+        blocked: random.maybe(|random| make_in_features_devices_blocked(random)),
+        ask: make_in_sentences_sentence(random),
+        text: make_in_sentences_sentence(random),
+        save: make_in_sentences_sentence(random),
+        cancel: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_features_devices_rename(out: &mut String, from: &phone_all::DevicesRename) {
+    let phone_all::DevicesRename {
+        label: its_label,
+        main: its_main,
+        name: its_name,
+        no_name: its_no_name,
+        button: its_button,
+        why: its_why,
+        blocked: its_blocked,
+        ask: its_ask,
+        text: its_text,
+        save: its_save,
+        cancel: its_cancel,
+    } = from;
+    out.push_str("DevicesRename(");
+    out.push_str("label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", main=");
+    match its_main {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
         }
         _ => out.push_str("null"),
     }
@@ -78160,136 +88267,2460 @@ pub(crate) fn text_in_restore_part(out: &mut String, from: &phone_restore::Part)
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", state=");
-    match its_state {
+    out.push_str(", noName=");
+    text_in_sentences_sentence(out, its_no_name);
+    out.push_str(", button=");
+    match its_button {
         Some(it) => {
-            text_in_restore_part_state(out, it);
+            text_in_features_devices_button(out, it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", trouble=");
-    match its_trouble {
+    out.push_str(", why=");
+    match its_why {
         Some(it) => {
-            text_in_causes_trouble(out, it);
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", blocked=");
+    match its_blocked {
+        Some(it) => {
+            text_in_features_devices_blocked(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", ask=");
+    text_in_sentences_sentence(out, its_ask);
+    out.push_str(", text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", save=");
+    text_in_sentences_sentence(out, its_save);
+    out.push_str(", cancel=");
+    text_in_sentences_sentence(out, its_cancel);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_devices_button(random: &mut Random) -> phone_all::DevicesButton {
+    phone_all::DevicesButton {
+        label: make_in_sentences_sentence(random),
+        handle: random.maybe(|random| (random.number() as u64)),
+    }
+}
+
+pub(crate) fn text_in_features_devices_button(out: &mut String, from: &phone_all::DevicesButton) {
+    let phone_all::DevicesButton {
+        label: its_label,
+        handle: its_handle,
+    } = from;
+    out.push_str("DevicesButton(");
+    out.push_str("label=");
+    text_in_sentences_sentence(out, its_label);
+    out.push_str(", handle=");
+    match its_handle {
+        Some(it) => {
+            let _ = write!(out, "{}", *it as i64);
         }
         _ => out.push_str("null"),
     }
     out.push(')');
 }
 
-pub(crate) fn make_in_restore_part_state(random: &mut Random) -> phone_restore::PartState {
-    match random.variant("phone_restore::PartState", 9) {
-        0 => phone_restore::PartState::Waiting,
-        1 => phone_restore::PartState::Held,
-        2 => phone_restore::PartState::Preparing,
-        3 => phone_restore::PartState::Prepared,
-        4 => phone_restore::PartState::Placing,
-        5 => phone_restore::PartState::Back,
-        6 => phone_restore::PartState::LeftOut,
-        7 => phone_restore::PartState::AsBefore,
-        _ => phone_restore::PartState::Other,
+pub(crate) fn make_in_features_devices_row(random: &mut Random) -> phone_all::DevicesRow {
+    phone_all::DevicesRow {
+        fingerprint: random.text(),
+        duplicate_name: random.yes(),
+        icon: make_in_features_devices_icon(random),
+        name: make_in_sentences_sentence(random),
+        details: random.some(|random| make_in_sentences_sentence(random)),
+        button: random.maybe(|random| make_in_features_devices_button(random)),
+        why: random.maybe(|random| make_in_sentences_sentence(random)),
+        blocked: random.maybe(|random| make_in_features_devices_blocked(random)),
     }
 }
 
-pub(crate) fn text_in_restore_part_state(out: &mut String, from: &phone_restore::PartState) {
-    match from {
-        phone_restore::PartState::Waiting => {
-            out.push_str("Waiting");
-        }
-        phone_restore::PartState::Held => {
-            out.push_str("Held");
-        }
-        phone_restore::PartState::Preparing => {
-            out.push_str("Preparing");
-        }
-        phone_restore::PartState::Prepared => {
-            out.push_str("Prepared");
-        }
-        phone_restore::PartState::Placing => {
-            out.push_str("Placing");
-        }
-        phone_restore::PartState::Back => {
-            out.push_str("Back");
-        }
-        phone_restore::PartState::LeftOut => {
-            out.push_str("LeftOut");
-        }
-        phone_restore::PartState::AsBefore => {
-            out.push_str("AsBefore");
-        }
-        phone_restore::PartState::Other => {
-            out.push_str("Other");
-        }
-    }
-}
-
-pub(crate) fn make_in_restore_task(random: &mut Random) -> phone_restore::Task {
-    phone_restore::Task {
-        id: random.maybe(|random| random.text()),
-        done: random.maybe(|random| random.yes()),
-        pending: random.yes(),
-        cause: random.maybe(|random| make_in_causes_trouble(random)),
-    }
-}
-
-pub(crate) fn text_in_restore_task(out: &mut String, from: &phone_restore::Task) {
-    let phone_restore::Task {
-        id: its_id,
-        done: its_done,
-        pending: its_pending,
-        cause: its_cause,
+pub(crate) fn text_in_features_devices_row(out: &mut String, from: &phone_all::DevicesRow) {
+    let phone_all::DevicesRow {
+        fingerprint: its_fingerprint,
+        duplicate_name: its_duplicate_name,
+        icon: its_icon,
+        name: its_name,
+        details: its_details,
+        button: its_button,
+        why: its_why,
+        blocked: its_blocked,
     } = from;
-    out.push_str("Task(");
-    out.push_str("id=");
-    match its_id {
+    out.push_str("DevicesRow(");
+    out.push_str("fingerprint=");
+    out.push_str(its_fingerprint);
+    out.push_str(", duplicateName=");
+    let _ = write!(out, "{}", its_duplicate_name);
+    out.push_str(", icon=");
+    text_in_features_devices_icon(out, its_icon);
+    out.push_str(", name=");
+    text_in_sentences_sentence(out, its_name);
+    out.push_str(", details=");
+    crate::examples::list(out, its_details.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", button=");
+    match its_button {
+        Some(it) => {
+            text_in_features_devices_button(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", why=");
+    match its_why {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", blocked=");
+    match its_blocked {
+        Some(it) => {
+            text_in_features_devices_blocked(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_devices_icon(random: &mut Random) -> phone_all::DevicesIcon {
+    match random.variant("phone_all::DevicesIcon", 3) {
+        0 => phone_all::DevicesIcon::Computer,
+        1 => phone_all::DevicesIcon::Phone,
+        _ => phone_all::DevicesIcon::Unknown,
+    }
+}
+
+pub(crate) fn text_in_features_devices_icon(out: &mut String, from: &phone_all::DevicesIcon) {
+    match from {
+        phone_all::DevicesIcon::Computer => {
+            out.push_str("Computer");
+        }
+        phone_all::DevicesIcon::Phone => {
+            out.push_str("Phone");
+        }
+        phone_all::DevicesIcon::Unknown => {
+            out.push_str("Unknown");
+        }
+    }
+}
+
+pub(crate) fn make_in_features_devices_link(random: &mut Random) -> phone_all::DevicesLink {
+    phone_all::DevicesLink {
+        left: random.text(),
+        right: random.text(),
+        text: make_in_sentences_sentence(random),
+        button: random.maybe(|random| make_in_features_devices_button(random)),
+        why: random.maybe(|random| make_in_sentences_sentence(random)),
+        blocked: random.maybe(|random| make_in_features_devices_blocked(random)),
+    }
+}
+
+pub(crate) fn text_in_features_devices_link(out: &mut String, from: &phone_all::DevicesLink) {
+    let phone_all::DevicesLink {
+        left: its_left,
+        right: its_right,
+        text: its_text,
+        button: its_button,
+        why: its_why,
+        blocked: its_blocked,
+    } = from;
+    out.push_str("DevicesLink(");
+    out.push_str("left=");
+    out.push_str(its_left);
+    out.push_str(", right=");
+    out.push_str(its_right);
+    out.push_str(", text=");
+    text_in_sentences_sentence(out, its_text);
+    out.push_str(", button=");
+    match its_button {
+        Some(it) => {
+            text_in_features_devices_button(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", why=");
+    match its_why {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", blocked=");
+    match its_blocked {
+        Some(it) => {
+            text_in_features_devices_blocked(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_approval_key_card(
+    random: &mut Random,
+) -> phone_all::ApprovalKeyCard {
+    phone_all::ApprovalKeyCard {
+        can_press: random.yes(),
+        is_under_way: random.yes(),
+        words: make_in_approvalwords_ask_again_words(random),
+    }
+}
+
+pub(crate) fn text_in_features_approval_key_card(
+    out: &mut String,
+    from: &phone_all::ApprovalKeyCard,
+) {
+    let phone_all::ApprovalKeyCard {
+        can_press: its_can_press,
+        is_under_way: its_is_under_way,
+        words: its_words,
+    } = from;
+    out.push_str("ApprovalKeyCard(");
+    out.push_str("canPress=");
+    let _ = write!(out, "{}", its_can_press);
+    out.push_str(", isUnderWay=");
+    let _ = write!(out, "{}", its_is_under_way);
+    out.push_str(", words=");
+    text_in_approvalwords_ask_again_words(out, its_words);
+    out.push(')');
+}
+
+pub(crate) fn make_in_approvalwords_ask_again_words(
+    random: &mut Random,
+) -> approval_words::standing::AskAgainWords {
+    approval_words::standing::AskAgainWords {
+        note: make_in_approvalwords_heading(random),
+        ask_again: make_in_sentences_sentence(random),
+        failed: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_approvalwords_ask_again_words(
+    out: &mut String,
+    from: &approval_words::standing::AskAgainWords,
+) {
+    let approval_words::standing::AskAgainWords {
+        note: its_note,
+        ask_again: its_ask_again,
+        failed: its_failed,
+    } = from;
+    out.push_str("AskAgainWords(");
+    out.push_str("note=");
+    text_in_approvalwords_heading(out, its_note);
+    out.push_str(", askAgain=");
+    text_in_sentences_sentence(out, its_ask_again);
+    out.push_str(", failed=");
+    match its_failed {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_devices_confirmation(
+    random: &mut Random,
+) -> phone_all::DevicesConfirmation {
+    phone_all::DevicesConfirmation {
+        handle: (random.number() as u64),
+        computer: make_in_features_devices_peer(random),
+        target: make_in_features_devices_peer(random),
+        check: random.yes(),
+        title: make_in_sentences_sentence(random),
+        texts: random.some(|random| make_in_sentences_sentence(random)),
+        yes: make_in_sentences_sentence(random),
+        no: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_features_devices_confirmation(
+    out: &mut String,
+    from: &phone_all::DevicesConfirmation,
+) {
+    let phone_all::DevicesConfirmation {
+        handle: its_handle,
+        computer: its_computer,
+        target: its_target,
+        check: its_check,
+        title: its_title,
+        texts: its_texts,
+        yes: its_yes,
+        no: its_no,
+    } = from;
+    out.push_str("DevicesConfirmation(");
+    out.push_str("handle=");
+    let _ = write!(out, "{}", *its_handle as i64);
+    out.push_str(", computer=");
+    text_in_features_devices_peer(out, its_computer);
+    out.push_str(", target=");
+    text_in_features_devices_peer(out, its_target);
+    out.push_str(", check=");
+    let _ = write!(out, "{}", its_check);
+    out.push_str(", title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", texts=");
+    crate::examples::list(out, its_texts.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", yes=");
+    text_in_sentences_sentence(out, its_yes);
+    out.push_str(", no=");
+    text_in_sentences_sentence(out, its_no);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_devices_peer(random: &mut Random) -> phone_all::DevicesPeer {
+    phone_all::DevicesPeer {
+        fingerprint: random.text(),
+        name: random.maybe(|random| random.text()),
+        duplicate_name: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_features_devices_peer(out: &mut String, from: &phone_all::DevicesPeer) {
+    let phone_all::DevicesPeer {
+        fingerprint: its_fingerprint,
+        name: its_name,
+        duplicate_name: its_duplicate_name,
+    } = from;
+    out.push_str("DevicesPeer(");
+    out.push_str("fingerprint=");
+    out.push_str(its_fingerprint);
+    out.push_str(", name=");
+    match its_name {
         Some(it) => {
             out.push_str(it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", done=");
-    match its_done {
+    out.push_str(", duplicateName=");
+    let _ = write!(out, "{}", its_duplicate_name);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_devices_outcome(random: &mut Random) -> phone_all::DevicesOutcome {
+    phone_all::DevicesOutcome {
+        computer: make_in_features_devices_peer(random),
+        action: make_in_features_devices_action(random),
+        name: random.maybe(|random| random.text()),
+        result: make_in_features_devices_result(random),
+        text: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_features_devices_outcome(out: &mut String, from: &phone_all::DevicesOutcome) {
+    let phone_all::DevicesOutcome {
+        computer: its_computer,
+        action: its_action,
+        name: its_name,
+        result: its_result,
+        text: its_text,
+    } = from;
+    out.push_str("DevicesOutcome(");
+    out.push_str("computer=");
+    text_in_features_devices_peer(out, its_computer);
+    out.push_str(", action=");
+    text_in_features_devices_action(out, its_action);
+    out.push_str(", name=");
+    match its_name {
         Some(it) => {
-            let _ = write!(out, "{}", it);
+            out.push_str(it);
         }
         _ => out.push_str("null"),
     }
-    out.push_str(", pending=");
-    let _ = write!(out, "{}", its_pending);
-    out.push_str(", cause=");
-    match its_cause {
+    out.push_str(", result=");
+    text_in_features_devices_result(out, its_result);
+    out.push_str(", text=");
+    match its_text {
         Some(it) => {
-            text_in_causes_trouble(out, it);
+            text_in_sentences_sentence(out, it);
         }
         _ => out.push_str("null"),
     }
     out.push(')');
 }
 
-pub(crate) fn make_in_restore_notice(random: &mut Random) -> phone_restore::Notice {
-    match random.variant("phone_restore::Notice", 3) {
-        0 => phone_restore::Notice::NotSent,
-        1 => phone_restore::Notice::Refused,
-        _ => phone_restore::Notice::MayHaveRun,
+pub(crate) fn make_in_features_devices_action(random: &mut Random) -> phone_all::DevicesAction {
+    match random.variant("phone_all::DevicesAction", 3) {
+        0 => phone_all::DevicesAction::Rename,
+        1 => phone_all::DevicesAction::Unpair {
+            target: make_in_features_devices_peer(random),
+            check: random.yes(),
+        },
+        _ => phone_all::DevicesAction::Introduce {
+            left: make_in_features_devices_peer(random),
+            right: make_in_features_devices_peer(random),
+        },
     }
 }
 
-pub(crate) fn text_in_restore_notice(out: &mut String, from: &phone_restore::Notice) {
+pub(crate) fn text_in_features_devices_action(out: &mut String, from: &phone_all::DevicesAction) {
     match from {
-        phone_restore::Notice::NotSent => {
-            out.push_str("NotSent");
+        phone_all::DevicesAction::Rename => {
+            out.push_str("Rename");
         }
-        phone_restore::Notice::Refused => {
-            out.push_str("Refused");
+        phone_all::DevicesAction::Unpair {
+            target: its_target,
+            check: its_check,
+        } => {
+            out.push_str("Unpair(");
+            out.push_str("target=");
+            text_in_features_devices_peer(out, its_target);
+            out.push_str(", check=");
+            let _ = write!(out, "{}", its_check);
+            out.push(')');
         }
-        phone_restore::Notice::MayHaveRun => {
-            out.push_str("MayHaveRun");
+        phone_all::DevicesAction::Introduce {
+            left: its_left,
+            right: its_right,
+        } => {
+            out.push_str("Introduce(");
+            out.push_str("left=");
+            text_in_features_devices_peer(out, its_left);
+            out.push_str(", right=");
+            text_in_features_devices_peer(out, its_right);
+            out.push(')');
         }
     }
+}
+
+pub(crate) fn make_in_features_devices_result(random: &mut Random) -> phone_all::DevicesResult {
+    match random.variant("phone_all::DevicesResult", 5) {
+        0 => phone_all::DevicesResult::Confirmed,
+        1 => phone_all::DevicesResult::Cancelled,
+        2 => phone_all::DevicesResult::NotSent(make_in_features_devices_not_sent(random)),
+        3 => phone_all::DevicesResult::Refused(make_in_features_devices_refusal(random)),
+        _ => phone_all::DevicesResult::Unknown,
+    }
+}
+
+pub(crate) fn text_in_features_devices_result(out: &mut String, from: &phone_all::DevicesResult) {
+    match from {
+        phone_all::DevicesResult::Confirmed => {
+            out.push_str("Confirmed");
+        }
+        phone_all::DevicesResult::Cancelled => {
+            out.push_str("Cancelled");
+        }
+        phone_all::DevicesResult::NotSent(its_devices_not_sent) => {
+            out.push_str("NotSent(");
+            out.push_str("devicesNotSent=");
+            text_in_features_devices_not_sent(out, its_devices_not_sent);
+            out.push(')');
+        }
+        phone_all::DevicesResult::Refused(its_devices_refusal) => {
+            out.push_str("Refused(");
+            out.push_str("devicesRefusal=");
+            text_in_features_devices_refusal(out, its_devices_refusal);
+            out.push(')');
+        }
+        phone_all::DevicesResult::Unknown => {
+            out.push_str("Unknown");
+        }
+    }
+}
+
+pub(crate) fn make_in_features_devices_not_sent(random: &mut Random) -> phone_all::DevicesNotSent {
+    match random.variant("phone_all::DevicesNotSent", 7) {
+        0 => phone_all::DevicesNotSent::Superseded,
+        1 => phone_all::DevicesNotSent::InvalidName,
+        2 => phone_all::DevicesNotSent::Clock,
+        3 => phone_all::DevicesNotSent::Signature,
+        4 => phone_all::DevicesNotSent::SigningFailed,
+        5 => phone_all::DevicesNotSent::Transport,
+        _ => phone_all::DevicesNotSent::Unsettled,
+    }
+}
+
+pub(crate) fn text_in_features_devices_not_sent(
+    out: &mut String,
+    from: &phone_all::DevicesNotSent,
+) {
+    match from {
+        phone_all::DevicesNotSent::Superseded => {
+            out.push_str("Superseded");
+        }
+        phone_all::DevicesNotSent::InvalidName => {
+            out.push_str("InvalidName");
+        }
+        phone_all::DevicesNotSent::Clock => {
+            out.push_str("Clock");
+        }
+        phone_all::DevicesNotSent::Signature => {
+            out.push_str("Signature");
+        }
+        phone_all::DevicesNotSent::SigningFailed => {
+            out.push_str("SigningFailed");
+        }
+        phone_all::DevicesNotSent::Transport => {
+            out.push_str("Transport");
+        }
+        phone_all::DevicesNotSent::Unsettled => {
+            out.push_str("Unsettled");
+        }
+    }
+}
+
+pub(crate) fn make_in_features_devices_refusal(random: &mut Random) -> phone_all::DevicesRefusal {
+    match random.variant("phone_all::DevicesRefusal", 6) {
+        0 => phone_all::DevicesRefusal::ApprovalRequired,
+        1 => phone_all::DevicesRefusal::InvalidApproval,
+        2 => phone_all::DevicesRefusal::Unavailable,
+        3 => phone_all::DevicesRefusal::NotExposed,
+        4 => phone_all::DevicesRefusal::BadRequest,
+        _ => phone_all::DevicesRefusal::PairingChanged,
+    }
+}
+
+pub(crate) fn text_in_features_devices_refusal(out: &mut String, from: &phone_all::DevicesRefusal) {
+    match from {
+        phone_all::DevicesRefusal::ApprovalRequired => {
+            out.push_str("ApprovalRequired");
+        }
+        phone_all::DevicesRefusal::InvalidApproval => {
+            out.push_str("InvalidApproval");
+        }
+        phone_all::DevicesRefusal::Unavailable => {
+            out.push_str("Unavailable");
+        }
+        phone_all::DevicesRefusal::NotExposed => {
+            out.push_str("NotExposed");
+        }
+        phone_all::DevicesRefusal::BadRequest => {
+            out.push_str("BadRequest");
+        }
+        phone_all::DevicesRefusal::PairingChanged => {
+            out.push_str("PairingChanged");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_mail_content(random: &mut Random) -> phone_mail::MailPage {
+    phone_mail::MailPage {
+        row: make_in_mailrules_row(random),
+        row_words: make_in_mailrules_row_words(random),
+        page: random.maybe(|random| (make_in_mail_content(random)).into()),
+        words: random.maybe(|random| (make_in_mailrules_page_words(random)).into()),
+        effect: random.maybe(|random| ((random.number() as u64), make_in_mail_side_effect(random))),
+    }
+}
+
+pub(crate) fn text_in_mail_mail_content(out: &mut String, from: &phone_mail::MailPage) {
+    let phone_mail::MailPage {
+        row: its_row,
+        row_words: its_row_words,
+        page: its_page,
+        words: its_words,
+        effect: its_effect,
+    } = from;
+    out.push_str("MailContent(..)");
+}
+
+pub(crate) fn keep_in_mail_mail_content(
+    random: &mut Random,
+    new: &mut phone_mail::MailPage,
+    last: &phone_mail::MailPage,
+) {
+    match (new, last) {
+        (
+            phone_mail::MailPage {
+                page: new_page,
+                words: new_words,
+                ..
+            },
+            phone_mail::MailPage {
+                page: last_page,
+                words: last_words,
+                ..
+            },
+        ) => {
+            if random.yes() {
+                *new_page = last_page.clone();
+            } else {
+            }
+            if random.yes() {
+                *new_words = last_words.clone();
+            } else {
+            }
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_row(random: &mut Random) -> mail_page::Row {
+    mail_page::Row {
+        is_shown: random.yes(),
+        addresses: random.maybe(|random| (random.count() as usize)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_row(out: &mut String, from: &mail_page::Row) {
+    let mail_page::Row {
+        is_shown: its_is_shown,
+        addresses: its_addresses,
+    } = from;
+    out.push_str("Row(..)");
+}
+
+pub(crate) fn make_in_mailrules_row_words(random: &mut Random) -> mail_page::words::RowWords {
+    mail_page::words::RowWords {
+        label: make_in_sentences_sentence(random),
+        value: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_row_words(out: &mut String, from: &mail_page::words::RowWords) {
+    let mail_page::words::RowWords {
+        label: its_label,
+        value: its_value,
+    } = from;
+    out.push_str("RowWords(..)");
+}
+
+pub(crate) fn make_in_mail_content(random: &mut Random) -> phone_mail::view::Content {
+    match random.variant("phone_mail::view::Content", 4) {
+        0 => phone_mail::view::Content::List(make_in_mail_list(random)),
+        1 => phone_mail::view::Content::Pick(make_in_mail_pick(random)),
+        2 => phone_mail::view::Content::Rule((make_in_mail_rule(random)).into()),
+        _ => phone_mail::view::Content::Unassign(make_in_mail_unassign(random)),
+    }
+}
+
+pub(crate) fn text_in_mail_content(out: &mut String, from: &phone_mail::view::Content) {
+    match from {
+        phone_mail::view::Content::List(its_list) => {
+            out.push_str("List(..)");
+        }
+        phone_mail::view::Content::Pick(its_pick) => {
+            out.push_str("Pick(..)");
+        }
+        phone_mail::view::Content::Rule(its_rule) => {
+            out.push_str("Rule(..)");
+        }
+        phone_mail::view::Content::Unassign(its_unassign) => {
+            out.push_str("Unassign(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_list(random: &mut Random) -> phone_mail::view::List {
+    phone_mail::view::List {
+        fonso: make_in_mailrules_fonso(random),
+        reading: make_in_mailrules_reading(random),
+        limit: make_in_mailrules_limit(random),
+        rows: random.maybe(|random| random.some(|random| make_in_mail_assigned_row(random))),
+        note: random.maybe(|random| make_in_mailrules_note(random)),
+        full: random.maybe(|random| (random.count() as usize)),
+        check_again: random.maybe(|random| make_in_mail_button(random)),
+        try_again: random.maybe(|random| make_in_mail_button(random)),
+        assign: make_in_mail_button(random),
+    }
+}
+
+pub(crate) fn text_in_mail_list(out: &mut String, from: &phone_mail::view::List) {
+    let phone_mail::view::List {
+        fonso: its_fonso,
+        reading: its_reading,
+        limit: its_limit,
+        rows: its_rows,
+        note: its_note,
+        full: its_full,
+        check_again: its_check_again,
+        try_again: its_try_again,
+        assign: its_assign,
+    } = from;
+    out.push_str("List(..)");
+}
+
+pub(crate) fn make_in_mailrules_fonso(random: &mut Random) -> mail_page::facts::Fonso {
+    mail_page::facts::Fonso {
+        id: random.text(),
+        name: make_in_mailrules_private(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_fonso(out: &mut String, from: &mail_page::facts::Fonso) {
+    let mail_page::facts::Fonso {
+        id: its_id,
+        name: its_name,
+    } = from;
+    out.push_str("Fonso(..)");
+}
+
+pub(crate) fn make_in_mailrules_private(random: &mut Random) -> mail_page::Private {
+    mail_page::Private::from(&*random.id::<String>())
+}
+
+pub(crate) fn text_in_mailrules_private(out: &mut String, from: &mail_page::Private) {
+    out.push_str("Private(..)");
+}
+
+pub(crate) fn make_in_mailrules_reading(random: &mut Random) -> mail_page::page::Reading {
+    match random.variant("mail_page::page::Reading", 4) {
+        0 => mail_page::page::Reading::Current,
+        1 => mail_page::page::Reading::Now,
+        2 => mail_page::page::Reading::Failed,
+        _ => mail_page::page::Reading::Since(random.number()),
+    }
+}
+
+pub(crate) fn text_in_mailrules_reading(out: &mut String, from: &mail_page::page::Reading) {
+    match from {
+        mail_page::page::Reading::Current => {
+            out.push_str("Current");
+        }
+        mail_page::page::Reading::Now => {
+            out.push_str("Now");
+        }
+        mail_page::page::Reading::Failed => {
+            out.push_str("Failed");
+        }
+        mail_page::page::Reading::Since(its_at) => {
+            out.push_str("Since(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_limit(random: &mut Random) -> mail_page::facts::Limit {
+    mail_page::facts::Limit {
+        active: random.yes(),
+        revision: random.text(),
+        waiting: random.some(|random| make_in_mailrules_waiting(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_limit(out: &mut String, from: &mail_page::facts::Limit) {
+    let mail_page::facts::Limit {
+        active: its_active,
+        revision: its_revision,
+        waiting: its_waiting,
+    } = from;
+    out.push_str("Limit(..)");
+}
+
+pub(crate) fn make_in_mailrules_waiting(random: &mut Random) -> mail_page::facts::Waiting {
+    mail_page::facts::Waiting {
+        computer: make_in_mailrules_computer(random),
+        for_what: make_in_mailrules_waiting_for(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_waiting(out: &mut String, from: &mail_page::facts::Waiting) {
+    let mail_page::facts::Waiting {
+        computer: its_computer,
+        for_what: its_for_what,
+    } = from;
+    out.push_str("Waiting(..)");
+}
+
+pub(crate) fn make_in_mailrules_computer(random: &mut Random) -> mail_page::facts::Computer {
+    mail_page::facts::Computer {
+        id: random.text(),
+        name: make_in_mailrules_private(random),
+        mark: random.maybe(|random| random.text()),
+        here: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_mailrules_computer(out: &mut String, from: &mail_page::facts::Computer) {
+    let mail_page::facts::Computer {
+        id: its_id,
+        name: its_name,
+        mark: its_mark,
+        here: its_here,
+    } = from;
+    out.push_str("Computer(..)");
+}
+
+pub(crate) fn make_in_mailrules_waiting_for(random: &mut Random) -> mail_page::facts::WaitingFor {
+    match random.variant("mail_page::facts::WaitingFor", 3) {
+        0 => mail_page::facts::WaitingFor::Update,
+        1 => mail_page::facts::WaitingFor::Unreachable,
+        _ => mail_page::facts::WaitingFor::Confirmation,
+    }
+}
+
+pub(crate) fn text_in_mailrules_waiting_for(out: &mut String, from: &mail_page::facts::WaitingFor) {
+    match from {
+        mail_page::facts::WaitingFor::Update => {
+            out.push_str("Update");
+        }
+        mail_page::facts::WaitingFor::Unreachable => {
+            out.push_str("Unreachable");
+        }
+        mail_page::facts::WaitingFor::Confirmation => {
+            out.push_str("Confirmation");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_assigned_row(random: &mut Random) -> phone_mail::view::AssignedRow {
+    phone_mail::view::AssignedRow {
+        assignment: make_in_mailrules_assignment(random),
+        open: make_in_mail_button(random),
+        actions: random.some(|random| make_in_mail_button(random)),
+    }
+}
+
+pub(crate) fn text_in_mail_assigned_row(out: &mut String, from: &phone_mail::view::AssignedRow) {
+    let phone_mail::view::AssignedRow {
+        assignment: its_assignment,
+        open: its_open,
+        actions: its_actions,
+    } = from;
+    out.push_str("AssignedRow(..)");
+}
+
+pub(crate) fn make_in_mailrules_assignment(random: &mut Random) -> mail_page::facts::Assignment {
+    mail_page::facts::Assignment {
+        key: make_in_mailrules_revision(random),
+        mailbox: make_in_mailrules_mailbox(random),
+        rule: make_in_mailrules_rule(random),
+        last_checked: random.maybe(|random| random.number()),
+        checks_less_often: random.yes(),
+        state: random.maybe(|random| make_in_mailrules_status(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_assignment(out: &mut String, from: &mail_page::facts::Assignment) {
+    let mail_page::facts::Assignment {
+        key: its_key,
+        mailbox: its_mailbox,
+        rule: its_rule,
+        last_checked: its_last_checked,
+        checks_less_often: its_checks_less_often,
+        state: its_state,
+    } = from;
+    out.push_str("Assignment(..)");
+}
+
+pub(crate) fn make_in_mailrules_revision(random: &mut Random) -> mail_page::facts::Revision {
+    mail_page::facts::Revision {
+        assignment_id: random.text(),
+        revision: random.text(),
+    }
+}
+
+pub(crate) fn text_in_mailrules_revision(out: &mut String, from: &mail_page::facts::Revision) {
+    let mail_page::facts::Revision {
+        assignment_id: its_assignment_id,
+        revision: its_revision,
+    } = from;
+    out.push_str("Revision(..)");
+}
+
+pub(crate) fn make_in_mailrules_mailbox(random: &mut Random) -> mail_page::facts::Mailbox {
+    mail_page::facts::Mailbox {
+        address: make_in_mailrules_private(random),
+        source: make_in_mailrules_source(random),
+        computer: make_in_mailrules_computer(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_mailbox(out: &mut String, from: &mail_page::facts::Mailbox) {
+    let mail_page::facts::Mailbox {
+        address: its_address,
+        source: its_source,
+        computer: its_computer,
+    } = from;
+    out.push_str("Mailbox(..)");
+}
+
+pub(crate) fn make_in_mailrules_source(random: &mut Random) -> mail_page::facts::Source {
+    match random.variant("mail_page::facts::Source", 2) {
+        0 => mail_page::facts::Source::Gmail,
+        _ => mail_page::facts::Source::AppleMail,
+    }
+}
+
+pub(crate) fn text_in_mailrules_source(out: &mut String, from: &mail_page::facts::Source) {
+    match from {
+        mail_page::facts::Source::Gmail => {
+            out.push_str("Gmail");
+        }
+        mail_page::facts::Source::AppleMail => {
+            out.push_str("AppleMail");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_rule(random: &mut Random) -> mail_page::facts::Rule {
+    mail_page::facts::Rule {
+        from: random.some(|random| make_in_mailrules_private(random)),
+        subject: random.maybe(|random| make_in_mailrules_private(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_rule(out: &mut String, from: &mail_page::facts::Rule) {
+    let mail_page::facts::Rule {
+        from: its_from,
+        subject: its_subject,
+    } = from;
+    out.push_str("Rule(..)");
+}
+
+pub(crate) fn make_in_mailrules_status(random: &mut Random) -> mail_page::facts::Status {
+    match random.variant("mail_page::facts::Status", 14) {
+        0 => mail_page::facts::Status::Ok,
+        1 => mail_page::facts::Status::Pending,
+        2 => mail_page::facts::Status::Starting,
+        3 => mail_page::facts::Status::Unknown,
+        4 => mail_page::facts::Status::MailClosed,
+        5 => mail_page::facts::Status::SignInNeeded(make_in_mailrules_sign_in(random)),
+        6 => mail_page::facts::Status::LimitReached {
+            resumes: random.maybe(|random| random.number()),
+        },
+        7 => mail_page::facts::Status::Unreachable,
+        8 => mail_page::facts::Status::NotAnswering,
+        9 => mail_page::facts::Status::Missed(make_in_mailrules_gap(random)),
+        10 => mail_page::facts::Status::FonsoElsewhere(make_in_mailrules_computer(random)),
+        11 => mail_page::facts::Status::PermissionMissing(
+            random.maybe(|random| make_in_mailrules_permission_state(random)),
+        ),
+        12 => mail_page::facts::Status::TooOld,
+        _ => mail_page::facts::Status::ClockWrong,
+    }
+}
+
+pub(crate) fn text_in_mailrules_status(out: &mut String, from: &mail_page::facts::Status) {
+    match from {
+        mail_page::facts::Status::Ok => {
+            out.push_str("Ok");
+        }
+        mail_page::facts::Status::Pending => {
+            out.push_str("Pending");
+        }
+        mail_page::facts::Status::Starting => {
+            out.push_str("Starting");
+        }
+        mail_page::facts::Status::Unknown => {
+            out.push_str("Unknown");
+        }
+        mail_page::facts::Status::MailClosed => {
+            out.push_str("MailClosed");
+        }
+        mail_page::facts::Status::SignInNeeded(its_sign_in) => {
+            out.push_str("SignInNeeded(..)");
+        }
+        mail_page::facts::Status::LimitReached {
+            resumes: its_resumes,
+        } => {
+            out.push_str("LimitReached(..)");
+        }
+        mail_page::facts::Status::Unreachable => {
+            out.push_str("Unreachable");
+        }
+        mail_page::facts::Status::NotAnswering => {
+            out.push_str("NotAnswering");
+        }
+        mail_page::facts::Status::Missed(its_gap) => {
+            out.push_str("Missed(..)");
+        }
+        mail_page::facts::Status::FonsoElsewhere(its_computer) => {
+            out.push_str("FonsoElsewhere(..)");
+        }
+        mail_page::facts::Status::PermissionMissing(its_permission_state) => {
+            out.push_str("PermissionMissing(..)");
+        }
+        mail_page::facts::Status::TooOld => {
+            out.push_str("TooOld");
+        }
+        mail_page::facts::Status::ClockWrong => {
+            out.push_str("ClockWrong");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_sign_in(random: &mut Random) -> mail_page::facts::SignIn {
+    match random.variant("mail_page::facts::SignIn", 2) {
+        0 => mail_page::facts::SignIn::Again {
+            on: make_in_mailrules_computer(random),
+            credential: make_in_mailrules_private(random),
+        },
+        _ => mail_page::facts::SignIn::Removed,
+    }
+}
+
+pub(crate) fn text_in_mailrules_sign_in(out: &mut String, from: &mail_page::facts::SignIn) {
+    match from {
+        mail_page::facts::SignIn::Again {
+            on: its_on,
+            credential: its_credential,
+        } => {
+            out.push_str("Again(..)");
+        }
+        mail_page::facts::SignIn::Removed => {
+            out.push_str("Removed");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_gap(random: &mut Random) -> mail_page::facts::Gap {
+    mail_page::facts::Gap {
+        id: random.text(),
+        span: random.maybe(|random| (random.number(), random.number())),
+    }
+}
+
+pub(crate) fn text_in_mailrules_gap(out: &mut String, from: &mail_page::facts::Gap) {
+    let mail_page::facts::Gap {
+        id: its_id,
+        span: its_span,
+    } = from;
+    out.push_str("Gap(..)");
+}
+
+pub(crate) fn make_in_mailrules_permission_state(
+    random: &mut Random,
+) -> mail_page::facts::PermissionState {
+    match random.variant("mail_page::facts::PermissionState", 2) {
+        0 => mail_page::facts::PermissionState::NotRequested,
+        _ => mail_page::facts::PermissionState::Denied,
+    }
+}
+
+pub(crate) fn text_in_mailrules_permission_state(
+    out: &mut String,
+    from: &mail_page::facts::PermissionState,
+) {
+    match from {
+        mail_page::facts::PermissionState::NotRequested => {
+            out.push_str("NotRequested");
+        }
+        mail_page::facts::PermissionState::Denied => {
+            out.push_str("Denied");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_button(random: &mut Random) -> phone_mail::view::Button {
+    phone_mail::view::Button {
+        key: (random.number() as u64),
+        press: make_in_mailrules_press(random),
+        works: random.yes(),
+        waits: random.yes(),
+        checks: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_mail_button(out: &mut String, from: &phone_mail::view::Button) {
+    let phone_mail::view::Button {
+        key: its_key,
+        press: its_press,
+        works: its_works,
+        waits: its_waits,
+        checks: its_checks,
+    } = from;
+    out.push_str("Button(..)");
+}
+
+pub(crate) fn make_in_mailrules_press(random: &mut Random) -> mail_page::page::Press {
+    match random.variant("mail_page::page::Press", 17) {
+        0 => mail_page::page::Press::AssignAddress,
+        1 => mail_page::page::Press::Open,
+        2 => mail_page::page::Press::Assign,
+        3 => mail_page::page::Press::LimitAndAssign,
+        4 => mail_page::page::Press::Move,
+        5 => mail_page::page::Press::Save,
+        6 => mail_page::page::Press::AskUnassign,
+        7 => mail_page::page::Press::Unassign,
+        8 => mail_page::page::Press::Cancel,
+        9 => mail_page::page::Press::SignIn,
+        10 => mail_page::page::Press::ConnectGmail,
+        11 => mail_page::page::Press::OpenGmail,
+        12 => mail_page::page::Press::Checked,
+        13 => mail_page::page::Press::ConnectAccount,
+        14 => mail_page::page::Press::WhatCounts,
+        15 => mail_page::page::Press::CheckAgain,
+        _ => mail_page::page::Press::TryAgain,
+    }
+}
+
+pub(crate) fn text_in_mailrules_press(out: &mut String, from: &mail_page::page::Press) {
+    match from {
+        mail_page::page::Press::AssignAddress => {
+            out.push_str("AssignAddress");
+        }
+        mail_page::page::Press::Open => {
+            out.push_str("Open");
+        }
+        mail_page::page::Press::Assign => {
+            out.push_str("Assign");
+        }
+        mail_page::page::Press::LimitAndAssign => {
+            out.push_str("LimitAndAssign");
+        }
+        mail_page::page::Press::Move => {
+            out.push_str("Move");
+        }
+        mail_page::page::Press::Save => {
+            out.push_str("Save");
+        }
+        mail_page::page::Press::AskUnassign => {
+            out.push_str("AskUnassign");
+        }
+        mail_page::page::Press::Unassign => {
+            out.push_str("Unassign");
+        }
+        mail_page::page::Press::Cancel => {
+            out.push_str("Cancel");
+        }
+        mail_page::page::Press::SignIn => {
+            out.push_str("SignIn");
+        }
+        mail_page::page::Press::ConnectGmail => {
+            out.push_str("ConnectGmail");
+        }
+        mail_page::page::Press::OpenGmail => {
+            out.push_str("OpenGmail");
+        }
+        mail_page::page::Press::Checked => {
+            out.push_str("Checked");
+        }
+        mail_page::page::Press::ConnectAccount => {
+            out.push_str("ConnectAccount");
+        }
+        mail_page::page::Press::WhatCounts => {
+            out.push_str("WhatCounts");
+        }
+        mail_page::page::Press::CheckAgain => {
+            out.push_str("CheckAgain");
+        }
+        mail_page::page::Press::TryAgain => {
+            out.push_str("TryAgain");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_note(random: &mut Random) -> mail_page::page::Note {
+    match random.variant("mail_page::page::Note", 7) {
+        0 => mail_page::page::Note::Changing,
+        1 => mail_page::page::Note::Uncertain,
+        2 => mail_page::page::Note::ResultUnknown,
+        3 => mail_page::page::Note::Refused(make_in_mailrules_refusal(random)),
+        4 => mail_page::page::Note::Conflict(make_in_mailrules_conflict(random)),
+        5 => mail_page::page::Note::WhyNot {
+            why: make_in_mailrules_why_not(random),
+            on: make_in_mailrules_computer(random),
+            source: make_in_mailrules_source(random),
+        },
+        _ => mail_page::page::Note::NotCheckedSince(random.number()),
+    }
+}
+
+pub(crate) fn text_in_mailrules_note(out: &mut String, from: &mail_page::page::Note) {
+    match from {
+        mail_page::page::Note::Changing => {
+            out.push_str("Changing");
+        }
+        mail_page::page::Note::Uncertain => {
+            out.push_str("Uncertain");
+        }
+        mail_page::page::Note::ResultUnknown => {
+            out.push_str("ResultUnknown");
+        }
+        mail_page::page::Note::Refused(its_refusal) => {
+            out.push_str("Refused(..)");
+        }
+        mail_page::page::Note::Conflict(its_conflict) => {
+            out.push_str("Conflict(..)");
+        }
+        mail_page::page::Note::WhyNot {
+            why: its_why,
+            on: its_on,
+            source: its_source,
+        } => {
+            out.push_str("WhyNot(..)");
+        }
+        mail_page::page::Note::NotCheckedSince(its_at) => {
+            out.push_str("NotCheckedSince(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_refusal(random: &mut Random) -> mail_page::facts::Refusal {
+    match random.variant("mail_page::facts::Refusal", 11) {
+        0 => mail_page::facts::Refusal::AddressTaken {
+            owner: make_in_mailrules_fonso(random),
+        },
+        1 => mail_page::facts::Refusal::Changed,
+        2 => mail_page::facts::Refusal::Expired,
+        3 => mail_page::facts::Refusal::NotVerified,
+        4 => mail_page::facts::Refusal::TooMany((random.count() as usize)),
+        5 => mail_page::facts::Refusal::NotAnAddress,
+        6 => mail_page::facts::Refusal::SubjectTooLong((random.count() as usize)),
+        7 => mail_page::facts::Refusal::Unreachable(make_in_mailrules_computer(random)),
+        8 => mail_page::facts::Refusal::CantReachOthers(make_in_mailrules_computer(random)),
+        9 => mail_page::facts::Refusal::TooOld(make_in_mailrules_computer(random)),
+        _ => mail_page::facts::Refusal::Other,
+    }
+}
+
+pub(crate) fn text_in_mailrules_refusal(out: &mut String, from: &mail_page::facts::Refusal) {
+    match from {
+        mail_page::facts::Refusal::AddressTaken { owner: its_owner } => {
+            out.push_str("AddressTaken(..)");
+        }
+        mail_page::facts::Refusal::Changed => {
+            out.push_str("Changed");
+        }
+        mail_page::facts::Refusal::Expired => {
+            out.push_str("Expired");
+        }
+        mail_page::facts::Refusal::NotVerified => {
+            out.push_str("NotVerified");
+        }
+        mail_page::facts::Refusal::TooMany(its_number) => {
+            out.push_str("TooMany(..)");
+        }
+        mail_page::facts::Refusal::NotAnAddress => {
+            out.push_str("NotAnAddress");
+        }
+        mail_page::facts::Refusal::SubjectTooLong(its_number) => {
+            out.push_str("SubjectTooLong(..)");
+        }
+        mail_page::facts::Refusal::Unreachable(its_computer) => {
+            out.push_str("Unreachable(..)");
+        }
+        mail_page::facts::Refusal::CantReachOthers(its_computer) => {
+            out.push_str("CantReachOthers(..)");
+        }
+        mail_page::facts::Refusal::TooOld(its_computer) => {
+            out.push_str("TooOld(..)");
+        }
+        mail_page::facts::Refusal::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_conflict(random: &mut Random) -> mail_page::facts::Conflict {
+    match random.variant("mail_page::facts::Conflict", 3) {
+        0 => mail_page::facts::Conflict::AddressChanged,
+        1 => mail_page::facts::Conflict::AssignmentChanged,
+        _ => mail_page::facts::Conflict::Ended,
+    }
+}
+
+pub(crate) fn text_in_mailrules_conflict(out: &mut String, from: &mail_page::facts::Conflict) {
+    match from {
+        mail_page::facts::Conflict::AddressChanged => {
+            out.push_str("AddressChanged");
+        }
+        mail_page::facts::Conflict::AssignmentChanged => {
+            out.push_str("AssignmentChanged");
+        }
+        mail_page::facts::Conflict::Ended => {
+            out.push_str("Ended");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_why_not(random: &mut Random) -> mail_page::facts::WhyNot {
+    match random.variant("mail_page::facts::WhyNot", 6) {
+        0 => mail_page::facts::WhyNot::Has,
+        1 => mail_page::facts::WhyNot::UseGmail,
+        2 => mail_page::facts::WhyNot::UseHome(make_in_mailrules_computer(random)),
+        3 => mail_page::facts::WhyNot::Elsewhere {
+            home: make_in_mailrules_computer(random),
+        },
+        4 => mail_page::facts::WhyNot::HomeUnknown,
+        _ => mail_page::facts::WhyNot::Source(make_in_mailrules_availability(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_why_not(out: &mut String, from: &mail_page::facts::WhyNot) {
+    match from {
+        mail_page::facts::WhyNot::Has => {
+            out.push_str("Has");
+        }
+        mail_page::facts::WhyNot::UseGmail => {
+            out.push_str("UseGmail");
+        }
+        mail_page::facts::WhyNot::UseHome(its_computer) => {
+            out.push_str("UseHome(..)");
+        }
+        mail_page::facts::WhyNot::Elsewhere { home: its_home } => {
+            out.push_str("Elsewhere(..)");
+        }
+        mail_page::facts::WhyNot::HomeUnknown => {
+            out.push_str("HomeUnknown");
+        }
+        mail_page::facts::WhyNot::Source(its_availability) => {
+            out.push_str("Source(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_availability(
+    random: &mut Random,
+) -> mail_page::facts::Availability {
+    match random.variant("mail_page::facts::Availability", 9) {
+        0 => mail_page::facts::Availability::Available,
+        1 => mail_page::facts::Availability::UseGmail,
+        2 => mail_page::facts::Availability::Twice {
+            accounts: random.some(|random| make_in_mailrules_private(random)),
+        },
+        3 => mail_page::facts::Availability::MailClosed,
+        4 => mail_page::facts::Availability::NotReadable,
+        5 => mail_page::facts::Availability::Unreachable,
+        6 => mail_page::facts::Availability::TooOld,
+        7 => mail_page::facts::Availability::NotYet,
+        _ => mail_page::facts::Availability::Unknown,
+    }
+}
+
+pub(crate) fn text_in_mailrules_availability(
+    out: &mut String,
+    from: &mail_page::facts::Availability,
+) {
+    match from {
+        mail_page::facts::Availability::Available => {
+            out.push_str("Available");
+        }
+        mail_page::facts::Availability::UseGmail => {
+            out.push_str("UseGmail");
+        }
+        mail_page::facts::Availability::Twice {
+            accounts: its_accounts,
+        } => {
+            out.push_str("Twice(..)");
+        }
+        mail_page::facts::Availability::MailClosed => {
+            out.push_str("MailClosed");
+        }
+        mail_page::facts::Availability::NotReadable => {
+            out.push_str("NotReadable");
+        }
+        mail_page::facts::Availability::Unreachable => {
+            out.push_str("Unreachable");
+        }
+        mail_page::facts::Availability::TooOld => {
+            out.push_str("TooOld");
+        }
+        mail_page::facts::Availability::NotYet => {
+            out.push_str("NotYet");
+        }
+        mail_page::facts::Availability::Unknown => {
+            out.push_str("Unknown");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_pick(random: &mut Random) -> phone_mail::view::Pick {
+    phone_mail::view::Pick {
+        fonso: make_in_mailrules_fonso(random),
+        query: make_in_mailrules_private(random),
+        rows: random.some(|random| make_in_mail_pick_row(random)),
+        has_any: random.yes(),
+        is_reading: random.yes(),
+        is_home_unknown: random.yes(),
+        not_answering: random.some(|random| make_in_mailrules_computer(random)),
+        mail_closed: random.some(|random| make_in_mailrules_computer(random)),
+        not_allowed: random.some(|random| make_in_mailrules_computer(random)),
+        incomplete: random.some(|random| make_in_mailrules_computer(random)),
+        twice: random.some(|random| make_in_mailrules_twice(random)),
+        connect: make_in_mail_button(random),
+        add_there: random.maybe(|random| make_in_mailrules_computer(random)),
+    }
+}
+
+pub(crate) fn text_in_mail_pick(out: &mut String, from: &phone_mail::view::Pick) {
+    let phone_mail::view::Pick {
+        fonso: its_fonso,
+        query: its_query,
+        rows: its_rows,
+        has_any: its_has_any,
+        is_reading: its_is_reading,
+        is_home_unknown: its_is_home_unknown,
+        not_answering: its_not_answering,
+        mail_closed: its_mail_closed,
+        not_allowed: its_not_allowed,
+        incomplete: its_incomplete,
+        twice: its_twice,
+        connect: its_connect,
+        add_there: its_add_there,
+    } = from;
+    out.push_str("Pick(..)");
+}
+
+pub(crate) fn make_in_mail_pick_row(random: &mut Random) -> phone_mail::view::PickRow {
+    phone_mail::view::PickRow {
+        key: (random.number() as u64),
+        mailbox: make_in_mailrules_mailbox(random),
+        account: random.maybe(|random| make_in_mailrules_private(random)),
+        owner: random.maybe(|random| make_in_mailrules_fonso(random)),
+        why_not: random.maybe(|random| make_in_mailrules_why_not(random)),
+    }
+}
+
+pub(crate) fn text_in_mail_pick_row(out: &mut String, from: &phone_mail::view::PickRow) {
+    let phone_mail::view::PickRow {
+        key: its_key,
+        mailbox: its_mailbox,
+        account: its_account,
+        owner: its_owner,
+        why_not: its_why_not,
+    } = from;
+    out.push_str("PickRow(..)");
+}
+
+pub(crate) fn make_in_mailrules_twice(random: &mut Random) -> mail_page::page::Twice {
+    mail_page::page::Twice {
+        computer: make_in_mailrules_computer(random),
+        name: random.maybe(|random| make_in_mailrules_private(random)),
+        count: (random.count() as usize),
+    }
+}
+
+pub(crate) fn text_in_mailrules_twice(out: &mut String, from: &mail_page::page::Twice) {
+    let mail_page::page::Twice {
+        computer: its_computer,
+        name: its_name,
+        count: its_count,
+    } = from;
+    out.push_str("Twice(..)");
+}
+
+pub(crate) fn make_in_mail_rule(random: &mut Random) -> phone_mail::view::Rule {
+    phone_mail::view::Rule {
+        fonso: make_in_mailrules_fonso(random),
+        mailbox: make_in_mailrules_mailbox(random),
+        key: random.maybe(|random| make_in_mailrules_revision(random)),
+        is_new: random.yes(),
+        not_counted: random.maybe(|random| make_in_mailrules_not_counted(random)),
+        moves_from: random.maybe(|random| make_in_mailrules_fonso(random)),
+        limit: random.maybe(|random| make_in_mailrules_access_limit(random)),
+        boxes: random.maybe(|random| (random.number() as u64)),
+        assignment: random.maybe(|random| make_in_mailrules_assignment(random)),
+        confirmation: make_in_mailrules_limit(random),
+        actions: random.some(|random| make_in_mail_button(random)),
+        edits: random.yes(),
+        from: random.maybe(|random| make_in_mailrules_from_field(random)),
+        subject: random.maybe(|random| make_in_mailrules_subject_field(random)),
+        missing: random.some(|random| make_in_mailrules_field(random)),
+        rule: make_in_mailrules_rule(random),
+        only_while_open: random.maybe(|random| make_in_mailrules_computer(random)),
+        also_on: random.some(|random| make_in_mailrules_computer(random)),
+        is_wider: random.yes(),
+        note: random.maybe(|random| make_in_mailrules_note(random)),
+        check_again: random.maybe(|random| make_in_mail_button(random)),
+        what_counts: make_in_mail_button(random),
+        main: random.maybe(|random| make_in_mail_button(random)),
+        unassign: random.maybe(|random| make_in_mail_button(random)),
+    }
+}
+
+pub(crate) fn text_in_mail_rule(out: &mut String, from: &phone_mail::view::Rule) {
+    let phone_mail::view::Rule {
+        fonso: its_fonso,
+        mailbox: its_mailbox,
+        key: its_key,
+        is_new: its_is_new,
+        not_counted: its_not_counted,
+        moves_from: its_moves_from,
+        limit: its_limit,
+        boxes: its_boxes,
+        assignment: its_assignment,
+        confirmation: its_confirmation,
+        actions: its_actions,
+        edits: its_edits,
+        from: its_from,
+        subject: its_subject,
+        missing: its_missing,
+        rule: its_rule,
+        only_while_open: its_only_while_open,
+        also_on: its_also_on,
+        is_wider: its_is_wider,
+        note: its_note,
+        check_again: its_check_again,
+        what_counts: its_what_counts,
+        main: its_main,
+        unassign: its_unassign,
+    } = from;
+    out.push_str("Rule(..)");
+}
+
+pub(crate) fn make_in_mailrules_not_counted(random: &mut Random) -> mail_page::page::NotCounted {
+    mail_page::page::NotCounted {
+        why: make_in_approvalstanding_note(random),
+        computer: make_in_mailrules_computer(random),
+        device: make_in_approvalwords_device(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_not_counted(out: &mut String, from: &mail_page::page::NotCounted) {
+    let mail_page::page::NotCounted {
+        why: its_why,
+        computer: its_computer,
+        device: its_device,
+    } = from;
+    out.push_str("NotCounted(..)");
+}
+
+pub(crate) fn make_in_approvalwords_device(random: &mut Random) -> approval_words::Device {
+    match random.variant("approval_words::Device", 4) {
+        0 => approval_words::Device::AndroidPhone,
+        1 => approval_words::Device::IPhone,
+        2 => approval_words::Device::IPad,
+        _ => approval_words::Device::Computer,
+    }
+}
+
+pub(crate) fn text_in_approvalwords_device(out: &mut String, from: &approval_words::Device) {
+    match from {
+        approval_words::Device::AndroidPhone => {
+            out.push_str("AndroidPhone");
+        }
+        approval_words::Device::IPhone => {
+            out.push_str("IPhone");
+        }
+        approval_words::Device::IPad => {
+            out.push_str("IPad");
+        }
+        approval_words::Device::Computer => {
+            out.push_str("Computer");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_access_limit(random: &mut Random) -> mail_page::facts::AccessLimit {
+    mail_page::facts::AccessLimit {
+        to: random.some(|random| make_in_mailrules_source(random)),
+        from_ms: random.maybe(|random| random.number()),
+    }
+}
+
+pub(crate) fn text_in_mailrules_access_limit(
+    out: &mut String,
+    from: &mail_page::facts::AccessLimit,
+) {
+    let mail_page::facts::AccessLimit {
+        to: its_to,
+        from_ms: its_from_ms,
+    } = from;
+    out.push_str("AccessLimit(..)");
+}
+
+pub(crate) fn make_in_mailrules_from_field(random: &mut Random) -> mail_page::page::FromField {
+    mail_page::page::FromField {
+        addresses: random.some(|random| make_in_mailrules_private(random)),
+        typed: make_in_mailrules_private(random),
+        issue: random.maybe(|random| make_in_mailrules_issue(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_from_field(out: &mut String, from: &mail_page::page::FromField) {
+    let mail_page::page::FromField {
+        addresses: its_addresses,
+        typed: its_typed,
+        issue: its_issue,
+    } = from;
+    out.push_str("FromField(..)");
+}
+
+pub(crate) fn make_in_mailrules_issue(random: &mut Random) -> mail_page::page::Issue {
+    match random.variant("mail_page::page::Issue", 2) {
+        0 => mail_page::page::Issue::Invalid(make_in_mailrules_invalid(random)),
+        _ => mail_page::page::Issue::Refused(make_in_mailrules_refusal(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_issue(out: &mut String, from: &mail_page::page::Issue) {
+    match from {
+        mail_page::page::Issue::Invalid(its_invalid) => {
+            out.push_str("Invalid(..)");
+        }
+        mail_page::page::Issue::Refused(its_refusal) => {
+            out.push_str("Refused(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_invalid(random: &mut Random) -> mail_page::facts::Invalid {
+    match random.variant("mail_page::facts::Invalid", 3) {
+        0 => mail_page::facts::Invalid::From,
+        1 => mail_page::facts::Invalid::TooMany((random.count() as usize)),
+        _ => mail_page::facts::Invalid::SubjectTooLong((random.count() as usize)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_invalid(out: &mut String, from: &mail_page::facts::Invalid) {
+    match from {
+        mail_page::facts::Invalid::From => {
+            out.push_str("From");
+        }
+        mail_page::facts::Invalid::TooMany(its_number) => {
+            out.push_str("TooMany(..)");
+        }
+        mail_page::facts::Invalid::SubjectTooLong(its_number) => {
+            out.push_str("SubjectTooLong(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_subject_field(
+    random: &mut Random,
+) -> mail_page::page::SubjectField {
+    mail_page::page::SubjectField {
+        typed: make_in_mailrules_private(random),
+        issue: random.maybe(|random| make_in_mailrules_issue(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_subject_field(
+    out: &mut String,
+    from: &mail_page::page::SubjectField,
+) {
+    let mail_page::page::SubjectField {
+        typed: its_typed,
+        issue: its_issue,
+    } = from;
+    out.push_str("SubjectField(..)");
+}
+
+pub(crate) fn make_in_mailrules_field(random: &mut Random) -> mail_page::facts::Field {
+    match random.variant("mail_page::facts::Field", 2) {
+        0 => mail_page::facts::Field::From,
+        _ => mail_page::facts::Field::Subject,
+    }
+}
+
+pub(crate) fn text_in_mailrules_field(out: &mut String, from: &mail_page::facts::Field) {
+    match from {
+        mail_page::facts::Field::From => {
+            out.push_str("From");
+        }
+        mail_page::facts::Field::Subject => {
+            out.push_str("Subject");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_unassign(random: &mut Random) -> phone_mail::view::Unassign {
+    phone_mail::view::Unassign {
+        fonso: make_in_mailrules_fonso(random),
+        mailbox: make_in_mailrules_mailbox(random),
+        hears_later: random.maybe(|random| make_in_mailrules_computer(random)),
+        not_counted: random.maybe(|random| make_in_mailrules_not_counted(random)),
+        note: random.maybe(|random| make_in_mailrules_note(random)),
+        check_again: random.maybe(|random| make_in_mail_button(random)),
+        unassign: random.maybe(|random| make_in_mail_button(random)),
+        cancel: make_in_mail_button(random),
+    }
+}
+
+pub(crate) fn text_in_mail_unassign(out: &mut String, from: &phone_mail::view::Unassign) {
+    let phone_mail::view::Unassign {
+        fonso: its_fonso,
+        mailbox: its_mailbox,
+        hears_later: its_hears_later,
+        not_counted: its_not_counted,
+        note: its_note,
+        check_again: its_check_again,
+        unassign: its_unassign,
+        cancel: its_cancel,
+    } = from;
+    out.push_str("Unassign(..)");
+}
+
+pub(crate) fn make_in_mailrules_page_words(random: &mut Random) -> mail_page::words::PageWords {
+    match random.variant("mail_page::words::PageWords", 4) {
+        0 => mail_page::words::PageWords::List(make_in_mailrules_list_words(random)),
+        1 => mail_page::words::PageWords::Pick(make_in_mailrules_pick_words(random)),
+        2 => mail_page::words::PageWords::Rule((make_in_mailrules_rule_words(random)).into()),
+        _ => mail_page::words::PageWords::Unassign(make_in_mailrules_unassign_words(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_page_words(out: &mut String, from: &mail_page::words::PageWords) {
+    match from {
+        mail_page::words::PageWords::List(its_list_words) => {
+            out.push_str("List(..)");
+        }
+        mail_page::words::PageWords::Pick(its_pick_words) => {
+            out.push_str("Pick(..)");
+        }
+        mail_page::words::PageWords::Rule(its_rule_words) => {
+            out.push_str("Rule(..)");
+        }
+        mail_page::words::PageWords::Unassign(its_unassign_words) => {
+            out.push_str("Unassign(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_list_words(random: &mut Random) -> mail_page::words::ListWords {
+    mail_page::words::ListWords {
+        title: make_in_sentences_sentence(random),
+        told: random.maybe(|random| make_in_sentences_sentence(random)),
+        limit: random.maybe(|random| make_in_sentences_sentence(random)),
+        reading: random.maybe(|random| make_in_sentences_sentence(random)),
+        note: random.maybe(|random| make_in_sentences_sentence(random)),
+        full: random.maybe(|random| make_in_sentences_sentence(random)),
+        rows: random.some(|random| make_in_mailrules_assigned_words(random)),
+        empty: random.maybe(|random| make_in_sentences_sentence(random)),
+        check_again: random.maybe(|random| make_in_sentences_sentence(random)),
+        try_again: random.maybe(|random| make_in_sentences_sentence(random)),
+        assign: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_list_words(out: &mut String, from: &mail_page::words::ListWords) {
+    let mail_page::words::ListWords {
+        title: its_title,
+        told: its_told,
+        limit: its_limit,
+        reading: its_reading,
+        note: its_note,
+        full: its_full,
+        rows: its_rows,
+        empty: its_empty,
+        check_again: its_check_again,
+        try_again: its_try_again,
+        assign: its_assign,
+    } = from;
+    out.push_str("ListWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_assigned_words(
+    random: &mut Random,
+) -> mail_page::words::AssignedWords {
+    mail_page::words::AssignedWords {
+        address: make_in_sentences_sentence(random),
+        lines: random.some(|random| make_in_mailrules_line(random)),
+        actions: random.some(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_assigned_words(
+    out: &mut String,
+    from: &mail_page::words::AssignedWords,
+) {
+    let mail_page::words::AssignedWords {
+        address: its_address,
+        lines: its_lines,
+        actions: its_actions,
+    } = from;
+    out.push_str("AssignedWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_line(random: &mut Random) -> mail_page::words::Line {
+    mail_page::words::Line {
+        text: make_in_sentences_sentence(random),
+        tone: make_in_mailrules_tone(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_line(out: &mut String, from: &mail_page::words::Line) {
+    let mail_page::words::Line {
+        text: its_text,
+        tone: its_tone,
+    } = from;
+    out.push_str("Line(..)");
+}
+
+pub(crate) fn make_in_mailrules_tone(random: &mut Random) -> mail_page::words::Tone {
+    match random.variant("mail_page::words::Tone", 3) {
+        0 => mail_page::words::Tone::Quiet,
+        1 => mail_page::words::Tone::Warning,
+        _ => mail_page::words::Tone::Stopped,
+    }
+}
+
+pub(crate) fn text_in_mailrules_tone(out: &mut String, from: &mail_page::words::Tone) {
+    match from {
+        mail_page::words::Tone::Quiet => {
+            out.push_str("Quiet");
+        }
+        mail_page::words::Tone::Warning => {
+            out.push_str("Warning");
+        }
+        mail_page::words::Tone::Stopped => {
+            out.push_str("Stopped");
+        }
+    }
+}
+
+pub(crate) fn make_in_mailrules_pick_words(random: &mut Random) -> mail_page::words::PickWords {
+    mail_page::words::PickWords {
+        title: make_in_sentences_sentence(random),
+        search: make_in_sentences_sentence(random),
+        rows: random.some(|random| make_in_mailrules_pick_row_words(random)),
+        no_match: random.maybe(|random| make_in_sentences_sentence(random)),
+        below: random.some(|random| make_in_sentences_sentence(random)),
+        connect: make_in_sentences_sentence(random),
+        add_there: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_pick_words(out: &mut String, from: &mail_page::words::PickWords) {
+    let mail_page::words::PickWords {
+        title: its_title,
+        search: its_search,
+        rows: its_rows,
+        no_match: its_no_match,
+        below: its_below,
+        connect: its_connect,
+        add_there: its_add_there,
+    } = from;
+    out.push_str("PickWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_pick_row_words(
+    random: &mut Random,
+) -> mail_page::words::PickRowWords {
+    mail_page::words::PickRowWords {
+        address: make_in_sentences_sentence(random),
+        line: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_pick_row_words(
+    out: &mut String,
+    from: &mail_page::words::PickRowWords,
+) {
+    let mail_page::words::PickRowWords {
+        address: its_address,
+        line: its_line,
+    } = from;
+    out.push_str("PickRowWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_rule_words(random: &mut Random) -> mail_page::words::RuleWords {
+    mail_page::words::RuleWords {
+        title: make_in_sentences_sentence(random),
+        address: make_in_sentences_sentence(random),
+        not_counted: random.maybe(|random| make_in_approvalwords_heading(random)),
+        status: random.some(|random| make_in_mailrules_line(random)),
+        actions: random.some(|random| make_in_sentences_sentence(random)),
+        moves_from: random.maybe(|random| make_in_sentences_sentence(random)),
+        limit: random.maybe(|random| {
+            (
+                make_in_sentences_sentence(random),
+                make_in_sentences_sentence(random),
+            )
+        }),
+        receiving: make_in_sentences_sentence(random),
+        what_counts: make_in_sentences_sentence(random),
+        from: random.maybe(|random| make_in_mailrules_field_words(random)),
+        add_address: make_in_sentences_sentence(random),
+        remove_addresses: random.some(|random| make_in_sentences_sentence(random)),
+        subject: random.maybe(|random| make_in_mailrules_field_words(random)),
+        add_rule: random.maybe(|random| make_in_sentences_sentence(random)),
+        missing: random.some(|random| make_in_sentences_sentence(random)),
+        means: make_in_sentences_sentence(random),
+        below: random.some(|random| make_in_sentences_sentence(random)),
+        note: random.maybe(|random| make_in_sentences_sentence(random)),
+        check_again: random.maybe(|random| make_in_sentences_sentence(random)),
+        main: random.maybe(|random| make_in_sentences_sentence(random)),
+        scroll: random.maybe(|random| make_in_sentences_sentence(random)),
+        verify: random.maybe(|random| make_in_sentences_sentence(random)),
+        unassign: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_mailrules_rule_words(out: &mut String, from: &mail_page::words::RuleWords) {
+    let mail_page::words::RuleWords {
+        title: its_title,
+        address: its_address,
+        not_counted: its_not_counted,
+        status: its_status,
+        actions: its_actions,
+        moves_from: its_moves_from,
+        limit: its_limit,
+        receiving: its_receiving,
+        what_counts: its_what_counts,
+        from: its_from,
+        add_address: its_add_address,
+        remove_addresses: its_remove_addresses,
+        subject: its_subject,
+        add_rule: its_add_rule,
+        missing: its_missing,
+        means: its_means,
+        below: its_below,
+        note: its_note,
+        check_again: its_check_again,
+        main: its_main,
+        scroll: its_scroll,
+        verify: its_verify,
+        unassign: its_unassign,
+    } = from;
+    out.push_str("RuleWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_field_words(random: &mut Random) -> mail_page::words::FieldWords {
+    mail_page::words::FieldWords {
+        label: make_in_sentences_sentence(random),
+        issue: random.maybe(|random| make_in_sentences_sentence(random)),
+        remove: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_field_words(out: &mut String, from: &mail_page::words::FieldWords) {
+    let mail_page::words::FieldWords {
+        label: its_label,
+        issue: its_issue,
+        remove: its_remove,
+    } = from;
+    out.push_str("FieldWords(..)");
+}
+
+pub(crate) fn make_in_mailrules_unassign_words(
+    random: &mut Random,
+) -> mail_page::words::UnassignWords {
+    mail_page::words::UnassignWords {
+        title: make_in_sentences_sentence(random),
+        texts: random.some(|random| make_in_sentences_sentence(random)),
+        not_counted: random.maybe(|random| make_in_approvalwords_heading(random)),
+        note: random.maybe(|random| make_in_sentences_sentence(random)),
+        check_again: random.maybe(|random| make_in_sentences_sentence(random)),
+        unassign: random.maybe(|random| make_in_sentences_sentence(random)),
+        cancel: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_mailrules_unassign_words(
+    out: &mut String,
+    from: &mail_page::words::UnassignWords,
+) {
+    let mail_page::words::UnassignWords {
+        title: its_title,
+        texts: its_texts,
+        not_counted: its_not_counted,
+        note: its_note,
+        check_again: its_check_again,
+        unassign: its_unassign,
+        cancel: its_cancel,
+    } = from;
+    out.push_str("UnassignWords(..)");
+}
+
+pub(crate) fn make_in_mail_side_effect(random: &mut Random) -> phone_mail::SideEffect {
+    match random.variant("phone_mail::SideEffect", 3) {
+        0 => phone_mail::SideEffect::Help(random.some(|random| make_in_sentences_sentence(random))),
+        1 => phone_mail::SideEffect::Gmail {
+            address: make_in_mailrules_private(random),
+            url: make_in_mailrules_private(random),
+        },
+        _ => phone_mail::SideEffect::SignIns {
+            computer: make_computer_key(random),
+            credential: random.maybe(|random| make_in_mailrules_private(random)),
+        },
+    }
+}
+
+pub(crate) fn text_in_mail_side_effect(out: &mut String, from: &phone_mail::SideEffect) {
+    match from {
+        phone_mail::SideEffect::Help(its_paragraphs) => {
+            out.push_str("Help(..)");
+        }
+        phone_mail::SideEffect::Gmail {
+            address: its_address,
+            url: its_url,
+        } => {
+            out.push_str("Gmail(..)");
+        }
+        phone_mail::SideEffect::SignIns {
+            computer: its_computer,
+            credential: its_credential,
+        } => {
+            out.push_str("SignIns(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_computers_page(random: &mut Random) -> phone_computers::Page {
+    phone_computers::Page {
+        pulls: make_in_computers_pulls(random),
+        updates_row: random.maybe(|random| make_in_computers_updates_row(random)),
+        list: random.some(|random| make_in_computers_in_list(random)),
+        computers: random.some(|random| make_in_computers_computer_parts(random)),
+        updates: random.maybe(|random| make_in_computers_updates_page(random)),
+    }
+}
+
+pub(crate) fn text_in_computers_page(out: &mut String, from: &phone_computers::Page) {
+    let phone_computers::Page {
+        pulls: its_pulls,
+        updates_row: its_updates_row,
+        list: its_list,
+        computers: its_computers,
+        updates: its_updates,
+    } = from;
+    out.push_str("Page(");
+    out.push_str("pulls=");
+    text_in_computers_pulls(out, its_pulls);
+    out.push_str(", updatesRow=");
+    match its_updates_row {
+        Some(it) => {
+            text_in_computers_updates_row(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", list=");
+    crate::examples::list(out, its_list.iter(), |out, it| {
+        text_in_computers_in_list(out, it);
+    });
+    out.push_str(", computers=");
+    crate::examples::list(out, its_computers.iter(), |out, it| {
+        text_in_computers_computer_parts(out, it);
+    });
+    out.push_str(", updates=");
+    match its_updates {
+        Some(it) => {
+            text_in_computers_updates_page(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_computers_pulls(random: &mut Random) -> phone_computers::Pulls {
+    match random.variant("phone_computers::Pulls", 3) {
+        0 => phone_computers::Pulls::Not,
+        1 => phone_computers::Pulls::Offered,
+        _ => phone_computers::Pulls::UnderWay,
+    }
+}
+
+pub(crate) fn text_in_computers_pulls(out: &mut String, from: &phone_computers::Pulls) {
+    match from {
+        phone_computers::Pulls::Not => {
+            out.push_str("Not");
+        }
+        phone_computers::Pulls::Offered => {
+            out.push_str("Offered");
+        }
+        phone_computers::Pulls::UnderWay => {
+            out.push_str("UnderWay");
+        }
+    }
+}
+
+pub(crate) fn make_in_computers_updates_row(random: &mut Random) -> phone_computers::UpdatesRow {
+    phone_computers::UpdatesRow {
+        title: make_in_sentences_sentence(random),
+        below: make_in_sentences_sentence(random),
+    }
+}
+
+pub(crate) fn text_in_computers_updates_row(out: &mut String, from: &phone_computers::UpdatesRow) {
+    let phone_computers::UpdatesRow {
+        title: its_title,
+        below: its_below,
+    } = from;
+    out.push_str("UpdatesRow(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", below=");
+    text_in_sentences_sentence(out, its_below);
+    out.push(')');
+}
+
+pub(crate) fn make_in_computers_in_list(random: &mut Random) -> phone_computers::InList {
+    phone_computers::InList {
+        computer: make_computer_key(random),
+        end: make_in_computers_end_word(random),
+    }
+}
+
+pub(crate) fn text_in_computers_in_list(out: &mut String, from: &phone_computers::InList) {
+    let phone_computers::InList {
+        computer: its_computer,
+        end: its_end,
+    } = from;
+    out.push_str("InList(");
+    out.push_str("computer=");
+    text_computer_key(out, its_computer);
+    out.push_str(", end=");
+    text_in_computers_end_word(out, its_end);
+    out.push(')');
+}
+
+pub(crate) fn make_in_computers_end_word(random: &mut Random) -> phone_computers::EndWord {
+    phone_computers::EndWord {
+        words: make_in_sentences_sentence(random),
+        needs_attention: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_computers_end_word(out: &mut String, from: &phone_computers::EndWord) {
+    let phone_computers::EndWord {
+        words: its_words,
+        needs_attention: its_needs_attention,
+    } = from;
+    out.push_str("EndWord(");
+    out.push_str("words=");
+    text_in_sentences_sentence(out, its_words);
+    out.push_str(", needsAttention=");
+    let _ = write!(out, "{}", its_needs_attention);
+    out.push(')');
+}
+
+pub(crate) fn make_in_computers_computer_parts(
+    random: &mut Random,
+) -> phone_computers::ComputerParts {
+    phone_computers::ComputerParts {
+        computer: make_computer_key(random),
+        name: random.text(),
+        version: random.maybe(|random| random.text()),
+        below: random.maybe(|random| make_in_computers_end_word(random)),
+        on: make_in_sentences_sentence(random),
+        stands: random.maybe(|random| make_in_sentences_sentence(random)),
+        groups: random.some(|random| make_in_computers_parts_group(random)),
+        is_awaited: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_computers_computer_parts(
+    out: &mut String,
+    from: &phone_computers::ComputerParts,
+) {
+    let phone_computers::ComputerParts {
+        computer: its_computer,
+        name: its_name,
+        version: its_version,
+        below: its_below,
+        on: its_on,
+        stands: its_stands,
+        groups: its_groups,
+        is_awaited: its_is_awaited,
+    } = from;
+    out.push_str("ComputerParts(");
+    out.push_str("computer=");
+    text_computer_key(out, its_computer);
+    out.push_str(", name=");
+    out.push_str(its_name);
+    out.push_str(", version=");
+    match its_version {
+        Some(it) => {
+            out.push_str(it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", below=");
+    match its_below {
+        Some(it) => {
+            text_in_computers_end_word(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", on=");
+    text_in_sentences_sentence(out, its_on);
+    out.push_str(", stands=");
+    match its_stands {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", groups=");
+    crate::examples::list(out, its_groups.iter(), |out, it| {
+        text_in_computers_parts_group(out, it);
+    });
+    out.push_str(", isAwaited=");
+    let _ = write!(out, "{}", its_is_awaited);
+    out.push(')');
+}
+
+pub(crate) fn make_in_computers_parts_group(random: &mut Random) -> phone_computers::PartsGroup {
+    phone_computers::PartsGroup {
+        heading: make_in_sentences_sentence(random),
+        rows: random.some(|random| make_in_computers_part_line(random)),
+    }
+}
+
+pub(crate) fn text_in_computers_parts_group(out: &mut String, from: &phone_computers::PartsGroup) {
+    let phone_computers::PartsGroup {
+        heading: its_heading,
+        rows: its_rows,
+    } = from;
+    out.push_str("PartsGroup(");
+    out.push_str("heading=");
+    text_in_sentences_sentence(out, its_heading);
+    out.push_str(", rows=");
+    crate::examples::list(out, its_rows.iter(), |out, it| {
+        text_in_computers_part_line(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_computers_part_line(random: &mut Random) -> phone_computers::PartLine {
+    phone_computers::PartLine {
+        part: random.text(),
+        name: random.text(),
+        version: random.maybe(|random| make_in_sentences_sentence(random)),
+        is_older: random.yes(),
+        newest_on: random.maybe(|random| make_in_sentences_sentence(random)),
+        wrong: random.some(|random| make_in_sentences_sentence(random)),
+        served: random.maybe(|random| make_in_computers_served(random)),
+    }
+}
+
+pub(crate) fn text_in_computers_part_line(out: &mut String, from: &phone_computers::PartLine) {
+    let phone_computers::PartLine {
+        part: its_part,
+        name: its_name,
+        version: its_version,
+        is_older: its_is_older,
+        newest_on: its_newest_on,
+        wrong: its_wrong,
+        served: its_served,
+    } = from;
+    out.push_str("PartLine(");
+    out.push_str("part=");
+    out.push_str(its_part);
+    out.push_str(", name=");
+    out.push_str(its_name);
+    out.push_str(", version=");
+    match its_version {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", isOlder=");
+    let _ = write!(out, "{}", its_is_older);
+    out.push_str(", newestOn=");
+    match its_newest_on {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", wrong=");
+    crate::examples::list(out, its_wrong.iter(), |out, it| {
+        text_in_sentences_sentence(out, it);
+    });
+    out.push_str(", served=");
+    match its_served {
+        Some(it) => {
+            text_in_computers_served(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_computers_served(random: &mut Random) -> phone_computers::Served {
+    phone_computers::Served {
+        text: random.text(),
+    }
+}
+
+pub(crate) fn text_in_computers_served(out: &mut String, from: &phone_computers::Served) {
+    let phone_computers::Served { text: its_text } = from;
+    out.push_str("Served(..)");
+}
+
+pub(crate) fn make_in_computers_updates_page(random: &mut Random) -> phone_computers::UpdatesPage {
+    phone_computers::UpdatesPage {
+        title: make_in_sentences_sentence(random),
+        your_computers: make_in_sentences_sentence(random),
+        computers: random.some(|random| make_in_computers_updates_of(random)),
+        whats_new: make_in_sentences_sentence(random),
+        new: random.some(|random| make_in_computers_new_part(random)),
+    }
+}
+
+pub(crate) fn text_in_computers_updates_page(
+    out: &mut String,
+    from: &phone_computers::UpdatesPage,
+) {
+    let phone_computers::UpdatesPage {
+        title: its_title,
+        your_computers: its_your_computers,
+        computers: its_computers,
+        whats_new: its_whats_new,
+        new: its_new,
+    } = from;
+    out.push_str("UpdatesPage(");
+    out.push_str("title=");
+    text_in_sentences_sentence(out, its_title);
+    out.push_str(", yourComputers=");
+    text_in_sentences_sentence(out, its_your_computers);
+    out.push_str(", computers=");
+    crate::examples::list(out, its_computers.iter(), |out, it| {
+        text_in_computers_updates_of(out, it);
+    });
+    out.push_str(", whatsNew=");
+    text_in_sentences_sentence(out, its_whats_new);
+    out.push_str(", new=");
+    crate::examples::list(out, its_new.iter(), |out, it| {
+        text_in_computers_new_part(out, it);
+    });
+    out.push(')');
+}
+
+pub(crate) fn make_in_computers_updates_of(random: &mut Random) -> phone_computers::UpdatesOf {
+    phone_computers::UpdatesOf {
+        computer: make_computer_key(random),
+        end: random.maybe(|random| make_in_sentences_sentence(random)),
+        below: random.maybe(|random| make_in_sentences_sentence(random)),
+        served: random.maybe(|random| make_in_computers_served(random)),
+        is_away: random.yes(),
+    }
+}
+
+pub(crate) fn text_in_computers_updates_of(out: &mut String, from: &phone_computers::UpdatesOf) {
+    let phone_computers::UpdatesOf {
+        computer: its_computer,
+        end: its_end,
+        below: its_below,
+        served: its_served,
+        is_away: its_is_away,
+    } = from;
+    out.push_str("UpdatesOf(");
+    out.push_str("computer=");
+    text_computer_key(out, its_computer);
+    out.push_str(", end=");
+    match its_end {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", below=");
+    match its_below {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", served=");
+    match its_served {
+        Some(it) => {
+            text_in_computers_served(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", isAway=");
+    let _ = write!(out, "{}", its_is_away);
+    out.push(')');
+}
+
+pub(crate) fn make_in_computers_new_part(random: &mut Random) -> phone_computers::NewPart {
+    phone_computers::NewPart {
+        part: random.text(),
+        name: random.text(),
+        versions: make_in_sentences_sentence(random),
+        comes_with: random.maybe(|random| make_in_sentences_sentence(random)),
+        opens: random.yes(),
+        opened: random.maybe(|random| make_in_computers_opened(random)),
+    }
+}
+
+pub(crate) fn text_in_computers_new_part(out: &mut String, from: &phone_computers::NewPart) {
+    let phone_computers::NewPart {
+        part: its_part,
+        name: its_name,
+        versions: its_versions,
+        comes_with: its_comes_with,
+        opens: its_opens,
+        opened: its_opened,
+    } = from;
+    out.push_str("NewPart(");
+    out.push_str("part=");
+    out.push_str(its_part);
+    out.push_str(", name=");
+    out.push_str(its_name);
+    out.push_str(", versions=");
+    text_in_sentences_sentence(out, its_versions);
+    out.push_str(", comesWith=");
+    match its_comes_with {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", opens=");
+    let _ = write!(out, "{}", its_opens);
+    out.push_str(", opened=");
+    match its_opened {
+        Some(it) => {
+            text_in_computers_opened(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_computers_opened(random: &mut Random) -> phone_computers::Opened {
+    phone_computers::Opened {
+        is_awaited: random.yes(),
+        notes: random.some(|random| make_in_computers_version_notes(random)),
+        older: random.maybe(|random| make_in_sentences_sentence(random)),
+        comes_with: random.maybe(|random| make_in_sentences_sentence(random)),
+        others: random.maybe(|random| make_in_sentences_sentence(random)),
+    }
+}
+
+pub(crate) fn text_in_computers_opened(out: &mut String, from: &phone_computers::Opened) {
+    let phone_computers::Opened {
+        is_awaited: its_is_awaited,
+        notes: its_notes,
+        older: its_older,
+        comes_with: its_comes_with,
+        others: its_others,
+    } = from;
+    out.push_str("Opened(");
+    out.push_str("isAwaited=");
+    let _ = write!(out, "{}", its_is_awaited);
+    out.push_str(", notes=");
+    crate::examples::list(out, its_notes.iter(), |out, it| {
+        text_in_computers_version_notes(out, it);
+    });
+    out.push_str(", older=");
+    match its_older {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", comesWith=");
+    match its_comes_with {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push_str(", others=");
+    match its_others {
+        Some(it) => {
+            text_in_sentences_sentence(out, it);
+        }
+        _ => out.push_str("null"),
+    }
+    out.push(')');
+}
+
+pub(crate) fn make_in_computers_version_notes(
+    random: &mut Random,
+) -> phone_computers::VersionNotes {
+    phone_computers::VersionNotes {
+        version: random.text(),
+        words: (make_in_words_written(random)).into(),
+    }
+}
+
+pub(crate) fn text_in_computers_version_notes(
+    out: &mut String,
+    from: &phone_computers::VersionNotes,
+) {
+    let phone_computers::VersionNotes {
+        version: its_version,
+        words: its_words,
+    } = from;
+    out.push_str("VersionNotes(..)");
 }
 
 pub(crate) fn make_in_features_open(random: &mut Random) -> phone_all::Open {
-    match random.variant("phone_all::Open", 30) {
+    match random.variant("phone_all::Open", 33) {
         0 => phone_all::Open::Programs(make_in_features_open_programs(random)),
         1 => phone_all::Open::Run(make_in_features_open_run(random)),
         2 => phone_all::Open::Budgets(()),
@@ -78319,7 +90750,10 @@ pub(crate) fn make_in_features_open(random: &mut Random) -> phone_all::Open {
         26 => phone_all::Open::Artifacts(make_in_features_open_artifacts(random)),
         27 => phone_all::Open::Members(make_in_members_open(random)),
         28 => phone_all::Open::Worker(make_in_features_open_worker(random)),
-        _ => phone_all::Open::Restore(make_in_features_open_restore(random)),
+        29 => phone_all::Open::Restore(make_in_features_open_restore(random)),
+        30 => phone_all::Open::ComputerDevices(make_in_features_open_computer_devices(random)),
+        31 => phone_all::Open::Mail(make_in_features_open_mail(random)),
+        _ => phone_all::Open::AllComputers(()),
     }
 }
 
@@ -78501,6 +90935,21 @@ pub(crate) fn text_in_features_open(out: &mut String, from: &phone_all::Open) {
             out.push_str("openRestore=");
             text_in_features_open_restore(out, its_open_restore);
             out.push(')');
+        }
+        phone_all::Open::ComputerDevices(its_open_computer_devices) => {
+            out.push_str("ComputerDevices(");
+            out.push_str("openComputerDevices=");
+            text_in_features_open_computer_devices(out, its_open_computer_devices);
+            out.push(')');
+        }
+        phone_all::Open::Mail(its_open_mail) => {
+            out.push_str("Mail(");
+            out.push_str("openMail=");
+            text_in_features_open_mail(out, its_open_mail);
+            out.push(')');
+        }
+        phone_all::Open::AllComputers(..) => {
+            out.push_str("AllComputers");
         }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
@@ -78782,15 +91231,13 @@ pub(crate) fn text_in_features_open_reach(out: &mut String, from: &phone_all::Op
 }
 
 pub(crate) fn make_in_features_open_hiring(random: &mut Random) -> phone_all::OpenHiring {
-    match random.variant("phone_all::OpenHiring", 4) {
-        0 => phone_all::OpenHiring::Places(random.maybe(|random| make_fonso_id(random))),
+    match random.variant("phone_all::OpenHiring", 3) {
+        0 => phone_all::OpenHiring::New(random.maybe(|random| make_fonso_id(random))),
         1 => phone_all::OpenHiring::ChangeFirst {
             computer: make_computer_key(random),
             question: make_question_id(random),
         },
-        2 => phone_all::OpenHiring::Hire { key: random.text() },
         _ => phone_all::OpenHiring::Again {
-            computer: make_computer_key(random),
             saved: phone_hiring::Saved::new(random.bytes()),
         },
     }
@@ -78798,8 +91245,8 @@ pub(crate) fn make_in_features_open_hiring(random: &mut Random) -> phone_all::Op
 
 pub(crate) fn text_in_features_open_hiring(out: &mut String, from: &phone_all::OpenHiring) {
     match from {
-        phone_all::OpenHiring::Places(its_fonso) => {
-            out.push_str("Places(");
+        phone_all::OpenHiring::New(its_fonso) => {
+            out.push_str("New(");
             out.push_str("fonso=");
             match its_fonso {
                 Some(it) => {
@@ -78820,20 +91267,9 @@ pub(crate) fn text_in_features_open_hiring(out: &mut String, from: &phone_all::O
             text_question_id(out, its_question);
             out.push(')');
         }
-        phone_all::OpenHiring::Hire { key: its_key } => {
-            out.push_str("Hire(");
-            out.push_str("key=");
-            out.push_str(its_key);
-            out.push(')');
-        }
-        phone_all::OpenHiring::Again {
-            computer: its_computer,
-            saved: its_saved,
-        } => {
+        phone_all::OpenHiring::Again { saved: its_saved } => {
             out.push_str("Again(");
-            out.push_str("computer=");
-            text_computer_key(out, its_computer);
-            out.push_str(", saved=");
+            out.push_str("saved=");
             {
                 let crossing = crate::shown::saved_form(its_saved);
                 text_saved_form(out, (&crossing));
@@ -79273,6 +91709,65 @@ pub(crate) fn text_in_features_open_restore(out: &mut String, from: &phone_all::
     out.push(')');
 }
 
+pub(crate) fn make_in_features_open_computer_devices(
+    random: &mut Random,
+) -> phone_all::OpenComputerDevices {
+    phone_all::OpenComputerDevices {
+        computer: make_computer_key(random),
+    }
+}
+
+pub(crate) fn text_in_features_open_computer_devices(
+    out: &mut String,
+    from: &phone_all::OpenComputerDevices,
+) {
+    let phone_all::OpenComputerDevices {
+        computer: its_computer,
+    } = from;
+    out.push_str("OpenComputerDevices(");
+    out.push_str("computer=");
+    text_computer_key(out, its_computer);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_open_mail(random: &mut Random) -> phone_all::OpenMail {
+    phone_all::OpenMail {
+        fonso: make_fonso_id(random),
+        place: make_in_features_mail_place(random),
+    }
+}
+
+pub(crate) fn text_in_features_open_mail(out: &mut String, from: &phone_all::OpenMail) {
+    let phone_all::OpenMail {
+        fonso: its_fonso,
+        place: its_place,
+    } = from;
+    out.push_str("OpenMail(");
+    out.push_str("fonso=");
+    text_fonso_id(out, its_fonso);
+    out.push_str(", place=");
+    text_in_features_mail_place(out, its_place);
+    out.push(')');
+}
+
+pub(crate) fn make_in_features_mail_place(random: &mut Random) -> phone_all::MailPlace {
+    match random.variant("phone_all::MailPlace", 2) {
+        0 => phone_all::MailPlace::Row,
+        _ => phone_all::MailPlace::Page,
+    }
+}
+
+pub(crate) fn text_in_features_mail_place(out: &mut String, from: &phone_all::MailPlace) {
+    match from {
+        phone_all::MailPlace::Row => {
+            out.push_str("Row");
+        }
+        phone_all::MailPlace::Page => {
+            out.push_str("Page");
+        }
+    }
+}
+
 pub(crate) fn make_alert_says(random: &mut Random) -> crate::AlertSays {
     crate::AlertSays {
         does: make_does(random),
@@ -79325,9 +91820,10 @@ pub(crate) fn text_does(out: &mut String, from: &crate::Does) {
 }
 
 pub(crate) fn make_in_alerts_tells(random: &mut Random) -> phone_alerts::Tells {
-    match random.variant("phone_alerts::Tells", 2) {
+    match random.variant("phone_alerts::Tells", 3) {
         0 => phone_alerts::Tells::Account,
-        _ => phone_alerts::Tells::Review(random.text()),
+        1 => phone_alerts::Tells::Review(random.text()),
+        _ => phone_alerts::Tells::Additions,
     }
 }
 
@@ -79338,6 +91834,9 @@ pub(crate) fn text_in_alerts_tells(out: &mut String, from: &phone_alerts::Tells)
         }
         phone_alerts::Tells::Review(its_review) => {
             out.push_str("Review(..)");
+        }
+        phone_alerts::Tells::Additions => {
+            out.push_str("Additions");
         }
     }
 }
@@ -79520,6 +92019,7 @@ pub(crate) fn make_sizes(random: &mut Random) -> phone_pictures::Sizes {
         sheet: (random.count() as u32),
         list: (random.count() as u32),
         call: (random.count() as u32),
+        look: (random.count() as u32),
     }
 }
 
@@ -79529,6 +92029,7 @@ pub(crate) fn text_sizes(out: &mut String, from: &phone_pictures::Sizes) {
         sheet: its_sheet,
         list: its_list,
         call: its_call,
+        look: its_look,
     } = from;
     out.push_str("Sizes(");
     out.push_str("dock=");
@@ -79539,11 +92040,13 @@ pub(crate) fn text_sizes(out: &mut String, from: &phone_pictures::Sizes) {
     let _ = write!(out, "{}", its_list);
     out.push_str(", call=");
     let _ = write!(out, "{}", its_call);
+    out.push_str(", look=");
+    let _ = write!(out, "{}", its_look);
     out.push(')');
 }
 
 pub(crate) fn make_open_page(random: &mut Random) -> phone_core::OpenPage {
-    match random.variant("phone_core::OpenPage", 10) {
+    match random.variant("phone_core::OpenPage", 11) {
         0 => phone_core::OpenPage::Question {
             question: make_question_id(random),
             sender: random.maybe(|random| make_computer_key(random)),
@@ -79556,7 +92059,8 @@ pub(crate) fn make_open_page(random: &mut Random) -> phone_core::OpenPage {
         6 => phone_core::OpenPage::Transcript(make_open_transcript(random)),
         7 => phone_core::OpenPage::Step(make_open_step(random)),
         8 => phone_core::OpenPage::Search((random.number() as u64)),
-        _ => phone_core::OpenPage::Permissions(make_permissions_form(random)),
+        9 => phone_core::OpenPage::Permissions(make_permissions_form(random)),
+        _ => phone_core::OpenPage::SetupRequest((random.number() as u64)),
     }
 }
 
@@ -79594,6 +92098,9 @@ pub(crate) fn text_open_page(out: &mut String, from: &phone_core::OpenPage) {
         }
         phone_core::OpenPage::Permissions(its_form) => {
             out.push_str("Permissions(..)");
+        }
+        phone_core::OpenPage::SetupRequest(its_handle) => {
+            out.push_str("SetupRequest(..)");
         }
     }
 }
@@ -79636,7 +92143,7 @@ pub(crate) fn text_open_notes(out: &mut String, from: &phone_core::OpenNotes) {
 }
 
 pub(crate) fn make_open_document(random: &mut Random) -> phone_core::OpenDocument {
-    match random.variant("phone_core::OpenDocument", 11) {
+    match random.variant("phone_core::OpenDocument", 12) {
         0 => phone_core::OpenDocument::Named((make_in_documents_opening(random)).into()),
         1 => phone_core::OpenDocument::Linked {
             from: make_link_in(random),
@@ -79654,30 +92161,34 @@ pub(crate) fn make_open_document(random: &mut Random) -> phone_core::OpenDocumen
             page: (random.number() as u64),
             file: (make_in_chat_file_opens(random)).into(),
         },
-        5 => phone_core::OpenDocument::Whole {
+        5 => phone_core::OpenDocument::InCall {
+            page: (random.number() as u64),
+            opens: (make_in_display_opens(random)).into(),
+        },
+        6 => phone_core::OpenDocument::Whole {
             page: (random.number() as u64),
             row: random.text(),
             what: make_in_chat_all_of(random),
         },
-        6 => phone_core::OpenDocument::QuestionWhole {
+        7 => phone_core::OpenDocument::QuestionWhole {
             page: (random.number() as u64),
             version: (random.number() as u64),
             text: make_in_question_question_text(random),
             block: (random.count() as u32),
             within: random.some(|random| (random.count() as u32)),
         },
-        7 => phone_core::OpenDocument::RoomWhole {
+        8 => phone_core::OpenDocument::RoomWhole {
             room: make_room_id(random),
             seq: (random.number() as u64),
             block: (random.count() as u32),
             within: random.some(|random| (random.count() as u32)),
         },
-        8 => phone_core::OpenDocument::SentWhole {
+        9 => phone_core::OpenDocument::SentWhole {
             command: make_in_outbox_message_id(random),
             block: (random.count() as u32),
             within: random.some(|random| (random.count() as u32)),
         },
-        9 => phone_core::OpenDocument::ThreadWhole {
+        10 => phone_core::OpenDocument::ThreadWhole {
             page: (random.number() as u64),
             message: random.text(),
             block: (random.count() as u32),
@@ -79715,6 +92226,12 @@ pub(crate) fn text_open_document(out: &mut String, from: &phone_core::OpenDocume
             file: its_file,
         } => {
             out.push_str("InChat(..)");
+        }
+        phone_core::OpenDocument::InCall {
+            page: its_page,
+            opens: its_opens,
+        } => {
+            out.push_str("InCall(..)");
         }
         phone_core::OpenDocument::Whole {
             page: its_page,
@@ -80118,7 +92635,7 @@ pub(crate) fn text_command(out: &mut String, from: &phone_core::Command) {
 }
 
 pub(crate) fn make_kind(random: &mut Random) -> phone_core::Kind {
-    match random.variant("phone_core::Kind", 39) {
+    match random.variant("phone_core::Kind", 43) {
         0 => phone_core::Kind::Show(make_view(random)),
         1 => phone_core::Kind::CheckComputer,
         2 => phone_core::Kind::Open(make_open_page(random)),
@@ -80172,16 +92689,20 @@ pub(crate) fn make_kind(random: &mut Random) -> phone_core::Kind {
         28 => phone_core::Kind::ForgetLost,
         29 => phone_core::Kind::Joining(make_on_joining(random)),
         30 => phone_core::Kind::Leave(make_on_leaving(random)),
-        31 => phone_core::Kind::Unpair(make_on_leaving(random)),
-        32 => phone_core::Kind::Feature(
+        31 => phone_core::Kind::RemovePhone((random.number() as u64)),
+        32 => phone_core::Kind::Unpair(make_on_leaving(random)),
+        33 => phone_core::Kind::Removing(make_on_removal(random)),
+        34 => phone_core::Kind::Adding(make_on_adding(random)),
+        35 => phone_core::Kind::Feature(
             crate::generated::examples::make_on_feature(random).into_core(),
         ),
-        33 => phone_core::Kind::KeysAgain,
-        34 => phone_core::Kind::SendWhatWaits,
-        35 => phone_core::Kind::Answer((random.number() as u64), make_answer(random)),
-        36 => phone_core::Kind::Malformed,
-        37 => phone_core::Kind::Layout(make_layout(random)),
-        _ => phone_core::Kind::PhoneSpeech(make_phone_speech(random)),
+        36 => phone_core::Kind::KeysAgain,
+        37 => phone_core::Kind::SendWhatWaits,
+        38 => phone_core::Kind::Answer((random.number() as u64), make_answer(random)),
+        39 => phone_core::Kind::Malformed,
+        40 => phone_core::Kind::Layout(make_layout(random)),
+        41 => phone_core::Kind::PhoneSpeech(make_phone_speech(random)),
+        _ => phone_core::Kind::ReportContent(make_content_report(random)),
     }
 }
 
@@ -80296,8 +92817,17 @@ pub(crate) fn text_kind(out: &mut String, from: &phone_core::Kind) {
         phone_core::Kind::Leave(its_step) => {
             out.push_str("Leave(..)");
         }
+        phone_core::Kind::RemovePhone(its_review) => {
+            out.push_str("RemovePhone(..)");
+        }
         phone_core::Kind::Unpair(its_step) => {
             out.push_str("Unpair(..)");
+        }
+        phone_core::Kind::Removing(its_on_removal) => {
+            out.push_str("Removing(..)");
+        }
+        phone_core::Kind::Adding(its_on_adding) => {
+            out.push_str("Adding(..)");
         }
         phone_core::Kind::Feature(its_what) => {
             out.push_str("Feature(..)");
@@ -80319,6 +92849,9 @@ pub(crate) fn text_kind(out: &mut String, from: &phone_core::Kind) {
         }
         phone_core::Kind::PhoneSpeech(its_phone_speech) => {
             out.push_str("PhoneSpeech(..)");
+        }
+        phone_core::Kind::ReportContent(its_content_report) => {
+            out.push_str("ReportContent(..)");
         }
     }
 }
@@ -80374,7 +92907,7 @@ pub(crate) fn text_page_input(out: &mut String, from: &phone_core::PageInput) {
 }
 
 pub(crate) fn make_on_question(random: &mut Random) -> phone_core::OnQuestion {
-    match random.variant("phone_core::OnQuestion", 17) {
+    match random.variant("phone_core::OnQuestion", 19) {
         0 => phone_core::OnQuestion::Typed {
             field: make_in_question_field(random),
             number: (random.count() as u32),
@@ -80414,14 +92947,22 @@ pub(crate) fn make_on_question(random: &mut Random) -> phone_core::OnQuestion {
         },
         10 => phone_core::OnQuestion::Keep,
         11 => phone_core::OnQuestion::TakeBack,
-        12 => phone_core::OnQuestion::Dismiss {
+        12 => phone_core::OnQuestion::Again {
+            page: (random.number() as u64),
+            action: make_in_question_again_action(random),
+            confirm: random.yes(),
+        },
+        13 => phone_core::OnQuestion::CancelAgain {
             page: (random.number() as u64),
         },
-        13 => phone_core::OnQuestion::Recall,
-        14 => phone_core::OnQuestion::DeleteWords {
+        14 => phone_core::OnQuestion::Dismiss {
             page: (random.number() as u64),
         },
-        15 => phone_core::OnQuestion::WithoutNotes,
+        15 => phone_core::OnQuestion::Recall,
+        16 => phone_core::OnQuestion::DeleteWords {
+            page: (random.number() as u64),
+        },
+        17 => phone_core::OnQuestion::WithoutNotes,
         _ => phone_core::OnQuestion::TryNow,
     }
 }
@@ -80481,6 +93022,16 @@ pub(crate) fn text_on_question(out: &mut String, from: &phone_core::OnQuestion) 
         phone_core::OnQuestion::TakeBack => {
             out.push_str("TakeBack");
         }
+        phone_core::OnQuestion::Again {
+            page: its_page,
+            action: its_action,
+            confirm: its_confirm,
+        } => {
+            out.push_str("Again(..)");
+        }
+        phone_core::OnQuestion::CancelAgain { page: its_page } => {
+            out.push_str("CancelAgain(..)");
+        }
         phone_core::OnQuestion::Dismiss { page: its_page } => {
             out.push_str("Dismiss(..)");
         }
@@ -80500,7 +93051,7 @@ pub(crate) fn text_on_question(out: &mut String, from: &phone_core::OnQuestion) 
 }
 
 pub(crate) fn make_on_approval(random: &mut Random) -> phone_core::OnApproval {
-    match random.variant("phone_core::OnApproval", 11) {
+    match random.variant("phone_core::OnApproval", 12) {
         0 => phone_core::OnApproval::Tap(make_in_approval_tap(random)),
         1 => phone_core::OnApproval::FieldChanged {
             version: make_in_approval_version(random),
@@ -80534,7 +93085,11 @@ pub(crate) fn make_on_approval(random: &mut Random) -> phone_core::OnApproval {
         },
         8 => phone_core::OnApproval::TextWasRead(make_in_approval_text_id(random)),
         9 => phone_core::OnApproval::RowsWereRead(make_in_approval_rows_id(random)),
-        _ => phone_core::OnApproval::LookAgain,
+        10 => phone_core::OnApproval::LookAgain,
+        _ => phone_core::OnApproval::ChooseFolder {
+            version: make_in_approval_version(random),
+            option: random.text(),
+        },
     }
 }
 
@@ -80590,6 +93145,12 @@ pub(crate) fn text_on_approval(out: &mut String, from: &phone_core::OnApproval) 
         }
         phone_core::OnApproval::LookAgain => {
             out.push_str("LookAgain");
+        }
+        phone_core::OnApproval::ChooseFolder {
+            version: its_version,
+            option: its_option,
+        } => {
+            out.push_str("ChooseFolder(..)");
         }
     }
 }
@@ -82161,13 +94722,18 @@ pub(crate) fn text_in_changes_revoke(out: &mut String, from: &phone_changes::Rev
 }
 
 pub(crate) fn make_on_account(random: &mut Random) -> phone_core::OnAccount {
-    match random.variant("phone_core::OnAccount", 6) {
+    match random.variant("phone_core::OnAccount", 9) {
         0 => phone_core::OnAccount::AlertTapped,
-        1 => phone_core::OnAccount::LookAgain,
-        2 => phone_core::OnAccount::SetUp,
-        3 => phone_core::OnAccount::LeaveSetUp,
-        4 => phone_core::OnAccount::CancelDeletion(make_in_devices_card_id(random)),
-        _ => phone_core::OnAccount::Delete(make_on_deleting(random)),
+        1 => phone_core::OnAccount::AdditionTapped,
+        2 => phone_core::OnAccount::LookAgain,
+        3 => phone_core::OnAccount::SetUp,
+        4 => phone_core::OnAccount::LeaveSetUp,
+        5 => phone_core::OnAccount::CancelDeletion(make_in_devices_card_id(random)),
+        6 => phone_core::OnAccount::Delete(make_on_deleting(random)),
+        7 => phone_core::OnAccount::SetupAlertTapped,
+        _ => phone_core::OnAccount::SetupReturned {
+            visit: (random.number() as u64),
+        },
     }
 }
 
@@ -82175,6 +94741,9 @@ pub(crate) fn text_on_account(out: &mut String, from: &phone_core::OnAccount) {
     match from {
         phone_core::OnAccount::AlertTapped => {
             out.push_str("AlertTapped");
+        }
+        phone_core::OnAccount::AdditionTapped => {
+            out.push_str("AdditionTapped");
         }
         phone_core::OnAccount::LookAgain => {
             out.push_str("LookAgain");
@@ -82195,6 +94764,15 @@ pub(crate) fn text_on_account(out: &mut String, from: &phone_core::OnAccount) {
             out.push_str("Delete(");
             out.push_str("what=");
             text_on_deleting(out, its_what);
+            out.push(')');
+        }
+        phone_core::OnAccount::SetupAlertTapped => {
+            out.push_str("SetupAlertTapped");
+        }
+        phone_core::OnAccount::SetupReturned { visit: its_visit } => {
+            out.push_str("SetupReturned(");
+            out.push_str("visit=");
+            let _ = write!(out, "{}", *its_visit as i64);
             out.push(')');
         }
     }
@@ -82581,42 +95159,51 @@ pub(crate) fn text_on_voice(out: &mut String, from: &phone_core::OnVoice) {
 }
 
 pub(crate) fn make_on_call(random: &mut Random) -> phone_core::OnCall {
-    match random.variant("phone_core::OnCall", 7) {
-        0 => phone_core::OnCall::Begin(make_fonso_id(random)),
-        1 => phone_core::OnCall::HangUp,
-        2 => phone_core::OnCall::Mute(random.yes()),
-        3 => phone_core::OnCall::Resume,
-        4 => phone_core::OnCall::Camera(random.yes()),
-        5 => phone_core::OnCall::TurnCamera,
+    match random.variant("phone_core::OnCall", 10) {
+        0 => phone_core::OnCall::Begin {
+            fonso: make_fonso_id(random),
+            language: random.maybe(|random| random.text()),
+        },
+        1 => phone_core::OnCall::Agree(random.text()),
+        2 => phone_core::OnCall::Decline(random.text()),
+        3 => phone_core::OnCall::NotNow,
+        4 => phone_core::OnCall::HangUp,
+        5 => phone_core::OnCall::Mute(random.yes()),
+        6 => phone_core::OnCall::Resume,
+        7 => phone_core::OnCall::Camera(random.yes()),
+        8 => phone_core::OnCall::TurnCamera,
         _ => phone_core::OnCall::Close,
     }
 }
 
 pub(crate) fn text_on_call(out: &mut String, from: &phone_core::OnCall) {
     match from {
-        phone_core::OnCall::Begin(its_fonso) => {
-            out.push_str("Begin(");
-            out.push_str("fonso=");
-            text_fonso_id(out, its_fonso);
-            out.push(')');
+        phone_core::OnCall::Begin {
+            fonso: its_fonso,
+            language: its_language,
+        } => {
+            out.push_str("Begin(..)");
+        }
+        phone_core::OnCall::Agree(its_text) => {
+            out.push_str("Agree(..)");
+        }
+        phone_core::OnCall::Decline(its_text) => {
+            out.push_str("Decline(..)");
+        }
+        phone_core::OnCall::NotNow => {
+            out.push_str("NotNow");
         }
         phone_core::OnCall::HangUp => {
             out.push_str("HangUp");
         }
         phone_core::OnCall::Mute(its_on) => {
-            out.push_str("Mute(");
-            out.push_str("on=");
-            let _ = write!(out, "{}", its_on);
-            out.push(')');
+            out.push_str("Mute(..)");
         }
         phone_core::OnCall::Resume => {
             out.push_str("Resume");
         }
         phone_core::OnCall::Camera(its_on) => {
-            out.push_str("Camera(");
-            out.push_str("on=");
-            let _ = write!(out, "{}", its_on);
-            out.push(')');
+            out.push_str("Camera(..)");
         }
         phone_core::OnCall::TurnCamera => {
             out.push_str("TurnCamera");
@@ -82764,7 +95351,7 @@ pub(crate) fn make_on_leaving(random: &mut Random) -> phone_core::OnLeaving {
     match random.variant("phone_core::OnLeaving", 4) {
         0 => phone_core::OnLeaving::Ask,
         1 => phone_core::OnLeaving::Yes,
-        2 => phone_core::OnLeaving::Anyway,
+        2 => phone_core::OnLeaving::Anyway((random.number() as u64)),
         _ => phone_core::OnLeaving::Keep,
     }
 }
@@ -82777,8 +95364,11 @@ pub(crate) fn text_on_leaving(out: &mut String, from: &phone_core::OnLeaving) {
         phone_core::OnLeaving::Yes => {
             out.push_str("Yes");
         }
-        phone_core::OnLeaving::Anyway => {
-            out.push_str("Anyway");
+        phone_core::OnLeaving::Anyway(its_review) => {
+            out.push_str("Anyway(");
+            out.push_str("review=");
+            let _ = write!(out, "{}", *its_review as i64);
+            out.push(')');
         }
         phone_core::OnLeaving::Keep => {
             out.push_str("Keep");
@@ -82786,13 +95376,229 @@ pub(crate) fn text_on_leaving(out: &mut String, from: &phone_core::OnLeaving) {
     }
 }
 
+pub(crate) fn make_on_removal(random: &mut Random) -> phone_core::OnRemoval {
+    match random.variant("phone_core::OnRemoval", 9) {
+        0 => phone_core::OnRemoval::SeesTheLine,
+        1 => phone_core::OnRemoval::Open((random.number() as u64)),
+        2 => phone_core::OnRemoval::Dismiss(make_in_devices_sheet(random)),
+        3 => phone_core::OnRemoval::Remove(make_in_devices_displayed_actions(random)),
+        4 => phone_core::OnRemoval::TryAgain(make_in_devices_displayed_actions(random)),
+        5 => phone_core::OnRemoval::Done(make_in_devices_displayed_actions(random)),
+        6 => phone_core::OnRemoval::OpenTheList(make_in_devices_displayed_actions(random)),
+        7 => phone_core::OnRemoval::OtherConnection(
+            make_in_devices_displayed_actions(random),
+            (random.number() as u64),
+        ),
+        _ => phone_core::OnRemoval::List((random.number() as u64)),
+    }
+}
+
+pub(crate) fn text_on_removal(out: &mut String, from: &phone_core::OnRemoval) {
+    match from {
+        phone_core::OnRemoval::SeesTheLine => {
+            out.push_str("SeesTheLine");
+        }
+        phone_core::OnRemoval::Open(its_number) => {
+            out.push_str("Open(");
+            out.push_str("number=");
+            let _ = write!(out, "{}", *its_number as i64);
+            out.push(')');
+        }
+        phone_core::OnRemoval::Dismiss(its_sheet) => {
+            out.push_str("Dismiss(");
+            out.push_str("sheet=");
+            text_in_devices_sheet(out, its_sheet);
+            out.push(')');
+        }
+        phone_core::OnRemoval::Remove(its_displayed_actions) => {
+            out.push_str("Remove(");
+            out.push_str("displayedActions=");
+            text_in_devices_displayed_actions(out, its_displayed_actions);
+            out.push(')');
+        }
+        phone_core::OnRemoval::TryAgain(its_displayed_actions) => {
+            out.push_str("TryAgain(");
+            out.push_str("displayedActions=");
+            text_in_devices_displayed_actions(out, its_displayed_actions);
+            out.push(')');
+        }
+        phone_core::OnRemoval::Done(its_displayed_actions) => {
+            out.push_str("Done(");
+            out.push_str("displayedActions=");
+            text_in_devices_displayed_actions(out, its_displayed_actions);
+            out.push(')');
+        }
+        phone_core::OnRemoval::OpenTheList(its_displayed_actions) => {
+            out.push_str("OpenTheList(");
+            out.push_str("displayedActions=");
+            text_in_devices_displayed_actions(out, its_displayed_actions);
+            out.push(')');
+        }
+        phone_core::OnRemoval::OtherConnection(its_displayed_actions, its_number) => {
+            out.push_str("OtherConnection(");
+            out.push_str("displayedActions=");
+            text_in_devices_displayed_actions(out, its_displayed_actions);
+            out.push_str(", number=");
+            let _ = write!(out, "{}", *its_number as i64);
+            out.push(')');
+        }
+        phone_core::OnRemoval::List(its_number) => {
+            out.push_str("List(");
+            out.push_str("number=");
+            let _ = write!(out, "{}", *its_number as i64);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_on_adding(random: &mut Random) -> phone_core::OnAdding {
+    match random.variant("phone_core::OnAdding", 8) {
+        0 => phone_core::OnAdding::Open {
+            camera: random.yes(),
+            countries: random.some(|random| make_country(random)),
+        },
+        1 => phone_core::OnAdding::OpenPending {
+            life: (random.number() as u64),
+        },
+        2 => phone_core::OnAdding::Shown {
+            life: (random.number() as u64),
+            removal_drawn: random.yes(),
+        },
+        3 => phone_core::OnAdding::Scanned {
+            life: (random.number() as u64),
+            text: make_in_join_secret(random),
+        },
+        4 => phone_core::OnAdding::Typed {
+            life: (random.number() as u64),
+            text: make_in_join_secret(random),
+        },
+        5 => phone_core::OnAdding::Camera {
+            life: (random.number() as u64),
+            allowed: random.yes(),
+        },
+        6 => phone_core::OnAdding::Press {
+            life: (random.number() as u64),
+            button: (random.number() as u64),
+        },
+        _ => phone_core::OnAdding::Close {
+            life: (random.number() as u64),
+        },
+    }
+}
+
+pub(crate) fn text_on_adding(out: &mut String, from: &phone_core::OnAdding) {
+    match from {
+        phone_core::OnAdding::Open {
+            camera: its_camera,
+            countries: its_countries,
+        } => {
+            out.push_str("Open(");
+            out.push_str("camera=");
+            let _ = write!(out, "{}", its_camera);
+            out.push_str(", countries=");
+            crate::examples::list(out, its_countries.iter(), |out, it| {
+                text_country(out, it);
+            });
+            out.push(')');
+        }
+        phone_core::OnAdding::OpenPending { life: its_life } => {
+            out.push_str("OpenPending(");
+            out.push_str("life=");
+            let _ = write!(out, "{}", *its_life as i64);
+            out.push(')');
+        }
+        phone_core::OnAdding::Shown {
+            life: its_life,
+            removal_drawn: its_removal_drawn,
+        } => {
+            out.push_str("Shown(");
+            out.push_str("life=");
+            let _ = write!(out, "{}", *its_life as i64);
+            out.push_str(", removalDrawn=");
+            let _ = write!(out, "{}", its_removal_drawn);
+            out.push(')');
+        }
+        phone_core::OnAdding::Scanned {
+            life: its_life,
+            text: its_text,
+        } => {
+            out.push_str("Scanned(");
+            out.push_str("life=");
+            let _ = write!(out, "{}", *its_life as i64);
+            out.push_str(", text=");
+            text_in_join_secret(out, its_text);
+            out.push(')');
+        }
+        phone_core::OnAdding::Typed {
+            life: its_life,
+            text: its_text,
+        } => {
+            out.push_str("Typed(");
+            out.push_str("life=");
+            let _ = write!(out, "{}", *its_life as i64);
+            out.push_str(", text=");
+            text_in_join_secret(out, its_text);
+            out.push(')');
+        }
+        phone_core::OnAdding::Camera {
+            life: its_life,
+            allowed: its_allowed,
+        } => {
+            out.push_str("Camera(");
+            out.push_str("life=");
+            let _ = write!(out, "{}", *its_life as i64);
+            out.push_str(", allowed=");
+            let _ = write!(out, "{}", its_allowed);
+            out.push(')');
+        }
+        phone_core::OnAdding::Press {
+            life: its_life,
+            button: its_button,
+        } => {
+            out.push_str("Press(");
+            out.push_str("life=");
+            let _ = write!(out, "{}", *its_life as i64);
+            out.push_str(", button=");
+            let _ = write!(out, "{}", *its_button as i64);
+            out.push(')');
+        }
+        phone_core::OnAdding::Close { life: its_life } => {
+            out.push_str("Close(");
+            out.push_str("life=");
+            let _ = write!(out, "{}", *its_life as i64);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_country(random: &mut Random) -> phone_core::Country {
+    phone_core::Country {
+        code: random.text(),
+        name: random.text(),
+    }
+}
+
+pub(crate) fn text_country(out: &mut String, from: &phone_core::Country) {
+    let phone_core::Country {
+        code: its_code,
+        name: its_name,
+    } = from;
+    out.push_str("Country(");
+    out.push_str("code=");
+    out.push_str(its_code);
+    out.push_str(", name=");
+    out.push_str(its_name);
+    out.push(')');
+}
+
 pub(crate) fn make_on_feature(random: &mut Random) -> crate::OnFeature {
-    match random.variant("crate::OnFeature", 5) {
+    match random.variant("crate::OnFeature", 6) {
         0 => crate::OnFeature::Open(make_in_features_open(random)),
         1 => crate::OnFeature::Waits(make_waits_key(random)),
         2 => crate::OnFeature::Input((random.number() as u64), make_in_features_input(random)),
         3 => crate::OnFeature::Close((random.number() as u64)),
-        _ => crate::OnFeature::OnTop(random.maybe(|random| (random.number() as u64))),
+        4 => crate::OnFeature::OnTop(random.maybe(|random| (random.number() as u64))),
+        _ => crate::OnFeature::Restored,
     }
 }
 
@@ -82813,11 +95619,14 @@ pub(crate) fn text_on_feature(out: &mut String, from: &crate::OnFeature) {
         crate::OnFeature::OnTop(its_page) => {
             out.push_str("OnTop(..)");
         }
+        crate::OnFeature::Restored => {
+            out.push_str("Restored");
+        }
     }
 }
 
 pub(crate) fn make_in_features_input(random: &mut Random) -> phone_all::Input {
-    match random.variant("phone_all::Input", 30) {
+    match random.variant("phone_all::Input", 33) {
         0 => phone_all::Input::Programs(make_in_features_on_programs(random)),
         1 => phone_all::Input::Run(make_in_features_on_run(random)),
         2 => phone_all::Input::Budgets(make_in_features_on_budgets(random)),
@@ -82847,7 +95656,10 @@ pub(crate) fn make_in_features_input(random: &mut Random) -> phone_all::Input {
         26 => phone_all::Input::Artifacts(make_in_features_on_artifacts(random)),
         27 => phone_all::Input::Members(make_in_members_did(random)),
         28 => phone_all::Input::Worker(make_in_features_on_worker(random)),
-        _ => phone_all::Input::Restore(make_in_features_on_restore(random)),
+        29 => phone_all::Input::Restore(make_in_features_on_restore(random)),
+        30 => phone_all::Input::ComputerDevices(make_in_features_on_computer_devices(random)),
+        31 => phone_all::Input::Mail(make_in_mail_on_mail(random)),
+        _ => phone_all::Input::AllComputers(make_in_features_on_all_computers(random)),
     }
 }
 
@@ -83033,6 +95845,24 @@ pub(crate) fn text_in_features_input(out: &mut String, from: &phone_all::Input) 
             text_in_features_on_restore(out, its_on_restore);
             out.push(')');
         }
+        phone_all::Input::ComputerDevices(its_on_computer_devices) => {
+            out.push_str("ComputerDevices(");
+            out.push_str("onComputerDevices=");
+            text_in_features_on_computer_devices(out, its_on_computer_devices);
+            out.push(')');
+        }
+        phone_all::Input::Mail(its_on_mail) => {
+            out.push_str("Mail(");
+            out.push_str("onMail=");
+            text_in_mail_on_mail(out, its_on_mail);
+            out.push(')');
+        }
+        phone_all::Input::AllComputers(its_on_all_computers) => {
+            out.push_str("AllComputers(");
+            out.push_str("onAllComputers=");
+            text_in_features_on_all_computers(out, its_on_all_computers);
+            out.push(')');
+        }
         #[allow(unreachable_patterns)]
         _ => unreachable!("a feature that isn't in the app"),
     }
@@ -83195,26 +96025,27 @@ pub(crate) fn text_in_features_on_budgets(out: &mut String, from: &phone_all::On
 }
 
 pub(crate) fn make_in_features_on_sign_ins(random: &mut Random) -> phone_all::OnSignIns {
-    match random.variant("phone_all::OnSignIns", 12) {
+    match random.variant("phone_all::OnSignIns", 13) {
         0 => phone_all::OnSignIns::Read,
-        1 => phone_all::OnSignIns::Search(random.text()),
-        2 => phone_all::OnSignIns::Goes(make_in_features_sign_ins_at(random)),
-        3 => {
+        1 => phone_all::OnSignIns::RetryVault(make_computer_key(random)),
+        2 => phone_all::OnSignIns::Search(random.text()),
+        3 => phone_all::OnSignIns::Goes(make_in_features_sign_ins_at(random)),
+        4 => {
             phone_all::OnSignIns::Does(make_in_signins_seen(random), make_in_signins_action(random))
         }
-        4 => phone_all::OnSignIns::OpenPlans(make_in_signins_seen(random)),
-        5 => phone_all::OnSignIns::OpenCost(make_in_signins_seen(random)),
-        6 => phone_all::OnSignIns::OpenVersions(make_in_signins_seen(random)),
-        7 => phone_all::OnSignIns::CloseSheet,
-        8 => phone_all::OnSignIns::ChoosePlan(
+        5 => phone_all::OnSignIns::OpenPlans(make_in_signins_seen(random)),
+        6 => phone_all::OnSignIns::OpenCost(make_in_signins_seen(random)),
+        7 => phone_all::OnSignIns::OpenVersions(make_in_signins_seen(random)),
+        8 => phone_all::OnSignIns::CloseSheet,
+        9 => phone_all::OnSignIns::ChoosePlan(
             make_in_signins_sheet_id(random),
             random.maybe(|random| random.text()),
         ),
-        9 => phone_all::OnSignIns::ChooseCost(
+        10 => phone_all::OnSignIns::ChooseCost(
             make_in_signins_sheet_id(random),
             make_in_signins_cost(random),
         ),
-        10 => phone_all::OnSignIns::ChooseVersion(make_in_signins_sheet_id(random), random.text()),
+        11 => phone_all::OnSignIns::ChooseVersion(make_in_signins_sheet_id(random), random.text()),
         _ => phone_all::OnSignIns::OpenService {
             key: make_in_connections_connection_key(random),
             seen: make_in_connections_seen(random),
@@ -83226,6 +96057,12 @@ pub(crate) fn text_in_features_on_sign_ins(out: &mut String, from: &phone_all::O
     match from {
         phone_all::OnSignIns::Read => {
             out.push_str("Read");
+        }
+        phone_all::OnSignIns::RetryVault(its_computer) => {
+            out.push_str("RetryVault(");
+            out.push_str("computer=");
+            text_computer_key(out, its_computer);
+            out.push(')');
         }
         phone_all::OnSignIns::Search(its_text) => {
             out.push_str("Search(");
@@ -83312,44 +96149,51 @@ pub(crate) fn text_in_features_on_sign_ins(out: &mut String, from: &phone_all::O
 }
 
 pub(crate) fn make_in_features_on_secrets(random: &mut Random) -> phone_all::OnSecrets {
-    match random.variant("phone_all::OnSecrets", 21) {
+    match random.variant("phone_all::OnSecrets", 25) {
         0 => phone_all::OnSecrets::Read,
-        1 => phone_all::OnSecrets::Search(random.text()),
-        2 => phone_all::OnSecrets::PutAway((random.number() as u64)),
-        3 => phone_all::OnSecrets::Revoke(make_in_secrets_row_key(random)),
-        4 => phone_all::OnSecrets::Delete(make_in_secrets_card_key(random)),
-        5 => phone_all::OnSecrets::DeleteElsewhere(make_in_secrets_elsewhere_key(random)),
-        6 => phone_all::OnSecrets::Keep(make_in_secrets_card_key(random)),
-        7 => phone_all::OnSecrets::KeepOn(
+        1 => phone_all::OnSecrets::RetryVault(make_computer_key(random)),
+        2 => phone_all::OnSecrets::Search(random.text()),
+        3 => phone_all::OnSecrets::PutAway((random.number() as u64)),
+        4 => phone_all::OnSecrets::Revoke(make_in_secrets_row_key(random)),
+        5 => phone_all::OnSecrets::RevokeReported(make_in_secrets_report_key(random)),
+        6 => phone_all::OnSecrets::Delete(make_in_secrets_card_key(random)),
+        7 => phone_all::OnSecrets::DeleteElsewhere(make_in_secrets_elsewhere_key(random)),
+        8 => phone_all::OnSecrets::Keep(make_in_secrets_card_key(random)),
+        9 => phone_all::OnSecrets::KeepOn(
             make_in_secrets_card_key(random),
             make_computer_key(random),
         ),
-        8 => {
+        10 => {
             phone_all::OnSecrets::Pick(make_in_secrets_sheet_id(random), make_computer_key(random))
         }
-        9 => phone_all::OnSecrets::KeepPicked(
+        11 => phone_all::OnSecrets::KeepPicked(
             make_in_secrets_sheet_id(random),
             make_computer_key(random),
         ),
-        10 => phone_all::OnSecrets::Share(make_in_secrets_card_key(random)),
-        11 => phone_all::OnSecrets::Add,
-        12 => phone_all::OnSecrets::Confirm(make_in_secrets_sheet_id(random)),
-        13 => phone_all::OnSecrets::Dismiss(make_in_secrets_sheet_id(random)),
-        14 => phone_all::OnSecrets::Edits(
+        12 => phone_all::OnSecrets::Share(make_in_secrets_card_key(random)),
+        13 => phone_all::OnSecrets::Edit(make_in_secrets_card_key(random)),
+        14 => phone_all::OnSecrets::OnEdit(
+            make_in_secrets_seen_edit(random),
+            make_in_secrets_on_edit(random),
+        ),
+        15 => phone_all::OnSecrets::Add,
+        16 => phone_all::OnSecrets::Confirm(make_in_secrets_sheet_id(random)),
+        17 => phone_all::OnSecrets::Dismiss(make_in_secrets_sheet_id(random)),
+        18 => phone_all::OnSecrets::Edits(
             make_in_secrets_sheet_id(random),
             make_in_secrets_edit(random),
         ),
-        15 => phone_all::OnSecrets::Types(
+        19 => phone_all::OnSecrets::Types(
             make_in_secrets_sheet_id(random),
             make_in_secrets_field(random),
             crate::shown::typed(crate::TypedSecret(phone_core::Zeroizing::new(
                 random.bytes(),
             ))),
         ),
-        16 => phone_all::OnSecrets::Save(make_in_secrets_sheet_id(random)),
-        17 => phone_all::OnSecrets::TryAgain(make_in_secrets_saving_id(random)),
-        18 => phone_all::OnSecrets::StartOver(make_in_secrets_saving_id(random)),
-        19 => phone_all::OnSecrets::AskAgain(make_in_secrets_sheet_id(random)),
+        20 => phone_all::OnSecrets::Save(make_in_secrets_sheet_id(random)),
+        21 => phone_all::OnSecrets::TryAgain(make_in_secrets_saving_id(random)),
+        22 => phone_all::OnSecrets::StartOver(make_in_secrets_saving_id(random)),
+        23 => phone_all::OnSecrets::AskAgain(make_in_secrets_sheet_id(random)),
         _ => phone_all::OnSecrets::GetKey(make_in_secrets_sheet_id(random)),
     }
 }
@@ -83358,6 +96202,12 @@ pub(crate) fn text_in_features_on_secrets(out: &mut String, from: &phone_all::On
     match from {
         phone_all::OnSecrets::Read => {
             out.push_str("Read");
+        }
+        phone_all::OnSecrets::RetryVault(its_computer) => {
+            out.push_str("RetryVault(");
+            out.push_str("computer=");
+            text_computer_key(out, its_computer);
+            out.push(')');
         }
         phone_all::OnSecrets::Search(its_text) => {
             out.push_str("Search(");
@@ -83375,6 +96225,12 @@ pub(crate) fn text_in_features_on_secrets(out: &mut String, from: &phone_all::On
             out.push_str("Revoke(");
             out.push_str("row=");
             text_in_secrets_row_key(out, its_row);
+            out.push(')');
+        }
+        phone_all::OnSecrets::RevokeReported(its_report) => {
+            out.push_str("RevokeReported(");
+            out.push_str("report=");
+            text_in_secrets_report_key(out, its_report);
             out.push(')');
         }
         phone_all::OnSecrets::Delete(its_card) => {
@@ -83423,6 +96279,20 @@ pub(crate) fn text_in_features_on_secrets(out: &mut String, from: &phone_all::On
             out.push_str("Share(");
             out.push_str("card=");
             text_in_secrets_card_key(out, its_card);
+            out.push(')');
+        }
+        phone_all::OnSecrets::Edit(its_card) => {
+            out.push_str("Edit(");
+            out.push_str("card=");
+            text_in_secrets_card_key(out, its_card);
+            out.push(')');
+        }
+        phone_all::OnSecrets::OnEdit(its_seen_edit, its_on_edit) => {
+            out.push_str("OnEdit(");
+            out.push_str("seenEdit=");
+            text_in_secrets_seen_edit(out, its_seen_edit);
+            out.push_str(", onEdit=");
+            text_in_secrets_on_edit(out, its_on_edit);
             out.push(')');
         }
         phone_all::OnSecrets::Add => {
@@ -83490,6 +96360,63 @@ pub(crate) fn text_in_features_on_secrets(out: &mut String, from: &phone_all::On
             out.push_str("sheet=");
             text_in_secrets_sheet_id(out, its_sheet);
             out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_secrets_on_edit(random: &mut Random) -> phone_secrets::OnEdit {
+    match random.variant("phone_secrets::OnEdit", 9) {
+        0 => phone_secrets::OnEdit::Website(make_in_secrets_field_id(random), random.text()),
+        1 => phone_secrets::OnEdit::Left(make_in_secrets_field_id(random)),
+        2 => phone_secrets::OnEdit::Add,
+        3 => phone_secrets::OnEdit::Remove(make_in_secrets_field_id(random)),
+        4 => phone_secrets::OnEdit::CancelWebsites,
+        5 => phone_secrets::OnEdit::Replace,
+        6 => phone_secrets::OnEdit::CancelReplace,
+        7 => phone_secrets::OnEdit::SaveWebsites,
+        _ => phone_secrets::OnEdit::ReplaceKey,
+    }
+}
+
+pub(crate) fn text_in_secrets_on_edit(out: &mut String, from: &phone_secrets::OnEdit) {
+    match from {
+        phone_secrets::OnEdit::Website(its_field, its_text) => {
+            out.push_str("Website(");
+            out.push_str("field=");
+            text_in_secrets_field_id(out, its_field);
+            out.push_str(", text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_secrets::OnEdit::Left(its_field) => {
+            out.push_str("Left(");
+            out.push_str("field=");
+            text_in_secrets_field_id(out, its_field);
+            out.push(')');
+        }
+        phone_secrets::OnEdit::Add => {
+            out.push_str("Add");
+        }
+        phone_secrets::OnEdit::Remove(its_field) => {
+            out.push_str("Remove(");
+            out.push_str("field=");
+            text_in_secrets_field_id(out, its_field);
+            out.push(')');
+        }
+        phone_secrets::OnEdit::CancelWebsites => {
+            out.push_str("CancelWebsites");
+        }
+        phone_secrets::OnEdit::Replace => {
+            out.push_str("Replace");
+        }
+        phone_secrets::OnEdit::CancelReplace => {
+            out.push_str("CancelReplace");
+        }
+        phone_secrets::OnEdit::SaveWebsites => {
+            out.push_str("SaveWebsites");
+        }
+        phone_secrets::OnEdit::ReplaceKey => {
+            out.push_str("ReplaceKey");
         }
     }
 }
@@ -83902,58 +96829,102 @@ pub(crate) fn text_in_features_on_reach(out: &mut String, from: &phone_all::OnRe
 }
 
 pub(crate) fn make_in_features_on_hiring(random: &mut Random) -> phone_all::OnHiring {
-    match random.variant("phone_all::OnHiring", 14) {
-        0 => phone_all::OnHiring::Look,
-        1 => phone_all::OnHiring::Choose {
-            computer: make_computer_key(random),
-            is_workspace: random.yes(),
-            place: random.text(),
+    match random.variant("phone_all::OnHiring", 22) {
+        0 => phone_all::OnHiring::Look(random.maybe(|random| make_in_features_picker(random))),
+        1 => phone_all::OnHiring::Search {
+            text: random.text(),
         },
-        2 => phone_all::OnHiring::ToPlaces,
-        3 => phone_all::OnHiring::Typed {
+        2 => phone_all::OnHiring::Project { id: random.text() },
+        3 => phone_all::OnHiring::Workspace {
+            id: random.maybe(|random| random.text()),
+        },
+        4 => phone_all::OnHiring::WorkspaceHead { id: random.text() },
+        5 => phone_all::OnHiring::Make(make_in_features_place_to_make(random)),
+        6 => phone_all::OnHiring::Computer {
+            key: make_computer_key(random),
+        },
+        7 => phone_all::OnHiring::Typed {
             field: make_in_hiring_field(random),
             number: (random.count() as u32),
             text: make_in_hiring_words(random),
         },
-        4 => phone_all::OnHiring::Persona { id: random.text() },
-        5 => phone_all::OnHiring::ProposedPersona,
-        6 => phone_all::OnHiring::ReportsTo(random.maybe(|random| make_fonso_id(random))),
-        7 => phone_all::OnHiring::Runner { id: random.text() },
-        8 => phone_all::OnHiring::Model {
+        8 => phone_all::OnHiring::Persona { id: random.text() },
+        9 => phone_all::OnHiring::ProposedPersona,
+        10 => phone_all::OnHiring::ReportsTo(random.maybe(|random| make_fonso_id(random))),
+        11 => phone_all::OnHiring::Runner { id: random.text() },
+        12 => phone_all::OnHiring::Model {
             provider: random.text(),
             model: random.text(),
         },
-        9 => phone_all::OnHiring::Another,
-        10 => phone_all::OnHiring::Hire {
+        13 => phone_all::OnHiring::Another,
+        14 => phone_all::OnHiring::Looks { open: random.yes() },
+        15 => phone_all::OnHiring::Kind {
+            kind: random.text(),
+        },
+        16 => phone_all::OnHiring::Hire {
             page: (random.number() as u64),
         },
-        11 => phone_all::OnHiring::TryAgain,
-        12 => phone_all::OnHiring::Back,
-        _ => phone_all::OnHiring::Seen,
+        17 => phone_all::OnHiring::TryAgain,
+        18 => phone_all::OnHiring::Back,
+        19 => phone_all::OnHiring::Seen,
+        20 => phone_all::OnHiring::TryAgainOf { key: random.text() },
+        _ => phone_all::OnHiring::SeenOf { key: random.text() },
     }
 }
 
 pub(crate) fn text_in_features_on_hiring(out: &mut String, from: &phone_all::OnHiring) {
     match from {
-        phone_all::OnHiring::Look => {
-            out.push_str("Look");
-        }
-        phone_all::OnHiring::Choose {
-            computer: its_computer,
-            is_workspace: its_is_workspace,
-            place: its_place,
-        } => {
-            out.push_str("Choose(");
-            out.push_str("computer=");
-            text_computer_key(out, its_computer);
-            out.push_str(", isWorkspace=");
-            let _ = write!(out, "{}", its_is_workspace);
-            out.push_str(", place=");
-            out.push_str(its_place);
+        phone_all::OnHiring::Look(its_picker) => {
+            out.push_str("Look(");
+            out.push_str("picker=");
+            match its_picker {
+                Some(it) => {
+                    text_in_features_picker(out, it);
+                }
+                _ => out.push_str("null"),
+            }
             out.push(')');
         }
-        phone_all::OnHiring::ToPlaces => {
-            out.push_str("ToPlaces");
+        phone_all::OnHiring::Search { text: its_text } => {
+            out.push_str("Search(");
+            out.push_str("text=");
+            out.push_str(its_text);
+            out.push(')');
+        }
+        phone_all::OnHiring::Project { id: its_id } => {
+            out.push_str("Project(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push(')');
+        }
+        phone_all::OnHiring::Workspace { id: its_id } => {
+            out.push_str("Workspace(");
+            out.push_str("id=");
+            match its_id {
+                Some(it) => {
+                    out.push_str(it);
+                }
+                _ => out.push_str("null"),
+            }
+            out.push(')');
+        }
+        phone_all::OnHiring::WorkspaceHead { id: its_id } => {
+            out.push_str("WorkspaceHead(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push(')');
+        }
+        phone_all::OnHiring::Make(its_value) => {
+            out.push_str("Make(");
+            out.push_str("value=");
+            text_in_features_place_to_make(out, its_value);
+            out.push(')');
+        }
+        phone_all::OnHiring::Computer { key: its_key } => {
+            out.push_str("Computer(");
+            out.push_str("key=");
+            text_computer_key(out, its_key);
+            out.push(')');
         }
         phone_all::OnHiring::Typed {
             field: its_field,
@@ -84009,6 +96980,18 @@ pub(crate) fn text_in_features_on_hiring(out: &mut String, from: &phone_all::OnH
         phone_all::OnHiring::Another => {
             out.push_str("Another");
         }
+        phone_all::OnHiring::Looks { open: its_open } => {
+            out.push_str("Looks(");
+            out.push_str("open=");
+            let _ = write!(out, "{}", its_open);
+            out.push(')');
+        }
+        phone_all::OnHiring::Kind { kind: its_kind } => {
+            out.push_str("Kind(");
+            out.push_str("kind=");
+            out.push_str(its_kind);
+            out.push(')');
+        }
         phone_all::OnHiring::Hire { page: its_page } => {
             out.push_str("Hire(");
             out.push_str("page=");
@@ -84023,6 +97006,18 @@ pub(crate) fn text_in_features_on_hiring(out: &mut String, from: &phone_all::OnH
         }
         phone_all::OnHiring::Seen => {
             out.push_str("Seen");
+        }
+        phone_all::OnHiring::TryAgainOf { key: its_key } => {
+            out.push_str("TryAgainOf(");
+            out.push_str("key=");
+            out.push_str(its_key);
+            out.push(')');
+        }
+        phone_all::OnHiring::SeenOf { key: its_key } => {
+            out.push_str("SeenOf(");
+            out.push_str("key=");
+            out.push_str(its_key);
+            out.push(')');
         }
     }
 }
@@ -84228,23 +97223,42 @@ pub(crate) fn text_in_features_on_journey(out: &mut String, from: &phone_all::On
 }
 
 pub(crate) fn make_in_features_on_automations(random: &mut Random) -> phone_all::OnAutomations {
-    match random.variant("phone_all::OnAutomations", 8) {
-        0 => phone_all::OnAutomations::Look(make_in_automations_view(random)),
-        1 => phone_all::OnAutomations::MoreRemoved(make_computer_key(random)),
-        2 => phone_all::OnAutomations::OpenSheet(make_in_automations_automation_key(random)),
-        3 => phone_all::OnAutomations::CloseSheet,
-        4 => phone_all::OnAutomations::ReadAgain,
-        5 => phone_all::OnAutomations::Press(
+    match random.variant("phone_all::OnAutomations", 9) {
+        0 => phone_all::OnAutomations::Review {
+            computer: make_computer_key(random),
+            seen: (random.number() as u64),
+            action: make_in_features_review_action(random),
+        },
+        1 => phone_all::OnAutomations::Look(make_in_automations_view(random)),
+        2 => phone_all::OnAutomations::MoreRemoved(make_computer_key(random)),
+        3 => phone_all::OnAutomations::OpenSheet(make_in_automations_automation_key(random)),
+        4 => phone_all::OnAutomations::CloseSheet,
+        5 => phone_all::OnAutomations::ReadAgain,
+        6 => phone_all::OnAutomations::Press(
             make_in_automations_automation_key(random),
             make_in_automations_action(random),
         ),
-        6 => phone_all::OnAutomations::Confirm(make_in_automations_question_id(random)),
+        7 => phone_all::OnAutomations::Confirm(make_in_automations_question_id(random)),
         _ => phone_all::OnAutomations::Dismiss,
     }
 }
 
 pub(crate) fn text_in_features_on_automations(out: &mut String, from: &phone_all::OnAutomations) {
     match from {
+        phone_all::OnAutomations::Review {
+            computer: its_computer,
+            seen: its_seen,
+            action: its_action,
+        } => {
+            out.push_str("Review(");
+            out.push_str("computer=");
+            text_computer_key(out, its_computer);
+            out.push_str(", seen=");
+            let _ = write!(out, "{}", *its_seen as i64);
+            out.push_str(", action=");
+            text_in_features_review_action(out, its_action);
+            out.push(')');
+        }
         phone_all::OnAutomations::Look(its_view) => {
             out.push_str("Look(");
             out.push_str("view=");
@@ -84425,7 +97439,7 @@ pub(crate) fn text_in_features_on_makeup(out: &mut String, from: &phone_all::OnM
 }
 
 pub(crate) fn make_in_makeup_tap(random: &mut Random) -> phone_makeup::Tap {
-    match random.variant("phone_makeup::Tap", 9) {
+    match random.variant("phone_makeup::Tap", 10) {
         0 => phone_makeup::Tap::Tool {
             tag: random.text(),
             on: random.yes(),
@@ -84457,6 +97471,10 @@ pub(crate) fn make_in_makeup_tap(random: &mut Random) -> phone_makeup::Tap {
             on: random.yes(),
         },
         7 => phone_makeup::Tap::Ability {
+            id: random.text(),
+            on: random.yes(),
+        },
+        8 => phone_makeup::Tap::AbilityChanges {
             id: random.text(),
             on: random.yes(),
         },
@@ -84564,6 +97582,17 @@ pub(crate) fn text_in_makeup_tap(out: &mut String, from: &phone_makeup::Tap) {
             let _ = write!(out, "{}", its_on);
             out.push(')');
         }
+        phone_makeup::Tap::AbilityChanges {
+            id: its_id,
+            on: its_on,
+        } => {
+            out.push_str("AbilityChanges(");
+            out.push_str("id=");
+            out.push_str(its_id);
+            out.push_str(", on=");
+            let _ = write!(out, "{}", its_on);
+            out.push(')');
+        }
         phone_makeup::Tap::Pick {
             ability: its_ability,
             section: its_section,
@@ -84647,16 +97676,17 @@ pub(crate) fn text_in_features_on_context(out: &mut String, from: &phone_all::On
 }
 
 pub(crate) fn make_in_notices_does(random: &mut Random) -> phone_notices::Does {
-    match random.variant("phone_notices::Does", 6) {
+    match random.variant("phone_notices::Does", 7) {
         0 => phone_notices::Does::Open(make_in_notices_notice_key(random)),
         1 => phone_notices::Does::Back,
-        2 => phone_notices::Does::Dismiss(make_in_notices_notice_key(random)),
-        3 => phone_notices::Does::Mute {
+        2 => phone_notices::Does::ReadAll(random.some(|random| make_in_notices_read_up_to(random))),
+        3 => phone_notices::Does::Dismiss(make_in_notices_notice_key(random)),
+        4 => phone_notices::Does::Mute {
             notice: make_in_notices_notice_key(random),
             scope: make_in_changes_mute_scope(random),
             time: make_in_changes_mute_time(random),
         },
-        4 => phone_notices::Does::Unmute(make_in_notices_mute_key(random)),
+        5 => phone_notices::Does::Unmute(make_in_notices_mute_key(random)),
         _ => phone_notices::Does::More,
     }
 }
@@ -84671,6 +97701,14 @@ pub(crate) fn text_in_notices_does(out: &mut String, from: &phone_notices::Does)
         }
         phone_notices::Does::Back => {
             out.push_str("Back");
+        }
+        phone_notices::Does::ReadAll(its_up_to) => {
+            out.push_str("ReadAll(");
+            out.push_str("upTo=");
+            crate::examples::list(out, its_up_to.iter(), |out, it| {
+                text_in_notices_read_up_to(out, it);
+            });
+            out.push(')');
         }
         phone_notices::Does::Dismiss(its_notice) => {
             out.push_str("Dismiss(");
@@ -84757,7 +97795,7 @@ pub(crate) fn text_in_features_on_quotas(out: &mut String, from: &phone_all::OnQ
 }
 
 pub(crate) fn make_in_panel_on_panel(random: &mut Random) -> phone_panel::OnPanel {
-    match random.variant("phone_panel::OnPanel", 7) {
+    match random.variant("phone_panel::OnPanel", 11) {
         0 => phone_panel::OnPanel::OpensList,
         1 => phone_panel::OnPanel::ClosesList,
         2 => phone_panel::OnPanel::Searches(random.text()),
@@ -84775,7 +97813,14 @@ pub(crate) fn make_in_panel_on_panel(random: &mut Random) -> phone_panel::OnPane
             model: random.text(),
             speed: make_in_panel_speed(random),
         },
-        _ => phone_panel::OnPanel::TriesAgain,
+        6 => phone_panel::OnPanel::TriesAgain,
+        7 => phone_panel::OnPanel::OpensChange(make_in_panel_decision_id(random)),
+        8 => phone_panel::OnPanel::KeepsModel(make_in_panel_decision_id(random)),
+        9 => phone_panel::OnPanel::PressesChange {
+            seen: make_in_panel_decision_id(random),
+            button: random.text(),
+        },
+        _ => phone_panel::OnPanel::ClosesChange,
     }
 }
 
@@ -84834,6 +97879,32 @@ pub(crate) fn text_in_panel_on_panel(out: &mut String, from: &phone_panel::OnPan
         }
         phone_panel::OnPanel::TriesAgain => {
             out.push_str("TriesAgain");
+        }
+        phone_panel::OnPanel::OpensChange(its_seen) => {
+            out.push_str("OpensChange(");
+            out.push_str("seen=");
+            text_in_panel_decision_id(out, its_seen);
+            out.push(')');
+        }
+        phone_panel::OnPanel::KeepsModel(its_seen) => {
+            out.push_str("KeepsModel(");
+            out.push_str("seen=");
+            text_in_panel_decision_id(out, its_seen);
+            out.push(')');
+        }
+        phone_panel::OnPanel::PressesChange {
+            seen: its_seen,
+            button: its_button,
+        } => {
+            out.push_str("PressesChange(");
+            out.push_str("seen=");
+            text_in_panel_decision_id(out, its_seen);
+            out.push_str(", button=");
+            out.push_str(its_button);
+            out.push(')');
+        }
+        phone_panel::OnPanel::ClosesChange => {
+            out.push_str("ClosesChange");
         }
     }
 }
@@ -85040,7 +98111,7 @@ pub(crate) fn text_in_features_drawn(out: &mut String, from: &phone_all::Drawn) 
 }
 
 pub(crate) fn make_in_features_on_connections(random: &mut Random) -> phone_all::OnConnections {
-    match random.variant("phone_all::OnConnections", 17) {
+    match random.variant("phone_all::OnConnections", 19) {
         0 => phone_all::OnConnections::Goes(make_in_features_connections_at(random)),
         1 => phone_all::OnConnections::Pull,
         2 => phone_all::OnConnections::Set {
@@ -85060,16 +98131,18 @@ pub(crate) fn make_in_features_on_connections(random: &mut Random) -> phone_all:
         7 => phone_all::OnConnections::Draft(make_in_connections_edit(random)),
         8 => phone_all::OnConnections::AddRule(make_in_connections_stamp(random)),
         9 => phone_all::OnConnections::EndRule,
-        10 => phone_all::OnConnections::Choose(make_in_connections_tool_key(random), random.yes()),
-        11 => phone_all::OnConnections::Approve(make_in_connections_stamp(random)),
-        12 => {
+        10 => phone_all::OnConnections::Signs(make_in_permissions_question_id(random)),
+        11 => phone_all::OnConnections::ClosesSheet(make_in_permissions_question_id(random)),
+        12 => phone_all::OnConnections::Choose(make_in_connections_tool_key(random), random.yes()),
+        13 => phone_all::OnConnections::Approve(make_in_connections_stamp(random)),
+        14 => {
             phone_all::OnConnections::SwitchTool(make_in_connections_tool_key(random), random.yes())
         }
-        13 => phone_all::OnConnections::MoreUses(
+        15 => phone_all::OnConnections::MoreUses(
             random.maybe(|random| make_in_connections_use_id(random)),
         ),
-        14 => phone_all::OnConnections::HistoryAnew,
-        15 => phone_all::OnConnections::OpenUse(make_in_connections_use_id(random)),
+        16 => phone_all::OnConnections::HistoryAnew,
+        17 => phone_all::OnConnections::OpenUse(make_in_connections_use_id(random)),
         _ => phone_all::OnConnections::CloseUse,
     }
 }
@@ -85139,6 +98212,18 @@ pub(crate) fn text_in_features_on_connections(out: &mut String, from: &phone_all
         }
         phone_all::OnConnections::EndRule => {
             out.push_str("EndRule");
+        }
+        phone_all::OnConnections::Signs(its_question) => {
+            out.push_str("Signs(");
+            out.push_str("question=");
+            text_in_permissions_question_id(out, its_question);
+            out.push(')');
+        }
+        phone_all::OnConnections::ClosesSheet(its_question) => {
+            out.push_str("ClosesSheet(");
+            out.push_str("question=");
+            text_in_permissions_question_id(out, its_question);
+            out.push(')');
         }
         phone_all::OnConnections::Choose(its_tool, its_on) => {
             out.push_str("Choose(");
@@ -85515,6 +98600,7 @@ pub(crate) fn text_in_features_on_worker(out: &mut String, from: &phone_all::wor
 pub(crate) fn make_in_features_on_restore(random: &mut Random) -> phone_all::OnRestore {
     match random.variant("phone_all::OnRestore", 1) {
         _ => phone_all::OnRestore::SetDone {
+            run: random.text(),
             id: random.text(),
             done: random.yes(),
         },
@@ -85524,15 +98610,243 @@ pub(crate) fn make_in_features_on_restore(random: &mut Random) -> phone_all::OnR
 pub(crate) fn text_in_features_on_restore(out: &mut String, from: &phone_all::OnRestore) {
     match from {
         phone_all::OnRestore::SetDone {
+            run: its_run,
             id: its_id,
             done: its_done,
         } => {
             out.push_str("SetDone(");
-            out.push_str("id=");
+            out.push_str("run=");
+            out.push_str(its_run);
+            out.push_str(", id=");
             out.push_str(its_id);
             out.push_str(", done=");
             let _ = write!(out, "{}", its_done);
             out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_features_on_computer_devices(
+    random: &mut Random,
+) -> phone_all::OnComputerDevices {
+    match random.variant("phone_all::OnComputerDevices", 8) {
+        0 => phone_all::OnComputerDevices::Save {
+            handle: (random.number() as u64),
+            name: random.text(),
+        },
+        1 => phone_all::OnComputerDevices::Unpair {
+            handle: (random.number() as u64),
+        },
+        2 => phone_all::OnComputerDevices::Confirm {
+            handle: (random.number() as u64),
+        },
+        3 => phone_all::OnComputerDevices::Cancel {
+            handle: (random.number() as u64),
+        },
+        4 => phone_all::OnComputerDevices::PairThem {
+            handle: (random.number() as u64),
+        },
+        5 => phone_all::OnComputerDevices::Refresh,
+        6 => phone_all::OnComputerDevices::Visible {
+            visible: random.yes(),
+        },
+        _ => phone_all::OnComputerDevices::AskAgain,
+    }
+}
+
+pub(crate) fn text_in_features_on_computer_devices(
+    out: &mut String,
+    from: &phone_all::OnComputerDevices,
+) {
+    match from {
+        phone_all::OnComputerDevices::Save {
+            handle: its_handle,
+            name: its_name,
+        } => {
+            out.push_str("Save(");
+            out.push_str("handle=");
+            let _ = write!(out, "{}", *its_handle as i64);
+            out.push_str(", name=");
+            out.push_str(its_name);
+            out.push(')');
+        }
+        phone_all::OnComputerDevices::Unpair { handle: its_handle } => {
+            out.push_str("Unpair(");
+            out.push_str("handle=");
+            let _ = write!(out, "{}", *its_handle as i64);
+            out.push(')');
+        }
+        phone_all::OnComputerDevices::Confirm { handle: its_handle } => {
+            out.push_str("Confirm(");
+            out.push_str("handle=");
+            let _ = write!(out, "{}", *its_handle as i64);
+            out.push(')');
+        }
+        phone_all::OnComputerDevices::Cancel { handle: its_handle } => {
+            out.push_str("Cancel(");
+            out.push_str("handle=");
+            let _ = write!(out, "{}", *its_handle as i64);
+            out.push(')');
+        }
+        phone_all::OnComputerDevices::PairThem { handle: its_handle } => {
+            out.push_str("PairThem(");
+            out.push_str("handle=");
+            let _ = write!(out, "{}", *its_handle as i64);
+            out.push(')');
+        }
+        phone_all::OnComputerDevices::Refresh => {
+            out.push_str("Refresh");
+        }
+        phone_all::OnComputerDevices::Visible {
+            visible: its_visible,
+        } => {
+            out.push_str("Visible(");
+            out.push_str("visible=");
+            let _ = write!(out, "{}", its_visible);
+            out.push(')');
+        }
+        phone_all::OnComputerDevices::AskAgain => {
+            out.push_str("AskAgain");
+        }
+    }
+}
+
+pub(crate) fn make_in_mail_on_mail(random: &mut Random) -> phone_mail::OnMail {
+    match random.variant("phone_mail::OnMail", 13) {
+        0 => phone_mail::OnMail::Back,
+        1 => phone_mail::OnMail::Pressed((random.number() as u64)),
+        2 => phone_mail::OnMail::Picked((random.number() as u64)),
+        3 => phone_mail::OnMail::Searched(make_in_mailrules_private(random)),
+        4 => phone_mail::OnMail::Touching(random.yes()),
+        5 => phone_mail::OnMail::AddRule(make_in_mailrules_field(random)),
+        6 => phone_mail::OnMail::RemoveRule(make_in_mailrules_field(random)),
+        7 => phone_mail::OnMail::TypedFrom(make_in_mailrules_private(random)),
+        8 => phone_mail::OnMail::EndedFrom,
+        9 => phone_mail::OnMail::RemoveFrom(make_in_mailrules_private(random)),
+        10 => phone_mail::OnMail::TypedSubject(make_in_mailrules_private(random)),
+        11 => phone_mail::OnMail::SawEnd((random.number() as u64)),
+        _ => phone_mail::OnMail::Handled((random.number() as u64)),
+    }
+}
+
+pub(crate) fn text_in_mail_on_mail(out: &mut String, from: &phone_mail::OnMail) {
+    match from {
+        phone_mail::OnMail::Back => {
+            out.push_str("Back");
+        }
+        phone_mail::OnMail::Pressed(its_key) => {
+            out.push_str("Pressed(..)");
+        }
+        phone_mail::OnMail::Picked(its_key) => {
+            out.push_str("Picked(..)");
+        }
+        phone_mail::OnMail::Searched(its_text) => {
+            out.push_str("Searched(..)");
+        }
+        phone_mail::OnMail::Touching(its_touches) => {
+            out.push_str("Touching(..)");
+        }
+        phone_mail::OnMail::AddRule(its_field) => {
+            out.push_str("AddRule(..)");
+        }
+        phone_mail::OnMail::RemoveRule(its_field) => {
+            out.push_str("RemoveRule(..)");
+        }
+        phone_mail::OnMail::TypedFrom(its_text) => {
+            out.push_str("TypedFrom(..)");
+        }
+        phone_mail::OnMail::EndedFrom => {
+            out.push_str("EndedFrom");
+        }
+        phone_mail::OnMail::RemoveFrom(its_address) => {
+            out.push_str("RemoveFrom(..)");
+        }
+        phone_mail::OnMail::TypedSubject(its_text) => {
+            out.push_str("TypedSubject(..)");
+        }
+        phone_mail::OnMail::SawEnd(its_key) => {
+            out.push_str("SawEnd(..)");
+        }
+        phone_mail::OnMail::Handled(its_number) => {
+            out.push_str("Handled(..)");
+        }
+    }
+}
+
+pub(crate) fn make_in_features_on_all_computers(random: &mut Random) -> phone_all::OnAllComputers {
+    match random.variant("phone_all::OnAllComputers", 4) {
+        0 => phone_all::OnAllComputers::Comes(make_in_computers_at(random)),
+        1 => phone_all::OnAllComputers::Leaves(make_in_computers_at(random)),
+        2 => phone_all::OnAllComputers::Refresh,
+        _ => phone_all::OnAllComputers::Unfold {
+            part: random.text(),
+            is_open: random.yes(),
+        },
+    }
+}
+
+pub(crate) fn text_in_features_on_all_computers(
+    out: &mut String,
+    from: &phone_all::OnAllComputers,
+) {
+    match from {
+        phone_all::OnAllComputers::Comes(its_at) => {
+            out.push_str("Comes(");
+            out.push_str("at=");
+            text_in_computers_at(out, its_at);
+            out.push(')');
+        }
+        phone_all::OnAllComputers::Leaves(its_at) => {
+            out.push_str("Leaves(");
+            out.push_str("at=");
+            text_in_computers_at(out, its_at);
+            out.push(')');
+        }
+        phone_all::OnAllComputers::Refresh => {
+            out.push_str("Refresh");
+        }
+        phone_all::OnAllComputers::Unfold {
+            part: its_part,
+            is_open: its_is_open,
+        } => {
+            out.push_str("Unfold(");
+            out.push_str("part=");
+            out.push_str(its_part);
+            out.push_str(", isOpen=");
+            let _ = write!(out, "{}", its_is_open);
+            out.push(')');
+        }
+    }
+}
+
+pub(crate) fn make_in_computers_at(random: &mut Random) -> phone_computers::At {
+    match random.variant("phone_computers::At", 4) {
+        0 => phone_computers::At::List,
+        1 => phone_computers::At::Computer(make_computer_key(random)),
+        2 => phone_computers::At::Parts(make_computer_key(random)),
+        _ => phone_computers::At::Updates,
+    }
+}
+
+pub(crate) fn text_in_computers_at(out: &mut String, from: &phone_computers::At) {
+    match from {
+        phone_computers::At::List => {
+            out.push_str("List");
+        }
+        phone_computers::At::Computer(its_computer) => {
+            out.push_str("Computer(");
+            out.push_str("computer=");
+            text_computer_key(out, its_computer);
+            out.push(')');
+        }
+        phone_computers::At::Parts(its_computer) => {
+            out.push_str("Parts(");
+            out.push_str("computer=");
+            text_computer_key(out, its_computer);
+            out.push(')');
+        }
+        phone_computers::At::Updates => {
+            out.push_str("Updates");
         }
     }
 }
@@ -85852,8 +99166,61 @@ pub(crate) fn text_approval_check(out: &mut String, from: &phone_core::ApprovalC
     }
 }
 
+pub(crate) fn make_content_report(random: &mut Random) -> phone_core::ContentReport {
+    phone_core::ContentReport {
+        id: random.text(),
+        reason: make_report_reason(random),
+        words: random.text(),
+        note: random.text(),
+    }
+}
+
+pub(crate) fn text_content_report(out: &mut String, from: &phone_core::ContentReport) {
+    let phone_core::ContentReport {
+        id: its_id,
+        reason: its_reason,
+        words: its_words,
+        note: its_note,
+    } = from;
+    out.push_str("ContentReport(..)");
+}
+
+pub(crate) fn make_report_reason(random: &mut Random) -> phone_core::ReportReason {
+    match random.variant("phone_core::ReportReason", 6) {
+        0 => phone_core::ReportReason::Sexual,
+        1 => phone_core::ReportReason::Hate,
+        2 => phone_core::ReportReason::Violence,
+        3 => phone_core::ReportReason::Illegal,
+        4 => phone_core::ReportReason::Deceptive,
+        _ => phone_core::ReportReason::Other,
+    }
+}
+
+pub(crate) fn text_report_reason(out: &mut String, from: &phone_core::ReportReason) {
+    match from {
+        phone_core::ReportReason::Sexual => {
+            out.push_str("Sexual");
+        }
+        phone_core::ReportReason::Hate => {
+            out.push_str("Hate");
+        }
+        phone_core::ReportReason::Violence => {
+            out.push_str("Violence");
+        }
+        phone_core::ReportReason::Illegal => {
+            out.push_str("Illegal");
+        }
+        phone_core::ReportReason::Deceptive => {
+            out.push_str("Deceptive");
+        }
+        phone_core::ReportReason::Other => {
+            out.push_str("Other");
+        }
+    }
+}
+
 pub(crate) fn make_signal(random: &mut Random) -> phone_core::Signal {
-    match random.variant("phone_core::Signal", 18) {
+    match random.variant("phone_core::Signal", 19) {
         0 => phone_core::Signal::Front(random.some(|random| random.text())),
         1 => phone_core::Signal::Back,
         2 => phone_core::Signal::Network(random.maybe(|random| make_phone_network(random))),
@@ -85865,14 +99232,15 @@ pub(crate) fn make_signal(random: &mut Random) -> phone_core::Signal {
         6 => phone_core::Signal::LocalNetwork(random.yes()),
         7 => phone_core::Signal::Alerts(make_alerts_are(random)),
         8 => phone_core::Signal::AccountAlert,
-        9 => phone_core::Signal::ReviewAlert(make_in_notes_review_id(random)),
-        10 => phone_core::Signal::WorkEnds,
-        11 => phone_core::Signal::LowMemory,
-        12 => phone_core::Signal::Locked,
-        13 => phone_core::Signal::Unlocked,
-        14 => phone_core::Signal::Sizes(make_sizes(random)),
-        15 => phone_core::Signal::PictureGone(random.text()),
-        16 => phone_core::Signal::DocumentGone(random.text()),
+        9 => phone_core::Signal::AdditionAlert,
+        10 => phone_core::Signal::ReviewAlert(make_in_notes_review_id(random)),
+        11 => phone_core::Signal::WorkEnds,
+        12 => phone_core::Signal::LowMemory,
+        13 => phone_core::Signal::Locked,
+        14 => phone_core::Signal::Unlocked,
+        15 => phone_core::Signal::Sizes(make_sizes(random)),
+        16 => phone_core::Signal::PictureGone(random.text()),
+        17 => phone_core::Signal::DocumentGone(random.text()),
         _ => phone_core::Signal::Call(make_call_report(random)),
     }
 }
@@ -85930,6 +99298,9 @@ pub(crate) fn text_signal(out: &mut String, from: &phone_core::Signal) {
         }
         phone_core::Signal::AccountAlert => {
             out.push_str("AccountAlert");
+        }
+        phone_core::Signal::AdditionAlert => {
+            out.push_str("AdditionAlert");
         }
         phone_core::Signal::ReviewAlert(its_review) => {
             out.push_str("ReviewAlert(");

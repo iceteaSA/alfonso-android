@@ -5,7 +5,7 @@ heading “Your account will be deleted”  22,100 316x90
     22,100 316x90 in 2 lines Your account will be deleted
 text “Deletion starts on Thursday at 2:06 PM. Any device can cancel it.”  32,218 296x112
     32,218 296x112 in 3 lines Deletion starts on Thursday at 2:06 PM. Any device can cancel it.
-button “Cancel deletion”  32,332.7 207.3x42.3
+button “Cancel deletion”  32,330.7 207.3x46.3
     45,338.7 181.3x30.3 Cancel deletion
-button “Done”  16,728 328x52
-    147.7,735.7 65x37 Done
+button “Done”  16,713 328x67
+    147.7,728 65x37 Done

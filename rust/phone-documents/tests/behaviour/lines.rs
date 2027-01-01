@@ -262,3 +262,80 @@ fn all_windows_together_are_the_text() {
         }
     }
 }
+
+/// Where a text begins to be shown for somebody who has found these words in this line, and whether they are nowhere there.
+fn found(text: &str, line: u64, words: Option<&str>) -> (Option<u64>, bool) {
+    let mut file = Counted::new(text);
+    let Ok(lines) = Lines::open_found(&mut file, line, words);
+    if let Some(line) = lines.line() {
+        assert!(lines.section().contains(&line));
+    }
+    (lines.line(), lines.has_changed())
+}
+
+#[test]
+fn what_was_found_is_looked_for_near_its_line() {
+    let text: String = (1..=1_000).map(|n| format!("line {n}\n")).collect();
+    let is =
+        |line, words, expected| assert_eq!(found(&text, line, Some(words)), expected, "{words}");
+    is(500, "line 500", (Some(500), false));
+    // Up to two hundred lines away, and not one more.
+    is(500, "line 300", (Some(300), false));
+    is(500, "line 700", (Some(700), false));
+    is(500, "line 299", (Some(500), true));
+    is(500, "line 701", (Some(500), true));
+    is(500, "line", (Some(500), true));
+    // The text is shorter now.
+    is(1_150, "line 990", (Some(990), false));
+    is(1_150, "line 5", (Some(1_000), true));
+    is(9_000, "line 1000", (Some(1_000), true));
+    // Nobody knows what stood there.
+    assert_eq!(found(&text, 500, None), (Some(500), false));
+    assert_eq!(found(&text, 9_000, None), (Some(1_000), false));
+    assert_eq!(found("", 3, Some("a")), (None, true));
+    assert_eq!(found("", 3, None), (None, false));
+}
+
+#[test]
+fn of_the_same_words_the_nearest_ones_count_and_then_those_above() {
+    let with = |places: &[u64]| -> String {
+        (1..=60)
+            .map(|n| if places.contains(&n) { "end\n" } else { "\n" })
+            .collect()
+    };
+    for (places, expected) in [
+        (&[30, 31][..], 30),
+        (&[10, 27, 50], 27),
+        (&[10, 34], 34),
+        (&[25, 35], 25),
+        (&[24, 35], 35),
+        (&[1, 60], 1),
+    ] {
+        let line = found(&with(places), 30, Some("end"));
+        assert_eq!(line, (Some(expected), false), "{places:?}");
+    }
+}
+
+#[test]
+fn the_end_of_a_line_and_bytes_that_are_no_text_make_no_difference() {
+    let opens = |bytes: &[u8], words: &str| {
+        let mut bytes = bytes;
+        let Ok(lines) = Lines::open_found(&mut bytes, 1, Some(words));
+        !lines.has_changed()
+    };
+    assert!(opens(b"one\r\ntwo\r\n", "one"));
+    assert!(opens(b"one\ntwo\n", "one\r"));
+    assert!(opens(b"one", "one"));
+    assert!(opens(b"\xEF\xBB\xBFone\n", "one"));
+    assert!(opens(b"\xEF\xBB\xBFone\n", "\u{FEFF}one"));
+    assert!(opens(b"a\xFFb\n", "a\u{FFFD}b"));
+    // Whoever counts each byte and whoever counts each broken letter have found the same.
+    assert!(opens(b"a\xE2\x82b\n", "a\u{FFFD}b") && opens(b"a\xE2\x82b\n", "a\u{FFFD}\u{FFFD}b"));
+    assert!(!opens(b"a\xFFb\n", "ab"));
+    assert!(!opens(b" one\n", "one"));
+    // Of a very long line only the beginning is read, and it still has to be the same one.
+    let long = "word ".repeat(1_000);
+    assert!(opens(format!("{long}\n").as_bytes(), &long));
+    assert!(!opens(format!("{long}and more\n").as_bytes(), &long));
+    assert!(!opens(format!("{long}\n").as_bytes(), &long[..1_990]));
+}

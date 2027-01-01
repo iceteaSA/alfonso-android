@@ -1,0 +1,25 @@
+sheet “Review installation”  0,64 360x756
+heading “Review installation”  22,90 316x42.3
+    22,90 316x42.3 Review installation
+tab “Overview”, chosen  16,143 164x46.3
+    44.3,151 107.7x30.3 Overview
+tab “Details”, not chosen  180,143 164x46.3
+    221.7,151 81x30.3 Details
+text “This package is from an outside publisher.”  58,198.3 272x9
+    58,132.7 272x74.7 in 2 lines This package is from an outside publisher.
+text “@example/skill-fresh”  58,212.3 272x74.7
+    58,212.3 272x74.7 in 2 lines @example/skill-fresh
+heading “New in 1.0.3”  32,325 156.3x37
+    32,325 156.3x37 New in 1.0.3
+text “Written by @example”  32,362 235.3x34.7
+    32,362 235.3x34.7 Written by @example
+text “1.0.3”  44,404.7 57.7x34.7
+    44,404.7 57.7x34.7 1.0.3
+text “Clarify the meeting summary.”  57,442.3 271x74.7
+    57,442.3 271x74.7 in 2 lines Clarify the meeting summary.
+button “Install”  16,555 328x67
+    141.3,570 77.3x37 Install
+button “Check again”  16,632 328x67
+    102.7,647 154.7x37 Check again
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

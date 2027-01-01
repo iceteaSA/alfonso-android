@@ -30,7 +30,7 @@ import io.cortexkit.alfonso.bridge.rooms.Shown
 import io.cortexkit.alfonso.bridge.rooms.Way
 import io.cortexkit.alfonso.bridge.rooms.Who
 
-/** The words for the list of rooms and for one room. A post that is still on the phone has its words in [PostWords]. */
+/** The words for the list of rooms and for one room. The core supplies the words for a pending post. */
 object RoomWords {
     /** What the room is called. */
     fun title(title: String?): Sentence = nameOf(title)?.let { say(R.string.name_alone, it) } ?: say(R.string.room_untitled)

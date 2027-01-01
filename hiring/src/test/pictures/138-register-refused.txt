@@ -1,0 +1,35 @@
+button “Close”  14,38 44x44
+heading “New Fonso”  137.3,50 85x19.7
+    137.3,50 85x19.7 New Fonso
+button “Change the look”  31,103 46x46
+field “Name, Juniper”  90,102 149x48
+    90,102 113.3x21 Juniper
+button “Another look”  249,116 81x20
+    249,116 81x20 Another look
+button “Project, No project”  16,172 328x50
+    32,186.7 52x21 Project
+    238.3,187.7 64.7x19 No project
+button “Workspace, Home”  16,222 328x50
+    32,236.7 80.7x21 Workspace
+    265.3,237.7 37.7x19 Home
+button “Computer, Studio”  16,272 328x50
+    32,286.7 71.3x21 Computer
+    263,287.7 40x19 Studio
+text “The hire couldn’t be saved. Try again in a moment.”  24,334 289x18
+    24,334 289x18 The hire couldn’t be saved. Try again in a moment.
+text “It gets a private folder of its own on Studio.”  24,366 248.7x18
+    24,366 248.7x18 It gets a private folder of its own on Studio.
+field “What is it in charge of?, ”  16,398 328x71
+    16,398 113.3x21 
+    22,398 133.3x18 What is it in charge of?
+button “Kind, SWE head”  16,481 328x50
+    32,495.7 32.7x21 Kind
+    240.3,496.7 62.7x19 SWE head
+button “Model, Claude Opus 5.6”  16,531 328x50
+    32,545.7 45x21 Model
+    201,546.7 102x19 Claude Opus 5.6
+text “Reports to, You”  16,581 328x50
+    32,595.7 75.3x21 Reports to
+    304.3,596.7 23.7x19 You
+button “Hire Juniper, with your fingerprint, Hire Juniper”  16,728 328x52
+    149.3,743.7 89.3x21 Hire Juniper

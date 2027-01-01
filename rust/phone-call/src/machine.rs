@@ -4,7 +4,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 use crate::call::{Call, Known, Leaving};
 use crate::events::{
-    Action, AskId, CallNumber, ComputerId, EndLine, Event, Hindrance, Millis, Now, Outcome,
+    Action, AskId, CallNumber, ComputerId, EndLine, Event, Hindrance, Millis, Notice, Now, Outcome,
 };
 use crate::gate::Gate;
 use crate::limits::FAREWELL;
@@ -21,6 +21,8 @@ pub struct Calls {
     /// The computers with a session.
     here: BTreeSet<ComputerId>,
     known: BTreeMap<ComputerId, Known>,
+    /// The providers that the person has agreed to for good, by their names.
+    agreed: BTreeSet<String>,
     /// The page of the call is on the screen.
     is_seen: bool,
     call: Option<Call>,
@@ -57,6 +59,7 @@ impl Calls {
             turn,
             here: BTreeSet::new(),
             known: BTreeMap::new(),
+            agreed: BTreeSet::new(),
             is_seen: false,
             call: None,
             over: None,
@@ -116,6 +119,28 @@ impl Calls {
         self.call.as_ref().map(|call| call.computer)
     }
 
+    /// An attempt for which nothing but the route was asked, as long as the person hasn't agreed to anything about it. It doesn't take the
+    /// microphone, and it can still be discarded without a trace.
+    pub fn selecting(&self) -> Option<(CallNumber, ComputerId)> {
+        let call = self.call.as_ref().filter(|call| call.is_selecting())?;
+        Some((call.number, call.computer))
+    }
+
+    /// Whether the computer still chooses for the call, or the person has to agree to what it has chosen.
+    pub fn is_routing(&self) -> bool {
+        self.call.as_ref().is_some_and(Call::is_routing)
+    }
+
+    /// The attempt whose route is known and for which the person must still agree, and what they have to know.
+    pub fn needs_consent(&self) -> Option<Notice> {
+        self.call.as_ref()?.notice()
+    }
+
+    /// Whether the person has agreed to any provider for good.
+    pub fn has_agreed(&self) -> bool {
+        !self.agreed.is_empty()
+    }
+
     /// The computers that have to hear of an end. Each one is worth a link, also when the app is in the back.
     pub fn owes(&self) -> BTreeSet<ComputerId> {
         let ends = self.owed.iter().map(|owed| owed.computer);
@@ -126,6 +151,11 @@ impl Calls {
     }
 
     fn take(&mut self, event: Event) {
+        let routing = self.call.as_ref().filter(|call| call.is_routing());
+        if routing.is_some_and(|call| event.comes_from() == Some(call.number)) {
+            // Android doesn't have this call. It has let go of it for a notice, and this was still on its way.
+            return;
+        }
         let turn = &mut self.turn;
         match event {
             Event::SessionUp(computer) => {
@@ -142,6 +172,9 @@ impl Calls {
             }
             Event::SessionDown(computer) => {
                 self.here.remove(&computer);
+                if let Some((call, _)) = self.selecting().filter(|(_, on)| *on == computer) {
+                    self.discard_selection(call);
+                }
                 if let Some(call) = self.call.as_mut().filter(|call| call.computer == computer) {
                     call.session_down();
                 }
@@ -164,18 +197,26 @@ impl Calls {
                 call,
                 computer,
                 fonso,
-            } => {
-                let is_known = self.over.as_ref().is_some_and(|it| it.page.call == call)
-                    || self.leaving.as_ref().is_some_and(|it| it.number == call)
-                    || self.owed.iter().any(|owed| owed.call == call);
-                if self.call.is_none() && !is_known {
-                    self.over = None;
+                language,
+            } => self.begins(call, computer, fonso, language),
+            Event::Agreed(provider) => {
+                self.agreed.insert(provider);
+            }
+            Event::AgreeToProvider(call, provider) => {
+                let notice = self.needs_consent();
+                if notice.is_some_and(|its| (its.call, &its.provider) == (call, &provider)) {
                     self.leaves();
-                    let known = self.known.get(&computer).copied().unwrap_or_default();
-                    self.call = Some(Call::new(call, computer, fonso, known, &mut self.turn));
+                    self.with(call, |call, turn| call.agrees(turn));
                 }
             }
-            Event::HangUp(call) => self.ends(call, |_, _| Some(Why::HungUp)),
+            Event::DiscardSelection(call) => {
+                self.discard_selection(call);
+                self.with(call, |call, _| call.asks_no_more());
+            }
+            Event::HangUp(call) => {
+                self.discard_selection(call);
+                self.ends(call, |_, _| Some(Why::HungUp));
+            }
             Event::Mute(call, is_muted) => self.with(call, |call, _| call.mute(is_muted)),
             Event::Resume(call) => self.with(call, |call, turn| call.resume(turn)),
             Event::Camera(call, true) => {
@@ -192,6 +233,7 @@ impl Calls {
                 }
             }
             Event::Close(call) => {
+                self.discard_selection(call);
                 self.ends(call, |call, _| {
                     call.awaits_route_retry().then_some(Why::HungUp)
                 });
@@ -271,6 +313,48 @@ impl Calls {
         }
     }
 
+    fn begins(
+        &mut self,
+        call: CallNumber,
+        computer: ComputerId,
+        fonso: String,
+        language: Option<crate::Language>,
+    ) {
+        let is_known = self.over.as_ref().is_some_and(|it| it.page.call == call)
+            || self.leaving.as_ref().is_some_and(|it| it.number == call)
+            || self.owed.iter().any(|owed| owed.call == call);
+        if self.call.is_none() && !is_known {
+            self.over = None;
+            // A lookup for a call that may never start must not close Google's earlier connection.
+            if self.has_agreed() {
+                self.leaves();
+            }
+            let known = self.known.get(&computer).copied().unwrap_or_default();
+            self.call = Some(Call::new(
+                call,
+                computer,
+                fonso,
+                language,
+                self.agreed.clone(),
+                known,
+                &self.turn,
+            ));
+        }
+    }
+
+    fn discard_selection(&mut self, number: CallNumber) {
+        let selecting = self.selecting();
+        if selecting.is_none_or(|(call, _)| call != number) {
+            return;
+        }
+        if let Some(mut call) = self.call.take_if(|call| call.is_without_a_trace()) {
+            call.forgets_selection(&mut self.turn);
+        } else {
+            // The computer has given a permission for it, and perhaps it waits for an end.
+            self.finish(Some(Why::HungUp));
+        }
+    }
+
     /// Does something with the call, if it's the one with this number.
     fn with(&mut self, number: CallNumber, does: impl FnOnce(&mut Call, &mut Turn)) {
         if let Some(call) = self.call.as_mut().filter(|call| call.number == number) {
@@ -291,7 +375,9 @@ impl Calls {
         let Some(call) = self.call.take() else { return };
         let rest = call.finish(why, &mut self.turn);
         self.owed.extend(rest.owed);
-        self.leaving = rest.leaving;
+        if rest.leaving.is_some() {
+            self.leaving = rest.leaving;
+        }
         self.give_backs.extend(rest.give_back);
         let until = (rest.page.closes_by_itself).then(|| self.turn.after(FAREWELL));
         self.over = Some(Over {
@@ -309,6 +395,9 @@ impl Calls {
 
     fn unpaired(&mut self, computer: ComputerId) {
         self.here.remove(&computer);
+        if let Some((call, _)) = self.selecting().filter(|(_, on)| *on == computer) {
+            self.discard_selection(call);
+        }
         if self.talks_over() == Some(computer) {
             self.finish(Some(Why::Unpaired));
         }
@@ -354,18 +443,17 @@ impl Calls {
                 && why.is_vague()
             {
                 if let Some(better) = failure.why_ended() {
-                    let asks_for_something = better.asks_for_something();
                     over.page.can_try_again = better.can_try_again();
                     *why = better;
                     over.page.causes = failure.causes;
-                    if asks_for_something {
-                        // The person has to find it there.
-                        over.page.closes_by_itself = false;
-                        over.until = None;
-                    }
                 } else if *why == Why::ComputerEnded && over.page.causes.is_none() {
                     // This is still a generic computer end, but the reply may say what failed.
                     over.page.causes = failure.causes;
+                }
+                if !over.page.goes_by_itself() {
+                    // There is something to read now, so the person has to find it there.
+                    over.page.closes_by_itself = false;
+                    over.until = None;
                 }
             }
             return;

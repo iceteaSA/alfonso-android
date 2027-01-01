@@ -599,7 +599,7 @@ impl World {
             if let Some(Answer::Body(body)) = &answer {
                 self.library.bytes.1 += body.len();
             }
-            self.report(phone_core::Report::Looked(look, answer));
+            self.report(phone_core::Report::Looked(look, answer, None));
         }
     }
 

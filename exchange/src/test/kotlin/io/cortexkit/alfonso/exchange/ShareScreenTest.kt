@@ -50,7 +50,9 @@ import io.cortexkit.alfonso.bridge.ShareRoom
 import io.cortexkit.alfonso.bridge.ShareTo
 import io.cortexkit.alfonso.bridge.files.File
 import io.cortexkit.alfonso.bridge.outbox.FileId
-import io.cortexkit.alfonso.bridge.outbox.Why
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.files.Trouble
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
@@ -73,6 +75,8 @@ class ShareScreenTest : ScreenTest() {
     private val toJuniper = ShareTo.Fonso(juniper.fonso)
     private val toMoss = ShareTo.Fonso(moss.fonso)
     private val toWren = ShareTo.Fonso(wren.fonso)
+    private val refusedChat = Became.Refused(Sentence(Language.English, listOf(Piece.Words("Wren isn’t running any more."))), roomHasEnded = false)
+    private val endedRoom = Became.Refused(Sentence(Language.English, listOf(Piece.Words("Harbour walk has closed."))), roomHasEnded = true)
     private val toWalk = ShareTo.Room(walk.room, walk.on)
 
     private fun file(name: String, mime: String, size: Long) = File(FileId(name), name, name, mime, size, "", null)
@@ -211,8 +215,8 @@ class ShareScreenTest : ScreenTest() {
         looks("58-sending", before = { sendsTo("Juniper") }, content = after(toJuniper to Became.Sending))
         looks("58-room", before = { sendsTo("Harbour walk") }, content = after(toWalk to Became.Sent))
         looks("59-somewhere", before = { sendsTo("Moss") }, content = after(toMoss to Became.Later(null)))
-        looks("59-refused", Display.all, { sendsTo("Wren") }, after(toWren to Became.Refused(Why.ChatNotRunning)))
-        looks("59-refused-room", before = { sendsTo("Harbour walk") }, content = after(toWalk to Became.Refused(Why.RoomEnded)))
+        looks("59-refused", Display.all, { sendsTo("Wren") }, after(toWren to refusedChat))
+        looks("59-refused-room", before = { sendsTo("Harbour walk") }, content = after(toWalk to endedRoom))
         looks("59-maybe", before = { sendsTo("Wren") }, content = after(toWren to Became.MayHaveArrived))
         looks("59-gone", before = { sendsTo("Wren") }, content = after(toWren to Became.Gone))
         looks("58-not-known-yet", before = { sendsTo("Juniper") }, content = afterwards(everybody))
@@ -222,14 +226,14 @@ class ShareScreenTest : ScreenTest() {
 
     @Test
     fun `sent to several`() {
-        looks("60-several", Display.all, { sendsTo("Juniper", "Moss", "Wren") }, after(toJuniper to Became.Sent, toMoss to Became.Later(studio), toWren to Became.Refused(Why.ChatNotRunning)))
+        looks("60-several", Display.all, { sendsTo("Juniper", "Moss", "Wren") }, after(toJuniper to Became.Sent, toMoss to Became.Later(studio), toWren to refusedChat))
         looks("60-several-under-way", before = { sendsTo("Juniper", "Moss", "Wren", "Harbour walk") }, content = after(
-            toJuniper to Became.Sending, toMoss to Became.Later(null), toWren to Became.MayHaveArrived, toWalk to Became.Refused(Why.RoomEnded),
+            toJuniper to Became.Sending, toMoss to Became.Later(null), toWren to Became.MayHaveArrived, toWalk to endedRoom,
         ))
     }
 
     @Test
-    fun `nobody is told to send it again in a room that has closed`() = screen(after(toWalk to Became.Refused(Why.RoomEnded))) {
+    fun `nobody is told to send it again in a room that has closed`() = screen(after(toWalk to endedRoom)) {
         sendsTo("Harbour walk")
         onNodeWithText("What wasn’t sent is in the room.", substring = true).assertExists()
         onNodeWithText("send it again there", substring = true).assertDoesNotExist()
@@ -237,7 +241,7 @@ class ShareScreenTest : ScreenTest() {
 
     @Test
     fun `it says once where a refused message is, and only then`() {
-        val no = Became.Refused(Why.ChatNotRunning)
+        val no = refusedChat
         fun said(vararg to: Pair<ShareTo, Became>): List<String> {
             val found = ArrayList<String>()
             screen(sheet(sent, became(*to))) {
@@ -247,9 +251,9 @@ class ShareScreenTest : ScreenTest() {
             return found
         }
         assertEquals(listOf("chat"), said(toWren to no))
-        assertEquals(listOf("room"), said(toWalk to Became.Refused(Why.RoomEnded)))
-        assertEquals(listOf("chat"), said(toJuniper to no, toWren to no, toWalk to Became.Refused(Why.RoomEnded)))
-        assertEquals(listOf("room"), said(toJuniper to Became.Sent, toWalk to Became.Refused(Why.RoomEnded)))
+        assertEquals(listOf("room"), said(toWalk to endedRoom))
+        assertEquals(listOf("chat"), said(toJuniper to no, toWren to no, toWalk to endedRoom))
+        assertEquals(listOf("room"), said(toJuniper to Became.Sent, toWalk to endedRoom))
         for (other in listOf(Became.MayHaveArrived, Became.Gone, Became.Sent, Became.Sending, Became.Later(null))) {
             assertEquals("$other", emptyList<String>(), said(toWren to other))
             assertEquals("$other", emptyList<String>(), said(toWren to other, toMoss to Became.Sent))
@@ -287,7 +291,7 @@ class ShareScreenTest : ScreenTest() {
             assertEquals(listOf<OnShare>(OnShare.OpensApp), heard)
         }
         heard.clear()
-        screen(sheet(sent, became(toWren to Became.Refused(Why.ChatNotRunning)), heard)) {
+        screen(sheet(sent, became(toWren to refusedChat), heard)) {
             stands()
             taps("Done")
             assertEquals(listOf<OnShare>(OnShare.Closes), heard)
@@ -374,7 +378,7 @@ class ShareScreenTest : ScreenTest() {
             return heard.isNotEmpty()
         }
         assertEquals(true, closes(toJuniper to Became.Sent, toMoss to Became.Later(studio)))
-        for (one in listOf(Became.Refused(Why.ChatNotRunning), Became.MayHaveArrived, Became.Gone, Became.Sending)) assertEquals("$one", false, closes(toJuniper to Became.Sent, toWren to one))
+        for (one in listOf(refusedChat, Became.MayHaveArrived, Became.Gone, Became.Sending)) assertEquals("$one", false, closes(toJuniper to Became.Sent, toWren to one))
     }
 
     @Test

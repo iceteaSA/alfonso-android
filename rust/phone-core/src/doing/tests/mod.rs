@@ -85,6 +85,7 @@ fn word(what: &Do) -> Option<String> {
                 let words = changes.iter().map(|change| match change {
                     OfMessage::Begin { field: Some(_), .. } => "begin with the draft",
                     OfMessage::Begin { field: None, .. } => "begin",
+                    OfMessage::TakeIn { .. } => "take in",
                     OfMessage::BeginShared { .. } => "begin one of a share",
                     OfMessage::IsShared { .. } => "the share was sent",
                     OfMessage::Keep(..) => "keep",
@@ -133,7 +134,11 @@ fn word(what: &Do) -> Option<String> {
         }
         // Each of these has a test of its own.
         Do::Show(
-            Input::Posts(_) | Input::Agrees { .. } | Input::ReadIsTold(_) | Input::ReadIsRefused(_),
+            Input::Posts(_)
+            | Input::Agrees { .. }
+            | Input::ReadIsTold(_)
+            | Input::ReadIsRefused(_)
+            | Input::NoticesRead(..),
         ) => return None,
         Do::Show(other) => panic!("{other:?}"),
         Do::Read(_) => "read a document".into(),
@@ -157,7 +162,10 @@ fn word(what: &Do) -> Option<String> {
             RevokeEnd::Answered(body) => {
                 format!("{computer} said {}", String::from_utf8_lossy(body))
             }
-            RevokeEnd::Refused(code) => format!("{computer} refused: {code}"),
+            RevokeEnd::Refused(code, None) => format!("{computer} refused: {code}"),
+            RevokeEnd::Refused(code, Some(why)) => {
+                format!("{computer} refused: {code}, because {}", why.json())
+            }
             RevokeEnd::NotSent => format!("nothing went to {computer}"),
             RevokeEnd::NotKnown => format!("nobody knows about {computer}"),
         },
@@ -228,6 +236,8 @@ impl Bench {
                 mark: None,
             }),
             reach: Reach::Answering,
+            reopen: true,
+            park_closed: true,
             machine: None,
         });
         let mut bench = Self {
@@ -383,7 +393,7 @@ impl Bench {
         let (look, _) = self.looks.pop().expect("a look is out");
         let body = body.map(|body| json!({ "result": body }).to_string());
         let answer = body.map(|body| Answer::Body(body.into_bytes()));
-        self.does(|doing, now| doing.looked(look, answer, now));
+        self.does(|doing, now| doing.looked(look, answer, None, now));
     }
 
     // Questions

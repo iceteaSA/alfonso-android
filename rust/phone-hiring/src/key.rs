@@ -109,14 +109,33 @@ pub(crate) fn key_of(
     words: &str,
     refusals: u32,
 ) -> String {
+    labeled_key(b"alfonso/hire/1", form, computer, words, Some(refusals))
+}
+
+/// The registry doesn't keep refusals. An older copy of the form must reach the same project even if the successful press followed a refusal.
+pub(crate) fn project_key_of(form: &[u8; 32], computer: &ComputerKey, words: &str) -> String {
+    labeled_key(b"alfonso/project/1", form, computer, words, None)
+}
+
+fn labeled_key(
+    label: &[u8],
+    form: &[u8; 32],
+    computer: &ComputerKey,
+    words: &str,
+    refusals: Option<u32>,
+) -> String {
     let mut hash = Sha256::new();
-    for part in [
-        b"alfonso/hire/1",
+    let refusals = refusals.map(u32::to_be_bytes);
+    let parts = [
+        label,
         &form[..],
         computer.as_str().as_bytes(),
         words.as_bytes(),
-        &refusals.to_be_bytes(),
-    ] {
+    ];
+    for part in parts
+        .into_iter()
+        .chain(refusals.as_ref().map(<[u8; 4]>::as_slice))
+    {
         // With its length in front, the end of one part can't pass for the beginning of the next.
         hash.update((part.len() as u64).to_be_bytes());
         hash.update(part);
@@ -133,7 +152,7 @@ pub(crate) fn hex(bytes: &[u8]) -> String {
 
 #[cfg(test)]
 mod tests {
-    use super::key_of;
+    use super::{key_of, project_key_of};
 
     /// Computed with another program. A form can come back after an update of the app, and then the new version has to arrive at the keys
     /// of the old one.
@@ -141,5 +160,12 @@ mod tests {
     fn a_key_stays_the_same_in_every_version() {
         let key = key_of(&[1; 32], &"studio".into(), r#"{"name":"Kestrel"}"#, 2);
         assert_eq!(key, "0a4ee0e9c7b296a8b4a8a99313b1a04b");
+    }
+
+    #[test]
+    fn a_project_key_stays_the_same_in_every_version() {
+        let words = r#"{"name":"Garden","roots":[],"workspaceId":"home"}"#;
+        let key = project_key_of(&[1; 32], &"studio".into(), words);
+        assert_eq!(key, "a4fefd15bbc4f931b7d3cd1a4c253fc2");
     }
 }

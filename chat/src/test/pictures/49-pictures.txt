@@ -10,13 +10,13 @@ text “rules.pdf, 1.2 MB”  238,282 106x48
     278,306 37.3x18 1.2 MB
 text “This is where the ramp begins.”, You · 14:01  113.3,346 216.7x23
 button “The lookout”  16,391 180x120
-button “1”  16,523 77x77
-button “2, 42s, 42s”  99,523 77x77
+button “The pier”  16,523 77x77
+button “The tide, 42s, 42s”  99,523 77x77
     143,573 20x18 42s
-button “3, 4.2 MB”  182,523 77x77
+button “The rail, 4.2 MB”  182,523 77x77
     201,564.7 39.3x18 4.2 MB
-button “4”  265,523 77x77
-    300,565.7 7.3x16 4
+button “The bridge”  265,523 77x77
+    273,556.7 61x34 in 2 lines The bridge
 button “Tide tables, tides.example”  16,612 136x48
     56,618 64.7x18 Tide tables
     56,636 82x18 tides.example

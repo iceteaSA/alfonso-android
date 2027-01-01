@@ -4,7 +4,8 @@ use phone_call::{Action, CallNumber, Event, Gate, Hindrance, How, Kind, Outcome,
 use serde_json::{Value, json};
 
 use crate::support::{
-    CALL, FONSO, MAC, Phone, SECOND, granted, offer, params, refused, selected, started, token,
+    CALL, FONSO, MAC, MINUTE, MODEL, Phone, SECOND, granted, offer, params, refused, selected,
+    started, token,
 };
 
 /// The operations that these actions ask for, in their order.
@@ -16,27 +17,39 @@ fn asked(actions: &[Action]) -> Vec<&'static str> {
     asks.collect()
 }
 
+/// Up to this question, which is still out.
+fn up_to(operation: &str) -> Phone {
+    match operation {
+        "route.select" => Phone::routes(),
+        "head_reader.grant" => Phone::prepares(),
+        "realtime.token" => Phone::asks(),
+        other => panic!("{other} isn't among them"),
+    }
+}
+
 #[test]
-fn android_comes_first_and_then_three_things_at_once() {
+fn the_route_comes_first_then_android_and_then_two_things_at_once() {
     let mut phone = Phone::new();
-    assert_eq!(phone.calls(), [Action::Prepare(CALL)]);
-    assert_eq!(phone.page().state, State::Connecting);
-    let actions = phone.does(Event::Ready(CALL));
-    assert_eq!(actions[0], Action::MakeOffer(CALL, Kind::OpenAi));
-    assert_eq!(asked(&actions), ["head_reader.grant", "route.select"]);
+    let actions = phone.calls();
+    assert_eq!((asked(&actions), actions.len()), (vec!["route.select"], 1));
     let consumer = &params(&phone.request("route.select"))["consumer"];
     assert_eq!(consumer, "colliculus.voice_front_token");
+    assert_eq!(phone.page().state, State::Connecting);
+    let actions = phone.answers("route.select", selected());
+    assert_eq!(actions, [Action::Prepare(CALL)]);
+    let actions = phone.does(Event::Ready(CALL));
+    assert_eq!(actions[0], Action::MakeOffer(CALL, Kind::OpenAi));
+    assert_eq!(asked(&actions), ["head_reader.grant"]);
 
-    // The token waits for all of them, in whatever order they come.
-    for order in [[0, 1, 2], [2, 1, 0], [1, 2, 0], [0, 2, 1]] {
+    // The token waits for both, in whatever order they come.
+    for order in [[0, 1], [1, 0]] {
         let mut phone = Phone::prepares();
         for (place, step) in order.into_iter().enumerate() {
             let actions = match step {
                 0 => phone.answers("head_reader.grant", granted(CALL, FONSO)),
-                1 => phone.answers("route.select", selected()),
                 _ => phone.does(Event::Offer(CALL, Some(offer()))),
             };
-            let is_last = place == 2;
+            let is_last = place == 1;
             assert_eq!(
                 matches!(actions[..], [Action::StoreLine(_)]),
                 is_last,
@@ -60,8 +73,8 @@ fn when_android_refuses_no_computer_hears_of_it() {
         (Hindrance::Microphone, Why::MicrophoneDenied),
         (Hindrance::System, Why::AndroidRefused),
     ] {
-        let mut phone = Phone::new();
-        phone.calls();
+        let mut phone = Phone::routes();
+        phone.answers("route.select", selected());
         let actions = phone.does(Event::NotReady(CALL, hindrance));
         assert_eq!(actions, [Action::HangUp(CALL)]);
         assert_eq!(phone.over(), (why.clone(), false));
@@ -77,7 +90,6 @@ fn when_android_refuses_no_computer_hears_of_it() {
 fn without_a_line_there_is_no_call() {
     let mut phone = Phone::prepares();
     phone.answers("head_reader.grant", granted(CALL, FONSO));
-    phone.answers("route.select", selected());
     phone.does(Event::Offer(CALL, Some(offer())));
     let actions = phone.does(Event::LineNotStored(CALL));
     assert_eq!(phone.over(), (Why::NotStored, false));
@@ -151,7 +163,7 @@ fn a_token_that_surely_never_left_needs_no_end() {
 type Gives = fn(&mut Phone);
 type Ends = fn(&mut Phone) -> Vec<Action>;
 
-/// Asking for everything at once has this price: the permission may be there when something else fails.
+/// Asking for both at once has this price: the permission may be there when something else fails.
 #[test]
 fn a_permission_that_no_call_used_is_given_back() {
     let grants: [(&str, Gives); 3] = [
@@ -163,10 +175,7 @@ fn a_permission_that_no_call_used_is_given_back() {
         }),
         ("still on its way", |_| {}),
     ];
-    let ends: [(&str, Ends); 6] = [
-        ("the engine is refused", |phone| {
-            phone.answers("route.select", refused("no_route", &json!({})))
-        }),
+    let ends: [(&str, Ends); 5] = [
         ("there's no offer", |phone| {
             phone.does(Event::Offer(CALL, None))
         }),
@@ -230,13 +239,10 @@ fn a_permission_that_was_never_given_is_not_given_back() {
 #[test]
 fn a_computer_that_is_away_is_waited_for_but_not_for_long() {
     let mut phone = Phone::with(&[]);
-    phone.calls();
-    let actions = phone.does(Event::Ready(CALL));
-    assert_eq!(actions, [Action::MakeOffer(CALL, Kind::OpenAi)]);
-    phone.does(Event::Offer(CALL, Some(offer())));
+    assert_eq!(phone.calls(), []);
     assert_eq!(phone.after(15 * SECOND), []);
     let actions = phone.does(Event::SessionUp(MAC));
-    assert_eq!(asked(&actions), ["head_reader.grant", "route.select"]);
+    assert_eq!(asked(&actions), ["route.select"]);
     assert!(phone.goes_on());
 
     phone.does(Event::SessionDown(MAC));
@@ -246,9 +252,7 @@ fn a_computer_that_is_away_is_waited_for_but_not_for_long() {
 
 #[test]
 fn routing_not_ready_keeps_connecting_and_retries_three_times() {
-    let mut phone = Phone::prepares();
-    phone.answers("head_reader.grant", granted(CALL, FONSO));
-    phone.does(Event::Offer(CALL, Some(offer())));
+    let mut phone = Phone::routes();
     let mut ask = phone.asked("route.select").unwrap();
     // Replace these hand-written refusals with a recording from the routing service when it is available.
     let reply = |ms| {
@@ -276,7 +280,7 @@ fn routing_not_ready_keeps_connecting_and_retries_three_times() {
 #[test]
 fn routing_not_ready_wait_is_canceled_and_is_not_shortened_by_reconnect() {
     for stop in [Event::Close(CALL), Event::HangUp(CALL)] {
-        let mut phone = Phone::prepares();
+        let mut phone = Phone::routes();
         // Replace this hand-written refusal with a recording from the routing service when it is available.
         phone.answers(
             "route.select",
@@ -300,7 +304,7 @@ fn routing_not_ready_must_explicitly_allow_another_route_select() {
         ("route.select", json!({"retryable": false})),
         ("head_reader.grant", json!({"retryable": true})),
     ] {
-        let mut phone = Phone::prepares();
+        let mut phone = up_to(operation);
         // Replace this hand-written refusal with a recording from the routing service when it is available.
         let actions = phone.answers(operation, refused("routing_not_ready", &detail));
         assert!(!asked(&actions).contains(&"route.select"));
@@ -315,7 +319,6 @@ fn a_slow_answer_never_makes_a_permission_longer() {
     let mut phone = Phone::prepares();
     phone.after(12 * SECOND);
     phone.answers("head_reader.grant", granted(CALL, FONSO));
-    phone.answers("route.select", selected());
     phone.does(Event::Offer(CALL, Some(offer())));
     phone.does(Event::LineStored(CALL));
     phone.answers("realtime.token", token());
@@ -376,18 +379,90 @@ fn an_answer_of_another_kind_is_no_call() {
 #[test]
 fn only_an_engine_of_the_computer_can_begin_a_call() {
     for (engine, decision) in [
-        (json!({ "model": "m", "module": "striatum" }), "d"),
         (
-            json!({ "model": "m", "module": "colliculus", "caller_local": true }),
+            json!({ "model": "m", "module": "striatum", "provider": "openai" }),
             "d",
         ),
-        (json!({ "model": "", "module": "colliculus" }), "d"),
-        (json!({ "model": "m", "module": "colliculus" }), ""),
+        (
+            json!({ "model": "m", "module": "colliculus", "provider": "openai", "caller_local": true }),
+            "d",
+        ),
+        (
+            json!({ "model": "", "module": "colliculus", "provider": "openai" }),
+            "d",
+        ),
+        (
+            json!({ "model": "m", "module": "colliculus", "provider": "openai" }),
+            "",
+        ),
     ] {
-        let mut phone = Phone::prepares();
+        let mut phone = Phone::routes();
         let answer = json!({ "decision_id": decision, "engine": engine });
         phone.answers("route.select", crate::support::body(&answer));
         assert_eq!(phone.over(), (Why::NotNow, false), "{answer}");
+    }
+}
+
+/// This version can talk with these two and with nobody else.
+#[test]
+fn a_voice_goes_only_to_a_provider_that_the_phone_can_call() {
+    let engine = |provider: Option<Value>| {
+        let mut engine = json!({ "model": MODEL, "module": "colliculus", "local": false, "caller_local": false });
+        if let Some(provider) = provider {
+            engine["provider"] = provider;
+        }
+        crate::support::body(&json!({ "decision_id": "d", "engine": engine }))
+    };
+    let after = |answer: Outcome| {
+        let mut phone = Phone::routes();
+        phone.does(Event::CarriesGoogle(MAC, true));
+        let actions = phone.answers("route.select", answer);
+        (phone, actions)
+    };
+    for (known, protocol) in [
+        ("openai", "openai_live"),
+        ("openai-platform", "openai_live"),
+        ("google", "gemini_live"),
+    ] {
+        let (mut phone, _) = after(engine(Some(json!(known))));
+        phone.does(Event::Ready(CALL));
+        phone.answers("head_reader.grant", granted(CALL, FONSO));
+        phone.does(Event::Offer(CALL, Some(offer())));
+        phone.does(Event::LineStored(CALL));
+        let token = params(&phone.request("realtime.token"));
+        assert_eq!(token["protocols"], json!([protocol]), "{known}");
+    }
+    let others = [
+        None,
+        Some(json!(null)),
+        Some(json!("")),
+        Some(json!("x")),
+        Some(json!("OpenAI")),
+        Some(json!("openai ")),
+        Some(json!("openai-compatible")),
+        Some(json!("openai-platform-2")),
+        Some(json!("Google")),
+        Some(json!("local")),
+        Some(json!(7)),
+    ];
+    for other in others {
+        let (mut phone, mut actions) = after(engine(other.clone()));
+        assert_eq!(phone.over(), (Why::NotNow, false), "{other:?}");
+        // Android and the line of its end wouldn't bring it back either.
+        actions.extend(phone.does(Event::Ready(CALL)));
+        actions.extend(phone.does(Event::LineStored(CALL)));
+        actions.extend(phone.after(MINUTE));
+        assert_eq!(phone.asked("realtime.token"), None, "{other:?}");
+        let connects = |action: &Action| {
+            matches!(
+                action,
+                Action::Prepare(_)
+                    | Action::Post { .. }
+                    | Action::Connect(..)
+                    | Action::Activate(_)
+            )
+        };
+        assert!(!actions.iter().any(connects), "{other:?}: {actions:?}");
     }
 }
 
@@ -518,11 +593,7 @@ fn a_refusal_has_its_reason() {
             true,
         ),
     ] {
-        let mut phone = if operation == "realtime.token" {
-            Phone::asks()
-        } else {
-            Phone::prepares()
-        };
+        let mut phone = up_to(operation);
         phone.answers(operation, refused(code, &detail));
         assert_eq!(
             phone.over(),
@@ -542,6 +613,7 @@ fn a_person_who_taps_quickly_makes_one_call() {
         call: CallNumber(2),
         computer: MAC,
         fonso: "another".to_owned(),
+        language: None,
     };
     assert_eq!(phone.does(other.clone()), []);
     assert_eq!(phone.page().call, CALL);
@@ -549,7 +621,7 @@ fn a_person_who_taps_quickly_makes_one_call() {
     // After the end the next one begins at once, and the old number never does again.
     phone.does(Event::HangUp(CALL));
     assert_eq!(phone.calls(), []);
-    assert_eq!(phone.does(other), [Action::Prepare(CallNumber(2))]);
+    assert_eq!(asked(&phone.does(other)), ["route.select"]);
     assert_eq!(phone.page().state, State::Connecting);
     assert_eq!(phone.does(Event::Ready(CALL)), []);
     assert_eq!(phone.does(Event::Offer(CALL, Some(Sdp(String::new())))), []);

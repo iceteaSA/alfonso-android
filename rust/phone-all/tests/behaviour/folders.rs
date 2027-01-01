@@ -3,18 +3,24 @@
 use std::cell::RefCell;
 use std::collections::{BTreeMap, BTreeSet};
 use std::rc::Rc;
+use std::sync::Arc;
 
 use phone_all::{Folders, FoldersPage, OnFolders};
+use phone_feature::causes::Language;
 use phone_feature::world::{Dice, Said, Toy, run};
-use phone_feature::{Call, Computer, ComputerKey, Facts, Offer};
-use phone_folders::{Kind, Part, PathStep, Row, SheetState, State, TappedState, Trouble};
+use phone_feature::{
+    Call, Computer, ComputerKey, Event, Facts, Failure, Feature, Number, Offer, Order, Random,
+    TapEnd,
+};
+use phone_folders::{Kind, Part, PathStep, Row, SheetState, State, TappedState, Trouble, Why};
 use serde_json::{Value, json};
 
+use crate::by_hand::{PAGE, Phone, computer, facts, not_there, words as first_sentence};
+
 /// Every toy list has the form of this sample.
-const LISTS: &str = include_str!("../../../phone-folders/fixtures/projects-place-v1.16/list.json");
+const LISTS: &str = include_str!("../../fixtures/projects-place-v1.16/list.json");
 /// And every answer to a toy approval has the form of one in here.
-const APPROVALS: &str =
-    include_str!("../../../phone-folders/fixtures/projects-place-v1.16/approve-confirmed.json");
+const APPROVALS: &str = include_str!("../../fixtures/projects-place-v1.16/approve-confirmed.json");
 
 #[derive(Clone, Debug)]
 struct Place {
@@ -458,4 +464,354 @@ fn folders_do_so_in_many_lives() {
         .filter(|its| !reached.contains_key(**its))
         .collect();
     assert!(never.is_empty(), "never seen: {never:?} in {reached:?}");
+}
+
+/// Why a computer has refused something, as it stands in the detail of the refusal.
+type Because = Option<Value>;
+
+fn disk_is_full() -> Because {
+    let part = json!({"id": "entorhinal"});
+    Some(json!([{
+        "module": "cortexkit-store", "code": "disk_full", "group": "disk", "values": {"module": part}, "started": "no"
+    }]))
+}
+
+fn needs_a_permission() -> Because {
+    Some(json!([{"code": "a_word_of_tomorrow", "group": "permission", "started": "unknown"}]))
+}
+
+/// The sentence of this one names the computer.
+fn is_not_installed() -> Because {
+    let part = json!({"id": "aft"});
+    Some(
+        json!([{"module": "subc", "code": "part_not_installed", "group": "not_found", "values": {"module": part}}]),
+    )
+}
+
+const NO_REASON: [(String, String); 0] = [];
+
+const FULL: &str = "The disk is full";
+
+fn detail(because: Because) -> Option<Vec<u8>> {
+    let detail = json!({"causes": because?});
+    Some(detail.to_string().into_bytes())
+}
+
+/// The page of a computer called studio, which answers only what a test says.
+struct Studio {
+    phone: Phone<Folders>,
+    samples: Samples,
+    asked: Vec<Number>,
+    taps: Vec<Number>,
+}
+
+impl Studio {
+    fn opened() -> Self {
+        let its = facts(&[computer(1, "studio", Some(1))]);
+        let key = its.computers[0].key.clone();
+        let mut studio = Self {
+            phone: Phone::new(Folders::new(Random::system()), its),
+            samples: Samples::new(),
+            asked: Vec::new(),
+            taps: Vec::new(),
+        };
+        studio.hears(Event::Opened(PAGE, key));
+        studio
+    }
+
+    fn hears(&mut self, event: Event<ComputerKey, OnFolders>) {
+        for order in self.phone.hears(event) {
+            match order {
+                Order::Ask { number, .. } => self.asked.push(number),
+                Order::Tap(tap) => self.taps.push(tap.number),
+                other => panic!("nobody has asked for {other:?}"),
+            }
+        }
+    }
+
+    fn does(&mut self, what: OnFolders) {
+        self.hears(Event::Input(PAGE, what));
+    }
+
+    /// Every question that is out gets this list.
+    fn lists(&mut self, places: &[Place]) {
+        let list = self.samples.list(places).to_string();
+        for number in std::mem::take(&mut self.asked) {
+            self.hears(Event::Answered(number, Ok(list.clone().into())));
+        }
+    }
+
+    /// The question that is out gets no list.
+    fn fails(&mut self, failure: Failure) {
+        let number = self.asked.pop().expect("a question is out");
+        self.hears(Event::Answered(number, Err(failure)));
+    }
+
+    fn refuses_the_list(&mut self, because: Because) {
+        self.fails(Failure::Refused {
+            code: "internal".to_owned(),
+            detail: detail(because),
+            message: None,
+        });
+    }
+
+    /// The whole way of the person until the approval of this folder is out.
+    fn approves(&mut self, folder: &Place, places: &[Place]) -> Number {
+        let is_it = |row: &Row| path(&row.path) == folder.path;
+        let key = rows(self.phone.page()).find(|(_, row)| is_it(row));
+        let key = key.expect("it has a row").1.key.clone();
+        self.does(OnFolders::Press(key));
+        self.lists(places);
+        let sheet = self.phone.page().its.sheet.as_ref().expect("a sheet");
+        self.does(OnFolders::Approve(sheet.id));
+        self.taps.pop().expect("the approval is out")
+    }
+
+    fn refuses(&mut self, tap: Number, code: &str, because: Because) {
+        let end = TapEnd::Refused {
+            code: code.to_owned(),
+            detail: detail(because),
+            message: None,
+        };
+        self.hears(Event::Tapped(tap, end));
+    }
+
+    /// Why the page says that there's no list, in its first sentence.
+    fn why_no_list(&self) -> Option<String> {
+        self.phone.page().trouble.as_deref().map(first_sentence)
+    }
+
+    /// The path of each row with a reason, and the first sentence of it.
+    fn why_not_approved(&self) -> Vec<(String, String)> {
+        let page = self.phone.page();
+        let troubles = page.row_troubles.iter().map(|its| {
+            let (_, row) = rows(page)
+                .find(|(_, row)| row.key == its.row)
+                .expect("its row");
+            (path(&row.path), first_sentence(&its.trouble))
+        });
+        troubles.collect()
+    }
+
+    /// The same for the approvals whose folder has no row any more.
+    fn why_not_approved_before(&self) -> Vec<(String, String)> {
+        let page = self.phone.page();
+        let troubles = page.tapped_troubles.iter();
+        let troubles = troubles.map(|its| {
+            (
+                path(&page.its.tapped[its.at].path),
+                first_sentence(&its.trouble),
+            )
+        });
+        troubles.collect()
+    }
+}
+
+fn project(number: usize, path: &str) -> Place {
+    Place {
+        kind: Kind::Project,
+        number,
+        name: format!("Garden {number}"),
+        path: path.to_owned(),
+        is_approved: false,
+    }
+}
+
+#[test]
+fn a_refused_list_has_the_reason_of_the_last_reading() {
+    let mut studio = Studio::opened();
+    studio.refuses_the_list(None);
+    assert_eq!(studio.phone.page().its.trouble, Some(Trouble::Refused));
+    assert_eq!(studio.why_no_list(), None);
+
+    studio.does(OnFolders::Look);
+    studio.refuses_the_list(disk_is_full());
+    assert_eq!(studio.phone.page().its.trouble, Some(Trouble::Refused));
+    let why = studio.why_no_list().expect("a reason");
+    assert!(why.contains(FULL), "{why}");
+
+    // A later end of a reading takes the reason away, also a refusal without one and one that can't be read.
+    let unreadable = [
+        None,
+        Some(json!([])),
+        Some(json!([{"group": "disk"}])),
+        Some(json!("disk_full")),
+    ];
+    for because in unreadable {
+        studio.does(OnFolders::Look);
+        studio.refuses_the_list(because.clone());
+        assert_eq!(studio.phone.page().its.trouble, Some(Trouble::Refused));
+        assert_eq!(studio.why_no_list(), None, "{because:?}");
+        studio.does(OnFolders::Look);
+        studio.refuses_the_list(disk_is_full());
+        assert!(studio.why_no_list().is_some());
+    }
+    studio.does(OnFolders::Look);
+    studio.fails(Failure::NotThere(not_there("entorhinal")));
+    assert_eq!(studio.phone.page().its.trouble, Some(Trouble::NoAnswer));
+    assert_eq!(studio.why_no_list(), None);
+
+    studio.does(OnFolders::Look);
+    studio.refuses_the_list(disk_is_full());
+    assert!(studio.why_no_list().is_some());
+    studio.does(OnFolders::Look);
+    studio.lists(&[project(1, "/work/garden")]);
+    assert_eq!(studio.phone.page().its.trouble, None);
+    assert_eq!(studio.why_no_list(), None);
+}
+
+#[test]
+fn a_reason_follows_the_language_and_the_name_of_the_computer() {
+    let garden = [project(1, "/work/garden")];
+    let mut studio = Studio::opened();
+    studio.lists(&garden);
+    let tap = studio.approves(&garden[0], &garden);
+    studio.refuses(tap, "not_now", is_not_installed());
+    studio.lists(&garden);
+    studio.does(OnFolders::Look);
+    studio.refuses_the_list(is_not_installed());
+    let both = |studio: &Studio| {
+        let row = studio.why_not_approved().pop().expect("the row's reason").1;
+        [studio.why_no_list().expect("the list's reason"), row]
+    };
+    for says in both(&studio) {
+        assert!(says.contains("installed on studio"), "{says}");
+    }
+
+    let mut its = Facts::clone(&studio.phone.facts);
+    let mut computers = its.computers.to_vec();
+    Arc::make_mut(&mut computers[0].name).name = "attic".into();
+    its.computers = computers.into();
+    studio.phone.learns(its.clone());
+    let english = both(&studio);
+    for says in &english {
+        assert!(says.contains("installed on attic"), "{says}");
+    }
+
+    its.language = Language::German;
+    studio.phone.learns(its);
+    for (german, english) in both(&studio).iter().zip(&english) {
+        assert!(german.contains("attic"), "{german}");
+        assert_ne!(german, english);
+    }
+}
+
+#[test]
+fn each_refused_approval_keeps_its_own_reason() {
+    let (garden, shore) = (project(1, "/work/garden"), project(2, "/work/shore"));
+    let places = [garden.clone(), shore.clone()];
+    let mut studio = Studio::opened();
+    studio.lists(&places);
+    let first = studio.approves(&garden, &places);
+    let second = studio.approves(&shore, &places);
+    studio.refuses(second, "not_now", needs_a_permission());
+    studio.refuses(first, "not_now", disk_is_full());
+    studio.lists(&places);
+    let said = studio.why_not_approved();
+    assert_eq!(said.len(), 2, "{said:?}");
+    assert_eq!(said[0].0, garden.path);
+    assert!(said[0].1.contains(FULL), "{said:?}");
+    assert_eq!(said[1].0, shore.path);
+    assert!(said[1].1.contains("permission"), "{said:?}");
+    // It says that nobody knows whether something was done.
+    let doubts = studio.phone.page().row_troubles.iter();
+    let doubts: Vec<bool> = doubts.map(|its| its.trouble.doubt.is_some()).collect();
+    assert_eq!(doubts, [false, true]);
+    assert_eq!(studio.why_not_approved_before(), NO_REASON);
+
+    // Another folder stands at the place of the first one. The reason stays with the one that the person has approved.
+    let places = [project(3, &garden.path), shore.clone()];
+    studio.does(OnFolders::Look);
+    studio.lists(&places);
+    let rows = studio.why_not_approved();
+    assert_eq!(rows, said[1..]);
+    assert_eq!(studio.why_not_approved_before(), said[..1]);
+
+    // Both are gone now. Each still has its own.
+    studio.does(OnFolders::Look);
+    studio.lists(&places[..1]);
+    assert_eq!(studio.why_not_approved(), NO_REASON);
+    assert_eq!(studio.why_not_approved_before(), said);
+
+    // The next tap on a row takes away what the person has read, and a refusal without a reason brings none back.
+    let tap = studio.approves(&places[0], &places);
+    assert_eq!(studio.why_not_approved_before(), NO_REASON);
+    studio.refuses(tap, "not_now", None);
+    studio.lists(&places);
+    let mut all = rows_of(&studio);
+    assert_eq!(all.next(), Some(Some(Why::Refused)));
+    assert_eq!(studio.why_not_approved(), NO_REASON);
+}
+
+fn rows_of(studio: &Studio) -> impl Iterator<Item = Option<Why>> {
+    rows(studio.phone.page()).map(|(_, row)| row.why)
+}
+
+#[test]
+fn a_reason_never_takes_the_place_of_a_sentence_that_says_more() {
+    let garden = [project(1, "/work/garden")];
+    for (code, why) in [
+        ("operator_approval_stale", Why::Changed),
+        ("root_replaced", Why::Changed),
+        ("operator_declined", Why::Declined),
+        ("operator_presence_unavailable", Why::NoCheck),
+        ("operator_confirmation_busy", Why::NoCheck),
+    ] {
+        let mut studio = Studio::opened();
+        studio.lists(&garden);
+        let tap = studio.approves(&garden[0], &garden);
+        studio.refuses(tap, code, disk_is_full());
+        studio.lists(&garden);
+        assert_eq!(rows_of(&studio).next(), Some(Some(why)), "{code}");
+        assert_eq!(studio.why_not_approved(), NO_REASON, "{code}");
+        // And without a row.
+        studio.does(OnFolders::Look);
+        studio.lists(&[]);
+        let tapped = &studio.phone.page().its.tapped;
+        assert_eq!(tapped[0].state, TappedState::Ended(why), "{code}");
+        assert_eq!(studio.why_not_approved_before(), NO_REASON, "{code}");
+    }
+    for (end, why) in [
+        (TapEnd::NotSent, Why::NotSent),
+        (TapEnd::MayHaveRun, Why::NotConfirmed),
+    ] {
+        let mut studio = Studio::opened();
+        studio.lists(&garden);
+        let tap = studio.approves(&garden[0], &garden);
+        studio.hears(Event::Tapped(tap, end));
+        studio.lists(&garden);
+        assert_eq!(rows_of(&studio).next(), Some(Some(why)));
+        assert_eq!(studio.why_not_approved(), NO_REASON);
+    }
+}
+
+/// The general sentence for a refusal stands there only as long as the computer has given no reason.
+#[test]
+fn the_app_says_that_a_list_was_refused_only_without_a_reason() {
+    let garden = [project(1, "/work/garden")];
+    let mut studio = Studio::opened();
+    studio.lists(&garden);
+    let texts = |studio: &Studio| {
+        let words = studio.phone.page().words.clone();
+        words.notes.iter().map(sentences::text).collect::<Vec<_>>()
+    };
+    assert_eq!(texts(&studio), [""; 0]);
+    let words = studio.phone.page().words.clone();
+    assert_eq!(sentences::text(&words.title), "Folder approvals");
+    let state = words.rows[0].state.as_ref().map(sentences::text);
+    assert_eq!(state.as_deref(), Some("Approve…"));
+
+    studio.does(OnFolders::Look);
+    studio.refuses_the_list(None);
+    assert_eq!(texts(&studio), ["studio refused to show its folders."]);
+    studio.does(OnFolders::Look);
+    studio.refuses_the_list(disk_is_full());
+    assert_eq!(texts(&studio), [""; 0]);
+    assert!(studio.why_no_list().is_some());
+
+    let mut its = Facts::clone(&studio.phone.facts);
+    its.language = Language::German;
+    studio.phone.learns(its);
+    let german = sentences::text(&studio.phone.page().words.title);
+    assert_ne!(german, "Folder approvals");
 }

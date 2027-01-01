@@ -4,6 +4,7 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     id("alfonso.library")
+    id("alfonso.android-in-tests")
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
@@ -37,14 +38,6 @@ tasks.withType<KotlinCompile>().matching { it.name == "compileDebugKotlin" }.con
     outputs.dir(to).withPropertyName("composeReport")
 }
 
-// Android itself, as Robolectric runs it in a Java program. Gradle fetches it, so it has a checksum like every other library, and the
-// tests need no internet.
-val android4Tests = configurations.dependencyScope("androidForTests")
-val android4TestsFiles = configurations.resolvable("androidForTestsFiles") {
-    extendsFrom(android4Tests.get())
-    isTransitive = false
-}
-
 dependencies {
     val bom = platform(lib("compose-bom"))
     "implementation"(bom)
@@ -53,12 +46,10 @@ dependencies {
     "implementation"(lib("compose-ui"))
     "testImplementation"(bom)
     "testImplementation"(lib("junit"))
-    android4Tests(lib("robolectric-android"))
 }
 if (path != ":ui:checks") dependencies { "testImplementation"(project(":ui:checks")) }
 
 tasks.withType<Test>().configureEach {
-    val android: FileCollection = files(android4TestsFiles)
     val pictures = layout.projectDirectory.dir("src/test/pictures")
     // -Palfonso.language=de draws the pages in this language and compares them with nothing, see scripts/pictures.sh.
     val language = providers.gradleProperty("alfonso.language").getOrElse("")
@@ -66,17 +57,12 @@ tasks.withType<Test>().configureEach {
     val report = compilerSays.get().asFile
     // -Palfonso.pictures=new writes the pictures and texts of the repository anew instead of comparing them.
     val makesNew = providers.gradleProperty("alfonso.pictures").getOrElse("") == "new"
-    inputs.files(android).withPropertyName("android").withNormalizer(ClasspathNormalizer::class)
     inputs.files(fileTree(pictures)).withPropertyName("pictures").withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.property("makesNew", makesNew)
     inputs.property("language", language)
     outputs.dir(written).withPropertyName("written")
-    maxHeapSize = "3g"
-    jvmArgs("--enable-native-access=ALL-UNNAMED")
     jvmArgumentProviders.add {
         listOf(
-            "-Drobolectric.offline=true",
-            "-Drobolectric.dependency.dir=${android.singleFile.parentFile}",
             "-Dalfonso.pictures=$pictures",
             "-Dalfonso.pictures.new=$makesNew",
             "-Dalfonso.language=$language",

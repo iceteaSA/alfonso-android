@@ -3,9 +3,11 @@
 use std::sync::Arc;
 
 use phone_merge::{ComputerKey, FonsoId, MemberComputer, Millis};
+use sentences::Sentence;
 
 pub use crate::{
     address::{AddressTrouble, PathTrouble},
+    editing::{EditPage, FieldId, OnEdit, SeenEdit, WebsiteField},
     home::{Kept, Line, Says},
     place::{Place, PlaceKind, PlaceTrouble},
     seal::{LinkTrouble, Looked, ValueTrouble},
@@ -49,7 +51,7 @@ pub struct RowKey {
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SheetId(pub u64);
 
-/// Which saving something is about. It stays the same over a new start of the app, so the storage keeps its line under it.
+/// Which saving the open form is about. The vault sees the same id on each attempt.
 #[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub struct SavingId(pub Arc<str>);
 
@@ -64,8 +66,6 @@ pub struct Page {
     pub silent: Vec<At>,
     /// Why nothing can be changed from this phone. Then nothing on the page offers it either.
     pub no_changes: Option<NoChanges>,
-    /// What a saving still under way is waiting for.
-    pub saving: Vec<StillSaving>,
     /// The list. `None` until there's one.
     pub list: Option<Shown>,
     /// The list is being read.
@@ -110,10 +110,15 @@ pub struct Shown {
     pub elsewhere: Vec<Elsewhere>,
     /// Passwords reported by other computers when their own lists aren't known.
     pub programs_elsewhere: Vec<ProgramElsewhere>,
+    /// What other computers say that they allowed, one section for each of them. The page's vault can't check any of it, so it
+    /// stands apart from the permissions on the cards. **An empty list doesn't mean that there's no such permission.**
+    pub reported: Vec<ReportedBy>,
     /// So many rows can't be shown.
     pub unreadable: u32,
     /// There's no secret at all, whatever is searched for.
     pub is_empty: bool,
+    /// The page's vault couldn't read which revocations still need confirmation from another computer.
+    pub shown_grants_incomplete: bool,
 }
 
 /// A password row reported by another vault, identified by both computer and name.
@@ -169,10 +174,25 @@ pub struct Card {
     pub others: Vec<OnOther>,
     /// So many permissions can't be shown. Then nobody can say that no Fonso may use it.
     pub unreadable: u32,
+    /// Computers that still have an older value of it, or the one that this computer waits for.
+    pub on_the_way: Vec<Sentence>,
+    /// "Edit…". `None` if this phone can't change it at all.
+    pub edit: Option<EditButton>,
     /// "Keep on one computer" and "Share again".
     pub keeping: Keeping,
     /// "Delete".
     pub delete: Delete,
+}
+
+/// The button that opens the page of a saved key.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct EditButton {
+    /// What it says.
+    pub label: Sentence,
+    /// It can be tapped now.
+    pub can: bool,
+    /// Why not, if there's something to say about it.
+    pub why: Option<Sentence>,
 }
 
 /// How it stands with keeping a secret on one computer only, and with sharing it again.
@@ -339,6 +359,8 @@ pub struct Row {
     pub used_at: Option<Millis>,
     /// The HTTP methods that an automation is limited to.
     pub methods: Vec<Arc<str>>,
+    /// It covers fewer websites than the secret does, because some were added since. This names those that it covers.
+    pub covers: Option<Sentence>,
     /// The permission covers signing in, not only filling the login.
     pub sign_in: bool,
     /// The program that it's for.
@@ -347,6 +369,93 @@ pub struct Row {
     pub state: RowState,
     /// "Revoke" is there.
     pub can_revoke: bool,
+}
+
+/// The permissions that one other computer says it allowed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReportedBy {
+    /// The computer that says so.
+    pub computer: ReportedComputer,
+    /// The secrets there, by name. One with the same name on a card is another one.
+    pub secrets: Vec<ReportedSecret>,
+}
+
+/// A computer that reports permissions.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReportedComputer {
+    /// Which one, with its name from the pairing or from the account. It needn't be paired with this phone.
+    pub member: MemberComputer,
+    /// The end of its fingerprint. It's there when the computer has no name, or when another one has the same.
+    pub mark: Option<Arc<str>>,
+}
+
+/// One secret of a computer that reports permissions for it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReportedSecret {
+    /// Its name there.
+    pub name: Arc<str>,
+    /// The permissions, each in a row of its own.
+    pub rows: Vec<ReportedRow>,
+}
+
+/// Which report a tap on "Revoke" is about, and in which reading of which vault it stood.
+#[derive(Clone, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct ReportKey {
+    /// The computer from whose list the report comes. Its vault is asked to end the permission.
+    pub vault: ComputerKey,
+    /// The reading of that list. A tap on a row of an earlier one does nothing.
+    pub reading: u64,
+    /// The vault of the computer that says it allowed this.
+    pub computer: Arc<str>,
+    /// The id of the permission.
+    pub id: Arc<str>,
+    /// The digest of its signed record.
+    pub digest: Arc<str>,
+}
+
+/// One permission that another computer says it allowed.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReportedRow {
+    /// For "Revoke".
+    pub key: ReportKey,
+    /// Who may use the secret there.
+    pub holder: Holder,
+    /// What for, and for how long.
+    pub scope: ReportedScope,
+    /// What is known of ending it.
+    pub state: ReportState,
+    /// "Revoke" is there.
+    pub can_revoke: bool,
+}
+
+/// How far a reported permission reaches.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReportedScope {
+    /// For how long.
+    pub lasts: Lasts,
+    /// When it ends.
+    pub ends_at: Option<Millis>,
+    /// The HTTP methods that it's limited to. Empty without a limit.
+    pub methods: Vec<Arc<str>>,
+    /// It covers signing in.
+    pub sign_in: bool,
+    /// The program that it's for.
+    pub program: Option<Program>,
+    /// The installation of the automation, only when nothing else tells this permission from another one on the page.
+    pub install: Option<Arc<str>>,
+}
+
+/// What is known of ending a reported permission. **None of these says that it has ended:** only its own computer could.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum ReportState {
+    /// Nobody has asked for it, as far as this phone knows.
+    Reported,
+    /// The request is on its way.
+    Asking,
+    /// The vault has begun to end it. It may still work on the other computer.
+    Started,
+    /// Nobody knows whether the request has arrived.
+    NotKnown,
 }
 
 /// Who may use a secret. A name for the id has the caller.
@@ -472,19 +581,6 @@ pub enum ChangeBlocked {
     ChooseVersionFirst,
 }
 
-/// A secret that is still being saved, for the line at the top of the page.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct StillSaving {
-    /// For [`Secrets::try_again`](crate::Secrets::try_again) and [`Secrets::start_over`](crate::Secrets::start_over).
-    pub id: SavingId,
-    /// The name that it gets.
-    pub name: Arc<str>,
-    /// Where.
-    pub computer: At,
-    /// Why it hasn't been saved yet. `None` while it's on its way.
-    pub why: Option<Why>,
-}
-
 /// Something that has ended, for the page to say once.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Said {
@@ -517,12 +613,16 @@ pub enum Ended {
     NotKnown,
     /// The permission had ended already.
     RevokedBefore,
-    /// It couldn't be saved for a day. The bytes are gone.
+    /// The vault surely hasn't begun to end a permission that another computer reports.
+    RevocationNotStarted,
+    /// After the last attempt ended, the vault's list didn't have the secret.
     NotSaved,
     /// It was saved, and somebody has deleted it since.
     DeletedSince,
     /// The person has left its page, and then the vault refused it. The bytes are gone.
     SavingRefused(Why),
+    /// The person has left the page of a saved key, and nobody knows whether their change was saved.
+    LeftUnclear(Sentence),
     /// Keeping it on this computer only has ended like this.
     KeptOnOne(KeepEnd),
     /// Sharing it with all computers again has ended like this.
@@ -568,12 +668,16 @@ pub enum NotTheSame {
 pub enum Sheet {
     /// The question before a "Revoke".
     Revoke(RevokeQuestion),
+    /// The question before a "Revoke" of a permission that another computer reports.
+    RevokeReported(Box<ReportQuestion>),
     /// The question before a "Delete".
     Delete(DeleteQuestion),
     /// Which computer keeps the secret.
     Keep(KeepQuestion),
     /// A new secret.
     Add(Box<FormPage>),
+    /// Changing the websites of a saved key, or the key itself. It takes the place of the whole page.
+    Edit(Box<EditPage>),
     /// The key that an automation waits for.
     Service(Box<ServicePage>),
 }
@@ -593,6 +697,25 @@ pub struct RevokeQuestion {
     pub is_here: bool,
     /// So many versions of it end together.
     pub versions: usize,
+}
+
+/// The question before the page's vault is asked to end a permission that another computer reports.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct ReportQuestion {
+    /// For [`Secrets::confirm`](crate::Secrets::confirm).
+    pub id: SheetId,
+    /// The secret on the other computer.
+    pub name: Arc<str>,
+    /// Who loses it.
+    pub holder: Holder,
+    /// The computer that says it allowed this.
+    pub computer: ReportedComputer,
+    /// The computer whose vault is asked.
+    pub vault: At,
+    /// That vault has a secret of its own with the same name, and nothing happens to it.
+    pub has_same_name: bool,
+    /// Which one it is, when the page has another report for the same secret and holder. `None` when there's nothing to confuse.
+    pub scope: Option<ReportedScope>,
 }
 
 /// The question before a secret is deleted.
@@ -756,10 +879,8 @@ pub enum Saving {
     Editing(Option<Why>),
     /// It's being saved.
     Under,
-    /// It isn't saved yet, for this reason. "Try again" sends the same bytes, "Start over" throws them away.
+    /// The save wasn't confirmed. "Try again" sends the same bytes; "Start over" throws them away.
     Waits(Why),
-    /// The bytes are being thrown away.
-    StartingOver,
 }
 
 /// The form for a new secret.

@@ -4,6 +4,8 @@ package io.cortexkit.alfonso.bridge.bytes
 import io.cortexkit.alfonso.bridge.causes.Command as CommandOfCauses
 import io.cortexkit.alfonso.bridge.causes.Leads as LeadsOfCauses
 import io.cortexkit.alfonso.bridge.causes.Link as LinkOfCauses
+import io.cortexkit.alfonso.bridge.causes.MessageLook as MessageLookOfCauses
+import io.cortexkit.alfonso.bridge.causes.MessageStanding as MessageStandingOfCauses
 import io.cortexkit.alfonso.bridge.causes.NoticeText as NoticeTextOfCauses
 import io.cortexkit.alfonso.bridge.causes.Paragraph as ParagraphOfCauses
 import io.cortexkit.alfonso.bridge.causes.Quoted as QuotedOfCauses
@@ -12,11 +14,14 @@ import io.cortexkit.alfonso.bridge.flat.InCausesCommand as FlatInCausesCommand
 import io.cortexkit.alfonso.bridge.flat.InCausesLeads as FlatInCausesLeads
 import io.cortexkit.alfonso.bridge.flat.InCausesLeadsVariant as FlatInCausesLeadsVariant
 import io.cortexkit.alfonso.bridge.flat.InCausesLink as FlatInCausesLink
+import io.cortexkit.alfonso.bridge.flat.InCausesMessageStanding as FlatInCausesMessageStanding
 import io.cortexkit.alfonso.bridge.flat.InCausesNoticeText as FlatInCausesNoticeText
 import io.cortexkit.alfonso.bridge.flat.InCausesParagraph as FlatInCausesParagraph
 import io.cortexkit.alfonso.bridge.flat.InCausesQuoted as FlatInCausesQuoted
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
+import io.cortexkit.alfonso.bridge.flat.InOutboxwordsSays as FlatInOutboxwordsSays
 import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
+import io.cortexkit.alfonso.bridge.flat.PairOfInOutboxCommandAndInSentencesSentence as FlatPairOfInOutboxCommandAndInSentencesSentence
 
 /**
  * It keeps the accessors of the generated code, one for each place that needs one, instead of making a new one for each row. So
@@ -25,7 +30,10 @@ import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSe
 internal class CausesReader(private val all: DownReader) {
     private val inCausesCommandTitle = FlatInSentencesSentence()
     private val inCausesLinkTitle = FlatInSentencesSentence()
+    private val inCausesMessageStandingButtons = FlatPairOfInOutboxCommandAndInSentencesSentence()
+    private val inCausesMessageStandingSays = FlatInOutboxwordsSays()
     private val inCausesNoticeTextBody = FlatInCausesParagraph()
+    private val inCausesNoticeTextResolution = FlatInCausesParagraph()
     private val inCausesNoticeTextTitle = FlatInCausesParagraph()
     private val inCausesParagraphLines = FlatInSentencesSentence()
     private val inCausesTroubleCommand = FlatInCausesCommand()
@@ -37,6 +45,7 @@ internal class CausesReader(private val all: DownReader) {
     private val inCausesTroubleSays = FlatInSentencesSentence()
     private val inCausesTroubleShortIt = FlatInSentencesSentence()
     private val inCausesTroubleStep = FlatInCausesLeads()
+    private val pairOfInOutboxCommandAndInSentencesSentenceSecond = FlatInSentencesSentence()
 
     fun inCausesTrouble(from: FlatInCausesTrouble): TroubleOfCauses = TroubleOfCauses(
         says = all.sentences.inSentencesSentence(from.says(inCausesTroubleSays)),
@@ -77,6 +86,7 @@ internal class CausesReader(private val all: DownReader) {
         FlatInCausesLeadsVariant.Provider -> LeadsOfCauses.Provider(company = from.company(), page = from.page())
         FlatInCausesLeadsVariant.InstallProgram -> LeadsOfCauses.InstallProgram(program = from.program())
         FlatInCausesLeadsVariant.ChooseModel -> LeadsOfCauses.ChooseModel(fonso = from.fonso())
+        FlatInCausesLeadsVariant.Computers -> LeadsOfCauses.Computers
         else -> throw BadBytes("LeadsOfCauses $variant")
     }
 
@@ -84,8 +94,20 @@ internal class CausesReader(private val all: DownReader) {
         lines = list(from.linesLength()) { all.sentences.inSentencesSentence(from.lines(inCausesParagraphLines, it)) },
     )
 
+    fun inCausesMessageStanding(from: FlatInCausesMessageStanding): MessageStandingOfCauses = MessageStandingOfCauses(
+        stands = inCausesMessageLook(from.stands()),
+        says = from.says(inCausesMessageStandingSays)?.let { all.outboxwords.inOutboxwordsSays(it) },
+        buttons = list(from.buttonsLength()) { pairOfInOutboxCommandAndInSentencesSentence(from.buttons(inCausesMessageStandingButtons, it)) },
+        code = from.code(),
+    )
+
+    fun inCausesMessageLook(number: Int): MessageLookOfCauses = MessageLookOfCauses.entries[number]
+
     fun inCausesNoticeText(from: FlatInCausesNoticeText): NoticeTextOfCauses = NoticeTextOfCauses(
         title = if (from.titleVector() == null) null else list(from.titleLength()) { inCausesParagraph(from.title(inCausesNoticeTextTitle, it)) },
         body = if (from.bodyVector() == null) null else list(from.bodyLength()) { inCausesParagraph(from.body(inCausesNoticeTextBody, it)) },
+        resolution = if (from.resolutionVector() == null) null else list(from.resolutionLength()) { inCausesParagraph(from.resolution(inCausesNoticeTextResolution, it)) },
     )
+
+    private fun pairOfInOutboxCommandAndInSentencesSentence(from: FlatPairOfInOutboxCommandAndInSentencesSentence) = Pair(all.outbox.inOutboxCommand(from.first()), all.sentences.inSentencesSentence(from.second(pairOfInOutboxCommandAndInSentencesSentenceSecond)))
 }

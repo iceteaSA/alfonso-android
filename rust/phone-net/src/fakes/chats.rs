@@ -3,7 +3,7 @@
 use std::sync::{Arc, Mutex, PoisonError};
 use std::time::{SystemTime, UNIX_EPOCH};
 
-use phone_files::fakes::{ChatViews, OPERATIONS};
+use chat_files_fakes::{ChatViews, OPERATIONS};
 use serde_json::Value;
 
 use super::computer::{Asked, FakeComputer, Offer, Reply};

@@ -1,0 +1,27 @@
+button “Back”  14,38 44x44
+heading “Assign to Mira”  124.3,50 111.3x19.7
+    124.3,50 111.3x19.7 Assign to Mira
+heading “billing@example.com”  22,92 234.7x38
+    72,98.7 184.7x25 billing@example.com
+text “This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.”  30,152 300x42
+    30,152 300x42 in 2 lines This limits Mira’s Gmail and Apple Mail tools to assigned mail, in every account.
+text “It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.”  30,199 300x54
+    30,199 300x54 in 3 lines It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Mira’s chats stays there.
+heading “Receiving”  22,290.3 70.7x21
+    22,290.3 70.7x21 Receiving
+button “What counts?”  251.7,291 86.3x20
+    251.7,291 86.3x20 What counts?
+button “Remove this rule, From”  296,330 48x40
+field “From, Ada at example”, wrong: Enter one email address, up to 100 characters.  32,370 296x48
+    32,370 113.3x21 Ada at example
+text “Enter one email address, up to 100 characters.”  32,418 268x18
+    32,418 268x18 Enter one email address, up to 100 characters.
+button “Remove this rule, Subject contains”  296,448 48x40
+field “Subject contains, xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx”, wrong: At most 256 characters.  32,488 296x36
+    32,488 2056x21 xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+text “At most 256 characters.”  32,524 138.3x18
+    32,524 138.3x18 At most 256 characters.
+text “When Alfonso finds new mail to this address with “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.”  24,566 312x160
+    24,566 312x162 in 9 lines When Alfonso finds new mail to this address with “xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx” in the subject, Mira is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.
+button “Limit access and assign, with your fingerprint, Limit access and assign”, can't be pressed  16,728 328x52
+    107.3,743.7 173.7x21 Limit access and assign

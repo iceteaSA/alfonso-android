@@ -10,6 +10,37 @@ use crate::why::Why;
 /// List readings already available on the computer that supplied these rows.
 pub type ApprovalGlances = Arc<[(String, approval_words::GlanceWords)]>;
 
+/// A fleet status, independent of whether the chat itself has answered.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum Admission {
+    /// The phone recognizes the reason and can explain it in the person's language.
+    Explained {
+        /// Why the Fonso cannot take a message.
+        says: phone_causes::Sentence,
+        /// What happens next or what the person can do.
+        help: phone_causes::Sentence,
+        /// A page that can help, if any.
+        opens: Option<AdmissionPage>,
+    },
+    /// A newer reason carries no safe advice or shortcut on this phone.
+    Status {
+        /// Whether the computer is still trying to get the chat ready.
+        temporary: bool,
+    },
+}
+
+/// A shortcut from the explanation, never a request to change anything.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub enum AdmissionPage {
+    /// Folder approvals for the computer that needs one, even when hidden by a dock filter.
+    Folders {
+        /// The paired computer key, not its name.
+        computer: String,
+    },
+    /// The list, not the computer that has been replaced.
+    Computers,
+}
+
 /// The few things that the page shows beside its rows. They always come whole.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct Facts {
@@ -72,6 +103,8 @@ pub struct Facts {
     pub fonsos: Arc<[NamedFonso]>,
     /// The localized approval headlines that a wake row can refer to by id.
     pub approvals: ApprovalGlances,
+    /// A reason this Fonso cannot take messages, also visible over existing chat history.
+    pub admission: Option<Arc<Admission>>,
 }
 
 /// Whose chat a page shows.

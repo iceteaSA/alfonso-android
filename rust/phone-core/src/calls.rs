@@ -1,6 +1,8 @@
 //! Which calls belong to each thing that is kept up to date. This is the only place that knows it.
 
-use phone_approval::CLIENT_FEATURES;
+use std::sync::LazyLock;
+
+use phone_approval::{Draws, client_features};
 use phone_link::Thing;
 use phone_views::{FonsoId, Json};
 use phone_wire::services::{CINGULATE, CLAUSTRUM, PREFRONTAL};
@@ -12,6 +14,15 @@ use serde_json::{
 
 /// The computers take at most this many Fonsos in one question about places.
 const PLACES_IN_A_CALL: usize = 64;
+
+pub(crate) const APPROVAL_DRAWS: Draws = Draws {
+    folder_choice: true,
+    // The page shows this card already. No computer files one for this app until a real one has been tried.
+    program_input: false,
+};
+static APPROVAL_FEATURES: LazyLock<String> =
+    LazyLock::new(|| json!(client_features(APPROVAL_DRAWS)).to_string());
+static QUESTION_FEATURES: LazyLock<String> = LazyLock::new(|| json!(ASK_FEATURES).to_string());
 
 /// One call to a computer.
 #[derive(Clone, PartialEq, Eq)]
@@ -60,11 +71,11 @@ struct How {
     held: Option<&'static str>,
     /// The parameter that asks for another page.
     page: Option<&'static str>,
-    /// What this version can show goes along with every call. Empty for a service that doesn't ask for it.
+    /// What the Android app can show goes along with every call, as a JSON array.
     ///
     /// The service of the approvals leaves out what the caller hasn't declared, and refuses an answer that doesn't declare
     /// what the card came under. So the list, its watch, each reading and each answer have to say the same.
-    features: &'static [&'static str],
+    features: Option<&'static str>,
 }
 
 fn how(thing: Thing) -> How {
@@ -149,10 +160,10 @@ fn how(thing: Thing) -> How {
         // Its parameters are made by the rules for the page, see `read_permissions`.
         Thing::Permissions => (CINGULATE, None, None, "permissions.list_all", None, None),
     };
-    let features: &[_] = match thing {
-        Thing::Approvals => &CLIENT_FEATURES,
-        Thing::Questions => &ASK_FEATURES,
-        _ => &[],
+    let features: Option<&str> = match thing {
+        Thing::Approvals => Some(&APPROVAL_FEATURES),
+        Thing::Questions => Some(&QUESTION_FEATURES),
+        _ => None,
     };
     How {
         service,
@@ -166,8 +177,7 @@ fn how(thing: Thing) -> How {
 
 impl How {
     fn call(&self, operation: &'static str, mut params: String) -> Call {
-        if !self.features.is_empty() {
-            let features = json!(self.features);
+        if let Some(features) = self.features {
             let comma = if params == "{}" { "" } else { "," };
             params.truncate(params.len() - 1);
             params.push_str(&format!(r#"{comma}"clientFeatures":{features}}}"#));
@@ -271,6 +281,16 @@ fn one(member: Option<(&str, &Json)>) -> String {
 mod tests {
     use super::*;
 
+    fn approval_features() -> Value {
+        json!(
+            [
+                phone_approval::CLIENT_FEATURES.as_slice(),
+                &["folder-choice"]
+            ]
+            .concat()
+        )
+    }
+
     fn text(call: Option<Call>) -> String {
         let call = call.expect("there is such a call");
         format!("{} {} {}", call.service, call.operation, call.params)
@@ -293,7 +313,7 @@ mod tests {
             text(page(Thing::Approvals, &cursor)),
             format!(
                 r#"cingulate consent.list_pending {{"continuation":{{"incarnation":"a","seq":7}},"clientFeatures":{}}}"#,
-                json!(CLIENT_FEATURES)
+                approval_features()
             )
         );
     }
@@ -301,7 +321,7 @@ mod tests {
     /// With another list the service would leave cards out, or refuse even a no.
     #[test]
     fn every_call_about_approvals_says_what_this_version_can_show() {
-        let features = json!(CLIENT_FEATURES);
+        let features = approval_features();
         let calls = [
             watch(Thing::Approvals, None),
             read(Thing::Approvals, None, &[]).pop(),
@@ -333,7 +353,7 @@ mod tests {
             of(Thing::Approvals, Some("r")),
             format!(
                 r#"{{"if_revision":"r","clientFeatures":{}}}"#,
-                json!(CLIENT_FEATURES)
+                approval_features()
             )
         );
         assert_eq!(of(Thing::Rooms, None), "{}");

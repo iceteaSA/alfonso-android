@@ -2,6 +2,7 @@
 
 mod deleting;
 mod deleting_elsewhere;
+mod editing;
 mod forms;
 mod hidden;
 mod homes;
@@ -10,6 +11,7 @@ mod keeping_random;
 mod lists;
 mod random;
 mod recorded;
+mod reported;
 mod revoking;
 mod saving;
 mod support;

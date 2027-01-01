@@ -6,10 +6,10 @@ use std::collections::{BTreeMap, BTreeSet};
 mod approving;
 
 use phone_changes::{
-    Action, Answer, Call, Card, ChangeId, Changes, Command, CommandId, ComputerId, End, Event,
-    Found, FoundLine, Given, Gone, HereHeard, KeysHeard, Kind, LookId, Millis, NotBrought, Now,
-    Order, Outcome, Owed, OwedLine, PersonIs, Photo, Progress, Runs, StorageTrouble, Tap, Ticket,
-    VaultLine, Whom, Why, WhyNot,
+    Action, AllRead, Answer, Call, Card, ChangeId, Changes, Command, CommandId, ComputerId, End,
+    Event, Found, FoundLine, Given, Gone, HereHeard, HowRead, KeysHeard, Kind, LookId, Millis,
+    NotBrought, Now, Order, Outcome, Owed, OwedLine, PersonIs, Photo, Progress, Runs,
+    StorageTrouble, Tap, Ticket, VaultLine, Whom, Why, WhyNot,
 };
 
 use serde_json::Value;
@@ -736,6 +736,22 @@ impl World {
             return self.start_anew();
         }
         self.check();
+        self.the_page_names_the_notices();
+    }
+
+    /// The page of the notices is always open here, and no notice ever changes. So all that a computer needs numbers for may go.
+    fn the_page_names_the_notices(&mut self) {
+        for id in self.paired() {
+            let all = self.changes.owed(id).find_map(|owed| match owed {
+                Owed::NoticesRead(all) if all.how == HowRead::NeedsNumbers => Some(all.clone()),
+                _ => None,
+            });
+            if let Some(all) = all {
+                let how = HowRead::OneByOne;
+                let all = AllRead { how, ..all };
+                return self.tell(Event::Owe(id, Owed::NoticesRead(all)));
+            }
+        }
     }
 
     fn fly(&mut self, after: Millis, flight: Flight) {
@@ -906,6 +922,10 @@ impl World {
                 self.computer(computer).server.now = REAL + self.now;
                 let server = &self.computers[&computer].server;
                 match gone {
+                    // It has refused the moment, and can have refused some of the numbers, too. Tests of their own follow that.
+                    Gone::Done(owed @ Owed::NoticesRead(_)) if server.knows_only_numbers() => {
+                        self.forget(computer, &owed);
+                    }
                     Gone::Done(owed) => assert!(server.has(&owed), "{}", self.story()),
                     Gone::TooOld(Owed::CardAllowed { until, .. }) => {
                         assert!(REAL + self.now >= until + HOUR, "too soon");
@@ -938,6 +958,7 @@ impl World {
                 (Owed::PostSettled { post, .. }, Owed::PostSettled { post: other, .. }) => {
                     post == other
                 }
+                (Owed::NoticesRead(_), Owed::NoticesRead(_)) => true,
                 _ => false,
             };
             !(is_one_thing && *computer == id)
@@ -982,6 +1003,7 @@ impl World {
         // The computer may ask the person first, and waits for them. What is in doubt gets what is left of that time.
         let times = match call.operation {
             "permissions.revoke" => 300 * SECOND..=300 * SECOND,
+            "fleet.record_publish" => 20 * SECOND..=20 * SECOND,
             "commands.run" => 5 * SECOND..=330 * SECOND,
             // The feature has said so.
             "feature.checked" => 120 * SECOND..=120 * SECOND,
@@ -1159,6 +1181,7 @@ impl World {
                 | Kind::ApplyPlan
                 | Kind::StartMove
                 | Kind::Revoke
+                | Kind::PublishPermission
                 | Kind::UseSavedReset
                 | Kind::OfAFeature => surely_not(),
                 _ => true,
@@ -1201,6 +1224,7 @@ impl World {
                         Kind::RunCommand
                             | Kind::Approve
                             | Kind::Revoke
+                            | Kind::PublishPermission
                             | Kind::ApplyPlan
                             | Kind::StartMove
                             | Kind::OfAFeature
@@ -1349,6 +1373,7 @@ impl World {
                 Kind::Revoke | Kind::RunCommand | Kind::OfAFeature => 490 * SECOND,
                 // It waits as long as the others, and then gets all of its own half minute.
                 Kind::UseSavedReset => 190 * SECOND,
+                Kind::PublishPermission => 170 * SECOND,
                 // Ten minutes for the photos, and three for a move after each time that they were brought.
                 Kind::Answer | Kind::Clarify if !photos_of(&command.tap).is_empty() => 30 * MINUTE,
                 Kind::Answer | Kind::Clarify | Kind::KeepForLater | Kind::Dismiss => 270 * SECOND,
@@ -1475,6 +1500,8 @@ fn stands_for(line: &Owed, wish: &Owed) -> bool {
         (Owed::NoticeMuted { notice, .. }, Owed::NoticeMuted { notice: other, .. }) => {
             notice == other
         }
+        // A computer that is too old for the moment may have heard some of the numbers already.
+        (Owed::NoticesRead(all), Owed::NoticesRead(wish)) => all.through >= wish.through,
         (line, wish) => line == wish,
     }
 }

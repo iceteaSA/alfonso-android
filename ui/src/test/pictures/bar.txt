@@ -1,6 +1,7 @@
 sheet “Commands”  14,191 332x323
-heading “Summarize  Context”  30,205 135.7x21
-    30,205 135.7x21 Summarize  Context
+heading “Summarize, Context”  30,205 135.7x21
+    30,205 82.7x21 Summarize
+    120.7,207.7 45x18 Context
 field “Keep, x”  244,235 86x48
     244,235 64x21 x
 text “That isn’t a number.”  30,283 114x18

@@ -6,6 +6,7 @@
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::sync::Arc;
 
+use phone_feature::causes::{KnownNames, Reasons, Trouble};
 use phone_feature::{
     AndroidEnd, AskAndroid, Call, Change, ComputerId, ComputerKey, ComputerName, Event, Facts,
     Failure, Feature, Found, Key, Lane, Millis, Now, Number, Numbers, Order, PageNumber,
@@ -120,6 +121,8 @@ pub struct MakingNow {
     pub passkey: Option<String>,
     /// The vault has refused and named another computer that can do something about it, and that one is paired.
     pub remedy: Option<Arc<ComputerName>>,
+    /// Why the file couldn't be made, when the vault sent a known cause in place of a general refusal.
+    pub explanation: Option<Trouble>,
 }
 
 /// "Vault recovery".
@@ -311,7 +314,9 @@ fn choose_end(end: &AndroidEnd) -> ChooseEnd {
 fn send_end(end: TapEnd) -> SendEnd {
     match end {
         TapEnd::Done(body) => SendEnd::Replied(Body(body)),
-        TapEnd::Refused { code, .. } => SendEnd::Refused(code),
+        TapEnd::Refused { code, detail, .. } => {
+            SendEnd::Refused(code, detail.as_deref().and_then(Reasons::of))
+        }
         TapEnd::NotSent => SendEnd::NotSent,
         TapEnd::NotStored { .. } => SendEnd::NotStored,
         TapEnd::MayHaveRun => SendEnd::NotKnown,
@@ -466,6 +471,7 @@ impl Recovery {
             number: self.numbers.give(Ordered::Sending(id)),
             computer,
             change: Change::Call {
+                expects: &[],
                 call: Call {
                     service: call.service,
                     operation: call.operation,
@@ -948,10 +954,16 @@ impl Recovery {
                 unfinished: self.unfinished.clone(),
             }),
             OpenRecovery::Card { computer, card } => {
-                let page = self.making.as_ref().and_then(Making::page);
+                let page = self.making.as_ref().and_then(|making| {
+                    let page = making.page()?;
+                    let names = KnownNames::new(facts, computer);
+                    let mut view = names.view(CLAUSTRUM);
+                    view.changes = true;
+                    Some(making_now(page, facts, making.explanation(&view)))
+                });
                 let is_paired = facts.computer_with_key(computer).is_some();
                 let now = match (page, self.reading.stands) {
-                    (Some(page), _) => CardNow::Is(Arc::new(making_now(page, facts))),
+                    (Some(page), _) => CardNow::Is(Arc::new(page)),
                     (None, _) if !is_paired && !facts.computers.is_empty() => CardNow::NoLongerOpen,
                     (None, Stands::Reading) => CardNow::Reading,
                     (None, Stands::NotRead) => CardNow::NotRead,
@@ -989,7 +1001,7 @@ impl Recovery {
     }
 }
 
-fn making_now(page: Shown, facts: &Facts) -> MakingNow {
+fn making_now(page: Shown, facts: &Facts, explanation: Option<Trouble>) -> MakingNow {
     let refusal: Option<&Refusal> = match (&page.stage, &page.line) {
         (Stage::Over(End::Refused(refusal)), _) => Some(refusal),
         (_, Some(LastLine::NoFileYet(refusal))) => refusal.as_ref(),
@@ -1002,6 +1014,7 @@ fn making_now(page: Shown, facts: &Facts) -> MakingNow {
         remedy: remedy.map(|its| its.name.clone()),
         short_key: page.facts.as_ref().map(|its| its.short_key()),
         passkey: page.facts.as_ref().map(|its| its.passkey()),
+        explanation,
         page,
     }
 }
@@ -1103,8 +1116,11 @@ impl Feature for Recovery {
             | Event::WatchStands(_)
             | Event::Frame(..)
             | Event::WatchEnded(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Checked(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..) => {}
         }
         self.reads(facts, &mut orders);

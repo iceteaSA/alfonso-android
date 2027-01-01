@@ -71,7 +71,7 @@ internal fun WithBarOf(
                     core, app.screens.writings, app.exchange, written.copy(creature = creature),
                     goes = {
                         when (it) {
-                            is ToWriting.Approval -> written.computer?.let { computer -> navigator.open(Destination.Approval(computer, ApprovalId(it.id))) }
+                            is ToWriting.Approval -> (it.computer ?: written.computer)?.let { computer -> navigator.open(Destination.Approval(computer, ApprovalId(it.id))) }
                             is ToWriting.Made -> when (it.what.kind) {
                                 OpensKind.Question -> navigator.open(Destination.Question(QuestionId(it.what.id), written.computer))
                                 OpensKind.Artifact -> written.computer?.let { computer ->

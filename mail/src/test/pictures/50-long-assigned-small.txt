@@ -1,0 +1,22 @@
+button “Back”  14,30 44x44
+heading “Mail”  143.3,42 33.3x19.7
+    143.3,42 33.3x19.7 Mail
+heading “accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com, accounts.receivable.and…ern-branch.example.com”  22,84 276x50
+    72,84 226x50 in 2 lines accounts.receivable.and…ern-branch.example.com
+text “the computer below the stairs isn’t answering, and Alfonso looks from there.”  22,142 276x36
+    22,142 276x36 in 2 lines the computer below the stairs isn’t answering, and Alfonso looks from there.
+heading “Receiving”  22,201.3 70.7x21
+    22,201.3 70.7x21 Receiving
+button “What counts?”  211.7,202 86.3x20
+    211.7,202 86.3x20 What counts?
+button “Remove this rule, From”  256,241 48x40
+text “the.person.who.sends.all.of.the.invoices@correspondence.example.org”  44,295 210x32.7
+    44,295 210x32.7 in 2 lines the.person.who.sends.all.of.t…s@correspondence.example.org
+button “Remove the.person.who.sends.all.of.the.invoices@correspondence.example.org”  254,287.3 34x48
+field “From, ”  32,341.7 256x48
+    32,341.7 113.3x21 
+button “Remove this rule, Subject contains”  256,393.7 48x40
+field “Subject contains, Invoice for the lamps in the upper hall and the two on the stairs”  32,433.7 256x36
+    32,433.7 454x21 Invoice for the lamps in the upper hall and the two on the stairs
+text “When Alfonso finds new mail from the.person.who.sends.all.of.the.invoices@correspondence.example.org with “Invoice for the lamps in the upper hall and the two on the stairs” in the subject, Maximiliane Konstantinopel is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.”  24,485.7 272x106.3
+    24,485.7 272x144 in 8 lines When Alfonso finds new mail from the.person.who.sends.all.of.the.invoices@correspondence.example.org with “Invoice for the lamps in the upper hall and the two on the stairs” in the subject, Maximiliane Konstantinopel is told and can read it. Other mail to this address isn’t passed on. Attachments aren’t included.

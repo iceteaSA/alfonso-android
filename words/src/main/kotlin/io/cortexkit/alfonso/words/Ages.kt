@@ -42,7 +42,7 @@ private fun relative(fallback: Sentence, count: Long, unit: Long, upcoming: Bool
 /**
  * How long ago something was, in as few letters as possible.
  *
- * Every moment is the time of day in Unix milliseconds, and `now` is `Core.timeOfDay()`. The steps are the iPhone's: "now" for 90
+ * Both moments must use the same clock, and [Timed.changesAt] uses that clock too. The steps are the iPhone's: "now" for 90
  * seconds, then whole minutes, hours and days. A moment that is still to come counts as now, because the clocks of two devices
  * never agree.
  */
@@ -384,12 +384,11 @@ class Clock(val zone: ZoneId, private val locale: Locale, private val pattern: (
     }
 
     /** A day on either side of now, with the year if that is another one: "12 Jan", "12 Jan 2027". */
-    fun date(at: Long, now: Long, fullMonth: Boolean = false): Written {
+    fun date(at: Long, now: Long): Written {
         val year = dateOf(at).year
         val present = dateOf(now).year
         val changesAt = if (year < present) null else startOf(LocalDate.of(if (year > present) year else year + 1, 1, 1))
-        val month = if (fullMonth) "dMMMM" else "dMMM"
-        return Written(write(at, if (year == present) month else "${month}yyyy"), changesAt)
+        return Written(write(at, if (year == present) "dMMM" else "dMMMyyyy"), changesAt)
     }
 
     /** A moment at the beginning of a line: "Today at 18:00", "Tomorrow at 07:30", "Yesterday at 22:41", "27 Dec at 09:00". */

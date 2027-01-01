@@ -1,23 +1,23 @@
 sheet “Notes”  0,64 360x756
-button “Done”  263.3,92 80.7x44
-    281.3,101 44.7x26 Done
-heading “Notes”  22,99 59.3x30
-    22,99 59.3x30 Notes
-heading “Not sent, NOT SENT, 1”  22,166 154x35.3
-    22,166 138.3x35.3 NOT SENT
-    166.3,166 9.7x32 1
-button “Comment, Say that the upper path has no steps., The upper path follows the cliff garden, Not sent”  16,209.3 328x260
-    38.7,223.3 5.7x21 1
-    63,223.3 117.3x35.3 Comment
-    63,259.7 266x80.7 in 2 lines Say that the upper path has no steps.
-    63,342.3 266x74.7 in 2 lines The upper path follows the cliff garden
-    63,420 99.7x35.3 Not sent
-heading “Sent to Juniper, SENT TO JUNIPER, 2”  22,494.3 265x35.3
-    22,494.3 245.7x35.3 SENT TO JUNIPER
-    273.7,494.3 13.3x32 2
-button “Comment, Is the rail on the right side?, The rail is on the harbour side, Open · 1 new answer”  16,537.7 328x248.3
-    37.7,551.7 7.7x21 2
-    63,551.7 117.3x35.3 Comment
-    63,588 266x80.7 in 2 lines Is the rail on the right side?
-    63,670.7 266x74.7 in 2 lines The rail is on the harbour side
-    63,748.3 238.3x35.3 Open · 1 new answer
+button “Done”  263.3,90 80.7x50
+    281.3,102 44.7x26 Done
+heading “Notes”  22,100 59.3x30
+    22,100 59.3x30 Notes
+heading “Not sent, NOT SENT, 1”  22,168 154x35.3
+    22,168 138.3x35.3 NOT SENT
+    166.3,168 9.7x32 1
+button “Comment, Say that the upper path has no steps., The upper path follows the cliff garden, Not sent”  16,211.3 328x260
+    38.7,225.3 5.7x21 1
+    63,225.3 117.3x35.3 Comment
+    63,261.7 266x80.7 in 2 lines Say that the upper path has no steps.
+    63,344.3 266x74.7 in 2 lines The upper path follows the cliff garden
+    63,422 99.7x35.3 Not sent
+heading “Sent to Juniper, SENT TO JUNIPER, 2”  22,496.3 265x35.3
+    22,496.3 245.7x35.3 SENT TO JUNIPER
+    273.7,496.3 13.3x32 2
+button “Comment, Is the rail on the right side?, The rail is on the harbour side, Open · 1 new answer”  16,539.7 328x246.3
+    37.7,553.7 7.7x21 2
+    63,553.7 117.3x35.3 Comment
+    63,590 266x80.7 in 2 lines Is the rail on the right side?
+    63,672.7 266x74.7 in 2 lines The rail is on the harbour side
+    63,750.3 238.3x35.3 Open · 1 new answer

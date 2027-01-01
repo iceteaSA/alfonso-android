@@ -5,12 +5,15 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InAutomationsLineKeyVariant {
   private InAutomationsLineKeyVariant() { }
-  public static final int Group = 0;
-  public static final int Automation = 1;
-  public static final int Template = 2;
-  public static final int Computer = 3;
+  public static final int Heading = 0;
+  public static final int Kind = 1;
+  public static final int KindInNeed = 2;
+  public static final int Automation = 3;
+  public static final int AutomationInNeed = 4;
+  public static final int Template = 5;
+  public static final int Computer = 6;
 
-  public static final String[] names = { "Group", "Automation", "Template", "Computer", };
+  public static final String[] names = { "Heading", "Kind", "KindInNeed", "Automation", "AutomationInNeed", "Template", "Computer", };
 
   public static String name(int e) { return names[e]; }
 }

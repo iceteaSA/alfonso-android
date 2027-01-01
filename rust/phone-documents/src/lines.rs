@@ -12,7 +12,7 @@ use sha2::{Digest, Sha256};
 use crate::events::Seen;
 use crate::folder::hex;
 use crate::kind::{Facts, Looker};
-use crate::limits::{BLOCK, LINE, MARK, SECTION, WINDOW_BYTES, WINDOW_LINES};
+use crate::limits::{BLOCK, LINE, MARK, MOVED, SECTION, WINDOW_BYTES, WINDOW_LINES};
 
 /// A file on the phone, which the caller reads.
 pub trait Bytes {
@@ -140,6 +140,7 @@ pub struct Lines {
     count: u64,
     section: Range<u64>,
     line: Option<u64>,
+    has_changed: bool,
 }
 
 impl Lines {
@@ -164,18 +165,79 @@ impl Lines {
         } else {
             number - 1
         };
-        let line = line.filter(|line| (1..=count).contains(line));
+        let mut lines = Self {
+            marks,
+            count,
+            section: 1..1,
+            line: None,
+            has_changed: false,
+        };
+        lines.begins_at(line.filter(|line| (1..=count).contains(line)));
+        Ok(lines)
+    }
+
+    /// The same for a line that somebody has found in the text before, with what stood in it then, as far as all of that is known. Unlike
+    /// a link it's always followed: to the same words when they stand at most 200 lines away now, or else to the number of the line, or to
+    /// the last line of a text that is shorter. [`has_changed`](Self::has_changed) says when the words are nowhere there.
+    ///
+    /// ```
+    /// use phone_documents::Lines;
+    ///
+    /// let mut text = "one\ntwo\nthree\n".as_bytes();
+    /// let lines = Lines::open_found(&mut text, 1, Some("three"))?;
+    /// assert_eq!((lines.line(), lines.has_changed()), (Some(3), false));
+    /// let lines = Lines::open_found(&mut text, 9, Some("four"))?;
+    /// assert_eq!((lines.line(), lines.has_changed()), (Some(3), true));
+    /// # Ok::<(), std::convert::Infallible>(())
+    /// ```
+    pub fn open_found<B: Bytes>(
+        bytes: &mut B,
+        line: u64,
+        found: Option<&str>,
+    ) -> Result<Self, B::Error> {
+        let mut lines = Self::open(bytes, None)?;
+        let place = match found {
+            Some(found) => lines.nearest(bytes, line, found)?,
+            None => Some(line),
+        };
+        lines.has_changed = place.is_none();
+        let place = place.unwrap_or(line).min(lines.count);
+        lines.begins_at((place > 0).then_some(place));
+        Ok(lines)
+    }
+
+    /// The number of the line nearest to this one that has these words. Of two that are equally far away it's the one above.
+    fn nearest<B: Bytes>(
+        &self,
+        bytes: &mut B,
+        line: u64,
+        found: &str,
+    ) -> Result<Option<u64>, B::Error> {
+        let found = comparable(found);
+        let from = line.saturating_sub(MOVED).max(1);
+        let until = line.saturating_add(MOVED).min(self.count) + 1;
+        let mut nearest: Option<u64> = None;
+        self.read(bytes, from..until, |its| {
+            let away = its.number.abs_diff(line);
+            let is_nearer = nearest.is_none_or(|before| away < before.abs_diff(line));
+            if is_nearer && is_the_same(&its, &found) {
+                nearest = Some(its.number);
+            }
+            // Below the line, each next one is only further away.
+            its.number < line || nearest.is_none_or(|before| away < before.abs_diff(line))
+        })?;
+        Ok(nearest)
+    }
+
+    fn begins_at(&mut self, line: Option<u64>) {
+        let count = self.count;
         // Most of them behind it, because a link points at the beginning of what is meant.
         let last_start = count.saturating_sub(SECTION - 1).max(1);
         let start = line.map_or(1, |line| {
             line.saturating_sub(SECTION / 4).clamp(1, last_start)
         });
-        Ok(Self {
-            marks,
-            count,
-            section: start..(start + SECTION).min(count + 1),
-            line,
-        })
+        self.section = start..(start + SECTION).min(count + 1);
+        self.line = line;
     }
 
     /// How many lines the text has.
@@ -186,6 +248,11 @@ impl Lines {
     /// The line that the link points at, if the text has it.
     pub fn line(&self) -> Option<u64> {
         self.line
+    }
+
+    /// What somebody had found is neither at its line nor near it any more, see [`open_found`](Self::open_found).
+    pub fn has_changed(&self) -> bool {
+        self.has_changed
     }
 
     /// The lines that a screen may ask for, by their numbers: at first 4,000.
@@ -367,6 +434,34 @@ impl Lines {
         }
         Ok(())
     }
+}
+
+/// Bytes that are no text stand as this sign in what was found and in a line of the file. How many of them make one sign isn't the same
+/// everywhere, so several in a row count as one.
+fn comparable(text: &str) -> String {
+    let text = text.strip_suffix('\n').unwrap_or(text);
+    let text = text.strip_suffix('\r').unwrap_or(text);
+    let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
+    let mut comparable = String::with_capacity(text.len());
+    for sign in text.chars() {
+        if sign != char::REPLACEMENT_CHARACTER || !comparable.ends_with(sign) {
+            comparable.push(sign);
+        }
+    }
+    comparable
+}
+
+/// Whether a line has these words, which are [`comparable`] already.
+fn is_the_same(line: &Line, found: &str) -> bool {
+    let text = comparable(&line.text);
+    if line.missing == 0 {
+        return text == found;
+    }
+    // Only the beginning of a very long line is here. The other words have to be as long as all of it.
+    let begins = text.trim_end_matches(char::REPLACEMENT_CHARACTER);
+    let has_strange_bytes = found.contains(char::REPLACEMENT_CHARACTER);
+    let whole = line.bytes.end - line.bytes.start;
+    found.starts_with(begins) && (has_strange_bytes || found.len() as u64 == whole)
 }
 
 /// So much of a line is held at most. It's a little more than is shown, to see whether the next sign belongs to the last

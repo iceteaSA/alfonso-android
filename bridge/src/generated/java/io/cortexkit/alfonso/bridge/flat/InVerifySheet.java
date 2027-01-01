@@ -40,15 +40,17 @@ public final class InVerifySheet extends Table {
   public boolean hasEndsAt() { return 0 != __offset(14); }
   public long endsAt() { int o = __offset(14); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public int stage() { int o = __offset(16); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading keyNote() { return keyNote(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading()); }
+  public io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading keyNote(io.cortexkit.alfonso.bridge.flat.InApprovalwordsHeading obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InVerifyApprove approve() { return approve(new io.cortexkit.alfonso.bridge.flat.InVerifyApprove()); }
-  public io.cortexkit.alfonso.bridge.flat.InVerifyApprove approve(io.cortexkit.alfonso.bridge.flat.InVerifyApprove obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public int decline() { int o = __offset(20); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public boolean hasClose() { return 0 != __offset(22); }
-  public int close() { int o = __offset(22); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public int back() { int o = __offset(24); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InVerifyApprove approve(io.cortexkit.alfonso.bridge.flat.InVerifyApprove obj) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public int decline() { int o = __offset(22); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean hasClose() { return 0 != __offset(24); }
+  public int close() { int o = __offset(24); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public int back() { int o = __offset(26); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InVerifyFailure failure() { return failure(new io.cortexkit.alfonso.bridge.flat.InVerifyFailure()); }
-  public io.cortexkit.alfonso.bridge.flat.InVerifyFailure failure(io.cortexkit.alfonso.bridge.flat.InVerifyFailure obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public long worksFrom() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InVerifyFailure failure(io.cortexkit.alfonso.bridge.flat.InVerifyFailure obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long worksFrom() { int o = __offset(30); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createInVerifySheet(FlatBufferBuilder builder,
       long id,
@@ -58,18 +60,20 @@ public final class InVerifySheet extends Table {
       int scope,
       long endsAt,
       int stage,
+      int keyNoteOffset,
       int approveOffset,
       int decline,
       int close,
       int back,
       int failureOffset,
       long worksFrom) {
-    builder.startTable(13);
+    builder.startTable(14);
     InVerifySheet.addWorksFrom(builder, worksFrom);
     InVerifySheet.addEndsAt(builder, endsAt);
     InVerifySheet.addId(builder, id);
     InVerifySheet.addFailure(builder, failureOffset);
     InVerifySheet.addApprove(builder, approveOffset);
+    InVerifySheet.addKeyNote(builder, keyNoteOffset);
     InVerifySheet.addAsks(builder, asksOffset);
     InVerifySheet.addAskedBy(builder, askedByOffset);
     InVerifySheet.addComputer(builder, computerOffset);
@@ -81,7 +85,7 @@ public final class InVerifySheet extends Table {
     return InVerifySheet.endInVerifySheet(builder);
   }
 
-  public static void startInVerifySheet(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startInVerifySheet(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addId(FlatBufferBuilder builder, long id) { builder.addLong(0, id, 0L); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
   public static void addAskedBy(FlatBufferBuilder builder, int askedByOffset) { builder.addOffset(2, askedByOffset, 0); }
@@ -89,17 +93,18 @@ public final class InVerifySheet extends Table {
   public static void addScope(FlatBufferBuilder builder, int scope) { builder.addByte(4, (byte) scope, (byte) 0); }
   public static void addEndsAt(FlatBufferBuilder builder, long endsAt) { builder.addLong(5, endsAt, 0L); }
   public static void addStage(FlatBufferBuilder builder, int stage) { builder.addByte(6, (byte) stage, (byte) 0); }
-  public static void addApprove(FlatBufferBuilder builder, int approveOffset) { builder.addOffset(7, approveOffset, 0); }
-  public static void addDecline(FlatBufferBuilder builder, int decline) { builder.addByte(8, (byte) decline, (byte) 0); }
-  public static void addClose(FlatBufferBuilder builder, int close) { builder.addByte(9, (byte) close, (byte) 0); }
-  public static void addBack(FlatBufferBuilder builder, int back) { builder.addByte(10, (byte) back, (byte) 0); }
-  public static void addFailure(FlatBufferBuilder builder, int failureOffset) { builder.addOffset(11, failureOffset, 0); }
-  public static void addWorksFrom(FlatBufferBuilder builder, long worksFrom) { builder.addLong(12, worksFrom, 0L); }
+  public static void addKeyNote(FlatBufferBuilder builder, int keyNoteOffset) { builder.addOffset(7, keyNoteOffset, 0); }
+  public static void addApprove(FlatBufferBuilder builder, int approveOffset) { builder.addOffset(8, approveOffset, 0); }
+  public static void addDecline(FlatBufferBuilder builder, int decline) { builder.addByte(9, (byte) decline, (byte) 0); }
+  public static void addClose(FlatBufferBuilder builder, int close) { builder.addByte(10, (byte) close, (byte) 0); }
+  public static void addBack(FlatBufferBuilder builder, int back) { builder.addByte(11, (byte) back, (byte) 0); }
+  public static void addFailure(FlatBufferBuilder builder, int failureOffset) { builder.addOffset(12, failureOffset, 0); }
+  public static void addWorksFrom(FlatBufferBuilder builder, long worksFrom) { builder.addLong(13, worksFrom, 0L); }
   public static int endInVerifySheet(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 6);  // computer
     builder.required(o, 10);  // asks
-    builder.required(o, 18);  // approve
+    builder.required(o, 20);  // approve
     return o;
   }
 

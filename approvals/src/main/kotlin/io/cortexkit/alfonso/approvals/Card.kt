@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.approvals
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -29,12 +30,13 @@ import io.cortexkit.alfonso.bridge.approval.Programs
 import io.cortexkit.alfonso.bridge.approval.ProgramsAre
 import io.cortexkit.alfonso.bridge.approval.Source
 import io.cortexkit.alfonso.bridge.approval.State
+import io.cortexkit.alfonso.bridge.approval.Target
 import io.cortexkit.alfonso.bridge.approval.TextIs
 import io.cortexkit.alfonso.bridge.approval.TicksAllow
-import io.cortexkit.alfonso.bridge.approval.Tool
 import io.cortexkit.alfonso.bridge.approval.What
 import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.CodeBox
+import io.cortexkit.alfonso.ui.End
 import io.cortexkit.alfonso.ui.FaceOf
 import io.cortexkit.alfonso.ui.Letters
 import io.cortexkit.alfonso.ui.Line
@@ -71,7 +73,8 @@ import io.cortexkit.alfonso.words.applicationSentence
  *
  * @param end the key of the last piece of what a yes allows. What goes further, and has a button of its own, comes after it.
  *
- * Whatever a yes allows stands here unfolded. A part that isn't seen because it's closed would be one that nobody has allowed.
+ * Whatever a yes allows stands here unfolded. A part that isn't seen because it's closed would be one that nobody has allowed. Only an
+ * automation's program is behind a row that opens it: hundreds of its lines would push the answers and what it may do out of sight.
  */
 internal fun PageScope.approval(
     page: Page, text: OpenedText?, lines: List<Revealed>?, isExact: Boolean, turnsExact: () -> Unit, faces: (String) -> Face?, foot: Foot, taps: Taps,
@@ -98,12 +101,17 @@ internal fun PageScope.approval(
         return
     }
     val signed = page.signed
-    if (signed != null) signed(page, signed, isExact, turnsExact, faces, taps, end, words)
+    if (signed != null) signed(page, signed, isExact, turnsExact, faces, taps, end, words, expanded, unfolds)
     else {
         item("question") { Question(page, what, words, faces) }
+        leftOut(words.leftOut)
         what.command?.let { item("command") { ACommand(it, words) } }
         val facts = facts(what)
-        if (what.target != null || what.tool != null || facts.isNotEmpty()) item("about") { About(what, facts) }
+        // What an automation may do, or what its update changes, stands above its facts then.
+        val isSaidAbove = what.source != null && (what.comparison != null || what.capabilities.isNotEmpty())
+        val open = if (isSaidAbove) emptyList() else facts
+        val target = what.target?.takeIf { it.label.isSeen && !it.isNamed }
+        if (target != null || open.isNotEmpty()) item("about") { About(target, open) }
         what.command?.reason?.takeIf { it.isSeen }?.let { reason -> item("reason") { InTheirWords(words.details.inTheirWords?.let { say(it) }, reason.cardWords()) } }
         what.note?.takeIf { note -> facts.none { it.value.text == note.text } }?.let { note -> item("note") { InTheirWords(words.details.inTheirWords?.let { say(it) }, note.cardWords()) } }
         toRead(page, text, lines, taps, words)
@@ -115,14 +123,14 @@ internal fun PageScope.approval(
         capabilities(what.capabilities, words?.details?.capabilities)
         labeled("preview", what.preview, words.card)
         what.dryRun?.let { trial(it, words?.details?.trial) }
-        what.source?.let { source(it, words.details.source, words.card) }
+        if (isSaidAbove && facts.isNotEmpty()) folded("details", { say(R.string.details) }, expanded, unfolds) { item("about details") { About(null, facts) } }
+        what.source?.let { source(it, words.details.source, expanded, unfolds, words.card) }
         filedBy(words)
+        folderChoice(words.folderChoice, page.state is State.Open || page.state == State.Away, taps)
         endsHere(end)
         page.programs?.let { programs(it, page, foot, taps, words) }
         dangerous(page, foot, words)
     }
-    // The request supplies this name, so it stays separate from the facts the person can approve.
-    words.head.callsItself?.let { note(say(it.applicationSentence())) }
 }
 
 /** The part of CortexKit that has filed the request, where the head names only the Fonso. */
@@ -239,22 +247,11 @@ internal fun InTheirWords(whose: Words?, text: Words) = Card {
 
 /** What a request is about, with every fact of the card. */
 @Composable
-private fun About(what: What, facts: List<Fact>) = RowsCard {
-    val said = facts.map { it.value.text }.toSet()
-    what.target?.takeIf { it.label.isSeen }?.let { target ->
+private fun About(target: Target?, facts: List<Fact>) = RowsCard {
+    if (target != null) {
         Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { FactLine(signOf(target.kind), target.label.cardWords(::wordsOf), Tone.Ink) }
     }
-    what.tool?.let { AboutTool(it, said) }
     for (fact in facts) Line(fact.label.cardWords(), fact.value.cardWords(::wordsOf))
-}
-
-/** The facts nearly always name it, too. Only what they leave out stands here. */
-@Composable
-private fun AboutTool(tool: Tool, said: Set<String>) {
-    val command = tool.command?.text?.takeIf { it !in said }
-    val paths = tool.paths.map { it.text }.filter { path -> said.none { path in it } }
-    if (command != null) Box(Modifier.padding(horizontal = 16.dp, vertical = 10.dp)) { CodeBox(command, isWhole = true) }
-    if (paths.isNotEmpty()) Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) { for (path in paths) FactLine(Sign.Folder, exact(path)) }
 }
 
 /** An address or a path may break where it has a sign for it. In a sentence nothing of that is needed. */
@@ -276,6 +273,12 @@ private fun signOf(kind: String) = when (kind) {
 
 private fun PageScope.toRead(page: Page, text: OpenedText?, lines: List<Revealed>?, taps: Taps, words: Shown?) {
     val toRead = page.text ?: return
+    // The text is the computer's and stays English. What it says to protect the person, such as that a deletion can't be undone, stands here in
+    // their language, and above it, so that nobody can get to the end without having passed it.
+    val notes = words?.toRead?.notes.orEmpty()
+    if (notes.isNotEmpty()) item("text notes") {
+        Card { Column(verticalArrangement = Arrangement.spacedBy(8.dp)) { for (note in notes) Paragraph(say(note), Letters.Body) } }
+    }
     words?.toRead?.label?.let { section(say(it.applicationSentence())) }
     val how = toRead.`is`
     when {
@@ -309,9 +312,19 @@ internal fun PageScope.trial(run: DryRun, title: Sentence? = null) {
     }
 }
 
-internal fun PageScope.source(source: Source, title: Sentence? = null, card: ApprovalCard? = null) {
-    title?.let { section(say(it.applicationSentence())) }
-    cardText("source", source.text, card, Letters.Code)
+internal fun PageScope.source(source: Source, title: Sentence?, expanded: List<String>, unfolds: (String) -> Unit, card: ApprovalCard? = null) =
+    folded("source", { title?.let { say(it.applicationSentence()) } ?: own(source.language) }, expanded, unfolds) {
+        cardText("source", source.text, card, Letters.Code)
+    }
+
+/** A row that a tap opens, with what stands below it then. [expanded] also has the ids of accounts, so the key gets a name of its own. */
+private fun PageScope.folded(
+    key: String, title: @Composable () -> Words, expanded: List<String>, unfolds: (String) -> Unit, content: PageScope.() -> Unit,
+) {
+    val name = "row $key"
+    val isOpen = name in expanded
+    item(name) { RowsCard { Row(title(), end = End.Unfolds(isOpen), onTap = { unfolds(name) }) } }
+    if (isOpen) content()
 }
 
 // ---- What there is to choose ----

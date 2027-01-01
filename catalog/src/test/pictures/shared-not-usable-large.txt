@@ -1,0 +1,18 @@
+button “Back”  14,38 44x44
+heading “@vendor/plugin-browse-bundle”  68,35.7 272x48.7
+    68,35.7 272x48.7 in 2 lines @vendor/plugin-browse-bundle
+text “Version 1.0.0”  24,88 146x18
+    24,71.3 146x34.7 Version 1.0.0
+text “Not from CortexKit. @vendor published this package and wrote what it says about itself. CortexKit hasn’t reviewed it.”  30,132 300x224
+    30,132 300x224 in 6 lines Not from CortexKit. @vendor published this package and wrote what it says about itself. CortexKit hasn’t reviewed it.
+text “Publisher, @vendor”  32,394 296x74.3
+    32,394 103.7x34.7 Publisher
+    32,428.7 106.3x39.7 @vendor
+text “Latest version, 1.0.0, published Oct 8, 2030”  32,475.3 296x114
+    32,475.3 157x34.7 Latest version
+    32,510 296x79.3 in 2 lines 1.0.0, published Oct 8, 2030
+text “Here, Not installed”  32,596.3 296x74.3
+    32,596.3 53x34.7 Here
+    32,631 152.7x39.7 Not installed
+text “No computer answers right now.”  24,696.7 312x69.3
+    24,696.7 312x69.3 in 2 lines No computer answers right now.

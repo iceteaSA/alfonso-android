@@ -185,6 +185,7 @@ mod real {
             Parts {
                 store,
                 service: service.clone(),
+                signing_keys: phone_net::SigningKeys::default(),
                 sign_in: ACCOUNT.into(),
                 more_addresses: Arc::new(Vec::new),
                 record: Arc::new(move |line| record::net(line, &records)),

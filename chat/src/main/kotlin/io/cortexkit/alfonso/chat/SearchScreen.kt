@@ -1,30 +1,39 @@
 package io.cortexkit.alfonso.chat
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.OnSearch
+import io.cortexkit.alfonso.bridge.SearchGapWords
 import io.cortexkit.alfonso.bridge.SearchPage
 import io.cortexkit.alfonso.bridge.chat.Finding
 import io.cortexkit.alfonso.bridge.chat.Hit
 import io.cortexkit.alfonso.ui.Empty
 import io.cortexkit.alfonso.ui.FindPage
 import io.cortexkit.alfonso.ui.FoundCard
+import io.cortexkit.alfonso.ui.Letters
 import io.cortexkit.alfonso.ui.MissingRows
+import io.cortexkit.alfonso.ui.Paragraph
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
 import io.cortexkit.alfonso.ui.Waiting
-import io.cortexkit.alfonso.ui.say
-import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.ui.clock
+import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.say as sayShared
+import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.ChatWords
 import io.cortexkit.alfonso.words.R
+import io.cortexkit.alfonso.words.TroubleWords
 
 /** The core's page of the search, in a form that a test can make. */
 @Immutable
-data class SearchShown(val state: Finding, val hits: List<Hit>, val hasMore: Boolean)
+data class SearchShown(val state: Finding, val hits: List<Hit>, val hasMore: Boolean, val gap: SearchGapWords? = null)
 
-fun SearchPage.shown() = SearchShown(news.state, hits, news.hasMore)
+fun SearchPage.shown() = SearchShown(news.state, hits, news.hasMore, news.gap)
 
 /**
  * The search in the open chat.
@@ -40,7 +49,7 @@ fun SearchScreen(page: SearchShown?, name: String?, computer: ComputerName?, tex
         if (page == null) return@FindPage
         val hits = page.hits
         items(hits.size, { hits[it].message }, "hit") { at -> OneHit(hits[at], name) { onGoes(hits[at]) } }
-        val instead = ChatWords.finding(page.state, hits.isNotEmpty(), computer)
+        val instead = ChatWords.finding(page.state, hits.isNotEmpty(), computer, hasGap = page.gap != null)
         when {
             instead != null -> item("instead", "instead") {
                 when (page.state) {
@@ -51,6 +60,17 @@ fun SearchScreen(page: SearchShown?, name: String?, computer: ComputerName?, tex
             }
             page.hasMore || hits.isNotEmpty() && page.state == Finding.Looking -> item("more", "more") {
                 MissingRows(say(R.string.search_more), isComing = page.state == Finding.Looking) { does(OnSearch.More) }
+            }
+        }
+        val gap = page.gap
+        if (instead == null && gap != null) item("gap", "gap") {
+            val words = when (gap) {
+                is SearchGapWords.Explained -> sayShared(gap.sentence)
+                is SearchGapWords.Quoted -> say(TroubleWords.quote(gap.quoted))
+                SearchGapWords.Unexplained -> say(R.string.search_incomplete)
+            }
+            Box(Modifier.padding(start = 24.dp, end = 24.dp, top = 12.dp, bottom = 4.dp)) {
+                Paragraph(words, Letters.Small, isCentered = true)
             }
         }
     }

@@ -162,8 +162,8 @@ impl fmt::Debug for Body {
 pub enum SendEnd {
     /// The computer has replied. The whole body, which can still be a no.
     Replied(Body),
-    /// The call itself was refused, with this code.
-    Refused(String),
+    /// The call itself was refused, with this code and any causes in its detail.
+    Refused(String, Option<phone_causes::Reasons>),
     /// It surely wasn't sent.
     NotSent,
     /// The same, because the phone's storage couldn't write down what has to be written before it leaves. So it's in vain to send it

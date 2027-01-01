@@ -19,7 +19,7 @@ text “Page size:      420 x 595 pts (A5)”  16,495.7 328x37.3
 text “MediaBox:       0.00 0.00 420 595”  16,533 328x37.3
 text “CropBox:        0.00 0.00 420 595”  16,570.3 328x37.3
 text “BleedBox:       0.00 0.00 420 595”  16,607.7 328x48.3
-button “Copy”  232.7,670.7 111.3x42.3
+button “Copy”  232.7,668.7 111.3x46.3
     271.7,676.7 59.3x30.3 Copy
 button “Previous call”  16,740 44x44
 text “12 of 12”  70,744.7 220x34.7

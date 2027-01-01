@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.ui.things
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
+import io.cortexkit.alfonso.bridge.sentences.Language
 import io.cortexkit.alfonso.bridge.sentences.Piece
 import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.ui.Words
@@ -31,18 +32,37 @@ fun filed(read: List<List<Sentence>>?, written: String?, englishFallback: Boolea
         .reduceOrNull { before, after -> before.below(after) }
 }
 
-/** Puts the shared sentence together while each kind of moment refreshes from its own clock. */
+/**
+ * Puts the shared sentence together while each kind of moment refreshes from its own clock. A language that lacks a sentence has the English one, and
+ * then TalkBack reads it with an English voice.
+ */
 @Composable
-fun say(sentence: Sentence): Words {
+fun say(sentence: Sentence, inSentence: (io.cortexkit.alfonso.words.Sentence) -> io.cortexkit.alfonso.words.Sentence = { it }): Words {
+    val words = written(sentence, inSentence)
+    val tag = sentence.language.tag
+    return if (tag == stringResource(R.string.app_language)) words else words.spokenIn(tag)
+}
+
+private val Language.tag get() = when (this) {
+    Language.English -> "en"
+    Language.Turkish -> "tr"
+    Language.Spanish -> "es"
+    Language.German -> "de"
+    Language.French -> "fr"
+    Language.SimplifiedChinese -> "zh-Hans"
+}
+
+@Composable
+private fun written(sentence: Sentence, inSentence: (io.cortexkit.alfonso.words.Sentence) -> io.cortexkit.alfonso.words.Sentence): Words {
     val (left, at) = remember(sentence) {
         sentence.pieces.filterIsInstance<Piece.Countdown>().distinct() to sentence.pieces.filterIsInstance<Piece.Time>().distinct()
     }
-    if (left.isEmpty() && at.isEmpty()) return say(remember(sentence) { sentence.applicationSentence() })
+    if (left.isEmpty() && at.isEmpty()) return say(inSentence(remember(sentence) { sentence.applicationSentence() }))
     val clock = clock()
     val steady = if (left.isEmpty()) emptyList() else timedAll(isSteady = true) { now -> left.map { it.words(now) } }
-    val wall = if (at.isEmpty()) emptyList() else timedAll { now -> at.map { it.words(clock, now) } }
-    return say(remember(sentence, steady, wall) {
+    val wall = if (at.isEmpty()) emptyList() else timedAll { now -> at.map { it.words(clock, now, isAlone = sentence.pieces.size == 1) } }
+    return say(inSentence(remember(sentence, steady, wall) {
         val moments: Map<Piece, Timed> = (left.zip(steady) + at.zip(wall)).toMap()
         sentence.applicationSentence { moments[it]?.words }
-    })
+    }))
 }

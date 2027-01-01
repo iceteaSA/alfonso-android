@@ -38,7 +38,10 @@ fn they_are_read_only_on_their_page_and_page_by_page() {
     let mut phone = Phone::new(2);
     with_removed(&mut phone, 0, 3);
     with_removed(&mut phone, 1, 0);
-    assert_eq!(phone.page(home()).1.head, Head::Groups { removed: 3 });
+    let Head::All { links: Some(links) } = phone.page(home()).1.head else {
+        panic!("the first page");
+    };
+    assert_eq!(said(&links.removed.expect("a way there")), "Removed");
     assert!(phone.asked(0, OVERVIEW, "").is_empty());
     phone.looks(View::Removed);
     assert!(phone.asked(1, OVERVIEW, "").is_empty(), "there is nothing");
@@ -96,7 +99,7 @@ fn they_are_read_only_on_their_page_and_page_by_page() {
 fn an_older_computer_sends_the_others_with_them() {
     let mut phone = opened(2);
     let ask = phone.takes(0, OVERVIEW, "only_removed");
-    phone.hears(ask, Came::Refused("invalid_params"));
+    phone.hears(ask, Came::Refused("invalid_params", None));
     let ask = phone.takes(0, OVERVIEW, "");
     assert_eq!(ask.params, r#"{"include_removed":true,"removed_limit":50}"#);
     let mut answer = page(&["a"], 2, Some("next"));
@@ -106,7 +109,7 @@ fn an_older_computer_sends_the_others_with_them() {
         .insert(0, flow("live"));
     phone.hears(ask, Came::Answer(&bytes(&answer)));
     assert_eq!(shown(&phone), ["studio: 1 of Some(2), Yes", "Title of a"]);
-    assert_eq!(told(&phone.page(home()).0), ["Title of live"]);
+    assert_eq!(names(&phone.page(home()).0), ["Title of live"]);
     phone.all.more_removed(&computer(0));
     phone.goes_on();
     assert_eq!(
@@ -125,7 +128,7 @@ fn a_lost_place_begins_anew_and_not_for_ever() {
             phone.all.more_removed(&computer(0));
             phone.goes_on();
             let ask = phone.takes(0, OVERVIEW, "removed_cursor");
-            phone.hears(ask, Came::Refused(code));
+            phone.hears(ask, Came::Refused(code, None));
             if round == 0 {
                 assert_eq!(shown(&phone).len(), 2, "what is there stays meanwhile");
                 phone.answers(

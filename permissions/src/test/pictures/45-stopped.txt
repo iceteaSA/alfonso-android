@@ -20,13 +20,13 @@ button “Revoke, Send mail as Mila, Revoke”  255.3,313.3 72.7x34
     268.3,322.3 46.7x16.3 Revoke
 text “studio: Stopped by another rule”  32,370 180x18
     32,370 180x18 studio: Stopped by another rule
-text “Send mail as Mila, No Fonso may send email with Gmail to press@harbour.example., Account: mila@harbour.example, To: press@harbour.example, Not allowed, On all computers, attic: Not there yet”  32,428 200.3x195
+text “Send mail as Mila, No Fonso may send email with Gmail to press@harbour.example., Account: mila@harbour.example, To: press@harbour.example, Not allowed, studio, home-pc, attic: Not there yet”  32,428 200.3x195
     32,428 128.3x21 Send mail as Mila
     32,449 200.3x60 in 3 lines No Fonso may send email with Gmail to press@harbour.example.
     32,509 200.3x40 in 2 lines Account: mila@harbour.example
     32,549 174x20 To: press@harbour.example
     32,569 68.7x18 Not allowed
-    32,587 100x18 On all computers
+    32,587 95.3x18 studio, home-pc
     32,605 106.3x18 attic: Not there yet
 button “Allow again…, Send mail as Mila, Allow again…”  244.3,515.3 83.7x20
     244.3,515.3 83.7x20 Allow again…

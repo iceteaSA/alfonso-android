@@ -3,6 +3,38 @@ package io.cortexkit.alfonso.bridge.chat
 
 import io.cortexkit.alfonso.bridge.approvalwords.GlanceWords
 import io.cortexkit.alfonso.bridge.causes.Trouble
+import io.cortexkit.alfonso.bridge.sentences.Sentence
+
+/** A fleet status, independent of whether the chat itself has answered. */
+sealed interface Admission {
+    /** The phone recognizes the reason and can explain it in the person's language. */
+    data class Explained(
+        /** Why the Fonso cannot take a message. */
+        val says: Sentence,
+        /** What happens next or what the person can do. */
+        val help: Sentence,
+        /** A page that can help, if any. */
+        val opens: AdmissionPage?,
+    ) : Admission
+
+    /** A newer reason carries no safe advice or shortcut on this phone. */
+    data class Status(
+        /** Whether the computer is still trying to get the chat ready. */
+        val temporary: Boolean,
+    ) : Admission
+}
+
+/** A shortcut from the explanation, never a request to change anything. */
+sealed interface AdmissionPage {
+    /** Folder approvals for the computer that needs one, even when hidden by a dock filter. */
+    data class Folders(
+        /** The paired computer key, not its name. */
+        val computer: String,
+    ) : AdmissionPage
+
+    /** The list, not the computer that has been replaced. */
+    data object Computers : AdmissionPage
+}
 
 /** The few things that the page shows beside its rows. They always come whole. */
 data class Facts(
@@ -80,6 +112,8 @@ data class Facts(
     val fonsos: List<NamedFonso>,
     /** The localized approval headlines that a wake row can refer to by id. */
     val approvals: List<Pair<String, GlanceWords>>,
+    /** A reason this Fonso cannot take messages, also visible over existing chat history. */
+    val admission: Admission?,
 )
 
 /**

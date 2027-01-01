@@ -21,6 +21,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -74,11 +75,12 @@ import kotlin.math.sin
  * @param isSpeaking the voice speaks, and the creature moves with it. With "Remove animations" it stands still.
  * @param isOver the words say why there's no call any more. They stand above the buttons that answer them, and get all the room that they need.
  * @param picture what the camera sees, below the words.
+ * @param said what was said last. It comes before the [words].
  */
 @Composable
 fun PageOfCall(
     name: Words, time: Words?, face: FaceOf, whose: String, start: @Composable () -> Unit, foot: @Composable () -> Unit, isSpeaking: Boolean = false, isOver: Boolean = false,
-    picture: (@Composable () -> Unit)? = null, meanwhile: FaceOf? = null, words: @Composable ColumnScope.() -> Unit,
+    picture: (@Composable () -> Unit)? = null, meanwhile: FaceOf? = null, said: SaidOnCall? = null, words: @Composable ColumnScope.() -> Unit,
 ) {
     val look = LocalLook.current
     val paper = look.colors.paper
@@ -92,7 +94,7 @@ fun PageOfCall(
                 if (time != null) Text(time, TextLook.sheetWords, colors.soft, align = TextAlign.Center)
             }
             FaceIn(face, Modifier.speaks(isSpeaking), whose, meanwhile)
-            LastWords(words)
+            LastWords(said, words)
             Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal)), Alignment.BottomCenter) { foot() }
             Box(propagateMinConstraints = true) { picture?.invoke() }
         },
@@ -100,7 +102,7 @@ fun PageOfCall(
             val brush = Brush.verticalGradient(0f to tint, 0.78f to paper, startY = 0f, endY = size.height)
             onDrawBehind { drawRect(brush) }
         },
-    ) { (bar, head, creature, said, keys, camera), constraints ->
+    ) { (bar, head, creature, last, keys, camera), constraints ->
         val wide = constraints.maxWidth
         val loose = constraints.copy(minWidth = 0, minHeight = 0)
         val inTheMiddle = loose.copy(maxWidth = minOf(wide, WIDEST.roundToPx()))
@@ -119,7 +121,7 @@ fun PageOfCall(
         val taken = if (hasPicture) pictureHeight + 2 * gap else gap
         // With large letters or on a small phone the same words take more lines, and they come before the creature.
         val lines = ceil((if (hasPicture) 110 else MOST_LETTERS) * 8.5.sp.toPx() / (inTheMiddle.maxWidth - 68.dp.toPx()) + 0.5f).toInt()
-        val least = if (isOver) said.maxIntrinsicHeight(inTheMiddle.maxWidth) + 2 * gap else (26.sp * lines).roundToPx() + 38.sp.roundToPx() + 2 * gap
+        val least = if (isOver) last.maxIntrinsicHeight(inTheMiddle.maxWidth) + 2 * gap else (26.sp * lines).roundToPx() + 38.sp.roundToPx() + 2 * gap
         val whole = (if (hasPicture) 160.dp else 270.dp).roundToPx()
         val free = room - taken - least
         // Beside the camera's picture, a creature that is smaller than on a card says nothing any more, and the words need its room.
@@ -127,7 +129,7 @@ fun PageOfCall(
         val high = if (free >= smallest) minOf(free, whole) else if (hasPicture || room < 2 * smallest) 0 else smallest
         val side = high * 25 / 27
         val drawn = creature.measure(Constraints.fixed(side, side))
-        val spoken = said.measure(inTheMiddle.copy(maxHeight = (room - taken - high).coerceAtLeast(0).let { if (hasPicture) minOf(it, least) else it }))
+        val spoken = last.measure(inTheMiddle.copy(maxHeight = (room - taken - high).coerceAtLeast(0).let { if (hasPicture) minOf(it, least) else it }))
         val seen = camera.measure(Constraints.fixed(pictureHeight * 4 / 3, pictureHeight))
         layout(wide, constraints.maxHeight) {
             above.placeRelative(0, 0)
@@ -163,38 +165,69 @@ private fun Modifier.speaks(isSpeaking: Boolean): Modifier {
 /** So many milliseconds from one breath to the next. */
 private const val BREATH = 700L
 
-/** The words of the page. When there are more of them than fit, the last ones are seen. */
+/** What was said last on a call, and by whom. */
+@Immutable
+class SaidOnCall(internal val who: Words, internal val said: Words)
+
+/**
+ * The words of the page. When there are more of them than fit, the last ones are seen. The name of whoever has said them stands above them and never
+ * scrolls, so no fade touches it. When the words don't all fit below it, they get its room: what is said counts more than the name, which is the title
+ * of the page anyway.
+ */
 @Composable
-private fun LastWords(words: @Composable ColumnScope.() -> Unit) {
+private fun LastWords(said: SaidOnCall?, words: @Composable ColumnScope.() -> Unit) = Layout(
+    {
+        Box(Modifier.padding(start = 34.dp, end = 34.dp, top = 4.dp, bottom = 1.dp)) {
+            // TalkBack hears it with the words, as one thing.
+            if (said != null) Text(said.who, TextLook.toolDetail, colors.soft, Modifier.clearAndSetSemantics {}, TextAlign.Center)
+        }
+        Scrolling {
+            if (said != null) {
+                Text(said.said, TextLook.callSaid, colors.ink, Modifier.semantics { contentDescription = "${said.who.said}, ${said.said.said}" }.padding(bottom = 8.dp), TextAlign.Center)
+            }
+            words()
+        }
+    },
+) { (name, rest), constraints ->
+    val loose = constraints.copy(minWidth = 0, minHeight = 0)
+    val above = if (said == null) null else name.measure(loose).takeIf { !constraints.hasBoundedHeight || it.height + rest.maxIntrinsicHeight(constraints.maxWidth) - BELOW_WORDS.roundToPx() <= constraints.maxHeight }
+    val from = above?.height ?: 0
+    val below = rest.measure(if (constraints.hasBoundedHeight) loose.copy(maxHeight = constraints.maxHeight - from) else loose)
+    layout(constraints.maxWidth, from + below.height) {
+        above?.place((constraints.maxWidth - above.width) / 2, 0)
+        below.place((constraints.maxWidth - below.width) / 2, from)
+    }
+}
+
+/** So much below the last words is empty, whichever they are. Nobody misses it when it's all that doesn't fit. */
+private val BELOW_WORDS = 10.dp
+
+/** What there is more of fades at the edge behind which it lies. */
+@Composable
+private fun Scrolling(words: @Composable ColumnScope.() -> Unit) {
     val scroll = rememberScrollState()
-    LaunchedEffect(scroll.maxValue) { if (scroll.maxValue != Int.MAX_VALUE) scroll.scrollTo(scroll.maxValue) }
+    val empty = with(LocalDensity.current) { BELOW_WORDS.roundToPx() }
+    LaunchedEffect(scroll.maxValue, empty) { if (scroll.maxValue != Int.MAX_VALUE) scroll.scrollTo(if (scroll.maxValue <= empty) 0 else scroll.maxValue) }
     Column(
         // The ground below the words has another color at each height, so they can't fade into one: they lose their own strength.
         Modifier.fillMaxWidth().graphicsLayer { compositingStrategy = if (scroll.canScrollBackward || scroll.canScrollForward) CompositingStrategy.Offscreen else CompositingStrategy.Auto }
             .drawWithContent {
                 drawContent()
                 // The last line stays whole, also where there's hardly room for more than that one.
-                val height = (size.height - 26.sp.toPx() - 12.dp.toPx()).coerceIn(0f, 20.dp.toPx())
-                if (height == 0f) return@drawWithContent
+                val most = (size.height - 26.sp.toPx() - 12.dp.toPx()).coerceIn(0f, 20.dp.toPx())
+                // Never higher than what is hidden. Otherwise a few pixels too much would fade a line that can be read.
+                val top = minOf(most, scroll.value.toFloat())
+                val bottom = minOf(most, (scroll.maxValue - scroll.value).toFloat())
                 val edge = listOf(Color.Transparent, Color.Black)
-                if (scroll.canScrollBackward) drawRect(Brush.verticalGradient(edge, 0f, height), size = Size(size.width, height), blendMode = BlendMode.DstIn)
-                if (scroll.canScrollForward) {
-                    drawRect(Brush.verticalGradient(edge.reversed(), size.height - height, size.height), Offset(0f, size.height - height), Size(size.width, height), blendMode = BlendMode.DstIn)
+                if (top > 0f) drawRect(Brush.verticalGradient(edge, 0f, top), size = Size(size.width, top), blendMode = BlendMode.DstIn)
+                if (bottom > 0f) {
+                    drawRect(Brush.verticalGradient(edge.reversed(), size.height - bottom, size.height), Offset(0f, size.height - bottom), Size(size.width, bottom), blendMode = BlendMode.DstIn)
                 }
             }
             .verticalScroll(scroll).padding(horizontal = 34.dp, vertical = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         content = words,
     )
-}
-
-/** What was said last on a call, and by whom. */
-@Composable
-fun SaidOnCall(who: Words, said: Words) = Column(
-    Modifier.semantics(mergeDescendants = true) {}.padding(bottom = 8.dp), Arrangement.spacedBy(5.dp), Alignment.CenterHorizontally,
-) {
-    Text(who, TextLook.toolDetail, colors.soft)
-    Text(said, TextLook.callSaid, colors.ink, align = TextAlign.Center)
 }
 
 /**

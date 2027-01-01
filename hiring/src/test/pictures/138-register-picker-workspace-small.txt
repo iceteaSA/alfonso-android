@@ -1,0 +1,21 @@
+sheet “Workspace”  0,64 320x576
+button “Close”  262,96 44x44
+heading “Workspace”  117,108 85.7x19.7
+    117,108 85.7x19.7 Workspace
+field “Pick a workspace, ”  16,146 288x48
+    16,146 113.3x21 
+    60,158.7 124x23 Pick a workspace
+button “New workspace…”  16,208 288x50
+    66,222.7 126x21 New workspace…
+button “Harbour, 2 projects”  16,270 288x63
+    66,282 59x21 Harbour
+    66,303 57.3x18 2 projects
+box “Home, 1 project”, on  16,333 288x63
+    66,345 43x21 Home
+    66,366 50.7x18 1 project
+button “No workspace, 3 projects”  16,396 288x63
+    66,408 102.7x21 No workspace
+    66,429 57.3x18 3 projects
+button “Head of Harbour, Leads every project in Harbour, reports to you”  16,471 288x81
+    66,483 119.3x21 Head of Harbour
+    66,504 222x36 in 2 lines Leads every project in Harbour, reports to you

@@ -5,8 +5,8 @@ tab “Allowed now”, chosen  16,94 164x44
     58,108 80.3x16.3 Allowed now
 tab “History”, not chosen  180,94 164x44
     239.3,108 45.7x16.3 History
-text “What your Fonsos may do without asking you. Checked just now.”  24,146 312x36
-    24,146 312x36 in 2 lines What your Fonsos may do without asking you. Checked just now.
+text “What your Fonsos may do without asking you. / Checked just now”  24,146 264.7x36
+    24,146 264.7x36 in 2 lines What your Fonsos may do without asking you. / Checked just now
 field “Search permissions, ”  16,196 328x48
     16,196 113.3x21 
     60,208.7 140.7x23 Search permissions
@@ -20,14 +20,14 @@ text “home-pc hasn’t answered yet, Its permissions are from 11:06 AM.”  16
     66,404 203.3x18 Its permissions are from 11:06 AM.
 text “studio isn’t answering, so its permissions aren’t listed here.”  16,434 328x66
     66,446 262x42 in 2 lines studio isn’t answering, so its permissions aren’t listed here.
-text “This phone isn’t allowed to see permissions on attic · 3f0a.”  16,500 328x66
-    66,512 262x42 in 2 lines This phone isn’t allowed to see permissions on attic · 3f0a.
+text “This phone isn’t allowed to view permissions on attic · 3f0a.”  16,500 328x66
+    66,512 262x42 in 2 lines This phone isn’t allowed to view permissions on attic · 3f0a.
 text “Credential Vault is off on home-pc, These are from 1:06 PM.”  16,566 328x63
     66,578 247x21 Credential Vault is off on home-pc
     66,599 142.7x18 These are from 1:06 PM.
-text “Couldn’t read what Service Connections allows on home-pc.”  16,629 328x66
-    66,641 262x42 in 2 lines Couldn’t read what Service Connections allows on home-pc.
-text “2 rules about mail are missing here until home-pc answers.”  16,695 328x66
-    66,707 262x42 in 2 lines 2 rules about mail are missing here until home-pc answers.
-text “Some permissions of Credential Vault on home-pc couldn’t be read. They don’t apply until they can be.”  16,761 328x59
-    66,773 262x63 in 3 lines Some permissions of Credential Vault on home-pc couldn’t be read. They don’t apply until they can be.
+text “Couldn’t read what Service Connections allows on home-pc, so it may be missing here.”  16,629 328x87
+    66,641 262x63 in 3 lines Couldn’t read what Service Connections allows on home-pc, so it may be missing here.
+text “2 rules about mail are missing here until home-pc answers.”  16,716 328x66
+    66,728 262x42 in 2 lines 2 rules about mail are missing here until home-pc answers.
+text “Some permissions of Credential Vault on home-pc couldn’t be read. They don’t apply until they can be.”  16,782 328x38
+    66,794 262x63 in 3 lines Some permissions of Credential Vault on home-pc couldn’t be read. They don’t apply until they can be.

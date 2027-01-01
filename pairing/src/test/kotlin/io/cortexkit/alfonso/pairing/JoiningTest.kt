@@ -12,21 +12,28 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsFocused
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.text.TextLayoutResult
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleRegistry
 import io.cortexkit.alfonso.bridge.AccountComputers
@@ -68,6 +75,7 @@ import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.words.R
 import java.util.concurrent.atomic.AtomicReference
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
@@ -84,13 +92,28 @@ class JoiningTest : ScreenTest() {
     @Composable
     private fun Joining(
         page: Page, phone: ThisPhone = ThisPhone(NetworkRight.Given), signedOut: SignedOut? = null, lost: Reason? = null, heard: MutableList<Any> = ArrayList(),
-        account: AccountComputers? = null, unfinished: List<Unfinished> = emptyList(), actions: NoComputerActions? = null,
-    ) = JoiningScreen(page, phone, account, unfinished, signedOut, lost, { heard += it }, { heard += it }, noComputer = actions) { ScanPage(CameraIs.Looking, it) { Spacer(Modifier) } }
+        account: AccountComputers? = null, unfinished: List<Unfinished> = emptyList(), actions: NoComputerActions? = null, looksAround: (() -> Unit)? = null,
+    ) = JoiningScreen(page, phone, account, unfinished, signedOut, lost, { heard += it }, { heard += it }, noComputer = actions, looksAround = looksAround) { ScanPage(CameraIs.Looking, it) { Spacer(Modifier) } }
 
     // ---- How they look ----
 
     @Test
     fun welcome() = looks("01-welcome", Display.all) { Joining(signIn) }
+
+    @Test
+    fun `the first page offers the demo only where the core does`() {
+        var begun = 0
+        looks("01-welcome-demo", Display.all + Display.Side + Display.Tablet) { Joining(signIn, looksAround = {}) }
+        screen({ Joining(signIn, looksAround = { begun++ }) }) {
+            onNodeWithText("Look around first").performClick()
+            assertEquals(1, begun)
+            onNodeWithText("Get started").performClick()
+            onNodeWithText("Look around first").assertDoesNotExist()
+        }
+        screen({ Joining(signIn) }) { onNodeWithText("Look around first").assertDoesNotExist() }
+        // Somebody who was here before has something to read, and isn't new.
+        screen({ Joining(signIn, lost = Reason.KeyGone, looksAround = {}) }) { onNodeWithText("Look around first").assertDoesNotExist() }
+    }
 
     @Test
     fun signIn() {
@@ -137,10 +160,41 @@ class JoiningTest : ScreenTest() {
     }
 
     @Test
+    fun `account key proof is missing`() {
+        looks("03b-joining-key-unproven", listOf(Display.Light, Display.Large)) {
+            Joining(Page.Joining(Trouble.AccountKeyUnproven))
+        }
+        looks("03c-waiting-key-unproven", listOf(Display.Light)) {
+            Joining(Page.WaitingForApproval("4071 9385", now, Stopping.No, accountKeyUnproven = true))
+        }
+    }
+
+    @Test
     fun waiting() {
-        val page = Page.WaitingForApproval("4071 9385", now - 60_000, Stopping.No)
+        val page = Page.WaitingForApproval("4071 9385", now - 60_000, Stopping.No, accountKeyUnproven = false)
         looks("03c-waiting", Display.all) { Joining(page) }
         for (stopping in Stopping.entries - Stopping.No) looks("03c-waiting-${stopping.name.lowercase()}") { Joining(page.copy(stopping = stopping)) }
+    }
+
+    @Test
+    fun pairingCommandFitsOnOneLine() = checkCommand(Display.Large)
+
+    @Test
+    fun pairingCommandOnANarrowPhone() = checkCommand(Display.KeyboardLarge)
+
+    private fun checkCommand(display: Display) {
+        val command = "ck callosum pair --qr"
+        screen({ Joining(noComputer, account = aComputer.copy(canConfirm = false)) }, display) {
+            val note = onNodeWithContentDescription(command, substring = true, useUnmergedTree = true).fetchSemanticsNode()
+            val layouts = mutableListOf<TextLayoutResult>()
+            runOnUiThread { note.config[SemanticsActions.GetTextLayoutResult].action!!(layouts) }
+            val layout = layouts.single()
+            val shown = layout.layoutInput.text.text
+            val first = shown.indexOf("ck\u00a0callosum")
+            val last = shown.indexOf("qr", first)
+            assertTrue(first >= 0 && last > first)
+            assertEquals("The pairing command wraps", layout.getLineForOffset(first), layout.getLineForOffset(last + 1))
+        }
     }
 
     @Test
@@ -148,6 +202,12 @@ class JoiningTest : ScreenTest() {
         val displays = Display.all + listOf(Display.LargeDark, Display.Side, Display.Tablet)
         val actions = NoComputerActions({}, null) {}
         looks("04-no-computer", displays) { Joining(noComputer, account = nonePaired, actions = actions) }
+        val withCode: @Composable () -> Unit = {
+            val before = AddingPages.before(LocalConfiguration.current.locales[0].language.takeIf { it in AddingPages.languages } ?: "en")
+            Joining(noComputer, account = nonePaired, actions = actions.copy(adds = {}, before = before))
+        }
+        looks("04-with-a-code", displays, content = withCode)
+        looksInLanguage("04-with-a-code", "tr", listOf(Display.Light, Display.Small, Display.Large), withCode)
         looks("04-after-all") { Joining(Page.NoComputer(true), actions = actions) }
         looks("04-no-pairing-yet") { Joining(noComputer, account = aComputer, actions = actions) }
         looks("04-deletion-waits", displays) { Joining(noComputer, account = nonePaired, actions = actions.copy(deletion = deletion)) }
@@ -161,17 +221,41 @@ class JoiningTest : ScreenTest() {
     }
 
     @Test
+    fun `with one code the sheet lies over the page, and without it the page changes as before`() {
+        val heard = ArrayList<Any>()
+        for (page in listOf(noComputer, Page.NoComputer(true))) {
+            val actions = NoComputerActions(null, null, adds = { heard += "sheet" }, before = AddingPages.before("en")) {}
+            screen({ Joining(page, account = nonePaired, heard = heard, actions = actions) }) {
+                onNodeWithText(if (page == noComputer) "Scan or type its code" else "Add a computer").performScrollTo().performTouchInput { click() }
+                waitForIdle()
+                assertEquals(listOf<Any>("sheet"), heard)
+                onNodeWithText("Scan the code").assertDoesNotExist()
+            }
+            heard.clear()
+        }
+        screen({ Joining(noComputer, account = nonePaired, heard = heard, actions = NoComputerActions(null, null) {}) }) {
+            onNodeWithText("Add a computer").performScrollTo().performTouchInput { click() }
+            waitForIdle()
+            onNodeWithText("Scan the code").assertExists()
+        }
+    }
+
+    @Test
     fun `settings is named and disappears while scanning`() {
         var taps = 0
-        val actions = NoComputerActions({ taps++ }, null) {}
+        val waiting = ArrayList<Boolean>()
+        val actions = NoComputerActions({ taps++ }, null, waits = { waiting += it }) {}
         screen({ Joining(noComputer, account = aComputer, actions = actions) }, Display.Large) {
             val settings = onNodeWithContentDescription("Settings")
             settings.performTouchInput { click() }
             assertEquals(1, taps)
+            assertEquals(true, waiting.last())
             onNodeWithText("Scan the code").performScrollTo().performTouchInput { click() }
             settings.assertDoesNotExist()
+            assertEquals(false, waiting.last())
             runOnUiThread { activity!!.onBackPressedDispatcher.onBackPressed() }
             settings.assertExists()
+            assertEquals(true, waiting.last())
         }
     }
 
@@ -339,7 +423,7 @@ class JoiningTest : ScreenTest() {
             onNode(hasSetTextAction()).assertIsFocused().performTextInput("40719385")
             waitForIdle()
             tap("Sign in")
-            onNodeWithContentDescription("Send a new code, No email yet?").performTouchInput { click() }
+            onNodeWithContentDescription("Ask for a new code, No email yet?").performTouchInput { click() }
             onNodeWithContentDescription("Change it, Wrong address?").performTouchInput { click() }
             assertEquals(listOf(OnJoining.EnterCode(Secret("40719385")), OnJoining.SendAgain, OnJoining.Close), heard)
             page = signIn.copy(address = ada)
@@ -365,16 +449,83 @@ class JoiningTest : ScreenTest() {
     }
 
     @Test
-    fun `cancelling a request that fails moves neither its button nor the code`() {
-        var page by mutableStateOf(Page.WaitingForApproval("4071 9385", now, Stopping.No))
-        screen({ Joining(page) }) {
-            fun places() = listOf("Cancel request", "4071 9385").map { onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot() }
-            val before = places()
-            for (stopping in listOf(Stopping.UnderWay, Stopping.Failed)) {
-                page = page.copy(stopping = stopping)
-                waitForIdle()
-                assertEquals("$stopping", before, places())
+    fun translatedApprovalCodeIsClearBeforeScrolling() {
+        val page = Page.WaitingForApproval("4071 9385", now, Stopping.No, accountKeyUnproven = false)
+        for (locale in listOf("fr", "de", "es", "zh-rCN")) {
+            screen({ Joining(page) }, Display.Large, language = "$locale-") {
+                val resources = checkNotNull(activity).resources
+                val warning = resources.getString(R.string.waiting_cancel_warning_title)
+                assertTrue("$locale: missing translation", warning != CANCEL_WARNING_TITLE)
+                val top = onNodeWithText(warning).assertIsDisplayed().getUnclippedBoundsInRoot().top
+                val code = onNodeWithText("4071 9385")
+                assertEquals("$locale: clipped code", code.getUnclippedBoundsInRoot(), code.getBoundsInRoot())
+                // A code behind the fade is technically on screen, but the digits can be illegible.
+                assertTrue("$locale: faded code", code.getUnclippedBoundsInRoot().bottom + 38.dp <= top)
+                onNodeWithText(resources.getString(R.string.waiting_cancel)).assertIsDisplayed()
             }
+        }
+    }
+
+    @Test
+    fun `waiting shows the warning before the cancel tap on each phone display`() {
+        val page = Page.WaitingForApproval("4071 9385", now, Stopping.No, accountKeyUnproven = false)
+        for (display in Display.all) {
+            val heard = ArrayList<Any>()
+            screen({ Joining(page, heard = heard) }, display) {
+                val labels = listOf("4071 9385", CANCEL_WARNING_TITLE, CANCEL_WARNING_TEXT, "Cancel request")
+                val code = onNodeWithText(labels.first()).assertIsDisplayed()
+                val top = onNodeWithText(CANCEL_WARNING_TITLE).getUnclippedBoundsInRoot().top
+                // The footer begins 14 dp before its heading. The body fades over the last 24 dp.
+                assertTrue("$display: the code reaches the fade before scrolling", code.getUnclippedBoundsInRoot().bottom + 38.dp <= top)
+                onNodeWithText(labels.first()).performScrollTo()
+                val bounds = labels.map { onNodeWithText(it).assertIsDisplayed().getUnclippedBoundsInRoot() }
+                val cancel = onNodeWithText("Cancel request").assertIsDisplayed()
+                for (i in 0 until labels.lastIndex) {
+                    assertTrue("$display: ${labels[i]} should be above ${labels[i + 1]}", bounds[i].bottom <= bounds[i + 1].top)
+                }
+                cancel.performTouchInput { click() }
+                waitForIdle()
+                assertEquals("$display", listOf(OnJoining.StopWaiting), heard)
+            }
+        }
+    }
+
+    @Test
+    fun `cancelling a request that fails moves neither its button nor the code`() {
+        for (display in listOf(Display.Light, Display.Small, Display.Large)) {
+            var page by mutableStateOf(Page.WaitingForApproval("4071 9385", now, Stopping.No, accountKeyUnproven = false))
+            screen({ Joining(page) }, display) {
+                fun places() = listOf("Cancel request", "4071 9385", CANCEL_WARNING_TITLE, CANCEL_WARNING_TEXT)
+                    .map { onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot() }
+                val before = places()
+                for (stopping in listOf(Stopping.UnderWay, Stopping.Failed)) {
+                    page = page.copy(stopping = stopping)
+                    waitForIdle()
+                    assertEquals("$display: $stopping", before, places())
+                }
+                onNodeWithText("The request couldn’t be cancelled, so it still waits on your other devices. Try again.").assertIsDisplayed()
+                page = page.copy(accountKeyUnproven = true)
+                waitForIdle()
+                onNodeWithText("Couldn’t check that your account’s signing key comes from CortexKit.").assertIsDisplayed()
+                assertEquals("$display: without key proof", before, places())
+                val code = onNodeWithText("4071 9385").performScrollTo().assertIsDisplayed()
+                assertEquals("$display: the entire code is reachable", code.getUnclippedBoundsInRoot(), code.getBoundsInRoot())
+                onNodeWithText("Cancel request").assertIsDisplayed()
+            }
+        }
+    }
+
+    @Test
+    fun `waiting after approval has sign out and no cancellation warning`() {
+        val page = Page.WaitingForApproval("4071 9385", now, Stopping.AlreadyIn, accountKeyUnproven = false)
+        val heard = ArrayList<Any>()
+        screen({ Joining(page, heard = heard) }) {
+            onNodeWithText(CANCEL_WARNING_TITLE).assertDoesNotExist()
+            onNodeWithText(CANCEL_WARNING_TEXT).assertDoesNotExist()
+            onNodeWithText("Cancel request").assertDoesNotExist()
+            onNodeWithText("Sign out").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(listOf(ToJoining.SignOut), heard)
         }
     }
 
@@ -383,7 +534,7 @@ class JoiningTest : ScreenTest() {
         val trouble = signIn.copy(address = ada, trouble = Trouble.TooManyTries)
         var isOpen by mutableStateOf(true)
         screen({ SignInPage(trouble, null, null, isOpen, { isOpen = it }, {}, {}) }) {
-            val words = "That was wrong too often, so this code no longer works. Send a new code."
+            val words = "That was wrong too often, so this code no longer works. Ask for a new one."
             onAllNodesWithText(words).assertCountEquals(1)
             isOpen = false
             waitForIdle()
@@ -441,8 +592,9 @@ class JoiningTest : ScreenTest() {
     @Test
     fun `each button of the other pages`() {
         taps(Page.Joining(Trouble.NoConnection), "Try again" to OnJoining.TryAgain, "Cancel" to OnJoining.Close)
-        taps(Page.WaitingForApproval("4071 9385", now, Stopping.No), "Cancel request" to OnJoining.StopWaiting)
-        taps(Page.WaitingForApproval("4071 9385", now, Stopping.AlreadyIn), "Sign out" to ToJoining.SignOut)
+        taps(Page.WaitingForApproval("4071 9385", now, Stopping.No, accountKeyUnproven = false), "Cancel request" to OnJoining.StopWaiting)
+        taps(Page.WaitingForApproval("4071 9385", now, Stopping.No, accountKeyUnproven = true), "Cancel request" to OnJoining.StopWaiting)
+        taps(Page.WaitingForApproval("4071 9385", now, Stopping.AlreadyIn, accountKeyUnproven = false), "Sign out" to ToJoining.SignOut)
         taps(noComputer, "Share the link" to ToJoining.ShareLink, "Copy the link" to ToJoining.CopyLink, "Sign out" to ToJoining.SignOut)
         taps(Page.NoComputer(true), "Remove this phone" to ToJoining.SignOut, "Add a computer" to OnJoining.Close)
         val pairing = Page.Pairing("home-pc", false, Phase.DidItAccept)
@@ -483,6 +635,8 @@ class JoiningTest : ScreenTest() {
     }
 
     private companion object {
+        const val CANCEL_WARNING_TITLE = "Before you cancel"
+        const val CANCEL_WARNING_TEXT = "If you cancel, this phone can’t ask again for 24 hours."
         val PHONE = ThisPhone(NetworkRight.Given)
         val SCANNING = Scanning({}, {}, {})
     }

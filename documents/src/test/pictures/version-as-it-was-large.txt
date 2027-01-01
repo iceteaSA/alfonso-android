@@ -1,23 +1,23 @@
 sheet “Your notes · 1:20 PM”  0,64 360x756
-button “Close”  16,92 85x44
-    34,101 49x26 Close
-heading “Your notes · 1:20 PM”  114,99 210.3x30
-    114,99 210.3x30 Your notes · 1:20 PM
-one of several “As it was”, chosen  16,152 131.7x50.7
-    29,159 105.7x36.7 As it was
-one of several “Changes since”, not chosen  16,202.7 202.7x50.7
-    29,209.7 176.7x36.7 Changes since
-text “Line 23, from 9:00 to 16:30 in winter.”  0,261.3 360x78.7
-text “Line 24”  0,340 360x41.3
-text “Line 25, ## Tickets”  0,381.3 360x41.3
-text “Line 26, Bicycles must be walked through the boatyard arch.”  0,422.7 360x116
-button “Note 1 · Comment”  3,424.7 19x21
-    9.7,424.7 5.7x21 1
-text “Line 27, Entry is free.”  0,538.7 360x41.3
-heading “Notes written on this version, NOTES WRITTEN ON THIS VERSION”  22,596 316x67.3
-    22,596 316x67.3 in 2 lines NOTES WRITTEN ON THIS VERSION
-button “Comment, Line 26, Visitors asked if they can cycle through here., Bicycles must be walked through the boatyard arch., Open”  16,671.3 328x114.7
-    38.7,685.3 5.7x21 1
-    63,685.3 117.3x35.3 Comment
-    247,685.3 82x35.3 Line 26
-    63,721.7 266x121 in 3 lines Visitors asked if they can cycle through here.
+button “Close”  16,90 85x50
+    34,102 49x26 Close
+heading “Your notes · 1:20 PM”  114,100 210.3x30
+    114,100 210.3x30 Your notes · 1:20 PM
+one of several “As it was”, chosen  16,154 131.7x50.7
+    29,161 105.7x36.7 As it was
+one of several “Changes since”, not chosen  16,204.7 202.7x50.7
+    29,211.7 176.7x36.7 Changes since
+text “Line 23, from 9:00 to 16:30 in winter.”  0,263.3 360x78.7
+text “Line 24”  0,342 360x41.3
+text “Line 25, ## Tickets”  0,383.3 360x41.3
+text “Line 26, Bicycles must be walked through the boatyard arch.”  0,424.7 360x116
+button “Note 1 · Comment”  3,426.7 19x21
+    9.7,426.7 5.7x21 1
+text “Line 27, Entry is free.”  0,540.7 360x41.3
+heading “Notes written on this version, NOTES WRITTEN ON THIS VERSION”  22,598 316x67.3
+    22,598 316x67.3 in 2 lines NOTES WRITTEN ON THIS VERSION
+button “Comment, Line 26, Visitors asked if they can cycle through here., Bicycles must be walked through the boatyard arch., Open”  16,673.3 328x112.7
+    38.7,687.3 5.7x21 1
+    63,687.3 117.3x35.3 Comment
+    247,687.3 82x35.3 Line 26
+    63,723.7 266x121 in 3 lines Visitors asked if they can cycle through here.

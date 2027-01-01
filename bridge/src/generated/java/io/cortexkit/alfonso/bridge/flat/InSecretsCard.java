@@ -54,10 +54,17 @@ public final class InSecretsCard extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSecretsOnOther.Vector othersVector() { return othersVector(new io.cortexkit.alfonso.bridge.flat.InSecretsOnOther.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InSecretsOnOther.Vector othersVector(io.cortexkit.alfonso.bridge.flat.InSecretsOnOther.Vector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public long unreadable() { int o = __offset(24); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence onTheWay(int j) { return onTheWay(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence(), j); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence onTheWay(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj, int j) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int onTheWayLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector onTheWayVector() { return onTheWayVector(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector onTheWayVector(io.cortexkit.alfonso.bridge.flat.InSentencesSentence.Vector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsEditButton edit() { return edit(new io.cortexkit.alfonso.bridge.flat.InSecretsEditButton()); }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsEditButton edit(io.cortexkit.alfonso.bridge.flat.InSecretsEditButton obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsKeeping keeping() { return keeping(new io.cortexkit.alfonso.bridge.flat.InSecretsKeeping()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsKeeping keeping(io.cortexkit.alfonso.bridge.flat.InSecretsKeeping obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsKeeping keeping(io.cortexkit.alfonso.bridge.flat.InSecretsKeeping obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsDelete delete() { return delete(new io.cortexkit.alfonso.bridge.flat.InSecretsDelete()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsDelete delete(io.cortexkit.alfonso.bridge.flat.InSecretsDelete obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsDelete delete(io.cortexkit.alfonso.bridge.flat.InSecretsDelete obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInSecretsCard(FlatBufferBuilder builder,
       int keyOffset,
@@ -71,11 +78,15 @@ public final class InSecretsCard extends Table {
       int hereOffset,
       int othersOffset,
       long unreadable,
+      int onTheWayOffset,
+      int editOffset,
       int keepingOffset,
       int deleteOffset) {
-    builder.startTable(13);
+    builder.startTable(15);
     InSecretsCard.addDelete(builder, deleteOffset);
     InSecretsCard.addKeeping(builder, keepingOffset);
+    InSecretsCard.addEdit(builder, editOffset);
+    InSecretsCard.addOnTheWay(builder, onTheWayOffset);
     InSecretsCard.addUnreadable(builder, unreadable);
     InSecretsCard.addOthers(builder, othersOffset);
     InSecretsCard.addHere(builder, hereOffset);
@@ -90,7 +101,7 @@ public final class InSecretsCard extends Table {
     return InSecretsCard.endInSecretsCard(builder);
   }
 
-  public static void startInSecretsCard(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startInSecretsCard(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, int kind) { builder.addByte(1, (byte) kind, (byte) 0); }
   public static void addUsed(FlatBufferBuilder builder, int usedOffset) { builder.addOffset(2, usedOffset, 0); }
@@ -108,14 +119,18 @@ public final class InSecretsCard extends Table {
   public static int createOthersVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startOthersVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addUnreadable(FlatBufferBuilder builder, long unreadable) { builder.addInt(10, (int) unreadable, (int) 0L); }
-  public static void addKeeping(FlatBufferBuilder builder, int keepingOffset) { builder.addOffset(11, keepingOffset, 0); }
-  public static void addDelete(FlatBufferBuilder builder, int deleteOffset) { builder.addOffset(12, deleteOffset, 0); }
+  public static void addOnTheWay(FlatBufferBuilder builder, int onTheWayOffset) { builder.addOffset(11, onTheWayOffset, 0); }
+  public static int createOnTheWayVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
+  public static void startOnTheWayVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
+  public static void addEdit(FlatBufferBuilder builder, int editOffset) { builder.addOffset(12, editOffset, 0); }
+  public static void addKeeping(FlatBufferBuilder builder, int keepingOffset) { builder.addOffset(13, keepingOffset, 0); }
+  public static void addDelete(FlatBufferBuilder builder, int deleteOffset) { builder.addOffset(14, deleteOffset, 0); }
   public static int endInSecretsCard(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key
     builder.required(o, 8);  // used
-    builder.required(o, 26);  // keeping
-    builder.required(o, 28);  // delete
+    builder.required(o, 30);  // keeping
+    builder.required(o, 32);  // delete
     return o;
   }
 

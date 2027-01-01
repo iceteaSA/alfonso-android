@@ -1,0 +1,11 @@
+sheet “Project”  0,64 360x756
+button “Close”  302,96 44x44
+heading “Project”  152.3,108 55.3x19.7
+    152.3,108 55.3x19.7 Project
+field “Pick a project, ”  16,146 328x48
+    16,146 113.3x21 
+    60,158.7 96x23 Pick a project
+text “No workspaces or projects.”  24,208 157.7x18
+    24,208 157.7x18 No workspaces or projects.
+text “attic isn’t answering, so its places are missing for now.”  24,240 312x36
+    24,240 312x36 in 2 lines attic isn’t answering, so its places are missing for now.

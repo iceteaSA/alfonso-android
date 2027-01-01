@@ -52,6 +52,7 @@ impl WorkLoop {
     /// One turn: takes everything that waits, and then hands out what has come of it, once. So a burst of notices makes
     /// one batch.
     pub fn turn(&mut self, mut first: Option<Message>) {
+        let mut capped = true;
         for _ in 0..AT_ONCE {
             // The time before the look into the list. Android can stop the app between any two lines here, for an hour. If
             // the return of the person is what waits afterwards, it's found first, and a timer that is long over only
@@ -62,6 +63,7 @@ impl WorkLoop {
                 return;
             }
             let Some(message) = message else {
+                capped = false;
                 if self.work.wake_at().is_some_and(|at| at <= looked.steady) {
                     self.work.tick(looked);
                 }
@@ -69,7 +71,7 @@ impl WorkLoop {
             };
             self.work.take(message, self.clock.now());
         }
-        self.work.finish();
+        self.work.finish(capped);
         self.shared.ran(self.clock.now().awake);
     }
 }

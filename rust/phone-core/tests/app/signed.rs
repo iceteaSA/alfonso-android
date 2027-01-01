@@ -1,6 +1,8 @@
 //! A yes that is a signature, from the notice of its card to its last answer: the approval key at each computer, Android's prompt,
 //! the way over the vault, and everything that can come in between.
 
+mod capture;
+
 use phone_core::phone_approval::phone_signed::{Facts, Lasts};
 use phone_core::phone_approval::{
     AtVault, By, Ending, Line, NoYes, NotHere, Page, SignedLine, State, Who,
@@ -20,6 +22,7 @@ use crate::world::{World, member_of};
 
 const REGISTER: &str = "callosum.consent_key_register";
 const LOOK: &str = "callosum.consent_key_status";
+const STANDING: &str = "callosum.approval_key_standing";
 const AT_THE_VAULT: &str = "secret.phone_keys_register";
 const APPROVE: &str = "secret.approve";
 const ANSWER: &str = "consent.answer";
@@ -210,6 +213,63 @@ fn shown(page: &Page) -> String {
 }
 
 // The key at the computers
+
+#[test]
+fn approval_key_standing_is_read_on_settings_but_not_for_another_kind_or_the_fingerprint_prompt() {
+    use phone_core::Announced;
+    use phone_core::phone_approval::Without;
+    use phone_core::phone_feature::Offers;
+    use phone_wire::services::CALLOSUM;
+
+    let mut world = computers(1);
+    let reads = |world: &World| world.tally.looks.get(STANDING).copied().unwrap_or_default();
+    world.opens_a_signed(0, 0, Sort::Settings);
+    assert_eq!(reads(&world), 0);
+    assert_eq!(world.approval().key_note, None);
+
+    world.truth.guards.at(0).approval_standing = Some("waits");
+    world.report(Report::Offers(
+        world.living_session(0).unwrap(),
+        Announced {
+            offers: Offers::new([(CALLOSUM, STANDING)], false),
+            ..Announced::default()
+        },
+    ));
+    world.run(SECOND);
+    assert_eq!(reads(&world), 1);
+    assert_eq!(
+        world.approval().key_note,
+        Some(approval_standing::Note::Waits)
+    );
+
+    world.allows();
+    world.go_back();
+    world.run(SECOND);
+    world.go_front();
+    world.run(SECOND);
+    assert_eq!(reads(&world), 1);
+    world.answers_a_prompt(Answer::Cancelled);
+    world.run(SECOND);
+
+    world.truth.guards.at(0).approval_standing = Some("not_listed");
+    world.opens_a_signed(0, 0, Sort::Settings);
+    assert_eq!(
+        world.approval().key_note,
+        Some(approval_standing::Note::NotListed)
+    );
+    assert_eq!(
+        world.approval().state,
+        State::Open {
+            without: Some(Without::KeyNotListed)
+        }
+    );
+    assert!(!world.taps_yes());
+
+    let before = reads(&world);
+    world.opens_a_signed(0, 0, Sort::FleetKey);
+    assert_eq!(reads(&world), before);
+    assert_eq!(world.approval().key_note, None);
+}
 
 #[test]
 fn a_saved_key_can_be_allowed_five_hours_after_it_was_requested() {

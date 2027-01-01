@@ -77,6 +77,7 @@ internal class AlertsReader(private val all: DownReader) {
     fun inAlertsFixed(from: FlatInAlertsFixed): FixedOfAlerts = when (val variant = from.variant()) {
         FlatInAlertsFixedVariant.App -> FixedOfAlerts.App
         FlatInAlertsFixedVariant.Security -> FixedOfAlerts.Security
+        FlatInAlertsFixedVariant.ComputerAdded -> FixedOfAlerts.ComputerAdded
         FlatInAlertsFixedVariant.Decision -> FixedOfAlerts.Decision
         FlatInAlertsFixedVariant.Update -> FixedOfAlerts.Update
         FlatInAlertsFixedVariant.Mention -> FixedOfAlerts.Mention
@@ -145,12 +146,14 @@ internal class AlertsReader(private val all: DownReader) {
         FlatInAlertsTargetVariant.Notices -> TargetOfAlerts.Notices
         FlatInAlertsTargetVariant.Bell -> TargetOfAlerts.Bell
         FlatInAlertsTargetVariant.Account -> TargetOfAlerts.Account
+        FlatInAlertsTargetVariant.Additions -> TargetOfAlerts.Additions
         else -> throw BadBytes("TargetOfAlerts $variant")
     }
 
     fun inAlertsTells(from: FlatInAlertsTells): TellsOfAlerts = when (val variant = from.variant()) {
         FlatInAlertsTellsVariant.Account -> TellsOfAlerts.Account
         FlatInAlertsTellsVariant.Review -> TellsOfAlerts.Review(review = from.review())
+        FlatInAlertsTellsVariant.Additions -> TellsOfAlerts.Additions
         else -> throw BadBytes("TellsOfAlerts $variant")
     }
 }

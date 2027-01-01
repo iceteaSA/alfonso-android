@@ -26,6 +26,53 @@ pub fn later(span: i64) -> Now {
     }
 }
 
+/// Runs a feature's shared publish through the change queue, up to what it hands to the driver.
+#[track_caller]
+pub fn publish_call(tap: &phone_feature::Tap, now: Now) -> phone_feature::Call {
+    use phone_changes::{Action, Changes, Command, CommandId, ComputerId, Event, Found, Given};
+    let phone_feature::Change::Known(known) = &tap.change else {
+        panic!("a shared tap: {tap:?}");
+    };
+    assert!(matches!(&**known, phone_changes::Tap::PublishPermission(_)));
+    let now = phone_changes::Now {
+        steady: now.steady,
+        real: now.real,
+        lasting: now.real,
+    };
+    let (mut changes, _) = Changes::start(Found::default(), now);
+    let computer = ComputerId(tap.computer.0);
+    changes.handle(Event::SessionUp(computer), now);
+    let id = CommandId(tap.number.0);
+    let actions = changes.handle(
+        Event::Tap(Command {
+            id,
+            computer,
+            given: Given::First,
+            tap: (**known).clone(),
+            until: tap.until,
+        }),
+        now,
+    );
+    assert!(matches!(actions.as_slice(), [Action::StoreLine { id: stored, .. }] if *stored == id));
+    let actions = changes.handle(Event::LineStored(id), now);
+    let [
+        Action::Send {
+            command,
+            computer: to,
+            order,
+            call,
+            time,
+            ..
+        },
+    ] = actions.as_slice()
+    else {
+        panic!("a single send: {actions:?}");
+    };
+    assert_eq!((*command, *to), (Some(id), computer));
+    assert_eq!((order, *time), (&phone_changes::Order::PERMISSIONS, 20_000));
+    call.clone()
+}
+
 pub fn key(number: u32) -> ComputerKey {
     format!("{number:064x}").into()
 }

@@ -1,0 +1,26 @@
+button “Back”  14,30 44x44
+heading “Assign an address”  89.3,42 141.3x19.7
+    89.3,42 141.3x19.7 Assign an address
+field “Search addresses, ”  16,80 288x48
+    16,80 113.3x21 
+    60,92.7 126.7x23 Search addresses
+button “billing@example.com”  16,142 288x62
+    82,162.7 156x21 billing@example.com
+button “billing@example.com, Use the one on Birch”, can't be pressed  16,204 288x63
+    82,216 156x21 billing@example.com
+    82,237 119x18 Use the one on Birch
+button “billing@example.com, Use the one from Gmail”, can't be pressed  16,267 288x63
+    82,279 156x21 billing@example.com
+    82,300 136.3x18 Use the one from Gmail
+button “garden@example.net, Mira works on Birch. This mail is only in Mail on Oak.”, can't be pressed  16,330 288x81
+    82,342 153.7x21 garden@example.net
+    82,363 206x36 in 2 lines Mira works on Birch. This mail is only in Mail on Oak.
+button “office@example.net, Twice in Mail on Birch”, can't be pressed  16,411 288x63
+    82,423 144.3x21 office@example.net
+    82,444 125.3x18 Twice in Mail on Birch
+button “office@example.net, Twice in Mail on Birch”, can't be pressed  16,474 288x63
+    82,486 144.3x21 office@example.net
+    82,507 125.3x18 Twice in Mail on Birch
+button “only@example.com, Mira works on Birch. This mail is only in Gmail on Oak.”, can't be pressed  16,537 288x55
+    82,549 142x21 only@example.com
+    82,570 206x36 in 2 lines Mira works on Birch. This mail is only in Gmail on Oak.

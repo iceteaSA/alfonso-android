@@ -5,13 +5,14 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InAutomationsViewVariant {
   private InAutomationsViewVariant() { }
-  public static final int Groups = 0;
-  public static final int Group = 1;
-  public static final int Templates = 2;
-  public static final int Template = 3;
-  public static final int Removed = 4;
+  public static final int All = 0;
+  public static final int Kind = 1;
+  public static final int Paused = 2;
+  public static final int Templates = 3;
+  public static final int Template = 4;
+  public static final int Removed = 5;
 
-  public static final String[] names = { "Groups", "Group", "Templates", "Template", "Removed", };
+  public static final String[] names = { "All", "Kind", "Paused", "Templates", "Template", "Removed", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -1,0 +1,11 @@
+sheet “studio is being brought back from a backup”  16,291 288x160
+text “studio is being brought back from a backup”  57,305 231x42
+    57,305 231x42 in 2 lines studio is being brought back from a backup
+text “Your message goes out when that’s done.”  32,353 256x40
+    32,353 256x40 in 2 lines Your message goes out when that’s done.
+button “Try now”  32,403 76.3x34
+    45,412 50.3x16.3 Try now
+button “Edit”  116.3,403 50.3x34
+    129.3,412 24.3x16.3 Edit
+button “Delete”  174.7,403 66.3x34
+    187.7,412 40.3x16.3 Delete

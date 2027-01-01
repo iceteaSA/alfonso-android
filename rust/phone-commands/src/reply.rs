@@ -83,6 +83,8 @@ impl Reply {
             | "approval_unavailable"
             | "approval_busy"
             | "device_proof_required"
+            // Summarize history found no message that it could put into a summary yet. That's an ordinary end.
+            | "no_safe_boundary"
             | "request_conflict" => How::NothingRan(WhyNothing::Said(outcome)),
             _ => How::OtherWord(outcome),
         };

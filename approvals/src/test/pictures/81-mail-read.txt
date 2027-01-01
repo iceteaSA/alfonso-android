@@ -26,7 +26,7 @@ text “Kind regards,”  32,564 95.3x19
     32,564 95.3x19 Kind regards,
 text “Mila”  32,583 29.3x19
     32,583 29.3x19 Mila
-button “Send it, Verify it’s you to approve”  16,655 328x63
+button “Send it, with your fingerprint, Send it, Verify it’s you to approve”  16,655 328x63
     169,666 50.3x21 Send it
     123.7,689 141x18 Verify it’s you to approve
 button “Don’t send”  16,728 328x52

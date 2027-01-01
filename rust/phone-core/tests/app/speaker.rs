@@ -36,6 +36,7 @@ pub struct Studio {
     pub has_local_model: bool,
     pub prefers_local: bool,
     pub word_lists: u32,
+    pub terms: Option<Value>,
     pub choices: u32,
     /// Every job fails.
     pub fails: bool,
@@ -57,6 +58,7 @@ pub struct Job {
     words: String,
     ready: Millis,
     pub end: Ends,
+    pub bias: Value,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -78,6 +80,10 @@ impl Studio {
     /// The answer of `colliculus` or `striatum` to a call.
     pub fn serves(&mut self, call: &Call, bytes: &[u8], now: Millis) -> Answer {
         let params: Value = serde_json::from_str(&call.params).expect("it's JSON");
+        if call.operation == "media.prepare" {
+            assert_eq!(params, json!({ "kind": "transcribe" }));
+            return body(&json!({}));
+        }
         let text = |name: &str| params[name].as_str().unwrap_or_default().to_owned();
         self.last += 1;
         let number = self.last;
@@ -94,6 +100,9 @@ impl Studio {
                     "terms": [{ "text": "Mila", "weight": 1 }],
                     "privacy": { "transcribe": { "media": media, "bias_remote": true } },
                 });
+                if let Some(terms) = &self.terms {
+                    answer["terms"] = terms.clone();
+                }
                 if self.prefers_local {
                     answer["privacy"]["transcribe"]["order"] = json!("local_first");
                 }
@@ -207,6 +216,7 @@ impl Studio {
             words: words.into_owned(),
             ready: now + self.takes,
             end: if self.fails { Ends::Failed } else { Ends::Text },
+            bias: params["input"]["bias"].clone(),
         };
         self.jobs.insert(client, job);
         body(&json!({ "job_id": id }))

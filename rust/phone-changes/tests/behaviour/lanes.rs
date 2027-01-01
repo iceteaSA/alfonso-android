@@ -68,12 +68,22 @@ fn a_stop_gets_its_three_tries_also_when_the_computer_comes_back_late() {
 
 /// The table of all lanes. Who changes one changes what a person waits for.
 #[test]
-fn every_tap_names_what_it_has_to_wait_for_and_none_waits_here() {
+fn every_tap_names_its_lane_and_publication_waits_for_revocation() {
     let mut phone = Phone::connected();
     let mut named = Vec::new();
+    let mut revoke = None;
     for (tap, _) in each() {
+        let publishing = matches!(tap, Tap::PublishPermission(_));
         phone.tap(tap);
-        let (_, call, _) = phone.sent();
+        if publishing {
+            // Both changes need their full response window. The second may not overtake the first.
+            assert!(phone.said.is_empty());
+            phone.ends(revoke.take().unwrap(), ran(r#"{"outcome":"revoked"}"#));
+        }
+        let (change, call, _) = phone.sent();
+        if call.operation == "permissions.revoke" {
+            revoke = Some(change);
+        }
         let [order] = &orders(&phone.said)[..] else {
             panic!("one send has one order");
         };
@@ -92,7 +102,7 @@ fn every_tap_names_what_it_has_to_wait_for_and_none_waits_here() {
         [
             ("ask.persist_answer", Order::Now),
             ("ask.request_clarification", question.clone()),
-            ("ask.keep_for_later", question),
+            ("ask.keep_for_later", question.clone()),
             ("ask.resolve_user_ask_checked", Order::Now),
             ("consent.answer", Order::Now),
             ("session.stop", Order::Now),
@@ -112,6 +122,9 @@ fn every_tap_names_what_it_has_to_wait_for_and_none_waits_here() {
             ("agent.switch_harness", Order::harness("agent_1")),
             ("agent.switch_harness_cancel", Order::Now),
             ("feature.tap", Order::feature("small", "one")),
+            ("fleet.record_publish", Order::PERMISSIONS),
+            ("ask.reopen", question.clone()),
+            ("ask.keep_for_later", question),
         ]
     );
 }

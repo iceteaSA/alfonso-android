@@ -1,0 +1,20 @@
+button “Back”  14,38 44x44
+heading “Synthetic flow”  113.7,47.7 132.3x24.3
+    113.7,47.7 132.3x24.3 Synthetic flow
+text “A test flow.”  22,92 128.7x37.3
+    22,92 128.7x37.3 A test flow.
+heading “What a copy asks for, WHAT A COPY ASKS FOR”  22,159.3 316x67.3
+    22,159.3 316x67.3 in 2 lines WHAT A COPY ASKS FOR
+text “Check every, 5 minutes to 1 day”  16,234.7 328x95.7
+    32,246.7 154.3x37 Check every
+    32,283.7 205x34.7 5 minutes to 1 day
+text “Limit, 61 seconds to 999999999 days”  16,330.3 328x130.3
+    32,342.3 63.3x37 Limit
+    32,379.3 296x69.3 in 2 lines 61 seconds to 999999999 days
+text “Every Fonso may make one”  24,472.7 303.7x34.7
+    24,472.7 303.7x34.7 Every Fonso may make one
+text “Version, 1”  32,535.3 296x39.7
+    32,537.3 84.3x34.7 Version
+    142,535.3 15.3x39.7 1
+heading “Newest copies, NEWEST COPIES”  22,617 226.7x35.3
+    22,617 226.7x35.3 NEWEST COPIES

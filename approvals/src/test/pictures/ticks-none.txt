@@ -18,7 +18,7 @@ box “Ember”, off  16,397 328x62
     82,417.7 46.7x21 Ember
 text “Choose at least one Fonso first.”  24,471 183.3x18
     24,471 183.3x18 Choose at least one Fonso first.
-button “Install, Verify it’s you to approve”, Choose at least one Fonso first., can't be pressed  16,655 328x63
+button “Install, with your fingerprint, Install, Verify it’s you to approve”, Choose at least one Fonso first., can't be pressed  16,655 328x63
     172,666 44.7x21 Install
     123.7,689 141x18 Verify it’s you to approve
 button “Not now”  16,728 328x52

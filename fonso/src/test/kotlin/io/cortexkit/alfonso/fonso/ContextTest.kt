@@ -44,6 +44,10 @@ import io.cortexkit.alfonso.bridge.features.NameOfModel
 import io.cortexkit.alfonso.bridge.features.OnContext
 import io.cortexkit.alfonso.bridge.features.SetupPage
 import io.cortexkit.alfonso.bridge.features.StepsPiece
+import io.cortexkit.alfonso.bridge.causes.Trouble
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.setup.Known
 import io.cortexkit.alfonso.bridge.setup.Model
 import io.cortexkit.alfonso.bridge.setup.Page
@@ -53,6 +57,7 @@ import io.cortexkit.alfonso.bridge.setup.SetupTab
 import io.cortexkit.alfonso.bridge.setup.Team
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -69,6 +74,7 @@ class ContextTest : ScreenTest() {
             SetupTab(null, null, Model("anthropic", "claude-opus-5-6", null, null), null, false, Known.NotYet, null, null, emptyList(), null, null),
         ),
         emptyList(), listOf(NameOfModel("anthropic/claude-opus-5-6", "Claude Opus 5.6")), modelsTrouble = null, refused = emptyList(),
+        stoppedExplanation = null,
     )
 
     private fun part(part: Part, tokens: Long, isEstimate: Boolean = true, things: Long? = null) = PartRow(part, Tokens(tokens, isEstimate), things)
@@ -91,9 +97,9 @@ class ContextTest : ScreenTest() {
     )
     private val facts = Facts(StepsStand.Current, Older.Nothing, null, 0, 0, Cache(Share(0.94, false), 1, 212), Fills.Measured(breakdown), false, null)
 
-    private fun page(facts: Facts, steps: List<StepRow> = this.steps, isStarting: Boolean = false, heardAt: Long? = null) = ContextPage(
+    private fun page(facts: Facts, steps: List<StepRow> = this.steps, isStarting: Boolean = false, heardAt: Long? = null, summaryTrouble: Trouble? = null) = ContextPage(
         ContextOf(juniper, "Juniper", face), ContextOn(ComputerName("studio", null), Reach.Answering), isStarting,
-        ContextShown.Tab(ContextTab(steps.chunked(2).map(::StepsPiece), facts, heardAt)),
+        ContextShown.Tab(ContextTab(steps.chunked(2).map(::StepsPiece), facts, summaryTrouble, heardAt)),
     )
 
     private fun shows(page: ContextPage?, heard: MutableList<Any> = ArrayList()): @Composable () -> Unit = { BehindChatScreen(behind, null, page, null, { heard += it }, { heard += it }, { heard += it }, { heard += it }) }
@@ -115,6 +121,41 @@ class ContextTest : ScreenTest() {
         looks("122-context-silent", content = shows(unread.copy(on = ContextOn(ComputerName("studio", null), silent))))
         looks("122-context-nowhere", content = shows(page(facts).copy(on = null)))
         looks("122-context-not-yet", content = shows(null))
+    }
+
+    @Test
+    fun `what stopped a summary`() {
+        fun line(words: String) = Sentence(Language.English, listOf(Piece.Words(words)))
+        fun trouble(says: String, help: String, reason: String? = null, details: String? = null) = Trouble(
+            says = line(says), short = null, help = line(help), doubt = null, reason = reason?.let(::line), command = null,
+            link = null, quotes = emptyList(), step = null, canTryAgain = false, code = null, details = details, computer = "studio",
+        )
+        val noModel = trouble(
+            "No AI model can summarize this chat at the moment.",
+            "If you want that, allow it in the settings of AI Model Routing.",
+            "A model that can do this needs your key for example-provider, which costs money for each use. You haven’t allowed the key to be used automatically, so nothing was spent.",
+            "The pay-per-use key for example-provider could take this job, but it is used only when a model is named.",
+        )
+        val approval = trouble(
+            "The price or the account for this chat’s summary changed after your spending limit was checked.",
+            "The limit is checked again for the next summary.",
+            details = "The earlier spending approval no longer covers this summary. The next one asks for the current cost.",
+        )
+        val checking = trouble(
+            "This chat’s summaries wait because the spending on your other computers couldn’t be checked.",
+            "It’s tried again every few minutes.",
+        )
+        fun summary(name: String, stands: SummaryStands, trouble: Trouble?, next: Long? = null) {
+            val row = Summary(stands, null, null, 36, null, null, next, null)
+            val page = page(facts.copy(summary = row, fills = Fills.StartsWithNextMessage), summaryTrouble = trouble)
+            looks(name) {
+                BehindChatScreen(behind, null, page, null, {}, {}, {}, {}, troubleActions = TroubleActions({ _, _ -> }, {}, { true }))
+            }
+        }
+        summary("context-summary-reason", SummaryStands.NoModel, noModel)
+        summary("context-summary-approval", SummaryStands.Paused, approval)
+        summary("context-summary-spending-limit", SummaryStands.WaitsForSpendLimit, null, now + 60 * minute)
+        summary("context-summary-spending-check", SummaryStands.WaitsForSpendCheck, checking, now + 5 * minute)
     }
 
     @Test

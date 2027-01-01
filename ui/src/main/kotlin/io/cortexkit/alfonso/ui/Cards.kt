@@ -87,8 +87,7 @@ fun HeadedCard(title: Words, isVoice: Boolean = false, action: SectionAction? = 
         words = {
             Box(Modifier.heightIn(min = 48.dp).semantics { heading() }, Alignment.CenterStart) {
                 if (isVoice) Text(title, TextLook.questionInList, colors.ink)
-                // TalkBack reads words in capitals letter by letter, so it gets the words as they are.
-                else Text(Words(title.shown.uppercase(), title.said, isOwn = title.isOwn), TextLook.section, colors.soft)
+                else Text(title.inCapitals(), TextLook.section, colors.soft)
             }
         },
         end = {
@@ -141,6 +140,9 @@ enum class Letters(internal val look: TextLook) {
     /** The title of a row with a button of its own, which leaves less room for it. */
     BesideButton(TextLook.besideButton),
 
+    /** The name of something that stands below another one in the same card, quieter than that one's title. */
+    BelowTitle(TextLook.sheetWords),
+
     /** The large title of something that a page is about. */
     Large(TextLook.sheetTitle),
 
@@ -182,6 +184,84 @@ fun Paragraph(
 ) = Text(
     words, marks, letters.look, color?.let { colors.forWords(Color(it)) } ?: tone.color(colors), if (isCentered) Modifier.fillMaxWidth() else Modifier.across(words), if (isCentered) TextAlign.Center else TextAlign.Unspecified,
 )
+
+/** The content of a [Card] beside the mark of the service that it's about. Without a mark it takes the whole card. */
+@Composable
+fun BesideMark(logo: Logo?, content: @Composable ColumnScope.() -> Unit) {
+    if (logo == null) return Column(content = content)
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.padding(top = 1.dp)) { Drawn(logo, 20.dp, colors.ink) }
+        Column(Modifier.weight(1f), content = content)
+    }
+}
+
+/**
+ * Things in a [Card] that belong to what stands above them in it, each with a button of its own: below one heading, and with a line between them.
+ *
+ * @param thing what stands at this place.
+ */
+@Composable
+fun BelowInCard(heading: Words?, count: Int, thing: @Composable ColumnScope.(Int) -> Unit) {
+    val line = colors.hairline
+    if (heading != null) Text(heading, TextLook.label, colors.soft, Modifier.padding(top = 10.dp).semantics { heading() })
+    for (at in 0 until count) {
+        val above = if (at == 0) Modifier else Modifier.lineAbove(line, inside = 0.dp)
+        Column(above.fillMaxWidth().padding(vertical = 4.dp)) { thing(at) }
+    }
+}
+
+/**
+ * One of the [Points] of a list.
+ *
+ * @property lines what it says. Each stands on a line of its own.
+ * @property more a softer line below them, such as where it is so.
+ */
+@Immutable
+data class Point(val lines: List<Words>, val more: Words?)
+
+/** A list in a sheet, with a dot before each of them and a few words above all. TalkBack says each point as one thing. */
+@Composable
+fun Points(heading: Words, points: List<Point>) {
+    val look = colors
+    Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp), Arrangement.spacedBy(6.dp)) {
+        Text(heading, TextLook.sheetWords, look.soft, Modifier.semantics { heading() })
+        for (point in points) OnePoint(point, TextLook.sheetWords)
+    }
+}
+
+/** The same on a [Card], below its title. For several short lists that belong to different headings. */
+@Composable
+fun PointsCard(title: Words, points: List<Words>) = Card {
+    Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+        Text(title, TextLook.cardTitle, colors.ink, Modifier.semantics { heading() })
+        for (point in points) OnePoint(Point(listOf(point), null), TextLook.second)
+    }
+}
+
+@Composable
+private fun OnePoint(point: Point, letters: TextLook) = Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) {}, Arrangement.spacedBy(9.dp)) {
+    // The dot grows with the words, and so it stays in the middle of their first line.
+    Text(own("•"), letters, colors.faint, Modifier.clearAndSetSemantics {})
+    Column(Modifier.weight(1f)) {
+        for (line in point.lines) Text(line, letters, colors.ink)
+        if (point.more != null) Text(point.more, TextLook.toolDetail, colors.soft)
+    }
+}
+
+/**
+ * One of several things in a sheet, each belonging to a choice below them. It takes the room of the highest one, so that no choice moves under the finger
+ * when another one is made. TalkBack says it when it becomes another one.
+ *
+ * @param content the thing with this number. It's composed for each of them, and only the [shown] one is seen and said.
+ */
+@Composable
+fun OneInRoomOfAll(count: Int, shown: Int, content: @Composable (Int) -> Unit) = Layout(
+    { for (at in 0 until count) Box(if (at == shown) Modifier else Modifier.clearAndSetSemantics {}) { content(at) } },
+    Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+) { measurables, constraints ->
+    val all = measurables.map { it.measure(constraints.copy(minHeight = 0)) }
+    layout(constraints.maxWidth, all.maxOfOrNull { it.height } ?: 0) { all.getOrNull(shown)?.placeRelative(0, 0) }
+}
 
 /** One line of a list, cut at its end. TalkBack says all of it. */
 @Composable
@@ -250,6 +330,38 @@ fun Wash(title: Words?, sign: Sign? = null, content: @Composable ColumnScope.() 
 }
 
 /**
+ * Things of a list in a [Wash], such as the first names of a longer one. A line stands above each, in the color of the wash's own edge.
+ *
+ * @param thing what stands at this place. TalkBack says it as one thing.
+ */
+@Composable
+fun LinedInWash(count: Int, thing: @Composable ColumnScope.(Int) -> Unit) {
+    val line = colors.washLine
+    Column(Modifier.padding(top = 4.dp)) {
+        for (at in 0 until count) {
+            Column(Modifier.lineAbove(line, inside = 0.dp).fillMaxWidth().semantics(mergeDescendants = true) {}.padding(vertical = 8.dp)) { thing(at) }
+        }
+    }
+}
+
+/** A [Wash] that leads to what is still to be done. The whole of it is one touch and one sentence. */
+@Composable
+fun WashRow(title: Words, text: Words, onTap: () -> Unit) {
+    val look = colors
+    Row(
+        Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp).fillMaxWidth().box(look.wash, 16.dp, look.washLine).pressed(Press.Yes, 16.dp, onPress = onTap)
+            .heightIn(min = 48.dp).padding(horizontal = 14.dp, vertical = 12.dp),
+        Arrangement.spacedBy(8.dp), Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(3.dp)) {
+            Text(title, TextLook.label, look.amber)
+            Text(text, TextLook.second, look.ink)
+        }
+        Drawn(Sign.Arrow, 17.dp, look.faint)
+    }
+}
+
+/**
  * What came of a tap that has failed. It never moves the button that was tapped: on a page it stands below its buttons, and in a foot it's
  * the first thing, because a foot grows upwards.
  *
@@ -288,6 +400,12 @@ sealed interface OnTile {
     data class ALetter(val of: Words) : OnTile
     data class AFace(val face: FaceOf) : OnTile
 
+    /** A mailbox of Google. Its sign has its own colors, so it stands on the color of a card, as Google wants it. */
+    data object Gmail : OnTile
+
+    /** A mailbox of the program Mail on a Mac: a white letter on blue, in both looks. */
+    data object AppleMail : OnTile
+
     /**
      * The mark of a provider of models or of another service, or the first letter of [name] when the app has none.
      *
@@ -304,9 +422,16 @@ fun Tile(on: OnTile, dot: Stands? = null) = Tile(on, dot, isLarge = false)
 private fun Tile(on: OnTile, dot: Stands?, isLarge: Boolean) {
     val look = colors
     val sign = if (isLarge) 32.dp else 20.dp
+    val ground = when (on) {
+        OnTile.Gmail -> look.card
+        OnTile.AppleMail -> APPLE_MAIL
+        else -> look.chosen
+    }
     Box {
-        Box(Modifier.size(if (isLarge) 64.dp else 38.dp).box(look.chosen, if (isLarge) 18.dp else 12.dp), Alignment.Center) {
+        Box(Modifier.size(if (isLarge) 64.dp else 38.dp).box(ground, if (isLarge) 18.dp else 12.dp, if (on == OnTile.Gmail) look.hairline else Color.Unspecified), Alignment.Center) {
             when (on) {
+                OnTile.Gmail -> Drawn(Logo.Gmail, if (isLarge) 42.dp else 25.dp, look.ink)
+                OnTile.AppleMail -> Drawn(Sign.Mail, if (isLarge) 38.dp else 23.dp, Color.White)
                 is OnTile.ASign -> Drawn(on.sign, sign, look.ink)
                 is OnTile.ALogo -> Drawn(on.logo, sign, look.ink)
                 is OnTile.ALetter -> Letter(on.of, isLarge)
@@ -321,6 +446,8 @@ private fun Tile(on: OnTile, dot: Stands?, isLarge: Boolean) {
         if (dot != null) Dot(dot, if (isLarge) 16 else 11, Modifier.align(Alignment.BottomEnd).offset(3.dp, 3.dp), ring = if (isLarge) look.paper else look.card)
     }
 }
+
+private val APPLE_MAIL = Color(0xff4679ee)
 
 @Composable
 internal fun Letter(of: Words, isLarge: Boolean) = BasicText(

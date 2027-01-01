@@ -1,8 +1,8 @@
 //! The way of a sealed secret, from "Save" until the vault has said what became of it.
 //!
 //! **The seal can't be made a second time.** There's randomness in it, and a vault refuses other bytes under an id that it
-//! knows. So there's one seal for one saving, it's written down before it leaves, and after a lost answer the same bytes go
-//! again, for a day at the most. They're good at one vault only, and go only there, wherever the page is by then.
+//! knows. So there's one seal for one saving. The open form may send it again when the person asks, only to the same vault.
+//! The phone never writes it down.
 //!
 //! Until the seal is made, everything can still be undone by forgetting it. The value stays in its field until then: a name
 //! that is wrong must not cost a key that somebody has fetched from another device.
@@ -10,19 +10,19 @@
 use std::{fmt, sync::Arc};
 
 use phone_merge::{ComputerKey, Millis};
-use serde::{Deserialize, Serialize};
+use serde::Deserialize;
 use serde_json::value::RawValue;
 
 use crate::{
     deposit::{Contents, Deposit},
     form::{Edit, Form},
-    limits,
-    orders::{Order, Params},
-    rows::{Ended, Field, FormPage, Saving, SavingId, SheetId, StillSaving},
+    list::List,
+    orders::{CallId, Order, Params},
+    rows::{Ended, Field, FormPage, Saving, SavingId, SheetId},
     seal::{CantSeal, Sealed},
     secrets::{For, Heard, Open, Secrets, Sheet, empty},
     why::Why,
-    wire::{is_hex, is_member, is_ulid, ulid},
+    wire::{is_hex, is_member, ulid},
 };
 
 /// One saving.
@@ -32,13 +32,14 @@ pub(crate) struct Under {
     pub vault: ComputerKey,
     /// The sheet that it was begun on, while that is open.
     sheet: Option<SheetId>,
-    /// What the line on the page calls it.
+    /// What a later list must look for.
     name: Arc<str>,
     operation: Operation,
     /// What is saved. Nobody needs it any more when there are finished parameters.
     deposit: Option<Deposit>,
     params: Option<Params>,
-    since: Millis,
+    /// An earlier attempt may already have reached the vault.
+    uncertain: bool,
     stage: Stage,
 }
 
@@ -52,7 +53,7 @@ impl fmt::Debug for Under {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Operation {
     Secret,
     Service,
@@ -73,47 +74,22 @@ enum Stage {
     Keys,
     /// The caller seals.
     Sealing,
-    /// The line is being written.
-    Keeping,
-    /// It's on its way.
-    Out,
+    /// The attempt has been offered. The core or driver may still be holding it.
+    Out(CallId),
     /// It came to nothing, and nobody knows whether it has arrived. The same bytes can go again.
     Waits(Why),
-    /// The person starts over, and the line is being deleted.
-    Leaving(Why),
-    /// It has waited for a day. A list that is asked for later than this says whether it was saved after all.
-    Over(Option<u64>),
 }
 
-/// The line of a saving on the storage.
-#[derive(Serialize, Deserialize)]
-struct Line {
-    format: u32,
-    vault: String,
+/// What a fresh list must check after a closed form's last attempt. None of the deposit's bytes are needed.
+pub(crate) struct UncheckedSave {
+    pub vault: ComputerKey,
     name: Arc<str>,
-    operation: Operation,
-    params: Arc<str>,
-    since: Millis,
+    after: u64,
 }
 
-const FORMAT: u32 = 1;
-
-impl Under {
-    /// The bytes are sealed, and nobody has given up on them.
-    fn is_sealed(&self) -> bool {
-        matches!(
-            self.stage,
-            Stage::Keeping | Stage::Out | Stage::Waits(_) | Stage::Leaving(_)
-        )
-    }
-
-    fn is_too_late(&self, now: Millis) -> bool {
-        now >= self.since.saturating_add(limits::SENDS)
-    }
-
-    /// The moment from which on it isn't sent any more.
-    pub fn ends_at(&self) -> Option<Millis> {
-        matches!(self.stage, Stage::Waits(_)).then(|| self.since.saturating_add(limits::SENDS))
+impl fmt::Debug for UncheckedSave {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("UncheckedSave").finish_non_exhaustive()
     }
 }
 
@@ -174,7 +150,7 @@ impl Secrets {
             || savings.any(|one| {
                 one.vault == *vault
                     && one.operation == Operation::Secret
-                    && one.is_sealed()
+                    && matches!(one.stage, Stage::Out(_) | Stage::Waits(_))
                     && *one.name == *name
             })
     }
@@ -213,7 +189,6 @@ impl Secrets {
         match self.saving_of(sheet).map(|one| &one.stage) {
             None => Saving::Editing(why.cloned()),
             Some(Stage::Waits(why)) => Saving::Waits(why.clone()),
-            Some(Stage::Leaving(_)) => Saving::StartingOver,
             Some(_) => Saving::Under,
         }
     }
@@ -284,7 +259,7 @@ impl Secrets {
                 contents,
             }),
             params: None,
-            since: now,
+            uncertain: false,
             stage: Stage::Keys,
         });
         self.call(&vault, "secret.deposit_keys", empty(), For::Keys(saving));
@@ -337,7 +312,10 @@ impl Secrets {
     }
 
     /// What has become of [`Order::Seal`]. Each one comes back once, and a second seal for one saving is thrown away.
-    pub fn sealed(&mut self, id: &SavingId, sealed: Result<Sealed, CantSeal>, now: Millis) {
+    pub fn sealed(&mut self, id: &SavingId, sealed: Result<Sealed, CantSeal>) {
+        let Some(sealed) = self.edit_was_sealed(id, sealed) else {
+            return;
+        };
         let Some(one) = self.saving(id).filter(|one| one.stage == Stage::Sealing) else {
             return;
         };
@@ -357,26 +335,10 @@ impl Secrets {
         let Some(deposit) = one.deposit.take() else {
             return;
         };
-        let params: Arc<str> = deposit.params(&sealed).into();
-        one.params = Some(Params(params.clone()));
-        one.stage = Stage::Keeping;
-        one.since = now;
-        let line = Line {
-            format: FORMAT,
-            vault: one.vault.as_str().to_owned(),
-            name: one.name.clone(),
-            operation: one.operation,
-            params,
-            since: now,
-        };
-        let bytes = serde_json::to_vec(&line).unwrap_or_default();
-        let is_on_a_sheet = one.sheet.is_some();
-        self.orders.push_back(Order::Keep(id.clone(), bytes));
-        // Nobody needs the value any more. If the sheet is gone, it was wiped with it, and another one may be open by now.
-        if is_on_a_sheet {
-            self.orders.push_back(Order::Wipe);
-            self.values_are_gone();
-        }
+        one.params = Some(Params(deposit.params(&sealed).into()));
+        self.orders.push_back(Order::Wipe);
+        self.values_are_gone();
+        self.sends(id);
     }
 
     /// The fields of the open sheet are empty now.
@@ -388,6 +350,7 @@ impl Secrets {
         match &mut open.what {
             Sheet::Add(form, _) => form.is_wiped(),
             Sheet::Service(service) => service.is_wiped(),
+            Sheet::Edit(_) => return self.edit_is_wiped(),
             _ => return,
         }
         // What isn't sealed can't be sealed any more. A seal that is just being made still has its values.
@@ -397,102 +360,58 @@ impl Secrets {
 
     // Sending
 
-    /// The line of [`Order::Keep`] is on the storage, or couldn't be written. Only now it goes out.
-    pub fn kept(&mut self, id: &SavingId, is_kept: bool, now: Millis) {
-        if self
-            .saving(id)
-            .is_none_or(|one| one.stage != Stage::Keeping)
-        {
-            return;
-        }
-        if is_kept {
-            self.sends(id, now);
-        } else {
-            // Without its line the next start of the app wouldn't know of it, and nobody could say what became of it.
-            self.orders.push_back(Order::Forget(id.clone()));
-            self.gives_back(id, Why::NotWritten);
-        }
-    }
-
-    fn sends(&mut self, id: &SavingId, now: Millis) {
+    fn sends(&mut self, id: &SavingId) {
         let Some(one) = self.saving(id) else {
             return;
         };
-        if one.is_too_late(now) {
-            one.stage = Stage::Waits(Why::NoAnswer);
-            return self.savings_are_too_old(now);
-        }
         let Some(params) = one.params.clone() else {
             return;
         };
-        one.stage = Stage::Out;
         let (vault, operation) = (one.vault.clone(), one.operation.name());
-        self.call(&vault, operation, params, For::Deposit(id.clone()));
+        let call = self.call(&vault, operation, params, For::Deposit(id.clone()));
+        if let Some(one) = self.saving(id) {
+            one.stage = Stage::Out(call);
+        }
     }
 
-    pub(crate) fn is_too_late(&self, id: &SavingId, now: Millis) -> bool {
-        (self.savings.iter()).any(|one| one.id == *id && one.is_too_late(now))
-    }
-
-    /// Something has happened after which the same bytes can go again: a new session with this computer, or for `None`, a look
-    /// at the page. It never happens just because time has passed.
-    pub(crate) fn saving_can_go(&mut self, computer: Option<&ComputerKey>, now: Millis) {
-        let waiting: Vec<SavingId> = (self.savings.iter())
-            .filter(|one| matches!(one.stage, Stage::Waits(_)))
-            .filter(|one| match computer {
-                Some(computer) => one.vault == *computer,
-                // Without a session it would only wait for one.
-                None => self.lane(&one.vault).is_some_and(|lane| lane.is_here),
-            })
-            .map(|one| one.id.clone())
-            .collect();
-        waiting.iter().for_each(|id| self.sends(id, now));
+    pub(crate) fn may_send_deposit(&self, id: &SavingId, call: CallId) -> bool {
+        self.savings
+            .iter()
+            .any(|one| one.id == *id && one.stage == Stage::Out(call) && one.sheet.is_some())
     }
 
     /// The person wants the same bytes to go once more.
-    pub fn try_again(&mut self, id: &SavingId, now: Millis) {
-        if (self.saving(id)).is_some_and(|one| matches!(one.stage, Stage::Waits(_))) {
-            self.sends(id, now);
+    pub fn try_again(&mut self, id: &SavingId) {
+        if self
+            .saving(id)
+            .is_some_and(|one| one.sheet.is_some() && matches!(one.stage, Stage::Waits(_)))
+        {
+            self.sends(id);
         }
     }
 
-    /// The person gives up on the bytes. They're thrown away first, and then the list is read: the first try may have arrived.
+    /// The person gives up on the bytes and can enter a new value in the form.
     pub fn start_over(&mut self, id: &SavingId) {
-        let Some(one) = self.saving(id) else {
+        let Some(place) = self
+            .savings
+            .iter()
+            .position(|one| one.id == *id && matches!(one.stage, Stage::Waits(_)))
+        else {
             return;
         };
-        if let Stage::Waits(why) = &one.stage {
-            one.stage = Stage::Leaving(why.clone());
-            self.orders.push_back(Order::Forget(id.clone()));
-        }
-    }
-
-    /// The line of [`Order::Forget`] is gone, or is still there.
-    pub fn forgotten(&mut self, id: &SavingId, is_gone: bool) {
-        let Some(one) = self.saving(id) else {
-            return;
-        };
-        let Stage::Leaving(why) = one.stage.clone() else {
-            return;
-        };
-        if is_gone {
-            // Only now nothing can send it any more, not even the next start of the app.
-            self.savings.retain(|one| one.id != *id);
-            self.ask_list();
-        } else {
-            one.stage = Stage::Waits(why);
-        }
+        let one = self.savings.remove(place);
+        self.refresh_saved_at(&one.vault, one.operation);
     }
 
     /// How a send has ended.
-    pub(crate) fn has_deposited(&mut self, id: &SavingId, heard: Heard<'_>, now: Millis) {
+    pub(crate) fn has_deposited(&mut self, id: &SavingId, call: CallId, heard: Heard<'_>) {
         #[derive(Deserialize)]
         struct Wire {
             status: Option<String>,
             // `key.deposit` answers with the key that it has made.
             id: Option<String>,
         }
-        let Some(one) = self.saving(id).filter(|one| one.stage == Stage::Out) else {
+        let Some(one) = self.saving(id).filter(|one| one.stage == Stage::Out(call)) else {
             return;
         };
         let stored = match &heard {
@@ -503,39 +422,58 @@ impl Secrets {
             Operation::Secret => {
                 matches!(wire.status.as_deref(), Some("stored" | "already_stored"))
             }
-            Operation::Service => wire.id.is_some(),
+            Operation::Service => {
+                wire.id.is_some() || wire.status.as_deref() == Some("already_stored")
+            }
         });
         if let Some(stored) = stored {
             let sheet = one.sheet;
+            let (vault, operation) = (one.vault.clone(), one.operation);
             self.savings.retain(|one| one.id != *id);
-            self.orders.push_back(Order::Forget(id.clone()));
             if let Some(open) = self.sheet.as_mut().filter(|open| Some(open.id) == sheet) {
                 match &mut open.what {
                     Sheet::Service(service) => {
-                        service.saved = stored.id.map(crate::service::SavedSignIn)
+                        service.saved = Some(crate::service::SavedSignIn(stored.id));
                     }
                     _ => self.end_sheet(),
                 }
             }
-            return self.ask_list();
+            return self.refresh_saved_at(&vault, operation);
         }
-        let why = heard.why();
+        // A storage error can be reported after the vault committed the deposit.
+        let why = match &heard {
+            Heard::Refused(refusal) if refusal.code == "store_error" => Why::NoAnswer,
+            Heard::Refused(refusal) if refusal.code == "phone_not_registered" => Why::NotReached,
+            _ => heard.why(),
+        };
         let is_final = match &heard {
             // The vault isn't ready, but it hasn't thrown it away either.
-            Heard::Refused(refusal) => !refusal.passes && why != Why::NotReady,
+            Heard::Refused(refusal) => {
+                !refusal.passes && !matches!(why, Why::NotReady | Why::NotReached)
+            }
             _ => false,
         };
+        one.uncertain |= matches!(&heard, Heard::Lost | Heard::Done(_))
+            || matches!(&heard, Heard::Refused(refusal) if refusal.passes && !refusal.before_write);
         if !is_final {
-            one.stage = Stage::Waits(why);
-            return self.savings_are_too_old(now);
+            if one.sheet.is_some() {
+                one.stage = Stage::Waits(why);
+            } else if one.uncertain {
+                self.find_out(id);
+            } else {
+                self.savings.retain(|one| one.id != *id);
+            }
+            return;
         }
         let why = match why {
             // The vault can't open it any more: it has another key, or the phone was paired anew.
             Why::Other(Some(code)) if &*code == "not_found" => Why::SealNotOpened,
             why => why,
         };
-        let (name, vault) = (one.name.clone(), one.vault.clone());
-        self.orders.push_back(Order::Forget(id.clone()));
+        if one.sheet.is_none() && one.uncertain && why != Why::DeletedSince {
+            return self.find_out(id);
+        }
+        let (name, vault, operation) = (one.name.clone(), one.vault.clone(), one.operation);
         if self.gives_back(id, why.clone()).is_none() {
             let end = match why {
                 Why::DeletedSince => Ended::DeletedSince,
@@ -543,141 +481,127 @@ impl Secrets {
             };
             self.says(&name, &vault, end);
         }
-        self.ask_list();
+        self.refresh_saved_at(&vault, operation);
     }
 
-    /// Whoever has begun it has closed its sheet. What isn't sealed is forgotten, and the rest goes on.
+    /// Once the form closes, nobody can send its seal again. On reconnect the driver's wire library looks up the verdict for
+    /// an in-flight call without sending its bytes again, so the call can still bring an answer.
     pub(crate) fn saving_is_left(&mut self, sheet: SheetId) {
-        self.savings
-            .retain(|one| one.sheet != Some(sheet) || one.is_sealed());
-        for one in &mut self.savings {
-            if one.sheet == Some(sheet) {
-                one.sheet = None;
-            }
+        let Some(one) = self.savings.iter_mut().find(|one| one.sheet == Some(sheet)) else {
+            return;
+        };
+        one.sheet = None;
+        one.params = None;
+        let id = one.id.clone();
+        match one.stage {
+            Stage::Out(call) => self.withdraw_deposit(&id, call),
+            Stage::Waits(_) if one.uncertain => self.find_out(&id),
+            _ => self.savings.retain(|one| one.id != id),
         }
     }
 
-    /// The computer isn't paired any more. After a new pairing its vault couldn't open the seal, so it never goes out again.
+    fn withdraw_deposit(&mut self, id: &SavingId, call: CallId) {
+        let was_queued = |order: &Order| matches!(order, Order::Change(its) if its.id == call);
+        if self.orders.iter().any(was_queued) {
+            self.orders.retain(|order| !was_queued(order));
+            self.forget_call(call);
+            self.has_deposited(id, call, Heard::NotSent);
+        } else {
+            self.orders.push_back(Order::Withdraw(call));
+        }
+    }
+
+    /// A new pairing doesn't make the old form or its seal valid again.
     pub(crate) fn saving_is_unpaired(&mut self, computer: &ComputerKey) {
-        for one in self.savings.iter().filter(|one| one.vault == *computer) {
-            if one.params.is_some() {
-                self.orders.push_back(Order::Forget(one.id.clone()));
-            }
-        }
-        self.savings.retain(|one| one.vault != *computer);
-    }
-
-    // After a day, and after a new start
-
-    /// Nothing is sent for longer than a day.
-    pub(crate) fn savings_are_too_old(&mut self, now: Millis) {
-        let is_too_old = |one: &Under| one.ends_at().is_some_and(|end| now >= end);
-        if !self.savings.iter().any(is_too_old) {
-            return;
-        }
-        let after = self.number();
-        let page = self.vault.clone();
-        let mut asks = false;
-        let mut lost = Vec::new();
-        for one in self.savings.iter_mut().filter(|one| is_too_old(one)) {
-            // Whether the first try has arrived after all only the list says.
-            let can_tell = one.operation == Operation::Secret && page.is_some();
-            one.stage = Stage::Over(can_tell.then_some(after));
-            one.sheet = None;
-            asks |= can_tell;
-            if !can_tell {
-                lost.push(one.id.clone());
-            }
-        }
-        if asks {
-            self.ask_list();
-        }
-        lost.iter().for_each(|id| self.was_not_saved(id));
-    }
-
-    fn was_not_saved(&mut self, id: &SavingId) {
-        if let Some(place) = self.savings.iter().position(|one| one.id == *id) {
-            let one = self.savings.remove(place);
-            self.orders.push_back(Order::Forget(one.id));
-            self.says(&one.name, &one.vault, Ended::NotSaved);
-        }
-    }
-
-    /// Lets a list decide about what has waited for a day.
-    pub(crate) fn settle_savings(&mut self, asked: u64) {
-        let Some(held) = &self.held else {
-            return;
-        };
-        let names: Vec<Arc<str>> = (held.list.secrets.iter())
-            .map(|one| one.name.clone())
-            .collect();
-        let over: Vec<(SavingId, bool)> = (self.savings.iter())
-            .filter(|one| matches!(one.stage, Stage::Over(Some(after)) if asked > after))
-            .map(|one| (one.id.clone(), names.contains(&one.name)))
-            .collect();
-        for (id, is_there) in over {
-            if is_there {
-                self.savings.retain(|one| one.id != id);
-                self.orders.push_back(Order::Forget(id));
-            } else {
-                self.was_not_saved(&id);
-            }
-        }
-    }
-
-    /// Takes over a line from before the start. It may have gone out.
-    pub(crate) fn saving_was_found(&mut self, id: SavingId, bytes: &[u8]) {
-        let line: Option<Line> = serde_json::from_slice(bytes).ok();
-        let line = line.filter(|line| {
-            let vault = ComputerKey::from(line.vault.clone());
-            line.format == FORMAT && is_ulid(&id.0) && self.lane(&vault).is_some()
-        });
-        let is_known = self.savings.iter().any(|one| one.id == id);
-        let Some(line) = line else {
-            // Its vault isn't paired any more, or another version of the app has written it.
-            if !is_known {
-                self.orders.push_back(Order::Forget(id));
-            }
-            return;
-        };
-        if is_known {
-            return;
-        }
-        self.savings.push(Under {
-            id,
-            vault: line.vault.into(),
-            sheet: None,
-            name: line.name,
-            operation: line.operation,
-            deposit: None,
-            params: Some(Params(line.params)),
-            since: line.since,
-            stage: Stage::Waits(Why::NoAnswer),
-        });
-    }
-
-    /// What is still being saved, without what the open sheet shows itself.
-    pub(crate) fn still_saving(&self) -> Vec<StillSaving> {
-        (self.savings.iter())
-            .filter(|one| one.is_sealed() && one.sheet.is_none())
-            .filter(|one| one.operation == Operation::Secret)
-            .filter_map(|one| {
-                Some(StillSaving {
-                    id: one.id.clone(),
-                    name: one.name.clone(),
-                    computer: self.lane(&one.vault)?.at.clone(),
-                    why: match &one.stage {
-                        Stage::Waits(why) | Stage::Leaving(why) => Some(why.clone()),
-                        _ => None,
-                    },
-                })
+        self.unchecked_saves.retain(|one| one.vault != *computer);
+        let calls: Vec<_> = self
+            .savings
+            .extract_if(.., |one| one.vault == *computer)
+            .filter_map(|one| match one.stage {
+                Stage::Out(call) => Some((one.id, call)),
+                _ => None,
             })
-            .collect()
+            .collect();
+        for (id, call) in calls {
+            self.withdraw_deposit(&id, call);
+        }
+    }
+
+    fn find_out(&mut self, id: &SavingId) {
+        let Some(place) = self.savings.iter().position(|one| one.id == *id) else {
+            return;
+        };
+        let one = self.savings.remove(place);
+        if one.operation == Operation::Secret {
+            let after = self.number();
+            self.unchecked_saves.push(UncheckedSave {
+                vault: one.vault.clone(),
+                name: one.name,
+                after,
+            });
+        }
+        self.refresh_saved_at(&one.vault, one.operation);
+    }
+
+    fn refresh_saved_at(&mut self, vault: &ComputerKey, operation: Operation) {
+        match operation {
+            Operation::Secret if self.is_open => self.read_after_a_change(vault),
+            Operation::Secret => {}
+            Operation::Service => {
+                // Only the deposit answer identifies this installation's key. If the screen has closed, opening Sign-ins
+                // & keys next reads the vault again anyway.
+                self.call(vault, "connectors.list", empty(), For::ServiceList);
+            }
+        }
+    }
+
+    /// A failed reread can be tried in a new session. It carries none of the deposit's bytes.
+    pub(crate) fn read_for_savings(&mut self, computer: &ComputerKey) {
+        if self.is_open
+            && self
+                .unchecked_saves
+                .iter()
+                .any(|one| one.vault == *computer)
+        {
+            self.refresh_saved_at(computer, Operation::Secret);
+        }
+    }
+
+    pub(crate) fn read_saves_beside(&mut self) {
+        let vaults: Vec<_> = self
+            .lanes
+            .iter()
+            .filter(|lane| {
+                Some(&lane.at.key) != self.vault.as_ref()
+                    && self
+                        .unchecked_saves
+                        .iter()
+                        .any(|one| one.vault == lane.at.key)
+            })
+            .map(|lane| lane.at.key.clone())
+            .collect();
+        for vault in vaults {
+            self.ask_beside(&vault);
+        }
+    }
+
+    /// An older list, a list from another vault, or an unreadable row can't prove a secret isn't there.
+    pub(crate) fn settle_savings(&mut self, vault: &ComputerKey, list: &List, asked: u64) {
+        let absent = |one: &UncheckedSave| list.secret(&one.name).is_none();
+        let ended = self.unchecked_saves.extract_if(.., |one| {
+            one.vault == *vault
+                && asked > one.after
+                && (!absent(one) || (!list.is_catching_up && list.unreadable == 0))
+        });
+        let missing: Vec<_> = ended.filter(absent).collect();
+        for one in missing {
+            self.says(&one.name, vault, Ended::NotSaved);
+        }
     }
 }
 
 /// The vault's name and its one current key.
-fn read_key(raw: &RawValue) -> Option<(String, [u8; 32])> {
+pub(crate) fn read_key(raw: &RawValue) -> Option<(String, [u8; 32])> {
     #[derive(Deserialize)]
     struct Wire {
         member_id: String,

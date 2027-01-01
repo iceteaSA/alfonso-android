@@ -19,14 +19,14 @@
 //! let mut secrets = Secrets::new();
 //! secrets.set_computers(vec![Computer {
 //!     key: studio.clone(), name: "studio".into(), vault: format!("fed-computer:{}", "1".repeat(32)).into(),
-//!     keeps_secrets: Some(true), keeps_alone: Some(true), deletes_elsewhere: false,
+//!     keeps_secrets: Some(true), keeps_alone: Some(true), deletes_elsewhere: false, offers_revoke: true, edits_keys: None,
 //! }], 0);
 //!
 //! // The page opens. First the computer is asked where the secrets are, and then for them.
 //! secrets.open(1_000);
 //! let Order::Ask(call) = secrets.orders().remove(0) else { panic!("a question") };
 //! assert_eq!(call.operation, "secret.home");
-//! secrets.ended(call.id, End::Answer(br#"{"home": true, "home_member_id": null, "mode": "fleet"}"#), Now { real: 2_000, lasting: 2_000 });
+//! secrets.ended(call.id, End::Answer(br#"{"home": true, "home_member_id": null, "mode": "fleet"}"#), Now { real: 2_000 });
 //! let list = secrets.orders().into_iter().find_map(|order| match order {
 //!     Order::Ask(call) if call.operation == "secret.list" => Some(call),
 //!     _ => None,
@@ -34,7 +34,7 @@
 //! let answer = br#"{"mode": "fleet", "catch_up": {"complete": true}, "secrets": [{
 //!     "name": "weather-api", "kind": "agent_api_key", "incarnation": "0123456789abcdef0123456789abcdef", "state": "active",
 //!     "host": "api.example.com", "location": "authorization_bearer", "grants": [], "flow_grants": [], "fleet_grants": []}]}"#;
-//! secrets.ended(list.id, End::Answer(answer), Now { real: 3_000, lasting: 3_000 });
+//! secrets.ended(list.id, End::Answer(answer), Now { real: 3_000 });
 //! assert_eq!(&*secrets.page(3_000).list.unwrap().cards[0].key.name, "weather-api");
 //!
 //! // Somebody pastes an address. When they leave the field, it shows what the vault takes.
@@ -63,12 +63,15 @@
 //!   does nothing.
 //! - **A "Revoke" goes out once.** For a permission on another computer it only begins the removal. An older vault doesn't say
 //!   so, and then the phone remembers it until that computer has confirmed. [`RowState::Removed`] comes only from a list.
+//! - **What another computer reports is no permission that this vault has checked.** It stands apart, never says that something has
+//!   ended, and is ended only by naming the computer, the permission and its record together. A report that has changed, that came
+//!   in an earlier session or that can't be told from another one offers nothing.
 //! - **A signed delete goes out once.** What would be deleted is compared with the card first. After a lost answer the list
 //!   decides, by the name and by which life of the name it is.
-//! - **One saving has one seal.** It's written down before it leaves, and the same bytes go again after a lost answer, only to
-//!   the vault that they are for, for a day at the most.
-//! - **Nothing goes again just because time has passed:** only for a new session, for somebody who looks at the page, or when
-//!   the person wants it.
+//! - **One saving has one seal.** The same bytes go again only when the person asks in the open form. They are never stored
+//!   and go only to the vault they are for.
+//! - **What a saved key's page does is decided by the shared rules in `key-edit`,** for all apps. `editing` brings them what has come,
+//!   and does what they want: once for each press, and only while the page is open.
 //! - **What isn't understood is counted and said,** and costs no other row.
 //!
 //! # What the caller has to do
@@ -85,15 +88,15 @@
 //! 6. At [`Order::Sign`] prepare the statement, ask the person who they are, and bring the finished parameters.
 //! 7. Say when a request of a computer for the person is open on this phone, and when it's over: [`Secrets::asks_person`]. The vault
 //!    asks before it keeps a secret on one computer or shares it again, and its answer can take five minutes.
-//! 8. Show [`Secrets::page`] and [`Secrets::sheet`] after each call, and once more at [`Page::changes_at`]. Call
-//!    [`Secrets::tick`] at [`Secrets::wake_at`].
-//! 9. Keep rows, sheets and orders out of every log. They hold no value, but the names and addresses in them are private.
-//!    [`Unexpected`] is made for the record, and so is the code in [`Why::Other`].
+//! 8. Show [`Secrets::page`] and [`Secrets::sheet`] after each call, and once more at [`Page::changes_at`].
+//! 9. Say in what [language](Secrets::set_language) the shared rules speak. Only the page of a saved key has their sentences.
+//! 10. Keep rows, sheets and orders out of every log. They hold no value, but the names and addresses in them are private.
+//!     [`Unexpected`] is made for the record, and so is the code in [`Why::Other`].
 //!
 //! # The way through the crate
 //!
 //! `wire` and `list` read answers, `home` decides which vault it is, and `secrets` holds everything and leads every call to its
-//! end. `beside` has the lists of the other computers. `revoke`, `delete`, `keep` and `saving` are the changes, `service` is the key that an automation waits for. `form`,
+//! end. `beside` has the lists of the other computers. `reported` has what other computers say that they allowed. `revoke`, `delete`, `keep` and `saving` are the changes, `editing` is the page of a saved key, `service` is the key that an automation waits for. `form`,
 //! `address` and `place` have the rules of the fields, and `deposit` makes the bytes that go to a vault, all but the sealed ones:
 //! those come from `seal`. `view` is what the page shows, `rows` its types and `why` the reasons. `limits` has every number.
 
@@ -101,6 +104,7 @@ mod address;
 mod beside;
 mod delete;
 mod deposit;
+mod editing;
 mod form;
 mod home;
 mod keep;
@@ -108,6 +112,7 @@ mod limits;
 mod list;
 mod orders;
 mod place;
+mod reported;
 mod revoke;
 mod rows;
 mod saving;

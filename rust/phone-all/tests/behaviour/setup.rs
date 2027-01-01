@@ -10,15 +10,17 @@ use phone_all::{OnSetup, OpenSetup, Setup, SetupPage};
 use phone_changes::{Tap as Known, When, Whom};
 use phone_feature::world::{Dice, Said, Toy, computer, fonso, run};
 use phone_feature::{
-    Call, Change, Computer, ComputerId, ComputerKey, Event, Facts, Feature, FonsoId, Offers, Order,
-    Random, TapEnd,
+    Call, Change, Computer, ComputerId, ComputerKey, Event, Facts, Feature, FonsoId, Number,
+    Offers, Order, Random, TapEnd,
 };
 use phone_setup::{
-    ApplyButton, Known as Read, ModelList, ModelsWhy, MoveSheet, MoveState, Offered, Place,
-    PlanNews, PlanRow, PlanSheet, Quiet, QuietKind, Refused, ReportsTo, Role, SetupTab, StartState,
-    Until, Zone,
+    ApplyButton, Known as Read, ModelList, ModelsWhy, MoveCard, MoveSheet, MoveState, Offered,
+    Place, PlanNews, PlanRow, PlanSheet, Quiet, QuietKind, Refused, ReportsTo, Role, SetupTab,
+    StartState, StepName, StepState, Until, Zone,
 };
 use phone_wire::FleetRow;
+use sentences::{Language, Piece, TimeForm, text};
+use serde_json::value::RawValue;
 use serde_json::{Value, json};
 
 use crate::answers;
@@ -1109,6 +1111,222 @@ fn a_refusal_without_a_sentence_of_its_own_says_what_the_computer_says() {
             .map(|(of, text)| (of, text.to_owned()))
             .collect();
         assert_eq!(said, expected, "{code}");
+    }
+}
+
+const STOPPED_FOR_SPENDING: &str = include_str!(
+    "../../../phone-setup/fixtures/harness-switch-app-v2/status-aborted-spend-limit.json"
+);
+const MOVE_CLOCK_AHEAD: i64 = 1_699_999_000_000;
+
+fn spend_limit_reply() -> &'static str {
+    let recording: BTreeMap<&str, &RawValue> = serde_json::from_str(STOPPED_FOR_SPENDING).unwrap();
+    let replies: Vec<&RawValue> = serde_json::from_str(recording["replies"].get()).unwrap();
+    replies[0].get()
+}
+
+fn move_card(phone: &Phone<Setup>) -> &MoveCard {
+    phone
+        .page()
+        .its
+        .as_ref()
+        .unwrap()
+        .setup
+        .card
+        .as_ref()
+        .unwrap()
+}
+
+fn moving_setup() -> (Phone<Setup>, Number) {
+    let studio = Computer {
+        clock_ahead: Some(MOVE_CLOCK_AHEAD),
+        ..computer(1, "studio", Some(5))
+    };
+    let other = Computer {
+        clock_ahead: Some(MOVE_CLOCK_AHEAD + 600_000),
+        ..computer(2, "attic", Some(6))
+    };
+    let reply: Value = serde_json::from_str(spend_limit_reply()).unwrap();
+    let id = reply["switch"]["agentId"].as_str().unwrap();
+    let mut phone = Phone::new(
+        Setup::new(Random::system()),
+        Facts {
+            fonsos: Arc::new([fonso(id, "Juniper", Some(ComputerId(1)))]),
+            language: Language::English,
+            ..facts(&[other, studio])
+        },
+    );
+    let mut orders = phone.hears(Event::Opened(
+        PAGE,
+        OpenSetup {
+            fonso: id.into(),
+            place: Place::Setup,
+            zone: Zone {
+                offset: 0,
+                changes: Vec::new(),
+            },
+        },
+    ));
+    orders.extend(rests(&mut phone));
+    let status = switch_status_ask(&orders);
+    let mut running = reply;
+    let state = running["switch"].as_object_mut().unwrap();
+    state.remove("stopped");
+    state.insert("state".to_owned(), json!("running"));
+    state.insert("cancellable".to_owned(), json!(true));
+    running["switch"]["steps"][1]["state"] = json!("running");
+    let orders = phone.hears(Event::Answered(
+        status,
+        Ok(running.to_string().into_bytes()),
+    ));
+    let watch = orders
+        .iter()
+        .find_map(|order| match order {
+            Order::Watch { number, call, .. } if call.operation == "agent.switch_status_watch" => {
+                Some(*number)
+            }
+            _ => None,
+        })
+        .expect("a running move is watched");
+    assert_eq!(move_card(&phone).state, MoveState::Moves);
+    assert!(phone.page().stopped_explanation.is_none());
+    (phone, watch)
+}
+
+fn switch_status_ask(orders: &[Order<OpenSetup, SetupPage>]) -> Number {
+    orders
+        .iter()
+        .find_map(|order| match order {
+            Order::Ask { number, call, .. } if call.operation == "agent.switch_status" => {
+                Some(*number)
+            }
+            _ => None,
+        })
+        .expect("a read of the move's status")
+}
+
+#[test]
+fn spend_limit_ends_the_move_and_explains_it_in_the_current_language() {
+    let (mut phone, watch) = moving_setup();
+    phone.hears(Event::Frame(watch, spend_limit_reply().as_bytes().to_vec()));
+    let card = move_card(&phone);
+    assert_eq!(
+        card.state,
+        MoveState::Stopped {
+            by_person: false,
+            during: Some(StepName::Summarize),
+            says: None,
+        }
+    );
+    assert_eq!(card.steps.len(), 7);
+    assert_eq!(card.steps[1].state, StepState::Failed);
+    assert!(!card.can_stop && card.stop.is_none() && !card.can_try_again);
+    let switch = card.switch.clone();
+    let explanation = phone
+        .page()
+        .stopped_explanation
+        .as_ref()
+        .expect("the recorded cause is shown");
+    assert_eq!(explanation.says.language, Language::English);
+    assert!(
+        text(&explanation.says)
+            .contains("a spending limit is reached. Nothing moved. Limit reset:")
+    );
+    let reset = Piece::Time {
+        at: 1_700_007_200_000,
+        form: TimeForm::Moment,
+    };
+    assert!(explanation.says.pieces.contains(&reset), "{explanation:?}");
+    assert_eq!(
+        text(explanation.help.as_ref().unwrap()),
+        "Raise the limit or wait for it to reset before starting a new move."
+    );
+
+    let orders = phone.hears(Event::Input(PAGE, OnSetup::TryAgain { switch }));
+    assert!(!orders.iter().any(|order| matches!(order, Order::Tap(_))));
+    phone.learns(Facts {
+        language: Language::German,
+        ..(*phone.facts).clone()
+    });
+    let explanation = phone.page().stopped_explanation.as_ref().unwrap();
+    assert_eq!(explanation.says.language, Language::German);
+    assert!(text(&explanation.says).contains("Nichts wurde verschoben."));
+    assert!(explanation.says.pieces.contains(&reset), "{explanation:?}");
+    assert!(text(explanation.help.as_ref().unwrap()).starts_with("Erhöhe das Limit"));
+}
+
+#[test]
+fn spend_limit_in_an_obsolete_status_answer_does_not_explain_a_new_move() {
+    let (mut phone, watch) = moving_setup();
+    let status = switch_status_ask(&phone.hears(Event::Input(PAGE, OnSetup::ReadAnew)));
+    let mut newer: Value = serde_json::from_str(spend_limit_reply()).unwrap();
+    newer["switch"]["switchId"] = json!("00000000000000000000000000000002");
+    newer["switch"]["state"] = json!("running");
+    newer["switch"].as_object_mut().unwrap().remove("stopped");
+    phone.hears(Event::Frame(watch, newer.to_string().into_bytes()));
+    let new_card = move_card(&phone).clone();
+    assert_eq!(&*new_card.switch, "00000000000000000000000000000002");
+    phone.hears(Event::Answered(
+        status,
+        Ok(spend_limit_reply().as_bytes().to_vec()),
+    ));
+    assert_eq!(*move_card(&phone), new_card);
+    assert!(phone.page().stopped_explanation.is_none());
+}
+
+#[test]
+fn spend_limit_leaves_the_existing_card_when_no_explanation_applies() {
+    let recorded: Value = serde_json::from_str(spend_limit_reply()).unwrap();
+    let mut malformed = recorded["switch"]["stopped"]["causes"].clone();
+    malformed
+        .as_array_mut()
+        .unwrap()
+        .push(json!({"group": "limit"}));
+    for (state, code, causes) in [
+        ("aborted", "wrap_up_failed", None),
+        ("aborted", "wrap_up_failed", Some(malformed)),
+        (
+            "aborted",
+            "wrap_up_failed",
+            Some(json!([{"group": "limit", "code": "future_limit"}])),
+        ),
+        (
+            "aborted",
+            "cancelled",
+            Some(recorded["switch"]["stopped"]["causes"].clone()),
+        ),
+        (
+            "stuck",
+            "wrap_up_failed",
+            Some(recorded["switch"]["stopped"]["causes"].clone()),
+        ),
+    ] {
+        let (mut phone, watch) = moving_setup();
+        let mut reply = recorded.clone();
+        reply["switch"]["state"] = json!(state);
+        let stopped = reply["switch"]["stopped"].as_object_mut().unwrap();
+        stopped.insert("code".to_owned(), json!(code));
+        stopped.remove("causes");
+        if let Some(causes) = causes {
+            stopped.insert("causes".to_owned(), causes);
+        }
+        phone.hears(Event::Frame(watch, reply.to_string().into_bytes()));
+        assert!(
+            phone.page().stopped_explanation.is_none(),
+            "{state}, {code}"
+        );
+        let card = move_card(&phone);
+        let expected = if state == "stuck" {
+            MoveState::Stuck { says: None }
+        } else {
+            MoveState::Stopped {
+                by_person: code == "cancelled",
+                during: Some(StepName::Summarize),
+                says: None,
+            }
+        };
+        assert_eq!(card.state, expected);
+        assert_eq!(card.can_try_again, state == "stuck");
     }
 }
 

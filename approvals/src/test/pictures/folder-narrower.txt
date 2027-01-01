@@ -1,0 +1,40 @@
+heading “ALF asks, On studio, agent-alf”  16,36 282x58
+    64,36 66x21 ALF asks
+    83,57 55.7x18 On studio
+    64,75 66x19 agent-alf
+button “Close”  300,43 44x44
+heading “Fonso permission”  30,114 151.7x25
+    30,114 151.7x25 Fonso permission
+text “ALF wants to change inventory.txt”  30,144 210x20
+    30,144 210x20 ALF wants to change inventory.txt
+text “If you don’t answer: “Don't allow””  30,169 188x18
+    30,169 188x18 If you don’t answer: “Don't allow”
+text “~/Work/orchard/plans/2027/may/week-two-inventory-archive, Folder”  16,211 328x83
+    32,223 45x21 Folder
+    32,244 296x38 in 2 lines ~/Work/orchard/plans/2027/may/week-two-inventory-archive
+text “From Agent Foundational Toolkit”  24,306 188.7x18
+    24,306 188.7x18 From Agent Foundational Toolkit
+heading “Always allow changes in”  32,352 174x23
+    32,352 174x23 Always allow changes in
+text “/Users/alice”  32,381 296x102
+    40,389.7 7.3x19 ~
+one of several “/Users/alice/Work”, not chosen  61.3,381 48x48
+    69.3,395.7 29.3x19 Work
+one of several “/Users/alice/Work/orchard”, not chosen  115.3,381 67.3x48
+    123.3,395.7 51.3x19 orchard
+one of several “/Users/alice/Work/orchard/plans, Covers this folder of the project.”, chosen  188.7,381 52.7x48
+    196.7,395.7 36.7x19 plans
+one of several “/Users/alice/Work/orchard/plans/2027”, not chosen  247.3,381 48x48
+    255.3,395.7 29.3x19 2027
+one of several “/Users/alice/Work/orchard/plans/2027/may”, not chosen  32,435 48x48
+    40,449.7 22x19 may
+one of several “/Users/alice/Work/orchard/plans/2027/may/week-two-inventory-archive”, not chosen  86,435 206.7x48
+    94,449.7 190.7x19 week-two-inventory-archive
+text “Covers this folder of the project.”, is said when it changes  32,491 198.7x20
+    32,491 198.7x20 Covers this folder of the project.
+button “Allow once”  16,604 328x52
+    140.7,619.7 79x21 Allow once
+button “Always allow in plans”  16,666 328x52
+    103,681.7 154.3x21 Always allow in plans
+button “Don't allow”  16,728 328x52
+    141,743.7 78x21 Don't allow

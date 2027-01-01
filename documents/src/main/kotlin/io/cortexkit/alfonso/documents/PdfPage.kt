@@ -73,7 +73,7 @@ internal fun PdfFrame(paper: Paper, state: PdfState, at: Pair<Int, Int>?, around
         wasRead = true
     }
     ReadingPage(
-        showing(paper.news.page, around), { goes(ToPaper.Close) }, say(R.string.page_close), actions = { MoreButton(paper, handing) }, isWide = true,
+        showing(paper, around), { goes(ToPaper.Close) }, say(R.string.page_close), actions = { MoreButton(paper, handing) }, isWide = true,
         foot = if (trouble == null || paper.news.offers?.mayBeOpened != true) null else ({ MainButton(say(R.string.doc_open_with), handing::openWith, handing.press(Handing.Wanted.OpenWith)) }),
     ) {
         if (trouble != null) return@ReadingPage InTheMiddle { Empty(paper.news.page.name?.let { own(it) } ?: say(R.string.doc_pdf), Sign.File, say(trouble)) }

@@ -47,6 +47,68 @@ fn several_rows_open_the_bell() {
 }
 
 #[test]
+fn setup_requests_offer_the_oldest_unopened_and_an_alert_can_reopen_it() {
+    let older = with(joins(2, 2), |row| {
+        row["created_at_ms"] = json!((crate::support::START - 2 * MINUTE).to_string());
+    });
+    let rows = [removal(3, 3), joins(1, 1), older];
+    let mut phone = Phone::ready(&rows);
+    let first = device_id(2);
+    let second = device_id(1);
+    assert_eq!(phone.devices.setup_request(|_| false), Some(&first));
+    assert_eq!(
+        phone.devices.setup_request(|id| id == &first),
+        Some(&second)
+    );
+    assert!(phone.devices.page().is_none());
+
+    let actions = phone.does(Event::SetupAlertTapped);
+    let number = read_in(&actions).expect("an explicit tap reads at once");
+    let actions = phone.does(Event::Read(
+        number,
+        Private(Ok(listed(&rows))),
+        Box::new(Ok(None)),
+    ));
+    assert_eq!(actions, [Action::Show(Place::SetupRequest(first.clone()))]);
+    assert_eq!(phone.page().id, first);
+
+    phone.does(Event::Close);
+    assert!(phone.devices.page().is_none());
+    phone.reads(Ok(listed(&[removal(3, 3)])));
+    assert!(phone.devices.setup_request(|_| false).is_none());
+}
+
+#[test]
+fn setup_requests_need_a_fresh_list_after_returning() {
+    let rows = [joins(1, 1)];
+    let mut phone = Phone::ready(&rows);
+    let old = phone.begins_reading();
+    assert!(phone.devices.setup_request(|_| false).is_some());
+    assert!(phone.does(Event::SetupReturned).is_empty());
+    assert!(phone.devices.setup_request(|_| false).is_none());
+    phone.does(Event::Read(
+        old,
+        Private(Ok(listed(&rows))),
+        Box::new(Ok(None)),
+    ));
+    assert!(phone.devices.setup_request(|_| false).is_none());
+
+    let fresh =
+        read_in(&phone.passes(11 * SECOND)).expect("the usual reader checks on a real return");
+    phone.does(Event::Read(
+        fresh,
+        Private(Ok(listed(&[]))),
+        Box::new(Ok(None)),
+    ));
+    assert!(
+        phone.devices.setup_request(|_| false).is_none(),
+        "the request ended while the app was away"
+    );
+    phone.reads(Ok(listed(&[joins(2, 2)])));
+    assert_eq!(phone.devices.setup_request(|_| false), Some(&device_id(2)));
+}
+
+#[test]
 fn no_card_says_so() {
     let mut phone = Phone::ready(&[]);
     let actions = taps(&mut phone, &[]);

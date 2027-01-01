@@ -200,7 +200,7 @@ class CallsForCore internal constructor(
             is CallOrder.StartCamera -> calls.give(Order.StartCamera(order.call.forCalls(), order.camera.number, order.lens.forCalls()))
             is CallOrder.StopCamera -> calls.give(Order.StopCamera(order.call.forCalls()))
             is CallOrder.Farewell -> calls.give(Order.Farewell(order.call.forCalls()))
-            // The last order of each call, whatever has ended it. A farewell isn't the last one: the channel for messages stays
+            // The last order of each call, whatever has ended it, unless it's prepared anew after a notice about another provider. A farewell isn't the last one: the channel for messages stays
             // open after it, because the voice service still reports there what the call has cost.
             is CallOrder.HangUp -> {
                 calls.give(Order.HangUp(order.call.forCalls()))

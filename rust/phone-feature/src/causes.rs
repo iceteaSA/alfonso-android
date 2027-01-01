@@ -2,6 +2,7 @@
 
 pub use phone_causes::{
     Command, Language, Leads, Names, Of, Quoted, Reasons, Trouble, View, app_language, known_name,
+    on_computer, outbox,
 };
 
 use std::sync::Arc;
@@ -37,10 +38,24 @@ pub fn say(
     wanted: Wanted,
     reasons: &Reasons,
 ) -> Option<Trouble> {
+    say_instead_of(facts, computer, module, wanted, reasons, None)
+}
+
+/// As [`say`], for a place where the service's own sentence stands. A reason with words of ours takes its place, and that sentence is then
+/// in the details to copy. **Without such words the page keeps it.**
+pub fn say_instead_of(
+    facts: &Facts,
+    computer: &ComputerKey,
+    module: &str,
+    wanted: Wanted,
+    reasons: &Reasons,
+    sentence: Option<&str>,
+) -> Option<Trouble> {
     let names = KnownNames::new(facts, computer);
     let mut view = names.view(module);
     view.changes = wanted == Wanted::Change;
-    reasons.show(&view, None)
+    let in_its_place = sentence.and_then(|its| reasons.show_explanation(&view, Some(its)));
+    in_its_place.or_else(|| reasons.show(&view, None))
 }
 
 /// A name is looked up in the app's existing lists, never by reading for the cause.
@@ -80,26 +95,59 @@ impl<'a> KnownNames<'a> {
     }
 }
 
+/// A snapshot for the pages that can show pending messages without a fresh outbox event.
+pub fn outbox_words(
+    facts: &Facts,
+    models: Arc<outbox::ModelNames>,
+    is_offline: bool,
+) -> outbox::Words {
+    let mut computers = std::collections::BTreeMap::new();
+    for it in facts.computers.iter() {
+        for id in KnownNames::computer_ids(it) {
+            computers
+                .entry(outbox::ComputerId::new(id))
+                .or_insert_with(|| it.name.name.clone());
+        }
+    }
+    let fonsos = facts
+        .fonsos
+        .iter()
+        .map(|it| {
+            let id = it.id.as_str();
+            (
+                outbox::FonsoId::new(id),
+                outbox::FonsoName {
+                    name: KnownNames::fonso_name(it).cloned(),
+                    on: it
+                        .on
+                        .and_then(|id| facts.computer(id))
+                        .map(|on| outbox::ComputerId::new(on.key.as_str())),
+                },
+            )
+        })
+        .collect();
+    outbox::Words {
+        language: facts.language,
+        is_offline,
+        computers: Arc::new(computers),
+        fonsos: Arc::new(fonsos),
+        models,
+    }
+}
+
 impl Names for KnownNames<'_> {
     fn name(&self, of: Of, id: &str) -> Option<String> {
         match of {
-            Of::Fonso => self
-                .facts
-                .fonsos
-                .iter()
-                .find(|it| it.id.as_str() == id)?
-                .name
-                .as_deref(),
+            Of::Fonso => {
+                Self::fonso_name(self.facts.fonsos.iter().find(|it| it.id.as_str() == id)?)
+                    .map(AsRef::as_ref)
+            }
             Of::Project => self.facts.projects.get(id).map(AsRef::as_ref),
             Of::Computer => self
                 .facts
                 .computers
                 .iter()
-                .find(|it| {
-                    it.key.as_str() == id
-                        || it.machine.as_deref() == Some(id)
-                        || it.vault.as_deref() == Some(id)
-                })
+                .find(|it| Self::computer_ids(it).any(|key| key == id))
                 .map(|it| it.name.name.as_ref()),
             Of::Other => self
                 .facts
@@ -110,5 +158,21 @@ impl Names for KnownNames<'_> {
             _ => None,
         }
         .map(str::to_owned)
+    }
+}
+
+impl KnownNames<'_> {
+    fn computer_ids(computer: &crate::Computer) -> impl Iterator<Item = &str> {
+        [
+            Some(computer.key.as_str()),
+            computer.machine.as_deref(),
+            computer.vault.as_deref(),
+        ]
+        .into_iter()
+        .flatten()
+    }
+
+    fn fonso_name(fonso: &crate::Fonso) -> Option<&Arc<str>> {
+        fonso.name.as_ref()
     }
 }

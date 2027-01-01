@@ -1,6 +1,6 @@
 //! What the documents have to know from the lists.
 
-use phone_views::{ComputerKey, QuestionId};
+use phone_views::{ComputerKey, FonsoId, QuestionId};
 
 use super::Meeting;
 
@@ -18,5 +18,12 @@ impl Meeting {
     /// The computer that lists this question.
     pub fn computer_with(&self, question: &QuestionId) -> Option<ComputerKey> {
         Some(self.views.listed_question(question)?.computer)
+    }
+
+    /// Whose question this is, even when it is on its way to another computer.
+    pub fn asking_fonso(&self, question: &QuestionId) -> Option<&FonsoId> {
+        self.views
+            .questions_of_fonsos()
+            .find_map(|(fonso, id)| (id == question).then_some(fonso))
     }
 }

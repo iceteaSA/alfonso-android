@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Column
+import io.cortexkit.alfonso.bridge.KeysReminder
 import io.cortexkit.alfonso.bridge.features.OnSignIns
 import io.cortexkit.alfonso.bridge.features.SignInsAt
 import io.cortexkit.alfonso.bridge.features.SignInsPage
@@ -34,10 +35,13 @@ import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tabs
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Waiting
+import io.cortexkit.alfonso.ui.WashRow
 import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.own
+import io.cortexkit.alfonso.ui.rememberOneTap
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.PermissionWords
 import io.cortexkit.alfonso.words.R
@@ -58,22 +62,27 @@ internal fun signInWords(): SignInWords {
  *
  * @param page null while the core has said nothing.
  * @param hasSecrets the secrets are beside them. Without them this list has no tabs, because one tab alone is none.
+ * @param reminders one for each computer that was removed from the account and whose keys aren't all changed yet.
+ * @param opensToChange gets the number of the one that was tapped.
  */
 @Composable
-fun SignInsScreen(page: SignInsPage?, does: (OnSignIns) -> Unit, goes: (ToKeys) -> Unit, hasSecrets: Boolean = true, programs: SignInPrograms? = null) {
+fun SignInsScreen(
+    page: SignInsPage?, does: (OnSignIns) -> Unit, goes: (ToKeys) -> Unit, hasSecrets: Boolean = true, programs: SignInPrograms? = null,
+    reminders: List<KeysReminder> = emptyList(), opensToChange: (Long) -> Unit = {},
+) {
     val list = page?.list
     val words = signInWords()
-    val empty = page?.let { words.empty(it.list, it.search) }
+    val empty = page?.let { words.empty(it.list, it.search, it.vaultHolds.isNotEmpty()) }
     // Nobody has answered yet, and the wheel says so once for all computers.
     val isFirst = empty != null && list != null && list.isReading && list.notes.all { it is Note.NotYetRead }
     val pull = list?.let { Pull(say(R.string.quotas_refresh), it.isReading && !isFirst) { does(OnSignIns.Read) } }
     val state = rememberPage()
     var startedAtFocus by rememberSaveable { mutableStateOf(false) }
-    val focus = remember(page?.focus, list, hasSecrets, isFirst) {
+    val focus = remember(page?.focus, list, hasSecrets, isFirst, reminders.size) {
         list?.let { rows ->
             page.focus?.let { at ->
-                // Search, optional tabs and timestamp, then the notes and one heading per group.
-                var index = 1 + (if (hasSecrets) 1 else 0) + (if (rows.checkedAt == null) 0 else 1) + (if (isFirst) 0 else rows.notes.size)
+                // Search, optional tabs, reminders and timestamp, then the notes and one heading per group.
+                var index = 1 + reminders.size + (if (hasSecrets) 1 else 0) + (if (rows.checkedAt == null) 0 else 1) + (if (isFirst) 0 else rows.notes.size)
                 for (group in rows.groups) {
                     index++
                     val inGroup = group.rows.indexOfFirst { it.place == at }
@@ -95,7 +104,11 @@ fun SignInsScreen(page: SignInsPage?, does: (OnSignIns) -> Unit, goes: (ToKeys) 
         if (hasSecrets) item("lists") { TwoLists(isSecrets = false, goes) }
         if (page == null || list == null) return@Page
         item("search") { SearchField(say(R.string.sign_ins_search), page.search, { does(OnSignIns.Search(it)) }) }
-        list.checkedAt?.let { at -> item("checked") { timed { now -> PermissionWords.checked(at, now) }?.let { Note(it) } } }
+        for (reminder in reminders) item("to change ${reminder.open}") {
+            val tap = rememberOneTap(reminder)
+            WashRow(say(reminder.words.title), say(reminder.words.text)) { tap.takes { opensToChange(reminder.open) } }
+        }
+        list.checkedAt?.let { at -> item("checked") { timed(isSteady = true) { now -> PermissionWords.checked(at, now) }?.let { Note(it) } } }
         if (!isFirst) unknown(list.notes)
         for (group in list.groups) {
             section(say(words.group(group.kind)))
@@ -109,6 +122,7 @@ fun SignInsScreen(page: SignInsPage?, does: (OnSignIns) -> Unit, goes: (ToKeys) 
         if (empty != null) item("empty") {
             if (isFirst) Waiting(say(empty)) else Empty(say(empty), if (page.search.isBlank()) Sign.Key else Sign.Search)
         }
+        vaultHolds(page.vaultHolds, goes) { does(OnSignIns.RetryVault(it)) }
         // Among what a search has found it would look like one of the results.
         if (page.search.isBlank() && !isFirst) item("connections") {
             RowsCard { Row(say(R.string.conn_title_all), say(R.string.sign_ins_connections), end = End.Arrow, onTap = { goes(ToKeys.Connections) }) }

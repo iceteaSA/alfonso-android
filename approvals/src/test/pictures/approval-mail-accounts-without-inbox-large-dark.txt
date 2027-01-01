@@ -13,12 +13,12 @@ text “Mail”  32,399.3 296x45.3
     59,403.3 269x37.3 Mail
 heading “Mail it may read, MAIL IT MAY READ”  22,482.7 260.3x35.3
     22,482.7 260.3x35.3 MAIL IT MAY READ
-button “iCloud, ada@example.com, New mailboxes in iCloud no longer come along.”  16,526 276x138
+button “iCloud, ada@example.com, New mailboxes in iCloud no longer come along.”  16,526 276x108
     32,538 80.3x37 iCloud
     32,575 214.3x34.7 ada@example.com
     32,609.7 235x104 in 3 lines New mailboxes in iCloud no longer come along.
-box “iCloud”, off, partly ticked  292,602 48x48
-button “Allow”  16,666 328x52
-    145,673.7 70.3x37 Allow
-button “Don't allow”  16,728 328x52
-    112,735.7 136.3x37 Don't allow
+box “iCloud”, off, partly ticked  292,602 48x32
+button “Allow”  16,636 328x67
+    145,651 70.3x37 Allow
+button “Don't allow”  16,713 328x67
+    112,728 136.3x37 Don't allow

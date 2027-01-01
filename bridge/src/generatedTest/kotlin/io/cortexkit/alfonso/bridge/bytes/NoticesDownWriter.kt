@@ -14,6 +14,7 @@ import io.cortexkit.alfonso.bridge.flat.InNoticesNoticeKind as FlatInNoticesNoti
 import io.cortexkit.alfonso.bridge.flat.InNoticesOpened as FlatInNoticesOpened
 import io.cortexkit.alfonso.bridge.flat.InNoticesOpenedVariant as FlatInNoticesOpenedVariant
 import io.cortexkit.alfonso.bridge.flat.InNoticesPage as FlatInNoticesPage
+import io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo as FlatInNoticesReadUpTo
 import io.cortexkit.alfonso.bridge.flat.InNoticesResolved as FlatInNoticesResolved
 import io.cortexkit.alfonso.bridge.flat.InNoticesRow as FlatInNoticesRow
 import io.cortexkit.alfonso.bridge.flat.InNoticesTold as FlatInNoticesTold
@@ -30,6 +31,7 @@ import io.cortexkit.alfonso.bridge.notices.NoticeKey as NoticeKeyOfNotices
 import io.cortexkit.alfonso.bridge.notices.NoticeKind as NoticeKindOfNotices
 import io.cortexkit.alfonso.bridge.notices.Opened as OpenedOfNotices
 import io.cortexkit.alfonso.bridge.notices.Page as PageOfNotices
+import io.cortexkit.alfonso.bridge.notices.ReadUpTo as ReadUpToOfNotices
 import io.cortexkit.alfonso.bridge.notices.Resolved as ResolvedOfNotices
 import io.cortexkit.alfonso.bridge.notices.Row as RowOfNotices
 import io.cortexkit.alfonso.bridge.notices.Told as ToldOfNotices
@@ -40,6 +42,7 @@ internal class NoticesDownWriter(private val all: DownWriter, to: FlatBufferBuil
     fun inNoticesPage(from: PageOfNotices): Int {
         val rows = places(from.rows) { inNoticesRow(it) }
         val firstUnread = places(from.firstUnread) { inNoticesRow(it) }
+        val readAll = places(from.readAll) { inNoticesReadUpTo(it) }
         val muted = places(from.muted) { inNoticesMuted(it) }
         val unreadFrom = places(from.unreadFrom) { all.views.computerName(it) }
         val open = from.open?.let { inNoticesOpened(it) } ?: 0
@@ -47,6 +50,7 @@ internal class NoticesDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInNoticesPage.startInNoticesPage(to)
         FlatInNoticesPage.addRows(to, rows)
         FlatInNoticesPage.addFirstUnread(to, firstUnread)
+        FlatInNoticesPage.addReadAll(to, readAll)
         FlatInNoticesPage.addMore(to, from.more)
         FlatInNoticesPage.addLoading(to, from.loading)
         FlatInNoticesPage.addMuted(to, muted)
@@ -124,8 +128,10 @@ internal class NoticesDownWriter(private val all: DownWriter, to: FlatBufferBuil
 
     fun inNoticesResolved(from: ResolvedOfNotices): Int {
         val words = from.words?.let { text(it) } ?: 0
+        val read = from.read?.let { places(it, evenIfEmpty = true) { all.causes.inCausesParagraph(it) } } ?: 0
         FlatInNoticesResolved.startInNoticesResolved(to)
         FlatInNoticesResolved.addWords(to, words)
+        FlatInNoticesResolved.addRead(to, read)
         return FlatInNoticesResolved.endInNoticesResolved(to)
     }
 
@@ -173,6 +179,14 @@ internal class NoticesDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInNoticesLeadsTo.addVariant(to, FlatInNoticesLeadsToVariant.Nowhere)
             FlatInNoticesLeadsTo.endInNoticesLeadsTo(to)
         }
+    }
+
+    fun inNoticesReadUpTo(from: ReadUpToOfNotices): Int {
+        val computer = text(from.computer.text)
+        FlatInNoticesReadUpTo.startInNoticesReadUpTo(to)
+        FlatInNoticesReadUpTo.addComputer(to, computer)
+        FlatInNoticesReadUpTo.addThrough(to, from.through)
+        return FlatInNoticesReadUpTo.endInNoticesReadUpTo(to)
     }
 
     fun inNoticesMuted(from: MutedOfNotices): Int {

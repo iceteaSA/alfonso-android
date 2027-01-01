@@ -11,12 +11,15 @@ import io.cortexkit.alfonso.bridge.Command
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.Computers
 import io.cortexkit.alfonso.bridge.Config
+import io.cortexkit.alfonso.bridge.ContentReport
+import io.cortexkit.alfonso.bridge.Country
 import io.cortexkit.alfonso.bridge.FileField
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.Layout
 import io.cortexkit.alfonso.bridge.LinkIn
 import io.cortexkit.alfonso.bridge.OnAccount
+import io.cortexkit.alfonso.bridge.OnAdding
 import io.cortexkit.alfonso.bridge.OnApproval
 import io.cortexkit.alfonso.bridge.OnCall
 import io.cortexkit.alfonso.bridge.OnCard
@@ -31,6 +34,7 @@ import io.cortexkit.alfonso.bridge.OnNotes
 import io.cortexkit.alfonso.bridge.OnPermissions
 import io.cortexkit.alfonso.bridge.OnQuestion
 import io.cortexkit.alfonso.bridge.OnRecord
+import io.cortexkit.alfonso.bridge.OnRemoval
 import io.cortexkit.alfonso.bridge.OnSearch
 import io.cortexkit.alfonso.bridge.OnStep
 import io.cortexkit.alfonso.bridge.OnVoice
@@ -50,6 +54,7 @@ import io.cortexkit.alfonso.bridge.Post
 import io.cortexkit.alfonso.bridge.ProofAnswer
 import io.cortexkit.alfonso.bridge.PushAddress
 import io.cortexkit.alfonso.bridge.QuestionId
+import io.cortexkit.alfonso.bridge.ReportReason
 import io.cortexkit.alfonso.bridge.RoomId
 import io.cortexkit.alfonso.bridge.RowsFrom
 import io.cortexkit.alfonso.bridge.Selected
@@ -89,6 +94,8 @@ import io.cortexkit.alfonso.bridge.flat.CallReport as FlatCallReport
 import io.cortexkit.alfonso.bridge.flat.CallReportVariant as FlatCallReportVariant
 import io.cortexkit.alfonso.bridge.flat.Command as FlatCommand
 import io.cortexkit.alfonso.bridge.flat.Config as FlatConfig
+import io.cortexkit.alfonso.bridge.flat.ContentReport as FlatContentReport
+import io.cortexkit.alfonso.bridge.flat.Country as FlatCountry
 import io.cortexkit.alfonso.bridge.flat.DockCommand as FlatDockCommand
 import io.cortexkit.alfonso.bridge.flat.Field as FlatField
 import io.cortexkit.alfonso.bridge.flat.FileField as FlatFileField
@@ -106,7 +113,10 @@ import io.cortexkit.alfonso.bridge.flat.InChatWindow as FlatInChatWindow
 import io.cortexkit.alfonso.bridge.flat.InCommandsCommandKey as FlatInCommandsCommandKey
 import io.cortexkit.alfonso.bridge.flat.InCommandsGiven as FlatInCommandsGiven
 import io.cortexkit.alfonso.bridge.flat.InDevicesCardId as FlatInDevicesCardId
+import io.cortexkit.alfonso.bridge.flat.InDevicesDisplayedActions as FlatInDevicesDisplayedActions
+import io.cortexkit.alfonso.bridge.flat.InDevicesSheet as FlatInDevicesSheet
 import io.cortexkit.alfonso.bridge.flat.InDevicesTap as FlatInDevicesTap
+import io.cortexkit.alfonso.bridge.flat.InDisplayOpens as FlatInDisplayOpens
 import io.cortexkit.alfonso.bridge.flat.InDocumentsChat as FlatInDocumentsChat
 import io.cortexkit.alfonso.bridge.flat.InDocumentsOpening as FlatInDocumentsOpening
 import io.cortexkit.alfonso.bridge.flat.InDocumentsOpens as FlatInDocumentsOpens
@@ -131,6 +141,8 @@ import io.cortexkit.alfonso.bridge.flat.LinkIn as FlatLinkIn
 import io.cortexkit.alfonso.bridge.flat.LinkInVariant as FlatLinkInVariant
 import io.cortexkit.alfonso.bridge.flat.OnAccount as FlatOnAccount
 import io.cortexkit.alfonso.bridge.flat.OnAccountVariant as FlatOnAccountVariant
+import io.cortexkit.alfonso.bridge.flat.OnAdding as FlatOnAdding
+import io.cortexkit.alfonso.bridge.flat.OnAddingVariant as FlatOnAddingVariant
 import io.cortexkit.alfonso.bridge.flat.OnApproval as FlatOnApproval
 import io.cortexkit.alfonso.bridge.flat.OnApprovalVariant as FlatOnApprovalVariant
 import io.cortexkit.alfonso.bridge.flat.OnCall as FlatOnCall
@@ -149,6 +161,8 @@ import io.cortexkit.alfonso.bridge.flat.OnDocumentVariant as FlatOnDocumentVaria
 import io.cortexkit.alfonso.bridge.flat.OnFeature as FlatOnFeature
 import io.cortexkit.alfonso.bridge.flat.OnJoining as FlatOnJoining
 import io.cortexkit.alfonso.bridge.flat.OnJoiningVariant as FlatOnJoiningVariant
+import io.cortexkit.alfonso.bridge.flat.OnLeaving as FlatOnLeaving
+import io.cortexkit.alfonso.bridge.flat.OnLeavingVariant as FlatOnLeavingVariant
 import io.cortexkit.alfonso.bridge.flat.OnNotes as FlatOnNotes
 import io.cortexkit.alfonso.bridge.flat.OnNotesVariant as FlatOnNotesVariant
 import io.cortexkit.alfonso.bridge.flat.OnPermissions as FlatOnPermissions
@@ -157,6 +171,8 @@ import io.cortexkit.alfonso.bridge.flat.OnQuestion as FlatOnQuestion
 import io.cortexkit.alfonso.bridge.flat.OnQuestionVariant as FlatOnQuestionVariant
 import io.cortexkit.alfonso.bridge.flat.OnRecord as FlatOnRecord
 import io.cortexkit.alfonso.bridge.flat.OnRecordVariant as FlatOnRecordVariant
+import io.cortexkit.alfonso.bridge.flat.OnRemoval as FlatOnRemoval
+import io.cortexkit.alfonso.bridge.flat.OnRemovalVariant as FlatOnRemovalVariant
 import io.cortexkit.alfonso.bridge.flat.OnRoom as FlatOnRoom
 import io.cortexkit.alfonso.bridge.flat.OnSearch as FlatOnSearch
 import io.cortexkit.alfonso.bridge.flat.OnSearchVariant as FlatOnSearchVariant
@@ -245,6 +261,7 @@ internal class CoreUpReader(private val all: UpReader) {
     private val kindAccountAccountWhat = FlatOnAccount()
     private val kindAddFileAddFileField = FlatFileField()
     private val kindAddFileFile = FlatInFilesFile()
+    private val kindAddingOnAdding = FlatOnAdding()
     private val kindAnswerAnswer = FlatAnswer()
     private val kindCallCall = FlatCallNumber()
     private val kindCallCallWhat = FlatOnCall()
@@ -253,6 +270,7 @@ internal class CoreUpReader(private val all: UpReader) {
     private val kindFeatureFeatureWhat = FlatOnFeature()
     private val kindJoiningJoiningWhat = FlatOnJoining()
     private val kindLayoutLayout = FlatLayout()
+    private val kindLeaveStep = FlatOnLeaving()
     private val kindOnDetailsWhat = FlatOnDetails()
     private val kindOnPageInput = FlatPageInput()
     private val kindOnRecordOnRecordWhat = FlatOnRecord()
@@ -263,15 +281,19 @@ internal class CoreUpReader(private val all: UpReader) {
     private val kindPostPost = FlatPost()
     private val kindReadDraftField = FlatField()
     private val kindRemoveFileRemoveFileField = FlatFileField()
+    private val kindRemovingOnRemoval = FlatOnRemoval()
+    private val kindReportContentContentReport = FlatContentReport()
     private val kindSendMessage = FlatToFonso()
     private val kindShareShare = FlatToShare()
     private val kindShowView = FlatView()
     private val kindStageFile = FlatInFilesFile()
     private val kindTapTap = FlatInChangesTap()
+    private val kindUnpairStep = FlatOnLeaving()
     private val kindVoiceVoiceWhat = FlatOnVoice()
     private val linkInChatChat = FlatInDocumentsChat()
     private val onAccountCancelDeletionDeletion = FlatInDevicesCardId()
     private val onAccountDeleteWhat = FlatOnDeleting()
+    private val onAddingOpenCountries = FlatCountry()
     private val onApprovalAllowAllow = FlatInApprovalAllow()
     private val onApprovalSendTap = FlatInApprovalTap()
     private val onApprovalTapTap = FlatInApprovalTap()
@@ -289,10 +311,17 @@ internal class CoreUpReader(private val all: UpReader) {
     private val onPermissionsLookForm = FlatPermissionsForm()
     private val onPermissionsPressConfirmAllHolder = FlatInPermissionsHolderKey()
     private val onQuestionTypedField = FlatInQuestionField()
+    private val onRemovalDismissSheet = FlatInDevicesSheet()
+    private val onRemovalDoneDisplayedActions = FlatInDevicesDisplayedActions()
+    private val onRemovalOpenTheListDisplayedActions = FlatInDevicesDisplayedActions()
+    private val onRemovalOtherConnectionDisplayedActions = FlatInDevicesDisplayedActions()
+    private val onRemovalRemoveDisplayedActions = FlatInDevicesDisplayedActions()
+    private val onRemovalTryAgainDisplayedActions = FlatInDevicesDisplayedActions()
     private val onStepLinesFrom = FlatRowsFrom()
     private val onVoiceBeginField = FlatWritingField()
     private val openChatAim = FlatInChatAim()
     private val openDocumentAttachedAttachment = FlatInQuestionAttachment()
+    private val openDocumentInCallOpens = FlatInDisplayOpens()
     private val openDocumentInChatFile = FlatInChatFileOpens()
     private val openDocumentLinkedFrom = FlatLinkIn()
     private val openDocumentLinkedLink = FlatInDocumentsOpens()
@@ -392,6 +421,7 @@ internal class CoreUpReader(private val all: UpReader) {
             document = all.notes.inNotesDocument(from.document(writingFieldNoteDocument)),
             field = all.notes.inNotesField(from.noteField(writingFieldNoteNoteField)),
         )
+        FlatWritingFieldVariant.Feature -> WritingField.Feature(feature = from.feature(), form = from.form(), name = from.name())
         else -> throw BadBytes("WritingField $variant")
     }
 
@@ -443,6 +473,7 @@ internal class CoreUpReader(private val all: UpReader) {
         FlatOpenPageVariant.Step -> OpenPage.Step(step = openStep(from.step(openPageStepStep)))
         FlatOpenPageVariant.Search -> OpenPage.Search(chat = from.searchChat())
         FlatOpenPageVariant.Permissions -> OpenPage.Permissions(form = permissionsForm(from.form(openPagePermissionsForm)))
+        FlatOpenPageVariant.SetupRequest -> OpenPage.SetupRequest(handle = from.handle())
         else -> throw BadBytes("OpenPage $variant")
     }
 
@@ -476,6 +507,10 @@ internal class CoreUpReader(private val all: UpReader) {
         FlatOpenDocumentVariant.InChat -> OpenDocument.InChat(
             page = from.page(),
             file = all.chat.inChatFileOpens(from.file(openDocumentInChatFile)),
+        )
+        FlatOpenDocumentVariant.InCall -> OpenDocument.InCall(
+            page = from.page(),
+            opens = all.display.inDisplayOpens(from.opens(openDocumentInCallOpens)),
         )
         FlatOpenDocumentVariant.Whole -> OpenDocument.Whole(
             page = from.page(),
@@ -636,8 +671,11 @@ internal class CoreUpReader(private val all: UpReader) {
         )
         FlatKindVariant.ForgetLost -> Kind.ForgetLost
         FlatKindVariant.Joining -> Kind.Joining(what = onJoining(from.joiningWhat(kindJoiningJoiningWhat)))
-        FlatKindVariant.Leave -> Kind.Leave(step = onLeaving(from.step()))
-        FlatKindVariant.Unpair -> Kind.Unpair(step = onLeaving(from.step()))
+        FlatKindVariant.Leave -> Kind.Leave(step = onLeaving(from.step(kindLeaveStep)))
+        FlatKindVariant.RemovePhone -> Kind.RemovePhone(review = from.review())
+        FlatKindVariant.Unpair -> Kind.Unpair(step = onLeaving(from.step(kindUnpairStep)))
+        FlatKindVariant.Removing -> Kind.Removing(onRemoval = onRemoval(from.onRemoval(kindRemovingOnRemoval)))
+        FlatKindVariant.Adding -> Kind.Adding(onAdding = onAdding(from.onAdding(kindAddingOnAdding)))
         FlatKindVariant.Feature -> Kind.Feature(what = all.bytes.onFeature(from.featureWhat(kindFeatureFeatureWhat)))
         FlatKindVariant.KeysAgain -> Kind.KeysAgain
         FlatKindVariant.SendWhatWaits -> Kind.SendWhatWaits
@@ -649,6 +687,9 @@ internal class CoreUpReader(private val all: UpReader) {
         FlatKindVariant.Layout -> Kind.Layout(layout = layout(from.layout(kindLayoutLayout)))
         FlatKindVariant.PhoneSpeech -> Kind.PhoneSpeech(
             phoneSpeech = phoneSpeech(from.phoneSpeech(kindPhoneSpeechPhoneSpeech)),
+        )
+        FlatKindVariant.ReportContent -> Kind.ReportContent(
+            contentReport = contentReport(from.contentReport(kindReportContentContentReport)),
         )
         else -> throw BadBytes("Kind $variant")
     }
@@ -690,6 +731,12 @@ internal class CoreUpReader(private val all: UpReader) {
         FlatOnQuestionVariant.AskBack -> OnQuestion.AskBack(page = from.page())
         FlatOnQuestionVariant.Keep -> OnQuestion.Keep
         FlatOnQuestionVariant.TakeBack -> OnQuestion.TakeBack
+        FlatOnQuestionVariant.Again -> OnQuestion.Again(
+            page = from.page(),
+            action = all.question.inQuestionAgainAction(from.action()),
+            confirm = from.confirm(),
+        )
+        FlatOnQuestionVariant.CancelAgain -> OnQuestion.CancelAgain(page = from.page())
         FlatOnQuestionVariant.Dismiss -> OnQuestion.Dismiss(page = from.page())
         FlatOnQuestionVariant.Recall -> OnQuestion.Recall
         FlatOnQuestionVariant.DeleteWords -> OnQuestion.DeleteWords(page = from.page())
@@ -724,6 +771,7 @@ internal class CoreUpReader(private val all: UpReader) {
         FlatOnApprovalVariant.TextWasRead -> OnApproval.TextWasRead(text = TextIdOfApproval(from.text()))
         FlatOnApprovalVariant.RowsWereRead -> OnApproval.RowsWereRead(rows = RowsIdOfApproval(from.rows()))
         FlatOnApprovalVariant.LookAgain -> OnApproval.LookAgain
+        FlatOnApprovalVariant.ChooseFolder -> OnApproval.ChooseFolder(version = VersionOfApproval(from.version()), option = from.option())
         else -> throw BadBytes("OnApproval $variant")
     }
 
@@ -881,6 +929,7 @@ internal class CoreUpReader(private val all: UpReader) {
 
     fun onAccount(from: FlatOnAccount): OnAccount = when (val variant = from.variant()) {
         FlatOnAccountVariant.AlertTapped -> OnAccount.AlertTapped
+        FlatOnAccountVariant.AdditionTapped -> OnAccount.AdditionTapped
         FlatOnAccountVariant.LookAgain -> OnAccount.LookAgain
         FlatOnAccountVariant.SetUp -> OnAccount.SetUp
         FlatOnAccountVariant.LeaveSetUp -> OnAccount.LeaveSetUp
@@ -888,6 +937,8 @@ internal class CoreUpReader(private val all: UpReader) {
             deletion = all.devices.inDevicesCardId(from.deletion(onAccountCancelDeletionDeletion)),
         )
         FlatOnAccountVariant.Delete -> OnAccount.Delete(what = onDeleting(from.what(onAccountDeleteWhat)))
+        FlatOnAccountVariant.SetupAlertTapped -> OnAccount.SetupAlertTapped
+        FlatOnAccountVariant.SetupReturned -> OnAccount.SetupReturned(visit = from.visit())
         else -> throw BadBytes("OnAccount $variant")
     }
 
@@ -964,7 +1015,10 @@ internal class CoreUpReader(private val all: UpReader) {
     }
 
     fun onCall(from: FlatOnCall): OnCall = when (val variant = from.variant()) {
-        FlatOnCallVariant.Begin -> OnCall.Begin(fonso = FonsoId(from.fonso()))
+        FlatOnCallVariant.Begin -> OnCall.Begin(fonso = FonsoId(from.fonso()), language = from.language())
+        FlatOnCallVariant.Agree -> OnCall.Agree(text = from.text())
+        FlatOnCallVariant.Decline -> OnCall.Decline(text = from.text())
+        FlatOnCallVariant.NotNow -> OnCall.NotNow
         FlatOnCallVariant.HangUp -> OnCall.HangUp
         FlatOnCallVariant.Mute -> OnCall.Mute(on = from.on())
         FlatOnCallVariant.Resume -> OnCall.Resume
@@ -999,7 +1053,57 @@ internal class CoreUpReader(private val all: UpReader) {
         else -> throw BadBytes("OnJoining $variant")
     }
 
-    fun onLeaving(number: Int): OnLeaving = OnLeaving.entries[number]
+    fun onLeaving(from: FlatOnLeaving): OnLeaving = when (val variant = from.variant()) {
+        FlatOnLeavingVariant.Ask -> OnLeaving.Ask
+        FlatOnLeavingVariant.Yes -> OnLeaving.Yes
+        FlatOnLeavingVariant.Anyway -> OnLeaving.Anyway(review = from.review())
+        FlatOnLeavingVariant.Keep -> OnLeaving.Keep
+        else -> throw BadBytes("OnLeaving $variant")
+    }
+
+    fun onRemoval(from: FlatOnRemoval): OnRemoval = when (val variant = from.variant()) {
+        FlatOnRemovalVariant.SeesTheLine -> OnRemoval.SeesTheLine
+        FlatOnRemovalVariant.Open -> OnRemoval.Open(number = from.number())
+        FlatOnRemovalVariant.Dismiss -> OnRemoval.Dismiss(sheet = all.devices.inDevicesSheet(from.sheet(onRemovalDismissSheet)))
+        FlatOnRemovalVariant.Remove -> OnRemoval.Remove(
+            displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions(onRemovalRemoveDisplayedActions)),
+        )
+        FlatOnRemovalVariant.TryAgain -> OnRemoval.TryAgain(
+            displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions(onRemovalTryAgainDisplayedActions)),
+        )
+        FlatOnRemovalVariant.Done -> OnRemoval.Done(
+            displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions(onRemovalDoneDisplayedActions)),
+        )
+        FlatOnRemovalVariant.OpenTheList -> OnRemoval.OpenTheList(
+            displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions(onRemovalOpenTheListDisplayedActions)),
+        )
+        FlatOnRemovalVariant.OtherConnection -> OnRemoval.OtherConnection(
+            displayedActions = all.devices.inDevicesDisplayedActions(from.displayedActions(onRemovalOtherConnectionDisplayedActions)),
+            number = from.number(),
+        )
+        FlatOnRemovalVariant.List -> OnRemoval.List(number = from.number())
+        else -> throw BadBytes("OnRemoval $variant")
+    }
+
+    fun onAdding(from: FlatOnAdding): OnAdding = when (val variant = from.variant()) {
+        FlatOnAddingVariant.Open -> OnAdding.Open(
+            camera = from.camera(),
+            countries = list(from.countriesLength()) { country(from.countries(onAddingOpenCountries, it)) },
+        )
+        FlatOnAddingVariant.OpenPending -> OnAdding.OpenPending(life = from.life())
+        FlatOnAddingVariant.Shown -> OnAdding.Shown(life = from.life(), removalDrawn = from.removalDrawn())
+        FlatOnAddingVariant.Scanned -> OnAdding.Scanned(life = from.life(), text = SecretOfJoin(from.text()))
+        FlatOnAddingVariant.Typed -> OnAdding.Typed(life = from.life(), text = SecretOfJoin(from.text()))
+        FlatOnAddingVariant.Camera -> OnAdding.Camera(life = from.life(), allowed = from.allowed())
+        FlatOnAddingVariant.Press -> OnAdding.Press(life = from.life(), button = from.button())
+        FlatOnAddingVariant.Close -> OnAdding.Close(life = from.life())
+        else -> throw BadBytes("OnAdding $variant")
+    }
+
+    fun country(from: FlatCountry): Country = Country(
+        code = from.code(),
+        name = from.name(),
+    )
 
     fun answer(from: FlatAnswer): Answer = when (val variant = from.variant()) {
         FlatAnswerVariant.Key -> Answer.Key(key = bytes(from.keyAsByteBuffer()))
@@ -1057,6 +1161,15 @@ internal class CoreUpReader(private val all: UpReader) {
 
     fun approvalCheck(number: Int): ApprovalCheck = ApprovalCheck.entries[number]
 
+    fun contentReport(from: FlatContentReport): ContentReport = ContentReport(
+        id = from.id(),
+        reason = reportReason(from.reason()),
+        words = from.words(),
+        note = from.note(),
+    )
+
+    fun reportReason(number: Int): ReportReason = ReportReason.entries[number]
+
     fun signal(from: FlatSignal): Signal = when (val variant = from.variant()) {
         FlatSignalVariant.Front -> Signal.Front(onScreen = list(from.onScreenLength()) { from.onScreen(it) })
         FlatSignalVariant.Back -> Signal.Back
@@ -1069,6 +1182,7 @@ internal class CoreUpReader(private val all: UpReader) {
         FlatSignalVariant.LocalNetwork -> Signal.LocalNetwork(isAllowed = from.isAllowed())
         FlatSignalVariant.Alerts -> Signal.Alerts(how = alertsAre(from.how(signalAlertsHow)))
         FlatSignalVariant.AccountAlert -> Signal.AccountAlert
+        FlatSignalVariant.AdditionAlert -> Signal.AdditionAlert
         FlatSignalVariant.ReviewAlert -> Signal.ReviewAlert(review = ReviewIdOfNotes(from.review()))
         FlatSignalVariant.WorkEnds -> Signal.WorkEnds
         FlatSignalVariant.LowMemory -> Signal.LowMemory

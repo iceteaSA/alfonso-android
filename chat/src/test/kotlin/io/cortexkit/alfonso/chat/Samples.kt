@@ -2,7 +2,6 @@ package io.cortexkit.alfonso.chat
 
 import android.graphics.BitmapFactory
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row as InRow
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.runtime.Composable
@@ -39,11 +38,17 @@ import io.cortexkit.alfonso.bridge.chat.Stands
 import io.cortexkit.alfonso.bridge.chat.Stays
 import io.cortexkit.alfonso.bridge.chat.Words
 import io.cortexkit.alfonso.bridge.documents.Stored
-import io.cortexkit.alfonso.bridge.outbox.Address
 import io.cortexkit.alfonso.bridge.outbox.FileId
 import io.cortexkit.alfonso.bridge.outbox.MessageId
-import io.cortexkit.alfonso.bridge.outbox.Offers
-import io.cortexkit.alfonso.bridge.outbox.State
+import io.cortexkit.alfonso.bridge.outbox.Command
+import io.cortexkit.alfonso.bridge.causes.MessageLook
+import io.cortexkit.alfonso.bridge.causes.MessageStanding
+import io.cortexkit.alfonso.bridge.chat.ProgramCard
+import io.cortexkit.alfonso.bridge.outboxwords.Says as OutboxSays
+import io.cortexkit.alfonso.bridge.outboxwords.Help
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece as WordPiece
+import io.cortexkit.alfonso.bridge.sentences.Sentence as SharedSentence
 import io.cortexkit.alfonso.bridge.outbox.TakingBack
 import io.cortexkit.alfonso.bridge.words.Block
 import io.cortexkit.alfonso.bridge.words.ListItem
@@ -66,6 +71,7 @@ import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.SendButton
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.StopButton
+import io.cortexkit.alfonso.ui.FieldWithNote
 import io.cortexkit.alfonso.ui.WithBar
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.ui.own
@@ -81,13 +87,14 @@ internal val studioName = ComputerName("studio", null)
 internal val juniper = FonsoId("juniper")
 
 internal val around = AroundChat(
-    juniper, "Juniper", FaceOf("juniper.png", 0x4f9c8a or (0xff shl 24)), studioName, { if (it == studio) studioName else null }, isOffline = false, waiting = 3,
+    juniper, "Juniper", FaceOf("juniper.png", 0x4f9c8a or (0xff shl 24)), studioName, waiting = 3,
 )
 internal val offered = OfferedInChat(calls = true, quotes = true, takesBackWaiting = true)
 
 internal val facts = Facts(
     whose = io.cortexkit.alfonso.bridge.chat.Whose.Fonso, stillAsleep = false,
     trouble = null,
+    admission = null,
     shows = Shows.Chat, notAnswering = false, takingIn = false, hostUnknown = false, above = Edge.Whole, below = Edge.Whole, works = false, thinks = false, stops = null, isCurrent = true,
     looking = Looking.No, fonsos = emptyList(), level = Level.Conversation, approvals = emptyList(),
 )
@@ -142,12 +149,33 @@ internal fun me(
     showsStands: Boolean = false, offersDelete: Boolean = false, isTakenBack: Boolean = false, stays: Stays? = null, offers: List<OnRefused> = emptyList(),
 ) = row(key, Says.Person(Person(text, quote, about, files, stands, says, why, showsStands, MessageId(key).takeIf { offers.isNotEmpty() }, offers, offersDelete, isTakenBack, stays, time)))
 
-internal val nothing = Offers(tryNow = false, sendAgain = false, edit = false, delete = false, agree = false)
+internal fun sentence(text: String, language: Language = Language.English) = SharedSentence(language, listOf(WordPiece.Words(text)))
+
+internal fun standing(look: MessageLook, title: String? = null, text: String? = null, code: String? = null, help: Help? = null, details: String? = null, language: Language = Language.English) =
+    MessageStanding(look, title?.let { OutboxSays(sentence(it, language), text?.let { sentence(it, language) }, help, details) }, emptyList(), code)
+
+internal val sending = standing(MessageLook.OnItsWay, "Sending…")
+internal val taken = standing(MessageLook.Taken)
+internal val waitsForVault = standing(MessageLook.Waiting, "Waiting for the Credential Vault", "The Credential Vault on studio is locked or still starting. Your message goes out when the vault is ready.")
+internal val retry = listOf(Command.TryNow, Command.Edit, Command.Delete)
+internal val resend = listOf(Command.SendAgain, Command.Edit, Command.Delete)
+
+private fun label(command: Command) = sentence(when (command) {
+    Command.TryNow -> "Try now"
+    Command.SendAgain -> "Send again"
+    Command.Edit -> "Edit"
+    Command.Delete -> "Delete"
+    else -> error("not a button in this chat")
+})
 
 internal fun mine(
-    key: String, text: String, state: State, offers: Offers = nothing, showsState: Boolean = true, takingBack: TakingBack? = null, files: List<File> = emptyList(), quote: String? = null,
-    offersModels: Boolean = false, refusedBy: Address? = null, accountWait: String? = null,
-) = row(key, Says.Own(Own(MessageId(key), text, quote, files, state, refusedBy, takingBack, showsState, accountWait, offers, offersModels, "14:05")))
+    key: String, text: String, standing: MessageStanding, offers: List<Command> = emptyList(), showsState: Boolean = true, takingBack: TakingBack? = null, files: List<File> = emptyList(), quote: String? = null,
+    offersModels: Boolean = false, programCard: ProgramCard? = null, accountWait: String? = null, showsWaitStrip: Boolean = false, editFirst: Boolean = false, warnTwoCopies: Boolean = false,
+) = row(key, Says.Own(Own(
+    id = MessageId(key), text = text, quote = quote, files = files, standing = if (offers.isEmpty()) standing else standing.copy(buttons = offers.map { it to label(it) }),
+    helpOn = studio, programCard = programCard, takingBack = takingBack, showsState = showsState, accountWait = accountWait, showsWaitStrip = showsWaitStrip, showsWaitSummary = false,
+    takeBackFirst = standing.stands == MessageLook.Taken, finishEdit = false, editFirst = editFirst, warnTwoCopies = warnTwoCopies, offersModels = offersModels, time = "14:05",
+)))
 
 internal fun said(key: String, words: Written, bubble: Boolean = true, time: String = "14:02", flow: Flow = still, quote: String? = null, about: String? = null, isStopped: Boolean = false, above: Above = Above.Apart) =
     row(key, Says.Words(Words(words, bubble, quote, about, time, flow)), above, isStopped = isStopped)
@@ -185,7 +213,7 @@ internal fun InBar(typed: String = "", works: Boolean = false, note: (@Composabl
             }
         }
     }
-    WithBar(bar = if (note == null) field else ({ Column { note(); field() } }), page = page)
+    WithBar(bar = { FieldWithNote(note, field) }, page = page)
 }
 
 /** The chat in its bar. Its words are measured where they stand, so that no test has to wait. */
@@ -193,10 +221,11 @@ internal fun InBar(typed: String = "", works: Boolean = false, note: (@Composabl
 internal fun Chat(
     page: ChatShown?, around: AroundChat = io.cortexkit.alfonso.chat.around, offered: OfferedInChat = io.cortexkit.alfonso.chat.offered, remark: Sentence? = null, typed: String = "",
     does: (OnChatPage) -> Unit = {}, goes: (ToChat) -> Unit = {}, onNewest: (Boolean) -> Unit = {},
-    note: (@Composable () -> Unit)? = null, programs: ChatPrograms? = null,
+    note: (@Composable () -> Unit)? = null, programs: ChatPrograms? = null, troubleActions: io.cortexkit.alfonso.ui.things.TroubleActions? = null,
+    outboxActions: io.cortexkit.alfonso.ui.things.OutboxActions? = null,
 ) = CompositionLocalProvider(LocalMeasuring provides EmptyCoroutineContext) {
     InBar(typed, page?.facts?.works == true, note) { covered ->
-        ChatScreen(page, around, offered, remark, covered, SamplePictures, does, goes, onNewest = onNewest, programs = programs) { RoundButton(Sign.Menu, own("Menu"), {}) }
+        ChatScreen(page, around, offered, remark, covered, SamplePictures, does, goes, onNewest = onNewest, programs = programs, troubleActions = troubleActions, outboxActions = outboxActions) { RoundButton(Sign.Menu, own("Menu"), {}) }
     }
 }
 

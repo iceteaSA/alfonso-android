@@ -1,22 +1,29 @@
 //! The links to one computer, one after the other, and the sessions in them.
 
-use std::collections::{BTreeMap, BTreeSet, HashMap};
+use std::collections::{BTreeMap, BTreeSet};
+use std::ops::ControlFlow;
 use std::pin::pin;
 use std::sync::Arc;
+use std::time::Duration;
 
 use cortexkit_fed_client::{
     AppliedCatalog, AppliedOperation, AwayReason, CoordinatorError, LeafDialConfig, LinkCheck,
     LinkStatus, OperationDelivery, OperationKind, OriginSession, ReconnectingSession,
 };
+use fed_core::rdv::DirectAddresses;
 use futures_util::StreamExt as _;
 use futures_util::stream::FuturesUnordered;
-use phone_core::{Announced, Away, Carries, LinkId, Report, SessionId};
+use phone_core::{Announced, Away, Carries, LinkId, PairingIdentity, Report, SessionId};
 use phone_store::LibraryStore;
-use phone_wire::operations::{Kind, OPERATIONS};
-use phone_wire::services::{COLLICULUS, OCCIPITAL, PREFRONTAL, ServiceWords, Word};
-use phone_wire::{ATTACHMENT_APPEND, MEDIA_APPEND, UPLOAD_CHUNK};
+use phone_wire::COMPUTER_PAGE_READ;
+use phone_wire::operations::{ComparedOperation, Kind, OPERATIONS, compare_operations};
+use phone_wire::services::{
+    CALLOSUM, CLAUSTRUM, COLLICULUS, OCCIPITAL, PREFRONTAL, ServiceWords, Word,
+};
 use tokio::sync::mpsc::UnboundedReceiver;
-use tokio::time::{Instant, sleep_until};
+use tokio::sync::oneshot;
+use tokio::time::{Instant, sleep, sleep_until};
+use upload_pieces::{ATTACHMENT_APPEND, MEDIA_APPEND, UPLOAD_CHUNK};
 
 use crate::account;
 use crate::changes::SERVICES_START;
@@ -31,16 +38,22 @@ use crate::roster::Roster;
 /// the phone asks for it again in the next one, perhaps after an update. If it's longer than what the phone takes by then, the
 /// computer can't hand it over any more, and it stays open for good: the computer has to keep it with everything after it, until its
 /// record is full and it refuses every new change of this phone.
-const LARGEST_ANSWER: u64 = 4 * 1024 * 1024;
+pub(crate) const LARGEST_ANSWER: u64 = 4 * 1024 * 1024;
+
+// The library has no notification that a departure has released the connection.
+const DEPARTURE_RETRY: Duration = Duration::from_millis(250);
 
 /// What the task of the links has to do.
-#[derive(Clone, Debug)]
+#[derive(Debug)]
 pub(crate) enum LinkOrder {
     Open(LinkId),
     Close(LinkId),
     Check(LinkId),
     /// The account's list, the store or the phone's own networks may be others now.
     Whereabouts,
+    /// Say when no link is open. **The computer was removed,** so one that still is belongs to nobody, and it's closed first. That it was
+    /// ordered to close says nothing: only this task knows when the goodbye is over. Dropped without a word, it's no answer.
+    Barrier(oneshot::Sender<()>),
 }
 
 type Link = ReconnectingSession<LibraryStore>;
@@ -122,12 +135,18 @@ impl Offers {
                 .collect();
             (!words.is_empty()).then(|| (module.module_id.clone(), words))
         });
+        let offered = list.modules.iter().flat_map(|module| {
+            module
+                .operations
+                .iter()
+                .map(|its| (module.module_id.as_str(), its.name.as_str(), kind_of(its)))
+        });
         Self {
             generation: list.generation,
             names: names.collect(),
             words: words.collect(),
             carries: carries.collect(),
-            lacks: lacks(list),
+            lacks: lacks(compare_operations(offered)),
             settles: Some(Instant::now() + SERVICES_START),
         }
     }
@@ -146,40 +165,41 @@ impl Offers {
 
     /// What of it this app calls, for the features.
     fn known(&self) -> phone_core::phone_feature::Offers {
-        let has = |service: &str, operation: &str| {
-            let its = |(name, _): &(&str, _)| *name == operation;
-            !self.lacks.services.contains(&service) && !self.lacks.operations.iter().any(its)
-        };
-        let known = OPERATIONS
-            .iter()
-            .map(|(service, operation, _)| (*service, *operation));
-        let known = known.filter(|(service, operation)| has(service, operation));
+        let known = OPERATIONS.iter().filter_map(|&(service, operation, _)| {
+            self.offers(service, operation)
+                .then_some((service, operation))
+        });
         phone_core::phone_feature::Offers::new(known, self.settles.is_none())
+            .with_vault_operation(self.names.iter().any(|(service, _)| service == CLAUSTRUM))
+    }
+
+    fn offers(&self, service: &str, operation: &str) -> bool {
+        !self.lacks.services.contains(&service)
+            && !self
+                .lacks
+                .operations
+                .iter()
+                .any(|(name, _)| *name == operation)
     }
 }
 
 /// Compares what the app calls with what a computer offers.
-fn lacks(list: &AppliedCatalog) -> Lacks {
-    let offered: HashMap<(&str, &str), Kind> = (list.modules.iter())
-        .flat_map(|module| {
-            let of_module = module.operations.iter();
-            of_module.map(|its| ((&*module.module_id, &*its.name), kind_of(its)))
-        })
-        .collect();
+fn lacks(compared: impl Iterator<Item = ComparedOperation>) -> Lacks {
     let mut services: BTreeMap<&'static str, Vec<_>> = BTreeMap::new();
-    for &(service, operation, kind) in OPERATIONS {
-        let its = offered.get(&(service, operation)).copied();
-        let of_service = services.entry(service).or_default();
-        of_service.push((operation, its, its == Some(kind)));
+    for operation in compared {
+        services
+            .entry(operation.service)
+            .or_default()
+            .push(operation);
     }
     let mut lacks = Lacks::default();
     for (service, its) in services {
-        if its.iter().all(|(_, offered, _)| offered.is_none()) {
+        if its.iter().all(|entry| entry.offered.is_none()) {
             lacks.services.push(service);
             continue;
         }
-        let others = its.into_iter().filter(|(.., is_right)| !is_right);
-        let others = others.map(|(operation, offered, _)| (operation, offered));
+        let others = its.into_iter().filter(|entry| !entry.matches());
+        let others = others.map(|entry| (entry.name, entry.offered));
         lacks.operations.extend(others);
     }
     lacks
@@ -204,6 +224,10 @@ pub(crate) async fn run(
     while let Some(order) = next {
         next = match order {
             LinkOrder::Open(link) => one_link(&shared, &computer, link, &mut orders).await,
+            LinkOrder::Barrier(say) => {
+                let _ = say.send(());
+                orders.recv().await
+            }
             // About a link that is closed.
             _ => orders.recv().await,
         };
@@ -219,11 +243,15 @@ async fn one_link(
 ) -> Option<LinkOrder> {
     let keys = shared.keys().await?;
     // Read now, because the computer may have been paired a moment ago.
-    let roster = shared.with_store(Roster::read).await.and_then(Result::ok);
+    let roster = match reads_the_roster(shared, computer, id, orders).await {
+        ControlFlow::Continue(roster) => roster,
+        ControlFlow::Break(next) => return next,
+    };
     let saved = roster
         .as_ref()
         .and_then(|its| its.computers.get(&computer.key));
     let pairing = saved.map(|its| its.pairing);
+    let identity = pairing.map(|pairing| (pairing, keys.pair.public().fingerprint()));
     let mut removed = saved.is_some_and(|its| its.removed_by_computer);
     let mut away = if removed {
         Some(Away::RemovedByComputer)
@@ -235,24 +263,38 @@ async fn one_link(
     if away.is_some() {
         shared.outlet.tell(Report::LinkAway(id, away));
     }
-    let mut addresses = roster.as_ref().map_or_else(
+    let addresses = roster.as_ref().map_or_else(
         || shared.addresses_of(&computer.key),
         |its| shared.addresses_in(its, &computer.key),
     );
-    let made = shared.library.reconnect_leaf(LeafDialConfig {
+    let mut config = LeafDialConfig {
         identity: keys.pair.clone(),
         device_name: lock(&shared.device_name).clone(),
         app_version: lock(&shared.app_version).clone(),
         peer: computer.peer,
-        direct: addresses.clone(),
+        direct: addresses,
         relay: Some((shared.relay.clone(), keys.pair.clone())),
         max_body_bytes: LARGEST_ANSWER,
-    });
-    // It refuses only after its end, which comes after that of this task.
-    let Ok(link) = made else {
-        shared.tasks.fail("the library makes no link".to_owned());
-        return None;
     };
+    let link = match start_link(
+        &mut config,
+        id,
+        orders,
+        |config| shared.library.reconnect_leaf(config),
+        || shared.addresses_of(&computer.key),
+    )
+    .await
+    {
+        Ok(link) => link,
+        Err(StartError::Ordered(Next::Any)) => return orders.recv().await,
+        Err(StartError::Ordered(Next::This(order))) => return Some(order),
+        Err(StartError::Ordered(Next::None)) => return None,
+        Err(StartError::Library) => {
+            shared.tasks.fail("the library makes no link".to_owned());
+            return None;
+        }
+    };
+    let mut addresses = config.direct;
     let note = |line| shared.note(Line::Link(computer.number, line));
     note(LinkLine::Opened);
 
@@ -268,7 +310,7 @@ async fn one_link(
                 Some(LinkOrder::Close(its)) if its == id => break Next::Any,
                 Some(LinkOrder::Close(_)) => {}
                 // The work loop never has two links to one computer.
-                Some(LinkOrder::Open(other)) => break Next::This(LinkOrder::Open(other)),
+                Some(order @ (LinkOrder::Open(_) | LinkOrder::Barrier(_))) => break Next::This(order),
                 Some(LinkOrder::Check(its)) if its == id => {
                     let session = match &stage {
                         Stage::Up(session, _) => Some(session.id),
@@ -348,7 +390,7 @@ async fn one_link(
                 }
             }
             step = next_step(&stage, &link) => {
-                stage = take_step(shared, computer, id, stage, step);
+                stage = take_step(shared, computer, id, stage, step, identity.as_ref());
             }
         }
     };
@@ -362,6 +404,49 @@ async fn one_link(
         Next::Any => orders.recv().await,
         Next::This(order) => Some(order),
         Next::None => None,
+    }
+}
+
+/// The roster for a new link. A break is the order after it, when there will be no link.
+///
+/// While removed computers may be told that the phone has left, two things are different. An order that has come too late, for a computer
+/// that was removed meanwhile, makes no link. And a link for a new pairing waits until the attempt for the old one has ended: the computer
+/// takes both for the same phone.
+async fn reads_the_roster(
+    shared: &Arc<Shared>,
+    computer: &Computer,
+    id: LinkId,
+    orders: &mut UnboundedReceiver<LinkOrder>,
+) -> ControlFlow<Option<LinkOrder>, Option<Roster>> {
+    loop {
+        let roster = shared.with_store(Roster::read).await.and_then(Result::ok);
+        let departures = &shared.departures;
+        if !departures.are_on() {
+            return ControlFlow::Continue(roster);
+        }
+        let is_paired = |its: &Roster| its.computers.contains_key(&computer.key);
+        if !roster.as_ref().is_none_or(is_paired) {
+            let why = Some(Away::NotPaired);
+            shared.outlet.tell(Report::LinkAway(id, why));
+            return ControlFlow::Break(orders.recv().await);
+        }
+        if !departures.is_leaving(computer.peer) {
+            return ControlFlow::Continue(roster);
+        }
+        tokio::select! {
+            biased;
+            order = orders.recv() => match order {
+                Some(LinkOrder::Close(its)) if its == id => {
+                    return ControlFlow::Break(orders.recv().await);
+                }
+                order @ (Some(LinkOrder::Open(_) | LinkOrder::Barrier(_)) | None) => {
+                    return ControlFlow::Break(order);
+                }
+                // The addresses are read again anyway, and there's nothing to check.
+                Some(LinkOrder::Close(_) | LinkOrder::Check(_) | LinkOrder::Whereabouts) => {}
+            },
+            () = departures.has_left(computer.peer) => {}
+        }
     }
 }
 
@@ -383,6 +468,43 @@ enum Next {
     This(LinkOrder),
     /// The driver ends.
     None,
+}
+
+enum StartError {
+    Ordered(Next),
+    Library,
+}
+
+async fn start_link(
+    config: &mut LeafDialConfig,
+    id: LinkId,
+    orders: &mut UnboundedReceiver<LinkOrder>,
+    mut reconnect: impl FnMut(LeafDialConfig) -> Result<Link, CoordinatorError>,
+    addresses: impl Fn() -> DirectAddresses,
+) -> Result<Link, StartError> {
+    loop {
+        match reconnect(config.clone()) {
+            Ok(link) => return Ok(link),
+            // A departure hasn't let go yet. Keep the same link request without reporting a failure.
+            Err(CoordinatorError::LeafConnectionBusy) => {}
+            Err(_) => return Err(StartError::Library),
+        }
+        let retry = sleep(DEPARTURE_RETRY);
+        tokio::pin!(retry);
+        loop {
+            tokio::select! {
+                biased;
+                order = orders.recv() => match order {
+                    Some(LinkOrder::Close(its)) if its == id => return Err(StartError::Ordered(Next::Any)),
+                    Some(order @ (LinkOrder::Open(_) | LinkOrder::Barrier(_))) => return Err(StartError::Ordered(Next::This(order))),
+                    Some(LinkOrder::Whereabouts) => config.direct = addresses(),
+                    Some(LinkOrder::Close(_) | LinkOrder::Check(_)) => {}
+                    None => return Err(StartError::Ordered(Next::None)),
+                },
+                () = &mut retry => break,
+            }
+        }
+    }
 }
 
 /// The next thing that happens to the session. It can be given up at any moment and asked for again.
@@ -425,12 +547,38 @@ async fn until(moment: Option<Instant>) {
     }
 }
 
+fn report_pairing_identity(
+    shared: &Shared,
+    computer: &Computer,
+    session: &Session,
+    identity: Option<&(i64, String)>,
+) {
+    let Some((pairing, phone)) = identity else {
+        return;
+    };
+    let fingerprint = &session.wire.peer_epoch().fingerprint;
+    if computer.peer.to_hex() == computer.key.as_str()
+        && *fingerprint == computer.peer.fingerprint()
+    {
+        shared.outlet.tell(Report::PairingIdentity(
+            session.id,
+            PairingIdentity {
+                peer: computer.key.clone(),
+                pairing: *pairing,
+                computer: fingerprint.clone(),
+                phone: phone.clone(),
+            },
+        ));
+    }
+}
+
 fn take_step(
     shared: &Arc<Shared>,
     computer: &Arc<Computer>,
     id: LinkId,
     stage: Stage,
     step: Step,
+    identity: Option<&(i64, String)>,
 ) -> Stage {
     let note = |line| shared.note(Line::Link(computer.number, line));
     let down = || {
@@ -453,7 +601,8 @@ fn take_step(
             Stage::Over
         }
         (Step::List(wire, list), _) => {
-            let session = Arc::new(Session::new(shared.next_session(), wire));
+            let pairing = identity.map(|(pairing, _)| *pairing);
+            let session = Arc::new(Session::new(shared.next_session(), wire, pairing));
             computer.begin(session.clone());
             note(LinkLine::Up);
             let offers = Offers::of(&list);
@@ -463,6 +612,12 @@ fn take_step(
                     .tell(Report::ServiceWords(session.id, offers.words.clone()));
             }
             shared.outlet.tell(Report::SessionUp(id, session.id));
+            if let Some(number) = pairing {
+                crate::adding::Adding::connected(shared, computer.peer, number);
+            }
+            if offers.offers(CALLOSUM, COMPUTER_PAGE_READ) {
+                report_pairing_identity(shared, computer, &session, identity);
+            }
             offers::is_listed(&session, &offers.names);
             if offers.lacks != Lacks::default() {
                 note(LinkLine::Lacks(offers.lacks.clone()));
@@ -485,6 +640,11 @@ fn take_step(
         }
         (Step::OtherList(list), Stage::Up(session, before)) => {
             let offers = Offers::of(&list);
+            if offers.offers(CALLOSUM, COMPUTER_PAGE_READ)
+                && !before.offers(CALLOSUM, COMPUTER_PAGE_READ)
+            {
+                report_pairing_identity(shared, computer, &session, identity);
+            }
             if offers.words != before.words {
                 shared
                     .outlet
@@ -538,9 +698,65 @@ fn word_for(status: &LinkStatus) -> String {
 
 #[cfg(test)]
 mod tests {
+    use cortexkit_fed_client::ClientCoordinator;
+    use phone_link::{Action, ComputerId, Event, Keeper};
     use phone_wire::services::CLAUSTRUM;
+    use tokio::runtime::Handle;
+    use tokio::sync::mpsc::unbounded_channel;
+    use tokio::time::timeout;
 
     use super::*;
+    use crate::fakes::{FakeComputer, FakePhone, FakeService};
+
+    #[tokio::test]
+    async fn a_busy_leaf_reservation_is_retried_until_it_connects() {
+        let runtime = Handle::current();
+        let service = FakeService::start(&runtime);
+        let phone = FakePhone::new(&service, &std::env::temp_dir());
+        let computer = FakeComputer::start(&runtime);
+        phone.pairs_without_address(&computer);
+        let library = Arc::new(ClientCoordinator::new(phone.store.clone()));
+        let keys = phone.store.device_keys().unwrap().unwrap();
+        let mut config = LeafDialConfig::new(Arc::new(keys), "phone".into(), computer.key());
+        config.direct = vec![computer.address()].into();
+
+        let mut keeper = Keeper::new(7);
+        keeper.handle(Event::SignedIn(true), 0);
+        keeper.handle(Event::Paired(vec![ComputerId(1)]), 0);
+        let [Action::Account(true), Action::Connect(_, id)] = keeper.handle(Event::Front, 0)[..]
+        else {
+            panic!("the keeper opens a link");
+        };
+        let (_send, mut orders) = unbounded_channel();
+        let mut attempts = 0;
+        let Ok(link) = start_link(
+            &mut config,
+            id,
+            &mut orders,
+            |config| {
+                attempts += 1;
+                if attempts == 1 {
+                    Err(CoordinatorError::LeafConnectionBusy)
+                } else {
+                    library.reconnect_leaf(config)
+                }
+            },
+            DirectAddresses::default,
+        )
+        .await
+        else {
+            panic!("a busy reservation must not end the link request");
+        };
+        assert_eq!(attempts, 2);
+        timeout(Duration::from_secs(5), async {
+            let session = link.session().await.unwrap();
+            session.wait_for_catalog_change(None).await.unwrap();
+        })
+        .await
+        .expect("the retry opens a normal session with a catalog");
+        link.close().await;
+        library.shutdown().await;
+    }
 
     /// A computer refuses every other operation of its vault to a phone, whatever its list says. The computers in `fakes`, against which all
     /// other tests run, refuse nothing of that kind. So without this test only a real phone would find out.
@@ -552,6 +768,7 @@ mod tests {
         let refused = names
             .into_iter()
             .filter(|name| !fed_core::profile::PHONE_VAULT_OPERATIONS.contains(name));
-        assert_eq!(refused.collect::<Vec<_>>(), [""; 0]);
+        let refused: Vec<_> = refused.collect();
+        assert!(refused.is_empty(), "{refused:?}");
     }
 }

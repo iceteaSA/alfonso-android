@@ -49,6 +49,7 @@ import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.timedAll
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.words.ConnectionWords
 import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
@@ -58,7 +59,7 @@ import io.cortexkit.alfonso.words.Sentence
 
 /** What a server offers. New tools stand on top, and no Fonso gets them before the person has said yes. */
 @Composable
-fun ToolsScreen(page: ConnectionsPage?, means: Means, does: (OnConnections) -> Unit, onBack: () -> Unit) {
+fun ToolsScreen(page: ConnectionsPage?, means: Means?, does: (OnConnections) -> Unit, onBack: () -> Unit, actions: TroubleActions? = null) {
     OnlyThisWindow()
     val one = page?.one
     var open by rememberSaveable { mutableStateOf<String?>(null) }
@@ -68,7 +69,7 @@ fun ToolsScreen(page: ConnectionsPage?, means: Means, does: (OnConnections) -> U
         overOf(one)?.let { return@Page item("over") { Empty(say(it), Sign.Link) } }
         whose(page, one)
         ConnectionWords.standing(one.standing, one.computer)?.let { item("standing") { Unread(it) { does(OnConnections.Pull) } } }
-        change(one.copy(change = tools.change))
+        change(one.copy(change = tools.change), page.changeExplanation, actions)
         when (val part = tools.tools) {
             PartOfTools.Reading -> item("tools") { RowsCard { Row(say(R.string.conn_tools_reading), start = Start.AWheel) } }
             PartOfTools.CantRead -> item("tools") { Unread(ConnectionWords.toolsPart(part)!!) { does(OnConnections.Pull) } }
@@ -87,7 +88,7 @@ private fun Unread(words: Sentence, onAgain: () -> Unit) = Wash(null) {
     SmallButton(say(ConnectionWords.tryAgain()), onAgain)
 }
 
-private fun PageScope.tools(tools: Tools, page: ToolsPage, one: ConnectionPage, means: Means, does: (OnConnections) -> Unit, onOpen: (String) -> Unit) {
+private fun PageScope.tools(tools: Tools, page: ToolsPage, one: ConnectionPage, means: Means?, does: (OnConnections) -> Unit, onOpen: (String) -> Unit) {
     ConnectionWords.toolsListingNote(tools)?.let { note(say(it)) }
     if (tools.waiting.isNotEmpty()) {
         ConnectionWords.toolsIntro(tools)?.let { note(say(it)) }
@@ -95,8 +96,8 @@ private fun PageScope.tools(tools: Tools, page: ToolsPage, one: ConnectionPage, 
         // Only a server that the person has added has an address of its own here.
         if (one.facts?.site != null) note(say(R.string.conn_own_server))
         ConnectionWords.approveBlock(tools.approve)?.let { note(say(it)) }
-        ConnectionWords.approveButton(tools.approve, means)?.let { words ->
-            item("approve") { Seen(tools.approve.stamp) { seen -> MainButton(say(words), { does(OnConnections.Approve(seen())) }, if (page.canChange) Press.Yes else Press.UnderWay, sign = Sign.Finger) } }
+        ConnectionWords.approveButton(tools.approve)?.let { words ->
+            item("approve") { Seen(tools.approve.stamp) { seen -> MainButton(say(words), { does(OnConnections.Approve(seen())) }, if (page.canChange) Press.Yes else Press.UnderWay, check = means) } }
         }
     }
     if (tools.others.isNotEmpty()) {

@@ -8,12 +8,14 @@ import android.content.Intent
 import android.content.ServiceConnection
 import android.content.res.Configuration
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.IBinder
 import android.os.Looper
 import android.os.Process
 import android.view.View
+import android.view.WindowManager
 import android.widget.PopupMenu
 import kotlin.concurrent.thread
 
@@ -26,6 +28,7 @@ open class PageActivity : Activity() {
     private val main = Handler(Looper.getMainLooper())
     private val opening by lazy { intent.getLongExtra(OPENING, 0) }
     private val nth by lazy { intent.getIntExtra(NTH, 0) }
+    private val isOfDemo by lazy { intent.getBooleanExtra(OF_DEMO, false) }
     private lateinit var screen: PageScreen
 
     private var host: IPageHost? = null
@@ -48,6 +51,7 @@ open class PageActivity : Activity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         alive++
+        if (isOfDemo) leavesNoPicture()
         makeScreen()
         bindService(Intent(this, PageService::class.java), connection, Context.BIND_AUTO_CREATE or Context.BIND_IMPORTANT)
         thread(name = "page-start") {
@@ -184,6 +188,17 @@ open class PageActivity : Activity() {
         override fun stop() {
             browser?.stop()
         }
+
+        override fun leavesDemo() {
+            host?.tell { wish(opening, nth, PageWish.LEAVE_DEMO.ordinal) }
+            finish()
+        }
+    }
+
+    /** The demo is gone without a trace once somebody leaves it, and this page may be the last one that Android's list of apps has seen of it. */
+    private fun leavesNoPicture() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) setRecentsScreenshotEnabled(false)
+        else window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
     }
 
     private fun ask(make: () -> PageSheet) {
@@ -202,7 +217,7 @@ open class PageActivity : Activity() {
 
     private fun makeScreen() {
         window.decorView.goesOurWay()
-        screen = PageScreen(this, intent.getStringExtra(TITLE).orEmpty(), intent.getStringExtra(DETAIL).orEmpty(), actions)
+        screen = PageScreen(this, intent.getStringExtra(TITLE).orEmpty(), intent.getStringExtra(DETAIL).orEmpty(), isOfDemo, actions)
         setContentView(screen)
     }
 
@@ -252,7 +267,7 @@ open class PageActivity : Activity() {
     }
 
     private val fromThePage = object : PageBrowser.Events {
-        override fun wantsToLeave(target: PageTarget) = ask {
+        override fun wantsToLeave(target: PageTarget) = if (isOfDemo) staysInDemo() else ask {
             PageSheet.leave(this@PageActivity, target) {
                 try {
                     startActivity(inTheBrowser(target))
@@ -283,6 +298,14 @@ open class PageActivity : Activity() {
         }
     }
 
+    /** Says below the page why a link of it leads nowhere. */
+    private fun staysInDemo() {
+        said = getString(R.string.page_demo)
+        showNotes()
+        @Suppress("DEPRECATION") // Android's newer way speaks only when a text changes in its place, and this one is new.
+        window.decorView.announceForAccessibility(said)
+    }
+
     /** The sheet says "in your browser". Without the selector, another app that has claimed the host would get it. */
     private fun inTheBrowser(target: PageTarget) = Intent(Intent.ACTION_VIEW, Uri.parse(target.address)).apply {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
@@ -307,6 +330,7 @@ open class PageActivity : Activity() {
         const val DETAIL = "detail"
         const val COMPUTER = "computer"
         const val FROM_RIGHT = "from-right"
+        const val OF_DEMO = "of-demo"
         private const val MILLISECONDS_WITHOUT_ANSWER = 10_000L
 
         /** How many of them this process has. A second one can be there for a moment when a person opens two pages quickly. */

@@ -4,7 +4,7 @@ heading “Juniper asks”  120.3,47.7 119.3x24.3
 field “Your answer, Type an answer, ”  16,92 328x59.3
     16,92 200x37 
     32,105 195x40.3 Type an answer
-button “Send answer”, can't be pressed  156,154 176x42.3
+button “Send answer”, can't be pressed  156,152 176x46.3
     169,160 150x30.3 Send answer
 text “Choose an answer first.”  65.7,205.3 262.3x34.7
     65.7,205.3 262.3x34.7 Choose an answer first.

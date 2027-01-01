@@ -2,14 +2,13 @@ heading “Add a computer”  22,68 257.7x45
     22,68 257.7x45 Add a computer
 text “On the computer you’re adding, open Alfonso and choose Computers, then Add a phone. Then scan the code, or copy and paste it here.”  22,127 316x242
     22,127 316x242 in 6 lines On the computer you’re adding, open Alfonso and choose Computers, then Add a phone. Then scan the code, or copy and paste it here.
-text “No Alfonso app there? Run ck callosum pair --qr”  24,385 312x104
-    24,385 312x104 in 3 lines No Alfonso app there? Run ck callosum pair --qr
-button “Scan the code”  16,503 328x52
-    91,510.7 178x37 Scan the code
-button “Paste the code”  16,565 328x52
-    86.7,572.7 187x37 Paste the code
-heading “Or pair without a code, OR PAIR WITHOUT A CODE”  22,643 316x67.3
-    22,643 316x67.3 in 2 lines OR PAIR WITHOUT A CODE
-button “home-pc, Online”  16,718.3 328x7.7
-button “Sign out”  16,728 328x52
-    128,735.7 104.3x37 Sign out
+text “No Alfonso app there? Run ck callosum pair --qr”  16,385 328x69.3
+    16,385 328x69.3 in 2 lines No Alfonso app there? Run ck callosum pair --qr
+button “Scan the code”  16,468.3 328x67
+    91,483.3 178x37 Scan the code
+button “Paste the code”  16,545.3 328x67
+    86.7,560.3 187x37 Paste the code
+heading “Or pair without a code, OR PAIR WITHOUT A CODE”  22,638.3 316x67.3
+    22,638.3 316x67.3 in 2 lines OR PAIR WITHOUT A CODE
+button “Sign out”  16,713 328x67
+    128,728 104.3x37 Sign out

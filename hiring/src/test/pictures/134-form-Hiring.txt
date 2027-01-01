@@ -1,38 +1,35 @@
-button “Back”  14,38 44x44
-heading “Hire a Fonso”  131.3,50 97x19.7
-    131.3,50 97x19.7 Hire a Fonso
-text “Into Harbour walk · reports to Juniper”  0,92 360x20
-    0,92 360x20 Into Harbour walk · reports to Juniper
-text “On studio”  0,112 360x20
-    0,112 360x20 On studio
-field “In charge of, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,132 328x110
-    16,132 300x63 in 3 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
-    22,132 69.7x18 In charge of
-field “Name, Harbour-letters”  16,254 328x71
-    16,254 113.3x21 Harbour-letters
-    22,254 34.7x18 Name
-heading “Persona”  22,337 48.3x18
-    22,337 48.3x18 Persona
-button “SWE head, Built in.”  16,360 328x63
-    32,372 72.3x21 SWE head
-    32,393 42.7x18 Built in.
-text “Made of, 24 capabilities, 3 automations, 2 skills”  16,423 328x63
-    32,435 59x21 Made of
-    32,456 218.7x18 24 capabilities, 3 automations, 2 skills
-heading “Runs on”  22,498 47.7x18
-    22,498 47.7x18 Runs on
-button “Runner, Model Runner”  16,521 328x63
-    32,533 41.3x18 Runner
-    32,551 101x21 Model Runner
-button “Model, Claude Opus 5.6, Anthropic · Claude subscription”  16,584 328x81
-    32,596 36x18 Model
-    32,614 118.7x21 Claude Opus 5.6
-    32,635 180.3x18 Anthropic · Claude subscription
-text “Only models Model Runner can run are listed.”  24,677 261.7x18
-    24,677 261.7x18 Only models Model Runner can run are listed.
-button “Cancel”  16,712 81.7x44
-    34,724 45.7x20 Cancel
-button “Hire Harbour-letters”, can't be pressed  107.7,712 236.3x44
-    158.7,724 134.7x20 Hire Harbour-letters
-text “A hire of this form is already open.”  113.7,764 197.3x18
-    113.7,764 197.3x18 A hire of this form is already open.
+button “Close”  14,38 44x44
+heading “New Fonso”  137.3,50 85x19.7
+    137.3,50 85x19.7 New Fonso
+button “Change the look”  31,103 46x46
+field “Name, Harbour-letters”  90,102 149x48
+    90,102 113.3x21 Harbour-letters
+button “Another look”  249,116 81x20
+    249,116 81x20 Another look
+button “Project, Harbour walk”  16,172 328x50
+    32,186.7 52x21 Project
+    220.3,187.7 82.7x19 Harbour walk
+button “Workspace, Harbour”  16,222 328x50
+    32,236.7 80.7x21 Workspace
+    252.3,237.7 50.7x19 Harbour
+text “Computer, studio”  16,272 328x50
+    32,286.7 71.3x21 Computer
+    289,287.7 39x19 studio
+text “It works in ~/harbour-walk on studio.”  24,334 212.7x18
+    24,334 212.7x18 It works in ~/harbour-walk on studio.
+field “What is it in charge of?, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,366 328x110
+    16,366 300x63 in 3 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,366 133.3x18 What is it in charge of?
+button “Kind, SWE head”  16,488 328x50
+    32,502.7 32.7x21 Kind
+    240.3,503.7 62.7x19 SWE head
+button “Model, Claude Opus 5.6”  16,538 328x50
+    32,552.7 45x21 Model
+    201,553.7 102x19 Claude Opus 5.6
+text “Reports to, Juniper”  16,588 328x50
+    32,602.7 75.3x21 Reports to
+    281.7,603.7 46.3x19 Juniper
+button “Hire Harbour-letters”, can't be pressed  16,700 328x52
+    107,715.7 146.3x21 Hire Harbour-letters
+text “A hire of this form is already open.”  24,758 197.3x18
+    24,758 197.3x18 A hire of this form is already open.

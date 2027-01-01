@@ -1,0 +1,43 @@
+button “Back”  14,38 44x44
+heading “Details”  153.3,50 53x19.7
+    153.3,50 53x19.7 Details
+text “Juniper”  22,92 81.7x30
+    22,92 81.7x30 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,122 172.7x20
+    22,122 172.7x20 Claude Opus 5.6 · Anthropic
+tab “Team”, not chosen  16,154 109.3x44
+    53,168 35.7x16.3 Team
+tab “Setup”, chosen  125.3,154 109.3x44
+    161.7,168 37x16.3 Setup
+tab “Context”, not chosen  234.7,154 109.3x44
+    264.7,168 49.3x16.3 Context
+heading “Runs on, RUNS ON”  22,220 63.3x18
+    22,220 63.3x18 RUNS ON
+text “Computer, studio”  16,246 328x50
+    32,260.7 71x21 Computer
+    289,261.7 39x19 studio
+text “Harness, OpenCode”  16,296 328x50
+    32,310.7 60x21 Harness
+    263,311.7 65x19 OpenCode
+text “Model, Claude Opus 5.6”  16,346 328x50
+    32,360.7 44.7x21 Model
+    226,361.7 102x19 Claude Opus 5.6
+button “New plan, Waiting”  16,396 328x50
+    66,410.7 66.7x21 New plan
+    256,411.7 47x19 Waiting
+button “Move to another harness…”  16,446 328x50
+    32,460.7 191.3x21 Move to another harness…
+text “Persona, SWE head · Built in”  16,508 328x63
+    32,520 60x21 Persona
+    32,541 107.7x18 SWE head · Built in
+button “Made of, 24 capabilities, 3 automations, 2 skills”  16,571 328x63
+    32,583 59x21 Made of
+    32,604 218.7x18 24 capabilities, 3 automations, 2 skills
+button “Mail, 2 addresses”  16,634 328x63
+    32,646 31.3x21 Mail
+    32,667 70.7x18 2 addresses
+button “Do not disturb, On until 3:00 PM”  16,709 328x63
+    32,721 101.7x21 Do not disturb
+    32,742 96x18 On until 3:00 PM
+button “Sleep”  16,772 328x48
+    32,786.7 40.7x21 Sleep

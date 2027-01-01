@@ -1,24 +1,24 @@
-sheet “Add a rule”  0,225 360x595
-heading “Add a rule”  22,251 86.7x25
-    22,251 86.7x25 Add a rule
-button “Who, Juniper”  16,292 328x63
-    32,304 26x18 Who
-    32,322 55x21 Juniper
-button “What, Open pages”  16,355 328x63
-    32,367 30x18 What
-    32,385 85.3x21 Open pages
-button “To, Site”  16,418 328x63
-    32,430 14.7x18 To
-    32,448 28.3x21 Site
-field “Site, This isn’t a site., harbour tickets”, wrong: This isn’t a site.  16,493 328x95
-    16,493 113.3x21 harbour tickets
-    22,493 22.7x18 Site
-    22,570 89.3x18 This isn’t a site.
-one of several “Allow”, chosen  16,607 164x34
-    80.7,616 35x16.3 Allow
-one of several “Don’t allow”, not chosen  180,607 164x34
-    227.7,616 69x16.3 Don’t allow
-button “Add the rule with your fingerprint”  16,660 328x54
-    64,666 235x42 in 2 lines Add the rule with your fingerprint
+sheet “Add a rule”  0,227 360x593
+heading “Add a rule”  22,253 86.7x25
+    22,253 86.7x25 Add a rule
+button “Who, Juniper”  16,294 328x63
+    32,306 26x18 Who
+    32,324 55x21 Juniper
+button “What, Open pages”  16,357 328x63
+    32,369 30x18 What
+    32,387 85.3x21 Open pages
+button “To, Site”  16,420 328x63
+    32,432 14.7x18 To
+    32,450 28.3x21 Site
+field “Site, This isn’t a site., harbour tickets”, wrong: This isn’t a site.  16,495 328x95
+    16,495 113.3x21 harbour tickets
+    22,495 22.7x18 Site
+    22,572 89.3x18 This isn’t a site.
+one of several “Allow”, chosen  16,609 164x34
+    80.7,618 35x16.3 Allow
+one of several “Don’t allow”, not chosen  180,609 164x34
+    227.7,618 69x16.3 Don’t allow
+button “Add the rule, with your fingerprint, Add the rule”  16,662 328x52
+    150.3,677.7 87.7x21 Add the rule
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

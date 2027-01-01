@@ -1,0 +1,15 @@
+button “Back”  14,38 44x44
+heading “Assign to Maximiliane Konstantinopel”  68,35.7 272x48.7
+    68,35.7 272x48.7 in 2 lines Assign to Maximiliane Konstantinopel
+heading “accounts.receivable.and.everything.else.that.comes.by.mail@the-northern-branch.example.com, accounts.rece….example.com”  22,92 316x84.7
+    72,92 266x84.7 in 2 lines accounts.rece….example.com
+text “This limits Maximiliane Konstantinopel’s Gmail and Apple Mail tools to assigned mail, in every account.”  30,198.7 300x185
+    30,198.7 300x185 in 5 lines This limits Maximiliane Konstantinopel’s Gmail and Apple Mail tools to assigned mail, in every account.
+text “It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Maximiliane Konstantinopel’s chats stays there.”  30,388.7 300x242.7
+    30,388.7 300x242.7 in 7 lines It doesn’t limit a browser, files, commands or servers that you added yourself. Mail already in Maximiliane Konstantinopel’s chats stays there.
+heading “Receiving”  22,660.7 123.3x13.3
+    22,660.7 123.3x37 Receiving
+button “What counts?”  179,660.7 159x13.3
+    179,660.7 159x37.3 What counts?
+button “Limit access and assign, with your fingerprint, Limit access and assign”  16,676 328x104
+    89,691 210x74 in 2 lines Limit access and assign

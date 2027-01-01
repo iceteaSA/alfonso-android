@@ -234,7 +234,8 @@ fn what_the_library_holds_comes_first() {
         Page::WaitingForApproval {
             code,
             since,
-            stopping
+            stopping,
+            account_key_unproven: false,
         }
     );
 }

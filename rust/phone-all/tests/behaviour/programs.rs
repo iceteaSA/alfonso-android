@@ -632,7 +632,10 @@ fn an_install_has_time_for_the_check_and_its_refusal_keeps_the_reason() {
     let (mut phone, tap) = Phone::presses(&there);
     assert_eq!(phone.sheet().1, &Page::Asked);
     assert_eq!((tap.computer, tap.until), (ComputerId(1), None));
-    let Change::Call { call, lane, check } = tap.change else {
+    let Change::Call {
+        call, lane, check, ..
+    } = tap.change
+    else {
         panic!("it's a call of its own");
     };
     assert_eq!(check, Some(300_000));

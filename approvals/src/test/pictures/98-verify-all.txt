@@ -7,8 +7,8 @@ text “Let the project “Garden” use the folder /Users/mila/garden.”  32,4
     32,454 296x46 in 2 lines Let the project “Garden” use the folder /Users/mila/garden.
 text “Expires in 3:58.”  22,526 87.3x18
     22,526 87.3x18 Expires in 3:58.
-button “Approve with your fingerprint”  16,554 328x52
-    89,569.7 210x21 Approve with your fingerprint
+button “Approve, with your fingerprint, Approve”  16,554 328x52
+    164.3,569.7 59.7x21 Approve
 button “Decline”  16,616 328x52
     153.3,631.7 53.7x21 Decline
 button “Close without answering”  16,678 328x52

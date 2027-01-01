@@ -2,6 +2,7 @@
 
 use std::sync::Arc;
 
+use phone_causes::Reasons;
 use phone_merge::Millis;
 use phone_programs::Program;
 use phone_wire::SwitchState;
@@ -274,6 +275,7 @@ pub(crate) struct Stopped {
     pub code: Arc<str>,
     /// The computer's sentence about it. Only there when it names the part of CortexKit that has refused the step.
     pub says: Option<Arc<str>>,
+    pub reasons: Option<Reasons>,
 }
 
 impl Stopped {
@@ -288,9 +290,15 @@ impl Stopped {
         let says = wire.message.filter(|_| names_a_part);
         let says = says.and_then(|raw| serde_json::from_str::<String>(raw.get()).ok());
         let says = says.map(|says| plain(&says));
+        let reasons = wire
+            .causes
+            .and_then(|raw| serde_json::from_str(raw.get()).ok())
+            .as_ref()
+            .and_then(Reasons::in_list);
         Self {
             code: wire.code.into(),
             says: says.filter(|says| !says.is_empty()).map(Into::into),
+            reasons,
         }
     }
 }
@@ -298,11 +306,13 @@ impl Stopped {
 #[derive(Deserialize)]
 struct StoppedWire<'a> {
     code: String,
-    // These two only add words, so one that can't be read is left out.
+    // These only add words, so one that can't be read is left out.
     #[serde(borrow)]
     message: Option<&'a RawValue>,
     #[serde(borrow)]
     detail: Option<&'a RawValue>,
+    #[serde(borrow)]
+    causes: Option<&'a RawValue>,
 }
 
 /// A step of a move.

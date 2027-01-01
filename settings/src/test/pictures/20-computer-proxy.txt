@@ -19,8 +19,8 @@ text “Alert me when it isn’t answering, When this is off, the bell never lis
     66,505 202x42 in 2 lines Alert me when it isn’t answering
     66,547 202x54 in 3 lines When this is off, the bell never lists home-pc, even while it isn’t answering.
 switch “Alert me when it isn’t answering”, off  281,539.3 46x27
-button “Projects and workspaces”  16,625 328x50
-    66,639.7 181.7x21 Projects and workspaces
+button “Folder approvals”  16,625 328x50
+    66,639.7 120x21 Folder approvals
 button “What this phone may use”  16,675 328x50
     66,689.7 181.3x21 What this phone may use
 button “Remove from this phone”  16,737 328x50

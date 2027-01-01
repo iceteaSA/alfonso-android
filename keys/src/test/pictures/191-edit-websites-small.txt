@@ -1,0 +1,28 @@
+button “Back”  14,30 44x44
+heading “Edit deploy-key”  100.3,42 119x19.7
+    100.3,42 119x19.7 Edit deploy-key
+heading “Websites, WEBSITES”  22,100 70x18
+    22,100 70x18 WEBSITES
+field “Websites, api.example.com”  18,126 192.7x48
+    18,126 122x21 api.example.com
+button “Remove, api.example.com, Remove”  210.7,133 77.3x34
+    223.7,142 51.3x16.3 Remove
+field “Websites, reports.example.com/v2”  18,174 192.7x66
+    18,174 164.7x42 in 2 lines reports.example.com/v2
+button “Remove, reports.example.com/v2, Remove”  210.7,181 77.3x34
+    223.7,190 51.3x16.3 Remove
+field “Websites, old.example.com”  18,240 192.7x48
+    18,240 122.3x21 old.example.com
+button “Remove, old.example.com, Remove”  210.7,247 77.3x34
+    223.7,256 51.3x16.3 Remove
+button “Add a website…”  16,288 288x50
+    32,302.7 113.3x21 Add a website…
+heading “Key, KEY”  22,366 26.7x18
+    22,366 26.7x18 KEY
+text “Saved, It’s never shown.”  32,392 96.7x61
+    32,404 39.3x19 Saved
+    32,423 96.7x18 It’s never shown.
+button “Replace…, New key, Replace…”  200.7,405.3 87.3x34
+    213.7,414.3 61.3x16.3 Replace…
+button “Save websites”, can't be pressed  16,524 288x52
+    108.3,539.7 103.7x21 Save websites

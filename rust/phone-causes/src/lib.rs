@@ -2,21 +2,35 @@
 
 #[cfg(feature = "fakes")]
 pub mod fakes;
-pub mod filed;
+pub mod outbox;
 
 /// The application resource language, shared by pages and by notifications from a background process.
 pub fn app_language(code: &str) -> Language {
     Language::choose([code])
 }
+
+/// The company behind the id of a provider, as a person knows it: "OpenAI" for `openai`. It's the same name for each id of one company, so
+/// it also says whether two ids are the same company. An id that the shared rules don't know gets a capital letter.
+pub fn company(provider: &str) -> String {
+    let known = |id: &str| cause_words::provider_company(id).map(str::to_owned);
+    // The keys that are paid by use have an id of their own in the catalog: that of the provider with this word behind it.
+    let paid = provider.strip_suffix("-platform").and_then(known);
+    paid.or_else(|| known(provider)).unwrap_or_else(|| {
+        let mut letters = provider.chars();
+        let first = letters.next().into_iter().flat_map(char::to_uppercase);
+        first.chain(letters.clone()).collect()
+    })
+}
+
 mod pieces;
 #[cfg(test)]
 mod tests;
 
 pub use cause_words::Cause;
-use cause_words::{Asked, Causes, Reader, Started, Step, on_computer, tell};
+use cause_words::{Asked, Causes, Reader, Started, Step, Told, tell};
 use serde_json::{Value, json};
 
-pub use cause_words::{Names, known_name};
+pub use cause_words::{Names, github_ended, known_name, next_try, on_computer};
 pub use sentences::{Language, Of, Piece, Sentence};
 
 /// A service's causes, in order and without any rendered words.
@@ -28,6 +42,13 @@ impl Eq for Reasons {}
 
 /// The part whose words the federation library uses for its own causes.
 const LIBRARY: &str = "callosum";
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Show {
+    Refusal,
+    Explanation,
+    FailedWork,
+}
 
 impl Reasons {
     /// A cause that the federation library has made itself, on this phone.
@@ -58,6 +79,11 @@ impl Reasons {
         Self::in_value(&json!({"causes": causes}))
     }
 
+    /// The same from the text of that list. Shared rules carry it like this, without reading it.
+    pub fn in_text(causes: &str) -> Option<Self> {
+        Self::in_list(&serde_json::from_str(causes).ok()?)
+    }
+
     /// Reads the optional causes of a refusal that stands inside of an answer: in its detail, or beside its code if it has none.
     pub fn in_refusal(refusal: &Value) -> Option<Self> {
         (refusal.get("detail").and_then(Self::in_value)).or_else(|| Self::in_value(refusal))
@@ -75,8 +101,74 @@ impl Reasons {
         Self::in_value(&json!({"causes": [{"code": code, "group": "other"}]}))
     }
 
+    /// Whether the shared table has words for the first one. `module` is the part that answered.
+    pub fn has_words(&self, module: &str) -> bool {
+        let cause = self.0.first();
+        let module = cause.module.as_deref().unwrap_or(module);
+        (cause_words::table().find(&format!("{module}/{}", cause.code))).is_some()
+    }
+
     /// Puts the causes into words using the app's current names and language.
     pub fn show(&self, view: &View<'_>, message: Option<&str>) -> Option<Trouble> {
+        self.render(view, message, Show::Refusal)
+    }
+
+    /// Replaces an existing explanation only with a known cause. Keeps any replaced service prose in the copyable details.
+    pub fn show_explanation(
+        &self,
+        view: &View<'_>,
+        replaced_message: Option<&str>,
+    ) -> Option<Trouble> {
+        self.render(view, replaced_message, Show::Explanation)
+    }
+
+    /// Failed work already has a fallback sentence and cannot be retried from its card.
+    pub fn show_failed_work(&self, view: &View<'_>, failure: Option<&str>) -> Option<Trouble> {
+        self.render(view, failure, Show::FailedWork)
+    }
+
+    /// Just the first sentence, for a place that already has its own fallback and has no room for advice.
+    pub fn known_sentence(&self, view: &View<'_>) -> Option<Sentence> {
+        let told = tell(
+            std::slice::from_ref(self.0.first()),
+            &view.asked(),
+            &view.reader(),
+        )
+        .pop()?;
+        told.is_known
+            .then(|| pieces::of(told.says, view.clock_ahead))
+    }
+
+    /// Just the launch wait and any known Routing explanation below it, with no advice or diagnostic codes.
+    pub fn launch_wait_sentences(&self, view: &View<'_>) -> Vec<Sentence> {
+        let first = self.0.first();
+        if first.module.as_deref().unwrap_or(view.module) != "prefrontal"
+            || first.code != "task_waits_for_model"
+        {
+            return Vec::new();
+        }
+        let mut words = self.known_sentence(view).into_iter().collect::<Vec<_>>();
+        if !words.is_empty() {
+            let asked = view.asked();
+            let reader = view.reader();
+            for cause in self
+                .0
+                .iter()
+                .skip(1)
+                .filter(|cause| cause.module.as_deref() == Some("striatum"))
+            {
+                words.extend(
+                    tell(std::slice::from_ref(cause), &asked, &reader)
+                        .into_iter()
+                        .filter(|told| told.is_known)
+                        .map(|told| pieces::of(told.says, view.clock_ahead)),
+                );
+            }
+        }
+        words
+    }
+
+    fn render(&self, view: &View<'_>, message: Option<&str>, show: Show) -> Option<Trouble> {
         let cause = self.0.first();
         let asked = view.asked();
         let reader = view.reader();
@@ -84,31 +176,52 @@ impl Reasons {
         // No part of a third cause belongs to this page.
         let told = tell(self.0.get(..2).unwrap_or(&self.0), &asked, &reader);
         let mut told = told.into_iter();
-        let first = told.next()?;
-        let reason = told
-            .next()
-            .filter(|second| second.is_known)
-            .map(|second| pieces(second.says));
-        let details = (!first.is_known).then(|| {
-            let words = cause_words::details(&first, cause, message);
+        let mut first = told.next()?;
+        let mut second = told.next();
+        let failed_work = show == Show::FailedWork;
+        if show != Show::Refusal && !first.is_known {
+            return None;
+        }
+        let keep_original = show == Show::Explanation && message.is_some();
+        let details = (failed_work || !first.is_known || keep_original).then(|| {
+            let words = if failed_work || keep_original {
+                let mut words = cause_words::details(&first, cause, None);
+                if let Some((second, cause)) = second.as_ref().zip(self.0.get(1)) {
+                    words.push('\n');
+                    words.push_str(&cause_words::details(second, cause, None));
+                }
+                if let Some(message) = message {
+                    words.push_str("\nMessage: ");
+                    words.push_str(message);
+                }
+                words
+            } else {
+                cause_words::details(&first, cause, message)
+            };
             let name = sentences::outside(view.computer).unwrap_or_default();
             let version = sentences::outside(view.app_version).unwrap_or_default();
             format!("{words}\nComputer: {name}\nApp version: {version}")
         });
-        let command = first.command.map(|text| Command {
+        let command = first.command.take().map(|text| Command {
             title: pieces(cause_words::command_title(view.language, &first.command_on)),
-            text: text.to_owned(),
+            text: text.into_owned(),
         });
-        let step = match (first.step, first.page) {
-            (Some(Step::OpenProvider), Some(page)) => view.provider(cause, page),
-            (step, _) => step.and_then(|step| view.leads(step, cause)),
+        // A failed task can name a different service's reason. That service knows what will fix it.
+        let second_with_help = second
+            .as_mut()
+            .filter(|second| second.is_known && second.help.is_some());
+        let (help, step) = match (failed_work, second_with_help.zip(self.0.get(1))) {
+            (true, Some((second, cause))) => (second.help.take(), view.step(second, cause)),
+            _ => (first.help.take(), view.step(&first, cause)),
         };
         Some(Trouble {
             says: pieces(first.says),
             short: first.short.map(pieces),
-            help: first.help.map(pieces),
-            doubt: first.doubt.map(pieces),
-            reason,
+            help: help.map(pieces),
+            doubt: first.doubt.filter(|_| !failed_work).map(pieces),
+            reason: second
+                .filter(|second| second.is_known)
+                .map(|second| pieces(second.says)),
             command,
             link: first
                 .link
@@ -126,7 +239,7 @@ impl Reasons {
                 })
                 .collect(),
             step,
-            can_try_again: first.can_try_again,
+            can_try_again: first.can_try_again && show == Show::Refusal,
             code: (!first.is_known).then_some(first.code),
             details,
             computer: view.computer_id.map(str::to_owned),
@@ -205,6 +318,13 @@ impl View<'_> {
         }
     }
 
+    fn step(&self, told: &Told, cause: &Cause) -> Option<Leads> {
+        match (told.step, told.page) {
+            (Some(Step::OpenProvider), Some(page)) => self.provider(cause, page),
+            (step, _) => step.and_then(|step| self.leads(step, cause)),
+        }
+    }
+
     fn provider(&self, cause: &Cause, page: &str) -> Option<Leads> {
         // The label uses the shared table's name of the provider, not a name from the refusal.
         let company = cause_words::provider_company(&thing(cause, "provider")?)?;
@@ -231,6 +351,7 @@ impl View<'_> {
                 fonso: thing("fonso").or_else(|| self.fonso.map(str::to_owned))?,
             }),
             Step::OpenAutomations => Some(Leads::Automations),
+            Step::OpenComputers => Some(Leads::Computers),
             // It needs the address from the shared rules. Whoever has only the cause has none.
             Step::OpenProvider => None,
             _ => None,
@@ -268,7 +389,7 @@ pub struct Trouble {
     pub can_try_again: bool,
     /// The refusal code, only when there's no exact sentence for it.
     pub code: Option<String>,
-    /// The technical details to copy, only when there's no exact sentence.
+    /// The technical details to copy when there's no exact sentence or the cause replaces the computer's own failure text.
     pub details: Option<String>,
     /// The answering computer, even when its cause appears on a page about several computers.
     pub computer: Option<String>,
@@ -332,4 +453,6 @@ pub enum Leads {
         /// Which Fonso.
         fonso: String,
     },
+    /// The list, never the computer that sent the checklist.
+    Computers,
 }

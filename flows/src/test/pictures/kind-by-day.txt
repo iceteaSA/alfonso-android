@@ -1,0 +1,32 @@
+button “Back”  14,38 44x44
+heading “Reminders”  138.3,50 83.3x19.7
+    138.3,50 83.3x19.7 Reminders
+text “Each wakes one Fonso once, at a time it chose.”  22,92 292.3x20
+    22,92 292.3x20 Each wakes one Fonso once, at a time it chose.
+heading “TODAY”  22,142 46.7x18
+    22,142 46.7x18 TODAY
+button “Tell the neighbour that Rosa comes on Saturday, 18:00”  16,168 328x60
+    76,177 179.7x42 in 2 lines Tell the neighbour that Rosa comes on Saturday
+    267.7,188.3 35.3x19 18:00
+button “Is the new front page online?, 20:30”  16,228 328x60
+    76,237 179.7x42 in 2 lines Is the new front page online?
+    267.7,248.3 35.3x19 20:30
+heading “TOMORROW”  22,316 85.3x18
+    22,316 85.3x18 TOMORROW
+button “Order the lemon cake before the bakery’s noon deadline, 09:00”  16,342 328x81
+    76,351 179.7x63 in 3 lines Order the lemon cake before the bakery’s noon deadline
+    267.7,373 35.3x19 09:00
+button “Has the insurance answered the letter about the balcony?, 10:00”  16,423 328x81
+    76,432 179.7x63 in 3 lines Has the insurance answered the letter about the balcony?
+    267.7,454 35.3x19 10:00
+heading “LATER”  22,532 42.7x18
+    22,532 42.7x18 LATER
+button “Compare the train prices for the trip to Porto again, 4 Jan”  16,558 328x81
+    76,567 180.7x63 in 3 lines Compare the train prices for the trip to Porto again
+    268.7,589 34.3x19 4 Jan
+button “Renew the library cards, 12 Jan”  16,639 328x52
+    76,654.7 170x21 Renew the library cards
+    260.7,655.7 42.3x19 12 Jan
+button “Ask whether the summer photos may go on the website, 1 Mar”  16,691 328x81
+    76,700 179x63 in 3 lines Ask whether the summer photos may go on the website
+    267,722 36x19 1 Mar

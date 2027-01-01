@@ -2,12 +2,12 @@
 
 use std::fmt;
 
+use chat_files::{File, Limits, Progress};
 use chat_outbox::{FileId, FileTrouble, Message, MessageId};
 use phone_approval::{Allow, RowsId, Tap as ApprovalTap, TextId, Version};
 use phone_chat::{Aim, Goal, Key, Level, Window};
 use phone_deletion::HoldId;
 use phone_devices::{CardId, Tap as CardTap, Typed, Version as CardVersion};
-use phone_files::{File, Limits, Progress};
 use phone_join::{Secret, SignInWith};
 use phone_question::Field as QuestionField;
 use phone_views::{ApprovalKey, ComputerKey, FonsoId, Millis, QuestionId, RoomId};
@@ -57,6 +57,8 @@ pub enum OpenPage {
     Search(PageNumber),
     /// What may be done without asking, in this form. Its page is [`View::Permissions`](crate::View::Permissions).
     Permissions(PermissionsForm),
+    /// The new-device request offered over setup, by the handle of that offer.
+    SetupRequest(PageNumber),
 }
 
 /// Which chat is opened, and how.
@@ -121,6 +123,7 @@ impl fmt::Debug for OpenPage {
             Self::Notes(notes) => f.debug_tuple("Notes").field(notes).finish(),
             Self::Document(document) => f.debug_tuple("Document").field(document).finish(),
             Self::Card(card) => f.debug_tuple("Card").field(card).finish(),
+            Self::SetupRequest(handle) => f.debug_tuple("SetupRequest").field(handle).finish(),
             Self::Chat(chat) => f.debug_tuple("Chat").field(chat).finish(),
             Self::Transcript(work) => f.debug_tuple("Transcript").field(work).finish(),
             Self::Step(step) => f.debug_tuple("Step").field(step).finish(),
@@ -245,6 +248,8 @@ pub enum OnAccount {
     /// An alert of the account was tapped. Show [`View::Account`](crate::View::Account), which says how far it is, and go where
     /// [`Given::Show`](crate::Given::Show) says.
     AlertTapped,
+    /// An alert that a computer was added was tapped. Show the bell. Its card comes over it if exactly one addition waits.
+    AdditionTapped,
     /// "Try again" or "Check again", also on the page of a card.
     LookAgain,
     /// "Set up approvals", on the page of a card or in the settings.
@@ -257,6 +262,13 @@ pub enum OnAccount {
     /// every record.** The return from the browser is the same command as for the first sign-in,
     /// [`OnJoining::Returned`](crate::OnJoining::Returned).
     Delete(OnDeleting),
+    /// An account alert was tapped over setup. It can only lead to a new-device request, not the bell.
+    SetupAlertTapped,
+    /// The phone returned to setup after really leaving the app.
+    SetupReturned {
+        /// Distinguishes the list of this visit from older ones.
+        visit: PageNumber,
+    },
 }
 
 /// What the person does on the page of a question. The meaning of each stands at the event of the same name in
@@ -307,6 +319,14 @@ pub enum OnQuestion {
     },
     Keep,
     TakeBack,
+    Again {
+        page: u64,
+        action: phone_question::AgainAction,
+        confirm: bool,
+    },
+    CancelAgain {
+        page: u64,
+    },
     Dismiss {
         page: u64,
     },
@@ -378,6 +398,13 @@ pub enum OnApproval {
     RowsWereRead(RowsId),
     /// They want the card to be read again, its text to be opened again, or what the ticks allow to be asked for again.
     LookAgain,
+    /// They choose a folder without answering the card.
+    ChooseFolder {
+        /// The version of the page on which the folder was shown.
+        version: Version,
+        /// The option id for the folder.
+        option: String,
+    },
 }
 
 /// Without what was typed or chosen.
@@ -522,7 +549,7 @@ pub enum OnMessage {
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct RoomsFacts {
     /// The posts in their order.
-    pub posts: Vec<Message>,
+    pub posts: Vec<phone_views::RoomPost>,
     /// Posts of another version of the app, whose words this one can't read. They can only be deleted.
     pub unreadable: Vec<MessageId>,
 }

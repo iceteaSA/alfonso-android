@@ -39,12 +39,14 @@ import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.LinkIn
 import io.cortexkit.alfonso.bridge.OnAccount
+import io.cortexkit.alfonso.bridge.OnAdding
 import io.cortexkit.alfonso.bridge.OnFeature
 import io.cortexkit.alfonso.bridge.OpenDocument
 import io.cortexkit.alfonso.bridge.OpenNotes
 import io.cortexkit.alfonso.bridge.PageInput
 import io.cortexkit.alfonso.bridge.PairedRow
 import io.cortexkit.alfonso.bridge.QuestionId
+import io.cortexkit.alfonso.bridge.WritingField
 import io.cortexkit.alfonso.bridge.documents.Opens.Document
 import io.cortexkit.alfonso.bridge.documents.Source
 import io.cortexkit.alfonso.bridge.features.Input
@@ -54,6 +56,7 @@ import io.cortexkit.alfonso.bridge.notices.Attachment
 import io.cortexkit.alfonso.bridge.notices.LeadsTo
 import io.cortexkit.alfonso.bridge.outbox.FileId
 import io.cortexkit.alfonso.bridge.permissions.HolderKey
+import io.cortexkit.alfonso.bridge.question.Field
 import io.cortexkit.alfonso.bridge.question.Opens
 import io.cortexkit.alfonso.bridge.question.PhotosOf
 import io.cortexkit.alfonso.bridge.words.Target
@@ -63,11 +66,9 @@ import io.cortexkit.alfonso.navigation.AtNotices
 import io.cortexkit.alfonso.navigation.Destination
 import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.navigation.Where
-import io.cortexkit.alfonso.pairing.Checks
 import io.cortexkit.alfonso.ui.Said
 import io.cortexkit.alfonso.ui.Seen
 import io.cortexkit.alfonso.ui.say
-import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
 import io.cortexkit.alfonso.words.TapWords
@@ -106,6 +107,8 @@ internal fun OpenBell(core: Core, navigator: Navigator, open: OpenPages, at: AtN
             // The feature says itself which of its pages it wants, see Core.leads.
             is ToBell.Elsewhere -> core.command(Kind.Feature(OnFeature.Waits(to.waits)))
             is ToBell.Device -> navigator.open(Destination.Device(to.id))
+            // Its card comes from the core and lies over the bell.
+            is ToBell.Addition -> core.command(Kind.Adding(OnAdding.OpenPending(to.life)))
             is ToBell.Attachment -> when (val leads = to.attachment.leads) {
                 is LeadsTo.Web -> if (activity != null) (activity.application as AlfonsoApplication).exchange.follow(activity, leads.address)
                 else -> documentOf(to.attachment)?.let { navigator.open(Destination.Document(it)) }
@@ -145,38 +148,43 @@ internal fun OpenQuestion(core: Core, navigator: Navigator, question: Destinatio
     }
     var isCopied by remember { mutableStateOf(false) }
     if (isCopied) Said(say(R.string.copied)) { isCopied = false }
+    val name = shown?.page?.computer
+    val speaks = rememberSpokenFields<Field>(core, app.screens.writings, navigator, name, facts?.computers?.keyOf(name)) { WritingField.Question(question.id, it) }
     Seen(shown) { seen ->
         QuestionScreen(
             shown?.page, shown?.number ?: 0, coming, app.screens.writings.previews,
             { does -> seen()?.let { core.command(Kind.OnPage(it.number, PageInput.Question(does.seenOn(it.page.number)))) } },
-        ) { to ->
-            when (to) {
-                ToQuestion.Back -> navigator.back()
-                is ToQuestion.PickPhotos -> {
-                    picksFor = to.of
-                    picks.launch(to.most.coerceIn(1, 4).toInt())
+            speaks = speaks,
+            goes = { to ->
+                when (to) {
+                    ToQuestion.Back -> navigator.back()
+                    is ToQuestion.PickPhotos -> {
+                        picksFor = to.of
+                        picks.launch(to.most.coerceIn(1, 4).toInt())
+                    }
+                    is ToQuestion.RemovePhoto -> core.command(Kind.RemoveFile(FileField.Question(question.id, to.of), FileId(to.id)))
+                    is ToQuestion.ForgetPhoto -> app.exchange.intoFields.takeOut(to.number)
+                    is ToQuestion.Copy -> isCopied = activity.copies(to.text)
+                    is ToQuestion.Opens -> when (val opens = to.attachment.opens) {
+                        is Opens.Web -> app.exchange.follow(activity, opens.text)
+                        // Notes go to whoever has asked, and only something that has an id of its own can have them.
+                        is Opens.Artifact -> navigator.open(Destination.Document(OpenDocument.Attached(to.question, to.attachment), OpenNotes.On(Notable.Attachment(to.question, opens.text))))
+                        is Opens.Inline -> navigator.open(Destination.Document(OpenDocument.Attached(to.question, to.attachment)))
+                        null -> Unit
+                    }
+                    is ToQuestion.Link -> when (val target = to.target) {
+                        is Target.Web -> app.linksInTexts.open(target)
+                        is Target.Question -> navigator.open(Destination.Question(QuestionId(target.id), null))
+                        is Target.File, is Target.Artifact, Target.Nothing -> Unit
+                    }
+                    is ToQuestion.Whole -> shown?.let { navigator.open(Destination.Document(OpenDocument.QuestionWhole(it.number, to.version, to.text, to.block, to.within))) }
+                    is ToQuestion.ChangeFirst -> facts?.computers?.keyOf(shown?.page?.computer)?.let { navigator.open(Destination.Hiring(OpenHiring.ChangeFirst(it, to.question))) }
+                    is ToQuestion.Fonso -> navigator.showIfThere(core, FonsoId(to.id))
+                    is ToQuestion.Review -> navigator.open(Destination.Notes(to.id, facts?.computers?.keyOf(shown?.page?.computer)))
+                    is ToQuestion.Artifact -> Notable.Attachment(question.id, to.id).let { navigator.open(Destination.Document(OpenDocument.Noted(it), OpenNotes.On(it))) }
                 }
-                is ToQuestion.RemovePhoto -> core.command(Kind.RemoveFile(FileField.Question(question.id, to.of), FileId(to.id)))
-                is ToQuestion.ForgetPhoto -> app.exchange.intoFields.takeOut(to.number)
-                is ToQuestion.Copy -> isCopied = activity.copies(to.text)
-                is ToQuestion.Opens -> when (val opens = to.attachment.opens) {
-                    is Opens.Web -> app.exchange.follow(activity, opens.text)
-                    // Notes go to whoever has asked, and only something that has an id of its own can have them.
-                    is Opens.Artifact -> navigator.open(Destination.Document(OpenDocument.Attached(to.question, to.attachment), OpenNotes.On(Notable.Attachment(to.question, opens.text))))
-                    is Opens.Inline -> navigator.open(Destination.Document(OpenDocument.Attached(to.question, to.attachment)))
-                    null -> Unit
-                }
-                is ToQuestion.Link -> when (val target = to.target) {
-                    is Target.Web -> app.linksInTexts.open(target)
-                    is Target.Question -> navigator.open(Destination.Question(QuestionId(target.id), null))
-                    is Target.File, is Target.Artifact, Target.Nothing -> Unit
-                }
-                is ToQuestion.Whole -> shown?.let { navigator.open(Destination.Document(OpenDocument.QuestionWhole(it.number, to.version, to.text, to.block, to.within))) }
-                is ToQuestion.ChangeFirst -> facts?.computers?.keyOf(shown?.page?.computer)?.let { navigator.open(Destination.Hiring(OpenHiring.ChangeFirst(it, to.question))) }
-                is ToQuestion.Fonso -> navigator.showIfThere(core, FonsoId(to.id))
-                is ToQuestion.Artifact -> Notable.Attachment(question.id, to.id).let { navigator.open(Destination.Document(OpenDocument.Noted(it), OpenNotes.On(it))) }
-            }
-        }
+            },
+        )
     }
 }
 
@@ -210,16 +218,17 @@ private object PicksPhotos : ActivityResultContract<Int, List<Uri>>() {
 }
 
 @Composable
-internal fun OpenHistoryPage(core: Core, navigator: Navigator, open: OpenPages, says: AndroidSays, history: Destination.History, isTop: Boolean) =
+internal fun OpenHistoryPage(core: Core, navigator: Navigator, open: OpenPages, history: Destination.History, isTop: Boolean, says: AndroidSays) =
     AtFeature(core, open, historyOf(history), core.pages.history) { shown, does ->
         // Below another page it waits: "back" would close the one on top.
         val isOver = shown?.isOver == true && isTop
         LaunchedEffect(isOver) { if (isOver) navigator.back() }
-        HistoryScreen(shown?.page, (says.checks as? Checks.With)?.means ?: Means.ScreenLock, { does(Input.History(it)) }) { to ->
+        val goes: (ToHistory) -> Unit = { to ->
             when (to) {
                 ToHistory.Back -> navigator.back()
                 ToHistory.AllowedNow -> if (history.fonso == null) navigator.turnsInto(Destination.Permissions()) else navigator.open(Destination.Permissions())
                 is ToHistory.Permissions -> navigator.open(Destination.Permissions(HolderKey.Fonso(to.fonso)))
             }
         }
+        HistoryScreen(shown?.page, says.means, { does(Input.History(it)) }, goes, rememberCauseActions(navigator))
     }

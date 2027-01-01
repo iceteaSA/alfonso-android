@@ -9,7 +9,7 @@ use crate::world::{HOME_PC, World};
 
 #[test]
 fn a_script_moves_a_fonso_and_stops_it() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.has_moves();
     let mut script = Script::starts(&folder);
     script.does("open", json!({"folder": folder.path(), "check": "yes"}));

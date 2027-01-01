@@ -58,8 +58,28 @@ fn records() -> Vec<(String, Value)> {
         "ask-dismiss-checked-v1/never-edited-read.json",
         "ask-dismiss-checked-v1/read-after-stale.json",
         "ask-keep-for-later-v1/get-kept.json",
+        "ask-open-again-v1.1/get-closed.json",
+        "ask-open-again-v1.1/get-reopened.json",
+        "ask-open-again-v1.1/get-reopened-by-asker.json",
+        "ask-open-again-v1.1/get-reopened-form.json",
+        "ask-open-again-v1.1/get-parked.json",
     ] {
         add(path, &sample(path)["reply"]["result"]);
+    }
+    for name in [
+        "pending-list",
+        "list-after-parking",
+        "list-reopened-by-asker",
+    ] {
+        let path = format!("ask-open-again-v1.1/{name}.json");
+        let list = sample(&path);
+        for row in list["reply"]["result"]
+            .as_array()
+            .expect("pending questions")
+        {
+            let id = row["requestID"].as_str().expect("an id");
+            add(&format!("{path} {id}"), row);
+        }
     }
     for path in [
         "ask-thread-delivered-v1/mixed-thread-not-landed.json",

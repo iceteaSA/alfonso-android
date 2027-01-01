@@ -79,6 +79,8 @@ class MessageBarTest : ScreenTest() {
     fun files() {
         val some = listOf(file("one"), file("two"), file("plan", "harbour-walk-plan.pdf", "application/pdf", 1_240_000))
         looks("bar-files", Display.all) { Stand(writing.copy(files = some), text("The two signs, and the plan.")) }
+        // The field is high now, and the cloud above the creature stands beside it.
+        looks("bar-thinks-files", listOf(Display.Light, Display.Large)) { Stand(writing.copy(files = some, thinks = true), text("The two signs, and the plan.")) }
         looks("bar-files-coming") { Stand(rest.copy(files = some.take(1), coming = listOf(4))) }
         looks("bar-files-too-many") { Stand(rest.copy(files = some, above = listOf(Above.Files(End.Refused(Refused.Files(FileTrouble.TooMany)))))) }
         looks("bar-file-gone") { Stand(rest.copy(above = listOf(Above.NotAFile(1, NotThere.Phone(Trouble.Gone)), Above.NotAFile(2, NotThere.Phone(Trouble.SaysPlace))))) }

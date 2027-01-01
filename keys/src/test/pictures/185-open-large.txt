@@ -5,5 +5,5 @@ text “Your recovery file holds your recovery key, not your vault. Open it here
     24,98 312x198.3 in 5 lines Your recovery file holds your recovery key, not your vault. Open it here to see your 24 recovery words.
 text “If you lose every computer, you’ll also need a vault backup.”  24,306.3 312x119
     24,306.3 312x119 in 3 lines If you lose every computer, you’ll also need a vault backup.
-button “Open a recovery file”  16,694 328x86
-    64,700 235x74 in 2 lines Open a recovery file
+button “Open a recovery file”  16,676 328x104
+    89,691 210x74 in 2 lines Open a recovery file

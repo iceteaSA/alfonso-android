@@ -1,0 +1,11 @@
+sheet “Your voice goes to OpenAI”  0,64 360x756
+heading “Your voice goes to OpenAI”  22,90 265.7x30
+    22,90 265.7x30 Your voice goes to OpenAI
+text “The provider can also receive the Fonso’s name, instructions, recent chat messages, work summaries, open board items and answers. OpenAI can receive chat and board updates during the call.”  20,128 320x298.3
+    20,63.3 320x363 in 9 lines The provider can also receive the Fonso’s name, instructions, recent chat messages, work summaries, open board items and answers. OpenAI can receive chat and board updates during the call.
+text “Your computer keeps a temporary copy of the call text. The parts that reach the Fonso stay in the chat.”  20,438.3 320x201.7
+    20,438.3 320x201.7 in 5 lines Your computer keeps a temporary copy of the call text. The parts that reach the Fonso stay in the chat.
+button “Not now”  16,656 328x60
+    130,668 100.3x36 Not now
+button “Agree and call”  16,726 328x60
+    93.3,738 173.3x36 Agree and call

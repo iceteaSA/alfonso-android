@@ -2,7 +2,7 @@ use crate::support::*;
 
 fn recorded() -> Value {
     serde_json::from_str(include_str!(
-        "../../../phone-permissions/fixtures/permissions-last-read-v1/revoke-shared-all-computers.json"
+        "../../fixtures/permissions-last-read-v1/revoke-shared-all-computers.json"
     ))
     .unwrap()
 }

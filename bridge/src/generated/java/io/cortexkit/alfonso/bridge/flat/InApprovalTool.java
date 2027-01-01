@@ -36,24 +36,46 @@ public final class InApprovalTool extends Table {
   public io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector pathsVector(io.cortexkit.alfonso.bridge.flat.InApprovalCardText.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalCardText covers() { return covers(new io.cortexkit.alfonso.bridge.flat.InApprovalCardText()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalCardText covers(io.cortexkit.alfonso.bridge.flat.InApprovalCardText obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String operation() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer operationAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer operationInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public String home() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer homeAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer homeInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
+  public String suggestedIs() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer suggestedIsAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
+  public ByteBuffer suggestedIsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public boolean hasLastingYes() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInApprovalTool(FlatBufferBuilder builder,
       int commandOffset,
       int pathsOffset,
-      int coversOffset) {
-    builder.startTable(3);
+      int coversOffset,
+      int operationOffset,
+      int homeOffset,
+      int suggestedIsOffset,
+      boolean hasLastingYes) {
+    builder.startTable(7);
+    InApprovalTool.addSuggestedIs(builder, suggestedIsOffset);
+    InApprovalTool.addHome(builder, homeOffset);
+    InApprovalTool.addOperation(builder, operationOffset);
     InApprovalTool.addCovers(builder, coversOffset);
     InApprovalTool.addPaths(builder, pathsOffset);
     InApprovalTool.addCommand(builder, commandOffset);
+    InApprovalTool.addHasLastingYes(builder, hasLastingYes);
     return InApprovalTool.endInApprovalTool(builder);
   }
 
-  public static void startInApprovalTool(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startInApprovalTool(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addCommand(FlatBufferBuilder builder, int commandOffset) { builder.addOffset(0, commandOffset, 0); }
   public static void addPaths(FlatBufferBuilder builder, int pathsOffset) { builder.addOffset(1, pathsOffset, 0); }
   public static int createPathsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startPathsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addCovers(FlatBufferBuilder builder, int coversOffset) { builder.addOffset(2, coversOffset, 0); }
+  public static void addOperation(FlatBufferBuilder builder, int operationOffset) { builder.addOffset(3, operationOffset, 0); }
+  public static void addHome(FlatBufferBuilder builder, int homeOffset) { builder.addOffset(4, homeOffset, 0); }
+  public static void addSuggestedIs(FlatBufferBuilder builder, int suggestedIsOffset) { builder.addOffset(5, suggestedIsOffset, 0); }
+  public static void addHasLastingYes(FlatBufferBuilder builder, boolean hasLastingYes) { builder.addBoolean(6, hasLastingYes, false); }
   public static int endInApprovalTool(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

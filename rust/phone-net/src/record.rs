@@ -163,6 +163,10 @@ pub enum JoiningLine {
     Done(&'static str),
     /// A call of the library has ended with nothing, for this reason in words of this app or a code of the service.
     NotDone(&'static str, String),
+    /// The library checks whether CortexKit vouches for the account's key, and has asked for the list of keys that may vouch: the one
+    /// that is `kept` on the phone, or the `newest` of the service. It got the list with this number, or none.
+    /// `Done("join")` after it means that the key is vouched for: without that nobody joins.
+    KeyList(&'static str, Option<u64>),
     /// Something that was saved can't be read any more, and was deleted.
     ThrownAway(&'static str),
     /// A pairing has begun.

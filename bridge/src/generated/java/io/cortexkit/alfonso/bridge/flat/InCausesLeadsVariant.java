@@ -12,8 +12,9 @@ public final class InCausesLeadsVariant {
   public static final int Provider = 4;
   public static final int InstallProgram = 5;
   public static final int ChooseModel = 6;
+  public static final int Computers = 7;
 
-  public static final String[] names = { "SignIns", "UnlockVault", "Permissions", "Automations", "Provider", "InstallProgram", "ChooseModel", };
+  public static final String[] names = { "SignIns", "UnlockVault", "Permissions", "Automations", "Provider", "InstallProgram", "ChooseModel", "Computers", };
 
   public static String name(int e) { return names[e]; }
 }

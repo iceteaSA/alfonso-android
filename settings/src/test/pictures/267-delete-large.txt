@@ -7,7 +7,7 @@ text “mila@example.com”  22,194 228.7x37.3
     22,194 228.7x37.3 mila@example.com
 text “This deletes your account and everything CortexKit keeps for it online: sign-ins, devices, notifications, GitHub connections, the computers CortexKit lends you for builds, and cloud backups.”  32,259.3 296x336
     32,259.3 296x336 in 9 lines This deletes your account and everything CortexKit keeps for it online: sign-ins, devices, notifications, GitHub connections, the computers CortexKit lends you for builds, and cloud backups.
-text “Nothing is deleted on the account’s computers or on this phone. They are signed out and keep their data.”  32,608.3 296x117.7
+text “Nothing is deleted on the account’s computers or on this phone. They are signed out and keep their data.”  32,608.3 296x102.7
     32,608.3 296x186.7 in 5 lines Nothing is deleted on the account’s computers or on this phone. They are signed out and keep their data.
-button “Continue”  16,728 328x52
-    123.7,735.7 113x37 Continue
+button “Continue”  16,713 328x67
+    123.7,728 113x37 Continue

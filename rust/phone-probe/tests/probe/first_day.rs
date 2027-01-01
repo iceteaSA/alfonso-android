@@ -6,8 +6,35 @@ use crate::script::{Folder, Script};
 use crate::world::World;
 
 #[test]
+fn an_alternate_service_requires_both_trust_files() {
+    let world = World::new();
+    let folder = Folder::new();
+    let (mut script, _) = Script::opens(&folder);
+    assert_eq!(
+        script.fails("join", world.sign_in()).0,
+        "account_key_trust_required"
+    );
+    assert!(world.service.account_key_requests().is_empty());
+    script.ends();
+}
+
+#[test]
+fn an_unproven_key_is_not_a_lost_connection() {
+    let (world, folder) = Folder::with_world(World::new());
+    world
+        .service
+        .presents_certificate(phone_net::fakes::Certificate::Missing);
+    let (mut script, _) = Script::opens(&folder);
+    assert_eq!(
+        script.fails("join", world.sign_in()).0,
+        "account_key_unproven"
+    );
+    script.ends();
+}
+
+#[test]
 fn from_an_empty_folder_to_the_home_page_and_off_the_account() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.has_a_question();
     let (mut script, phone) = Script::opens(&folder);
     assert_eq!(phone["standing"], "new");
@@ -69,7 +96,7 @@ fn from_an_empty_folder_to_the_home_page_and_off_the_account() {
 
 #[test]
 fn a_wrong_code_is_refused_and_a_right_one_works_afterwards() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     let (code, _) = script.fails("pair", json!({"code": "ckpair:1/x"}));
     assert_eq!(code, "not_joined");
@@ -104,7 +131,7 @@ fn a_wrong_code_is_refused_and_a_right_one_works_afterwards() {
 
 #[test]
 fn a_computer_that_is_gone_is_told_and_found_again() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());
     world.computer.is_off();
@@ -133,7 +160,7 @@ fn a_computer_that_is_gone_is_told_and_found_again() {
 /// The code has no address that this phone can reach, and the script names none either.
 #[test]
 fn a_computer_in_another_network_is_paired_and_found_over_the_account() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.service.relays_to(&world.computer);
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());
@@ -149,7 +176,7 @@ fn a_computer_in_another_network_is_paired_and_found_over_the_account() {
 /// Somebody was faster than the script. Then the phone is in the account, and `leave` takes it off again, because the script wants that.
 #[test]
 fn a_phone_that_was_approved_before_it_could_withdraw_leaves_the_account() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.service.wants_approval(true);
     let (mut script, _) = Script::opens(&folder);
     let join = script.asks("join", world.sign_in());
@@ -163,7 +190,7 @@ fn a_phone_that_was_approved_before_it_could_withdraw_leaves_the_account() {
 
 #[test]
 fn another_device_approves_or_declines_the_phone() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.service.wants_approval(true);
     let (mut script, _) = Script::opens(&folder);
     let id = script.asks("join", world.sign_in());
@@ -193,7 +220,7 @@ fn another_device_approves_or_declines_the_phone() {
 
 #[test]
 fn a_token_for_another_account_takes_the_phone_nowhere() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     let mut sign_in = world.sign_in();
     sign_in["account_id"] = "somebody-else".into();
@@ -210,7 +237,7 @@ fn a_token_for_another_account_takes_the_phone_nowhere() {
 
 #[test]
 fn a_line_that_makes_no_sense_ends_nothing() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let mut script = Script::starts(&folder);
     for op in ["state", "leave", "front"] {
         assert_eq!(script.fails(op, json!({"page": "home"})).0, "not_open");

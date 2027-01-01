@@ -3,5 +3,5 @@ text “Microphone access is off for Alfonso. You can turn it on in Settings.”
     80,592.7 252x149.3 in 4 lines Microphone access is off for Alfonso. You can turn it on in Settings.
 button “OK”  164.3,747.3 54.3x37.3
     174.3,747.3 34.3x37.3 OK
-button “Settings”  218.7,744.7 123.3x42.3
+button “Settings”  218.7,742.7 123.3x46.3
     231.7,750.7 97.3x30.3 Settings

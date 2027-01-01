@@ -6,7 +6,9 @@
 use std::collections::BTreeSet;
 use std::path::PathBuf;
 
-use phone_call::{Action, Answer, CallNumber, Doing, Event, Message, Outcome, Sdp, State, Why};
+use phone_call::{
+    Action, Answer, CallNumber, Doing, Event, Language, Message, Outcome, Sdp, State, Why,
+};
 use serde_json::{Value, json};
 use sha2::{Digest, Sha256};
 
@@ -48,7 +50,7 @@ fn outcome(sample: &Value) -> Outcome {
 }
 
 /// A phone that is about to ask for a token exactly as the sample does. Returns the question.
-fn asks_like(sample: &Value) -> (Phone, Value) {
+fn asks_like(sample: &Value, language: Option<Language>) -> (Phone, Value) {
     let their = &sample["request"]["params"];
     let fonso = their["agent_id"].as_str().unwrap();
     let mut phone = Phone::new();
@@ -56,16 +58,17 @@ fn asks_like(sample: &Value) -> (Phone, Value) {
         call: CALL,
         computer: MAC,
         fonso: fonso.to_owned(),
+        language,
     });
-    phone.does(Event::Ready(CALL));
-    phone.answers("head_reader.grant", granted(CALL, fonso));
     phone.answers(
         "route.select",
         crate::support::body(&json!({
             "decision_id": their["decision_id"], "expires_at_ms": 5,
-            "engine": { "model": their["model"], "module": "colliculus", "caller_local": false },
+            "engine": { "model": their["model"], "module": "colliculus", "provider": "openai", "caller_local": false },
         })),
     );
+    phone.does(Event::Ready(CALL));
+    phone.answers("head_reader.grant", granted(CALL, fonso));
     let sdp = Sdp(their["offer_sdp"].as_str().unwrap().to_owned());
     phone.does(Event::Offer(CALL, Some(sdp)));
     phone.does(Event::LineStored(CALL));
@@ -80,6 +83,7 @@ fn the_files_are_those_of_their_owners() {
     for (name, has_readme) in [
         ("phone-gpt-live-v1", true),
         ("phone-gemini-live-v1", true),
+        ("call-language-v1", true),
         ("head-reader-v3", false),
         ("spend-limit-v1.3", false),
     ] {
@@ -109,7 +113,7 @@ fn the_files_are_those_of_their_owners() {
 #[test]
 fn the_token_is_asked_for_as_recorded_and_its_answer_connects() {
     let recorded = live("token_ok");
-    let (mut phone, ours) = asks_like(&recorded);
+    let (mut phone, ours) = asks_like(&recorded, None);
     assert_eq!(ours, recorded["request"]["params"]);
     assert_eq!(phone.request("realtime.token").service, "colliculus");
 
@@ -292,7 +296,7 @@ fn a_paid_call_can_be_refused_or_end_without_a_spending_check() {
     for (suffix, unsettled) in [("not-checked", false), ("unsettled", true)] {
         let why = Why::SpendingNotChecked { unsettled };
         let key = sample("spend-limit-v1.3", &format!("call-key-{suffix}"));
-        let (mut phone, _) = asks_like(&key);
+        let (mut phone, _) = asks_like(&key, None);
         phone.answers("realtime.token", outcome(&key));
         assert_eq!(phone.over(), (why.clone(), false));
         assert!(phone.page().can_try_again && !phone.page().closes_by_itself);
@@ -305,7 +309,7 @@ fn a_paid_call_can_be_refused_or_end_without_a_spending_check() {
         let actions = phone.does(Event::Watched(watch, event));
         assert!(actions.contains(&Action::HangUp(CALL)));
         assert_eq!(phone.over(), (why.clone(), true));
-        assert!(phone.page().can_try_again && phone.page().closes_by_itself);
+        assert!(phone.page().can_try_again && !phone.page().closes_by_itself);
 
         // The same reason can arrive only in the answer to ending a call, for instance when the watch was lost.
         let answer = Answer::Body(with_our_number(&ended["ended_answer"], their_call));
@@ -320,7 +324,7 @@ fn a_paid_call_can_be_refused_or_end_without_a_spending_check() {
 #[test]
 fn a_paid_call_that_reaches_a_limit_is_still_distinct() {
     let key = sample("spend-limit-v1.3", "call-key-refused");
-    let (mut phone, _) = asks_like(&key);
+    let (mut phone, _) = asks_like(&key, None);
     phone.answers("realtime.token", outcome(&key));
     assert_eq!(phone.over(), (Why::SpendLimit { card: None }, false));
 
@@ -371,11 +375,12 @@ fn the_permission_is_asked_for_renewed_and_given_back_as_recorded() {
             call: CALL,
             computer: MAC,
             fonso: "head-reader-test".to_owned(),
+            language: None,
         });
+        phone.answers("route.select", crate::support::selected());
         phone.does(Event::Ready(CALL));
         assert_eq!(theirs(&phone, "head_reader.grant", &request), request);
         phone.answers("head_reader.grant", answer);
-        phone.answers("route.select", crate::support::selected());
         let actions = phone.does(Event::Offer(CALL, Some(offer())));
         assert!(
             matches!(actions[..], [Action::StoreLine(_)]),
@@ -409,7 +414,9 @@ fn the_permission_is_asked_for_renewed_and_given_back_as_recorded() {
             call: CALL,
             computer: MAC,
             fonso: "head-reader-test".to_owned(),
+            language: None,
         });
+        phone.answers("route.select", crate::support::selected());
         phone.does(Event::Ready(CALL));
         phone.answers("head_reader.grant", lease("call-grant").1);
         phone.does(Event::HangUp(CALL));
@@ -432,11 +439,12 @@ fn a_permission_that_has_ended_is_none() {
             call: CALL,
             computer: MAC,
             fonso: "head-reader-test".to_owned(),
+            language: None,
         });
+        phone.answers("route.select", crate::support::selected());
         phone.does(Event::Ready(CALL));
         let answer = with_our_number(&json!({ "result": { "lease": row } }), theirs);
         phone.answers("head_reader.grant", Outcome::Ran(Answer::Body(answer)));
-        phone.answers("route.select", crate::support::selected());
         let actions = phone.does(Event::Offer(CALL, Some(offer())));
         assert_eq!(actions, [], "nothing begins with it");
     }
@@ -485,7 +493,11 @@ fn asks_as_recorded(phone: &Phone, recorded: &Value) {
 
 /// A phone that is about to ask for a pass as this sample does.
 fn asks_google_like(token: &str) -> Phone {
-    let their = gemini(token)["request"]["params"].clone();
+    asks_google_for(&gemini(token), None)
+}
+
+fn asks_google_for(recorded: &Value, language: Option<Language>) -> Phone {
+    let their = &recorded["request"]["params"];
     let fonso = their["agent_id"].as_str().unwrap();
     let mut phone = Phone::new();
     phone.does(Event::CarriesGoogle(MAC, true));
@@ -495,9 +507,8 @@ fn asks_google_like(token: &str) -> Phone {
         call: CALL,
         computer: MAC,
         fonso: fonso.to_owned(),
+        language,
     });
-    phone.does(Event::Ready(CALL));
-    phone.answers("head_reader.grant", granted(CALL, fonso));
     phone.answers(
         "route.select",
         crate::support::body(&json!({
@@ -505,6 +516,8 @@ fn asks_google_like(token: &str) -> Phone {
             "engine": { "model": their["model"], "module": "colliculus", "provider": "google" },
         })),
     );
+    phone.does(Event::Ready(CALL));
+    phone.answers("head_reader.grant", granted(CALL, fonso));
     phone.does(Event::LineStored(CALL));
     phone
 }
@@ -546,16 +559,50 @@ fn a_call_with_google_begins_as_recorded() {
 }
 
 #[test]
+fn call_language_tokens_match_the_recorded_requests_and_read_the_answers() {
+    let language = || Some(Language::from_locale("tr-TR").unwrap());
+    let openai = sample("call-language-v1", "openai_live-token_languages_ok");
+    let (mut phone, ours) = asks_like(&openai, language());
+    let request = phone.request("realtime.token");
+    assert_eq!(request.service, "colliculus");
+    assert_eq!(
+        json!({"method": request.operation, "params": ours}),
+        openai["request"]
+    );
+    let actions = phone.answers("realtime.token", outcome(&openai));
+    let sdp = openai["answer"]["result"]["answer_sdp"].as_str().unwrap();
+    assert!(actions.contains(&Action::Connect(CALL, Sdp(sdp.to_owned()))));
+
+    let google = sample("call-language-v1", "gemini_live-token_languages_ok");
+    let mut phone = asks_google_for(&google, language());
+    let request = phone.request("realtime.token");
+    assert_eq!(request.service, "colliculus");
+    let mut ours = params(&request);
+    ours["call_id"] = json!(THEIR_GOOGLE_CALL);
+    assert_eq!(
+        json!({"method": request.operation, "params": ours}),
+        google["request"]
+    );
+    phone.answers("realtime.token", google_outcome(&google));
+    phone.does(Event::Closed(phone.close.unwrap()));
+    phone.does(Event::Offer(CALL, Some(offer())));
+    let url = google["answer"]["result"]["connect_url"].as_str().unwrap();
+    assert_eq!(phone.post.unwrap().1.0, url);
+}
+
+#[test]
 fn a_refused_pass_is_read_as_recorded() {
     // Both name the kind that this app has just asked for.
     for file in ["token_protocol_unsupported", "token_protocols_omitted"] {
         let mut phone = asks_google();
         phone.answers("realtime.token", google_outcome(&gemini(file)));
         assert_eq!(phone.over(), (Why::NotNow, false), "{file}");
-        // Asked for as the other kind first, it helps.
+        // Asked for as the other kind first, it helps, with a new choice that names the provider of this kind.
         let mut phone = Phone::asks();
         phone.does(Event::CarriesGoogle(MAC, true));
         phone.answers("realtime.token", google_outcome(&gemini(file)));
+        phone.answers("route.select", crate::support::google_selected());
+        phone.does(Event::LineStored(CALL));
         let again = params(&phone.request("realtime.token"));
         assert_eq!(again["protocols"], json!(["gemini_live"]), "{file}");
     }

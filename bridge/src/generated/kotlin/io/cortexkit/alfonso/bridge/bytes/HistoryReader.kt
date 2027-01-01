@@ -31,7 +31,7 @@ import io.cortexkit.alfonso.bridge.flat.InHistoryWhatVariant as FlatInHistoryWha
 import io.cortexkit.alfonso.bridge.flat.InHistoryWho as FlatInHistoryWho
 import io.cortexkit.alfonso.bridge.flat.InHistoryWhoVariant as FlatInHistoryWhoVariant
 import io.cortexkit.alfonso.bridge.flat.InPermissionsComputerName as FlatInPermissionsComputerName
-import io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed170InOrder as FlatPairOfTextAndMaybeListNamed170InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed215InOrder as FlatPairOfTextAndMaybeListNamed215InOrder
 import io.cortexkit.alfonso.bridge.history.Answer as AnswerOfHistory
 import io.cortexkit.alfonso.bridge.history.By as ByOfHistory
 import io.cortexkit.alfonso.bridge.history.Choices as ChoicesOfHistory
@@ -84,7 +84,7 @@ internal class HistoryReader(private val all: DownReader) {
     private val inHistoryDeletionState = FlatInHistoryDeleting()
     private val inHistoryDetailLabel = FlatInApprovalCardText()
     private val inHistoryDetailText = FlatInApprovalParagraph()
-    private val inHistoryEntryWordingTexts = FlatPairOfTextAndMaybeListNamed170InOrder()
+    private val inHistoryEntryWordingTexts = FlatPairOfTextAndMaybeListNamed215InOrder()
     private val inHistoryGivenAnswer = FlatInApprovalCardText()
     private val inHistoryNoteComputer = FlatInPermissionsComputerName()
     private val inHistoryNoteWhy = FlatInHistoryMissing()
@@ -108,7 +108,7 @@ internal class HistoryReader(private val all: DownReader) {
     private val inHistoryWhoOtherText = FlatInApprovalCardText()
     private val inHistoryWhoWorkerOf = FlatInHistoryNamed()
     private val inHistoryWhoWorkerTitle = FlatInApprovalCardText()
-    private val pairOfTextAndMaybeListNamed170InOrderSecond = FlatInCausesParagraph()
+    private val pairOfTextAndMaybeListNamed215InOrderSecond = FlatInCausesParagraph()
 
     fun inHistoryPage(from: FlatInHistoryPage, last: PageOfHistory? = null): PageOfHistory = PageOfHistory(
         rows = if (from.rowsSame()) before(last).rows else list(from.rowsLength()) { inHistoryRow(from.rows(inHistoryPageRows, it)) },
@@ -146,6 +146,7 @@ internal class HistoryReader(private val all: DownReader) {
         FlatInHistoryWhoVariant.Other -> WhoOfHistory.Other(
             text = all.approval.inApprovalCardText(from.text(inHistoryWhoOtherText)),
         )
+        FlatInHistoryWhoVariant.Part -> WhoOfHistory.Part(text = from.partText())
         FlatInHistoryWhoVariant.NotNamed -> WhoOfHistory.NotNamed
         else -> throw BadBytes("WhoOfHistory $variant")
     }
@@ -196,7 +197,7 @@ internal class HistoryReader(private val all: DownReader) {
 
     fun inHistoryEntryWording(from: FlatInHistoryEntryWording): EntryWordingOfHistory = EntryWordingOfHistory(
         language = from.language(),
-        texts = list(from.textsLength()) { pairOfTextAndMaybeListNamed170InOrder(from.texts(inHistoryEntryWordingTexts, it)) },
+        texts = list(from.textsLength()) { pairOfTextAndMaybeListNamed215InOrder(from.texts(inHistoryEntryWordingTexts, it)) },
     )
 
     fun inHistoryChoices(from: FlatInHistoryChoices): ChoicesOfHistory = ChoicesOfHistory(
@@ -281,5 +282,5 @@ internal class HistoryReader(private val all: DownReader) {
         computer = all.permissions.inPermissionsComputerName(from.computer(inHistoryQuestionComputer)),
     )
 
-    private fun pairOfTextAndMaybeListNamed170InOrder(from: FlatPairOfTextAndMaybeListNamed170InOrder) = Pair(from.first(), if (from.secondVector() == null) null else list(from.secondLength()) { all.causes.inCausesParagraph(from.second(pairOfTextAndMaybeListNamed170InOrderSecond, it)) })
+    private fun pairOfTextAndMaybeListNamed215InOrder(from: FlatPairOfTextAndMaybeListNamed215InOrder) = Pair(from.first(), if (from.secondVector() == null) null else list(from.secondLength()) { all.causes.inCausesParagraph(from.second(pairOfTextAndMaybeListNamed215InOrderSecond, it)) })
 }

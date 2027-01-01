@@ -42,6 +42,8 @@ pub(super) struct OpenPage {
     /// What the screen has. `None` when it has nothing.
     taken: Option<Taken>,
     pub has_news: bool,
+    /// The review as of the most recent batch, not a reply that's still waiting to be handed out.
+    sent_review: Option<OpenReview>,
     pub sheet: Option<Sheet>,
     /// The texts of earlier versions that were loaded, by their checksum.
     pub texts: BTreeMap<Arc<str>, Text>,
@@ -81,6 +83,7 @@ impl Doing {
             not_begun: None,
             taken: None,
             has_news: true,
+            sent_review: None,
             sheet: None,
             texts: BTreeMap::new(),
             sheet_has_news: false,
@@ -368,9 +371,15 @@ impl Doing {
         })
     }
 
+    pub fn shown_review(&self) -> Option<OpenReview> {
+        self.notes.page.as_ref()?.sent_review.clone()
+    }
+
     /// What has changed on the page since the last call.
     pub(in crate::doing) fn takes_notes(&mut self) -> Option<NotesNews> {
+        let sent_review = self.open_review();
         let page = self.notes.page.as_mut()?;
+        page.sent_review = sent_review;
         page.has_news = false;
         let paper = (page.document.as_ref()).and_then(|document| self.notes.papers.get(document));
         let machine = paper.and_then(|paper| paper.machine.as_ref());

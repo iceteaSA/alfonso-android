@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-permissions/src/asking.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-permissions/src/asking.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.permissions
 
 /**
@@ -29,7 +29,12 @@ sealed interface Asking {
     }
 
     /** This version of the app can't sign that. It can be done on a computer. */
-    data object CantSign : Asking
+    data class CantSign(
+        /** The computer that has prepared it, or hasn't. */
+        val computer: ComputerName,
+    ) : Asking {
+        override fun toString() = "CantSign(..)"
+    }
 
     /** The row is gone already. */
     data object Over : Asking
@@ -119,6 +124,13 @@ data class Question(
     val subject: TheirWords,
     /** The computer's own sentence about it. */
     val sentence: TheirWords?,
+    /** As in [OtherRow.namesActions], for the [Question.sentence]. */
+    val namesActions: Boolean,
+    /**
+     * The same texts in the language of the app, as the row has them. Show each of them in place of the computer's own
+     * text, which stays for the others.
+     */
+    val read: PermissionText?,
     /** For a rule about mail, whom it's about. */
     val mail: Mail?,
     /** What the module says about the time afterwards, to be shown word for word. */
@@ -129,15 +141,20 @@ data class Question(
      */
     val asksAgain: Boolean,
     /**
-     * The permissions that this refusal keeps from counting, in the order of the page. They count again without it,
-     * unless another refusal covers them, too: a computer names only one for each.
+     * The permissions that this refusal keeps from counting: by holder, and there the broad ones first and then by
+     * name. They count again without it, unless another refusal covers them, too: a computer names only one for each.
      */
     val countsAgain: List<OtherRow>,
     /** What can be chosen. The first one is chosen at first. */
     val choices: List<Choice>,
-    /** Computers of the row that don't answer. It stays in force there, whatever is chosen. */
+    /**
+     * The active fleet members, including unpaired computers, targeted by a single [Choice.Everywhere] call. Empty for
+     * questions without a single fleet call.
+     */
+    val fleetTargets: List<WhichComputer>,
+    /** Computers of the row that don't answer. They cannot be contacted directly. */
     val silent: List<ComputerName>,
-    /** As in [Row.elsewhere]: it stays in force there, too. */
+    /** As in [Row.elsewhere]. */
     val elsewhere: List<Elsewhere>,
 ) {
     override fun toString() = "Question(..)"
@@ -150,9 +167,8 @@ data class Question(
  */
 sealed interface Choice {
     /**
-     * On all computers that have it. Only offered when it can be removed on several now and on each that has it, or
-     * when a removal is to be asked for once more that is done on its own computer and not confirmed for the others.
-     * Those stand in [Kept.Failed].
+     * On all computers that have it. The shared grant may offer one request for them all; otherwise each computer must
+     * be reachable, or the removal may be asked for again from a row in [Kept.Failed].
      */
     data object Everywhere : Choice
 

@@ -1,0 +1,19 @@
+heading “Juniper asks, On home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 70x18 On home-pc
+button “Close”  300,38 44x44
+heading “Let Juniper use Editor?”  30,104 196x25
+    30,104 196x25 Let Juniper use Editor?
+text “It can read this app and act in it.”  30,134 197.7x20
+    30,134 197.7x20 It can read this app and act in it.
+text “Expires in 9 min”  30,159 300x28
+    57,163 273x20 Expires in 9 min
+text “Publisher, Example Publisher”  16,211 328x50
+    32,225.7 68x21 Publisher
+    212.7,226.7 115.3x19 Example Publisher
+button “Allow for 30 minutes”  16,604 328x52
+    105,619.7 150x21 Allow for 30 minutes
+button “Always allow”  16,666 328x52
+    133.3,681.7 93.7x21 Always allow
+button “Don’t allow”  16,728 328x52
+    140.7,743.7 78.7x21 Don’t allow

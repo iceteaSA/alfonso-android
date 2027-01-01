@@ -1,0 +1,17 @@
+button “Geri”  14,38 44x44
+heading “CortexKit”  136,47.7 88x24.3
+    136,47.7 88x24.3 CortexKit
+text “CortexKit, Oak server bilgisayarında, 0.25.76”  16,92 328x130.3
+    32,104 118.7x37 CortexKit
+    32,141 196.7x69.3 in 2 lines Oak server bilgisayarında
+    240.7,139.3 87.3x35.3 0.25.76
+heading “Başka bir bilgisayarda daha yeni, BAŞKA BİR BİLGİSAYARDA DAHA YENİ”  22,250.3 316x99.3
+    22,250.3 316x99.3 in 3 lines BAŞKA BİR BİLGİSAYARDA DAHA YENİ
+text “Agent Coordination, Birch bilgisayarında sürüm 0.1.21, 0.1.20”  16,357.7 328x202
+    32,369.7 211.3x74 in 2 lines Agent Coordination
+    32,443.7 211.3x104 in 3 lines Birch bilgisayarında sürüm 0.1.21
+    255.3,441 72.7x35.3 0.1.20
+text “Agent Foundational Toolkit, Birch bilgisayarında sürüm 0.88.0, 0.87.0”  16,559.7 328x239
+    32,571.7 211.3x111 in 3 lines Agent Foundational Toolkit
+    32,682.7 211.3x104 in 3 lines Birch bilgisayarında sürüm 0.88.0
+    255.3,661.3 72.7x35.3 0.87.0

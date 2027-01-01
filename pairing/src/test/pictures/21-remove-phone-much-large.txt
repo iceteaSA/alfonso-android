@@ -15,9 +15,9 @@ text “To Moss: Please book the hall for the 9th.”  30,530 300x37.3
     30,530 300x37.3 To Moss: Please book the hall for the 9th.
 text “To Moss: 3 notes not sent”  30,572.3 298.3x37.3
     30,572.3 298.3x37.3 To Moss: 3 notes not sent
-text “An answer you had begun”  30,614.7 296.3x28.3
+text “An answer you had begun”  30,614.7 296.3x17.3
     30,614.7 296.3x37.3 An answer you had begun
-button “Remove this phone”  16,662 328x52
-    58,669.7 241x37 Remove this phone
-button “Keep it”  16,724 328x52
-    136.7,731.7 86.7x37 Keep it
+button “Remove this phone”  16,632 328x67
+    58,647 241x37 Remove this phone
+button “Keep it”  16,709 328x67
+    136.7,724 86.7x37 Keep it

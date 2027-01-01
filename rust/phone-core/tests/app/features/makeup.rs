@@ -91,7 +91,7 @@ fn turns_off(scene: &mut Scene, page: PageNumber, name: &str) {
 #[test]
 fn makeup_turns_a_shared_plugin_off_on_all_computers_through_the_core() {
     let fixture: Value = serde_json::from_str(include_str!(
-        "../../../../phone-permissions/fixtures/permissions-last-read-v1/revoke-shared-all-computers.json"
+        "../../../../phone-makeup/fixtures/permissions-last-read-v1/revoke-shared-all-computers.json"
     ))
     .unwrap();
     let (mut scene, page) = opens_plugins(json!({"plugins": [

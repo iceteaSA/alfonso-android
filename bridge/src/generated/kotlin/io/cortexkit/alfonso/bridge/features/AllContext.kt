@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Face
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Reach
+import io.cortexkit.alfonso.bridge.causes.Trouble
 import io.cortexkit.alfonso.bridge.context.Facts
 import io.cortexkit.alfonso.bridge.context.PanelFills
 import io.cortexkit.alfonso.bridge.context.StepRow
@@ -93,6 +94,8 @@ data class ContextTab(
     val steps: List<StepsPiece>,
     /** Everything else. */
     val facts: Facts,
+    /** What stopped the summary, when there are words for the first of the computer's cause codes. */
+    val summaryTrouble: Trouble?,
     /**
      * In milliseconds since 1970: when the computer has last said something of this. Only while the steps are [at
      * rest][StepsStand.Resting], because then the page is as it was at that moment.

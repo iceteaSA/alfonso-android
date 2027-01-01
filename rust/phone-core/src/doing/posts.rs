@@ -6,11 +6,12 @@
 use std::collections::{BTreeMap, BTreeSet};
 
 use chat_outbox::{
-    Action, Answer, Change, Command, ComputerId, Door, Event, FonsoId, Found, Kept, LeftToSend,
-    Line, Message, MessageId, NotRun, Outbox, Outcome, Record, Request, Room, RoomShows, Standing,
-    State, To, WriteId,
+    Action, Address, Answer, Change, Command, ComputerId, Door, ENQUEUE, Event, FonsoId, Found,
+    Kept, LeftToSend, Line, Message, MessageId, NotRun, Outbox, Outcome, RETRY_UNSENT, Record,
+    Request, RetryModel, Room, RoomShows, Standing, State, To, WriteId,
 };
 use phone_changes::{ComputerId as Number, Order, Owed, Ticket};
+use phone_chat::RetrySelection;
 use phone_store::{Error, Field, KeptMessage};
 use phone_views::{ComputerKey, Millis, Now};
 
@@ -40,6 +41,12 @@ pub(super) struct Posts {
     last_ticket: u64,
     /// What waits for its turn, or is out.
     requests: BTreeMap<Ticket, Request>,
+    /// Granted retry tickets still waiting for the work loop to refresh the live chat offers.
+    granted_retries: Vec<Ticket>,
+    /// The last offers told to the outbox, which forgets them on a connection event.
+    retry_offers: Vec<(Address, RetryModel)>,
+    retry_reads: Vec<(Address, MessageId, MessageId)>,
+    listed_changed: bool,
     /// The active session's last reported limits, by computer and operation.
     request_limits: BTreeMap<ComputerKey, BTreeMap<&'static str, usize>>,
     wakes_sleeping: BTreeSet<ComputerKey>,
@@ -49,7 +56,7 @@ pub(super) struct Posts {
     pub has_news: bool,
     /// The rooms haven't heard yet that the messages are others now.
     pub is_untold: bool,
-    /// The ids under which nothing was sent any more when the app started. The chats hear of them once.
+    /// The initial settled ids and changes that the chats haven't heard yet.
     settled: Option<Vec<MessageId>>,
 }
 
@@ -82,6 +89,10 @@ impl Posts {
             words: BTreeMap::new(),
             last_ticket: 0,
             requests: BTreeMap::new(),
+            granted_retries: Vec::new(),
+            retry_offers: Vec::new(),
+            retry_reads: Vec::new(),
+            listed_changed: true,
             request_limits: BTreeMap::new(),
             wakes_sleeping: BTreeSet::new(),
             not_stored: Refused::Storage,
@@ -112,11 +123,6 @@ impl Posts {
         let is_post = |message: &&Message| matches!(message.to, To::Room { .. });
         let messages = self.all().into_iter().filter(is_post);
         messages.cloned().collect()
-    }
-
-    /// Whether this one has gone out, and nobody knows whether it has arrived.
-    pub fn is_unsure(&self, id: &MessageId) -> bool {
-        self.outbox.is_unsure(id)
     }
 
     /// Everything that hasn't arrived for sure, to whomever it is.
@@ -154,6 +160,14 @@ fn of_outbox(now: Now) -> chat_outbox::Now {
     }
 }
 
+fn is_retry(request: &Request) -> bool {
+    request.operation == RETRY_UNSENT
+}
+
+fn same_chat(at: &Address, key: &ComputerKey, chat: &phone_chat::Address) -> bool {
+    at.computer.as_str() == key.as_str() && at.harness == chat.harness && at.session == chat.session
+}
+
 impl Doing {
     // The person
 
@@ -188,6 +202,15 @@ impl Doing {
     ///
     /// One that waits at its computer is taken back from there first, and the reply comes at the end of that.
     pub fn on_message(&mut self, id: CommandId, post: MessageId, what: OnMessage, now: Now) {
+        // A stale tap cannot join another command's reply queue under the same id.
+        if self
+            .posts
+            .outbox
+            .retry_pairs()
+            .any(|(_, id, new)| id == &post || new == &post)
+        {
+            return self.reply(id, End::Refused(Refused::NotNow));
+        }
         let mut refused_by = None;
         if let Some(message) = self.posts.outbox.message(&post) {
             if let To::Room { room, .. } = &message.to
@@ -232,6 +255,10 @@ impl Doing {
 
     /// The outbox has answered a command.
     fn outbox_answers(&mut self, message: &MessageId, command: Command, answer: Answer, now: Now) {
+        // Android has no caller waiting for the result of an import.
+        if command == Command::TakeIn {
+            return;
+        }
         if command == Command::Send && self.share_is_answered(message, &answer, now) {
             return;
         }
@@ -241,7 +268,7 @@ impl Doing {
                 Command::Edit if self.posts.message(message).is_some() => {}
                 Command::Edit | Command::Delete => self.share_goes_on(message, None),
                 Command::SendAgain => self.share_goes_on(message, Some(new_id)),
-                Command::Send | Command::TryNow | Command::Agree => {}
+                Command::Send | Command::TryNow | Command::Agree | Command::TakeIn => {}
             }
         }
         let mut asked = self.posts.commands.iter();
@@ -266,7 +293,7 @@ impl Doing {
                 Command::Edit | Command::Delete => true,
                 // Under the same id it's the same post, and the room hasn't kept a refusal of it.
                 Command::SendAgain => new_id != message,
-                Command::Send | Command::TryNow | Command::Agree => false,
+                Command::Send | Command::TryNow | Command::Agree | Command::TakeIn => false,
             };
             if is_settled {
                 self.owes_that_a_post_is_settled(&room, message, now);
@@ -285,6 +312,7 @@ impl Doing {
             Answer::Gone => End::Refused(Refused::Gone),
             Answer::HasArrived => End::Refused(Refused::HasArrived),
             Answer::NotTakenBack => End::Refused(Refused::NotTakenBack),
+            Answer::RetryIncomplete => End::Refused(Refused::RetryIncomplete),
             Answer::BadId | Answer::IdInUse | Answer::NoFilesHere => {
                 End::Refused(Refused::Malformed)
             }
@@ -308,7 +336,7 @@ impl Doing {
                 computer: room.computer.as_str().into(),
                 room: room.room.as_str().into(),
                 words: Beginning::of(&post.text),
-                may_have_arrived: self.posts.is_unsure(&post.id),
+                may_have_arrived: post.has_left_unanswered,
             }),
             To::Fonso { .. } | To::Chat { .. } => None,
         });
@@ -333,8 +361,93 @@ impl Doing {
     // The outbox
 
     pub(super) fn tell_outbox(&mut self, event: Event, now: Now) {
+        self.posts.listed_changed |= matches!(
+            &event,
+            Event::RetryListed { .. }
+                | Event::SendAgain { .. }
+                | Event::Stored(_)
+                | Event::NotStored(_)
+        );
         let actions = self.posts.outbox.handle(event, of_outbox(now));
         self.send_on(actions, now);
+    }
+
+    pub fn sync_retry_offers<'a, I>(&mut self, live: impl Fn() -> I, now: Now) -> bool
+    where
+        I: Iterator<Item = (&'a ComputerKey, &'a phone_chat::Address, RetrySelection<'a>)>,
+    {
+        // Withdraw moved or stale chats first. An unchanged offer needs no copies of its address or model.
+        let mut changed = false;
+        let mut i = 0;
+        while let Some((at, _)) = self.posts.retry_offers.get(i) {
+            if live().any(|(key, chat, _)| same_chat(at, key, chat)) {
+                i += 1;
+            } else {
+                let (chat, _) = self.posts.retry_offers.swap_remove(i);
+                self.tell_outbox(Event::RetryOffer { chat, model: None }, now);
+                changed = true;
+            }
+        }
+        for (key, chat, selection) in live() {
+            let known = self
+                .posts
+                .retry_offers
+                .iter_mut()
+                .find(|(at, _)| same_chat(at, key, chat));
+            if let Some((_, model)) = &known
+                && model.provider == selection.provider
+                && model.model == selection.model
+                && model.variant.as_deref() == selection.variant
+                && model.service_tier.as_deref() == selection.service_tier
+            {
+                continue;
+            }
+            let model = RetryModel {
+                provider: selection.provider.into(),
+                model: selection.model.into(),
+                variant: selection.variant.map(str::to_owned),
+                service_tier: selection.service_tier.map(str::to_owned),
+            };
+            let at = match known {
+                Some((at, last)) => {
+                    last.clone_from(&model);
+                    at.clone()
+                }
+                None => {
+                    let at = Address {
+                        computer: ComputerId::new(key.as_str()),
+                        harness: chat.harness.clone(),
+                        session: chat.session.clone(),
+                    };
+                    self.posts.retry_offers.push((at.clone(), model.clone()));
+                    at
+                }
+            };
+            self.tell_outbox(
+                Event::RetryOffer {
+                    chat: at,
+                    model: Some(model),
+                },
+                now,
+            );
+            changed = true;
+        }
+        changed
+    }
+
+    /// The watch can announce the new id before the outbox hears the answer.
+    pub fn take_retry_pairs(&mut self) -> Option<Vec<(Address, MessageId, MessageId)>> {
+        std::mem::take(&mut self.posts.listed_changed).then(|| {
+            self.posts
+                .outbox
+                .retry_pairs()
+                .map(|(chat, id, new)| (chat.clone(), id.clone(), new.clone()))
+                .collect()
+        })
+    }
+
+    pub fn take_retry_reads(&mut self) -> Vec<(Address, MessageId, MessageId)> {
+        std::mem::take(&mut self.posts.retry_reads)
     }
 
     pub(super) fn send_on(&mut self, actions: Vec<Action>, now: Now) {
@@ -367,7 +480,17 @@ impl Doing {
                     command,
                     answer,
                 } => self.outbox_answers(&id, command, answer, now),
-                Action::Changed(id) => self.message_has_changed(&id),
+                Action::Changed(id) => {
+                    self.message_has_changed(&id);
+                    if self.posts.outbox.is_settled(&id) {
+                        self.posts.settled.get_or_insert_with(Vec::new).push(id);
+                    }
+                }
+                Action::ReadRetry {
+                    chat,
+                    previous_id,
+                    new_id,
+                } => self.posts.retry_reads.push((chat, previous_id, new_id)),
                 Action::Unreadable(id) => {
                     self.posts.unreadable.push(id);
                     self.posts.has_news = true;
@@ -419,6 +542,17 @@ impl Doing {
                     at: now.real,
                 }
             }
+            Change::TakeIn {
+                id,
+                brought,
+                record,
+                files,
+            } => OfMessage::TakeIn {
+                id,
+                brought,
+                record,
+                files,
+            },
             Change::Keep { id, record } => OfMessage::Keep(id, record),
             Change::Bare { id, record } => OfMessage::Bare(id, record),
             Change::Forget { id } => OfMessage::Forget(id),
@@ -500,7 +634,7 @@ impl Doing {
     /// The record says by now that it may have left.
     fn wants_to_send(&mut self, request: Request, now: Now) {
         let key = ComputerKey::from(request.computer.as_str());
-        if request.operation == chat_outbox::ENQUEUE {
+        if matches!(request.operation, ENQUEUE | RETRY_UNSENT) {
             let bytes = chat_outbox::request_body_bytes(request.operation, request.params.len());
             let max_bytes = self.posts.request_limit(Some(&key), request.operation);
             if bytes > max_bytes {
@@ -527,19 +661,44 @@ impl Doing {
             };
             self.tell_changes(event, None, now);
         } else if self.here.contains(&computer) {
-            self.ticket_goes(ticket, now);
+            self.ticket_is_granted(ticket, now);
         } else {
             self.ticket_did_not_go(ticket, now);
         }
     }
 
-    pub(super) fn ticket_goes(&mut self, ticket: Ticket, now: Now) {
+    pub(super) fn ticket_is_granted(&mut self, ticket: Ticket, now: Now) {
+        if self.posts.requests.get(&ticket).is_some_and(is_retry) {
+            self.posts.granted_retries.push(ticket);
+        } else {
+            self.ticket_goes(ticket, now);
+        }
+    }
+
+    pub fn has_granted_retries(&self) -> bool {
+        !self.posts.granted_retries.is_empty()
+    }
+
+    pub fn dispatch_granted_retries(&mut self, now: Now) {
+        for ticket in std::mem::take(&mut self.posts.granted_retries) {
+            self.ticket_goes(ticket, now);
+        }
+    }
+
+    fn ticket_goes(&mut self, ticket: Ticket, now: Now) {
         if self.file_goes(ticket) || self.notes_go(ticket) || self.registration_goes(ticket, now) {
             return;
         }
         let Some(request) = self.posts.requests.get(&ticket) else {
             return;
         };
+        if !self.posts.outbox.may_dispatch(request, of_outbox(now)) {
+            return if is_retry(request) {
+                self.retry_ticket_not_offered(ticket, now)
+            } else {
+                self.ticket_did_not_go(ticket, now)
+            };
+        }
         let computer = ComputerKey::from(request.computer.as_str());
         let mut call = Call {
             service: request.service,
@@ -550,10 +709,12 @@ impl Doing {
             Door::Room(room) => Order::room(&room.room),
             Door::Chat(chat) => Order::chat(&chat.session),
         };
-        if let Some(message) = request.first_try.clone() {
+        if !is_retry(request)
+            && let Some(message) = request.first_try.clone()
+        {
             self.wake_for_first_try(&message, &computer);
         }
-        if call.operation == chat_outbox::ENQUEUE
+        if call.operation == ENQUEUE
             && !self.posts.wakes_sleeping.contains(&computer)
             && call.params.contains("\"ageMs\":")
         {
@@ -566,6 +727,13 @@ impl Doing {
         self.sends_a_ticket(ticket, computer, sequence, call, None, POST);
     }
 
+    fn retry_ticket_not_offered(&mut self, ticket: Ticket, now: Now) {
+        if let Some(request) = self.posts.requests.remove(&ticket) {
+            let outcome = Outcome::DidNotRun(NotRun::NotOffered);
+            self.tell_outbox(Event::Ended(request.number, outcome), now);
+        }
+    }
+
     pub(super) fn ticket_did_not_go(&mut self, ticket: Ticket, now: Now) {
         if self.file_did_not_go(ticket, now)
             || self.notes_did_not_go(ticket, now)
@@ -574,12 +742,15 @@ impl Doing {
             return;
         }
         if let Some(request) = self.posts.requests.remove(&ticket) {
+            self.posts
+                .granted_retries
+                .retain(|granted| *granted != ticket);
             let gone = Outcome::DidNotRun(NotRun::NoConnection);
             self.tell_outbox(Event::Ended(request.number, gone), now);
         }
     }
 
-    /// The outbox decides about the message, `phone_files` about the file, or `phone_notes` about the set.
+    /// The outbox decides about the message, `chat_files` about the file, or `phone_notes` about the set.
     pub(super) fn ticket_ended(&mut self, ticket: Ticket, end: ChangeEnd, now: Now) {
         let end = self.file_ended(ticket, end, now);
         let end = end.and_then(|end| self.notes_ended(ticket, end, now));
@@ -594,7 +765,7 @@ impl Doing {
     }
 
     fn outcome_of_a_post(&mut self, request: &Request, end: ChangeEnd) -> Outcome {
-        if request.operation == chat_outbox::ENQUEUE
+        if matches!(request.operation, ENQUEUE | RETRY_UNSENT)
             && let ChangeEnd::Ran(phone_changes::Answer::Refused {
                 code,
                 detail,
@@ -637,9 +808,23 @@ impl Doing {
         if standing != Standing::Here {
             self.posts.wakes_sleeping.remove(computer);
         }
+        self.posts
+            .retry_offers
+            .retain(|(at, _)| at.computer.as_str() != computer.as_str());
         let computer = ComputerId::new(computer.as_str());
         self.tell_outbox(Event::Computer(computer.clone(), standing), now);
-        self.tell_files(phone_files::Event::Computer(computer, standing), now);
+        if standing != Standing::Here {
+            while let Some(place) = self.posts.granted_retries.iter().position(|ticket| {
+                self.posts
+                    .requests
+                    .get(ticket)
+                    .is_some_and(|request| request.computer == computer)
+            }) {
+                let ticket = self.posts.granted_retries.remove(place);
+                self.retry_ticket_not_offered(ticket, now);
+            }
+        }
+        self.tell_files(chat_files::Event::Computer(computer, standing), now);
     }
 
     pub fn knows_server_wake_on(&mut self, number: u32, wakes: bool, now: Now) {

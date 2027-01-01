@@ -685,7 +685,7 @@ fn whatever_happens_each_recorded_answer_has_the_photos_that_the_person_saw() {
     // Each of these comes up in at least ten of the 80 worlds, so that another order of the random steps can't take it away. What is
     // rarer needs a situation of its own here, or the world of another crate that asks for it.
     println!("{seen:#?}");
-    // That an upload has expired or is unknown on the way is said too rarely here to be asked for. The world of `phone-files` asks for
+    // That an upload has expired or is unknown on the way is said too rarely here to be asked for. The world of `chat-files` asks for
     // both.
     for what in [
         "photos on their way",

@@ -19,6 +19,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.StrokeCap
@@ -34,6 +35,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
 import kotlin.math.roundToInt
@@ -183,6 +185,46 @@ fun PackageWords(of: PackageSign, title: Words, by: Publisher?, id: Words? = nul
             for (words in summary) Box(Modifier.padding(top = 3.dp)) { Paragraph(words, Letters.Small, Tone.Soft) }
         }
     }
+}
+
+/** What is new in one version, each change a point of its own. Without a [version] they're all about the one in the heading. */
+@Immutable
+data class NewIn(val version: Words?, val changes: List<Revealed>)
+
+/**
+ * A publisher's own list of what is new. It's drawn as plain text, with its author beside the heading, so that nobody takes it for something that a
+ * computer has found out.
+ *
+ * @param of the package, when more than one stands on the page.
+ * @param note small words below the list: "Earlier changes may be missing."
+ */
+@Composable
+fun NewsCard(title: Words, by: Words, versions: List<NewIn>, of: Words? = null, note: Words? = null) = Card {
+    val look = colors
+    if (of != null) Text(of, TextLook.second, look.soft, Modifier.padding(bottom = 3.dp))
+    WordsAndEnd(
+        words = { Text(title, TextLook.cardTitle, look.ink, Modifier.semantics { heading() }) },
+        end = { Text(by, TextLook.toolDetail, look.soft) },
+    )
+    val line = look.hairline
+    // As high as the first line of the words, whatever their size is, so that the dot stands in its middle.
+    val high = with(LocalDensity.current) { LocalLook.current.style(TextLook.second).lineHeight.toDp() }
+    Column(
+        Modifier.padding(top = 8.dp).fillMaxWidth().drawBehind {
+            val wide = 2.dp.toPx()
+            drawRect(line, Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - wide else 0f, 0f), Size(wide, size.height))
+        }.padding(start = 12.dp),
+        Arrangement.spacedBy(8.dp),
+    ) {
+        for (one in versions) Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            if (one.version != null) Text(one.version, TextLook.label, look.soft)
+            for (change in one.changes) Row(horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+                Box(Modifier.size(4.dp, high), Alignment.Center) { Spacer(Modifier.size(4.dp).drawBehind { drawCircle(look.soft) }) }
+                Box(Modifier.weight(1f)) { Paragraph(change, Letters.Second) }
+            }
+        }
+    }
+    if (note != null) Text(note, TextLook.toolDetail, look.soft, Modifier.padding(top = 9.dp))
 }
 
 /** A Fonso in [FonsoChips]. */

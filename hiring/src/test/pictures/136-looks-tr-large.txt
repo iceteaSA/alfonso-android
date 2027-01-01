@@ -1,0 +1,20 @@
+button “Geri”  14,38 44x44
+heading “Görünüm”  136.7,47.7 86.3x24.3
+    136.7,47.7 86.3x24.3 Görünüm
+picture “Örgü oyuncaklar”  106,92 148x148
+button “Yabani”, not chosen  16,252 160x147.3
+    58.3,338.3 75.3x34.7 Yabani
+button “Yabani++”, not chosen  184,252 160x147.3
+    212,338.3 104x34.7 Yabani++
+button “Filizler”, not chosen  16,407.3 160x147.3
+    60.3,493.7 71.7x34.7 Filizler
+button “Piksel yaratıklar”, not chosen  184,407.3 160x147.3
+    189,476.3 150x69.3 in 2 lines Piksel yaratıklar
+button “Örgü oyuncaklar”, chosen  16,562.7 160x147.3
+    21,631.7 150x69.3 in 2 lines Örgü oyuncaklar
+button “Küçük robotlar”, not chosen  184,562.7 160x147.3
+    189,631.7 150x69.3 in 2 lines Küçük robotlar
+button “Çizim kafalar”, not chosen  16,718 160x102
+    23.3,804.3 145.7x34.7 Çizim kafalar
+button “Katlanmış kâğıt”, not chosen  184,718 160x102
+    189,787 150x69.3 in 2 lines Katlanmış kâğıt

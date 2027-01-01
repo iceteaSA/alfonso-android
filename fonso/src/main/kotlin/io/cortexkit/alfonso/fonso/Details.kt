@@ -86,7 +86,12 @@ import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.ClosedCard
 import io.cortexkit.alfonso.ui.things.LocalOffers
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.TroubleCopyDetails
+import io.cortexkit.alfonso.ui.things.TroubleLines
+import io.cortexkit.alfonso.ui.things.TroubleLook
 import io.cortexkit.alfonso.ui.things.WaitsCard
+import io.cortexkit.alfonso.ui.things.say as sayShared
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.Clock
@@ -143,6 +148,7 @@ fun DetailsScreen(
     fonso: FonsoId, name: String?, details: Details?, shells: ShellsPage?, room: RoomInFrame, head: @Composable () -> Unit, does: (OnDetails) -> Unit,
     doesShells: (OnShells) -> Unit, goes: (ToDetails) -> Unit, opensShells: (Boolean) -> Unit, canShowRun: Boolean = true, computer: ComputerKey? = null,
     wantsShells: Boolean = false, worker: WorkerPage? = null, doesWorker: (OnWorker) -> Unit = {}, workReady: Boolean = true,
+    causeActions: TroubleActions? = null,
 ) {
     // It's the same one for all Fonsos: whoever compares their work wants to see the work of the next one, too.
     var tab by rememberSaveable { mutableStateOf(Shows.Work) }
@@ -181,7 +187,7 @@ fun DetailsScreen(
     }
     if (workReady) details?.facts?.card?.let { card ->
         val controls = worker?.takeIf { it.about.fonso == fonso && it.about.work == card.row.key }
-        OneWork(card, name, canShowRun, does, goes, controls, doesWorker)
+        OneWork(card, name, canShowRun, does, goes, controls, doesWorker, causeActions)
     }
     shells?.shell?.let { if (now == Shows.Shells) ShellSheet(it, shells, details?.work.orEmpty(), name, doesShells) }
 }
@@ -191,7 +197,7 @@ private fun TheTabs(on: Shows, hasShells: Boolean, details: Details?, shells: Sh
     Shows.entries.filter { it != Shows.Shells || hasShells }.map { one ->
         val name = say(one.tab?.let(DetailsWords::tab) ?: Sentence(R.string.shells_tab, null, emptyList()))
         val count = when (one) {
-            Shows.Work -> details?.facts?.work?.runs
+            Shows.Work -> details?.facts?.work?.active
             Shows.Asks -> details?.open?.size?.toLong()
             Shows.Timeline -> null
             Shows.Shells -> shells?.list?.runs
@@ -211,15 +217,22 @@ private fun PageScope.work(details: Details, clock: Clock, reads: ((Transcript) 
         Chips(
             kinds.mapIndexed { at, kind ->
                 val name = say(DetailsWords.choice(kind))
-                facts.kinds.getOrNull(at - 1)?.running?.takeIf { it > 0 }?.let { name + own(it.toString()) } ?: name
+                facts.kinds.getOrNull(at - 1)?.active?.takeIf { it > 0 }?.let { name + own(it.toString()) } ?: name
             },
             setOf(kinds.indexOf(facts.chosen)), { does(OnDetails.Choose(kinds[it])) }, isFilter = true,
         )
     }
-    for (part in listOf(WorkPart.Running, WorkPart.Paused)) {
+    for (part in WorkPart.entries) {
+        val heading = DetailsWords.part(part) ?: continue
         val lines = details.work.filter { it.part == part }
         if (lines.isEmpty()) continue
-        DetailsWords.part(part)?.let { section(say(it), if (part == WorkPart.Running) facts.runningCount else facts.pausedCount) }
+        val count = when (part) {
+            WorkPart.Running -> facts.runningCount
+            WorkPart.Waiting -> facts.waitingCount
+            WorkPart.Paused -> facts.pausedCount
+            WorkPart.Other -> null
+        }
+        item("work section $part", "section") { Section(say(heading), count) }
         rowsCard(lines, { it.key.toString() }) { OfWork(it.row, reads, does) }
     }
     byDay(details.work.filter { it.part == WorkPart.Other }, "work", clock, { it.row.day }) { lines -> rowsCard(lines, { it.key.toString() }) { OfWork(it.row, reads, does) } }
@@ -288,11 +301,17 @@ private fun OfWork(row: WorkRow, reads: ((Transcript) -> Unit)?, does: (OnDetail
         if (row.doing == Doing.Running && time != null) time else Timed(doing.words.then(time?.words), earliest(doing.changesAt, time?.changesAt))
     }
     val isDone = row.doing == Doing.Ended(How.Done)
+    val wait = row.launchWait
+    val supporting = wait?.reasons?.map { sayShared(it) }.orEmpty()
+    val retry = wait?.nextTry?.let { timed { now -> DetailsWords.nextTry(it, now, clock) } }
+    val standing = if (wait == null) row.doing.shown() else Stands.Waits
     JobRow(
-        row.key.kind.sign, row.title?.let { own(it.text) } ?: say(DetailsWords.kind(row.key.kind)), if (isDone || said == null) null else Standing(row.doing.shown(), said),
+        row.key.kind.sign, row.title?.let { own(it.text) } ?: say(DetailsWords.kind(row.key.kind)), if (isDone || said == null) null else Standing(standing, said),
         { does(OnDetails.Card(row.key)) }, aside = if (isDone) said else null, badge = if (row.doing is Doing.Ended) null else row.model?.let { own(it.name) },
         over = DetailsWords.of(row)?.let { say(it) }, value = row.score?.let { say(DetailsWords.points(it)) }, below = row.below.toInt(),
-        standingLines = if (row.failure == null) Int.MAX_VALUE else 1,
+        // The computer's prose can be arbitrarily long. A sentence of our own must fit in full.
+        standingLines = if (row.trouble != null || row.failure == null) Int.MAX_VALUE else 1,
+        supporting = if (retry == null) supporting else supporting + retry,
     )
     val live = row.transcript?.takeIf { row.doing == Doing.Running }
     if (live != null && reads != null) Box(Modifier.padding(start = (62 + 20 * row.below.toInt()).dp, end = 16.dp, bottom = 10.dp)) {
@@ -316,9 +335,10 @@ private fun Doing.shown(): Stands = when (this) {
 @Composable
 private fun OneWork(
     card: WorkCard, fonso: String?, canShowRun: Boolean, does: (OnDetails) -> Unit, goes: (ToDetails) -> Unit,
-    worker: WorkerPage?, doesWorker: (OnWorker) -> Unit,
+    worker: WorkerPage?, doesWorker: (OnWorker) -> Unit, causeActions: TroubleActions?,
 ) {
     val row = card.row
+    val trouble = row.trouble
     val closes = { does(OnDetails.Card(null)) }
     val kind = say(DetailsWords.kind(row.key.kind))
     val clock = clock()
@@ -351,12 +371,14 @@ private fun OneWork(
                 val time = DetailsWords.time(since, now)
                 Timed(start.words.then(time?.words), earliest(start.changesAt, time?.changesAt))
             }?.let { Line(say(R.string.worker_since), it, tone = Tone.Ink) }
-            row.failure?.text?.takeIf { it.isNotBlank() }?.let { reason ->
+            if (trouble != null) TroubleLines(trouble, causeActions, TroubleLook.Work)
+            else row.failure?.text?.takeIf { it.isNotBlank() }?.let { reason ->
                 SelectionContainer { Row(own(reason), tone = Tone.Soft) }
             }
             val controlState = worker?.controls?.state
             if (controlState == null || controlState == WorkerState.Paused || controlState == WorkerState.Unknown) {
-                (row.doing as? Doing.Paused)?.reason?.let { Row(own(it.text), tone = Tone.Soft) }
+                // Somebody's own words. Without a label nobody could tell what they are about.
+                (row.doing as? Doing.Paused)?.reason?.let { Line(say(R.string.quotas_why), own(it.text), tone = Tone.Ink) }
             }
             if (took != null) timed { now -> DetailsWords.tookFromTo(took, now, clock) }?.let { Line(say(R.string.work_took), it, tone = Tone.Ink) }
             DetailsWords.model(row.model, card.effort)?.let { Line(say(R.string.model_label), say(it), tone = Tone.Ink) }
@@ -376,6 +398,10 @@ private fun OneWork(
         if (request is WholeRequest.Words) Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp)) { Paragraph(own(request.words.text), Letters.Second, Tone.Ink) }
         else DetailsWords.request(request)?.let { Paragraphs(listOf(say(it))) }
         worker?.let { WorkerNotice(it, fonso) }
+        // The link's touch target needs room at the end of the scroll, above the sheet's pinned buttons.
+        if (trouble?.details != null && causeActions != null) {
+            Box(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 12.dp)) { TroubleCopyDetails(trouble, causeActions) }
+        }
     }
     worker?.controls?.question?.let { StopWorker(it, fonso, doesWorker) }
 }

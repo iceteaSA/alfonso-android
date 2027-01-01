@@ -1,0 +1,7 @@
+sheet “It isn’t known whether Anna’s laptop was removed”  0,581 360x239
+heading “It isn’t known whether Anna’s laptop was removed”  22,607 316x50
+    22,607 316x50 in 2 lines It isn’t known whether Anna’s laptop was removed
+text “Your account didn’t answer. Try again: it can’t be removed twice.”  22,664 316x44
+    22,664 316x44 in 2 lines Your account didn’t answer. Try again: it can’t be removed twice.
+button “Try again”, can't be pressed, under way  16,724 328x52
+    146.3,739.7 67.3x21 Try again

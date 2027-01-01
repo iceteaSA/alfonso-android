@@ -13,9 +13,10 @@ public final class InMakeupTapVariant {
   public static final int Skill = 5;
   public static final int Plugin = 6;
   public static final int Ability = 7;
-  public static final int Pick = 8;
+  public static final int AbilityChanges = 8;
+  public static final int Pick = 9;
 
-  public static final String[] names = { "Tool", "Way", "ServedBy", "Single", "Flow", "Skill", "Plugin", "Ability", "Pick", };
+  public static final String[] names = { "Tool", "Way", "ServedBy", "Single", "Flow", "Skill", "Plugin", "Ability", "AbilityChanges", "Pick", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Written by scripts/app-texts.py import. A change belongs into the translation that it was made of. -->
+<!-- Lint's list of German misspellings has "seit dem", which is right before a noun. And French says "one" also of zero, but nothing happens every 0 hours. -->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="ImpliedQuantity,Typos">
+    <string name="page_page">Sayfa</string>
+    <string name="page_source">Kaynak</string>
+    <string name="page_more">Diğer işlemler</string>
+    <string name="page_leave">Kapat</string>
+    <string name="page_share">Paylaş</string>
+    <string name="page_save">Kaydet</string>
+    <string name="page_demo">Bu bir demo. Hiçbir şey bu telefondan dışarı çıkmaz.</string>
+    <string name="page_demo_leave">Çık</string>
+    <string name="page_preparing">Sayfa %1$s bilgisayarında hazırlanıyor</string>
+    <string name="page_cannot_show">Bu sayfa gösterilemiyor.</string>
+    <string name="page_not_prepared">Bu sayfa hazırlanamadı.</string>
+    <string name="page_no_answer">Sayfa yanıt vermiyor.</string>
+    <string name="page_stop">Durdur</string>
+    <string name="page_stopped">Sayfa durdu.</string>
+    <string name="page_stopped_do">Sayfayı görmek için yeniden deneyin.</string>
+    <string name="page_try_again">Yeniden dene</string>
+    <string name="page_lighter">3B ve WebAssembly kapalı</string>
+    <string name="page_not_apart">Bu telefon bir sayfanın betiklerini diğer sayfalarınkinden ayrı tutamıyor, bu yüzden betikler kapalı.</string>
+    <string name="page_old">Bu telefonda web sayfalarını gösteren Android bileşeni eski, bu yüzden sayfanın betikleri kapalı. Google Play’de “Android Sistem Web Görünümü” uygulamasını güncelleyin.</string>
+    <string name="page_run_fully">Tam çalıştır</string>
+    <string name="page_run_ask">Bu sayfa tam çalıştırılsın mı?</string>
+    <string name="page_run_risk">Bu seçenek 3B grafikleri, WebAssembly teknolojisini ve daha hızlı betikleri açar. Telefonlara saldırmak için en sık tarayıcının bu özellikleri kullanılır. Yalnızca güvendiğiniz sayfaları tam çalıştırın.</string>
+    <string name="page_run_remembered">Telefon seçiminizi bu sayfa için hatırlar. Sayfa değişirse yeniden izin ister.</string>
+    <string name="page_address_ask">Bu adres tarayıcınızda açılsın mı?</string>
+    <string name="page_address_note">Bu adresi sayfa açmak istedi. Tarayıcınız adresi açarken mevcut oturumlarınızı kullanır.</string>
+    <string name="page_cancel">Vazgeç</string>
+    <string name="page_open">Aç</string>
+</resources>

@@ -3,5 +3,5 @@ heading “Pairing with home-pc”  22,68 316x90
 text “Getting this phone ready…, It makes a key, so that home-pc can check that this is the real Alfonso app.”, is said when it changes  22,288 316x244
     22,328 316x92 in 2 lines Getting this phone ready…
     22,428 316x104 in 3 lines It makes a key, so that home-pc can check that this is the real Alfonso app.
-button “Cancel”  16,728 328x52
-    137,735.7 86x37 Cancel
+button “Cancel”  16,713 328x67
+    137,728 86x37 Cancel

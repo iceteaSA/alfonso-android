@@ -3,11 +3,11 @@ heading “handout.docx, home-pc · 48 KB”  50,38 127x48.3
     50,62.3 124.3x24 home-pc · 48 KB
 button “Share”  252,40.3 44x44
 button “Close”  302,40.3 44x44
-heading “handout.docx”  73.7,337 212.7x47.3
-    73.7,337 212.7x47.3 handout.docx
-text “Alfonso doesn’t show this kind of file. Another app on your phone can.”  32,392.3 296x119
-    32,392.3 296x119 in 3 lines Alfonso doesn’t show this kind of file. Another app on your phone can.
-button “Open with…”  16,666 328x52
-    107,673.7 146.3x37 Open with…
-button “Share”  16,728 328x52
-    143.3,735.7 73.3x37 Share
+heading “handout.docx”  73.7,322 212.7x47.3
+    73.7,322 212.7x47.3 handout.docx
+text “Alfonso doesn’t show this kind of file. Another app on your phone can.”  32,377.3 296x119
+    32,377.3 296x119 in 3 lines Alfonso doesn’t show this kind of file. Another app on your phone can.
+button “Open with…”  16,636 328x67
+    107,651 146.3x37 Open with…
+button “Share”  16,713 328x67
+    143.3,728 73.3x37 Share

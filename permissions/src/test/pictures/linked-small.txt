@@ -1,0 +1,29 @@
+button “Back”  14,30 44x44
+heading “Juniper”  110.7,36 98.7x32
+    150.7,42.3 58.7x19.7 Juniper
+text “Harbour bot in harbour/website, Read, change, send, cancel and repeat test runs, studio”  64,98 139.3x120
+    64,98 139.3x42 in 2 lines Harbour bot in harbour/website
+    64,140 139.3x60 in 3 lines Read, change, send, cancel and repeat test runs
+    64,200 36.3x18 studio
+button “Revoke, Harbour bot in harbour/website, Revoke”  215.3,105 72.7x34
+    228.3,114 46.7x16.3 Revoke
+heading “These end with the bot’s access to the repository.”  64,228 224x36
+    64,228 224x36 in 2 lines These end with the bot’s access to the repository.
+text “Start test runs and releases”  64,270 139.3x44
+    64,270 139.3x44 in 2 lines Start test runs and releases
+button “Revoke, Start test runs and releases, Revoke”  215.3,275 72.7x34
+    228.3,284 46.7x16.3 Revoke
+text “Delete harmful comments from strangers”  64,324 139.3x66
+    64,324 139.3x66 in 3 lines Delete harmful comments from strangers
+button “Revoke, Delete harmful comments from strangers, Revoke”  215.3,340 72.7x34
+    228.3,349 46.7x16.3 Revoke
+text “Set labels on other people’s issues”  64,400 139.3x44
+    64,400 139.3x44 in 2 lines Set labels on other people’s issues
+button “Revoke, Set labels on other people’s issues, Revoke”  215.3,405 72.7x34
+    228.3,414 46.7x16.3 Revoke
+text “Harbour bot in harbour/library, Read, change, send, cancel and repeat test runs, studio”  32,490 171.3x100
+    32,490 171.3x42 in 2 lines Harbour bot in harbour/library
+    32,532 171.3x40 in 2 lines Read, change, send, cancel and repeat test runs
+    32,572 36.3x18 studio
+button “Revoke, Harbour bot in harbour/library, Revoke”  215.3,523 72.7x34
+    228.3,532 46.7x16.3 Revoke

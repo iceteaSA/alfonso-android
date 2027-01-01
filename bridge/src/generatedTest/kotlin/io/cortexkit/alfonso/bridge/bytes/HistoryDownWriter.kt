@@ -26,7 +26,7 @@ import io.cortexkit.alfonso.bridge.flat.InHistoryWhat as FlatInHistoryWhat
 import io.cortexkit.alfonso.bridge.flat.InHistoryWhatVariant as FlatInHistoryWhatVariant
 import io.cortexkit.alfonso.bridge.flat.InHistoryWho as FlatInHistoryWho
 import io.cortexkit.alfonso.bridge.flat.InHistoryWhoVariant as FlatInHistoryWhoVariant
-import io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed170InOrder as FlatPairOfTextAndMaybeListNamed170InOrder
+import io.cortexkit.alfonso.bridge.flat.PairOfTextAndMaybeListNamed215InOrder as FlatPairOfTextAndMaybeListNamed215InOrder
 import io.cortexkit.alfonso.bridge.history.Answer as AnswerOfHistory
 import io.cortexkit.alfonso.bridge.history.By as ByOfHistory
 import io.cortexkit.alfonso.bridge.history.Choices as ChoicesOfHistory
@@ -115,6 +115,13 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
             FlatInHistoryWho.startInHistoryWho(to)
             FlatInHistoryWho.addVariant(to, FlatInHistoryWhoVariant.Other)
             FlatInHistoryWho.addText(to, text)
+            FlatInHistoryWho.endInHistoryWho(to)
+        }
+        is WhoOfHistory.Part -> {
+            val partText = text(from.text)
+            FlatInHistoryWho.startInHistoryWho(to)
+            FlatInHistoryWho.addVariant(to, FlatInHistoryWhoVariant.Part)
+            FlatInHistoryWho.addPartText(to, partText)
             FlatInHistoryWho.endInHistoryWho(to)
         }
         WhoOfHistory.NotNamed -> {
@@ -231,7 +238,7 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
 
     fun inHistoryEntryWording(from: EntryWordingOfHistory): Int {
         val language = text(from.language)
-        val texts = places(from.texts) { pairOfTextAndMaybeListNamed170InOrder(it) }
+        val texts = places(from.texts) { pairOfTextAndMaybeListNamed215InOrder(it) }
         FlatInHistoryEntryWording.startInHistoryEntryWording(to)
         FlatInHistoryEntryWording.addLanguage(to, language)
         FlatInHistoryEntryWording.addTexts(to, texts)
@@ -419,12 +426,12 @@ internal class HistoryDownWriter(private val all: DownWriter, to: FlatBufferBuil
         return FlatInHistoryQuestion.endInHistoryQuestion(to)
     }
 
-    private fun pairOfTextAndMaybeListNamed170InOrder(from: Pair<String, List<ParagraphOfCauses>?>): Int {
+    private fun pairOfTextAndMaybeListNamed215InOrder(from: Pair<String, List<ParagraphOfCauses>?>): Int {
         val first = text(from.first)
         val second = from.second?.let { places(it, evenIfEmpty = true) { all.causes.inCausesParagraph(it) } } ?: 0
-        FlatPairOfTextAndMaybeListNamed170InOrder.startPairOfTextAndMaybeListNamed170InOrder(to)
-        FlatPairOfTextAndMaybeListNamed170InOrder.addFirst(to, first)
-        FlatPairOfTextAndMaybeListNamed170InOrder.addSecond(to, second)
-        return FlatPairOfTextAndMaybeListNamed170InOrder.endPairOfTextAndMaybeListNamed170InOrder(to)
+        FlatPairOfTextAndMaybeListNamed215InOrder.startPairOfTextAndMaybeListNamed215InOrder(to)
+        FlatPairOfTextAndMaybeListNamed215InOrder.addFirst(to, first)
+        FlatPairOfTextAndMaybeListNamed215InOrder.addSecond(to, second)
+        return FlatPairOfTextAndMaybeListNamed215InOrder.endPairOfTextAndMaybeListNamed215InOrder(to)
     }
 }

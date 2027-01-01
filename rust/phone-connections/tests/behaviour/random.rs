@@ -299,6 +299,13 @@ impl World {
                     self.answers.push((ask, came));
                 }
                 Order::Change(call) => self.goes_out(call),
+                Order::Prepare(_)
+                | Order::Forget(_)
+                | Order::Sign(..)
+                | Order::SignByTap { .. }
+                | Order::EndSign(_)
+                | Order::Wait(_)
+                | Order::Publish(_) => panic!("these computers are too old for that"),
                 Order::Remove { .. } | Order::OpenCard { .. } => panic!("nobody has tapped that"),
                 Order::Watch {
                     id,
@@ -561,7 +568,7 @@ impl World {
             4 if is_open => self.goes_to(Some(Front::Tools), random),
             5 if is_open => self.goes_to(Some(Front::History), random),
             _ => {
-                let rows = self.bench.all.list().rows;
+                let rows = self.bench.all.list(phone_causes::Language::English).rows;
                 if rows.is_empty() {
                     return;
                 }
@@ -791,7 +798,7 @@ impl World {
     }
 
     fn check_list(&self) {
-        let page = self.bench.all.list();
+        let page = self.bench.all.list(phone_causes::Language::English);
         let mut shown = page.rows.iter();
         for (at, (_, told)) in &self.told {
             let Some(told) = told else {

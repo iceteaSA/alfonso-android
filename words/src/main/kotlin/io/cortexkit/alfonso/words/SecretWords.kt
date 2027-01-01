@@ -37,6 +37,12 @@ import io.cortexkit.alfonso.bridge.secrets.Place
 import io.cortexkit.alfonso.bridge.secrets.PlaceKind
 import io.cortexkit.alfonso.bridge.secrets.PlaceTrouble
 import io.cortexkit.alfonso.bridge.secrets.Program
+import io.cortexkit.alfonso.bridge.secrets.ReportQuestion
+import io.cortexkit.alfonso.bridge.secrets.ReportState
+import io.cortexkit.alfonso.bridge.secrets.ReportedBy
+import io.cortexkit.alfonso.bridge.secrets.ReportedComputer
+import io.cortexkit.alfonso.bridge.secrets.ReportedRow
+import io.cortexkit.alfonso.bridge.secrets.ReportedScope
 import io.cortexkit.alfonso.bridge.secrets.RevokeQuestion
 import io.cortexkit.alfonso.bridge.secrets.Row
 import io.cortexkit.alfonso.bridge.secrets.RowState
@@ -47,7 +53,6 @@ import io.cortexkit.alfonso.bridge.secrets.SealedField
 import io.cortexkit.alfonso.bridge.secrets.SecretKind
 import io.cortexkit.alfonso.bridge.secrets.ServicePage
 import io.cortexkit.alfonso.bridge.secrets.Shown
-import io.cortexkit.alfonso.bridge.secrets.StillSaving
 import io.cortexkit.alfonso.bridge.secrets.TextTrouble
 import io.cortexkit.alfonso.bridge.secrets.Used
 import io.cortexkit.alfonso.bridge.secrets.ValueTrouble
@@ -134,7 +139,7 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     /** What stands in place of the cards. Null when there are some. @param search the words that the list was searched for. */
     fun empty(page: Page, shown: Shown, search: String): Sentence? {
-        if (shown.cards.isNotEmpty() || shown.sshKeys.isNotEmpty() || shown.elsewhere.isNotEmpty()) return null
+        if (shown.cards.isNotEmpty() || shown.sshKeys.isNotEmpty() || shown.elsewhere.isNotEmpty() || shown.reported.isNotEmpty()) return null
         if (shown.isEmpty) {
             val kept = page.kept as? Kept.At
             return if (kept == null || kept.everywhere) say(R.string.secrets_none) else say(R.string.secrets_none_on, called(kept.computer))
@@ -144,10 +149,6 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     /** How many rows can't be shown. Null when all are there. */
     fun unreadable(shown: Shown): Sentence? = if (shown.unreadable > 0) count(R.plurals.secrets_unreadable, shown.unreadable) else null
-
-    /** The line at the top for one that is still being saved. The reason stands below, if there's one. */
-    fun saving(saving: StillSaving): Heading =
-        Heading(say(R.string.secret_still_saving, plainOrMarked(saving.name), called(saving.computer)), saving.why?.let { why(it, saving.computer, waits = true) })
 
     // ---- One secret ----
 
@@ -258,25 +259,27 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
 
     /** "Until revoked · Last used 2 hours ago", or "Version 2 · GET only" for a flow. */
     fun details(row: Row, now: Long): Timed {
-        val lasts = when (row.lasts) {
-            Lasts.Once -> say(R.string.secret_once)
-            Lasts.Hour -> say(R.string.secret_for_hour)
-            Lasts.Day -> say(R.string.secret_for_day)
-            Lasts.UntilRevoked -> say(R.string.secret_until_revoked)
-            Lasts.Version -> (row.holder as? Holder.Automation)?.let { say(R.string.flow_version, number(it.version)) } ?: say(R.string.lasts_installed)
-            Lasts.Other -> say(R.string.secret_lasts_other)
-        }
-        val ends = row.endsAt?.let { end ->
-            Spans.left(end, now, endsIn)?.takeIf { !row.hasEnded } ?: say(R.string.secret_ended).always()
-        }
+        val ends = row.endsAt?.let { ends(it, now, row.hasEnded) }
         val used = row.usedAt?.let { at ->
             Spans.passed(at, now, lastUsed) ?: Timed(say(R.string.secret_last_used_now), plus(at, MINUTE))
         }
-        val methods = row.methods.mapNotNull(::nameOf).reduceOrNull<Filling, Filling> { all, next -> words(R.string.list_comma, all, next) }
-            ?.let { say(R.string.secret_methods, it) }
-        val words = listOfNotNull(ends?.words, methods, used?.words).fold(lasts) { all, next -> all.then(next) }
+        val words = listOfNotNull(ends?.words, methods(row.methods), used?.words).fold(lasts(row.lasts, row.holder)) { all, next -> all.then(next) }
         return Timed(words, earliest(ends?.changesAt, used?.changesAt))
     }
+
+    private fun lasts(lasts: Lasts, holder: Holder): Sentence = when (lasts) {
+        Lasts.Once -> say(R.string.secret_once)
+        Lasts.Hour -> say(R.string.secret_for_hour)
+        Lasts.Day -> say(R.string.secret_for_day)
+        Lasts.UntilRevoked -> say(R.string.secret_until_revoked)
+        Lasts.Version -> (holder as? Holder.Automation)?.let { say(R.string.flow_version, number(it.version)) } ?: say(R.string.lasts_installed)
+        Lasts.Other -> say(R.string.secret_lasts_other)
+    }
+
+    private fun ends(at: Long, now: Long, hasEnded: Boolean = false): Timed = Spans.left(at, now, endsIn)?.takeIf { !hasEnded } ?: say(R.string.secret_ended).always()
+
+    private fun methods(methods: List<String>): Sentence? =
+        methods.mapNotNull(::nameOf).reduceOrNull<Filling, Filling> { all, next -> words(R.string.list_comma, all, next) }?.let { say(R.string.secret_methods, it) }
 
     private val endsIn = SpanForms(R.plurals.secret_ends_in_minutes, R.plurals.secret_ends_in_hours, R.plurals.secret_ends_in_days)
     private val lastUsed = SpanForms(R.plurals.secret_last_used_minutes, R.plurals.secret_last_used_hours, R.plurals.secret_last_used_days)
@@ -311,6 +314,62 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
             is RowState.NotRevoked -> return Heading(say(R.string.perm_not_revoked), why(state.why, computer(row.key.vault), null, waits = true))
             RowState.Other -> say(R.string.perm_state_other)
         }?.let { Heading(it) }
+    }
+
+    // ---- What other computers say that they allowed ----
+
+    /** The heading over what one computer reports. */
+    fun reportedBy(by: ReportedBy): Sentence = say(R.string.secret_reported_by, called(by.computer))
+
+    /** Below it: who says so, and why the computer of the page can't know it. */
+    fun reportedAbout(by: ReportedBy, page: Page): Sentence =
+        say(R.string.secret_reported_about, called(by.computer), named((page.kept as? Kept.At)?.computer).calledComputer())
+
+    fun revokesUnknown(): Sentence = say(R.string.secret_revokes_unknown)
+
+    fun name(at: At): Sentence = say(R.string.name_alone, called(at))
+
+    /** That this phone has no pairing with the computer that reports. Null when it has one. */
+    fun notPaired(by: ReportedBy): Sentence? = if (by.computer.member.paired == null) say(R.string.secret_unpaired_title) else null
+
+    /** "Sign-in · For an hour · Ends in 43 min", or "Version 2 · GET only". The same stands in the row and, when it's needed there, in the question. */
+    fun details(scope: ReportedScope, holder: Holder, now: Long): Timed {
+        val ends = scope.endsAt?.let { ends(it, now) }
+        // Two versions of an automation are two permissions, however long each of them lasts.
+        val version = (holder as? Holder.Automation)?.takeIf { scope.lasts != Lasts.Version }?.let { say(R.string.flow_version, number(it.version)) }
+        val all = listOfNotNull(
+            if (scope.signIn) say(R.string.sign_in_label) else null, program(scope.program), version, lasts(scope.lasts, holder), ends?.words, methods(scope.methods),
+            nameOf(scope.install)?.let { say(R.string.name_alone, it) },
+        )
+        return Timed(all.reduce { before, next -> before.then(next) }, ends?.changesAt)
+    }
+
+    /** What is known of ending it. Null when nobody has asked for that. None of these says that it has ended, because nobody here can know it. */
+    fun state(row: ReportedRow, by: ReportedComputer): Sentence? = when (row.state) {
+        ReportState.Reported -> null
+        ReportState.Asking -> say(R.string.perm_revoking)
+        ReportState.Started -> say(R.string.secret_reported_revoking, called(by))
+        ReportState.NotKnown -> say(R.string.perm_not_known)
+    }
+
+    fun title(question: ReportQuestion): Sentence = say(R.string.secret_revoke_ask, plainOrMarked(question.name))
+
+    /** Whom the yes asks, and what stays as it is. */
+    fun afterwards(question: ReportQuestion): List<Sentence> {
+        val on = called(question.computer)
+        val asks = when (val holder = question.holder) {
+            is Holder.Fonso -> say(if (holder.workers) R.string.secret_reported_ask_with_workers else R.string.secret_reported_ask, on, calledFonso(holder.id?.let(fonso)))
+            is Holder.Automation -> say(R.string.secret_reported_ask_flow, on, plainOrMarked(holder.id))
+            // The core asks nothing about a holder that it can't name.
+            is Holder.Worker, Holder.Other -> null
+        }
+        return listOfNotNull(asks, if (question.hasSameName) say(R.string.secret_reported_same_name, plainOrMarked(question.name), called(question.vault)) else null)
+    }
+
+    /** The mark of a paired computer is the one that it has everywhere in the app. Without one, the end of its fingerprint tells it from another. */
+    private fun called(by: ReportedComputer): Filling {
+        val paired = by.member.paired?.let(computer)
+        return calledComputerName(paired?.name ?: by.member.name, paired?.mark ?: by.mark)
     }
 
     /** What stands on the button for deleting, or in its place. */
@@ -365,9 +424,11 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
             Ended.NotConfirmedStillThere -> say(R.string.secret_still_there, on.calledComputer(), secret)
             Ended.NotKnown -> say(R.string.secret_not_known, secret)
             Ended.RevokedBefore -> say(R.string.secret_revoked_before, secret)
+            Ended.RevocationNotStarted -> say(R.string.secret_reported_not_started)
             Ended.NotSaved -> say(R.string.secret_not_saved, secret)
             Ended.DeletedSince -> say(R.string.secret_deleted_since, secret)
             is Ended.SavingRefused -> say(R.string.secret_saving_refused, secret, on.calledComputer(), because(what.why))
+            is Ended.LeftUnclear -> what.sentence.applicationSentence()
             is Ended.KeptOnOne -> kept(what.end, said.name, on)
             is Ended.SharedAgain -> kept(what.end, said.name, on)
         }
@@ -464,9 +525,8 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
         }
     }
 
-    /** "Delete with your fingerprint". While Android asks, it says that it waits. */
-    fun yes(question: DeleteQuestion, means: Means): Sentence =
-        if (question.isSigning) say(R.string.approval_verifying) else means.with(R.string.secret_delete_yes)
+    /** "Delete". While Android asks, it says that it waits. */
+    fun yes(question: DeleteQuestion): Sentence = say(if (question.isSigning) R.string.approval_verifying else R.string.secret_delete_yes)
 
     // ---- Adding one ----
 
@@ -485,6 +545,9 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
     fun hostExample(): Sentence = say(R.string.secret_host_example, Filling.Plain("api.example.com"), Filling.Plain("*.example.com"))
     fun pathExample(): Sentence = say(R.string.secret_path_example, Filling.Plain("/v1"))
     fun siteExample(): Line = Line.Own("https://example.com")
+
+    /** In the form in which a website stands on the page of its key. */
+    fun websiteExample(isLogin: Boolean): Line = Line.Own(if (isLogin) "example.com" else "api.example.com")
     fun linkHint(): Sentence = say(R.string.secret_link_hint, Filling.Plain("otpauth://totp/"))
 
     /** The example in the field for the name of a place. Null for the one that has none. */
@@ -625,7 +688,6 @@ class SecretWords(private val computer: (ComputerKey) -> PairedName?, private va
             if (saving.why == Why.NoAnswer) say(R.string.secret_why_no_answer_again, called(at)) else why(saving.why, at, kind, waits = true),
             if (saving.why is Why.SyncDisabled) null else say(if (kind.isNoKey) R.string.secret_try_again_text_no_key else R.string.secret_try_again_text),
         )
-        Saving.StartingOver -> Heading(say(R.string.secret_starting_over))
     }
 
     // ---- The key that a flow waits for ----

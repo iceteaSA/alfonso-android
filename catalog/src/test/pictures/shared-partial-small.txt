@@ -1,0 +1,30 @@
+button “Back”  14,30 44x44
+heading “Catalog”  130.7,42 58.7x19.7
+    130.7,42 58.7x19.7 Catalog
+field “Search the catalog, ”  16,84 288x48
+    16,84 113.3x21 
+    60,96.7 132.3x23 Search the catalog
+text “Automatic package updates, Setting unavailable”  16,142 288x63
+    32,154 201.7x21 Automatic package updates
+    32,175 109.7x18 Setting unavailable
+text “Applies to all computers. Updates can install 24 hours after publication.”  32,217 256x36
+    32,217 256x36 in 2 lines Applies to all computers. Updates can install 24 hours after publication.
+text “CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.”  32,261 256x54
+    32,261 256x54 in 3 lines CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.
+one of several “All”, not chosen  16,346 48x34
+    32,353.3 16x19.3 All
+one of several “Plugins”, chosen  71,346 71.3x34
+    84,353.3 45.3x19.3 Plugins
+one of several “Skills”, not chosen  149.3,346 57.3x34
+    162.3,353.3 31.3x19.3 Skills
+one of several “Automations”, not chosen  213.7,346 106.3x34
+    226.7,353.3 82x19.3 Automations
+heading “Find a plugin, FIND A PLUGIN”  22,407 104.3x18
+    22,407 104.3x18 FIND A PLUGIN
+button “Other, @cortexkit/plugin-browse-counted, @cortexkit/plugin-browse-mcp”  16,433 288x99
+    66,445 40x21 Other
+    66,466 197x54 in 3 lines @cortexkit/plugin-browse-counted, @cortexkit/plugin-browse-mcp
+text “studio doesn’t answer.”  24,544 129.7x18
+    24,544 129.7x18 studio doesn’t answer.
+button “Try again”  24,590 59x2
+    24,590 59x20 Try again

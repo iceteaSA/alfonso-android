@@ -42,6 +42,8 @@ data class Fonso(
      * Fonso has none, and one that is named in [FleetRow.leftOut] couldn't be read.
      */
     val row: FleetRow?,
+    /** The pause as shown in lists, if nothing that needs the person takes its place. */
+    val pause: PauseWords?,
     /**
      * The model of the next message to it. **Only for the Fonso whose chat is open,** because only the chat says it,
      * and `null` until that one has. As long as nothing about it has changed, it's the same piece.

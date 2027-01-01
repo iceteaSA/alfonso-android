@@ -1,0 +1,13 @@
+sheet ““Test Mac” bilgisayarlarınıza eklensin mi?”  0,64 360x756
+heading ““Test Mac” bilgisayarlarınıza eklensin mi?”  34,110 292x127
+    34,110 292x127 in 3 lines “Test Mac” bilgisayarlarınıza eklensin mi?
+text “Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.”, is said when it changes  34,244 292x201.7
+    34,244 292x201.7 in 5 lines Yalnızca bilgisayar sizinse ve onu şu anda kuruyorsanız. Yeni bilgisayar bu telefonla aynı ağda.
+heading “Birlikte çalışacağı cihazlar, BİRLİKTE ÇALIŞACAĞI CİHAZLAR”  22,481.7 316x67.3
+    22,481.7 316x67.3 in 2 lines BİRLİKTE ÇALIŞACAĞI CİHAZLAR
+text “mac-studio, şu anda açık”, is said when it changes  16,557 328x27
+    32,565 143.3x37 mac-studio
+button “Ekle, parmak iziyle, Ekle”, is said when it changes  16,632 328x67
+    167.7,647 53x37 Ekle
+button “Ekleme”, is said when it changes  16,709 328x67
+    134,724 92.3x37 Ekleme

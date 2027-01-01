@@ -15,9 +15,9 @@ text “Score, 9.4”  16,444.3 328x61
     291.7,457 36.3x35.3 9.4
 text “What Juniper asked for”  22,517.3 257.7x34.7
     22,517.3 257.7x34.7 What Juniper asked for
-text “Draw one map of the harbour walk for a handout on A5. Show the upper path and the lower loop in two colors that also differ in black and white. Mark the ramp at the lookout, the two benches and the ferry. /  / Keep the names of the streets as they are on the signs.”  22,562 316x100
+text “Draw one map of the harbour walk for a handout on A5. Show the upper path and the lower loop in two colors that also differ in black and white. Mark the ramp at the lookout, the two benches and the ferry. /  / Keep the names of the streets as they are on the signs.”  22,562 316x70
     22,562 316x448 in 12 lines Draw one map of the harbour walk for a handout on A5. Show the upper path and the lower loop in two colors that also differ in black and white. Mark the ramp at the lookout, the two benches and the ferry. /  / Keep the names of the streets as they are on the signs.
-button “Transcript”  16,662 328x52
-    115.7,669.7 129x37 Transcript
-button “Done”  16,724 328x52
-    147.7,731.7 65x37 Done
+button “Transcript”  16,632 328x67
+    115.7,647 129x37 Transcript
+button “Done”  16,709 328x67
+    147.7,724 65x37 Done

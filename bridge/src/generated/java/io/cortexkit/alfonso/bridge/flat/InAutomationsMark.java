@@ -27,25 +27,21 @@ public final class InAutomationsMark extends Table {
   public void __init(int _i, ByteBuffer _bb) { __reset(_i, _bb); }
   public InAutomationsMark __assign(int _i, ByteBuffer _bb) { __init(_i, _bb); return this; }
 
-  public long text() { int o = __offset(4); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
-  public long from() { int o = __offset(6); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
-  public long to() { int o = __offset(8); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public long from() { int o = __offset(4); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public long to() { int o = __offset(6); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createInAutomationsMark(FlatBufferBuilder builder,
-      long text,
       long from,
       long to) {
-    builder.startTable(3);
+    builder.startTable(2);
     InAutomationsMark.addTo(builder, to);
     InAutomationsMark.addFrom(builder, from);
-    InAutomationsMark.addText(builder, text);
     return InAutomationsMark.endInAutomationsMark(builder);
   }
 
-  public static void startInAutomationsMark(FlatBufferBuilder builder) { builder.startTable(3); }
-  public static void addText(FlatBufferBuilder builder, long text) { builder.addInt(0, (int) text, (int) 0L); }
-  public static void addFrom(FlatBufferBuilder builder, long from) { builder.addInt(1, (int) from, (int) 0L); }
-  public static void addTo(FlatBufferBuilder builder, long to) { builder.addInt(2, (int) to, (int) 0L); }
+  public static void startInAutomationsMark(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void addFrom(FlatBufferBuilder builder, long from) { builder.addInt(0, (int) from, (int) 0L); }
+  public static void addTo(FlatBufferBuilder builder, long to) { builder.addInt(1, (int) to, (int) 0L); }
   public static int endInAutomationsMark(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

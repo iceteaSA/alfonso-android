@@ -28,10 +28,10 @@ class ThingsTest : ScreenTest() {
 
     @Test
     fun things() = looks("things", displays) {
-        Page(own("Flows"), {}, say(R.string.page_back)) {
+        Page(own("Automations"), {}, say(R.string.page_back)) {
             item("search") {
                 val place = rememberMenuPlace()
-                SearchField(own("Search flows"), "", {}, 200) { Picker(own("All flows"), {}, place, sign = Sign.Filter, isHigh = true) }
+                SearchField(own("Search"), "", {}, 200) { Picker(own("All automations"), {}, place, sign = Sign.Filter, isHigh = true) }
             }
             item("group") {
                 ThingCard(
@@ -54,7 +54,7 @@ class ThingsTest : ScreenTest() {
             }
             item("failed") {
                 ThingCard(
-                    Found(own("The printer’s list"), listOf(4..10)), {}, Start.AFace(FaceOf(null), FaceSize.Small),
+                    Found(own("The printer’s list"), listOf(4..10)), {}, Start.AFace(FaceOf("moss.png"), FaceSize.Small),
                     standing = Standing(Stands.Wrong, own("Last run failed · Reaches Moss · last run failed 2h ago")), lines = listOf(CardLine(own("Version 3 is waiting for approval."), Tone.Amber)),
                 )
             }
@@ -86,7 +86,7 @@ class ThingsTest : ScreenTest() {
     @Test
     fun `a choice among the Fonsos`() = looks("menu-faces", listOf(Display.Light, Display.Large)) {
         val place = rememberMenuPlace()
-        Page(own("Flows"), {}, say(R.string.page_back)) { item("search") { SearchField(own("Search flows"), "", {}, 200) { Picker(own("Failed"), {}, place, sign = Sign.Filter, isHigh = true) } } }
+        Page(own("Automations"), {}, say(R.string.page_back)) { item("search") { SearchField(own("Search"), "", {}, 200) { Picker(own("Failed"), {}, place, sign = Sign.Filter, isHigh = true) } } }
         Menu(
             listOf(MenuItem(own("All")) {}, MenuItem(own("Failed"), isOn = true) {}, MenuItem(own("Every Fonso"), isOn = true, isApart = true) {}, MenuItem(own("Juniper"), face = FaceOf("juniper.png")) {}),
             place, {},
@@ -95,7 +95,7 @@ class ThingsTest : ScreenTest() {
 
     @Test
     fun `a sheet about one thing`() = looks("sheet-one", displays) {
-        Page(own("Flows"), {}, say(R.string.page_back)) {}
+        Page(own("Automations"), {}, say(R.string.page_back)) {}
         ListSheet({}, own("Remind Harbour tomorrow at 07:30"), { RoundButton(Sign.Close, say(R.string.page_close), {}) }, isAboutOne = true) {
             item("id") { Box(Modifier.padding(horizontal = 22.dp)) { StandingLine(Standing(Stands.Idle, own("Paused"))) } }
         }

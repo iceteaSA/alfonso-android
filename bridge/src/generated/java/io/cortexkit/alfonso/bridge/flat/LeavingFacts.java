@@ -33,22 +33,27 @@ public final class LeavingFacts extends Table {
   public io.cortexkit.alfonso.bridge.flat.WouldBeLost lost(io.cortexkit.alfonso.bridge.flat.WouldBeLost obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.LeavingStep step() { return step(new io.cortexkit.alfonso.bridge.flat.LeavingStep()); }
   public io.cortexkit.alfonso.bridge.flat.LeavingStep step(io.cortexkit.alfonso.bridge.flat.LeavingStep obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean hasAnyway() { return 0 != __offset(10); }
+  public long anyway() { int o = __offset(10); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createLeavingFacts(FlatBufferBuilder builder,
       int whatOffset,
       int lostOffset,
-      int stepOffset) {
-    builder.startTable(3);
+      int stepOffset,
+      long anyway) {
+    builder.startTable(4);
+    LeavingFacts.addAnyway(builder, anyway);
     LeavingFacts.addStep(builder, stepOffset);
     LeavingFacts.addLost(builder, lostOffset);
     LeavingFacts.addWhat(builder, whatOffset);
     return LeavingFacts.endLeavingFacts(builder);
   }
 
-  public static void startLeavingFacts(FlatBufferBuilder builder) { builder.startTable(3); }
+  public static void startLeavingFacts(FlatBufferBuilder builder) { builder.startTable(4); }
   public static void addWhat(FlatBufferBuilder builder, int whatOffset) { builder.addOffset(0, whatOffset, 0); }
   public static void addLost(FlatBufferBuilder builder, int lostOffset) { builder.addOffset(1, lostOffset, 0); }
   public static void addStep(FlatBufferBuilder builder, int stepOffset) { builder.addOffset(2, stepOffset, 0); }
+  public static void addAnyway(FlatBufferBuilder builder, long anyway) { builder.addLong(3, anyway, 0L); }
   public static int endLeavingFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // what

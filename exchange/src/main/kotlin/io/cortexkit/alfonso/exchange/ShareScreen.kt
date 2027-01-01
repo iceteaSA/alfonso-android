@@ -36,11 +36,10 @@ import io.cortexkit.alfonso.ui.StepSheet
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Wash
 import io.cortexkit.alfonso.ui.Words
-import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.say
 import io.cortexkit.alfonso.ui.things.fonso
 import io.cortexkit.alfonso.ui.things.shown
-import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.RoomWords
 import io.cortexkit.alfonso.words.ShareWords
@@ -231,21 +230,15 @@ private fun Afterwards(sent: SentShare?, choosing: Choosing) {
         val named = Target(to, null, null, null)
         val target = choosing.chosen.find { it.key == named.key } ?: named
         if (all.size == 1) {
-            val why = if (became is Became.Refused) whyNot(became, target) else null
+            val why = (became as? Became.Refused)?.why?.let { say(it) }
             val face = if (to is ShareTo.Fonso) (target.face ?: NO_FACE).shown() else null
             CameOf(face, Sign.Room, became.came, say(ShareWords.became(became, target.name)), why, whereItIs)
         } else {
-            val clock = clock()
-            TargetCard(target, timed { now -> ShareWords.row(became, to, target.name, target.computer, now, clock) }, End.HowItCame(became.came))
+            val words = (became as? Became.Refused)?.why?.let { say(it, ShareWords::notSent) } ?: ShareWords.row(became, target.name)?.let { say(it) }
+            TargetCard(target, words, End.HowItCame(became.came))
         }
     }
     if (all.size > 1 && whereItIs != null) Note(whereItIs)
-}
-
-@Composable
-private fun whyNot(became: Became.Refused, target: Target): Words? {
-    val clock = clock()
-    return timed { now -> ShareWords.why(became, target.to, target.name, target.computer, now, clock) }
 }
 
 private val Became.came get() = when (this) {

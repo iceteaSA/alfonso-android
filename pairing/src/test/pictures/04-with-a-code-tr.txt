@@ -1,0 +1,18 @@
+button “Ayarlar”  298,42 44x44
+heading “Bilgisayarınızı hazırlayın”  22,100 263.7x30
+    22,100 263.7x30 Bilgisayarınızı hazırlayın
+text “Alfonso, macOS, Windows veya Linux yüklü kendi bilgisayarınızda çalışır. Bilgisayarınızda cortexkit.io/install adresinden CortexKit yazılımını yükleyin.”  22,144 316x92
+    22,144 316x92 in 4 lines Alfonso, macOS, Windows veya Linux yüklü kendi bilgisayarınızda çalışır. Bilgisayarınızda cortexkit.io/install adresinden CortexKit yazılımını yükleyin.
+button “Bağlantıyı paylaş”  16,252 328x52
+    118.7,267.7 123x21 Bağlantıyı paylaş
+button “Bağlantıyı kopyala”  16,314 328x52
+    114,329.7 132.3x21 Bağlantıyı kopyala
+text “Yeni bilgisayarda Alfonso henüz kurulu değilse Alfonso’yu kurun. Kurulum sırasında bilgisayar tarayabileceğiniz bir kod ve aynı kodun 12 rakamlı hâlini gösterir. Alfonso zaten kuruluysa o bilgisayarda Alfonso’yu açıp “Bilgisayarlar” sayfasına gidin ve “Telefon ekle” düğmesine basın.”  22,384 316x161
+    22,384 316x161 in 7 lines Yeni bilgisayarda Alfonso henüz kurulu değilse Alfonso’yu kurun. Kurulum sırasında bilgisayar tarayabileceğiniz bir kod ve aynı kodun 12 rakamlı hâlini gösterir. Alfonso zaten kuruluysa o bilgisayarda Alfonso’yu açıp “Bilgisayarlar” sayfasına gidin ve “Telefon ekle” düğmesine basın.
+button “Kodu tara ya da yaz”  16,561 328x52
+    110,576.7 140.3x21 Kodu tara ya da yaz
+text “Bilgisayarınız bekleniyor, Bu sayfa kendiliğinden ilerleyecek.”  16,623 328x63
+    62,635 177x21 Bilgisayarınız bekleniyor
+    62,656 197.3x18 Bu sayfa kendiliğinden ilerleyecek.
+button “Oturumu kapat”  16,728 328x52
+    126.3,743.7 107.7x21 Oturumu kapat

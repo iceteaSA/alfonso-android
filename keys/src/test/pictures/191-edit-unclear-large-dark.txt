@@ -1,0 +1,19 @@
+button “Back”  14,38 44x44
+heading “Edit deploy-key”  108.7,47.7 142.7x24.3
+    108.7,47.7 142.7x24.3 Edit deploy-key
+heading “Websites, WEBSITES”  22,108 140x35.3
+    22,108 140x35.3 WEBSITES
+field “Websites, api.example.com”  18,151.3 326x61
+    18,151.3 214x37 api.example.com
+button “Remove, api.example.com, Remove”  32,213 120.7x46.3
+    45,221 94.7x30.3 Remove
+field “Websites, reports.example.com/v2”  18,264.3 326x98
+    18,264.3 298x74 in 2 lines reports.example.com/v2
+button “Remove, reports.example.com/v2, Remove”  32,363 120.7x46.3
+    45,371 94.7x30.3 Remove
+button “Add a website…”  16,414.3 328x61
+    32,426.3 197.3x37 Add a website…
+text “Fonsos ask before they use the key on a new website. Fonsos can’t use the key there any more. Other computers stop when they receive this change.”  24,487.3 312x208
+    24,487.3 312x208 in 6 lines Fonsos ask before they use the key on a new website. Fonsos can’t use the key there any more. Other computers stop when they receive this change.
+button “Save websites”  16,713 328x67
+    90,728 180x37 Save websites

@@ -9,7 +9,7 @@ use phone_store::{AlertStore, Handled, NewTicket, OpenKey};
 use serde_json::Value;
 
 use crate::inside::{Kind, Thing, event, expiry, thing};
-use crate::message::Message;
+use crate::message::{Message, ServerNotice};
 use crate::open::{Text, open, who_agrees};
 use crate::target::{Target, Ticket};
 use crate::words::{from_inside, from_outside, words_for};
@@ -48,12 +48,19 @@ pub(crate) fn decide(case: &Case<'_>) -> Answer {
 
 /// The fixed text for a message, when nothing is known but what stands outside, and the file can't be asked.
 pub(crate) fn fixed(message: &Message) -> Show {
-    let words = if message.is_server_notice {
-        (Fixed::Security, Group::Approvals)
-    } else {
-        from_outside(message.kind.as_deref())
+    let words = match message.server_notice {
+        Some(notice) => of_the_service(notice),
+        None => from_outside(message.kind.as_deref()),
     };
     fixed_show(message.tag(), words)
+}
+
+fn of_the_service(notice: ServerNotice) -> (Fixed, Group) {
+    let text = match notice {
+        ServerNotice::ComputerAdded => Fixed::ComputerAdded,
+        ServerNotice::Other => Fixed::Security,
+    };
+    (text, Group::Approvals)
 }
 
 fn fixed_show(tag: &str, (text, group): (Fixed, Group)) -> Show {
@@ -88,17 +95,21 @@ fn look(case: &Case<'_>, tells: &mut Option<Tells>) -> Answer {
     }
 
     // The push service itself has something about the account. It says only that. The page reads what it is.
-    if message.is_server_notice {
-        *tells = Some(Tells::Account);
+    if let Some(notice) = message.server_notice {
+        let (tell, target, kind) = match notice {
+            ServerNotice::ComputerAdded => (Tells::Additions, Target::Additions, "additions"),
+            ServerNotice::Other => (Tells::Account, Target::Account, "account"),
+        };
+        *tells = Some(tell);
         if case.is_there {
             return nothing(Why::IsThere(None));
         }
         let about = About {
-            kind: "account",
+            kind,
             computer: None,
-            target: Target::Account,
+            target,
         };
-        return case.fixed((Fixed::Security, Group::Approvals), &about, None);
+        return case.fixed(of_the_service(notice), &about, None);
     }
 
     // Only a paired computer's key opens it, and that key says which computer it was.
@@ -446,7 +457,7 @@ impl Case<'_> {
     fn ticket(&self, tag: &str, about: &About<'_>) -> Option<Ticket> {
         // A file that couldn't be opened a moment ago would cost the same time once more, and Android gives only a few
         // seconds. The notice of the service is the only one that comes here without having tried.
-        if !self.store.is_open() && !self.message.is_server_notice {
+        if !self.store.is_open() && self.message.server_notice.is_none() {
             return None;
         }
         let new = NewTicket {

@@ -10,6 +10,6 @@ text “Some approvals only count from a confirmed Alfonso app, such as running 
     32,328.3 296x261.3 in 7 lines Some approvals only count from a confirmed Alfonso app, such as running a command outside its sandbox. Run this on studio, then scan the code it shows:
 text “ck callosum pair --qr --attest 3f9c7b20a1d24e5f8a6b0c1d2e3fa1d2”  32,599.7 296x169.3
     32,599.7 276x149.3 in 4 lines ck callosum pair --qr --attest 3f9c7b20a1d24e5f8a6b0c1d2e3fa1d2
-button “Scan the code”  32,771.7 217.3x42.3
+button “Scan the code”  32,769.7 217.3x46.3
     71,777.7 165.3x30.3 Scan the code
-button “Copy”  32,819.7 111.3x0.3
+button “Copy”  32,817.7 111.3x2.3

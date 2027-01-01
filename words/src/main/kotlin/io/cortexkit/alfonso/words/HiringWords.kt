@@ -5,10 +5,8 @@ import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Asker
 import io.cortexkit.alfonso.bridge.features.ComputerOfPlaces
 import io.cortexkit.alfonso.bridge.features.HireOf
-import io.cortexkit.alfonso.bridge.features.HiringPage
 import io.cortexkit.alfonso.bridge.features.ProposalNow
 import io.cortexkit.alfonso.bridge.features.ReadNow
-import io.cortexkit.alfonso.bridge.hiring.AlsoOn
 import io.cortexkit.alfonso.bridge.hiring.CannotHire
 import io.cortexkit.alfonso.bridge.hiring.Change
 import io.cortexkit.alfonso.bridge.hiring.Delivery
@@ -19,6 +17,7 @@ import io.cortexkit.alfonso.bridge.hiring.FormPage
 import io.cortexkit.alfonso.bridge.hiring.From
 import io.cortexkit.alfonso.bridge.hiring.HirePage
 import io.cortexkit.alfonso.bridge.hiring.MadeOf
+import io.cortexkit.alfonso.bridge.hiring.InWorkspace
 import io.cortexkit.alfonso.bridge.hiring.Mark
 import io.cortexkit.alfonso.bridge.hiring.Model
 import io.cortexkit.alfonso.bridge.hiring.NotYet
@@ -27,13 +26,10 @@ import io.cortexkit.alfonso.bridge.hiring.PartKind
 import io.cortexkit.alfonso.bridge.hiring.PersonaChoice
 import io.cortexkit.alfonso.bridge.hiring.PersonaNow
 import io.cortexkit.alfonso.bridge.hiring.PersonaShown
-import io.cortexkit.alfonso.bridge.hiring.Place
 import io.cortexkit.alfonso.bridge.hiring.PlaceKind
-import io.cortexkit.alfonso.bridge.hiring.PlaceRow
 import io.cortexkit.alfonso.bridge.hiring.ProposalPage
 import io.cortexkit.alfonso.bridge.hiring.Proposed
 import io.cortexkit.alfonso.bridge.hiring.Reason
-import io.cortexkit.alfonso.bridge.hiring.ReportsTo
 import io.cortexkit.alfonso.bridge.hiring.Runner
 import io.cortexkit.alfonso.bridge.hiring.Said
 import io.cortexkit.alfonso.bridge.hiring.ToHire
@@ -41,7 +37,7 @@ import io.cortexkit.alfonso.bridge.hiring.ToRetire
 import io.cortexkit.alfonso.bridge.hiring.Written
 
 /**
- * The words for hiring a Fonso: a proposal to hire or retire one, and hiring from this phone (the places, the form, and
+ * The words for hiring a Fonso: a proposal to hire or retire one, and hiring from this phone (the form with its place, and
  * what became of a hire).
  *
  * @param head where a function has it: the name of the Fonso that proposes it.
@@ -241,36 +237,41 @@ object HiringWords {
         else -> say(R.string.hire_why_other)
     }
 
-    // ---- Hiring from this phone: the places ----
+    // ---- Hiring from this phone: where the new Fonso works ----
 
-    /** What a row of places is called: "Into Harbour walk · reports to Juniper", or "A workspace head for the Harbour workspace". */
-    fun placeTitle(place: Place): Sentence = when (val kind = place.kind) {
-        is PlaceKind.Project -> say(R.string.hire_into_project, placeName(place.name), calledFonso(kind.head.name))
-        is PlaceKind.Workspace -> say(R.string.hire_workspace_head_for, placeName(place.name))
+    /** What the row "Project" of the form has: the project's name, "All of Harbour" for the head of a workspace, or "Pick a project". */
+    fun projectNow(form: FormPage): Sentence {
+        val place = form.place ?: return say(R.string.hire_pick_project)
+        return when (place.kind) {
+            is PlaceKind.Project -> say(R.string.name_alone, calledProject(place.name))
+            is PlaceKind.Workspace -> say(R.string.hire_all_projects, calledWorkspace(place.name))
+            is PlaceKind.New -> say(R.string.budget_no_project)
+        }
     }
 
-    /** The subtitle under a place on the form: the title of the place for a project, "On the Harbour workspace" for a workspace. */
-    fun placeSubtitle(place: Place): Sentence = when (val kind = place.kind) {
-        is PlaceKind.Project -> placeTitle(place)
-        is PlaceKind.Workspace -> say(R.string.hire_on_workspace, placeName(place.name))
+    /** What the row "Workspace" has. Null when nobody knows to which one the project belongs. Then there's no such row. */
+    fun workspaceNow(workspace: InWorkspace?): Sentence? = when (workspace) {
+        null -> say(R.string.hire_pick_workspace)
+        InWorkspace.Unknown -> null
+        InWorkspace.Nowhere -> say(R.string.hire_no_workspace)
+        is InWorkspace.In -> say(R.string.name_alone, calledWorkspace(workspace.name))
     }
 
-    /** The small lines under a place on the list: the computer, the others that also have it, and what is missing. */
-    fun placeRowNote(row: PlaceRow): List<Sentence> = buildList {
-        add(say(R.string.approval_on, row.computerName.calledComputer()))
-        row.alsoOn.forEach { add(alsoOn(it)) }
-        if (!row.canBeChosen) add(say(R.string.hire_why_workspace_unset))
+    fun computerName(name: ComputerName?): Sentence = say(R.string.name_alone, name.calledComputer())
+
+    /** "It works in ~/harbour on Studio." Null without a place, and when nobody knows the folder. */
+    fun worksIn(form: FormPage): Sentence? {
+        val place = form.place ?: return null
+        val folders = listed(form.folders.distinct().mapNotNull(::folderOf))
+        return when {
+            folders != null -> say(R.string.hire_works_on, folders, form.computer.calledComputer())
+            place.hasOwnFolder -> say(R.string.hire_own_folder, form.computer.calledComputer())
+            else -> null
+        }
     }
 
-    /** The computers of a place share one line; the reason for a disabled row stands separately. */
-    fun placeComputers(row: PlaceRow): Sentence = row.alsoOn.fold(say(R.string.approval_on, row.computerName.calledComputer())) { line, other ->
-        say(R.string.parts, Filling.Words(line), Filling.Words(alsoOn(other)))
-    }
-
-    private fun alsoOn(also: AlsoOn): Sentence {
-        val name = ComputerName(also.name.orEmpty(), null).calledComputer()
-        return say(if (also.isAway) R.string.hire_also_on_away else R.string.hire_also_on, name)
-    }
+    /** In place of the rows of a list: nothing fits what is typed, or there's nothing at all. */
+    fun nothingThere(typed: String): Sentence = quoted(typed)?.let { say(R.string.hire_no_match, it) } ?: say(R.string.profile_no_places)
 
     /** Why the places of one computer are missing or it has no rows at all. Null when its places are here and it can hire. */
     fun computerPlaceNote(row: ComputerOfPlaces): Sentence? {
@@ -286,14 +287,9 @@ object HiringWords {
 
     // ---- The form ----
 
-    fun formTitle(form: FormPage): Sentence = when (val kind = form.place.kind) {
-        is PlaceKind.Project -> say(R.string.hire_a_fonso_title)
-        is PlaceKind.Workspace -> say(R.string.hire_workspace_head_title)
-    }
-
     /** The label of a field in which the person types. */
     fun field(field: Field): Sentence = when (field) {
-        Field.Purpose -> say(R.string.hire_in_charge)
+        Field.Purpose -> say(R.string.hire_charge_question)
         Field.Name -> say(R.string.hire_name)
     }
 
@@ -334,11 +330,15 @@ object HiringWords {
     /** The proposal's changes that still go with this form. They stand one by one as "Code search: off". */
     fun formChanges(form: FormPage): List<Sentence> = form.changes.map(::change)
 
-    /** Whom a workspace head reports to on the form: "You" or a Fonso. Null for a project, which has no such row. */
-    fun reportsToNow(reportsTo: ReportsTo?): Sentence? {
-        reportsTo ?: return null
-        val now = reportsTo.now ?: return say(R.string.talk_you)
-        return fonsoName(reportsTo.heads.find { it.fonso == now }?.name)
+    /** Whom the new Fonso reports to: "You", or a Fonso. Null while no place is picked, because the place says it. */
+    fun reportsToNow(form: FormPage): Sentence? = when (val kind = form.place?.kind) {
+        null -> null
+        is PlaceKind.Project -> kind.head?.let { fonsoName(it.name) } ?: say(R.string.talk_you)
+        is PlaceKind.New -> say(R.string.talk_you)
+        is PlaceKind.Workspace -> {
+            val now = form.reportsTo?.now
+            if (now == null) say(R.string.talk_you) else fonsoName(form.reportsTo?.heads?.find { it.fonso == now }?.name)
+        }
     }
 
     /** A Fonso in the choice of whom to report to. */
@@ -354,9 +354,6 @@ object HiringWords {
         val runner = form.runners.firstOrNull { it.isChosen }?.runner ?: return null
         return say(R.string.hire_only_models, nameOf(runner.name) ?: Filling.Name("…"))
     }
-
-    /** "On studio", the second line under the place on the form. */
-    fun formComputerLine(form: FormPage): Sentence = say(R.string.approval_on, form.computer.calledComputer())
 
     /** Why the model list of the chosen runner is empty (HiringAt.Form.models), or null once its models are listed. */
     fun modelsNote(read: ReadNow, computer: ComputerName? = null): Sentence? = when (read) {
@@ -381,23 +378,44 @@ object HiringWords {
     fun chosenModel(form: FormPage): Sentence? = form.model?.let(::nameOrQuoted)
 
     /** Why "Hire" can't be tapped yet. */
-    fun cannotYet(why: NotYet, nameMost: Long): Sentence = when (why) {
+    fun cannotYet(why: NotYet, most: Long): Sentence = when (why) {
+        NotYet.PlaceMissing -> say(R.string.hire_pick_project)
+        NotYet.WorkspaceMissing -> say(R.string.hire_pick_workspace)
+        NotYet.ProjectName -> say(R.string.hire_why_other)
         NotYet.NameMissing -> say(R.string.hire_name_missing)
-        NotYet.NameTooLong -> count(R.plurals.hire_name_long, nameMost)
+        NotYet.NameTooLong -> count(R.plurals.hire_name_long, most)
         NotYet.PurposeMissing -> say(R.string.hire_why_purpose)
+        NotYet.PurposeTooLong -> say(R.string.problem_too_long, number(most))
         NotYet.ModelMissing -> say(R.string.hire_model_missing)
         NotYet.PictureMissing -> say(R.string.hire_picture_missing)
         NotYet.ProposalMissing, NotYet.Checking -> say(R.string.standing_not_read)
         NotYet.Hiring -> say(R.string.hire_hiring_open)
     }
 
-    /** The folders the new Fonso works in, as they are and never in a sentence. */
-    fun folders(form: FormPage): List<Line> = form.folders.map { Line.Own(it) }
+    /** A project request uses the same service error words as the hire that would have followed it. */
+    fun registerRefused(code: String, form: FormPage): Sentence = reasonFor(
+        Reason(code, false), calledFonso(form.name.text.text),
+        runnerFilling(form.runners.firstOrNull { it.isChosen }?.runner?.name.orEmpty()),
+        calledModel(form.model.orEmpty()), null, form.computer,
+    )
 
-    /** What stands below the folders: whose folders they are and what a Fonso there does. */
-    fun folderNote(place: Place): Sentence = when (val kind = place.kind) {
-        is PlaceKind.Project -> say(R.string.hire_project_folders_note, calledFonso(kind.head.name))
-        is PlaceKind.Workspace -> say(R.string.hire_workspace_folders_note)
+    /**
+     * The name of a kind of creature. A newer drawing library can have one without a word here. Then its own name is made readable:
+     * "creature.small-robots" is "Small robots".
+     */
+    fun look(kind: String): Sentence = when (kind) {
+        "creature.wild" -> say(R.string.hire_look_wild)
+        "creature.wild-plus" -> say(R.string.hire_look_wild_plus)
+        "creature.sprouts" -> say(R.string.hire_look_sprouts)
+        "creature.pixel-critters" -> say(R.string.hire_look_pixel_critters)
+        "creature.knitted-toys" -> say(R.string.hire_look_knitted_toys)
+        "creature.small-robots" -> say(R.string.hire_look_small_robots)
+        "creature.drawn-heads" -> say(R.string.hire_look_drawn_heads)
+        "creature.folded-paper" -> say(R.string.hire_look_folded_paper)
+        else -> {
+            val name = kind.substringAfterLast('.').split('-', '_').filter(String::isNotBlank).joinToString(" ").ifEmpty { kind }
+            say(R.string.name_alone, Filling.Name(name.replaceFirstChar(Char::uppercaseChar)))
+        }
     }
 
     /** The button that hires: "Hire Harbour-letters", or "Hire" while the name is empty. */
@@ -491,14 +509,9 @@ object HiringWords {
     fun openButton(page: HirePage): Sentence? =
         page.offers.open?.let { say(R.string.hire_open, nameOf(page.name) ?: Filling.Name("…")) }
 
-    /** The title on a page opened for a hire by its key: "Hiring …" or its name, or that the hire isn't known. */
-    fun titleOf(hire: HireOf?): Sentence = if (hire == null) say(R.string.hire_not_known) else hireTitle(hire.page)
-
-    /** What stands at the end of "Hire a Fonso…" for one hire that hasn't been seen to its end. */
+    /** The row on the form for a hire that isn't over, or whose end nobody has seen. */
     fun hireRowNote(hire: HireOf): Sentence =
         if (!hire.page.rests) hireTitle(hire.page) else say(R.string.name_alone, nameOf(hire.page.name) ?: Filling.Name("…"))
-
-    fun hireRowNotes(page: HiringPage): List<Sentence> = page.hires.map(::hireRowNote)
 
     /** The core names each program that this version knows. */
     private fun runnerFilling(name: String?): Filling? = nameOf(name)

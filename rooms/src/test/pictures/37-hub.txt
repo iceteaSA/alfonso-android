@@ -26,7 +26,7 @@ text “The map says 1.9 km. @mila, do we round that to 2 km on the sign?”  68
 text “Moss and Tally”  68,582 130.3x34
     102,594 86.3x18 Moss and Tally
 text “Yes, 2 km is right for a sign.”  137,654 196x23
-text “Waiting for the hub”  232,690 112x18
-    232,690 112x18 Waiting for the hub
+text “Waiting for the shared room’s computer”  110.7,690 233.3x18
+    110.7,690 233.3x18 Waiting for the shared room’s computer
 field “Message Harbour walk, ”  24,746.7 312x43
     24,746.7 113.3x23 

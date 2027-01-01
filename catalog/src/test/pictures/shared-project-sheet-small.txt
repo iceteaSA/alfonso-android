@@ -1,0 +1,9 @@
+sheet “Change the kind to “@cortexkit/domain-research”?”  0,270 320x370
+heading “Change the kind to “@cortexkit/domain-research”?”  22,296 276x50
+    22,296 276x50 in 2 lines Change the kind to “@cortexkit/domain-research”?
+text “We couldn’t check whether this project will keep saving memories.”  30,374 260x40
+    30,374 260x40 in 2 lines We couldn’t check whether this project will keep saving memories.
+button “Change kind, then verify it’s you”  16,438 288x72
+    61,453 198x42 in 2 lines Change kind, then verify it’s you
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

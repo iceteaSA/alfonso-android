@@ -22,6 +22,7 @@ object TapWords {
     fun end(end: End, computer: ComputerName?, fonso: String?): Sentence? = when (end) {
         // All but the first are what somebody wanted to read, and nothing has happened.
         End.Done, is End.Draft, is End.Staged, is End.RecordPiece, is End.Shared -> null
+        is End.ContentReported -> null
         is End.Did -> done(end.done, computer)
         is End.Refused -> refused(end.why, computer, fonso)
         End.NotSent -> say(R.string.end_not_sent, computer.calledComputer())
@@ -64,6 +65,7 @@ object TapWords {
         is Refused.Voice -> VoiceWords.notBegun(why.why)
         Refused.HasArrived -> say(R.string.chat_has_it_already)
         Refused.NotTakenBack -> say(R.string.chat_still_waits)
+        Refused.RetryIncomplete -> say(R.string.chat_retry_incomplete)
     }
 
     /** A message that has more than its computer takes at once. */
@@ -99,7 +101,8 @@ object TapWords {
     fun kind(kind: Kind): Sentence = when (kind) {
         Kind.Answer -> say(R.string.kind_answer)
         Kind.Clarify -> say(R.string.kind_ask_back)
-        Kind.KeepForLater -> say(R.string.kind_park)
+        Kind.KeepForLater, Kind.ParkClosed -> say(R.string.kind_park)
+        Kind.OpenAgain -> say(R.string.again_open)
         Kind.Dismiss -> say(R.string.kind_dismiss)
         Kind.Approve -> say(R.string.kind_approve)
         Kind.Stop -> say(R.string.kind_stop)
@@ -118,7 +121,7 @@ object TapWords {
         Kind.ApplyPlan -> say(R.string.kind_plan)
         Kind.StartMove -> say(R.string.kind_move)
         Kind.StopMove -> say(R.string.kind_stop_move)
-        Kind.OfAFeature -> say(R.string.kind_other)
+        Kind.OfAFeature, Kind.PublishPermission -> say(R.string.kind_other)
     }
 
     /** For how long notices are muted, as a choice. */

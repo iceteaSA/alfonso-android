@@ -3,5 +3,5 @@ heading “Budgets”  148,50 63.7x19.7
     148,50 63.7x19.7 Budgets
 heading “No computers are paired.”  60.7,208 238.7x28.7
     60.7,208 238.7x28.7 No computers are paired.
-button “Quotas”  25.3,280.7 45.3x20
-    25.3,280.7 45.3x20 Quotas
+button “Subscriptions are on Quotas”  24,280.7 179.3x20
+    24,280.7 179.3x20 Subscriptions are on Quotas

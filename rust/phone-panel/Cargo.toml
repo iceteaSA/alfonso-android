@@ -6,7 +6,9 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
-phone-merge = { path = "../phone-merge" }
+model-change.workspace = true
+phone-causes = { path = "../phone-causes" }
+phone-merge.workspace = true
 # For what a refusal says about a Fonso that moves.
 phone-wire = { path = "../phone-wire" }
 phone-programs = { path = "../phone-programs" }

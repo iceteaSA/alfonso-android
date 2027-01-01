@@ -9,7 +9,7 @@ use crate::{
     lane::Lane,
     limits,
     names::Program,
-    show::{Button, Card, Needs, Page, PageId, Says, Sheet},
+    show::{Button, Card, Line, Needs, Page, PageId, Says, Sheet},
     wire::{Target, Unexpected},
 };
 
@@ -163,6 +163,20 @@ impl Programs {
             return Needs::default();
         };
         lane.needs(sign_in)
+    }
+
+    /// Adds the cause words to a line without changing the state or its button.
+    pub fn explain_line(&self, line: &mut Line, view: &phone_causes::View<'_>) {
+        if let Some(lane) = self.lane(&line.computer) {
+            lane.explain_line(line, view);
+        }
+    }
+
+    /// Adds the cause words after the sheet's buttons and their stamp have been decided.
+    pub fn explain_sheet(&self, sheet: &mut Sheet, view: &phone_causes::View<'_>) {
+        if let Some(lane) = self.lane(&sheet.computer) {
+            lane.explain_sheet(sheet, view);
+        }
     }
 
     // The parts of `handle`
@@ -435,5 +449,6 @@ fn sheet(lane: &Lane, program: &Program, id: PageId, target: &Target) -> Sheet {
         ),
         page,
         is_connected: lane.is_up,
+        explanation: None,
     }
 }

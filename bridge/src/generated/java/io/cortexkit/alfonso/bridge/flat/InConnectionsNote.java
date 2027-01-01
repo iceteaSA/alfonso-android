@@ -30,19 +30,34 @@ public final class InConnectionsNote extends Table {
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName computer() { return computer(new io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName()); }
   public io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName computer(io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence explanation() { return explanation(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence explanation(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName notAnsweringComputer() { return notAnsweringComputer(new io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName()); }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName notAnsweringComputer(io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName cantReadComputer() { return cantReadComputer(new io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName()); }
+  public io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName cantReadComputer(io.cortexkit.alfonso.bridge.flat.InConnectionsComputerName obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInConnectionsNote(FlatBufferBuilder builder,
       int variant,
-      int computerOffset) {
-    builder.startTable(2);
+      int computerOffset,
+      int explanationOffset,
+      int notAnsweringComputerOffset,
+      int cantReadComputerOffset) {
+    builder.startTable(5);
+    InConnectionsNote.addCantReadComputer(builder, cantReadComputerOffset);
+    InConnectionsNote.addNotAnsweringComputer(builder, notAnsweringComputerOffset);
+    InConnectionsNote.addExplanation(builder, explanationOffset);
     InConnectionsNote.addComputer(builder, computerOffset);
     InConnectionsNote.addVariant(builder, variant);
     return InConnectionsNote.endInConnectionsNote(builder);
   }
 
-  public static void startInConnectionsNote(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInConnectionsNote(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
+  public static void addExplanation(FlatBufferBuilder builder, int explanationOffset) { builder.addOffset(2, explanationOffset, 0); }
+  public static void addNotAnsweringComputer(FlatBufferBuilder builder, int notAnsweringComputerOffset) { builder.addOffset(3, notAnsweringComputerOffset, 0); }
+  public static void addCantReadComputer(FlatBufferBuilder builder, int cantReadComputerOffset) { builder.addOffset(4, cantReadComputerOffset, 0); }
   public static int endInConnectionsNote(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

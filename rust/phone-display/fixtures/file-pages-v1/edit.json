@@ -1,0 +1,100 @@
+{
+  "name": "file-page-example",
+  "tool": "edit",
+  "input": {
+    "path": "src/sample.txt",
+    "edits": [
+      {
+        "oldString": "an old example",
+        "newString": "a new example"
+      }
+    ]
+  },
+  "isError": false,
+  "record": {
+    "outcome": "success",
+    "fileCount": 1,
+    "modifiedCount": 1,
+    "createdCount": 0,
+    "deletedCount": 0,
+    "movedCount": 0,
+    "addedLines": 1,
+    "removedLines": 1,
+    "path": "src/sample.txt",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef"
+  },
+  "detail": {
+    "schema": "aft/files-detail/1",
+    "revision": 1,
+    "files": [
+      {
+        "change": "modified",
+        "path": "src/sample.txt"
+      }
+    ],
+    "hunks": [
+      {
+        "title": "Change 1 · line 1",
+        "oldStart": 1,
+        "newStart": 1,
+        "lines": [
+          {
+            "kind": "delete",
+            "text": "an old example"
+          },
+          {
+            "kind": "add",
+            "text": "a new example"
+          }
+        ]
+      }
+    ],
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "path": "src/sample.txt"
+  },
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "Edit",
+        "subtitle": "Applied · 1 change · +1 −1"
+      }
+    },
+    {
+      "component": "Rows",
+      "props": {
+        "rows": [
+          {
+            "label": "src/sample.txt",
+            "open": "file:src/sample.txt"
+          }
+        ]
+      }
+    },
+    {
+      "component": "Diff",
+      "props": {
+        "hunks": [
+          {
+            "lines": [
+              {
+                "kind": "delete",
+                "text": "an old example"
+              },
+              {
+                "kind": "add",
+                "text": "a new example"
+              }
+            ],
+            "newStart": 1,
+            "oldStart": 1,
+            "title": "Change 1 · line 1"
+          }
+        ]
+      }
+    }
+  ]
+}

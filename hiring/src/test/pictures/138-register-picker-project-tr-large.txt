@@ -1,0 +1,24 @@
+sheet “Proje”  0,64 360x756
+button “Kapat”  302,96 44x44
+heading “Proje”  155.3,105.7 49x24.3
+    155.3,105.7 49x24.3 Proje
+field “Bir proje seçin veya yenisinin adını yazın, ”  16,146 328x80.7
+    16,146 200x37 
+    60,146 284x80.7 in 2 lines Bir proje seçin veya yenisinin adını yazın
+box “Projesiz”, on  16,240.7 328x61
+    66,252.7 102.3x37 Projesiz
+button “Yeni proje…”  16,301.7 328x61
+    66,313.7 146x37 Yeni proje…
+heading “Harbour, HARBOUR”  22,390.7 137x35.3
+    22,390.7 137x35.3 HARBOUR
+button “Boats Has a head: the new Fonso joins under Juniper, Boats”  16,434 328x61
+    66,446 72.7x37 Boats
+button “Harbour walk Has a head: the new Fonso joins under Juniper, Harbour walk”  16,495 328x61
+    66,507 167.7x37 Harbour walk
+heading “Other projects, OTHER PROJECTS”  22,584 247.3x35.3
+    22,584 247.3x35.3 OTHER PROJECTS
+button “Garden No head yet: the new Fonso becomes its head, Garden”  16,627.3 328x61
+    66,639.3 90.7x37 Garden
+button “Letters, In Home, no head yet: the new Fonso becomes its head”  16,688.3 328x97.7
+    66,700.3 88.3x37 Letters
+    66,737.3 262x104 in 3 lines In Home, no head yet: the new Fonso becomes its head

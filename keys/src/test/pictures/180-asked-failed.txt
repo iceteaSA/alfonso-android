@@ -20,8 +20,8 @@ text “No file was made. The passkey “CortexKit recovery 3f9ca1d2” may stil
     24,441 312x54 in 3 lines No file was made. The passkey “CortexKit recovery 3f9ca1d2” may still be in your password manager. You can delete it there.
 text “Android couldn’t ask for a passkey. Try again.”  30,578 279.3x20
     30,578 279.3x20 Android couldn’t ask for a passkey. Try again.
-button “Make it with your fingerprint”  16,622 328x52
-    92,637.7 204x21 Make it with your fingerprint
+button “Make it, with your fingerprint, Make it”  16,622 328x52
+    167.3,637.7 53.7x21 Make it
 button “Decline”  16,684 328x52
     153.3,699.7 53.7x21 Decline
 text “Android asks more than once: for the passkey, and to approve.”  24,746 312x36

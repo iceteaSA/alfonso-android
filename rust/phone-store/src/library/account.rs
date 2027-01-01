@@ -9,7 +9,7 @@ use rusqlite::{Connection, OptionalExtension as _, params};
 use serde::{Deserialize, Serialize};
 use zeroize::{Zeroize as _, Zeroizing};
 
-use super::{LibraryStore, failed, refused};
+use super::{LibraryStore, failed, noticed, refused};
 use crate::error::Error;
 use crate::seal::{OpenKey, Place};
 use crate::sent::lock;
@@ -78,7 +78,7 @@ impl Account {
         key.seal(&ACCOUNT, &bytes)
     }
 
-    fn read(connection: &Connection, key: &OpenKey) -> Result<Option<Self>, Error> {
+    pub(super) fn read(connection: &Connection, key: &OpenKey) -> Result<Option<Self>, Error> {
         let query = "SELECT content FROM account";
         let sealed: Option<Vec<u8>> = connection
             .query_row(query, [], |row| row.get(0))
@@ -329,6 +329,16 @@ impl LibraryStore {
         Ok(keys.map(|keys| keys.public().fingerprint()))
     }
 
+    /// A demo account opens without enrollment, so its phone needs an identity before the driver starts.
+    pub fn opening_fingerprint(&self) -> Result<Option<String>, Error> {
+        if self.is_of_a_demo
+            && let Ok(keys) = self.device_keys_or_new()
+        {
+            return Ok(Some(keys.public().fingerprint()));
+        }
+        self.own_fingerprint()
+    }
+
     /// The id by which the account names this phone: its X25519 key in small hex digits. `None` before the first sign-in.
     pub fn own_device_id(&self) -> Result<Option<String>, Error> {
         let keys = self.device_keys()?;
@@ -496,6 +506,21 @@ impl CredentialStore for LibraryStore {
             self.sent.write(|transaction| {
                 let query = "REPLACE INTO account (id, content) VALUES (1, ?1)";
                 transaction.execute(query, [&sealed])?;
+                // A later sign-in to the old account must not revive its saved work.
+                // Compare the rows directly: the previous account can be unreadable.
+                transaction.execute(
+                    "UPDATE departures SET state = 'unknown' WHERE account <> ?1 AND state <> 'unknown'",
+                    [&account.account],
+                )?;
+                transaction.execute(
+                    "DELETE FROM checklists WHERE account <> ?1",
+                    [&account.account],
+                )?;
+                transaction.execute(
+                    "DELETE FROM current_add WHERE account <> ?1",
+                    [&account.account],
+                )?;
+                noticed::joins(transaction, &account.account, self.now())?;
                 Ok(())
             })
         });

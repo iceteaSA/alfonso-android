@@ -33,8 +33,9 @@ public final class InAutomationsView extends Table {
   public ByteBuffer searchInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 6, 1); }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsFilter filter() { return filter(new io.cortexkit.alfonso.bridge.flat.InAutomationsFilter()); }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsFilter filter(io.cortexkit.alfonso.bridge.flat.InAutomationsFilter obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey group() { return group(new io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey group(io.cortexkit.alfonso.bridge.flat.InAutomationsGroupKey obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String id() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer idAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
+  public ByteBuffer idInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
   public String text() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer textAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
   public ByteBuffer textInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
@@ -43,11 +44,11 @@ public final class InAutomationsView extends Table {
       int variant,
       int searchOffset,
       int filterOffset,
-      int groupOffset,
+      int idOffset,
       int textOffset) {
     builder.startTable(5);
     InAutomationsView.addText(builder, textOffset);
-    InAutomationsView.addGroup(builder, groupOffset);
+    InAutomationsView.addId(builder, idOffset);
     InAutomationsView.addFilter(builder, filterOffset);
     InAutomationsView.addSearch(builder, searchOffset);
     InAutomationsView.addVariant(builder, variant);
@@ -58,7 +59,7 @@ public final class InAutomationsView extends Table {
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addSearch(FlatBufferBuilder builder, int searchOffset) { builder.addOffset(1, searchOffset, 0); }
   public static void addFilter(FlatBufferBuilder builder, int filterOffset) { builder.addOffset(2, filterOffset, 0); }
-  public static void addGroup(FlatBufferBuilder builder, int groupOffset) { builder.addOffset(3, groupOffset, 0); }
+  public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(3, idOffset, 0); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(4, textOffset, 0); }
   public static int endInAutomationsView(FlatBufferBuilder builder) {
     int o = builder.endTable();

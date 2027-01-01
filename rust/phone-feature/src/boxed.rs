@@ -83,10 +83,12 @@ trait Hidden: Send {
         facts: &Arc<Facts>,
         now: Now,
     ) -> Vec<Order<Parcel, Parcel>>;
+    fn begin_dispatch(&mut self, number: crate::Number, now: Now) -> crate::Dispatch;
     fn wake_at(&self) -> Option<Millis>;
     fn waits(&mut self) -> &Arc<[Waits<Parcel>]>;
     fn listed_artifact_is_page(&self, computer: &ComputerKey, id: &str) -> Option<bool>;
     fn words_of_message(&self, page: PageNumber, message: &str) -> Option<MessageWords<'_>>;
+    fn outbox_model_names(&self) -> Option<&Arc<crate::causes::outbox::ModelNames>>;
 }
 
 impl Boxed {
@@ -121,6 +123,11 @@ impl Boxed {
         self.feature.hears(event, facts, now)
     }
 
+    /// See [`Feature::begin_dispatch`].
+    pub fn begin_dispatch(&mut self, number: crate::Number, now: Now) -> crate::Dispatch {
+        self.feature.begin_dispatch(number, now)
+    }
+
     /// See [`Feature::wake_at`].
     pub fn wake_at(&self) -> Option<Millis> {
         self.feature.wake_at()
@@ -145,6 +152,11 @@ impl Boxed {
     pub fn words_of_message(&self, page: PageNumber, message: &str) -> Option<MessageWords<'_>> {
         self.feature.words_of_message(page, message)
     }
+
+    /// The model labels this feature already knows, if it owns the model picker.
+    pub fn outbox_model_names(&self) -> Option<&Arc<crate::causes::outbox::ModelNames>> {
+        self.feature.outbox_model_names()
+    }
 }
 
 impl<F: Feature> Hidden for Held<F> {
@@ -163,6 +175,10 @@ impl<F: Feature> Hidden for Held<F> {
         orders.into_iter().map(wrapped).collect()
     }
 
+    fn begin_dispatch(&mut self, number: crate::Number, now: Now) -> crate::Dispatch {
+        self.its.begin_dispatch(number, now)
+    }
+
     fn wake_at(&self) -> Option<Millis> {
         self.its.wake_at()
     }
@@ -173,6 +189,10 @@ impl<F: Feature> Hidden for Held<F> {
 
     fn words_of_message(&self, page: PageNumber, message: &str) -> Option<MessageWords<'_>> {
         self.its.words_of_message(page, message)
+    }
+
+    fn outbox_model_names(&self) -> Option<&Arc<crate::causes::outbox::ModelNames>> {
+        self.its.outbox_model_names()
     }
 
     fn waits(&mut self) -> &Arc<[Waits<Parcel>]> {
@@ -201,6 +221,7 @@ where
         Event::Facts => Event::Facts,
         Event::Opened(page, what) => Event::Opened(page, what.open()?),
         Event::Input(page, what) => Event::Input(page, what.open()?),
+        Event::Said(page, name, said) => Event::Said(page, name, said),
         Event::Closed(page) => Event::Closed(page),
         Event::Answered(number, result) => Event::Answered(number, result),
         Event::WatchStands(number) => Event::WatchStands(number),
@@ -212,6 +233,12 @@ where
         Event::Checked(number, end) => Event::Checked(number, end),
         Event::Registered(number, end) => Event::Registered(number, end),
         Event::DepositKey(number, key) => Event::DepositKey(number, key),
+        Event::Expects(computer, session, call, questions) => {
+            Event::Expects(computer, session, call, questions)
+        }
+        Event::ExpectsNoMore(computer, session, call, answered) => {
+            Event::ExpectsNoMore(computer, session, call, answered)
+        }
         Event::Found(key, value) => Event::Found(key, value),
         Event::Android(number, end) => Event::Android(number, end),
         Event::Locked => Event::Locked,
@@ -257,6 +284,7 @@ where
         Order::Forget(number) => Order::Forget(number),
         Order::TakeBack(number) => Order::TakeBack(number),
         Order::Tap(tap) => Order::Tap(tap),
+        Order::TapOnce(tap) => Order::TapOnce(tap),
         Order::Sign {
             number,
             bytes,
@@ -266,6 +294,17 @@ where
             bytes,
             sentence,
         },
+        Order::SignByTap {
+            number,
+            computer,
+            session,
+            grant,
+        } => Order::SignByTap {
+            number,
+            computer,
+            session,
+            grant,
+        },
         Order::Check { number, what } => Order::Check { number, what },
         Order::Register { number, computer } => Order::Register { number, computer },
         Order::DepositKey(number) => Order::DepositKey(number),
@@ -274,6 +313,7 @@ where
         Order::Find(key) => Order::Find(key),
         Order::Shows(page, what) => Order::Shows(page, Parcel::new(what)),
         Order::Portraits(page, portraits) => Order::Portraits(page, portraits),
+        Order::Dictates(page, fields) => Order::Dictates(page, fields),
         Order::Ends(page, what) => Order::Ends(page, what.map(Parcel::new)),
         Order::Calls(what) => Order::Calls(Parcel::new(what)),
         Order::GoTo(place) => Order::GoTo(place),
@@ -284,10 +324,14 @@ where
         Order::Owes(computer, what) => Order::Owes(computer, what),
         Order::SawNotices(seen) => Order::SawNotices(seen),
         Order::Tells(told) => Order::Tells(told),
+        Order::ApprovalKeyFront(page, front) => Order::ApprovalKeyFront(page, front),
+        Order::AskApprovalKeyAgain(page, computer) => Order::AskApprovalKeyAgain(page, computer),
+        Order::ReadVaultHold(page, computer) => Order::ReadVaultHold(page, computer),
         Order::ServiceRules(page, computer) => Order::ServiceRules(page, computer),
         Order::PermissionsMayDiffer(computer) => Order::PermissionsMayDiffer(computer),
         Order::ReadsRoom(room, mark) => Order::ReadsRoom(room, mark),
         Order::ReadsWork(fonso, work) => Order::ReadsWork(fonso, work),
+        Order::ReviewSeen(seen) => Order::ReviewSeen(seen),
         Order::Note(line) => Order::Note(line),
     }
 }

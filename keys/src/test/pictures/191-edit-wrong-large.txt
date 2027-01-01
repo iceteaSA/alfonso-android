@@ -1,0 +1,26 @@
+button “Back”  14,38 44x44
+heading “Edit deploy-key”  108.7,47.7 142.7x24.3
+    108.7,47.7 142.7x24.3 Edit deploy-key
+heading “Websites, WEBSITES”  22,108 140x35.3
+    22,108 140x35.3 WEBSITES
+field “Websites, api.example.com”  18,151.3 326x61
+    18,151.3 214x37 api.example.com
+button “Remove, api.example.com, Remove”  32,213 120.7x46.3
+    45,221 94.7x30.3 Remove
+field “Websites, http://reports.example.com”, wrong: Use an HTTPS address.  18,264.3 326x98
+    18,264.3 298x74 in 2 lines http://reports.example.com
+text “Use an HTTPS address.”  32,362.3 263.3x34.7
+    32,362.3 263.3x34.7 Use an HTTPS address.
+button “Remove, http://reports.example.com, Remove”  32,409.7 120.7x46.3
+    45,417.7 94.7x30.3 Remove
+field “Websites, ”  18,461 326x64.3
+    18,461 200x37 
+button “Remove, Websites, Remove”  32,526 120.7x46.3
+    45,534 94.7x30.3 Remove
+button “Add a website…”  16,577.3 328x61
+    32,589.3 197.3x37 Add a website…
+heading “Key, KEY”  22,666.3 53.7x35.3
+    22,666.3 53.7x35.3 KEY
+text “Saved, It’s never shown.”  32,709.7 184.7x1.3
+button “Save websites”, can't be pressed  16,713 328x67
+    90,728 180x37 Save websites

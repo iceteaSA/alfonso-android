@@ -1,0 +1,21 @@
+button “Back”  14,30 44x44
+button “Add a secret”  262,30 44x44
+heading “Sign-ins & keys”  100,42 119.7x19.7
+    100,42 119.7x19.7 Sign-ins & keys
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,80 272x89
+    24,79 272x90 in 5 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “deploy-key, API key”  32,196 163.7x25
+    32,196 94x25 deploy-key
+    143,199.7 43.7x18 API key
+text “Used on api.example.com, every path”  32,223 256x48
+    59,227 229x40 in 2 lines Used on api.example.com, every path
+text “Key goes in the Authorization header, as a bearer token”  32,273 256x40
+    32,273 256x40 in 2 lines Key goes in the Authorization header, as a bearer token
+text “No Fonso may use it yet. A Fonso asks first, and you approve here.”  32,339 256x36
+    32,339 256x36 in 2 lines No Fonso may use it yet. A Fonso asks first, and you approve here.
+button “Delete deploy-key”  32,400 165.3x34
+    71,409 113.3x16.3 Delete deploy-key
+heading “studio, STUDIO”  22,474 52.7x18
+    22,474 52.7x18 STUDIO
+text “Some requests to revoke access may still be waiting for another computer. This page can’t say which ones right now.”  24,500 272x54
+    24,500 272x54 in 3 lines Some requests to revoke access may still be waiting for another computer. This page can’t say which ones right now.

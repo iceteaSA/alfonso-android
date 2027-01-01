@@ -1,6 +1,6 @@
 button “Back”  14,38 44x44
-heading “Projects and workspaces”  83.7,50 192.7x19.7
-    83.7,50 192.7x19.7 Projects and workspaces
+heading “Folder approvals”  116,50 128x19.7
+    116,50 128x19.7 Folder approvals
 text “On studio”  22,92 316x20
     22,92 316x20 On studio
 text “Approve only folders you trust. Fonsos can read and change the files in an approved folder.”  24,120 312x36
@@ -27,13 +27,13 @@ text “/Users/mila/is-read, Is read, Checking…”  16,574 328x63
     66,586 49.3x21 Is read
     66,607 112.3x18 /Users/mila/is-read
     261.3,596 66.7x19 Checking…
-text “/Users/mila/away, Computer away, studio isn’t answering.”  16,637 328x81
+text “/Users/mila/away, Computer away, Can’t reach studio”  16,637 328x81
     66,649 112.3x21 Computer away
     66,670 103x18 /Users/mila/away
-    66,688 129.3x18 studio isn’t answering.
+    66,688 104x18 Can’t reach studio
 text “/Users/mila/old, Too old, Approve it on studio.”  16,718 328x81
     66,730 53x21 Too old
     66,751 91x18 /Users/mila/old
     66,769 119.3x18 Approve it on studio.
-text “/Users/mila/not-read, Not read, studio hasn’t confirmed it yet. · Couldn’t read the folders.”  16,799 328x21
+text “/Users/mila/not-read, Not read, It isn’t known whether the folder is approved on studio. · Couldn’t read the folders on studio.”  16,799 328x21
     66,811 62x21 Not read

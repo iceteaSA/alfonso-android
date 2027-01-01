@@ -1,4 +1,4 @@
-//! From "Save" to the word of the vault: one seal, written down before it leaves, and the same bytes each time.
+//! One seal goes to one vault. Only another tap in the open form may send it again.
 
 use crate::support::*;
 
@@ -20,13 +20,11 @@ fn already_stored() -> Vec<u8> {
 
 #[test]
 fn what_is_stored_closes_the_form() {
-    let (mut all, _, id, call) = begun();
+    let (mut all, _, _, call) = begun();
     assert_eq!(form(&all).saving, Saving::Under);
-    assert!(all.page(NOW).saving.is_empty(), "the form says it itself");
     ends(&mut all, &call, &stored());
     assert_eq!(all.sheet(), None);
     let orders = all.orders();
-    assert!(orders.contains(&Order::Forget(id)));
     let _ = only_call(&orders, "secret.list");
 }
 
@@ -36,9 +34,11 @@ fn a_lost_answer_leaves_the_same_bytes() {
     all.ended(call.id, End::NotKnown, clocks(NOW));
     assert_eq!(form(&all).saving, Saving::Waits(Why::NoAnswer));
     assert_eq!(all.orders(), [], "nothing goes by itself");
-    all.try_again(&id, NOW);
+    all.try_again(&id);
     let again = only_call(&all.orders(), "secret.deposit");
     assert_eq!(again.params, call.params);
+    assert_eq!(params(&again)["deposit_id"], &*id.0);
+    assert_ne!(again.id, call.id);
     ends(&mut all, &again, &already_stored());
     assert_eq!(all.sheet(), None);
 }
@@ -49,90 +49,61 @@ fn what_the_phone_could_not_write_down_says_so_and_can_go_again() {
     let (mut all, _, id, call) = begun();
     all.ended(call.id, End::NotStored, clocks(NOW));
     assert_eq!(form(&all).saving, Saving::Waits(Why::NotWritten));
-    all.try_again(&id, NOW);
+    all.try_again(&id);
     let again = only_call(&all.orders(), "secret.deposit");
     assert_eq!(again.params, call.params);
 }
 
-/// Also when the page lives from another vault by then: nobody else could open them.
 #[test]
-fn the_bytes_go_only_to_the_vault_that_they_are_sealed_for() {
-    let (mut all, _, _, call) = begun();
+fn reopening_and_reconnect_never_send_a_deposit() {
+    let (mut all, _, id, call) = begun();
     all.ended(call.id, End::NotKnown, clocks(NOW));
     all.open(NOW);
-    let orders = all.orders();
-    let again = only_call(&orders, "secret.deposit");
-    assert_eq!((&again.computer, &again.params), (&key(0), &call.params));
-    all.ended(again.id, End::NotSent, clocks(NOW));
-    let list = the_list_of_the_page(&all, &orders);
-    all.ended(list.id, End::NotKnown, clocks(NOW));
-    assert!(matches!(all.page(NOW).kept, Kept::At { computer, .. } if computer == at(1)));
-    assert_eq!(all.sheet(), None);
-    let line = all.page(NOW).saving.remove(0);
-    assert_eq!((&*line.name, line.computer), ("map-api", at(0)));
-    let _ = all.orders();
+    assert_eq!(calls(&all.orders(), "secret.deposit"), []);
     all.session(&key(1), false, NOW);
     all.session(&key(1), true, NOW);
     assert_eq!(calls(&all.orders(), "secret.deposit"), []);
     all.session(&key(0), false, NOW);
     all.session(&key(0), true, NOW);
+    assert_eq!(calls(&all.orders(), "secret.deposit"), []);
+    all.try_again(&id);
     let again = only_call(&all.orders(), "secret.deposit");
     assert_eq!((again.computer, again.params), (key(0), call.params));
 }
 
 #[test]
-fn a_new_start_of_the_app_goes_on_with_the_same_bytes() {
-    let mut all = opened(1, &github(&[], &[]));
-    let sheet = filled(&mut all, "map-api");
-    all.save(sheet, FIRST, NOW);
-    let (id, to_seal) = to_seal(&mut all, 0);
-    all.sealed(&id, seals(&to_seal, Values::Key(typed(KEY))), NOW);
+fn moving_the_page_away_from_the_vault_ends_the_form() {
+    let (mut all, _, id, call) = begun();
+    all.ended(call.id, End::NotKnown, clocks(NOW));
+    all.open(NOW);
     let orders = all.orders();
-    let Order::Keep(_, line) = &orders[0] else {
-        panic!("it's written down first");
-    };
-    all.kept(&id, true, NOW);
-    let call = only_call(&all.orders(), "secret.deposit");
-
-    let start = |computers: Vec<Computer>, now: Millis| {
-        let mut all = Secrets::new();
-        all.set_computers(computers, now);
-        all.restore(None, vec![(id.clone(), line.clone())], now);
-        all
-    };
-    let mut again = start(vec![computer(0)], NOW + DAY - 1);
-    assert_eq!(again.orders(), []);
-    again.session(&key(0), true, NOW + DAY - 1);
-    let sent = only_call(&again.orders(), "secret.deposit");
-    assert_eq!(sent.params, call.params);
-    // After a day nobody waits for it any more. Whether it was saved after all only a list says.
-    let mut late = start(vec![computer(0)], NOW + DAY);
-    late.session(&key(0), true, NOW + DAY);
-    assert_eq!(calls(&late.orders(), "secret.deposit"), []);
-    // And without the pairing nobody could open it.
-    let mut unpaired = start(vec![computer(1)], NOW);
-    assert_eq!(unpaired.orders(), [Order::Forget(id.clone())]);
-    // Bytes of another version of the app are as good as none.
-    let mut other = Secrets::new();
-    other.set_computers(vec![computer(0)], NOW);
-    other.restore(Some(b"{}"), vec![(id.clone(), b"{}".to_vec())], NOW);
-    assert_eq!(other.orders(), [Order::Forget(id)]);
+    all.ended(
+        the_list_of_the_page(&all, &orders).id,
+        End::NotKnown,
+        clocks(NOW),
+    );
+    assert!(matches!(all.page(NOW).kept, Kept::At { computer, .. } if computer == at(1)));
+    assert_eq!(all.sheet(), None);
+    all.try_again(&id);
+    assert_eq!(calls(&all.orders(), "secret.deposit"), []);
 }
 
 #[test]
-fn after_a_day_it_is_over() {
+fn closing_a_waiting_form_leaves_the_result_to_a_fresh_list() {
     let ends_with = |body: &[u8]| {
-        let (mut all, _, id, call) = begun();
+        let (mut all, sheet, id, call) = begun();
         all.ended(call.id, End::NotKnown, clocks(NOW));
-        assert_eq!(all.wake_at(), Some(NOW + DAY));
-        all.tick(NOW + DAY - 1);
-        assert_eq!(all.orders(), []);
-        all.tick(NOW + DAY);
+        all.open(NOW);
+        let old_orders = all.orders();
+        let old = the_list_of_the_page(&all, &old_orders);
+        all.dismiss(sheet);
+        assert!(all.sheet().is_none());
+        all.try_again(&id);
         let orders = all.orders();
         assert_eq!(calls(&orders, "secret.deposit"), []);
+        ends(&mut all, &old, &github(&[], &[]));
+        assert!(ended(&all).is_empty());
         ends(&mut all, &only_call(&orders, "secret.list"), body);
-        assert!(all.orders().contains(&Order::Forget(id)));
-        assert_eq!(all.wake_at(), None);
         ended(&all)
     };
     assert_eq!(ends_with(&github(&[], &[])), [Ended::NotSaved]);
@@ -140,18 +111,49 @@ fn after_a_day_it_is_over() {
     assert_eq!(ends_with(&list(&[secret("map-api")], &[])), []);
 }
 
-/// The vault didn't know the phone, and telling it the keys took a day.
 #[test]
-fn a_day_is_a_day_also_while_the_keys_are_told() {
-    let sent_after = |passed: Millis| {
-        let (mut all, _, _, call) = begun();
-        ends(&mut all, &call, &refusal("phone_not_registered"));
-        assert_eq!(all.orders(), [Order::Register(key(0))]);
-        all.registered(&key(0), Ok(()), clocks(NOW + passed));
-        calls(&all.orders(), "secret.deposit").len()
-    };
-    assert_eq!(sent_after(DAY - 1), 1);
-    assert_eq!(sent_after(DAY), 0);
+fn a_list_that_is_still_catching_up_cannot_say_the_secret_was_not_saved() {
+    let (mut all, sheet, _, call) = begun();
+    all.ended(call.id, End::NotKnown, clocks(NOW));
+    all.dismiss(sheet);
+    let list = only_call(&all.orders(), "secret.list");
+    let catching_up =
+        answer(json!({"mode": "fleet", "catch_up": {"complete": false}, "secrets": []}));
+    ends(&mut all, &list, &catching_up);
+    assert!(ended(&all).is_empty());
+    all.open(NOW);
+    has_list(&mut all, &github(&[], &[]));
+    assert_eq!(ended(&all), [Ended::NotSaved]);
+}
+
+#[test]
+fn a_closed_page_waits_for_the_next_opening_to_read_the_vault() {
+    let (mut all, _, id, call) = begun();
+    all.close();
+    assert_eq!(all.orders(), [Order::Wipe, Order::Withdraw(call.id)]);
+    all.ended(call.id, End::NotKnown, clocks(NOW));
+    all.session(&key(0), false, NOW);
+    all.session(&key(0), true, NOW);
+    all.try_again(&id);
+    assert_eq!(all.orders(), []);
+    assert!(ended(&all).is_empty());
+
+    all.open(NOW);
+    assert!(ended(&all).is_empty());
+    has_list(&mut all, &github(&[], &[]));
+    assert_eq!(ended(&all), [Ended::NotSaved]);
+}
+
+#[test]
+fn registration_never_sends_a_deposit_again() {
+    let (mut all, _, id, call) = begun();
+    ends(&mut all, &call, &refusal("phone_not_registered"));
+    assert_eq!(all.orders(), [Order::Register(key(0))]);
+    all.registered(&key(0), Ok(()), clocks(NOW + DAY));
+    assert!(calls(&all.orders(), "secret.deposit").is_empty());
+    all.try_again(&id);
+    let sent = only_call(&all.orders(), "secret.deposit");
+    assert_eq!((sent.computer, sent.params), (call.computer, call.params));
 }
 
 /// "Start over" throws the bytes away first. Only then the list is read, and the form is there again without the key.
@@ -162,15 +164,7 @@ fn starting_over_takes_the_bytes_away_first() {
     assert_eq!(all.orders(), [], "it's on its way");
     all.ended(call.id, End::NotKnown, clocks(NOW));
     all.start_over(&id);
-    assert_eq!(all.orders(), [Order::Forget(id.clone())]);
-    assert_eq!(form(&all).saving, Saving::StartingOver);
-    all.try_again(&id, NOW);
-    assert_eq!(all.orders(), []);
-    // The storage couldn't. The next start would find the line, so nobody may say that it's gone.
-    all.forgotten(&id, false);
-    assert_eq!(form(&all).saving, Saving::Waits(Why::NoAnswer));
-    all.start_over(&id);
-    all.forgotten(&id, true);
+    all.try_again(&id);
     let page = form(&all);
     assert_eq!((page.id, page.saving), (sheet, Saving::Editing(None)));
     assert_eq!(&*page.name.text, "map-api");
@@ -194,7 +188,7 @@ fn a_refusal_for_good_leaves_everything_but_the_value() {
         ("invalid_params", Why::Refused),
         ("of_tomorrow", Why::Other(Some(text("of_tomorrow")))),
     ] {
-        let (mut all, _, id, call) = begun();
+        let (mut all, _, _, call) = begun();
         ends(&mut all, &call, &refusal(code));
         let page = form(&all);
         assert_eq!(page.saving, Saving::Editing(Some(why)), "{code}");
@@ -202,13 +196,12 @@ fn a_refusal_for_good_leaves_everything_but_the_value() {
         assert_eq!(&*page.addresses[0].address.text, "api.example.com");
         assert!(!page.sealed[0].is_filled);
         let orders = all.orders();
-        assert!(orders.contains(&Order::Forget(id)));
         assert_eq!(calls(&orders, "secret.deposit"), []);
         let _ = only_call(&orders, "secret.list");
     }
     for (body, why) in [
         (refusal("secret_setup_incomplete"), Why::NotReady),
-        (refusal("store_error"), Why::NotNow),
+        (refusal("store_error"), Why::NoAnswer),
     ] {
         let (mut all, _, _, call) = begun();
         ends(&mut all, &call, &body);
@@ -232,8 +225,7 @@ fn a_permanent_sync_setting_refusal_does_not_keep_bytes_to_try_again() {
             message: Some("Turn on secret sharing.".into()),
         }))
     );
-    assert!(all.orders().contains(&Order::Forget(id.clone())));
-    all.try_again(&id, NOW);
+    all.try_again(&id);
     assert!(calls(&all.orders(), "secret.deposit").is_empty());
 
     let (mut all, _, id, call) = begun();
@@ -243,7 +235,7 @@ fn a_permanent_sync_setting_refusal_does_not_keep_bytes_to_try_again() {
     );
     ends(&mut all, &call, &no);
     assert_eq!(form(&all).saving, Saving::Waits(Why::SyncOff));
-    all.try_again(&id, NOW);
+    all.try_again(&id);
     assert_eq!(
         only_call(&all.orders(), "secret.deposit").params,
         call.params
@@ -290,7 +282,7 @@ fn before_the_seal_the_value_stays() {
     let refused = seals(&to_seal, Values::Key(typed("too short")));
     let trouble = ValueTrouble::TooShort { least: 16 };
     assert_eq!(refused, Err(CantSeal::Field(Field::Key, trouble)));
-    all.sealed(&id, refused, NOW);
+    all.sealed(&id, refused);
     assert_eq!(
         form(&all).saving,
         Saving::Editing(Some(Why::Unusable(Some(trouble))))
@@ -306,32 +298,42 @@ fn one_saving_has_one_seal() {
     all.save(sheet, [8; 10], NOW);
     let (id, to_seal) = to_seal(&mut all, 0);
     let sealed = || seals(&to_seal, Values::Key(typed(KEY)));
-    all.sealed(&id, sealed(), NOW);
-    assert_eq!(all.orders().len(), 2);
-    all.sealed(&id, sealed(), NOW);
+    all.sealed(&id, sealed());
+    assert!(matches!(&all.orders()[..], [Order::Wipe, Order::Change(_)]));
+    all.sealed(&id, sealed());
     assert_eq!(all.orders(), []);
-    // It isn't sent before it's written down, and not at all if it can't be.
-    all.kept(&id, false, NOW);
-    assert_eq!(all.orders(), [Order::Forget(id)]);
-    assert_eq!(form(&all).saving, Saving::Editing(Some(Why::NotWritten)));
 }
 
-/// Whoever closes the form before the seal has saved nothing, and whoever closes it afterwards finds a line on the page.
 #[test]
-fn a_closed_form_forgets_what_is_not_sealed() {
+fn closing_before_a_seal_finishes_prevents_a_deposit() {
     let mut all = opened(1, &github(&[], &[]));
     let sheet = filled(&mut all, "map-api");
     all.save(sheet, FIRST, NOW);
     let (id, to_seal) = to_seal(&mut all, 0);
     all.dismiss(sheet);
     assert_eq!(all.orders(), [Order::Wipe]);
-    all.sealed(&id, seals(&to_seal, Values::Key(typed(KEY))), NOW);
+    all.sealed(&id, seals(&to_seal, Values::Key(typed(KEY))));
     assert_eq!(all.orders(), []);
-    assert!(all.page(NOW).saving.is_empty());
+}
 
+#[test]
+fn closing_with_a_queued_attempt_withdraws_it() {
     let (mut all, sheet, id, call) = begun();
+    assert!(all.may_dispatch(call.id));
     all.dismiss(sheet);
-    assert_eq!(all.page(NOW).saving[0].id, id);
+    assert!(!all.may_dispatch(call.id));
+    assert_eq!(all.orders(), [Order::Wipe, Order::Withdraw(call.id)]);
+    all.ended(call.id, End::NotSent, clocks(NOW));
+    all.try_again(&id);
+    assert_eq!(all.orders(), []);
+    assert!(ended(&all).is_empty());
+}
+
+#[test]
+fn closing_while_it_is_on_its_way_does_not_ignore_a_refusal() {
+    let (mut all, sheet, _, call) = begun();
+    all.dismiss(sheet);
+    assert_eq!(all.orders(), [Order::Wipe, Order::Withdraw(call.id)]);
     // Its name is taken while it's under way.
     let other = all.open_form().unwrap();
     all.edit(other, Edit::Name("map-api".into()));
@@ -340,6 +342,26 @@ fn a_closed_form_forgets_what_is_not_sealed() {
     ends(&mut all, &call, &refusal("name_exists"));
     assert_eq!(ended(&all), [Ended::SavingRefused(Why::NameTaken)]);
     assert_eq!(form(&all).id, other);
+}
+
+#[test]
+fn closing_while_it_is_on_its_way_waits_for_success_or_a_new_list_after_loss() {
+    for (end, expect_missing) in [(End::Answer(&stored()), false), (End::NotKnown, true)] {
+        let (mut all, sheet, _, call) = begun();
+        all.open(NOW);
+        all.dismiss(sheet);
+        let orders = all.orders();
+        let old = the_list_of_the_page(&all, &orders);
+        ends(&mut all, &old, &github(&[], &[]));
+        assert!(ended(&all).is_empty());
+        assert!(calls(&all.orders(), "secret.list").is_empty());
+
+        all.ended(call.id, end, clocks(NOW));
+        let list = only_call(&all.orders(), "secret.list");
+        assert!(ended(&all).is_empty());
+        ends(&mut all, &list, &github(&[], &[]));
+        assert_eq!(ended(&all).contains(&Ended::NotSaved), expect_missing);
+    }
 }
 
 #[test]
@@ -393,6 +415,59 @@ fn a_service_key_file_keeps_its_last_line_break() {
         opens(&made, "ck-key-deposit/v1", bound_to.to_string().as_bytes()),
         Some(br#"{"private_key":"line one\r\nline two\n"}"#.to_vec())
     );
+}
+
+fn begun_service() -> (Secrets, SheetId, SavingId, Call) {
+    let mut all = opened(2, &github(&[], &[]));
+    let sheet = all.open_service(&key(1), "openai", "install:one").unwrap();
+    let describe = only_call(&all.orders(), "connect.describe");
+    ends(&mut all, &describe, &crate::recorded::about_the_services());
+    let field = service(&all).sealed[0].field.clone();
+    types(&mut all, sheet, field.clone(), KEY);
+    let Field::Part(part) = field else {
+        panic!("a service field")
+    };
+    let (id, call) = saves(&mut all, sheet, Values::Fields(vec![(part, typed(KEY))]), 1);
+    (all, sheet, id, call)
+}
+
+#[test]
+fn a_service_store_error_can_be_retried_only_in_the_open_form() {
+    for end in [
+        End::Refused("store_error"),
+        End::Answer(&refusal("store_error")),
+    ] {
+        let (mut all, _, id, call) = begun_service();
+        all.ended(call.id, end, clocks(NOW));
+        assert_eq!(service(&all).saving, Saving::Waits(Why::NoAnswer));
+        all.session(&key(1), false, NOW);
+        all.session(&key(1), true, NOW);
+        all.open(NOW);
+        assert!(calls(&all.orders(), "key.deposit").is_empty());
+        all.try_again(&id);
+        let retry = only_call(&all.orders(), "key.deposit");
+        assert_eq!(
+            (&retry.computer, &retry.params),
+            (&call.computer, &call.params)
+        );
+        ends(&mut all, &retry, &already_stored());
+        assert!(service(&all).is_saved);
+    }
+}
+
+#[test]
+fn a_closed_service_form_refreshes_the_same_vault_without_claiming_absence() {
+    let (mut all, sheet, id, call) = begun_service();
+    all.dismiss(sheet);
+    assert_eq!(all.orders(), [Order::Wipe, Order::Withdraw(call.id)]);
+    all.ended(call.id, End::NotKnown, clocks(NOW));
+    all.try_again(&id);
+    let orders = all.orders();
+    assert!(calls(&orders, "key.deposit").is_empty());
+    let list = only_call(&orders, "connectors.list");
+    assert_eq!(list.computer, key(1));
+    ends(&mut all, &list, &answer(json!({"rows": []})));
+    assert!(ended(&all).is_empty());
 }
 
 #[test]

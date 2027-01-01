@@ -1,0 +1,18 @@
+button “Back”  14,38 44x44
+heading “Changes”  139,47.7 81.7x24.3
+    139,47.7 81.7x24.3 Changes
+text “Before: Off. After: On.”  32,106 296x204.7
+    44,114 78x35.3 Before
+    44,149.3 39.3x37 Off
+    44,230.3 58.7x35.3 After
+    44,265.7 35x37 On
+text “Before: 30 minutes. After: Every hour, on the hour.”  32,350.7 296x241.7
+    44,358.7 78x35.3 Before
+    44,394 140.7x37 30 minutes
+    44,475 58.7x35.3 After
+    44,510.3 272x74 in 2 lines Every hour, on the hour
+text “Before: Off. After: Harbourmasternotifications.”  32,632.3 296x187.7
+    44,640.3 78x35.3 Before
+    44,675.7 39.3x37 Off
+    44,756.7 58.7x35.3 After
+    44,792 272x74 in 2 lines Harbourmasternotifications

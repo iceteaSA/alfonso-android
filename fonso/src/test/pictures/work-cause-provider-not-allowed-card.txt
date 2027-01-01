@@ -1,0 +1,21 @@
+sheet “Port the parser”  0,294 360x526
+heading “Port the parser”  22,320 128.7x25
+    22,320 128.7x25 Port the parser
+text “Mason, Failed”  16,361 328x50
+    32,375.7 49x21 Mason
+    290.7,376.7 37.3x19 Failed
+text “No model was available for this task. / This project doesn’t allow this task to use Example Keyless. / Look at which providers the project’s settings allow.”  32,423 296x109
+    32,423 266x21 No model was available for this task.
+    32,448 296x40 in 2 lines This project doesn’t allow this task to use Example Keyless.
+    32,492 296x40 in 2 lines Look at which providers the project’s settings allow.
+text “Took, <1m, 2:05 PM to 2:06 PM”  16,544 328x50
+    32,558.7 34.7x21 Took
+    171.3,559.7 156.7x19 <1m, 2:05 PM to 2:06 PM
+text “What Juniper asked for”  22,606 134.7x18
+    22,606 134.7x18 What Juniper asked for
+text “What it was asked to do isn’t recorded.”  22,634 239x20
+    22,634 239x20 What it was asked to do isn’t recorded.
+button “Copy details”  16,678 78.3x20
+    16,678 78.3x20 Copy details
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

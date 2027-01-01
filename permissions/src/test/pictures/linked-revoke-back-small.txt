@@ -1,0 +1,23 @@
+sheet “Revoke this permission?”  0,64 320x576
+text “Juniper will have to ask again.”  22,90 185.7x6
+    22,76 185.7x20 Juniper will have to ask again.
+heading “This also ends:”  22,110 100x22
+    22,110 100x22 This also ends:
+text “Start test runs and releases”  22,138 276x22
+    36,138 182.7x22 Start test runs and releases
+text “Delete harmful comments from strangers, studio”  22,166 276x62
+    36,166 262x44 in 2 lines Delete harmful comments from strangers
+    36,210 36x18 studio
+one of several “On all computers, home-pc and studio”, chosen  16,242 288x66
+    30,254 113.7x21 On all computers
+    30,276 123.7x20 home-pc and studio
+one of several “Only on home-pc, This permission stays on studio.”, not chosen  16,317 288x66
+    30,329 113.7x21 Only on home-pc
+    30,351 201.3x20 This permission stays on studio.
+one of several “Only on studio, This permission stays on home-pc.”, not chosen  16,392 288x66
+    30,404 96x21 Only on studio
+    30,426 217x20 This permission stays on home-pc.
+button “Scroll down to revoke”  16,458 288x52
+    82.7,473.7 155x21 Scroll down to revoke
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

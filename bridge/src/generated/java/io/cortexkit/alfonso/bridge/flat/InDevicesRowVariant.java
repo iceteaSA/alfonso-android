@@ -8,8 +8,9 @@ public final class InDevicesRowVariant {
   public static final int Deletion = 0;
   public static final int Card = 1;
   public static final int Unreadable = 2;
+  public static final int Addition = 3;
 
-  public static final String[] names = { "Deletion", "Card", "Unreadable", };
+  public static final String[] names = { "Deletion", "Card", "Unreadable", "Addition", };
 
   public static String name(int e) { return names[e]; }
 }

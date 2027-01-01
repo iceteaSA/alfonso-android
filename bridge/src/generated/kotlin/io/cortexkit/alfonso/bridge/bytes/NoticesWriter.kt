@@ -6,9 +6,11 @@ import io.cortexkit.alfonso.bridge.flat.InNoticesDoes as FlatInNoticesDoes
 import io.cortexkit.alfonso.bridge.flat.InNoticesDoesVariant as FlatInNoticesDoesVariant
 import io.cortexkit.alfonso.bridge.flat.InNoticesMuteKey as FlatInNoticesMuteKey
 import io.cortexkit.alfonso.bridge.flat.InNoticesNoticeKey as FlatInNoticesNoticeKey
+import io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo as FlatInNoticesReadUpTo
 import io.cortexkit.alfonso.bridge.notices.Does as DoesOfNotices
 import io.cortexkit.alfonso.bridge.notices.MuteKey as MuteKeyOfNotices
 import io.cortexkit.alfonso.bridge.notices.NoticeKey as NoticeKeyOfNotices
+import io.cortexkit.alfonso.bridge.notices.ReadUpTo as ReadUpToOfNotices
 
 /** Each function puts one value into the buffer and returns its place there. */
 internal class NoticesWriter(private val all: UpWriter, to: FlatBufferBuilder) : Writing(to) {
@@ -18,6 +20,14 @@ internal class NoticesWriter(private val all: UpWriter, to: FlatBufferBuilder) :
         FlatInNoticesNoticeKey.addComputer(to, computer)
         FlatInNoticesNoticeKey.addId(to, from.id)
         return FlatInNoticesNoticeKey.endInNoticesNoticeKey(to)
+    }
+
+    fun inNoticesReadUpTo(from: ReadUpToOfNotices): Int {
+        val computer = text(from.computer.text)
+        FlatInNoticesReadUpTo.startInNoticesReadUpTo(to)
+        FlatInNoticesReadUpTo.addComputer(to, computer)
+        FlatInNoticesReadUpTo.addThrough(to, from.through)
+        return FlatInNoticesReadUpTo.endInNoticesReadUpTo(to)
     }
 
     fun inNoticesMuteKey(from: MuteKeyOfNotices): Int {
@@ -39,6 +49,13 @@ internal class NoticesWriter(private val all: UpWriter, to: FlatBufferBuilder) :
         DoesOfNotices.Back -> {
             FlatInNoticesDoes.startInNoticesDoes(to)
             FlatInNoticesDoes.addVariant(to, FlatInNoticesDoesVariant.Back)
+            FlatInNoticesDoes.endInNoticesDoes(to)
+        }
+        is DoesOfNotices.ReadAll -> {
+            val upTo = places(from.upTo) { inNoticesReadUpTo(it) }
+            FlatInNoticesDoes.startInNoticesDoes(to)
+            FlatInNoticesDoes.addVariant(to, FlatInNoticesDoesVariant.ReadAll)
+            FlatInNoticesDoes.addUpTo(to, upTo)
             FlatInNoticesDoes.endInNoticesDoes(to)
         }
         is DoesOfNotices.Dismiss -> {

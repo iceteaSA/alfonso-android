@@ -33,18 +33,26 @@ public final class InPanelPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InPanelStandsIn standsIn(io.cortexkit.alfonso.bridge.flat.InPanelStandsIn obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPanelBelow below() { return below(new io.cortexkit.alfonso.bridge.flat.InPanelBelow()); }
   public io.cortexkit.alfonso.bridge.flat.InPanelBelow below(io.cortexkit.alfonso.bridge.flat.InPanelBelow obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPanelChangeRow change() { return change(new io.cortexkit.alfonso.bridge.flat.InPanelChangeRow()); }
+  public io.cortexkit.alfonso.bridge.flat.InPanelChangeRow change(io.cortexkit.alfonso.bridge.flat.InPanelChangeRow obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InPanelChangeSheet sheet() { return sheet(new io.cortexkit.alfonso.bridge.flat.InPanelChangeSheet()); }
+  public io.cortexkit.alfonso.bridge.flat.InPanelChangeSheet sheet(io.cortexkit.alfonso.bridge.flat.InPanelChangeSheet obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InPanelList list() { return list(new io.cortexkit.alfonso.bridge.flat.InPanelList()); }
-  public io.cortexkit.alfonso.bridge.flat.InPanelList list(io.cortexkit.alfonso.bridge.flat.InPanelList obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean isCurrent() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InPanelList list(io.cortexkit.alfonso.bridge.flat.InPanelList obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean isCurrent() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInPanelPage(FlatBufferBuilder builder,
       int lineOffset,
       int standsInOffset,
       int belowOffset,
+      int changeOffset,
+      int sheetOffset,
       int listOffset,
       boolean isCurrent) {
-    builder.startTable(5);
+    builder.startTable(7);
     InPanelPage.addList(builder, listOffset);
+    InPanelPage.addSheet(builder, sheetOffset);
+    InPanelPage.addChange(builder, changeOffset);
     InPanelPage.addBelow(builder, belowOffset);
     InPanelPage.addStandsIn(builder, standsInOffset);
     InPanelPage.addLine(builder, lineOffset);
@@ -52,17 +60,19 @@ public final class InPanelPage extends Table {
     return InPanelPage.endInPanelPage(builder);
   }
 
-  public static void startInPanelPage(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInPanelPage(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addLine(FlatBufferBuilder builder, int lineOffset) { builder.addOffset(0, lineOffset, 0); }
   public static void addStandsIn(FlatBufferBuilder builder, int standsInOffset) { builder.addOffset(1, standsInOffset, 0); }
   public static void addBelow(FlatBufferBuilder builder, int belowOffset) { builder.addOffset(2, belowOffset, 0); }
-  public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(3, listOffset, 0); }
-  public static void addIsCurrent(FlatBufferBuilder builder, boolean isCurrent) { builder.addBoolean(4, isCurrent, false); }
+  public static void addChange(FlatBufferBuilder builder, int changeOffset) { builder.addOffset(3, changeOffset, 0); }
+  public static void addSheet(FlatBufferBuilder builder, int sheetOffset) { builder.addOffset(4, sheetOffset, 0); }
+  public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(5, listOffset, 0); }
+  public static void addIsCurrent(FlatBufferBuilder builder, boolean isCurrent) { builder.addBoolean(6, isCurrent, false); }
   public static int endInPanelPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // line
     builder.required(o, 8);  // below
-    builder.required(o, 10);  // list
+    builder.required(o, 14);  // list
     return o;
   }
 

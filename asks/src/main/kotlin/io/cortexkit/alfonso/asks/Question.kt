@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.OnQuestion
 import io.cortexkit.alfonso.bridge.QuestionId
+import io.cortexkit.alfonso.bridge.notes.ReviewId
 import io.cortexkit.alfonso.bridge.question.About
 import io.cortexkit.alfonso.bridge.question.Answering
 import io.cortexkit.alfonso.bridge.question.Armed
@@ -58,12 +59,14 @@ import io.cortexkit.alfonso.ui.RowsCard
 import io.cortexkit.alfonso.ui.Sheet
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SmallButton
+import io.cortexkit.alfonso.ui.SpokenFields
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Wash
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.say as reviewWords
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.NoteWords
 import io.cortexkit.alfonso.words.QuestionWords
@@ -92,6 +95,9 @@ sealed interface ToQuestion {
 
     /** Open the document of an earlier version, on which notes are left. */
     data class Artifact(val id: String) : ToQuestion
+
+    /** A reply to a review whose document is no longer attached to this question. */
+    data class Review(val id: ReviewId) : ToQuestion
 
     /** Where a link in somebody's words leads. */
     data class Link(val target: Target) : ToQuestion
@@ -125,13 +131,17 @@ data class Coming(val number: Long, val of: PhotosOf, val why: Sentence?)
  *
  * @param page null while the core has said nothing yet.
  * @param opening the number of the opening of this page. The fields know by it whether the core has begun anew.
+ * @param speaks the way to speak into the answer and into the question back. Null where nobody can.
  */
 @Composable
-fun QuestionScreen(page: Page?, opening: Long, coming: List<Coming>, pictures: LittlePictures, does: (OnQuestion) -> Unit, goes: (ToQuestion) -> Unit) {
+fun QuestionScreen(
+    page: Page?, opening: Long, coming: List<Coming>, pictures: LittlePictures, does: (OnQuestion) -> Unit, goes: (ToQuestion) -> Unit, speaks: SpokenFields<Field>? = null,
+) {
     val list = rememberPage()
     val isNewText = page?.notice.let { it is Notice.AnswerSent || it is Notice.AlreadyAnswered || it is Notice.Updated || it is Notice.FormChanged }
     // What has changed stands at the top, and whoever has just sent an answer is at the other end of the page.
     LaunchedEffect(page?.notice?.takeIf { isNewText }) { if (isNewText) list.goTo(0) }
+    LaunchedEffect(page?.previous) { if (page?.previous != null) list.goTo(0) }
     var sheet by rememberSaveable { mutableStateOf(OnTop.Nothing) }
     val isForAnother = page?.recipient != null
     // Once the person has read it as a question to another Fonso, it stays laid out like that, also when it's passed on to them.
@@ -142,17 +152,19 @@ fun QuestionScreen(page: Page?, opening: Long, coming: List<Coming>, pictures: L
         if (page != null && isForAnother && page.answering != null) ({ Wash(null) { Paragraph(say(QuestionWords.forAnother(page)), tone = Tone.Ink) } }) else null
     Asked(page, list, { goes(ToQuestion.Back) }, foot) {
         if (page == null) return@Asked
-        val scope = OnQuestionPage(page, opening, coming, pictures, does, goes) { sheet = it }
+        val scope = OnQuestionPage(page, opening, coming, pictures, does, goes, speaks) { sheet = it }
         says(scope)
         if (page.proposal != null) proposes(scope) else asks(scope)
         // What happens without an answer is only said to the person. Above the options it would push them down when the question is passed on.
         if (!isPassedOn) silence(page)
         ended(scope)
+        previousOutcome(page)
         if (isForAnother) toRead(scope) else if (page.answering != null) answers(scope)
         if (isPassedOn) silence(page)
         unsent(scope)
         talks(scope)
         puts(scope)
+        closedActions(scope)
     }
     if (page != null) when (sheet) {
         OnTop.Nothing -> Unit
@@ -175,7 +187,7 @@ internal enum class OnTop {
 /** What each piece of the page needs. */
 internal class OnQuestionPage(
     val page: Page, val opening: Long, val coming: List<Coming>, val pictures: LittlePictures, val does: (OnQuestion) -> Unit, val goes: (ToQuestion) -> Unit,
-    val opens: (OnTop) -> Unit,
+    val speaks: SpokenFields<Field>?, val opens: (OnTop) -> Unit,
 )
 
 /** What a Fonso has written. @param of which text of the page it is. */
@@ -292,16 +304,26 @@ private fun PageScope.words(heading: Int, words: Written?, on: OnQuestionPage, o
 internal fun PageScope.attachments(on: OnQuestionPage, about: About, without: Set<Int> = emptySet()) {
     val page = on.page
     val shown = about.attachments.filterIndexed { at, _ -> at !in without }
-    if (shown.isEmpty() && page.document == null) return
+    if (shown.isEmpty() && page.document == null && page.reviewNews == null) return
     section(say(R.string.ask_attachments))
     if (shown.isNotEmpty()) item("attachments") {
         RowsCard {
             for (one in shown) {
                 val notes = page.waiting.documents.find { (one.opens as? Opens.Artifact)?.text == it.artifact }
                 Hangs(one, notes?.here?.let(NoteWords::notSent)) { on.goes(ToQuestion.Opens(page.question, one)) }
+                ReviewLine(one, on)
                 notes?.earlier?.let { earlier ->
                     NoteWords.notSent(earlier.count)?.let { Row(say(R.string.version_earlier), say(it), Start.ASign(Sign.Quote, Tone.Soft), End.Arrow, { on.goes(ToQuestion.Artifact(earlier.opens)) }) }
                 }
+            }
+        }
+    }
+    page.reviewNews?.let { news ->
+        item("review news") {
+            val review = news.review
+            if (review == null) Note(reviewWords(news.sentence))
+            else RowsCard {
+                Row(reviewWords(news.sentence), start = Start.ASign(Sign.Quote, Tone.Amber), end = End.Arrow, onTap = { on.goes(ToQuestion.Review(review)) })
             }
         }
     }
@@ -309,6 +331,13 @@ internal fun PageScope.attachments(on: OnQuestionPage, about: About, without: Se
     page.document?.let { document ->
         for ((at, line) in QuestionWords.document(document).withIndex()) item("document $at") { Note(say(line)) }
     }
+}
+
+@Composable
+internal fun ReviewLine(attachment: Attachment, on: OnQuestionPage) {
+    val news = attachment.reviewNews ?: return
+    // The title opens the current version. The answer can be on the one it replaced.
+    Row(reviewWords(news.sentence), start = Start.ASign(Sign.Quote, Tone.Amber), end = End.Arrow, onTap = { on.goes(ToQuestion.Artifact(news.opens)) })
 }
 
 internal fun signOf(attachment: Attachment): Sign = when (attachment.kind) {
@@ -412,6 +441,8 @@ fun OnQuestion.seenOn(page: Long): OnQuestion = when (this) {
     is OnQuestion.Decline -> OnQuestion.Decline(page)
     is OnQuestion.AskBack -> OnQuestion.AskBack(page)
     is OnQuestion.Dismiss -> OnQuestion.Dismiss(page)
+    is OnQuestion.Again -> OnQuestion.Again(page, action, confirm)
+    is OnQuestion.CancelAgain -> OnQuestion.CancelAgain(page)
     is OnQuestion.DeleteWords -> OnQuestion.DeleteWords(page)
     is OnQuestion.Typed, is OnQuestion.Chose, is OnQuestion.Ticked, is OnQuestion.OwnWords, is OnQuestion.Stepped, OnQuestion.Keep, OnQuestion.TakeBack,
     OnQuestion.Recall, OnQuestion.WithoutNotes, OnQuestion.TryNow,

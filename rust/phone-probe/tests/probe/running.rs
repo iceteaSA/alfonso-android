@@ -58,7 +58,7 @@ fn has_commands(world: &World) -> Arc<Mutex<Vec<Value>>> {
 
 #[test]
 fn a_script_lists_previews_and_runs_a_command() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let _talk = Talk::begins(&world);
     let runs = has_commands(&world);
     let mut script = paired(&world, &folder);

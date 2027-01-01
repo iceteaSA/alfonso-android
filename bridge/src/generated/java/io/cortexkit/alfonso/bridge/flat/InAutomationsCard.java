@@ -46,15 +46,17 @@ public final class InAutomationsCard extends Table {
   public boolean wordsSame() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsReaches reaches() { return reaches(new io.cortexkit.alfonso.bridge.flat.InAutomationsReaches()); }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsReaches reaches(io.cortexkit.alfonso.bridge.flat.InAutomationsReaches obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String installedBy() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer installedByAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
-  public ByteBuffer installedByInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
-  public String installerName() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer installerNameAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
-  public ByteBuffer installerNameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public String fonso() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer fonsoAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
+  public ByteBuffer fonsoInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  public String installedBy() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer installedByAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
+  public ByteBuffer installedByInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
+  public String installerName() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer installerNameAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer installerNameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsStanding standing() { return standing(new io.cortexkit.alfonso.bridge.flat.InAutomationsStanding()); }
-  public io.cortexkit.alfonso.bridge.flat.InAutomationsStanding standing(io.cortexkit.alfonso.bridge.flat.InAutomationsStanding obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasFailed() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsStanding standing(io.cortexkit.alfonso.bridge.flat.InAutomationsStanding obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public boolean hasVersion() { return 0 != __offset(28); }
   public long version() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsLastRun lastRun() { return lastRun(new io.cortexkit.alfonso.bridge.flat.InAutomationsLastRun()); }
@@ -77,10 +79,10 @@ public final class InAutomationsCard extends Table {
       int wordsOffset,
       boolean wordsSame,
       int reachesOffset,
+      int fonsoOffset,
       int installedByOffset,
       int installerNameOffset,
       int standingOffset,
-      boolean hasFailed,
       long version,
       int lastRunOffset,
       int updateOffset,
@@ -97,6 +99,7 @@ public final class InAutomationsCard extends Table {
     InAutomationsCard.addStanding(builder, standingOffset);
     InAutomationsCard.addInstallerName(builder, installerNameOffset);
     InAutomationsCard.addInstalledBy(builder, installedByOffset);
+    InAutomationsCard.addFonso(builder, fonsoOffset);
     InAutomationsCard.addReaches(builder, reachesOffset);
     InAutomationsCard.addWords(builder, wordsOffset);
     InAutomationsCard.addDoes(builder, doesOffset);
@@ -104,7 +107,6 @@ public final class InAutomationsCard extends Table {
     InAutomationsCard.addName(builder, nameOffset);
     InAutomationsCard.addComputer(builder, computerOffset);
     InAutomationsCard.addKey(builder, keyOffset);
-    InAutomationsCard.addHasFailed(builder, hasFailed);
     InAutomationsCard.addWordsSame(builder, wordsSame);
     return InAutomationsCard.endInAutomationsCard(builder);
   }
@@ -120,10 +122,10 @@ public final class InAutomationsCard extends Table {
   public static void startWordsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addWordsSame(FlatBufferBuilder builder, boolean wordsSame) { builder.addBoolean(6, wordsSame, false); }
   public static void addReaches(FlatBufferBuilder builder, int reachesOffset) { builder.addOffset(7, reachesOffset, 0); }
-  public static void addInstalledBy(FlatBufferBuilder builder, int installedByOffset) { builder.addOffset(8, installedByOffset, 0); }
-  public static void addInstallerName(FlatBufferBuilder builder, int installerNameOffset) { builder.addOffset(9, installerNameOffset, 0); }
-  public static void addStanding(FlatBufferBuilder builder, int standingOffset) { builder.addOffset(10, standingOffset, 0); }
-  public static void addHasFailed(FlatBufferBuilder builder, boolean hasFailed) { builder.addBoolean(11, hasFailed, false); }
+  public static void addFonso(FlatBufferBuilder builder, int fonsoOffset) { builder.addOffset(8, fonsoOffset, 0); }
+  public static void addInstalledBy(FlatBufferBuilder builder, int installedByOffset) { builder.addOffset(9, installedByOffset, 0); }
+  public static void addInstallerName(FlatBufferBuilder builder, int installerNameOffset) { builder.addOffset(10, installerNameOffset, 0); }
+  public static void addStanding(FlatBufferBuilder builder, int standingOffset) { builder.addOffset(11, standingOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, long version) { builder.addLong(12, version, 0L); }
   public static void addLastRun(FlatBufferBuilder builder, int lastRunOffset) { builder.addOffset(13, lastRunOffset, 0); }
   public static void addUpdate(FlatBufferBuilder builder, int updateOffset) { builder.addOffset(14, updateOffset, 0); }
@@ -135,7 +137,7 @@ public final class InAutomationsCard extends Table {
     builder.required(o, 4);  // key
     builder.required(o, 8);  // name
     builder.required(o, 18);  // reaches
-    builder.required(o, 24);  // standing
+    builder.required(o, 26);  // standing
     builder.required(o, 36);  // offer
     return o;
   }

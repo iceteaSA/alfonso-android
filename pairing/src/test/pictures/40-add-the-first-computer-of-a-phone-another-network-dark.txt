@@ -1,0 +1,13 @@
+sheet “Add “Test Mac” to your computers?”  0,64 360x756
+heading “Add “Test Mac” to your computers?”  34,110 292x50
+    34,110 292x50 in 2 lines Add “Test Mac” to your computers?
+text “It isn’t in this phone’s network.”, is said when it changes  34,167 217.7x21
+    34,167 217.7x21 It isn’t in this phone’s network.
+text “Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.”, is said when it changes  34,195 292x46
+    34,195 292x46 in 2 lines Add it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+text “It’s this phone’s first computer. This phone can use it after ten minutes and answer its questions. Until then you can still remove it.”, is said when it changes  0,269 360x68
+    24,269 312x54 in 3 lines It’s this phone’s first computer. This phone can use it after ten minutes and answer its questions. Until then you can still remove it.
+button “Add it anyway”, is said when it changes  16,662 328x52
+    130,677.7 100.3x21 Add it anyway
+button “Don’t add”, is said when it changes  16,724 328x52
+    146.3,739.7 67.3x21 Don’t add

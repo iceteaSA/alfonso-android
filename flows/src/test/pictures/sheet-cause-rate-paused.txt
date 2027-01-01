@@ -1,0 +1,39 @@
+sheet “harbour-walk #14”  0,64 360x756
+heading “harbour-walk #14”  22,100 270x25
+    22,100 270x25 harbour-walk #14
+button “Close”  302,92 44x44
+text “Paused”  22,142 58.7x18
+    38,142 42.7x18 Paused
+text “Automations paused this automation because it repeatedly reached its limit. / It stays paused until you turn it back on.”  22,168 316x64
+    22,168 316x40 in 2 lines Automations paused this automation because it repeatedly reached its limit.
+    22,212 245.7x20 It stays paused until you turn it back on.
+text “Wakes Juniper when somebody comments on the pull request or its checks end.”  22,240 316x40
+    22,240 316x40 in 2 lines Wakes Juniper when somebody comments on the pull request or its checks end.
+text “Wakes, Juniper”  16,294 328x50
+    32,310 41.3x20 Wakes
+    273,308.7 55x21 Juniper
+text “When, A pull request gets feedback”  16,344 328x50
+    32,359.7 35x20 When
+    122,358.3 206x21 A pull request gets feedback
+text “Set up by, Juniper”  16,394 328x50
+    32,410 57.3x20 Set up by
+    273,408.7 55x21 Juniper
+text “Computer, home-pc”  16,444 328x50
+    32,459.7 61.7x20 Computer
+    263.7,458.3 64.3x21 home-pc
+heading “RUNS”  22,522 37.7x18
+    22,522 37.7x18 RUNS
+text “Last 20 runs, 1 failed”  16,548 328x50
+    32,563.7 77.3x20 Last 20 runs
+    274,562.3 54x21 1 failed
+text “Last failure, Today at 12:06 PM”  16,598 328x50
+    32,613.7 69.7x20 Last failure
+    192.7,612.3 135.3x21 Today at 12:06 PM
+button “All runs”  16,648 328x50
+    32,662.7 55.7x21 All runs
+button “Resume”  16,712 159x44
+    68.3,724 54.7x20 Resume
+button “Remove…”  185,712 159x44
+    231.7,724 65.7x20 Remove…
+text “After Resume, it goes on from its next time.”  24,766 312x18
+    24,766 312x18 After Resume, it goes on from its next time.

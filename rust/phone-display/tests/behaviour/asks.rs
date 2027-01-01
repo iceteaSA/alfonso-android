@@ -2,22 +2,21 @@
 
 use std::sync::Arc;
 
-use phone_display::{Form, Row};
+use phone_display::{Form, Row, Shows};
 use serde_json::{Value, json};
 
-use crate::phone::{Phone, want};
+use crate::phone::{Phone, makers, want};
 use crate::support::{Set, command, digest_of};
 
 fn sample(file: &str) -> Value {
-    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures/tool-views-ask-v1");
+    let folder = concat!(env!("CARGO_MANIFEST_DIR"), "/fixtures");
     let bytes = std::fs::read(format!("{folder}/{file}.json")).expect("a sample");
     serde_json::from_slice(&bytes).expect("JSON")
 }
 
 /// The row of a question that was asked with two options.
-fn row(record: Value, completion: Option<Value>) -> Row {
+fn row(tool: &Value, record: Value, completion: Option<Value>) -> Row {
     const PIN: &str = "tp2-95fbf787";
-    let tool = sample(PIN);
     let mut set = Set::default();
     let mut view = json!({
         "provider": "core", "recordSchema": tool["record_schema"], "reads": tool["reads"],
@@ -47,10 +46,32 @@ fn row(record: Value, completion: Option<Value>) -> Row {
 /// would change after the row was drawn. So the row stays the plain one, and the page of the call isn't touched by it.
 #[test]
 fn a_row_whose_title_reads_the_record_isnt_drawn() {
-    let (open, answered) = (sample("record-open"), sample("record-completed"));
+    let tool = sample("tool-views-ask-v1-2026-12-26/tp2-95fbf787");
+    let open = sample("tool-views-ask-v1/record-open");
+    let answered = sample("tool-views-ask-v1/record-completed");
     for completion in [None, Some(answered)] {
-        let row = row(open.clone(), completion);
+        let row = row(&tool, open.clone(), completion);
         assert_eq!(row.card, None);
         assert_eq!(row.form, Form::plain(0));
+    }
+}
+
+#[test]
+fn the_recorded_question_changes_only_the_end_of_its_header_when_answered() {
+    let tool = sample("tool-views-ask-v1/tp2-95fbf787");
+    let open = sample("tool-views-ask-v1/record-open");
+    let answered = sample("tool-views-ask-v1/record-completed");
+    for (completion, expected) in [
+        (None, "Waiting for another Fonso"),
+        (Some(answered), "Answered: Continue"),
+    ] {
+        let card = makers(&row(&tool, open.clone(), completion));
+        assert_eq!(card.title, "Asked a question");
+        let end = card.end.expect("the slot shows the answer state");
+        assert!(
+            end.parts.iter().any(
+                |part| matches!(&part.shows, Shows::Text(text) if text.source.text == expected)
+            )
+        );
     }
 }

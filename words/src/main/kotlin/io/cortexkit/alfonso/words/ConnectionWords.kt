@@ -25,6 +25,7 @@ import io.cortexkit.alfonso.bridge.connections.NeedsAccess
 import io.cortexkit.alfonso.bridge.connections.NotOffered
 import io.cortexkit.alfonso.bridge.connections.NotStarted
 import io.cortexkit.alfonso.bridge.connections.Note
+import io.cortexkit.alfonso.bridge.connections.OnlyHere
 import io.cortexkit.alfonso.bridge.connections.PartOfPolicies
 import io.cortexkit.alfonso.bridge.connections.PartOfSandbox
 import io.cortexkit.alfonso.bridge.connections.PartOfTools
@@ -38,6 +39,7 @@ import io.cortexkit.alfonso.bridge.connections.RuleAction
 import io.cortexkit.alfonso.bridge.connections.RuleEffect
 import io.cortexkit.alfonso.bridge.connections.RuleRow
 import io.cortexkit.alfonso.bridge.connections.RuleSentence
+import io.cortexkit.alfonso.bridge.connections.RuleSharing
 import io.cortexkit.alfonso.bridge.connections.Sandbox
 import io.cortexkit.alfonso.bridge.connections.ServerState
 import io.cortexkit.alfonso.bridge.connections.SettingChoice
@@ -114,6 +116,7 @@ object ConnectionWords {
         (error as? StartError.Credential)?.variable?.let { own(it.text) }
 
     fun note(note: Note): Sentence = when (note) {
+        is Note.GithubEnded -> note.explanation.applicationSentence().then(onComputerLabel(note.computer, note.computer != null))
         is Note.NotAnswering -> say(R.string.conn_note_offline, firstComputer(note.computer))
         is Note.CantRead -> say(R.string.conn_note_cant_read, insideComputer(note.computer))
     }
@@ -445,14 +448,13 @@ object ConnectionWords {
     fun approveBlock(approve: Approve): Sentence? =
         if (approve.onlyOnTheComputer) say(R.string.conn_only_computer_program) else null
 
-    fun approveButton(approve: Approve, means: Means): Sentence? {
+    fun approveButton(approve: Approve): Sentence? {
         if (approve.onlyOnTheComputer || approve.goes <= 0) return null
-        val base = if (approve.goes == approve.chosen) {
+        return if (approve.goes == approve.chosen) {
             say(R.string.conn_approve_n, number(approve.goes))
         } else {
             say(R.string.conn_approve_part, number(approve.goes), number(approve.chosen))
         }
-        return means.with(base)
     }
 
     // ---- Changes of a setting, a rule, tools or access ----
@@ -564,9 +566,37 @@ object ConnectionWords {
     fun whoPlaceholder(): Sentence = say(R.string.conn_choose_fonso)
     fun actionPlaceholder(): Sentence = say(R.string.conn_choose_action)
 
-    fun addRuleButton(asksThePerson: Boolean, means: Means): Sentence {
-        val base = say(R.string.conn_add_rule_base)
-        return if (asksThePerson) means.with(base) else base
+    fun addRuleButton(): Sentence = say(R.string.conn_add_rule_base)
+
+    /**
+     * A local rule stays local. Round up so we never suggest asking for a new permission on all computers too early.
+     */
+    fun onlyHere(only: OnlyHere, now: Long, clock: Clock): Timed {
+        val from = only.fromMs ?: return say(R.string.conn_only_here).always()
+        val over = Math.floorMod(from, MINUTE)
+        val at = if (over == 0L) from else plus(from, MINUTE - over) ?: from
+        return clock.near(at, now).let { Timed(say(R.string.conn_only_here_until, Filling.Time(it.text)), it.changesAt) }
+    }
+
+    /** What stands on the button that signs the rule for all computers. Whether a tap is enough is told by the sign of the check, which isn't there then. */
+    fun signButton(): Sentence = effect(Effect.Allow)
+
+    /** The same while the signature is made. */
+    fun signing(takesATap: Boolean): Sentence = if (takesATap) effect(Effect.Allow) else say(R.string.approval_verifying)
+
+    /**
+     * How far a rule for all computers is on its way. It never says that the others have it, because nobody knows that here. The computer's
+     * code for a refusal is no word for a person.
+     */
+    fun sharing(sharing: RuleSharing): Sentence = when (sharing) {
+        RuleSharing.Outdated -> say(R.string.perm_changed)
+        RuleSharing.CantConfirm -> say(R.string.conn_share_not_checked)
+        RuleSharing.Adding -> say(R.string.conn_saving)
+        RuleSharing.AddNotKnown -> say(R.string.conn_share_add_not_known)
+        RuleSharing.Publishing -> say(R.string.conn_share_sending)
+        RuleSharing.Published -> say(R.string.conn_share_passed_on)
+        is RuleSharing.NotPublished, RuleSharing.PublishNotSent -> say(R.string.conn_share_not_sent)
+        RuleSharing.PublishNotKnown -> say(R.string.conn_share_not_known)
     }
 
     fun preview(rule: RuleSentence, connectionName: String? = null): Sentence {

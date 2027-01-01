@@ -72,6 +72,7 @@ impl Doing {
             // They're opened in `devices`, `chatting`, `documents` and the other half of the loop, and only close what was open
             // here.
             OpenPage::Card(_)
+            | OpenPage::SetupRequest(_)
             | OpenPage::Chat(_)
             | OpenPage::Transcript(_)
             | OpenPage::Document(_)
@@ -143,6 +144,12 @@ impl Doing {
                     self.tell_approval(phone_approval::Event::RowsWereRead(rows), now);
                 }
                 OnApproval::LookAgain => self.looks_at_the_card_again(now),
+                OnApproval::ChooseFolder { version, option } => {
+                    self.tell_approval(
+                        phone_approval::Event::ChooseFolder { version, option },
+                        now,
+                    );
+                }
             },
             PageInput::Notes(input) if self.notes_number() == Some(page) => {
                 self.on_notes(input, now);
@@ -186,8 +193,17 @@ impl Doing {
         let content = match view {
             View::Question => {
                 self.questions.has_news = false;
-                let (number, page) = self.questions.page()?;
-                Content::Question(number, Box::new(page.clone()))
+                let number = self.questions.number()?;
+                let (_, question) = self.questions.open_machine()?;
+                let (page, shown) = question.page_with_review_news(
+                    self.questions.review_seen.as_deref(),
+                    self.language,
+                    self.shown_question_review(),
+                );
+                if self.questions.review_page_in_front {
+                    self.questions.shown_review = shown.map(|review| (number, review));
+                }
+                Content::Question(number, Box::new(page))
             }
             View::Approval => {
                 self.approvals.has_news = false;
@@ -199,11 +215,13 @@ impl Doing {
                     Box::new(reading.page().clone()),
                     self.approvals.face.clone(),
                 );
+                let vault_hold = self.vault_hold_words(&page);
                 Content::Approval {
                     number,
                     opened: self.approvals.opened()?.clone(),
                     page,
                     words,
+                    vault_hold,
                     face,
                     text: self.approvals.take_text(),
                     computer_refuses_phone: self.approvals.computer_refuses_phone(),
@@ -221,10 +239,19 @@ impl Doing {
     }
 
     /// The posts, for the page with the rooms.
-    pub fn take_posts(&mut self) -> RoomsFacts {
+    pub fn take_posts(
+        &mut self,
+        words: &phone_feature::causes::outbox::Words,
+        room_title: impl Fn(&phone_views::RoomId) -> Option<std::sync::Arc<str>>,
+    ) -> RoomsFacts {
         self.posts.has_news = false;
         RoomsFacts {
-            posts: self.posts.in_rooms(),
+            posts: self
+                .posts
+                .in_rooms()
+                .iter()
+                .filter_map(|post| phone_views::RoomPost::of(post, words, &room_title))
+                .collect(),
             unreadable: self.posts.unreadable.clone(),
         }
     }
@@ -288,6 +315,16 @@ fn event_of(input: OnQuestion) -> Event {
         OnQuestion::AskBack { page } => Event::AskBack { page },
         OnQuestion::Keep => Event::Keep,
         OnQuestion::TakeBack => Event::TakeBack,
+        OnQuestion::Again {
+            page,
+            action,
+            confirm,
+        } => Event::Again {
+            page,
+            action,
+            confirm,
+        },
+        OnQuestion::CancelAgain { page } => Event::CancelAgain { page },
         OnQuestion::Dismiss { page } => Event::Dismiss { page },
         OnQuestion::Recall => Event::Recall,
         OnQuestion::DeleteWords { page } => Event::DeleteWords { page },

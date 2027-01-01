@@ -1,0 +1,22 @@
+button “Back”  14,38 44x44
+heading “Paused”  145,47.7 69.7x24.3
+    145,47.7 69.7x24.3 Paused
+button “Automation 0, Turned off for Juniper”  16,92 328x124.3
+    76,101 170.3x37 Automation 0
+    76,138 227x69.3 in 2 lines Turned off for Juniper
+button “Automation 1”  16,216.3 328x55
+    76,225.3 170.3x37 Automation 1
+button “Automation 2, Paused by Moss”  16,271.3 328x89.7
+    76,280.3 170.3x37 Automation 2
+    76,317.3 183.7x34.7 Paused by Moss
+button “Automation 3”  16,361 328x55
+    76,370 170.3x37 Automation 3
+button “Automation 4, It isn’t known how this stands”  16,416 328x124.3
+    76,425 170.3x37 Automation 4
+    76,462 227x69.3 in 2 lines It isn’t known how this stands
+button “Tide table every morning, Fetches the tides for the harbour walk and tells Harbour when they change., Waiting for home-pc to confirm this version”  16,540.3 328x230.7
+    76,549.3 227x74 in 2 lines Tide table every morning
+    76,623.3 227x34.7 Fetches the tides for the harbour walk and tells Harbour when they change.
+    76,658 227x104 in 3 lines Waiting for home-pc to confirm this version
+button “Prices for Saturday’s cake, Compares three bakeries every evening, Pausing…”  16,771 328x49
+    76,780 227x74 in 2 lines Prices for Saturday’s cake

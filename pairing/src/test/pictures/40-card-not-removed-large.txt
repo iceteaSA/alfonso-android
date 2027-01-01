@@ -1,0 +1,13 @@
+sheet “A computer was added”  0,64 360x756
+heading “A computer was added”  34,110 292x84.7
+    34,110 292x84.7 in 2 lines A computer was added
+text ““Test Mac” is in your account.”, is said when it changes  34,201.7 292x80.7
+    34,201.7 292x80.7 in 2 lines “Test Mac” is in your account.
+text “It works with your other computers from 18:42.”, is said when it changes  34,289.3 292x80.7
+    34,289.3 292x80.7 in 2 lines It works with your other computers from 18:42.
+text “This phone hasn’t removed it yet. You can try again.”  24,469 312x120
+    51,473 285x112 in 3 lines This phone hasn’t removed it yet. You can try again.
+button “That wasn’t me: remove it”, is said when it changes  16,595 328x104
+    61,610 238x74 in 2 lines That wasn’t me: remove it
+button “Done”, is said when it changes  16,709 328x67
+    147.7,724 65x37 Done

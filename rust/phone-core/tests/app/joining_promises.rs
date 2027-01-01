@@ -9,7 +9,7 @@
 
 use std::collections::HashSet;
 
-use phone_core::{AccountEnd, Membership, Millis, Order, ProofAnswer, Report, Told};
+use phone_core::{AccountEnd, Leaving, Membership, Millis, Order, ProofAnswer, Report, Told};
 use phone_devices::Event as News;
 use phone_join::{
     Account, Action, Address, Event, Found, JoinId, Joining, LookId, Now, Page, PairingId,
@@ -58,7 +58,8 @@ struct Listener<S> {
     calls: HashSet<JoinId>,
     looks: HashSet<LookId>,
     pairing: Option<Known>,
-    leaves: usize,
+    preparing_leave: Option<u64>,
+    confirming_leave: Option<u64>,
     /// The phone has asked to leave its account.
     has_left: bool,
     membership: Membership,
@@ -78,7 +79,8 @@ impl<S: JoiningStage> Listener<S> {
             calls: HashSet::new(),
             looks: HashSet::new(),
             pairing: None,
-            leaves: 0,
+            preparing_leave: None,
+            confirming_leave: None,
             has_left: false,
             membership: Membership::default(),
             last_result: None,
@@ -179,8 +181,13 @@ impl<S: JoiningStage> Listener<S> {
                 self.stage.order(Order::Proof { proof, answer });
             }
             Report::ProofKeysAreOver => {}
-            Report::Left(_) => {
-                self.leaves = self.leaves.checked_sub(1).expect("nobody has asked");
+            Report::LeavePrepared(review, end) => {
+                assert_eq!(self.preparing_leave.take(), Some(review));
+                assert!(end.is_ok(), "preparation failed: {end:?}");
+            }
+            Report::Left(review, end) => {
+                assert_eq!(self.confirming_leave.take(), Some(review));
+                assert_eq!(end, Leaving::Gone);
             }
             // The connection to the account can hear of the removal before the answer comes, or after it.
             Report::AccountEnded(AccountEnd::DeviceRemoved) if self.has_left => {}
@@ -253,7 +260,8 @@ impl<S: JoiningStage> Listener<S> {
         assert!(self.requests.is_empty() && self.calls.is_empty() && self.looks.is_empty());
         let still = self.pairing.as_ref().is_some_and(|its| !its.is_cancelled);
         assert!(!still, "a pairing without an end");
-        assert_eq!(self.leaves, 0);
+        assert_eq!(self.preparing_leave, None);
+        assert_eq!(self.confirming_leave, None);
     }
 
     fn has_mail(&mut self) {
@@ -412,9 +420,19 @@ pub fn a_computer_that_was_removed_can_be_paired_again<S: JoiningStage>() {
 pub fn signing_out_is_answered_once<S: JoiningStage>() {
     let mut listener = Listener::<S>::new(false);
     listener.joins();
-    listener.leaves = 1;
+    let review = 1;
+    listener.preparing_leave = Some(review);
+    listener.stage.order(Order::PrepareLeave(review));
+    for _ in 0..300 {
+        listener.run(500);
+        if listener.preparing_leave.is_none() {
+            break;
+        }
+    }
+    assert_eq!(listener.preparing_leave, None, "no answer to preparation");
+    listener.confirming_leave = Some(review);
     listener.has_left = true;
-    listener.stage.order(Order::Leave);
+    listener.stage.order(Order::ConfirmLeave(review));
     listener.owes_nothing();
 }
 

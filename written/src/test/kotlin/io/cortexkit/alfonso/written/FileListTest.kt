@@ -3,10 +3,13 @@
 package io.cortexkit.alfonso.written
 
 import androidx.activity.ComponentActivity
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.test.AndroidComposeUiTest
 import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.click
 import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
@@ -21,6 +24,7 @@ import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.words.ReadingWords
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -89,6 +93,32 @@ class FileListTest : ScreenTest() {
             assertEquals(Spot(3, 0, 0) to Spot(3, 0, 7), on.marking.from to on.marking.to)
             runOnUiThread { on.marking.all() }
             assertEquals(40, on.marking.words().lines().size)
+        }
+    }
+
+    @Test
+    fun `in a card a long press marks a word, too, and one beside all words leaves nothing that a tap would have to end`() {
+        val lines = SourceLines().apply { put(listOf(1L to SourceLine("tide = 4"), 2L to SourceLine("   "))) }
+        var taps = 0
+        lateinit var on: WordsOnPage
+        screen({
+            on = rememberWordsOnPage()
+            val its = rememberLinesInCard("card", lines)
+            BringsLines(its, 1..2L) {}
+            Column { for (number in 1..2L) LineInCard(its, number, on, isFirst = number == 1L, isLast = number == 2L, onTap = { taps += 1 }) }
+        }) {
+            settles()
+            onRoot().performTouchInput { longClick(Offset(30 * density, 40 * density)) }
+            waitForIdle()
+            assertNull("no word", MarkingOnScreen.now)
+            onNodeWithText("tide = 4").performTouchInput { click() }
+            assertEquals(1, taps)
+            onNodeWithText("tide = 4").performTouchInput { longClick(center.copy(x = 25 * density)) }
+            waitForIdle()
+            assertEquals("tide", on.marking.words())
+            assertEquals("the long press itself is no tap", 1, taps)
+            repeat(2) { onNodeWithText("tide = 4").performTouchInput { click() } }
+            assertEquals("the first tap only ends the marking", 2, taps)
         }
     }
 

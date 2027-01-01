@@ -12,6 +12,8 @@ import io.cortexkit.alfonso.bridge.install.AccessChange
 import io.cortexkit.alfonso.bridge.install.AccessOperation
 import io.cortexkit.alfonso.bridge.install.Asked
 import io.cortexkit.alfonso.bridge.install.Changed
+import io.cortexkit.alfonso.bridge.install.Changelog
+import io.cortexkit.alfonso.bridge.install.ChangelogEntry
 import io.cortexkit.alfonso.bridge.install.Choice
 import io.cortexkit.alfonso.bridge.install.ChoiceKind
 import io.cortexkit.alfonso.bridge.install.Choices
@@ -77,7 +79,7 @@ private val certified = From.Publisher("@cortexkit", "5f0c", isCertified = true)
 private val persona = PackageKind.Persona
 
 private fun pkg(kind: PackageKind, name: String, version: String, status: Status, summary: String = "", parents: List<String> = emptyList(), from: From = certified) =
-    Package(name, version, kind, status, from, parents, if (summary.isEmpty()) prose() else prose(summary), emptyList(), false)
+    Package(name, version, kind, status, from, parents, if (summary.isEmpty()) prose() else prose(summary), emptyList(), false, null)
 
 internal fun sheet(asked: Asked, review: Review?, state: State = State.Reviewing, noYes: NoYes? = null, canSayYes: Boolean = review != null && noYes == null && state == State.Reviewing) = Page(
     asked, Computer(studio.key.text, "studio", false), Version(7), ChoicesVersion(3), state, review, null, emptyList(), false, emptyList(), null, null, null, false, End.At(STEADY + 9 * 60_000L), noYes,
@@ -128,7 +130,7 @@ internal val updateFlow = Review(
             ),
         ),
     ),
-    emptyList(), emptyList(), Update(listOf(files("@cortexkit/flow-board-tidy", "4.8.0", "5.0.0")), twoUse), emptyList(),
+    emptyList(), emptyList(), Update(listOf(files("@cortexkit/flow-board-tidy", "4.8.0", "5.0.0")), twoUse, addsNoAccess = false), emptyList(),
 )
 internal val updateTidy get() = flow.review!!
 
@@ -156,7 +158,7 @@ internal val updatePersona = Review(
             ),
         ),
     ),
-    emptyList(), emptyList(), Update(listOf(files("@cortexkit/flow-github", "5.1.0", "5.2.0")), null), emptyList(),
+    emptyList(), emptyList(), Update(listOf(files("@cortexkit/flow-github", "5.1.0", "5.2.0")), null, addsNoAccess = false), emptyList(),
 )
 internal val readsGitHub get() = More.OperationAdded(AccessOperation("plexus", "github_read", prose("Service Connections: read issues, pull requests and test results on GitHub")))
 internal fun box(ticked: Boolean) = AccessBox("@cortexkit/flow-github", prose("GitHub activity"), listOf(readsGitHub), ticked)
@@ -200,7 +202,7 @@ internal val installNotion = Review(
             ),
         ),
     ),
-    listOf(SignIn(Need("notion", null), listOf(NeededBy("@samira-k/notion", "2.0.0", "plexus")))), listOf(picks()), null, emptyList(),
+    listOf(SignIn(Need("notion", null), null, listOf(NeededBy("@samira-k/notion", "2.0.0", "plexus")))), listOf(picks()), null, emptyList(),
 )
 internal val addNotion = asked(What.Add, PackageKind.Plugin, "@samira-k/notion", "2.0.0", "Notion")
 
@@ -240,5 +242,77 @@ internal val updateNotion = installNotion.copy(
             ),
         ),
     ),
-    update = Update(listOf(files("@samira-k/notion", "1.9.0", "2.0.0", canBeCompared = false)), UsedBy(List(14) { User("agent_$it", "@samira-k/notion", if (it == 1) "loses" else "auto") }, 44, true)),
+    update = Update(listOf(files("@samira-k/notion", "1.9.0", "2.0.0", canBeCompared = false)), UsedBy(List(14) { User("agent_$it", "@samira-k/notion", if (it == 1) "loses" else "auto") }, 44, true), addsNoAccess = false),
 )
+
+// ---- The approved pictures of the two tabs, with what publishers say is new ----
+
+private fun news(vararg versions: Pair<String, List<String>>, earlierAreMissing: Boolean = false) =
+    Changelog(versions.map { (version, changes) -> ChangelogEntry(version, changes.map { prose(it) }) }, earlierAreMissing)
+
+private val linear = Plugin(
+    "@cortexkit/plugin-linear", "1.4.0", Service("Linear", "https://mcp.linear.example/mcp", Tools.Reviewed(9, 4), emptyList()), emptyList(), listOf(Need("linear", null)), emptyList(),
+    PluginUpdate("1.2.0", true, emptyList()),
+)
+private val trees = listOf("Cedar", "Birch", "Maple", "Willow", "Aspen", "Hazel", "Rowan", "Alder", "Linden", "Juniper")
+
+/** An update that needs nothing new, and that 44 Fonsos use. */
+internal val updateLinear = Review(
+    "review-6", "d6", Subject(PackageKind.Plugin, "@cortexkit/plugin-linear", "1.4.0", "Linear", prose("Issues, projects and comments in Linear.")), null, true, emptyList(),
+    listOf(
+        pkg(PackageKind.Plugin, "@cortexkit/plugin-linear", "1.4.0", Status.Updated("1.2.0")).copy(
+            changelog = news(
+                "1.4.0" to listOf("Create an issue from a chat message.", "Shorter lists: only open issues are read first."), "1.3.0" to listOf("Works with more than one Linear workspace."),
+                "1.2.1" to listOf("Comments with a table are read in full."),
+            ),
+        ),
+    ),
+    listOf(Section("plexus", "Plugins", Content.Plugins(listOf(linear)))), listOf(SignIn(Need("linear", null), null, listOf(NeededBy("@cortexkit/plugin-linear", "1.4.0", "plexus")))), emptyList(),
+    Update(
+        listOf(files("@cortexkit/plugin-linear", "1.2.0", "1.4.0")),
+        UsedBy(List(44) { User(if (it < trees.size) trees[it] else "Fonso ${it + 1}", "@cortexkit/plugin-linear", "auto") }, 44, false), addsNoAccess = true,
+    ),
+    emptyList(),
+)
+internal val tapLinear = asked(What.Update("1.2.0"), PackageKind.Plugin, "@cortexkit/plugin-linear", "1.4.0", "Linear")
+
+private const val REPORT = "@orchard/morning-report"
+private val orchard = From.Publisher("@orchard", "7e2a", isCertified = false)
+
+/** An update by another publisher that may do more. */
+internal val updateReport = Review(
+    "review-7", "d7", Subject(PackageKind.Flow, REPORT, "1.0.3", "Morning report", prose("Writes what happened overnight.")), null, true, emptyList(),
+    listOf(
+        pkg(PackageKind.Flow, REPORT, "1.0.3", Status.Updated("1.0.0"), from = orchard)
+            .copy(changelog = news("1.0.3" to listOf("Small fixes."), "1.0.2" to listOf("The report comes as a table."), earlierAreMissing = true)),
+    ),
+    listOf(
+        Section(
+            "basal", "Flows",
+            Content.Flows(
+                listOf(
+                    board.copy(
+                        `package` = REPORT, version = "1.0.3", title = prose("Morning report"), purpose = prose("Writes what happened overnight."),
+                        update = FlowUpdate(3, null, emptyList(), AccessChange(newInReport, false)),
+                    ),
+                ),
+            ),
+        ),
+    ),
+    emptyList(), emptyList(), Update(listOf(files(REPORT, "1.0.0", "1.0.3")), null, addsNoAccess = false), emptyList(),
+)
+private val newInReport get() = listOf(More.FolderAdded("~/Work/Reports"), More.WakeForSummary)
+internal val tapReport = asked(What.Update("1.0.0"), PackageKind.Flow, REPORT, "1.0.3", "Morning report")
+internal val reportNeedsTick = sheet(tapReport, updateReport, noYes = NoYes.AllowMoreAccess).copy(access = listOf(AccessBox(REPORT, prose("Morning report"), newInReport, false)))
+
+/** A first installation with the notes of its version, and with Fonsos to choose. */
+internal val installNotionWithNotes = installNotion.copy(
+    id = "review-8", digest = "d8", packages = installNotion.packages.map { it.copy(changelog = news("2.0.0" to listOf("Databases with more than 100 rows are read in full."))) },
+)
+
+/** The same update of a persona, whose publisher has written about both packages. */
+internal val updatePersonaWithNotes = updatePersona.copy(
+    packages = updatePersona.packages.map { it.copy(changelog = news(it.version to listOf("Small fixes in ${it.name.substringAfterLast('/')}."))) },
+)
+
+internal fun Review.withoutNotes() = copy(packages = packages.map { it.copy(changelog = null) })

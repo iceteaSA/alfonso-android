@@ -8,10 +8,11 @@ use std::sync::Arc;
 
 use phone_feature::{
     Call, ComputerKey, ComputerName, Event, Facts, Failure, Feature, Key, Millis, Now, Number,
-    Numbers, Offer, Order, PageNumber, Random, Sentence, Session, SigningHere, Told, ToldKind,
+    Numbers, Offer, Order, PageNumber, Random, Sentence, Session, SignEnd, SigningHere, Told,
+    ToldKind,
 };
 use phone_verify::{
-    Action, AnswerEnd, AnswerId, Body, Closed, Event as Its, Said, Sheet, SheetId, SignId,
+    Action, AnswerEnd, AnswerId, Body, Closed, Event as Its, Said, Sheet, SheetId, Sign, SignId,
     StatusEnd, StatusId, Touch, Verify as Rules,
 };
 use phone_wire::services::CALLOSUM;
@@ -109,6 +110,7 @@ struct Known {
     announces: Vec<String>,
     offers: bool,
     signing: Option<SigningHere>,
+    standing: approval_standing::Standing,
     clock_ahead: Option<Millis>,
     /// The watch, with the number that it has for the rules.
     watch: Option<(u64, Number)>,
@@ -124,12 +126,18 @@ struct Known {
 pub struct Verify {
     /// `None` until it's known what the person had closed before the app ended.
     rules: Option<Rules>,
+    /// Calls can leave before the saved list of closed requests has been loaded. They can still ask after the watch starts.
+    early_expectations: Vec<Its>,
     has_asked: bool,
     numbers: Numbers<Ordered>,
+    /// The prompt must wait for the sheet it describes to be shown.
+    pending_sign: Option<Sign>,
+    automatic_sign: Option<SignId>,
     computers: BTreeMap<ComputerKey, Known>,
     sendings: BTreeMap<Number, Sending>,
     in_front: Option<bool>,
     is_asked_elsewhere: bool,
+    is_automatic_check_busy: bool,
     is_locked: bool,
     /// The app was in the back since the phone was locked. So when it's in front, somebody has opened the lock.
     was_in_back: bool,
@@ -200,12 +208,20 @@ impl Verify {
             }
         };
         Some(match action {
-            Action::Sign(sign) => Order::Sign {
-                number: self.numbers.give(Ordered::Sign(sign.id)),
-                bytes: sign.bytes,
-                sentence: Sentence::ItsYou,
-            },
-            Action::EndSign(id) => Order::Forget(self.numbers.take_its(&Ordered::Sign(id))?),
+            Action::Sign(sign) => {
+                if self
+                    .shown
+                    .as_ref()
+                    .and_then(|page| page.sheet.as_ref())
+                    .is_some_and(|sheet| sheet.id == sign.sheet)
+                {
+                    return Some(self.signs(sign));
+                }
+                self.automatic_sign = Some(sign.id);
+                self.pending_sign = Some(sign);
+                return None;
+            }
+            Action::EndSign(id) => Order::Forget(self.forgets_sign(id)?),
             Action::Send { id, call, until } => {
                 let number = self.numbers.give(Ordered::Answer(id));
                 let sending = Sending {
@@ -238,6 +254,20 @@ impl Verify {
         })
     }
 
+    fn signs(&mut self, sign: Sign) -> Order<OpenVerify, VerifyPage> {
+        Order::Sign {
+            number: self.numbers.give(Ordered::Sign(sign.id)),
+            bytes: sign.bytes,
+            sentence: Sentence::ItsYou,
+        }
+    }
+
+    fn forgets_sign(&mut self, id: SignId) -> Option<Number> {
+        self.automatic_sign.take_if(|active| *active == id);
+        self.pending_sign.take_if(|sign| sign.id == id);
+        self.numbers.take_its(&Ordered::Sign(id))
+    }
+
     /// Tells the rules what is new in the facts.
     fn looks_at_the_facts(&mut self, facts: &Facts, now: Now, orders: &mut Orders) {
         if self.rules.is_none() {
@@ -260,6 +290,15 @@ impl Verify {
             self.is_asked_elsewhere = facts.is_asked_elsewhere;
             let its = Its::CheckElsewhere(facts.is_asked_elsewhere);
             self.tells(its, facts, now, orders);
+        }
+        if self.is_automatic_check_busy != facts.is_presence_check_busy {
+            self.is_automatic_check_busy = facts.is_presence_check_busy;
+            self.tells(
+                Its::AutomaticCheckBusy(self.is_automatic_check_busy),
+                facts,
+                now,
+                orders,
+            );
         }
         let is_gone = |key: &ComputerKey| facts.computer_with_key(key).is_none();
         let gone = self.computers.keys().filter(|key| is_gone(key));
@@ -302,8 +341,9 @@ impl Verify {
                 ..Known::default()
             };
             news.push(match computer.session {
-                Some(_) => Its::SessionUp {
+                Some(session) => Its::SessionUp {
                     computer: key(),
+                    session,
                     features: announces,
                     offers_watch: offers,
                 },
@@ -320,6 +360,15 @@ impl Verify {
         if computer.session.is_some() && known.signing.as_ref() != Some(&computer.signing) {
             known.signing = Some(computer.signing.clone());
             news.push(Its::Key(key(), computer.signing.clone()));
+        }
+        let standing = facts
+            .approval_keys
+            .get(&computer.key)
+            .map(|view| view.standing)
+            .unwrap_or_default();
+        if known.standing != standing {
+            known.standing = standing;
+            news.push(Its::Standing(key(), standing));
         }
         if let Some(ahead) = computer.clock_ahead
             && known.clock_ahead != Some(ahead)
@@ -428,6 +477,19 @@ impl Verify {
             }
             return;
         };
+        let front =
+            self.rules
+                .as_ref()
+                .and_then(Rules::standing_front)
+                .map(|(computer, request)| {
+                    (
+                        computer.into(),
+                        approval_standing::Front::Verify {
+                            request: request.to_owned(),
+                        },
+                    )
+                });
+        orders.push(Order::ApprovalKeyFront(number, front));
         let page = VerifyPage {
             computer: sheet.as_ref().and_then(|its| name(&its.computer, facts)),
             sheet: sheet.map(Arc::new),
@@ -555,14 +617,37 @@ impl Feature for Verify {
                     (self.page, self.shown) = (None, None);
                     (self.alert, self.said) = (None, None);
                     self.calls_again = true;
+                    // A check can't be used once the page that showed its question is gone.
+                    self.automatic_sign.map(|id| {
+                        if let Some(number) = self.forgets_sign(id) {
+                            orders.push(Order::Forget(number));
+                        }
+                        Its::Signed(id, SignEnd::Cancelled)
+                    })
+                } else {
+                    None
                 }
-                None
             }
             Event::Input(_, OnVerify::Touch(sheet, touch)) => Some(Its::Tap(sheet, touch)),
             Event::Input(_, OnVerify::WasRead(sheet)) => Some(Its::WasRead(sheet)),
             Event::Answered(number, result) => self.ended(number, result),
+            Event::Expects(computer, session, call, questions) => Some(Its::Expects {
+                computer: computer.as_str().to_owned(),
+                session,
+                call,
+                questions,
+            }),
+            Event::ExpectsNoMore(computer, session, call, answered) => Some(Its::ExpectsNoMore {
+                computer: computer.as_str().to_owned(),
+                session,
+                call,
+                answered,
+            }),
             Event::Signed(number, end) => match self.numbers.take(number) {
-                Some(Ordered::Sign(id)) => Some(Its::Signed(id, end)),
+                Some(Ordered::Sign(id)) => {
+                    self.automatic_sign.take_if(|active| *active == id);
+                    Some(Its::Signed(id, end))
+                }
                 _ => None,
             },
             Event::WatchStands(number) => match self.numbers.get(number) {
@@ -599,6 +684,7 @@ impl Feature for Verify {
             }
             Event::Checked(..)
             | Event::Android(..)
+            | Event::Said(..)
             | Event::Fetched(..)
             | Event::Tapped(..)
             | Event::Registered(..)
@@ -607,13 +693,39 @@ impl Feature for Verify {
         // An event comes with the newest facts, so what it's about is known by then.
         self.looks_at_the_facts(facts, now, &mut orders);
         self.looks_for_the_alert(facts, now, &mut orders);
+        if self.rules.is_some() {
+            for early in std::mem::take(&mut self.early_expectations) {
+                self.tells(early, facts, now, &mut orders);
+            }
+        }
         if let Some(its) = its {
-            self.tells(its, facts, now, &mut orders);
+            if self.rules.is_none()
+                && matches!(its, Its::Expects { .. } | Its::ExpectsNoMore { .. })
+            {
+                self.early_expectations.push(its);
+            } else {
+                self.tells(its, facts, now, &mut orders);
+            }
+        }
+        if let Some(sign) = &self.pending_sign
+            && !self
+                .rules
+                .as_mut()
+                .is_some_and(|rules| rules.keeps_unordered_sign(sign))
+        {
+            self.forgets_sign(sign.id);
         }
         self.watches(now, &mut orders);
         self.takes_back(now, &mut orders);
         self.tells_who_asks(&mut orders);
         self.shows(facts, &mut orders);
+        let sheet = self.shown.as_ref().and_then(|page| page.sheet.as_ref());
+        if let Some(sign) = self
+            .pending_sign
+            .take_if(|sign| sheet.is_some_and(|sheet| sheet.id == sign.sheet))
+        {
+            orders.push(self.signs(sign));
+        }
         orders
     }
 

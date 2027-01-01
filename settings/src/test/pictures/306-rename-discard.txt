@@ -1,0 +1,7 @@
+sheet “Discard your changes?”  0,595 360x225
+heading “Discard your changes?”  22,621 194.3x25
+    22,621 194.3x25 Discard your changes?
+button “Keep editing”  16,662 328x52
+    135,677.7 90.3x21 Keep editing
+button “Discard”  16,724 328x52
+    152.7,739.7 55x21 Discard

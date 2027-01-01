@@ -1,0 +1,24 @@
+sheet “How limits work”  0,64 320x576
+heading “How limits work”  22,100 230x25
+    22,100 230x25 How limits work
+button “Close”  262,92 44x44
+heading “What counts”  22,142 79.3x16.3
+    22,142 79.3x16.3 What counts
+text “Only money that is really charged: API keys, gateways, prepaid credit, paid media and searches. Subscriptions count as $0.”  22,160.3 276x60
+    22,160.3 276x60 in 3 lines Only money that is really charged: API keys, gateways, prepaid credit, paid media and searches. Subscriptions count as $0.
+text “What you use beyond a plan and pay for counts, too.”  22,222.3 276x40
+    22,222.3 276x40 in 2 lines What you use beyond a plan and pay for counts, too.
+heading “Whose limits these are”  22,276.3 144x16.3
+    22,276.3 144x16.3 Whose limits these are
+text “These limits apply on studio. Totals include spending that other computers reported for the same day or month.”  22,294.7 276x60
+    22,294.7 276x60 in 3 lines These limits apply on studio. Totals include spending that other computers reported for the same day or month.
+text “Days and months follow Central European Time.”  22,356.7 276x40
+    22,356.7 276x40 in 2 lines Days and months follow Central European Time.
+heading “At a limit”  22,410.7 56x16.3
+    22,410.7 56x16.3 At a limit
+text “Paid work over a limit is refused. A running job pauses, and goes on when you raise the limit or the day or month ends.”  22,429 276x60
+    22,429 276x60 in 3 lines Paid work over a limit is refused. A running job pauses, and goes on when you raise the limit or the day or month ends.
+heading “If other computers can’t be reached”  22,503 224.3x16.3
+    22,503 224.3x16.3 If other computers can’t be reached
+text “If studio hasn’t synced for 60 seconds, work covered by a regular spending limit stops until studio syncs.”  22,521.3 276x60
+    22,521.3 276x60 in 3 lines If studio hasn’t synced for 60 seconds, work covered by a regular spending limit stops until studio syncs.

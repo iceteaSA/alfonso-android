@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalTestApi::class)
+
 package io.cortexkit.alfonso.ui
 
 import androidx.compose.foundation.background
@@ -9,9 +11,17 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.ViewRootForTest
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.ui.checks.Display
 import io.cortexkit.alfonso.ui.checks.ScreenTest
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
 import org.junit.Assert.assertEquals
@@ -31,7 +41,7 @@ class PartsTest : ScreenTest() {
             item("fonsos") {
                 RowsCard {
                     Row(juniper, own("4 permissions"), End.Arrow, {})
-                    Row(Named.Fonso(name("Tally"), FaceOf(null, 0xff7f8fb5.toInt()), "f_8a31c2"), end = End.Arrow, onTap = {})
+                    Row(Named.Fonso(name("Tally"), FaceOf("tally.png", 0xff7f8fb5.toInt()), "f_8a31c2"), end = End.Arrow, onTap = {})
                     Row(own("Any Fonso"), own("2 permissions"), Start.ASign(Sign.People, Tone.Soft, isAsWideAsFace = true), End.Value(own("1")) + End.Arrow, {})
                     Row(own("Delete account"), start = Start.ASign(Sign.Bin, Tone.Brick, isAsWideAsFace = true), onTap = {}, tone = Tone.Brick)
                 }
@@ -125,7 +135,7 @@ class PartsTest : ScreenTest() {
     fun changing() = looks("changing", displays) {
         Page(
             own("What Juniper is made of"), {}, say(R.string.page_back),
-            above = { Tabs(listOf("Tools", "Flows", "Skills", "Workers", "Plugins").map(::own), 0, {}) },
+            above = { Tabs(listOf("Tools", "Automations", "Skills", "Workers", "Plugins").map(::own), 0, {}) },
             foot = { SaveButtons(own("2 changes"), own("Cancel"), {}, own("Save"), {}) },
         ) {
             item("rows") {
@@ -227,7 +237,7 @@ class PartsTest : ScreenTest() {
                     InLine {
                         SmallButton(own("Try again"), {}, sign = Sign.Again)
                         SmallButton(own("Revoke"), {}, look = ButtonLook.DangerPlain)
-                        SmallButton(own("Flow"), {}, Press.UnderWay)
+                        SmallButton(own("Automation"), {}, Press.UnderWay)
                     }
                     TextLink(own("cortexkit.io/install"), {}, isAddress = true)
                 }
@@ -282,8 +292,8 @@ class PartsTest : ScreenTest() {
             null, {}, say(R.string.page_close), asks = Asking(own("Juniper asks"), own("On home-pc"), FaceOf("juniper.png")),
             foot = {
                 MainButton(own("Scroll down to allow"), {}, look = ButtonLook.Quiet)
-                MainButton(own("Send it once"), {}, sign = Sign.Finger, below = listOf(own("Verify it’s you to approve")))
-                MainButton(own("Always allow"), {}, look = ButtonLook.Plain, sign = Sign.Finger, below = listOf(own("Juniper may send email with Gmail to anna@harbour-print.example."), own("On studio and home-pc")))
+                MainButton(own("Send it once"), {}, below = listOf(own("Verify it’s you to approve")), check = Means.Fingerprint)
+                MainButton(own("Always allow"), {}, look = ButtonLook.Plain, below = listOf(own("Juniper may send email with Gmail to anna@harbour-print.example."), own("On studio and home-pc")), check = Means.Fingerprint)
             },
             last = { MainButton(own("Don’t send"), {}, look = ButtonLook.Plain) },
         ) {
@@ -296,7 +306,7 @@ class PartsTest : ScreenTest() {
                 }
             }
             item("code") { DigitsField(own("Code"), 12, "407193852", {}) }
-            item("armed") { MainButton(own("Always allow these programs for this project"), {}, look = ButtonLook.Armed, sign = Sign.Finger) }
+            item("armed") { MainButton(own("Always allow these programs for this project"), {}, look = ButtonLook.Armed, check = Means.Fingerprint) }
         }
     }
 
@@ -333,7 +343,7 @@ class PartsTest : ScreenTest() {
         ) {
             item("main") {
                 Column {
-                    MainButton(own("Allow with your fingerprint"), {}, sign = Sign.Finger)
+                    MainButton(own("Allow"), {}, check = Means.Fingerprint)
                     MainButton(own("Sign in with Google"), {}, look = ButtonLook.Plain, logo = Logo.Google)
                     TwoButtons({ Button44(own("Cancel"), {}) }, { Button44(own("Hire Harbour-letters"), {}, look = ButtonLook.Dark) })
                     MainButton(own("Remove from this phone"), {}, look = ButtonLook.Danger)
@@ -344,6 +354,63 @@ class PartsTest : ScreenTest() {
                 }
             }
         }
+    }
+
+    /** TalkBack puts together what the parts of a button say. A description of the whole button would silence the small lines, and with them what is allowed. */
+    @Test
+    fun `TalkBack hears the check and the small lines of a button`() = screen({
+        MainButton(own("Always allow"), {}, below = listOf(own("On studio and home-pc")), check = Means.Fingerprint)
+    }) {
+        val button = onNode(hasClickAction()).fetchSemanticsNode()
+        val nodes = (button.root as ViewRootForTest).view.accessibilityNodeProvider
+        fun heard(id: Int) = checkNotNull(nodes.createAccessibilityNodeInfo(id)).let { it.contentDescription ?: it.text }?.toString()
+        fun part(words: String) = heard(onNodeWithText(words, useUnmergedTree = true).fetchSemanticsNode().id)
+        assertEquals("the button says nothing in place of its parts", null, heard(button.id))
+        assertEquals("Always allow, with your fingerprint", part("Always allow"))
+        assertEquals("On studio and home-pc", part("On studio and home-pc"))
+    }
+
+    @Test
+    fun `the sign of each check, and none before it is known`() = looks("checks", Display.all) {
+        Page(own("Checks"), {}, say(R.string.page_back)) {
+            item("main") {
+                Column {
+                    MainButton(own("Allow once"), {}, check = Means.Fingerprint)
+                    MainButton(own("Allow once"), {}, check = Means.Face)
+                    MainButton(own("Allow once"), {}, look = ButtonLook.Plain, check = Means.ScreenLock)
+                    MainButton(own("Allow once, then verify it’s you"), {}, check = null)
+                    MainButton(own("Waiting for you to verify it’s you…"), {}, Press.UnderWay, check = Means.Face)
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `somebody who can't see the sign hears the check behind the words`() {
+        for ((means, said) in listOf(
+            Means.Fingerprint to "Allow once, with your fingerprint", Means.Face to "Allow once, with your face", Means.ScreenLock to "Allow once, with your screen lock", null to null,
+        )) screen({ MainButton(own("Allow once"), {}, below = listOf(own("On studio")), check = means) }) {
+            onNode(hasText("Allow once") and hasText("On studio") and hasClickAction()).assertExists()
+            if (said == null) onNode(hasContentDescription("with your", substring = true)).assertDoesNotExist()
+            else onNode(hasContentDescription(said) and hasClickAction()).assertExists()
+        }
+    }
+
+    @Test
+    fun `a value before and after`() = looks("before-and-after", Display.all) {
+        val (before, after) = own("Before") to own("After")
+        Page(own("Changes"), {}, say(R.string.page_back)) {
+            item("short") { Card { BeforeAndAfter(before, own("Off"), after, own("On")) } }
+            item("two lines") { Card { BeforeAndAfter(before, own("30 minutes"), after, own("Every hour, on the hour")) } }
+            item("a long word") { Card { BeforeAndAfter(before, own("Off"), after, own("Harbourmasternotifications")) } }
+            item("long") { Card { BeforeAndAfter(before, exact("~/Work/orchard"), after, own("~/Work/orchard, ~/Library/Application Support")) } }
+        }
+    }
+
+    @Test
+    fun `a value before and after is said as one thing`() = screen({ BeforeAndAfter(own("Before"), own("Off"), own("After"), own("On")) }) {
+        onNodeWithContentDescription("Before: Off. After: On.").assertExists()
+        onNode(hasText("Off")).assertDoesNotExist()
     }
 
     @Test
@@ -364,9 +431,9 @@ class PartsTest : ScreenTest() {
     fun choices() = looks("choices", displays) {
         Page(own("What Juniper is made of"), {}, say(R.string.page_back)) {
             item("tabs") { Tabs(listOf(own("Sign-ins & keys"), own("Secrets")), 0, {}) }
-            item("more") { Tabs(listOf("Tools", "Flows", "Skills", "Workers", "Plugins", "Abilities").map(::own), 4, {}) }
+            item("more") { Tabs(listOf("Tools", "Automations", "Skills", "Workers", "Plugins", "Abilities").map(::own), 4, {}) }
             item("chips") { Chips(listOf("Once", "For an hour", "For a day", "Until you revoke it").map(::own), setOf(1), {}) }
-            item("filters") { Chips(listOf("All", "Plugins", "Skills", "Flows", "Personas", "Models").map(::own), setOf(0), {}, isFilter = true) }
+            item("filters") { Chips(listOf("All", "Plugins", "Skills", "Automations", "Personas", "Models").map(::own), setOf(0), {}, isFilter = true) }
             item("steps") {
                 Card {
                     Paragraph(own("Release notes"), Letters.Title)
@@ -437,9 +504,9 @@ class PartsTest : ScreenTest() {
 
     @Test
     fun empty() = looks("empty", displays) {
-        Page(own("Flows"), {}, say(R.string.page_back)) {
+        Page(own("Automations"), {}, say(R.string.page_back)) {
             item("empty") {
-                Empty(own("No flows yet"), Sign.Flow, own("A flow does something again and again, or when something happens."), { SmallButton(own("Look at the templates"), {}) })
+                Empty(own("No automations yet"), Sign.Flow, own("An automation does something again and again, or when something happens."), { SmallButton(own("Look at the templates"), {}) })
             }
         }
     }
@@ -466,6 +533,19 @@ class PartsTest : ScreenTest() {
         FullSheet({}, own("Add a secret"), say(R.string.cancel), { Button44(own("Save"), {}, look = ButtonLook.Dark) }) {
             Chips(listOf("API key", "Site login", "Password for sudo").map(::own), setOf(0), {})
             Field(own("Name"), "", {})
+        }
+    }
+
+    @Test
+    fun `the buttons of a sheet stay in one line when words stand below one of them`() {
+        val save = @Composable { Button44(own("Save"), {}, Press.Not(own("Something is still missing.")), ButtonLook.Dark, isAtEnd = true) }
+        for (sheet in listOf<@Composable () -> Unit>(
+            { FullSheet({}, own("Add a secret"), own("Cancel"), save) {} },
+            { Sheet({}, own("Add a secret"), top = { SheetTop(own("Add a secret"), { Button44(own("Cancel"), {}) }, save) }) {} },
+        )) screen(sheet) {
+            onNodeWithText("Something is still missing.").assertExists()
+            val (start, end) = listOf("Cancel", "Save").map { onNode(hasText(it) and hasClickAction()).fetchSemanticsNode().boundsInRoot.center.y }
+            assertEquals(start, end, 1f)
         }
     }
 
@@ -671,8 +751,8 @@ class PartsTest : ScreenTest() {
                 }
             },
             picture = { OwnPicture(isComing = false, own("Turn to the front camera"), {}) { Box(Modifier.background(Color(0xff8fa79a))) } },
+            said = SaidOnCall(own("Juniper"), own("I see the sign at the fork. The upper path is the one to the right.")),
         ) {
-            SaidOnCall(own("Juniper"), own("I see the sign at the fork. The upper path is the one to the right."))
             CallStands(own("Looking it up"), 0xff4f9c8a.toInt())
             CallStands(own("Muted"), sign = Sign.MicrophoneOff)
         }

@@ -33,6 +33,7 @@ pub(crate) struct Attempt {
     pub is_answered_elsewhere: bool,
     pub at: At,
     pub line: Option<Line>,
+    pub end_reasons: Option<phone_causes::Reasons>,
     /// Every question for a new passkey so far. One can end long after it was closed.
     pub asked_for_new: Vec<PasskeyId>,
     /// The last passkey couldn't lock a file. Without another one, the page says so again.
@@ -105,6 +106,7 @@ pub(crate) struct Out {
     pub registered: bool,
     pub registers: Option<Millis>,
     pub said: Option<Refusal>,
+    pub said_reasons: Option<phone_causes::Reasons>,
     /// The person waits at the page for the file, so the passkey may be asked for.
     pub is_wanted: bool,
     pub opening: Option<PasskeyId>,
@@ -144,6 +146,7 @@ impl Attempt {
             is_answered_elsewhere: false,
             at: At::Asked,
             line: None,
+            end_reasons: None,
             asked_for_new: Vec::new(),
             cannot_lock: false,
             may_have_made: false,
@@ -455,6 +458,7 @@ impl Out {
             registered: false,
             registers: None,
             said: None,
+            said_reasons: None,
             is_wanted: false,
             opening: None,
         }

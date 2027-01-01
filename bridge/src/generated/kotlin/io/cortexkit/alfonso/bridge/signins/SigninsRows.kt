@@ -44,9 +44,11 @@ data class Seen internal constructor(
 data class Page(
     /** Only groups that have rows, in the order of the page. */
     val groups: List<Group>,
-    /** When the oldest list of the computers that answer was read. Only there once that is five minutes ago. */
+    /**
+     * When the oldest list of the computers that answer was read, on the steady clock. Only there after five minutes.
+     */
     val checkedAt: Long?,
-    /** The page has to be made anew at this moment, because [Page.checkedAt] appears then. */
+    /** When to make the page anew on the steady clock, because [Page.checkedAt] appears then. */
     val changesAt: Long?,
     /** What isn't known, by computer. */
     val notes: List<Note>,

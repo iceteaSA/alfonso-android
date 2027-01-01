@@ -3,11 +3,97 @@
 use std::sync::Arc;
 
 use phone_views::{
-    BellPart, ComputerName, Input, NeedsKey, OfTheAccount, Older, Part, Reach, Saved, WaitsKey,
-    Words,
+    BellPart, ComputerName, Input, NeedsKey, NoticesRead, OfTheAccount, Older, Part, Reach, Saved,
+    WaitsKey, Words,
 };
 
 use crate::support::*;
+
+#[path = "../../../phone-question/tests/fixtures/review-news/recordings.rs"]
+mod recordings;
+
+#[test]
+fn review_news_list_and_same_revision_watch_keep_the_question_tap_current() {
+    use phone_views::{ReadDocument, ReviewSeen};
+    use recordings::{ANSWERED_AT, QUESTION, RECORDINGS, REVISED, recording};
+    use sentences::Piece;
+
+    let rows = |index: usize| recording(RECORDINGS[index])["list"]["reply"].clone();
+    let mut before = rows(1);
+    before[0]["asOf"] = value!({"incarnation": "run", "seq": 1});
+    let mut phone = studio(&["ada", "bo", "cy"]);
+    phone.handle(Input::Notice {
+        computer: "studio".into(),
+        part: Part::Questions,
+        body: value!({
+            "kind": "resync", "asOf": {"incarnation": "run", "seq": 1},
+            "cursor": {"incarnation": "run", "scope": "s", "seq": 1},
+        })
+        .to_string()
+        .into_bytes(),
+    });
+    phone.reads("studio", Part::Questions, &before);
+    assert!(
+        phone.need(QUESTION).review_news.is_none(),
+        "history is not loaded yet"
+    );
+    phone.handle(Input::ReviewSeen(Some(Arc::new(ReviewSeen::default()))));
+    assert!(
+        phone.need(QUESTION).review_news.is_none(),
+        "open note counts don't say a Fonso replied"
+    );
+    let key = phone.need(QUESTION).key;
+    let revision = phone.bell.revision;
+    let notice = |phone: &mut Phone, rows: &Value, seq| {
+        phone.handle(Input::Notice {
+            computer: "studio".into(),
+            part: Part::Questions,
+            body: value!({
+                "kind": "changes", "asOf": {"incarnation": "run", "seq": seq},
+                "cursor": {"incarnation": "run", "scope": "s", "seq": seq},
+                "changed": [{"row": rows[0], "version": seq}], "ids": [QUESTION],
+            })
+            .to_string()
+            .into_bytes(),
+        });
+        phone.need(QUESTION)
+    };
+    let after = notice(&mut phone, &rows(2), 2);
+    assert_eq!(after.answer_to, Some(1));
+    let said = after
+        .review_news
+        .expect("same-revision watch redraws the row");
+    assert!(said.pieces.iter().any(
+        |piece| matches!(piece, Piece::Words(words) if words.contains("answered your notes"))
+    ));
+    assert!(said.pieces.iter().any(
+        |piece| matches!(piece, Piece::Name { text, .. } if text.eq_ignore_ascii_case("ada"))
+    ));
+    assert!(
+        phone.views.is_current_need(&key, revision),
+        "same-revision news doesn't invalidate a tap"
+    );
+    let replaced = notice(&mut phone, &rows(5), 3).review_news.unwrap();
+    assert!(replaced.pieces.iter().any(|piece| matches!(piece, Piece::Words(words) if words.contains("answered with a new version"))));
+    assert!(
+        !phone.views.is_current_need(&key, revision),
+        "the replacement itself changed the answer revision"
+    );
+    let revision = phone.bell.revision;
+    phone.handle(Input::ReviewSeen(Some(Arc::new(ReviewSeen {
+        answers: vec![("ada".into(), "<review-id>".into(), ANSWERED_AT)],
+        documents: vec![ReadDocument {
+            fonso: "ada".into(),
+            question: QUESTION.into(),
+            artifact: REVISED.into(),
+        }],
+    }))));
+    assert!(phone.need(QUESTION).review_news.is_none());
+    assert!(
+        phone.views.is_current_need(&key, revision),
+        "clearing the line doesn't invalidate a tap"
+    );
+}
 
 fn asks(rows: &[Value]) -> Phone {
     let mut phone = studio(&["ada", "bo", "cy"]);
@@ -21,6 +107,36 @@ fn stops(row: Value) -> Value {
 
 fn kept(row: Value) -> Value {
     with(row, value!({"kept_for_later": {"note": "Friday"}}))
+}
+
+#[test]
+fn reopened_questions_return_once_and_parked_ones_are_not_counted() {
+    let reopen: Value = serde_json::from_str(include_str!(
+        "../../../phone-question/fixtures/ask-open-again-v1.1/pending-list.json"
+    ))
+    .unwrap();
+    let park: Value = serde_json::from_str(include_str!(
+        "../../../phone-question/fixtures/ask-open-again-v1.1/list-after-parking.json"
+    ))
+    .unwrap();
+    let rows = |reply: &Value| reply["reply"]["result"].as_array().unwrap().clone();
+    let mut phone = asks(&[]);
+    phone.draws();
+    assert_eq!(phone.bell.facts.questions, 0);
+
+    phone
+        .reads("studio", Part::Questions, &value!(rows(&reopen)))
+        .draws();
+    assert_eq!(phone.bell.facts.questions, 1);
+    assert_eq!(phone.bell.rows.len(), 1);
+    assert_eq!(phone.bell.rows[0].answer_to, Some(2));
+
+    phone
+        .reads("studio", Part::Questions, &value!(rows(&park)))
+        .draws();
+    assert_eq!(phone.bell.facts.questions, 4);
+    assert_eq!(phone.bell.rows.len(), 5);
+    assert_eq!(phone.bell.rows.iter().filter(|row| row.kept).count(), 1);
 }
 
 #[test]
@@ -202,7 +318,7 @@ fn a_signed_approval_lends_nothing_from_outside_its_signed_text() {
 
     let row = phone.need("open");
     assert!(
-        matches!(row.words, Words::Approval { line: phone_approval::GlanceLine::Question(ref text), .. } if text.text == "Harmless title")
+        matches!(&row.words, Words::Approval { line, .. } if matches!(line.as_ref(), phone_approval::GlanceLine::Question(text) if text.text == "Harmless title"))
     );
     assert_eq!(row.ends_at, Some(START + HOUR));
     assert_eq!(
@@ -214,8 +330,8 @@ fn a_signed_approval_lends_nothing_from_outside_its_signed_text() {
         (&row.words, row.hard_to_undo, &row.draft),
         (
             &Words::Approval {
-                line: phone_approval::GlanceLine::Unreadable,
-                asker: phone_approval::GlanceAsker::ApprovalNeeded,
+                line: phone_approval::GlanceLine::Unreadable.into(),
+                asker: phone_approval::GlanceAsker::ApprovalNeeded.into(),
             },
             false,
             &None
@@ -242,11 +358,8 @@ fn the_sandbox_heading_does_not_repeat_the_requesters_words() {
     phone.reads("studio", Part::Approvals, &cards(&[sandbox]));
     let row = phone.need("sandbox");
     assert!(matches!(
-        row.words,
-        Words::Approval {
-            line: phone_approval::GlanceLine::Sandbox,
-            ..
-        }
+        &row.words,
+        Words::Approval { line, .. } if matches!(line.as_ref(), phone_approval::GlanceLine::Sandbox)
     ));
 }
 
@@ -739,4 +852,77 @@ fn the_unread_notices_are_the_sum_of_what_the_computers_say() {
     let mut phone = Phone::starts(Saved::default(), &["studio"]);
     phone.restores("studio", Part::Fleet, &body, START);
     assert_eq!(says(&mut phone), (7, false));
+}
+
+/// "Mark all read". The number of the computer counts again as soon as it knows of that, so that nothing newer is hidden.
+#[test]
+fn notices_that_were_all_read_do_not_count_until_the_computer_says_a_number_that_knows_it() {
+    let count = |body: Value, count: u64| with(body, value!({ "unreadNoticeCount": count }));
+    let says = |phone: &mut Phone| {
+        phone.draws();
+        phone.bell.facts.notices
+    };
+    let read = |phone: &mut Phone, how| {
+        phone.handle(Input::NoticesRead("studio".into(), how));
+    };
+    let ada = [runs("ada")];
+    let begins = || {
+        let mut phone = Phone::with(&["studio", "workshop"]);
+        settle(&mut phone, "studio", 1, &["ada"]);
+        settle(&mut phone, "workshop", 1, &[]);
+        phone.reads("studio", Part::Fleet, &count(fleet(&ada), 3));
+        phone.reads("workshop", Part::Fleet, &count(fleet(&[]), 2));
+        phone.notice("studio", Part::Fleet, &count(resync(&ada), 3));
+        assert_eq!(says(&mut phone), 5);
+        read(&mut phone, NoticesRead::Here);
+        assert_eq!(says(&mut phone), 2, "the other computer counts as before");
+        phone
+    };
+    let is_read_anew = |phone: &mut Phone| {
+        let part = ("studio".into(), Part::Fleet);
+        phone.handle(Input::Tick);
+        phone.output.read_anew.contains(&part)
+    };
+
+    // A notice that comes meanwhile counts, and after the answer the list is read once more.
+    let mut phone = begins();
+    phone.notice("studio", Part::Fleet, &count(patch(&[]), 4));
+    assert_eq!(says(&mut phone), 3);
+    assert!(!is_read_anew(&mut phone));
+    let old = phone.begin("studio", Part::Fleet);
+    read(&mut phone, NoticesRead::Heard);
+    assert_eq!(says(&mut phone), 3);
+    phone.answer("studio", Part::Fleet, old, &count(fleet(&ada), 4));
+    assert_eq!(says(&mut phone), 3, "it was asked for before that");
+    assert!(is_read_anew(&mut phone));
+    phone.reads("studio", Part::Fleet, &count(fleet(&ada), 4));
+    assert_eq!(says(&mut phone), 6, "four have come since, so all count");
+    assert!(!is_read_anew(&mut phone));
+
+    // The watch is quicker than the answer, or comes behind it.
+    let mut phone = begins();
+    phone.notice("studio", Part::Fleet, &count(patch(&[]), 4));
+    phone.notice("studio", Part::Fleet, &count(patch(&[]), 1));
+    assert_eq!(says(&mut phone), 3);
+    read(&mut phone, NoticesRead::Heard);
+    assert_eq!(says(&mut phone), 3);
+    let mut phone = begins();
+    read(&mut phone, NoticesRead::Heard);
+    assert_eq!(says(&mut phone), 2);
+    phone.notice("studio", Part::Fleet, &count(patch(&[]), 1));
+    assert_eq!(says(&mut phone), 3);
+
+    // A refusal brings them back.
+    let mut phone = begins();
+    read(&mut phone, NoticesRead::NotAtAll);
+    assert_eq!(says(&mut phone), 5);
+
+    // After a start it's still owed, and the stored number has those that were read.
+    let mut phone = begins();
+    phone.handle(Input::Leaving);
+    let (_, body) = phone.stored_part("studio", Part::Fleet);
+    let mut phone = Phone::starts(Saved::default(), &["studio"]);
+    read(&mut phone, NoticesRead::Here);
+    phone.restores("studio", Part::Fleet, &body, START);
+    assert_eq!(says(&mut phone), 0);
 }

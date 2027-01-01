@@ -369,3 +369,44 @@ fn a_fonso_that_its_computer_doesnt_list_doesnt_run() {
         Standing::NotRunning { ended_at: None }
     );
 }
+
+#[test]
+fn admission_is_only_the_current_holders_even_when_the_old_computer_answers_last() {
+    let replaced = with(
+        runs("ada"),
+        value!({"status": {
+            "state": "failed", "code": "computer_replaced", "retrying": false, "text": "Replaced.",
+            "causes": [{"code": "fonso_admission_wait", "group":"other", "values":{"reason":"computer_replaced"}}]
+        }}),
+    );
+    let missing = with(
+        released("deleted", true),
+        value!({"status": {
+            "state": "failed", "code": "restored_chat_missing", "retrying": false, "text": "No chat.",
+            "causes": [{"code": "fonso_admission_wait", "group":"other", "values":{"reason":"restored_chat_missing"}}]
+        }}),
+    );
+    for order in [["studio", "workshop"], ["workshop", "studio"]] {
+        let mut phone = Phone::with(&order);
+        for computer in order {
+            let (place, row) = if computer == "studio" {
+                (here("ada", 3), &missing)
+            } else {
+                (here("ada", 2), &replaced)
+            };
+            phone
+                .reach(computer, Reach::Answering)
+                .reads(computer, Part::Names, &names(1, &[name("ada")]))
+                .reads(computer, Part::Places, &places(&[place]))
+                .reads(computer, Part::Fleet, &fleet(std::slice::from_ref(row)));
+        }
+        let ada = phone.fonso("ada");
+        assert_eq!(ada.standing, Standing::Admission { temporary: false });
+        let (key, reason, temporary) = phone.views.admission(&ada.fonso).unwrap();
+        assert_eq!((key.as_str(), reason), ("studio", "restored_chat_missing"));
+        assert!(!temporary);
+        phone.reads("studio", Part::Fleet, &fleet(&[busy("ada")]));
+        assert_eq!(phone.fonso("ada").standing, Standing::Working);
+        assert!(phone.views.admission(&ada.fonso).is_none());
+    }
+}

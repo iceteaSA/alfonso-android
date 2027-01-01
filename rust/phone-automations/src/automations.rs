@@ -7,14 +7,16 @@ use std::{
 
 use phone_merge::{ComputerKey, FonsoId, Millis};
 use phone_wire::services::BASAL;
+use sentences::Language;
 use serde_json::json;
 
 use crate::{
     answer::{Frame, read_details, read_frame, read_overview, read_templates},
+    arrange::Arranged,
     json::Unexpected,
     lane::{Clock, Lane, Next, Trouble, Watch},
     limits,
-    page::{Cards, Screen},
+    page::{Cards, Reader, Screen},
     rows::{AutomationKey, ComputerName, Details, News, Sheet, View},
     sheet::OpenSheet,
     taps::{Evidence, Press, Tap, refusal},
@@ -180,7 +182,7 @@ pub enum Came<'a> {
     /// With this answer.
     Answer(&'a [u8]),
     /// The computer has refused it with this code.
-    Refused(&'a str),
+    Refused(&'a str, Option<&'a [u8]>),
     /// There was no answer.
     NoAnswer,
 }
@@ -231,6 +233,11 @@ pub struct Automations {
     wake_at: Option<Millis>,
     pub(crate) screen: Screen,
     pub(crate) cards: Cards,
+    pub(crate) arranged: Option<Arranged>,
+    /// The computers of which the page has the card of a restore review.
+    pub(crate) review_cards: Vec<ComputerKey>,
+    /// How often something that a card can depend on was another one.
+    changes: u64,
     pub(crate) work: Counter,
 }
 
@@ -368,6 +375,19 @@ impl Automations {
         }
     }
 
+    /// Reads the computer's overview afresh when shown. An earlier read or watch cannot update it after this request.
+    pub fn refresh_overview(&mut self, computer: &ComputerKey) {
+        let Some(lane) = self.lane_mut(computer) else {
+            return;
+        };
+        let (read, watch) = lane.refresh_overview();
+        if let Some(read) = read {
+            self.asks.remove(&read);
+        }
+        self.closed.extend(watch);
+        self.changed();
+    }
+
     /// Opens the sheet of one automation. Returns `false` if nothing is known of it.
     pub fn open(&mut self, key: &AutomationKey) -> bool {
         let row = self.row(key).cloned();
@@ -395,6 +415,7 @@ impl Automations {
         let close = |id| Order::CloseWatch(id);
         let mut orders: Vec<Order> = self.closed.drain(..).map(close).collect();
         self.wake_at = None;
+        self.screen.time_is(now);
         if !self.is_shown {
             return orders;
         }
@@ -419,8 +440,12 @@ impl Automations {
 
     /// When [`orders`](Self::orders) has something new although nothing has happened, on the steady clock. It's right after
     /// each call of `orders`. `None` if there's nothing to wait for.
+    ///
+    /// The page can become another one by itself, too: a reminder is over, or a day begins. The moment of that is in here from the last
+    /// [`take`](Self::take) on.
     pub fn wake_at(&self) -> Option<Millis> {
-        self.wake_at
+        let turn = self.screen.turns_at.filter(|_| self.is_shown);
+        self.wake_at.into_iter().chain(turn).min()
     }
 
     /// The watch and the readings of the list.
@@ -643,8 +668,8 @@ impl Automations {
                     Trouble::NoAnswer
                 }
             },
-            Came::Refused(code) if is_final(code) => Trouble::NotAllowed(refusal(code)),
-            Came::Refused(_) | Came::NoAnswer => Trouble::NoAnswer,
+            Came::Refused(code, _) if is_final(code) => Trouble::NotAllowed(refusal(code)),
+            Came::Refused(..) | Came::NoAnswer => Trouble::NoAnswer,
         };
         if matches!(trouble, Trouble::NotAllowed(_)) {
             self.closed.extend(lane.stop_watching(now));
@@ -673,7 +698,7 @@ impl Automations {
                     return Some(unexpected);
                 }
             },
-            Came::Refused(code) => lane.templates.is_refused = is_final(code),
+            Came::Refused(code, _) => lane.templates.is_refused = is_final(code),
             // It's asked for once more a minute after the last time.
             Came::NoAnswer => lane.templates.wanted = true,
         }
@@ -700,12 +725,14 @@ impl Automations {
                 }
             },
             // With a place in it the refusal is about the place: this computer has already given a page in this form.
-            Came::Refused("invalid_params") if only_removed && lane.removed.cursor().is_none() => {
+            Came::Refused("invalid_params", _)
+                if only_removed && lane.removed.cursor().is_none() =>
+            {
                 lane.knows_no_only_removed = true;
                 lane.removed.again();
             }
-            Came::Refused("invalid_params" | "invalid_cursor") if lane.removed.begin_anew() => {}
-            Came::Refused(_) | Came::NoAnswer => lane.removed.failed(),
+            Came::Refused("invalid_params" | "invalid_cursor", _) if lane.removed.begin_anew() => {}
+            Came::Refused(..) | Came::NoAnswer => lane.removed.failed(),
         }
         None
     }
@@ -714,31 +741,59 @@ impl Automations {
         let sheet = self.sheet.as_mut().filter(|sheet| sheet.is_asked(id))?;
         match came {
             Came::Answer(body) => match read_details(body, flow) {
-                Ok((row, full)) => sheet.here(row, full),
+                Ok(details) => sheet.here(details),
                 Err(unexpected) => {
-                    sheet.failed(Details::NotRead);
+                    sheet.failed(Details::NotRead, None);
                     return Some(unexpected);
                 }
             },
-            Came::Refused("not_found") => sheet.failed(Details::Gone),
-            Came::Refused(_) | Came::NoAnswer => sheet.failed(Details::NotRead),
+            Came::Refused("not_found", _) => sheet.failed(Details::Gone, None),
+            Came::Refused(_, detail) => {
+                sheet.failed(Details::NotRead, detail.and_then(phone_causes::Reasons::of))
+            }
+            Came::NoAnswer => sheet.failed(Details::NotRead, None),
         }
         None
     }
 
     /// What has changed on the page since the last time. `None` if nothing has.
-    pub fn take(&mut self) -> Option<News> {
-        self.make_news()
+    pub fn take(&mut self, reader: Reader) -> Option<News> {
+        self.make_news(reader)
     }
 
     /// The open sheet as it is now, `None` if there's none.
-    pub fn sheet(&mut self) -> Option<Sheet> {
-        self.make_sheet()
+    pub fn sheet(&mut self, language: Language) -> Option<Sheet> {
+        self.make_sheet(language)
+    }
+
+    /// The computers of which the page shows the card of a restore review. What waits there is off, and the card says so, so it isn't among
+    /// what needs the person. Without its card nothing else would say it.
+    pub fn set_review_cards(&mut self, computers: Vec<ComputerKey>) {
+        if self.review_cards != computers {
+            self.review_cards = computers;
+            self.changed();
+        }
+    }
+
+    /// The phone's clock or its time zone is another one, and with it what is today.
+    pub fn time_changed(&mut self) {
+        self.screen.changed();
+    }
+
+    /// Another number as soon as something that a card can depend on is another one, for whoever doesn't take the page.
+    pub fn changes(&self) -> u64 {
+        self.changes
     }
 
     /// The next [`take`](Self::take) brings all lines.
     pub fn start_over(&mut self) {
         self.screen.start_over();
+    }
+
+    /// The pending restore review for this automation, as reported by its computer's last overview.
+    pub fn restore_row(&self, key: &AutomationKey) -> Option<&automation_review::Row> {
+        let list = self.lane(&key.computer)?.list.as_ref()?;
+        list.rows.get(&key.id)?.restore.as_ref()
     }
 
     /// The row of an automation by the last word of its computer, also of one that was removed there.
@@ -750,6 +805,7 @@ impl Automations {
 
     /// Something that a card or a question may depend on is another one.
     pub(crate) fn changed(&mut self) {
+        self.changes += 1;
         self.screen.changed();
         self.look_at_sheet();
         self.look_at_press();
@@ -774,7 +830,10 @@ impl Automations {
 
     #[doc(hidden)]
     pub fn work(&self) -> Work {
-        self.work.total()
+        Work {
+            folded: (self.arranged.as_ref()).map_or(0, |arranged| arranged.all.work().folded),
+            ..self.work.total()
+        }
     }
 }
 

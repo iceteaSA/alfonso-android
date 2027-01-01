@@ -1,0 +1,25 @@
+button “Back”  14,38 44x44
+heading “Updates”  141.3,47.7 77x24.3
+    141.3,47.7 77x24.3 Updates
+heading “Your computers, YOUR COMPUTERS”  22,108 259.7x35.3
+    22,108 259.7x35.3 YOUR COMPUTERS
+text “Birch, 2 updates”  16,151.3 328x61
+    52,163.3 66x37 Birch
+    213.7,164 114.3x35.3 2 updates
+text “Oak server, 4 updates”  16,212.3 328x61
+    52,224.3 136x37 Oak server
+    213.7,225 114.3x35.3 4 updates
+text “Willow, Not answering · last seen 21h ago, 9 updates”  16,273.3 328x199.7
+    52,285.3 83.3x37 Willow
+    52,322.3 149.7x138.7 in 4 lines Not answering · last seen 21h ago
+    213.7,355.3 114.3x35.3 9 updates
+heading “What’s new, WHAT’S NEW”  22,501 180.7x35.3
+    22,501 180.7x35.3 WHAT’S NEW
+button “CortexKit, 0.25.73 → 0.25.80”, folded  16,544.3 328x96.3
+    32,556.3 118.7x37 CortexKit
+    32,593.3 213.3x35.3 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, folded  16,640.7 328x96.3
+    32,652.7 244.7x37 Agent Coordination
+    32,689.7 184x35.3 0.1.18 → 0.1.22
+button “Agent Foundational Toolkit, 0.86.0 → 0.88.0”, folded  16,737 328x83
+    32,749 271x74 in 2 lines Agent Foundational Toolkit

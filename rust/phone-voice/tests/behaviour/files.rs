@@ -93,6 +93,7 @@ fn it_goes_only_after_the_line_says_that_nobody_needs_it_or_when_that_cannot_be_
             field: chat(),
             fonso: crate::bench::mila(),
             computer: studio(),
+            hints: None,
         };
         let first = written(&voice.handle(begin, now)).expect("the first line");
         voice.handle(Event::Stored(first), now);

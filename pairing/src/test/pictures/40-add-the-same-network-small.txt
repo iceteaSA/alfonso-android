@@ -1,0 +1,19 @@
+sheet “Add “Test Mac” to your computers?”  0,64 320x576
+heading “Add “Test Mac” to your computers?”  34,110 252x50
+    34,110 252x50 in 2 lines Add “Test Mac” to your computers?
+text “Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.”, is said when it changes  34,167 252x69
+    34,167 252x69 in 3 lines Only if it’s yours and you’re setting it up right now. It’s in this phone’s network.
+heading “It works together with, IT WORKS TOGETHER WITH”  22,272 189.7x18
+    22,272 189.7x18 IT WORKS TOGETHER WITH
+text “mac-studio, on now”, is said when it changes  16,298 288x52
+    32,313.7 121x21 mac-studio
+    245.7,315 42.3x18 on now
+text “Test VM, when it’s on again”, is said when it changes  16,350 288x52
+    32,365.7 121x21 Test VM
+    184.7,367 103.3x18 when it’s on again
+text “This phone”, is said when it changes  16,402 288x22
+    32,417.7 256x21 This phone
+button “Add, with your fingerprint, Add”, is said when it changes  16,458 288x52
+    159.7,473.7 28.7x21 Add
+button “Don’t add”, is said when it changes  16,520 288x52
+    126.3,535.7 67.3x21 Don’t add

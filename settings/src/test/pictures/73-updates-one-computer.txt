@@ -1,0 +1,35 @@
+button “Back”  14,38 44x44
+heading “Updates”  148.3,50 63.3x19.7
+    148.3,50 63.3x19.7 Updates
+heading “Your computers, YOUR COMPUTERS”  22,108 130x18
+    22,108 130x18 YOUR COMPUTERS
+text “Oak server, 4 updates”  16,134 328x50
+    52,148.7 78.3x21 Oak server
+    266,149.7 62x19 4 updates
+heading “What’s new, WHAT’S NEW”  22,212 90.3x18
+    22,212 90.3x18 WHAT’S NEW
+button “CortexKit, 0.25.73 → 0.25.80”, folded  16,238 328x50
+    32,252.7 68x21 CortexKit
+    187.7,253.7 115.3x19 0.25.73 → 0.25.80
+button “Agent Coordination, 0.1.18 → 0.1.22”, unfolded  16,288 328x50
+    32,302.7 139.7x21 Agent Coordination
+    203.7,303.7 99.3x19 0.1.18 → 0.1.22
+text “0.1.22”  32,338 40x16.3
+    32,338 40x16.3 0.1.22
+text “bullet, A question that you answered on the phone goes on at once. / bullet, Rooms keep their place when a Fonso writes.”  32,356.3 296x84
+text “0.1.21”  32,452.3 40x16.3
+    32,452.3 40x16.3 0.1.21
+text “bullet, A plan can be edited before it begins.”  32,470.7 296x20
+button “Agent Foundational Toolkit, 0.86.0 → 0.88.0”, folded  16,502.7 328x66
+    32,514.7 159.7x42 in 2 lines Agent Foundational Toolkit
+    203.7,526 99.3x19 0.86.0 → 0.88.0
+button “Model Runner, 0.4.304 → 0.4.306”, folded  16,568.7 328x50
+    32,583.3 101x21 Model Runner
+    187.7,584.3 115.3x19 0.4.304 → 0.4.306
+text “Local MCP Servers, Released with CortexKit., 1.0.0 → 2.0.0”  16,618.7 328x63
+    32,630.7 137.7x21 Local MCP Servers
+    32,651.7 140.3x18 Released with CortexKit.
+    244.7,640.7 83.3x19 1.0.0 → 2.0.0
+text “Service Connections, 0.1.5 → 0.1.6”  16,681.7 328x50
+    32,696.3 148.7x21 Service Connections
+    244.7,697.3 83.3x19 0.1.5 → 0.1.6

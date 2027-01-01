@@ -17,6 +17,7 @@ use reqwest::Method;
 
 use crate::computer::Shared;
 use crate::record::{DevicesLine, Line};
+use crate::requests::CallMode;
 use crate::routes::service;
 
 const READ: &str = "/v1/device/deletion";
@@ -65,11 +66,11 @@ impl Shared {
         pass: &Pass,
     ) -> Result<DeletionRequestReply, DeletionError> {
         let address = self.requests.address(ASK).ok_or(DeletionError::Transport)?;
-        let (token, proof) = (pass.token.expose(), Some(&pass.proof));
+        let (token, mode) = (pass.token.expose(), CallMode::WithProof(Some(&pass.proof)));
         let body = pass.target.body();
-        let sent = (self.requests).call_with(&Method::POST, address, token, proof, body);
+        let sent = (self.requests).call_with(&Method::POST, address, token, mode, body);
         let answer = sent.await.ok_or(DeletionError::Transport)?;
-        let retry_after = answer.retry_after.as_deref();
+        let retry_after = answer.retry_after.as_ref().map(Secret::expose);
         deletion_asked(answer.status, retry_after, answer.body.expose().as_bytes())
     }
 

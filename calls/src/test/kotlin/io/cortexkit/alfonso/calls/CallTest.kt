@@ -176,7 +176,7 @@ class CallTest : ScreenTest() {
     @Test
     fun `a call that couldn't begin is tried again or closed`() {
         tapped(over(Why.CouldNotStart), "Try again", "Close")
-        assertEquals(listOf(OnCall.Begin(juniper), OnCall.Close), did)
+        assertEquals(listOf(OnCall.Begin(juniper, language = null), OnCall.Close), did)
     }
 
     @Test

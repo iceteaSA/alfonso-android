@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso
 
+import io.cortexkit.alfonso.bridge.AddingFacts
 import io.cortexkit.alfonso.bridge.AllTold
 import io.cortexkit.alfonso.bridge.AppFacts
 import io.cortexkit.alfonso.bridge.ApprovalId
@@ -29,6 +30,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import io.cortexkit.alfonso.bridge.join.Page as JoinPage
 
 class AlertedTest {
     private val studio = ComputerKey("studio")
@@ -42,6 +44,7 @@ class AlertedTest {
         assertEquals("two computers can have the same number", Outside.Page(Destination.Approval(studio, ApprovalId("1"))), placeOf(approval))
         assertEquals(Outside.Message(FonsoId("juniper"), "call 7", sent = 5), placeOf(Target.Message(studio, FonsoId("juniper"), "s", "call 7", eventAtMs = 5, "broca", "opencode")))
         assertEquals("what nobody can name leads to the bell", Outside.Bell, placeOf(Target.Bell))
+        assertEquals("a computer that was added has its row there", Outside.Bell, placeOf(Target.Additions))
         assertEquals("two computers count their notices from 1", Outside.Notices(NoticeKey(studio, 7)), placeOf(Target.Notice(studio, 7)))
         assertEquals("one alert for several of them", Outside.Notices(null), placeOf(Target.Notices))
         assertNull("the sheet opens itself", placeOf(Target.Confirmation(studio, "r", 0)))
@@ -99,6 +102,19 @@ class AlertedTest {
     }
 
     @Test
+    fun `an alert that a computer was added opens the bell, and the core hears of each tap once`() {
+        val core = ForgetfulCore()
+        val navigator = Navigator {}
+        val tapped = Kind.Account(OnAccount.AdditionTapped)
+        navigator.taps(Target.Additions, core, Ticket("first"))
+        navigator.taps(Target.Additions, core, Ticket("first"))
+        assertEquals(Where(sheet = Sheet.Bell), navigator.where.value)
+        assertEquals("the same intent comes again with each new activity", listOf<Kind>(tapped), core.heard)
+        navigator.taps(Target.Additions, core, Ticket("second"))
+        assertEquals("the bell is open already, and it's another alert", listOf<Kind>(tapped, tapped), core.heard)
+    }
+
+    @Test
     fun `several cards and a deletion of the account lead to the bell`() {
         for (place in listOf(Place.Bell, Place.Page(CardId(CardKind.Deletion, "x")))) {
             val navigator = Navigator {}
@@ -108,10 +124,31 @@ class AlertedTest {
         }
     }
 
+    @Test
+    fun `the account alert opens and queries the request before the first pairing`() {
+        val core = ForgetfulCore()
+        val navigator = Navigator {}
+        val pages = OpenPages(core, { error("no chat is opened here") }, ::needsAtHome, ::needs)
+        navigator.stands(readyApp.copy(stage = Stage.NoComputer, joining = JoinPage.NoComputer(false)), isAsked = false)
+        navigator.setupWaits(true)
+        navigator.goesTo(Ticket("a"), Target.Account, core)
+        pages.follows(navigator.where.value, null)
+        assertEquals(listOf(Kind.Show(View.Account), Kind.Account(OnAccount.SetupAlertTapped)), core.heard.takeLast(2))
+
+        val card = CardId(CardKind.Device, "first")
+        navigator.goesTo(Place.SetupRequest(card))
+        pages.follows(navigator.where.value, null)
+        assertEquals(listOf(Destination.Device(card, overSetup = true)), navigator.where.value.above)
+        assertEquals(Kind.Open(OpenPage.Card(card)), core.heard.last())
+        assertTrue(navigator.back())
+        navigator.goesTo(Place.SetupRequest(card))
+        assertEquals(Where(), navigator.where.value)
+    }
+
     private val readyApp = AppFacts(
-        Stage.Ready, computers = emptyList(), storageFull = false, lost = null, joining = null, offersDemo = false, leaving = null, accountTrouble = null, signedOut = null,
-        alertsCantReach = false, untold = emptyList(), waits = null, settled = emptyList(), done = emptyList(), told = AllTold(technical = null, asks = emptyList(), personas = emptyList()),
-        ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(),
+        Stage.Ready, computers = emptyList(), storageFull = false, lost = null, joining = null, offersDemo = false, leaving = null, removal = noRemoval, adding = AddingFacts(false, null, null, emptyList(), emptyList(), null, before = null), accountTrouble = null, signedOut = null,
+        alertsCantReach = false, untold = emptyList(), waits = null, departureWork = null, settled = emptyList(), done = emptyList(), told = AllTold(technical = null, asks = emptyList(), personas = emptyList()),
+        ownDevice = null, ownName = null, accountAddress = null, accountComputers = null, unfinished = emptyList(), offer = null, lacks = emptyList(), hasVaultHold = false,
     )
 
     private fun Navigator.taps(alert: Target, core: Sends, ticket: Ticket = Ticket("a")) {

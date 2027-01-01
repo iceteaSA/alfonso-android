@@ -19,6 +19,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.ComputerName
+import io.cortexkit.alfonso.bridge.RecoveryWords as TheWords
 import io.cortexkit.alfonso.bridge.approval.NotHere
 import io.cortexkit.alfonso.bridge.features.CardNow
 import io.cortexkit.alfonso.bridge.features.CardPage
@@ -71,6 +72,8 @@ import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.isOver
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.TroubleLines
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.Line
 import io.cortexkit.alfonso.words.Means
@@ -78,7 +81,6 @@ import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.RecoveryMark
 import io.cortexkit.alfonso.words.RecoveryWords
 import io.cortexkit.alfonso.words.computerName
-import io.cortexkit.alfonso.bridge.RecoveryWords as TheWords
 
 /** Where the pages of the recovery lead. */
 sealed interface ToRecovery {
@@ -101,11 +103,12 @@ sealed interface ToRecovery {
  */
 @Composable
 fun RecoveryScreen(
-    page: RecoveryPage?, means: Means, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit,
+    page: RecoveryPage?, means: Means?, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit,
     leftBehind: List<String?> = emptyList(), sawLeftBehind: () -> Unit = {},
+    actions: TroubleActions? = null,
 ) = when (page) {
     null -> Page(null, { goes(ToRecovery.Back) }, say(R.string.page_back), hasCome = false) {}
-    is RecoveryPage.Card -> AskedFile(page.cardPage, means, does, goes, leftBehind, sawLeftBehind)
+    is RecoveryPage.Card -> AskedFile(page.cardPage, means, does, goes, leftBehind, sawLeftBehind, actions)
     is RecoveryPage.File -> when (val opening = page.filePage.opening) {
         is OpeningPage.Start -> OpensFile(page.filePage, opening, does, goes, leftBehind, sawLeftBehind)
         is OpeningPage.Words -> TheirWords(opening, does)
@@ -116,8 +119,9 @@ fun RecoveryScreen(
 
 @Composable
 private fun AskedFile(
-    card: CardPage, means: Means, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit,
+    card: CardPage, means: Means?, does: (OnRecovery) -> Unit, goes: (ToRecovery) -> Unit,
     leftBehind: List<String?>, sawLeftBehind: () -> Unit,
+    actions: TroubleActions?,
 ) {
     // A tap here allows something, so no other app may lie over it.
     OnlyThisWindow()
@@ -131,7 +135,7 @@ private fun AskedFile(
         foot = { Buttons(making, card.name, means, touches, goes) },
         last = if (page.declines) ({ TheNo(page, touches) }) else null,
     ) {
-        if (page.stage == Stage.Asked) asked(card, making) else madeSoFar(card, making, leftBehind, sawLeftBehind)
+        if (page.stage == Stage.Asked) asked(card, making) else madeSoFar(card, making, leftBehind, sawLeftBehind, actions)
     }
     RecoveryWords.leaveQuestion(card)?.let { question ->
         Sheet(
@@ -178,7 +182,7 @@ private fun PageScope.asked(card: CardPage, making: MakingNow) {
 }
 
 /** From the tap on: the three steps, and what has come of them. */
-private fun PageScope.madeSoFar(card: CardPage, making: MakingNow, leftBehind: List<String?>, sawLeftBehind: () -> Unit) {
+private fun PageScope.madeSoFar(card: CardPage, making: MakingNow, leftBehind: List<String?>, sawLeftBehind: () -> Unit, actions: TroubleActions?) {
     val stage = making.page.stage
     item("title") {
         Box(Modifier.padding(start = 22.dp, end = 22.dp, top = 14.dp, bottom = 12.dp).semantics { heading() }) { Paragraph(say(R.string.recovery_title), Letters.Large) }
@@ -190,7 +194,10 @@ private fun PageScope.madeSoFar(card: CardPage, making: MakingNow, leftBehind: L
     when (stage) {
         Stage.CannotLock -> RecoveryWords.cannotLock(card).let { problem -> item("problem") { RowsCard { Row(say(problem.title), problem.text?.let { say(it) }, WARNS) } } }
         is Stage.Saved -> saved(RecoveryWords.savedLines(card))
-        is Stage.Over -> RecoveryWords.end(stage.end, card)?.let { end ->
+        is Stage.Over -> if (making.explanation != null) item("end") {
+            val explanation = making.explanation ?: return@item
+            TroubleLines(explanation, actions, fallbackHelp = say(RecoveryWords.askAgainOn(card.name)))
+        } else RecoveryWords.end(stage.end, card)?.let { end ->
             // Nothing is wrong when the person has said no.
             item("end") { RowsCard { Row(say(end), start = if (stage.end == End.Declined) Start.ASign(Sign.Good, Tone.Moss) else WARNS) } }
         }
@@ -240,7 +247,7 @@ private fun markOf(mark: RecoveryMark, stage: Stage): StepMark = when (mark) {
 }
 
 @Composable
-private fun Buttons(making: MakingNow, computer: ComputerName?, means: Means, touches: (Touch) -> Unit, goes: (ToRecovery) -> Unit) {
+private fun Buttons(making: MakingNow, computer: ComputerName?, means: Means?, touches: (Touch) -> Unit, goes: (ToRecovery) -> Unit) {
     val page = making.page
     val stage = page.stage
     // The core takes no touch before this moment, so that a finger that wanted something else doesn't meet a new button. It doesn't look ready either.
@@ -248,7 +255,7 @@ private fun Buttons(making: MakingNow, computer: ComputerName?, means: Means, to
     Failure(page.line?.let { say(RecoveryWords.line(it, computer)) })
     when (stage) {
         Stage.Asked -> {
-            if (page.make == Make.Works) MainButton(say(RecoveryWords.make(means)), { touches(Touch.Make) }, look = look, sign = Sign.Finger)
+            if (page.make == Make.Works) MainButton(say(RecoveryWords.button(Touch.Make)), { touches(Touch.Make) }, look = look, check = means)
             else if ((page.make as? Make.Not)?.why == NoMake.NotHere(NotHere.NoScreenLock)) MainButton(say(R.string.open_settings), { goes(ToRecovery.LockSettings) })
         }
         Stage.CannotLock -> if (page.make == Make.Works) MainButton(say(RecoveryWords.button(Touch.AnotherManager)), { touches(Touch.AnotherManager) }, look = look)

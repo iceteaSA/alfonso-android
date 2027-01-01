@@ -64,17 +64,23 @@ pub struct WorkPage {
     pub chosen: Option<WorkKind>,
     /// How much runs, of every kind, whatever is [chosen](Self::chosen). `None` if nobody knows.
     pub runs: Option<u32>,
+    /// How much runs or waits to start, of every kind, whatever is chosen.
+    pub active: Option<u32>,
     /// The work that is open and that nobody has paused, the one that began last first. It isn't all at work: some of it
     /// waits, and [`doing`](WorkRow::doing) says so.
     pub running: Vec<WorkRow>,
     /// How much of the chosen kinds that is. It can be more than there are rows, because a computer names fifty at most.
     pub running_count: Option<u32>,
+    /// The work that waits to start, rather than work that is already underway and needs something to go on.
+    pub waiting: Vec<WorkRow>,
+    /// How much of the chosen kinds is waiting to start.
+    pub waiting_count: Option<u32>,
     /// The work that somebody has paused.
     pub paused: Vec<WorkRow>,
     /// How much of the chosen kinds that is.
     pub paused_count: Option<u32>,
     /// All other work, the one that began last first: finished, not begun, or without a readable state. Never has a row
-    /// that is in one of the two lists above.
+    /// that is in a list above.
     pub others: Vec<WorkRow>,
     /// Whether there is more below [`others`](Self::others).
     pub older: Older,
@@ -87,9 +93,8 @@ pub struct WorkPage {
 pub struct KindChoice {
     /// The kind.
     pub kind: WorkKind,
-    /// How much of it runs now. The computer also knows how much there has ever been, and that number only decides which
-    /// kinds there are to choose.
-    pub running: Option<u32>,
+    /// How much of it runs or waits to start. Work from the past only decides which kinds there are to choose.
+    pub active: Option<u32>,
 }
 
 /// How the newest page of a list stands.
@@ -128,6 +133,8 @@ pub struct WorkRow {
     pub doing: Doing,
     /// What the computer says went wrong, only for failed work.
     pub failure: Option<OwnWords>,
+    /// What went wrong in the app's language, when it knows the cause of the failure.
+    pub trouble: Option<phone_causes::Trouble>,
     /// The one time that is said about it.
     pub time: WorkTime,
     /// The model that does it.
@@ -148,6 +155,26 @@ pub struct WorkRow {
     /// It's the beginning, by which the computer orders its pages, and all rows of one tree have that of the row which has
     /// brought the tree to this place. A work that has begun yesterday and ended today stands under yesterday.
     pub day: Option<Millis>,
+    /// The explanation for work in the Waiting section. Legacy work that only says it's waiting has none.
+    pub launch_wait: Option<WaitingForLaunch>,
+}
+
+/// What the app can say about a task that has not started yet.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WaitingForLaunch {
+    /// The known causes, in order, without raw codes.
+    pub reasons: Vec<phone_causes::Sentence>,
+    /// Its next attempt, if one is due in the future.
+    pub next_try: Option<WaitRetry>,
+}
+
+/// A next attempt, not a promise that the task will be able to start then.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct WaitRetry {
+    /// When to stop showing the sentence, in Unix milliseconds.
+    pub at: Millis,
+    /// The shared words with a time for the device to format.
+    pub words: phone_causes::Sentence,
 }
 
 /// How a piece of work stands.

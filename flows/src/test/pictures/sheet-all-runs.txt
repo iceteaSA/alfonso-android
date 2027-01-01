@@ -1,0 +1,22 @@
+sheet “All runs”  0,64 360x756
+button “Back”  14,96 44x44
+button “Close”  302,96 44x44
+heading “All runs”  150.3,108 59.3x19.7
+    150.3,108 59.3x19.7 All runs
+text “pull_request, Succeeded, 4m ago”  16,150 328x64
+    32,162 79.7x21 Succeeded
+    32,183 88x19 pull_request
+    280.7,172.3 47.3x19 4m ago
+text “check_run, Failed, 2h ago”  16,214 328x64
+    32,226 43.7x21 Failed
+    32,247 66x19 check_run
+    285.3,236.3 42.7x19 2h ago
+text “Running, On its schedule, 1d ago”  16,278 328x63
+    32,290 59.7x21 Running
+    32,311 89x18 On its schedule
+    285,300 43x19 1d ago
+text “Needs your decision, Started by hand, the reply of plexus was lost, 1d ago”  16,341 328x81
+    32,353 147x21 Needs your decision
+    32,374 91x18 Started by hand
+    32,392 157x18 the reply of plexus was lost
+    285,372 43x19 1d ago

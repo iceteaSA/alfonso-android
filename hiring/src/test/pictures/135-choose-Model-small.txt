@@ -2,6 +2,16 @@ sheet “Model”  0,64 320x576
 button “Close”  262,96 44x44
 heading “Model”  135.7,108 48.3x19.7
     135.7,108 48.3x19.7 Model
-one of several “Claude Opus 5.6, Anthropic · Claude subscription”, chosen  16,150 288x63
-    64,162 118.7x21 Claude Opus 5.6
-    64,183 180.3x18 Anthropic · Claude subscription
+heading “Runner, RUNNER”  22,166 57.3x18
+    22,166 57.3x18 RUNNER
+one of several “Model Runner”, chosen  16,192 288x50
+    64,206.7 101x21 Model Runner
+one of several “OpenCode”, not chosen  16,242 288x50
+    64,256.7 74.7x21 OpenCode
+heading “Model, MODEL”  22,320 50x18
+    22,320 50x18 MODEL
+one of several “Claude Opus 5.6, Anthropic · Claude subscription”, chosen  16,346 288x63
+    64,358 118.7x21 Claude Opus 5.6
+    64,379 180.3x18 Anthropic · Claude subscription
+text “Only models Model Runner can run are listed.”  24,421 261.7x18
+    24,421 261.7x18 Only models Model Runner can run are listed.

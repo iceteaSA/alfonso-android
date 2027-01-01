@@ -1,0 +1,9 @@
+sheet “Nothing can be approved on home-pc at the moment. Your permissions stay as they are.”  0,511 360x309
+heading “Nothing can be approved on home-pc at the moment. Your permissions stay as they are.”  22,537 316x75
+    22,537 316x75 in 3 lines Nothing can be approved on home-pc at the moment. Your permissions stay as they are.
+text “The database of Approvals is damaged.”  22,628 247x20
+    22,628 247x20 The database of Approvals is damaged.
+button “Try again”  16,662 328x52
+    146.3,677.7 67.3x21 Try again
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

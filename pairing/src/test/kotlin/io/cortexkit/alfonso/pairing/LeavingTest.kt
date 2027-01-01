@@ -7,14 +7,19 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.click
+import androidx.compose.ui.test.getBoundsInRoot
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeUp
 import io.cortexkit.alfonso.bridge.Beginning
 import io.cortexkit.alfonso.bridge.Closed
 import io.cortexkit.alfonso.bridge.ComputerKey
@@ -60,8 +65,8 @@ class LeavingTest : ScreenTest() {
     private val moss = FonsoId("moss")
     private val nothing = WouldBeLost(emptyList(), emptyList(), emptyList(), 0, emptyList(), emptyList(), emptyList(), 0)
     private val order = nothing.copy(messages = listOf(LostMessage(studio, moss, Beginning("The wider sign is fine. Please order it."), 0, mayHaveArrived = false)))
-    private val computer = LeavingFacts(Leaves.Computer(studio), order, LeavingStep.Asks)
-    private val phone = LeavingFacts(Leaves.Phone, nothing.copy(approvals = 2), LeavingStep.Asks)
+    private val computer = LeavingFacts(Leaves.Computer(studio), order, LeavingStep.Asks, anyway = null)
+    private val phone = LeavingFacts(Leaves.Phone, nothing.copy(approvals = 2), LeavingStep.Reviewed(1, false), anyway = null)
 
     private fun sheet(leaving: LeavingFacts, heard: MutableList<Any> = ArrayList()): @androidx.compose.runtime.Composable () -> Unit = {
         StageScreen(Stage.Ready, false, {}, {})
@@ -76,10 +81,86 @@ class LeavingTest : ScreenTest() {
     }
 
     @Test
+    fun lastApprover() {
+        val warning = "After this, none of your devices can approve a new one."
+        val warned = phone.copy(step = LeavingStep.Reviewed(2, true))
+        looks("21-last-approver", Display.all, content = sheet(warned))
+        looks("21-last-approver-much", Display.all, content = sheet(warned.copy(lost = much)))
+        for (page in listOf(phone, computer, phone.copy(step = LeavingStep.Checking), phone.copy(step = LeavingStep.NotConfirmed, anyway = 4))) {
+            screen(sheet(page)) { onNodeWithText(warning).assertDoesNotExist() }
+        }
+        val heard = ArrayList<Any>()
+        screen(sheet(warned, heard)) {
+            mainClock.advanceTimeBy(1_000)
+            val notice = onNodeWithText(warning, useUnmergedTree = true).assertIsDisplayed().getUnclippedBoundsInRoot()
+            val remove = onNodeWithText("Remove this phone", useUnmergedTree = true).assertIsDisplayed()
+            check(notice.bottom < remove.getUnclippedBoundsInRoot().top)
+            remove.performTouchInput { click() }
+            waitForIdle()
+            assertEquals(listOf(OnLeaving.Yes), heard)
+        }
+    }
+
+    @Test
+    fun lastApproverChecking() {
+        val heard = ArrayList<Any>()
+        screen(sheet(phone.copy(step = LeavingStep.Checking), heard)) {
+            onNodeWithText("Remove this phone").assertIsNotEnabled().performTouchInput { click() }
+            waitForIdle()
+            assertEquals(emptyList<Any>(), heard)
+            onNodeWithText("Keep it").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(listOf(OnLeaving.Keep), heard)
+        }
+    }
+
+    @Test
+    fun lastApproverStaysVisibleWhileReadingLosses() {
+        val many = nothing.copy(messages = List(30) { LostMessage(studio, moss, Beginning("Number ${it + 1}"), 0, mayHaveArrived = false) })
+        for (display in listOf(Display.Large, Display.Small)) {
+            screen(sheet(phone.copy(step = LeavingStep.Reviewed(2, true), lost = many)), display) {
+                fun places() = listOf("After this, none of your devices can approve a new one.", "Remove this phone", "Keep it")
+                    .map { onNodeWithText(it).assertIsDisplayed().getUnclippedBoundsInRoot() }
+                val before = places()
+                // The list scrolls inside the sheet. Scrolling only its nearest parent can leave the
+                // last message behind the footer, so use swipes that also move the surrounding sheet.
+                val list = onNode(hasScrollAction() and hasAnyDescendant(hasText("To Moss: Number 30")) and !hasAnyDescendant(hasScrollAction()))
+                repeat(12) {
+                    list.performTouchInput { swipeUp(durationMillis = 100) }
+                    waitForIdle()
+                }
+                val last = onNodeWithText("To Moss: Number 30").assertIsDisplayed()
+                assertEquals("$display: the full final row is reachable", last.getUnclippedBoundsInRoot(), last.getBoundsInRoot())
+                assertEquals("$display: the warning stays with the buttons", before, places())
+            }
+        }
+    }
+
+    @Test
+    fun lastApproverChangesDuringPress() {
+        var current by mutableStateOf(phone)
+        val heard = ArrayList<Any>()
+        screen({ sheet(current, heard)() }) {
+            mainClock.advanceTimeBy(1_000)
+            for (review in listOf(LeavingStep.Reviewed(2, true), LeavingStep.Reviewed(3, true))) {
+                onNodeWithText("Remove this phone").performTouchInput { down(center) }
+                current = phone.copy(step = review)
+                waitForIdle()
+                onNodeWithText("Remove this phone").performTouchInput { up() }
+                waitForIdle()
+                assertEquals(emptyList<Any>(), heard)
+            }
+            onNodeWithText("Remove this phone").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(listOf(OnLeaving.Yes), heard)
+        }
+    }
+
+    @Test
     fun phone() {
         looks("21-remove-phone", Display.all, content = sheet(phone))
         looks("21-remove-phone-under-way", content = sheet(phone.copy(step = LeavingStep.UnderWay)))
-        looks("21-remove-phone-not-confirmed", Display.all, content = sheet(phone.copy(step = LeavingStep.NotConfirmed)))
+        looks("21-remove-phone-not-confirmed", Display.all, content = sheet(phone.copy(step = LeavingStep.NotConfirmed, anyway = 4)))
     }
 
     private val much = nothing.copy(
@@ -93,11 +174,11 @@ class LeavingTest : ScreenTest() {
 
     @Test
     fun `what is lost and what is on its way`() {
-        looks("21-remove-phone-much", Display.all, content = sheet(LeavingFacts(Leaves.Phone, much, LeavingStep.Asks)))
+        looks("21-remove-phone-much", Display.all, content = sheet(LeavingFacts(Leaves.Phone, much, LeavingStep.Asks, anyway = null)))
         looks("20-remove-computer-much", content = sheet(computer.copy(lost = much)))
         val many = nothing.copy(messages = List(30) { LostMessage(studio, moss, Beginning("Number ${it + 1}"), 0, mayHaveArrived = false) })
-        looks("21-remove-phone-many", Display.all, content = sheet(LeavingFacts(Leaves.Phone, many, LeavingStep.Asks)))
-        screen(sheet(LeavingFacts(Leaves.Phone, many, LeavingStep.Asks))) {
+        looks("21-remove-phone-many", Display.all, content = sheet(LeavingFacts(Leaves.Phone, many, LeavingStep.Asks, anyway = null)))
+        screen(sheet(LeavingFacts(Leaves.Phone, many, LeavingStep.Asks, anyway = null))) {
             fun places() = listOf("Remove this phone from your account?", "Remove this phone").map { onNodeWithText(it, useUnmergedTree = true).getUnclippedBoundsInRoot() }
             val before = places()
             onNodeWithText("To Moss: Number 30").performScrollTo().assertIsDisplayed()
@@ -255,8 +336,16 @@ class LeavingTest : ScreenTest() {
         }
         taps(computer, "Remove from this phone" to OnLeaving.Yes, "Keep it" to OnLeaving.Keep)
         taps(phone, "Remove this phone" to OnLeaving.Yes, "Keep it" to OnLeaving.Keep)
-        val open = phone.copy(step = LeavingStep.NotConfirmed)
-        taps(open, "Try again" to OnLeaving.Yes, "Sign out anyway" to OnLeaving.Anyway, "Keep it" to OnLeaving.Keep)
+        val open = phone.copy(step = LeavingStep.NotConfirmed, anyway = 4)
+        // While the phone looks at the losses again, there's no offer, and a press may not go out for an older one.
+        val between = ArrayList<Any>()
+        screen(sheet(open.copy(anyway = null), between)) {
+            mainClock.advanceTimeBy(1_000)
+            onNodeWithText("Sign out anyway").performTouchInput { click() }
+            waitForIdle()
+            assertEquals(emptyList<Any>(), between)
+        }
+        taps(open, "Try again" to OnLeaving.Yes, "Sign out anyway" to OnLeaving.Anyway(4), "Keep it" to OnLeaving.Keep)
     }
 
     @Test

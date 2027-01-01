@@ -23,6 +23,7 @@ import io.cortexkit.alfonso.bridge.flat.InRunStandsVariant as FlatInRunStandsVar
 import io.cortexkit.alfonso.bridge.flat.InRunStepKind as FlatInRunStepKind
 import io.cortexkit.alfonso.bridge.flat.InRunStepKindVariant as FlatInRunStepKindVariant
 import io.cortexkit.alfonso.bridge.flat.InRunWhole as FlatInRunWhole
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 import io.cortexkit.alfonso.bridge.run.Card as CardOfRun
 import io.cortexkit.alfonso.bridge.run.Detail as DetailOfRun
 import io.cortexkit.alfonso.bridge.run.Ground as GroundOfRun
@@ -45,6 +46,7 @@ import io.cortexkit.alfonso.bridge.run.Why as WhyOfRun
  * only one thread may use it. Only a type that can hold itself gets a new one each time.
  */
 internal class RunReader(private val all: DownReader) {
+    private val inRunCardCause = FlatInSentencesSentence()
     private val inRunCardDetail = FlatInRunDetail()
     private val inRunCardKind = FlatInRunStepKind()
     private val inRunCardModel = FlatInDetailsModelName()
@@ -118,6 +120,7 @@ internal class RunReader(private val all: DownReader) {
         time = all.details.inDetailsWorkTime(from.time(inRunCardTime)),
         pausedReason = from.pausedReason()?.let { OwnWords(it) },
         failure = from.failure()?.let { OwnWords(it) },
+        cause = from.cause(inRunCardCause)?.let { all.sentences.inSentencesSentence(it) },
         detail = from.detail(inRunCardDetail)?.let { inRunDetail(it) },
         opens = from.opens(inRunCardOpens)?.let { all.details.inDetailsTranscript(it) },
         after = list(from.afterLength()) { from.after(it) },

@@ -23,6 +23,8 @@ type Orders = Vec<Order<OpenArtifacts, ArtifactsPage>>;
 
 /// Under this key it's kept what the person has seen.
 const SEEN: &str = "seen";
+/// Opened attachment identities are kept apart from answer timestamps.
+const DOCUMENTS: &str = "opened-documents";
 
 /// Opens the tab, together with the page of the Fonso.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -54,6 +56,9 @@ pub struct Artifacts {
     has_asked: bool,
     // What the rules were told last.
     seen: Option<OpenReview>,
+    question_review: Option<phone_views::ReadReview>,
+    open_document: Option<phone_views::ReadDocument>,
+    sent_seen: Option<Arc<phone_views::ReviewSeen>>,
     is_shown: bool,
     at: Option<Whereabouts>,
     questions: Option<Vec<QuestionId>>,
@@ -118,6 +123,11 @@ impl Artifacts {
                     about: None,
                     value: Some(value),
                 },
+                Does::KeepDocuments(value) => Order::Keep {
+                    key: Key::lasting(DOCUMENTS),
+                    about: None,
+                    value: Some(value),
+                },
             };
             orders.push(order);
         }
@@ -144,6 +154,7 @@ impl Artifacts {
         let mut orders = Vec::new();
         if !std::mem::replace(&mut self.has_asked, true) {
             orders.push(Order::Find(Key::lasting(SEEN)));
+            orders.push(Order::Find(Key::lasting(DOCUMENTS)));
         }
         if self.seen != facts.open_review {
             self.seen.clone_from(&facts.open_review);
@@ -154,6 +165,26 @@ impl Artifacts {
                     answered_at: open.answered_at,
                 });
                 orders.extend(self.tells(sees, facts, now));
+            }
+        }
+        if self.question_review != facts.question_review {
+            self.question_review.clone_from(&facts.question_review);
+            if let Some(open) = &facts.question_review {
+                orders.extend(self.tells(
+                    Its::Sees(OnTheScreen {
+                        fonso: open.fonso.clone(),
+                        review: open.review.as_str().into(),
+                        answered_at: Some(open.answered_at),
+                    }),
+                    facts,
+                    now,
+                ));
+            }
+        }
+        if self.open_document != facts.open_question_document {
+            self.open_document.clone_from(&facts.open_question_document);
+            if let Some(open) = &facts.open_question_document {
+                orders.extend(self.tells(Its::OpensDocument(open.clone()), facts, now));
             }
         }
         let Some((_, open)) = self.page.clone() else {
@@ -199,7 +230,7 @@ impl Feature for Artifacts {
     const CHANGES: &'static [(&'static str, &'static str)] = &[];
     // What was read is read again when the person comes back.
     const KEEPS: usize = 0;
-    const LASTS: usize = ROOM + SEEN.len();
+    const LASTS: usize = 2 * ROOM + SEEN.len() + DOCUMENTS.len();
     type Open = OpenArtifacts;
     type Input = OnArtifacts;
     type Page = ArtifactsPage;
@@ -245,10 +276,14 @@ impl Feature for Artifacts {
                 };
                 (self.numbers.take(number)).map(|number| Its::Answered(number, came))
             }
-            Event::Found(_, found) => Some(Its::Kept(found.value())),
+            Event::Found(key, found) if key == Key::lasting(SEEN) => Some(Its::Kept(found.value())),
+            Event::Found(key, found) if key == Key::lasting(DOCUMENTS) => {
+                Some(Its::DocumentsKept(found.value()))
+            }
             Event::Wakes => Some(Its::Tick),
             // It orders none of these, and nothing on the page is secret.
             Event::Facts
+            | Event::Found(..)
             | Event::Locked
             | Event::Frame(..)
             | Event::WatchStands(_)
@@ -258,12 +293,24 @@ impl Feature for Artifacts {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..) => None,
         };
         orders.extend(self.looks_around(facts, now));
         if let Some(its) = its {
             orders.extend(self.tells(its, facts, now));
+        }
+        if let Some(seen) = self.rules.review_seen()
+            && self
+                .sent_seen
+                .as_ref()
+                .is_none_or(|old| !Arc::ptr_eq(old, seen))
+        {
+            self.sent_seen = Some(seen.clone());
+            orders.push(Order::ReviewSeen(seen.clone()));
         }
         self.with_the_page(orders)
     }

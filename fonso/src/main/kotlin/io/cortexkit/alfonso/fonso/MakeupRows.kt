@@ -47,6 +47,7 @@ import io.cortexkit.alfonso.bridge.makeup.Way
 import io.cortexkit.alfonso.bridge.makeup.WhyNotSaved
 import io.cortexkit.alfonso.ui.CheckRow
 import io.cortexkit.alfonso.ui.End
+import io.cortexkit.alfonso.ui.Hairline
 import io.cortexkit.alfonso.ui.Letters
 import io.cortexkit.alfonso.ui.Mark
 import io.cortexkit.alfonso.ui.Marked
@@ -353,12 +354,14 @@ private fun OfPlugin(row: PluginRow, cantSave: CantSave?, words: MakeupWords, ca
 }
 
 @Composable
-private fun OfAbility(row: AbilityRow, words: MakeupWords, canChange: Boolean, does: (OnMakeup) -> Unit) {
+private fun OfAbility(row: AbilityRow, words: MakeupWords, canChange: Boolean, does: (OnMakeup) -> Unit) = Column {
     val plain = words.ability(row.copy(note = null)).size
     val tone = when (row.note) {
         is AbilityNote.NotSaved -> Tone.Brick
         is AbilityNote.MayStillFinish -> Tone.Soft
-        is AbilityNote.NotRead, AbilityNote.ChooseAgain, AbilityNote.NotKnown, null -> Tone.Amber
+        is AbilityNote.NotRead, AbilityNote.ChooseAgain, AbilityNote.ChangesStillOff,
+        AbilityNote.SaveUnconfirmed, AbilityNote.NotKnown, null,
+        -> Tone.Amber
     }
     val more = words.ability(row).mapIndexed { at, line -> Marked(say(line), if (at < plain) Tone.Soft else tone) } +
         if (row.isChanged && row.note == null) listOf(notSaved()) else emptyList()
@@ -371,6 +374,14 @@ private fun OfAbility(row: AbilityRow, words: MakeupWords, canChange: Boolean, d
         own(row.title), say(words.about(row)), if (on == null) Start.ASign(Sign.Warning, Tone.Faint) else Start.ACheck(on),
         onTap = if (isFree && on != null) ({ changes(!on) }) else null, more = more,
     )
+    row.changes?.let { checked ->
+        Box(Modifier.padding(horizontal = 16.dp)) { Hairline() }
+        Row(
+            say(words.changesLabel()), words.changesHelp(row.id)?.let { say(it) }, Start.ACheck(checked),
+            onTap = if (canChange && row.canEditChanges) ({ does(OnMakeup.Changes(Tap.AbilityChanges(row.id, !checked))) }) else null,
+            isFromTop = true,
+        )
+    }
 }
 
 /** What an ability may reach stands below it in the color of the paper, so that nobody takes one of its choices for an ability. */

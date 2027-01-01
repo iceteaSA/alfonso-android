@@ -4,11 +4,17 @@ use std::sync::Arc;
 
 use cortexkit_fed_client::approvals::{ApprovalError, PendingCards};
 use phone_core::phone_deletion::{Action as DeletingAction, Event as DeletingEvent};
+use phone_core::phone_devices::account_removal::{
+    DecisionEnd, DecisionResult, DeviceRecordOffer, DriverRequest, PrepareEnd, PrepareResult,
+};
 use phone_core::phone_devices::{
     Action as DevicesAction, DeletionError, Event as DevicesEvent, Private,
 };
 use phone_core::phone_join::Account as Standing;
-use phone_core::{Leaving, LibraryStore, Membership, Millis, Order, Report, RouteEnd};
+use phone_core::{
+    LeavePreparationFailure, Leaving, LibraryStore, Membership, Millis, Order, RemovingOrder,
+    RemovingReport, Report, RouteEnd,
+};
 
 /// Does the orders that are about the account and the pairing.
 pub(crate) trait Account: Send {
@@ -27,6 +33,11 @@ pub(crate) trait Account: Send {
     /// When [`run`](Self::run) has something to do.
     fn wake_at(&self) -> Option<Millis> {
         None
+    }
+
+    /// The computers have a vault that knows which keys another one had.
+    fn has_vaults(&self) -> bool {
+        false
     }
 
     /// The core is gone.
@@ -57,10 +68,12 @@ pub(crate) fn members(library: Option<&LibraryStore>) -> Membership {
 #[derive(Default)]
 pub(crate) struct Invented {
     library: Option<Arc<LibraryStore>>,
+    latest_leave_review: u64,
 }
 
 impl Account for Invented {
     fn begins(&mut self, library: Arc<LibraryStore>, all: &Membership) -> Vec<Report> {
+        self.latest_leave_review = 0;
         // On a full phone this can't be written. Then the phone has no computer, and the pages say so.
         let is_written = library.belongs_to_an_invented_account(all).is_ok();
         let membership = members(Some(&library));
@@ -76,10 +89,18 @@ impl Account for Invented {
         let report = match order {
             Order::Devices(action) => nothing_waits(action),
             Order::Deleting(action) => nobody_answers(action),
+            Order::Removing(order) => removing_unavailable(order).map(Report::Removing),
             // No alert ever comes from here, so any address will do.
             Order::Route(_) => Some(Report::Routed(RouteEnd::Done)),
             Order::MembersChanged => Some(Report::Membership(members(self.library.as_deref()))),
-            Order::Leave => Some(Report::Left(Leaving::Refused("not_in_the_demo".into()))),
+            Order::PrepareLeave(review) if review > self.latest_leave_review => {
+                self.latest_leave_review = review;
+                Some(Report::LeavePrepared(
+                    review,
+                    Err(LeavePreparationFailure::Refused("not_in_the_demo".into())),
+                ))
+            }
+            Order::ConfirmLeave(review) => Some(Report::Left(review, Leaving::Stale)),
             _ => None,
         };
         report.into_iter().collect()
@@ -88,6 +109,42 @@ impl Account for Invented {
     fn is_left(&mut self) {
         self.library = None;
     }
+}
+
+/// The demo that people see has no account service for this. Even an unexpected order must not open a prompt.
+fn removing_unavailable(order: RemovingOrder) -> Option<RemovingReport> {
+    Some(match order {
+        RemovingOrder::ReadOffer(read) => {
+            RemovingReport::Offered(read, DeviceRecordOffer::Unavailable)
+        }
+        RemovingOrder::Do(DriverRequest::Prepare { correlation, .. }) => {
+            RemovingReport::Prepared(PrepareEnd {
+                correlation,
+                result: PrepareResult::Unreachable,
+            })
+        }
+        RemovingOrder::Do(DriverRequest::Confirm {
+            correlation,
+            registration,
+            ..
+        }) => RemovingReport::Decided(DecisionEnd {
+            correlation,
+            registration,
+            result: DecisionResult::CancelledOrLost,
+            retry: None,
+        }),
+        RemovingOrder::Do(DriverRequest::Retry {
+            correlation,
+            registration,
+            ..
+        }) => RemovingReport::Decided(DecisionEnd {
+            correlation,
+            registration,
+            result: DecisionResult::Unknown,
+            retry: None,
+        }),
+        _ => return None,
+    })
 }
 
 /// An invented account can't be deleted, so a request about that gets no answer.

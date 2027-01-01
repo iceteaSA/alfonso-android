@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-history/src/rows.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-history/src/rows.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.history
 
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -178,6 +178,9 @@ sealed interface Who {
 
     /** Somebody else, as the computer calls them: a quick session, a project, another computer. */
     data class Other(val text: CardText) : Who
+
+    /** A part of CortexKit has asked by itself, such as `astrocyte`. This is its id and not its name. */
+    data class Part(val text: String) : Who
 
     /** The computer doesn't say it. */
     data object NotNamed : Who
@@ -383,7 +386,7 @@ data class Deletion(
 
 /** How far deleting is. */
 sealed interface Deleting {
-    /** Android asks the person who they are. Nothing was sent. */
+    /** The phone asks the person who they are. Nothing was sent. */
     data object Verifying : Deleting
 
     /** It's on its way. */

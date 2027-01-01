@@ -19,6 +19,7 @@ import androidx.compose.runtime.setValue
 import io.cortexkit.alfonso.bridge.ApprovalCheck
 import io.cortexkit.alfonso.bridge.PhoneSpeech
 import io.cortexkit.alfonso.pairing.Checks
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.words.Means
 import java.util.concurrent.Executor
 
@@ -37,10 +38,18 @@ internal class AndroidSays(
     var checks by mutableStateOf<Checks?>(null)
         private set
 
-    /** Until Android has said it, and on a phone that has neither a finger nor a face set up, it's the screen lock. */
-    val means get() = (checks as? Checks.With)?.means ?: Means.ScreenLock
+    /**
+     * How this phone checks the person. Null until Android has said it, and on one with Android 10 that has neither a finger nor a face set up. The
+     * core hears the same, so where no button can show the sign of the check, its words say that a check comes.
+     */
+    val means get() = (checks as? Checks.With)?.means
 
     fun look() = worker.execute {
+        // In the demo nobody asks Android for anything. Once it's over, this is called again.
+        if (WaysOut.areOpen) asks()
+    }
+
+    private fun asks() {
         val network = Build.VERSION.SDK_INT < Build.VERSION_CODES.CINNAMON_BUN ||
             context.checkSelfPermission(Manifest.permission.ACCESS_LOCAL_NETWORK) == PackageManager.PERMISSION_GRANTED
         val checks = checks()
@@ -79,20 +88,26 @@ internal fun Activity.pasted(): String =
 
 /** Returns whether the person has to be told. From Android 13 on Android does it itself. */
 internal fun Activity.copies(text: String): Boolean {
-    getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, text))
+    if (!WaysOut.copies(this, ClipData.newPlainText(null, text))) return false
     return Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
 }
 
 /** This app's page in Android's settings. */
-internal fun Activity.opensOwnSettings() = startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)))
+internal fun Activity.opensOwnSettings(overSetup: Boolean = false) =
+    opensAndroidPage(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", packageName, null)), overSetup)
 
 /** Where a person sets up a finger, a face or a screen lock. */
-internal fun Activity.opensLockSettings() = startActivity(Intent(Settings.ACTION_SECURITY_SETTINGS))
+internal fun Activity.opensLockSettings(overSetup: Boolean = false) = opensAndroidPage(Intent(Settings.ACTION_SECURITY_SETTINGS), overSetup)
 
 /** Some Android 10 devices only expose enrollment through the security page. */
 @Suppress("DEPRECATION") // ACTION_BIOMETRIC_ENROLL isn't available on Android 10.
-internal fun Activity.opensFingerSettings() = try {
-    startActivity(Intent(Settings.ACTION_FINGERPRINT_ENROLL))
+internal fun Activity.opensFingerSettings(overSetup: Boolean = false) = try {
+    opensAndroidPage(Intent(Settings.ACTION_FINGERPRINT_ENROLL), overSetup)
 } catch (_: ActivityNotFoundException) {
-    opensLockSettings()
+    opensLockSettings(overSetup)
+}
+
+internal fun Activity.opensAndroidPage(intent: Intent, overSetup: Boolean) {
+    if (!WaysOut.leads()) return
+    if (overSetup && this is MainActivity) showsSetupAndroidPage(intent) else startActivity(intent)
 }

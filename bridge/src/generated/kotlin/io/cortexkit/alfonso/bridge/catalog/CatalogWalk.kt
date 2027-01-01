@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-catalog/src/walk.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-catalog/src/walk.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.catalog
 
 /** Why the public list couldn't be read as a whole. */

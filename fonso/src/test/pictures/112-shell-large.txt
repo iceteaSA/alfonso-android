@@ -11,11 +11,9 @@ text “Draw the map for the handout · studio”  24,375.3 312x69.3
 heading “Output, OUTPUT, 9 lines so far”  22,474.7 263.7x35.3
     22,474.7 112x35.3 OUTPUT
     140,474.7 145.7x35.3 9 lines so far
-text “maps/lookout.png 2480x1754”  32,530 296x74.7
+text “maps/lookout.png 2480x1754”  32,530 296x61
     32,530 296x74.7 in 2 lines maps/lookout.png 2480x1754
-text “maps/lower-loop.png 2480x1754”  32,604.7 296x1.3
-    32,604.7 296x74.7 in 2 lines maps/lower-loop.png 2480x1754
-button “Hold to stop”  16,606 328x52
-    117.7,613.7 152.7x37 Hold to stop
+button “Hold to stop”  16,591 328x67
+    117.7,606 152.7x37 Hold to stop
 text “This ends the command on studio. Juniper sees that you stopped it.”  24,668 312x104
     24,668 312x104 in 3 lines This ends the command on studio. Juniper sees that you stopped it.

@@ -261,13 +261,35 @@ pub struct Line {
     pub button: Option<OpenWith>,
     /// Why there is no button, if that has to be said.
     pub no_install: Option<NoInstall>,
+    /// What the service's known cause explains.
+    pub explanation: Option<Explanation>,
+}
+
+/// A known cause and the words it replaces.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Explanation {
+    /// Where the sentence belongs.
+    pub place: ExplanationPlace,
+    /// The shared words, and the original prose for copying if there was any.
+    pub trouble: phone_causes::Trouble,
+}
+
+/// Which part of the existing program notice the explanation replaces.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ExplanationPlace {
+    /// The whole reason, in place of its original heading or a general refusal.
+    Heading,
+    /// The service's prose below a heading that stays.
+    Reason,
+    /// There's already a sentence for the cause. Only advice or copyable details may be shown.
+    Advice,
 }
 
 /// What a status answer establishes about a program for a model picker.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum ProgramStatus {
     /// There is a program line to show instead of the model routing reason.
-    Needs(Line),
+    Needs(Box<Line>),
     /// The program is ready and needs no line.
     Ready,
 }
@@ -351,6 +373,8 @@ pub struct Sheet {
     pub buttons: &'static [Button],
     /// There is a session with the computer. Without one, nothing here goes on until it's back.
     pub is_connected: bool,
+    /// What the service's known cause explains.
+    pub explanation: Option<Explanation>,
 }
 
 /// A page of the sheet.

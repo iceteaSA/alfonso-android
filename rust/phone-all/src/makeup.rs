@@ -11,10 +11,8 @@ use std::collections::{BTreeMap, VecDeque};
 use std::fmt;
 use std::sync::Arc;
 
-use phone_automations::{
-    Automations, Card, Filter, ListChange, NamePart, Note, Shows, Standing, View, Which,
-};
-use phone_changes::Revoke;
+use phone_automations::{Automations, Card, NamePart, Note, Reaching, Standing};
+use phone_changes::{PublishPermission, Revoke};
 use phone_feature::causes::{self, Trouble, Wanted};
 use phone_feature::{
     Call, Change, ChatOf, Computer, ComputerKey, ComputerName, Event, Face, Facts, Failure,
@@ -494,15 +492,22 @@ impl Made {
         let Some(computer) = turn.facts.computer_with_key(&self.computer) else {
             return false;
         };
-        let change = if (what.service, what.operation) == (CINGULATE, "permissions.revoke") {
-            // The same tap as on the page of the permissions, so it waits in one lane with those.
-            let Ok(params) = RawValue::from_string(what.params) else {
-                return false;
-            };
-            let params = params.into();
-            Change::Known(Box::new(phone_changes::Tap::Revoke(Revoke { params })))
-        } else {
-            Change::Call {
+        let change = match (what.service, what.operation) {
+            (CINGULATE, operation @ ("permissions.revoke" | "fleet.record_publish")) => {
+                // Changes to shared permissions take the same lane regardless of which page started them.
+                let Ok(params) = RawValue::from_string(what.params) else {
+                    return false;
+                };
+                let params = params.into();
+                let tap = if operation == "permissions.revoke" {
+                    phone_changes::Tap::Revoke(Revoke { params })
+                } else {
+                    phone_changes::Tap::PublishPermission(PublishPermission { params })
+                };
+                Change::Known(Box::new(tap))
+            }
+            _ => Change::Call {
+                expects: &[],
                 call: Call {
                     service: what.service,
                     operation: what.operation,
@@ -510,7 +515,7 @@ impl Made {
                 },
                 lane: Lane::InTurn(what.lane),
                 check: what.asks_the_person.then_some(LONGEST_CHECK),
-            }
+            },
         };
         turn.orders.push(Order::Tap(Tap {
             number: turn.numbers.give(Ordered::Step(self.nth, id)),
@@ -997,6 +1002,10 @@ struct Flows {
     owners: Vec<FonsoId>,
     told: Option<RunningFlows>,
     is_new: bool,
+    /// The Fonso of the tab.
+    fonso: FonsoId,
+    /// What [`Automations::changes`] said when the cards were taken last.
+    taken_at: Option<u64>,
 }
 
 /// What stands in the row of a flow and isn't on its card.
@@ -1021,13 +1030,6 @@ impl Flows {
             key: computer.key.clone(),
             name: computer.name.name.clone(),
         }]);
-        rules.look(View::Groups {
-            search: String::new(),
-            filter: Filter {
-                which: Which::All,
-                fonso: Some(fonso.clone()),
-            },
-        });
         Self {
             is_wanted: false,
             rules,
@@ -1037,6 +1039,8 @@ impl Flows {
             owners: Vec::new(),
             told: None,
             is_new: false,
+            fonso: fonso.clone(),
+            taken_at: None,
         }
     }
 
@@ -1086,7 +1090,9 @@ impl Flows {
         let (_, is_list) = self.asked.remove(&id)?;
         let came = match &result {
             Ok(body) => phone_automations::Came::Answer(body),
-            Err(Failure::Refused { code, .. }) => phone_automations::Came::Refused(code),
+            Err(Failure::Refused { code, detail, .. }) => {
+                phone_automations::Came::Refused(code, detail.as_deref())
+            }
             Err(_) => phone_automations::Came::NoAnswer,
         };
         let unexpected = self.rules.heard(id, came, clocks(now));
@@ -1100,23 +1106,15 @@ impl Flows {
     /// What is new for the crate, if anything is.
     fn news(&mut self, on: &ComputerKey) -> Option<RunningFlows> {
         let is_new = std::mem::take(&mut self.is_new);
-        if self.rules.take().is_none() && !is_new {
+        let changes = self.rules.changes();
+        if self.taken_at.replace(changes) == Some(changes) && !is_new {
             return None;
         }
-        // Only a whole list is of use here, and not the steps from the last one.
-        self.rules.start_over();
-        let phone_automations::News {
-            lines: ListChange::Fresh(lines),
-            facts,
-        } = self.rules.take()?
-        else {
-            return None;
-        };
-        let cards = lines.into_iter().filter_map(|line| match line.shows {
-            Shows::Automation(card, _) => Some(card),
-            _ => None,
-        });
-        let cards: Vec<Arc<Card>> = cards.filter(|card| card.key.computer == *on).collect();
+        let Reaching { cards, may_reach } = self.rules.reaching(&self.fonso);
+        let notes = self.rules.notes();
+        let cards: Vec<Arc<Card>> = (cards.into_iter())
+            .filter(|card| card.key.computer == *on)
+            .collect();
         let flows: Vec<RunningFlow> = cards.iter().map(|card| self.runs(card)).collect();
         let owners = flows.iter().filter_map(|flow| flow.owner.as_deref());
         let mut owners: Vec<FonsoId> = owners.map(FonsoId::from).collect();
@@ -1125,23 +1123,22 @@ impl Flows {
         self.owners = owners;
         self.cards = cards.into();
 
-        let has = |is_it: fn(&Note) -> bool| facts.notes.iter().any(is_it);
-        let running =
-            if has(|note| matches!(note, Note::NotAllowed { .. } | Note::NotOffered { .. })) {
-                RunningFlows::NotShared
-            } else if has(|note| matches!(note, Note::Silent { since: None, .. })) {
-                RunningFlows::Failed
-            } else if has(|note| matches!(note, Note::NotYetRead { .. })) {
-                RunningFlows::NotRead
-            } else {
-                RunningFlows::Read {
-                    flows,
-                    is_old: has(|note| matches!(note, Note::Silent { .. })),
-                    is_incomplete: has(|note| {
-                        matches!(note, Note::MayReach { .. } | Note::Unreadable { .. })
-                    }),
-                }
-            };
+        let has = |is_it: fn(&Note) -> bool| notes.iter().any(is_it);
+        let running = if has(|note| {
+            matches!(note, Note::NotAllowed { .. } | Note::NotOffered { .. })
+        }) {
+            RunningFlows::NotShared
+        } else if has(|note| matches!(note, Note::Silent { since: None, .. })) {
+            RunningFlows::Failed
+        } else if has(|note| matches!(note, Note::NotYetRead { .. })) {
+            RunningFlows::NotRead
+        } else {
+            RunningFlows::Read {
+                flows,
+                is_old: has(|note| matches!(note, Note::Silent { .. })),
+                is_incomplete: may_reach > 0 || has(|note| matches!(note, Note::Unreadable { .. })),
+            }
+        };
         if self.told.as_ref() == Some(&running) {
             return None;
         }
@@ -1444,7 +1441,6 @@ impl Feature for Makeup {
     // Turning a plugin off isn't here: that is a tap that the core knows by itself.
     const CHANGES: &'static [(&'static str, &'static str)] = &[
         (PREFRONTAL, "agent.configure"),
-        (CINGULATE, "fleet.record_publish"),
         (PLEXUS, "plugin_access.grant"),
         (CEREBELLUM, "ability_access.grant"),
         (CEREBELLUM, "ability_access.revoke"),
@@ -1551,7 +1547,10 @@ impl Makeup {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
         // The person can have left the page of a Fonso that is somewhere else by now.

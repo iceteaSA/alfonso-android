@@ -54,12 +54,16 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.design.TextLook
+import io.cortexkit.alfonso.words.Means
 import io.cortexkit.alfonso.words.R
+import io.cortexkit.alfonso.words.SpokenWords
 import kotlin.math.roundToInt
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -90,7 +94,7 @@ enum class ButtonLook {
 
 internal class ButtonColors(val fill: Color, val words: Color, val line: Color, val ring: Color, val below: Color)
 
-private fun ButtonLook.of(colors: Colors) = when (this) {
+internal fun ButtonLook.of(colors: Colors) = when (this) {
     ButtonLook.Dark -> ButtonColors(colors.button, colors.onButton, Color.Unspecified, colors.onButton.copy(alpha = 0.25f), colors.onButton.copy(alpha = 0.75f))
     ButtonLook.Plain -> ButtonColors(colors.card, colors.ink, colors.hairline, colors.hairline, colors.soft)
     ButtonLook.Danger -> ButtonColors(colors.brick, colors.onBadge, Color.Unspecified, colors.onBadge.copy(alpha = 0.25f), colors.onBadge)
@@ -106,17 +110,28 @@ private fun ButtonLook.of(colors: Colors) = when (this) {
  * While it's under way, the wheel stands at its end, and the words stay exactly where they were.
  *
  * @param onPress what happens. The page that comes after it says through [press] how it stands.
+ * @param check how this phone checks the person after the press. Its sign stands on the button, so the words never speak of it. Null when there's no
+ *   check, and as long as Android hasn't said which one it is.
  * @param below small lines on the button itself, for what belongs to the press: exactly what is allowed, and where.
  */
 @Composable
 fun MainButton(
     words: Words, onPress: () -> Unit, press: Press = Press.Yes, look: ButtonLook = ButtonLook.Dark, sign: Sign? = null, logo: Logo? = null,
-    below: List<Words> = emptyList(),
+    below: List<Words> = emptyList(), check: Means? = null,
 ) {
+    // While something is under way, the words tell that, and nothing is left to be checked.
+    val said = if (check == null || press == Press.UnderWay) words else words.saidWith(say(SpokenWords.check(check)))
     Column(Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp)) {
-        ButtonBody(words, onPress, press, look.of(colors), sign, logo, 52.dp, 26.dp, 20.dp, TextLook.button, Modifier.fillMaxWidth(), below)
+        ButtonBody(said, onPress, press, look.of(colors), check?.sign ?: sign, logo, 52.dp, 26.dp, 20.dp, TextLook.button, Modifier.fillMaxWidth(), below)
         Reason(press, Modifier.padding(start = 8.dp, end = 8.dp, bottom = 4.dp))
     }
+}
+
+/** The one place that knows which sign a check has. */
+internal val Means.sign get() = when (this) {
+    Means.Fingerprint -> Sign.Finger
+    Means.Face -> Sign.Face
+    Means.ScreenLock -> Sign.Lock
 }
 
 /** Two buttons beside each other at the foot of a form, with half of the width each if their words allow it. When they don't fit at all, one stands below the other. */
@@ -311,12 +326,16 @@ private const val HOLDS_FOR = 1_500f
 /** So long the second press can come after the first. TalkBack needs a moment to say what it's for. */
 private const val ASKS_FOR = 10_000L
 
-/** What the sorts of button have in common. Its height is the least one: with larger letters it grows, and never cuts its words. */
+/**
+ * What the sorts of button have in common. Its height is the least one: with larger letters it grows, and never cuts its words.
+ *
+ * @param lines so many lines of its words are seen at most. TalkBack says all of them.
+ */
 @Composable
 internal fun ButtonBody(
     words: Words, onPress: () -> Unit, press: Press, look: ButtonColors, sign: Sign?, logo: Logo?,
     height: Dp, corner: Dp, sides: Dp, letters: TextLook, modifier: Modifier, below: List<Words> = emptyList(),
-    touch: Modifier = Modifier.pressed(press, corner, onPress = onPress),
+    touch: Modifier = Modifier.pressed(press, corner, onPress = onPress), lines: Int = Int.MAX_VALUE,
 ) {
     // A button over the whole width has room for the wheel at its end. In a small one it takes the place of the sign.
     val isWide = height >= 52.dp
@@ -328,26 +347,31 @@ internal fun ButtonBody(
                 logo != null -> Drawn(logo, 18.dp, look.words)
                 sign != null -> Drawn(sign, size, look.words)
             }
-            if (below.isEmpty()) Text(words, letters, look.words, Modifier.weight(1f, fill = false), TextAlign.Center)
+            // Lines of the same length: otherwise a last word can stand alone below a full line.
+            if (below.isEmpty()) Text(words, letters, look.words, Modifier.weight(1f, fill = false).then(if (lines == Int.MAX_VALUE) Modifier else Modifier.semantics { beginning = true }), TextAlign.Center, lines, breaks = LineBreak.Heading)
             else Column(Modifier.weight(1f, fill = false).padding(vertical = 5.dp), Arrangement.spacedBy(2.dp), Alignment.CenterHorizontally) {
                 Text(words, letters, look.words, align = TextAlign.Center)
                 for (line in below) Text(line, TextLook.toolDetail, look.below, align = TextAlign.Center)
             }
         }
     }
+    // As much room above and below two lines as a single one has in a button of the least height. Small lines below the words fill it by themselves.
+    val above = if (below.isNotEmpty()) 6.dp else if (isWide) 15.dp else if (height >= 44.dp) 12.dp else 8.dp
     val outside = modifier.alpha(if (press.isPale) 0.35f else 1f)
         .box(look.fill, corner, look.line)
         .then(touch)
-        .heightIn(min = height).padding(horizontal = sides, vertical = 6.dp)
-    if (isWide) WithWheelAtEnd(press == Press.UnderWay, look, outside, inside) else Box(outside, Alignment.Center) { inside() }
+        .heightIn(min = height).padding(horizontal = sides, vertical = above)
+    if (isWide) WithWheelAtEnd(press == Press.UnderWay, look, outside, inMiddle = below.isNotEmpty(), inside) else Box(outside, Alignment.Center) { inside() }
 }
 
 /**
  * The words in the middle, and the wheel at the end while something is under way. Nothing moves when it comes or goes: words that are too
  * long to stand in the middle beside it keep away from its place also while it isn't there.
+ *
+ * @param inMiddle the same room stays free at the beginning. Words above each other would look askew if the longest of them moved all of them.
  */
 @Composable
-private fun WithWheelAtEnd(turns: Boolean, look: ButtonColors, modifier: Modifier, inside: @Composable () -> Unit) = Layout(
+private fun WithWheelAtEnd(turns: Boolean, look: ButtonColors, modifier: Modifier, inMiddle: Boolean, inside: @Composable () -> Unit) = Layout(
     {
         inside()
         if (turns) Wheel(16.dp, look.ring, look.words)
@@ -355,8 +379,11 @@ private fun WithWheelAtEnd(turns: Boolean, look: ButtonColors, modifier: Modifie
     modifier,
 ) { parts, constraints ->
     val loose = constraints.copy(minWidth = 0, minHeight = 0)
-    val most = constraints.maxWidth - (16.dp + 9.dp).roundToPx()
-    val middle = parts[0].measure(loose.copy(maxWidth = most.coerceAtLeast(0)))
+    val atEnd = (16.dp + 9.dp).roundToPx()
+    val most = constraints.maxWidth - atEnd
+    // Words that take several lines anyway stand in the middle, too.
+    val wraps = parts[0].maxIntrinsicWidth(Constraints.Infinity) > most
+    val middle = parts[0].measure(loose.copy(maxWidth = (if (inMiddle || wraps) most - atEnd else most).coerceAtLeast(0)))
     val wheel = parts.getOrNull(1)?.measure(loose)
     val height = maxOf(constraints.minHeight, middle.height)
     layout(constraints.maxWidth, height) {
@@ -399,16 +426,26 @@ fun RoundButton(
     }
 }
 
+/** A quiet way below the [MainButton] at the foot of a page, for what only a few people want there. As wide as the button, so that nobody misses it. */
+@Composable
+fun FootLink(words: Words, onPress: () -> Unit) = Box(
+    Modifier.padding(start = 16.dp, end = 16.dp, bottom = 10.dp).fillMaxWidth().pressed(Press.Yes, 26.dp, onPress = onPress).heightIn(min = 48.dp).padding(horizontal = 20.dp),
+    Alignment.Center,
+) { Text(words, TextLook.option, colors.soft, align = TextAlign.Center) }
+
 /**
  * Words that lead somewhere, inside of a card or behind a paragraph. A web address is underlined as well.
  *
  * @param about as at a [SmallButton]: what it's done to, for somebody who can't see where it stands.
+ * @param isCentered for one below centered words. It only matters when it needs several lines.
  */
 @Composable
-fun TextLink(words: Words, onPress: () -> Unit, press: Press = Press.Yes, isAddress: Boolean = false, about: Words? = null, tone: Tone = Tone.Link) {
+fun TextLink(
+    words: Words, onPress: () -> Unit, press: Press = Press.Yes, isAddress: Boolean = false, about: Words? = null, tone: Tone = Tone.Link, isCentered: Boolean = false,
+) {
     val name = if (about == null) Modifier else Modifier.semantics { contentDescription = "${words.said}, ${about.said}" }
     Box(name.roomForFinger().pressed(press, 8.dp, onPress = onPress).alpha(if (press.isPale) 0.35f else 1f), Alignment.Center) {
-        Linked(words, isAddress, tone = tone)
+        Linked(words, isAddress, tone = tone, isCentered = isCentered)
     }
 }
 

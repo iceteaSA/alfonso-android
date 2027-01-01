@@ -178,9 +178,16 @@ impl Carrier {
         })
     }
 
-    pub fn watch_ended(&mut self, number: Number, result: Result<(), Failure>) -> Option<Came> {
-        let open = self.open.remove(&number)?;
-        Some(open.came(Event::Ended(open.id, result)))
+    /// A watch is over. Gives back the end of one that isn't a chat's own.
+    pub fn watch_ended(
+        &mut self,
+        number: Number,
+        result: Result<(), Failure>,
+    ) -> Result<Came, Result<(), Failure>> {
+        let Some(open) = self.open.remove(&number) else {
+            return Err(result);
+        };
+        Ok(open.came(Event::Ended(open.id, result)))
     }
 
     /// Whether something of this chat has been open for so long that the person should know.

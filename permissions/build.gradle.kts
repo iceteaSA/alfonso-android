@@ -1,5 +1,6 @@
 plugins {
     id("alfonso.screens")
+    id("alfonso.rust-in-tests")
 }
 
 android {

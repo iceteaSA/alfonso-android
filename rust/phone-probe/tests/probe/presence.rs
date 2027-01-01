@@ -28,7 +28,7 @@ fn has_taken(script: &mut Script, state: &str, focus: &Value) {
 
 #[test]
 fn a_script_sees_what_was_told_and_the_computer_has_heard_the_same() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let heard = Arc::new(Mutex::new(Vec::new()));
     let its = heard.clone();
     (world.computer).offers_also(&[Offer::Changes("cingulate", "presence.report")]);

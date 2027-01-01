@@ -100,11 +100,13 @@ internal class CatalogDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInCatalogList.addNotes(to, notes)
         FlatInCatalogList.addSwitchIt(to, switchIt)
         FlatInCatalogList.addIsSurelyEmpty(to, from.isSurelyEmpty)
+        FlatInCatalogList.addCanCountPlugins(to, from.canCountPlugins)
         return FlatInCatalogList.endInCatalogList(to)
     }
 
     fun inCatalogRow(from: RowOfCatalog): Int {
         val id = inCatalogPackageId(from.id)
+        val category = from.category?.let { text(it) } ?: 0
         val picture = from.picture?.let { text(it) } ?: 0
         val title = inCatalogTitle(from.title)
         val publisher = from.publisher?.let { inCatalogPublisher(it) } ?: 0
@@ -115,6 +117,8 @@ internal class CatalogDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatInCatalogRow.startInCatalogRow(to)
         FlatInCatalogRow.addId(to, id)
         FlatInCatalogRow.addKind(to, from.kind.ordinal)
+        FlatInCatalogRow.addCategory(to, category)
+        FlatInCatalogRow.addToolsFromServer(to, from.toolsFromServer)
         FlatInCatalogRow.addPicture(to, picture)
         FlatInCatalogRow.addTitle(to, title)
         FlatInCatalogRow.addPublisher(to, publisher)

@@ -1,9 +1,6 @@
 package io.cortexkit.alfonso.chat
 
-import io.cortexkit.alfonso.ui.things.approvalHeadline
-
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.State as Shown
 import androidx.compose.runtime.getValue
@@ -12,11 +9,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.ImageBitmap
 import io.cortexkit.alfonso.bridge.ApprovalId
-import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.OnChat
 import io.cortexkit.alfonso.bridge.OnMessage
 import io.cortexkit.alfonso.bridge.PictureShows
 import io.cortexkit.alfonso.bridge.QuestionId
+import io.cortexkit.alfonso.bridge.causes.Leads
 import io.cortexkit.alfonso.bridge.chat.Answer
 import io.cortexkit.alfonso.bridge.chat.ArrivalOpens
 import io.cortexkit.alfonso.bridge.chat.Call
@@ -42,11 +39,10 @@ import io.cortexkit.alfonso.bridge.display.RowCard
 import io.cortexkit.alfonso.bridge.documents.Shape
 import io.cortexkit.alfonso.bridge.documents.Shows
 import io.cortexkit.alfonso.bridge.documents.Stored
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.ForNow
-import io.cortexkit.alfonso.bridge.outbox.WaitsFor
-import io.cortexkit.alfonso.bridge.outbox.To
-import io.cortexkit.alfonso.bridge.outbox.Why
+import io.cortexkit.alfonso.bridge.causes.MessageLook
+import io.cortexkit.alfonso.bridge.outbox.Command
+import io.cortexkit.alfonso.bridge.outboxwords.Help
+import io.cortexkit.alfonso.bridge.programs.ExplanationPlace
 import io.cortexkit.alfonso.bridge.words.Written
 import io.cortexkit.alfonso.ui.AskCard
 import io.cortexkit.alfonso.ui.ButtonLook
@@ -66,10 +62,11 @@ import io.cortexkit.alfonso.ui.LetterCard
 import io.cortexkit.alfonso.ui.MenuItem
 import io.cortexkit.alfonso.ui.ProblemButton
 import io.cortexkit.alfonso.ui.ProblemCard
+import io.cortexkit.alfonso.ui.ProblemContent
 import io.cortexkit.alfonso.ui.ProblemMark
-import io.cortexkit.alfonso.ui.TalkWait
 import io.cortexkit.alfonso.ui.Sender
 import io.cortexkit.alfonso.ui.Sign
+import io.cortexkit.alfonso.ui.TalkWait
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Words
 import io.cortexkit.alfonso.ui.WorkBelow
@@ -77,15 +74,19 @@ import io.cortexkit.alfonso.ui.WorkEnd
 import io.cortexkit.alfonso.ui.WorkLine
 import io.cortexkit.alfonso.ui.WorkWords
 import io.cortexkit.alfonso.ui.dotted
+import io.cortexkit.alfonso.ui.things.OutboxDetails
 import io.cortexkit.alfonso.ui.exact
+import io.cortexkit.alfonso.ui.things.onMessage
+import io.cortexkit.alfonso.ui.things.outboxLink
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberMenuPlace
 import io.cortexkit.alfonso.ui.say
-import io.cortexkit.alfonso.ui.timed
+import io.cortexkit.alfonso.ui.things.TroubleLines
+import io.cortexkit.alfonso.ui.things.approvalHeadline
 import io.cortexkit.alfonso.words.ChatWords
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.StepWords
-import io.cortexkit.alfonso.words.Timed
 import io.cortexkit.alfonso.words.size
 
 // The rows that aren't words of a message: the work, the cards, the files, and a message that hasn't gone out.
@@ -108,9 +109,6 @@ interface ChatPicturesFrom {
 fun interface FacesOf {
     fun face(id: String): FaceOf?
 }
-
-/** All messages of a chat go to its Fonso, wherever that one is. */
-internal val toTheFonso = To.Fonso(FonsoId(""), null)
 
 internal fun io.cortexkit.alfonso.bridge.chat.Tone.shown(): Tone = when (this) {
     io.cortexkit.alfonso.bridge.chat.Tone.Quiet -> Tone.Soft
@@ -170,7 +168,7 @@ internal fun ModuleSays(note: Note) = WorkWords(Sign.Bell, note.from?.let(::own)
 @Composable
 internal fun Letters(delivery: Pair<String, String>?, letters: List<Letter>, known: InPieces) {
     val how = delivery?.let { (how, time) -> dotted(listOf(how, time).filter { it.isNotEmpty() }.map(::own)) }
-    LetterCard(letters.map { inLetter(it, known, null) }, how)
+    LetterCard(letters.map { inLetter(it, known, null) }, how.takeUnless { letters.all { it.from == Who.Mail } })
 }
 
 /** The message of a module that has a view of its own. A tap opens its page. */
@@ -195,12 +193,15 @@ internal fun NoticeOf(notice: Notice, known: InPieces) {
 
 @Composable
 private fun inLetter(letter: Letter, known: InPieces, instead: (() -> Unit)?): InLetter {
+    val time = letter.time.takeIf { it.isNotEmpty() }?.let(::own)
+    val from = sender(letter.from, known, letter)
+    if (letter.from == Who.Mail) return InLetter(from, null, time, emptyList(), null, null, null, null)
     val urgent = say(R.string.room_urgent)
     val marks = listOfNotNull(CardMark(urgent, Tone.Amber).takeIf { letter.urgent }, letter.ended?.mark(), letter.status?.mark())
     val opens = instead ?: leads(letter)?.let { place -> { known.goes(place) } }
     val approval = (letter.opens as? ArrivalOpens.Approval)?.id?.let { known.approvals[it] }
     return InLetter(
-        sender(letter.from, known), letter.to?.let { sender(it, known) }, letter.time.takeIf { it.isNotEmpty() }?.let(::own), marks, letter.subject?.takeIf { it.isNotBlank() }?.let(::own),
+        from, letter.to?.let { sender(it, known, letter) }, time, marks, letter.subject?.takeIf { it.isNotBlank() }?.let(::own),
         letter.lead?.takeIf { it.isNotBlank() }?.let(::own), approval?.approvalHeadline() ?: letter.words.plain()?.let(::own), opens,
     )
 }
@@ -218,10 +219,11 @@ private fun leads(letter: Letter): ToChat? {
 
 private fun Remark.mark() = CardMark(own(text), if (tone == io.cortexkit.alfonso.bridge.chat.Tone.Plain) Tone.Soft else tone.shown())
 
-private fun sender(who: Who, known: InPieces): Sender = when (who) {
+private fun sender(who: Who, known: InPieces, letter: Letter): Sender = when (who) {
     is Who.Fonso -> Sender(own(who.name), who.id?.let(known.faces::face) ?: FaceOf(null))
     is Who.Worker -> Sender(own(who.kind), null, Sign.Tool)
     is Who.Other -> Sender(own(who.name ?: who.what), null, Sign.Bell)
+    Who.Mail -> Sender(own(letter.words.plain().orEmpty()), null, Sign.Mail)
 }
 
 @Composable
@@ -335,17 +337,9 @@ private fun inGrid(file: OneFile, looks: PictureShows?, known: InPieces): InGrid
 
 /** It waits for something and has done so for a while, or it has stopped. */
 internal fun hasProblem(says: Says): Boolean = when (says) {
-    is Says.Own -> says.own.takingBack == null && !says.own.state.hasWaitStrip() && (says.own.state is State.Waiting || says.own.state is State.Stopped)
+    is Says.Own -> says.own.let { own -> own.takingBack == null && !own.showsWaitStrip &&
+        (own.standing.stands == MessageLook.Waiting || own.standing.stands == MessageLook.Stopped) }
     is Says.Person -> !says.person.isTakenBack && (says.person.stands == Stands.Failed || says.person.stands == Stands.Unknown)
-    else -> false
-}
-
-internal fun State.hasWaitStrip() = when (this) {
-    is State.Waiting -> when ((what as? WaitsFor.Refusal)?.by) {
-        ForNow.VaultNotOpen, is ForNow.Restoring, is ForNow.ReplyPaused -> true
-        else -> false
-    }
-    is State.Taken -> awaits?.withoutEnd != null
     else -> false
 }
 
@@ -356,40 +350,59 @@ internal fun ProblemOf(row: Row, known: InPieces, inStrip: Boolean = false) {
     when (val says = row.says) {
         is Says.Own -> {
             val own = says.own
-            val stopped = own.state as? State.Stopped
+            val standing = own.standing
+            val reason = standing.says ?: return
             val cardId = io.cortexkit.alfonso.bridge.programs.CardId(own.id.text)
-            // An older refusal doesn't say whose program it was, so no card can say when it's ready.
-            val missing = stopped?.why is Why.NoProgram && own.refusedBy != null
+            val missing = own.programCard != null
             val programs = known.programs?.takeIf { missing }
-            val title = timed { now -> known.posts.state(own.state, toTheFonso, now)?.let { Timed(it.title, it.changesAt) } } ?: return
-            val words = timed { now -> known.posts.state(own.state, toTheFonso, now)?.let { its -> its.text?.let { Timed(it, its.changesAt) } } }
+            val title = say(reason.title)
+            val words = if (inStrip || isOpen) reason.text?.let { say(it) } else null
             if (inStrip) TalkWait(words ?: title, place) { isOpen = true } else ProblemMark(title, place) { isOpen = true }
             if (!isOpen) return
-            val program = programs?.cards?.get(cardId)?.let { programs.problem(it) }
+            val card = programs?.cards?.get(cardId)
+            val program = if (card != null && programs != null) programs.problem(card) else null
             fun does(what: OnMessage) = { known.does(OnChatPage.Message(own.id, what)) }
-            val offers = own.offers
-            val edits = if (offers.edit && (own.state !is State.Taken || known.offered.takesBackWaiting)) say(R.string.offer_edit) else null
-            // The same message would only be refused again. So what changes that stands before it and is dark.
-            val helps = when {
-                own.offersModels -> ProblemButton(say(R.string.offer_choose_model), ButtonLook.Dark) { known.goes(ToChat.Models) }
-                edits != null && stopped?.why is Why.RequestTooLong -> ProblemButton(edits, ButtonLook.Dark, does(OnMessage.Edit))
-                else -> null
+            val needsModel = own.offersModels
+            val chooseModel = if (needsModel) ProblemButton(say(R.string.offer_choose_model), ButtonLook.Dark) { known.goes(ToChat.Models) } else null
+            val commands = standing.buttons.mapNotNull { (command, label) ->
+                val action = command.onMessage() ?: return@mapNotNull null
+                if (command == Command.SendAgain && missing && program?.sendAgain != true) return@mapNotNull null
+                if (own.takeBackFirst && !known.offered.takesBackWaiting && command in listOf(Command.Edit, Command.Delete)) return@mapNotNull null
+                val look = when {
+                    command == Command.Delete -> ButtonLook.DangerPlain
+                    command == Command.TryNow || command == Command.Edit && own.editFirst -> ButtonLook.Dark
+                    command == Command.SendAgain && !needsModel && program?.button == null && !own.editFirst && standing.buttons.none { it.first == Command.TryNow } -> ButtonLook.Dark
+                    else -> ButtonLook.Plain
+                }
+                command to ProblemButton(say(label), look, does(action))
             }
-            val buttons = listOfNotNull(
-                program?.button,
-                if (offers.tryNow) ProblemButton(say(R.string.try_now), ButtonLook.Dark, does(OnMessage.TryNow)) else null,
-                helps,
-                if (offers.sendAgain && (!missing || program?.sendAgain == true)) ProblemButton(
-                    say(R.string.offer_send_again), if (offers.tryNow || program?.button != null || helps != null) ButtonLook.Plain else ButtonLook.Dark, does(OnMessage.SendAgain),
-                ) else null,
-                if (edits != null && helps?.words != edits) ProblemButton(edits, ButtonLook.Plain, does(OnMessage.Edit)) else null,
-                if (offers.delete && (own.state !is State.Taken || known.offered.takesBackWaiting)) ProblemButton(say(R.string.delete), ButtonLook.DangerPlain, does(OnMessage.Delete)) else null,
-            )
+            val (tries, rest) = commands.partition { it.first == Command.TryNow }
+            // Correcting an oversized message is more useful than trying the same words again.
+            val (primaryEdit, others) = rest.partition { own.editFirst && it.first == Command.Edit }
+            val buttons = listOfNotNull(program?.button) + tries.map { it.second } + listOfNotNull(chooseModel) +
+                primaryEdit.map { it.second } + others.map { it.second }
+            val hasProgramButton = card != null && !card.couldNotBeRead && card.line.button != null
+            val help = reason.helps.takeUnless { it is Help.InstallProgram && hasProgramButton }
+            val models = if (chooseModel == null) ({ known.goes(ToChat.Models) }) else null
+            val link = outboxLink(help, own.helpOn, known.outboxActions, models)
+            val hasDetails = standing.stands == MessageLook.Stopped && (!standing.code.isNullOrBlank() || !reason.details.isNullOrBlank())
+            val explanation = program?.explanation
             ProblemCard(
                 program?.title ?: title, if (program == null) words else program.words, buttons, place, { isOpen = false },
-                note = program?.note ?: if (stopped?.why == Why.MayHaveArrived && offers.sendAgain) say(ChatWords.twoCopies(known.around.name)) else null,
-                detail = stopped?.code?.takeIf { it.isNotBlank() }?.let(::exact), details = say(R.string.details),
+                note = program?.note ?: if (own.warnTwoCopies) say(ChatWords.twoCopies(known.around.name)) else null,
+                help = link,
+                details = if (hasDetails) say(R.string.details) else null,
+                diagnostics = if (hasDetails) ProblemContent {
+                    OutboxDetails(standing.code, reason.details, known.outboxActions, showDetails = true)
+                } else null,
                 onSight = programs?.let { { seen -> it.inSight(cardId, seen) } }, progress = program?.progress,
+                explanation = explanation?.let { cause ->
+                    ProblemContent {
+                        val trouble = cause.trouble.takeUnless { program?.button != null && it.step is Leads.InstallProgram }
+                            ?: cause.trouble.copy(step = null)
+                        TroubleLines(trouble.copy(details = null), known.troubleActions, inCard = true, showSays = cause.place == ExplanationPlace.Reason)
+                    }
+                },
             )
         }
         is Says.Person -> {
@@ -439,18 +452,18 @@ internal fun furtherOffers(row: Row, known: InPieces): List<MenuItem> {
     val edit = say(R.string.offer_edit)
     val delete = say(R.string.delete)
     val models = say(R.string.offer_choose_model)
-    return remember(row, known, again, edit, delete, models) {
+    val ownLabels = (row.says as? Says.Own)?.own?.standing?.buttons.orEmpty().associate { it.first to say(it.second) }
+    return remember(row, known, again, edit, delete, models, ownLabels) {
         when (val says = row.says) {
             is Says.Own -> {
                 val own = says.own
-                // It has reached its computer and waits there.
-                val isThere = own.state is State.Taken
-                val offers = own.offers.takeIf { !isThere || known.offered.takesBackWaiting }
+                val labels = ownLabels.takeIf { !own.takeBackFirst || known.offered.takesBackWaiting }.orEmpty()
                 fun item(words: Words, sign: Sign, what: OnMessage, tone: Tone = Tone.Ink) = { isApart: Boolean -> MenuItem(words, sign, tone = tone, isApart = isApart) { known.does(OnChatPage.Message(own.id, what)) } }
                 listOfNotNull(
-                    if (offers?.sendAgain == true) item(again, Sign.Again, OnMessage.SendAgain) else null,
-                    if (own.offersModels) ({ isApart: Boolean -> MenuItem(models, Sign.Spark, isApart = isApart) { known.goes(ToChat.Models) } }) else null, if (offers?.edit == true) item(edit, Sign.Pen, OnMessage.Edit) else null,
-                    if (offers?.delete == true) item(delete, Sign.Bin, OnMessage.Delete, Tone.Brick) else null,
+                    labels[Command.SendAgain]?.let { item(it, Sign.Again, OnMessage.SendAgain) },
+                    if (own.offersModels) ({ isApart: Boolean -> MenuItem(models, Sign.Spark, isApart = isApart) { known.goes(ToChat.Models) } }) else null,
+                    labels[Command.Edit]?.let { item(it, Sign.Pen, OnMessage.Edit) },
+                    labels[Command.Delete]?.let { item(it, Sign.Bin, OnMessage.Delete, Tone.Brick) },
                 ).mapIndexed { at, make -> make(at == 0) }
             }
             is Says.Person -> {

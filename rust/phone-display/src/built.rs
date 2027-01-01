@@ -474,6 +474,7 @@ impl Maker<'_> {
                 number,
                 text,
                 marks,
+                spot: None,
             });
         }
         self.put(Shows::Lines(Lines {
@@ -498,6 +499,7 @@ impl Maker<'_> {
                     number: *number,
                     text,
                     marks,
+                    spot: None,
                 });
             }
             left_out += found.lines.len() - lines.len();
@@ -509,6 +511,7 @@ impl Maker<'_> {
                 opens: found.fonso.and_then(|id| self.fonso(id, &title)),
                 title,
                 detail: found.detail,
+                file: None,
                 lines,
             });
         }
@@ -640,6 +643,7 @@ impl Maker<'_> {
                 label,
                 detail,
                 state,
+                is_file: false,
             });
         }
         if !all.is_empty() {

@@ -1,0 +1,21 @@
+sheet “Anna’s laptop is removed from your account”  0,64 320x576
+heading “Anna’s laptop is removed from your account”  22,90 276x50
+    22,90 276x50 in 2 lines Anna’s laptop is removed from your account
+text “It has lost its connection to your other devices. Devices that are switched off hear of it when they connect again.”  22,147 276x66
+    22,147 276x66 in 3 lines It has lost its connection to your other devices. Devices that are switched off hear of it when they connect again.
+text “Other connections”  32,243 132.3x21
+    32,243 132.3x21 Other connections
+text “Alfonso on a computer, or an older version of CortexKit, can have a connection of its own in your account. Remove one only if it belonged to Anna’s laptop.”  32,269 256x100
+    32,269 256x100 in 5 lines Alfonso on a computer, or an older version of CortexKit, can have a connection of its own in your account. Remove one only if it belonged to Anna’s laptop.
+text “Anna’s laptop · 4f2a91c0, macOS · Last seen 3d ago”  32,377 156.3x60
+    32,377 156.3x42 in 2 lines Anna’s laptop · 4f2a91c0
+    32,419 151x18 macOS · Last seen 3d ago
+button “Remove…, Anna’s laptop · 4f2a91c0, Remove…”  200.3,390 87.7x34
+    213.3,399 61.7x16.3 Remove…
+text “Office PC, Windows · Last seen 2h ago”  32,445 156.3x13
+    32,445 67.7x21 Office PC
+button “Remove…, Office PC, Remove…”  200.3,456.3 87.7x1.7
+button “Open Sign-ins & keys”  16,458 288x52
+    83,473.7 154.3x21 Open Sign-ins & keys
+button “Done”  16,520 288x52
+    141.7,535.7 37x21 Done

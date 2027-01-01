@@ -1,7 +1,7 @@
-sheet “Delete printer-api on all your computers?”  0,557 360x263
-heading “Delete printer-api on all your computers?”  22,583 316x50
-    22,583 316x50 in 2 lines Delete printer-api on all your computers?
-text “Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.”  22,640 316x66
-    22,640 316x66 in 3 lines Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.
-button “Waiting for you to verify it’s you…”, can't be pressed, under way  16,722 328x54
-    64,728 235x42 in 2 lines Waiting for you to verify it’s you…
+sheet “Delete printer-api on all your computers?”  0,539 360x281
+heading “Delete printer-api on all your computers?”  22,565 316x50
+    22,565 316x50 in 2 lines Delete printer-api on all your computers?
+text “Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.”  22,622 316x66
+    22,622 316x66 in 3 lines Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.
+button “Waiting for you to verify it’s you…”, can't be pressed, under way  16,704 328x72
+    89,719 210x42 in 2 lines Waiting for you to verify it’s you…

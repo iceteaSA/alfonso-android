@@ -1,5 +1,6 @@
 //! What the rules of the notices promise, seen from outside.
 
+mod all_read;
 mod localized;
 mod looking;
 mod marks;

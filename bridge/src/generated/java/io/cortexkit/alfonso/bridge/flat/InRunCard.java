@@ -49,20 +49,22 @@ public final class InRunCard extends Table {
   public String failure() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer failureAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
   public ByteBuffer failureInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence cause() { return cause(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence cause(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InRunDetail detail() { return detail(new io.cortexkit.alfonso.bridge.flat.InRunDetail()); }
-  public io.cortexkit.alfonso.bridge.flat.InRunDetail detail(io.cortexkit.alfonso.bridge.flat.InRunDetail obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InRunDetail detail(io.cortexkit.alfonso.bridge.flat.InRunDetail obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDetailsTranscript opens() { return opens(new io.cortexkit.alfonso.bridge.flat.InDetailsTranscript()); }
-  public io.cortexkit.alfonso.bridge.flat.InDetailsTranscript opens(io.cortexkit.alfonso.bridge.flat.InDetailsTranscript obj) { int o = __offset(24); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public long after(int j) { int o = __offset(26); return o != 0 ? (long)bb.getInt(__vector(o) + j * 4) & 0xFFFFFFFFL : 0; }
-  public int afterLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InDetailsTranscript opens(io.cortexkit.alfonso.bridge.flat.InDetailsTranscript obj) { int o = __offset(26); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public long after(int j) { int o = __offset(28); return o != 0 ? (long)bb.getInt(__vector(o) + j * 4) & 0xFFFFFFFFL : 0; }
+  public int afterLength() { int o = __offset(28); return o != 0 ? __vector_len(o) : 0; }
   public IntVector afterVector() { return afterVector(new IntVector()); }
-  public IntVector afterVector(IntVector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
-  public ByteBuffer afterAsByteBuffer() { return __vector_as_bytebuffer(26, 4); }
-  public ByteBuffer afterInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 26, 4); }
-  public boolean hasGround() { return 0 != __offset(28); }
-  public long ground() { int o = __offset(28); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public IntVector afterVector(IntVector obj) { int o = __offset(28); return o != 0 ? obj.__assign(__vector(o), bb) : null; }
+  public ByteBuffer afterAsByteBuffer() { return __vector_as_bytebuffer(28, 4); }
+  public ByteBuffer afterInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 28, 4); }
+  public boolean hasGround() { return 0 != __offset(30); }
+  public long ground() { int o = __offset(30); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
   public io.cortexkit.alfonso.bridge.flat.InRunRect place() { return place(new io.cortexkit.alfonso.bridge.flat.InRunRect()); }
-  public io.cortexkit.alfonso.bridge.flat.InRunRect place(io.cortexkit.alfonso.bridge.flat.InRunRect obj) { int o = __offset(30); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InRunRect place(io.cortexkit.alfonso.bridge.flat.InRunRect obj) { int o = __offset(32); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInRunCard(FlatBufferBuilder builder,
       int idOffset,
@@ -74,17 +76,19 @@ public final class InRunCard extends Table {
       int timeOffset,
       int pausedReasonOffset,
       int failureOffset,
+      int causeOffset,
       int detailOffset,
       int opensOffset,
       int afterOffset,
       long ground,
       int placeOffset) {
-    builder.startTable(14);
+    builder.startTable(15);
     InRunCard.addPlace(builder, placeOffset);
     InRunCard.addGround(builder, ground);
     InRunCard.addAfter(builder, afterOffset);
     InRunCard.addOpens(builder, opensOffset);
     InRunCard.addDetail(builder, detailOffset);
+    InRunCard.addCause(builder, causeOffset);
     InRunCard.addFailure(builder, failureOffset);
     InRunCard.addPausedReason(builder, pausedReasonOffset);
     InRunCard.addTime(builder, timeOffset);
@@ -97,7 +101,7 @@ public final class InRunCard extends Table {
     return InRunCard.endInRunCard(builder);
   }
 
-  public static void startInRunCard(FlatBufferBuilder builder) { builder.startTable(14); }
+  public static void startInRunCard(FlatBufferBuilder builder) { builder.startTable(15); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(1, kindOffset, 0); }
   public static void addName(FlatBufferBuilder builder, int nameOffset) { builder.addOffset(2, nameOffset, 0); }
@@ -107,20 +111,21 @@ public final class InRunCard extends Table {
   public static void addTime(FlatBufferBuilder builder, int timeOffset) { builder.addOffset(6, timeOffset, 0); }
   public static void addPausedReason(FlatBufferBuilder builder, int pausedReasonOffset) { builder.addOffset(7, pausedReasonOffset, 0); }
   public static void addFailure(FlatBufferBuilder builder, int failureOffset) { builder.addOffset(8, failureOffset, 0); }
-  public static void addDetail(FlatBufferBuilder builder, int detailOffset) { builder.addOffset(9, detailOffset, 0); }
-  public static void addOpens(FlatBufferBuilder builder, int opensOffset) { builder.addOffset(10, opensOffset, 0); }
-  public static void addAfter(FlatBufferBuilder builder, int afterOffset) { builder.addOffset(11, afterOffset, 0); }
+  public static void addCause(FlatBufferBuilder builder, int causeOffset) { builder.addOffset(9, causeOffset, 0); }
+  public static void addDetail(FlatBufferBuilder builder, int detailOffset) { builder.addOffset(10, detailOffset, 0); }
+  public static void addOpens(FlatBufferBuilder builder, int opensOffset) { builder.addOffset(11, opensOffset, 0); }
+  public static void addAfter(FlatBufferBuilder builder, int afterOffset) { builder.addOffset(12, afterOffset, 0); }
   public static int createAfterVector(FlatBufferBuilder builder, long[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addInt((int) data[i]); return builder.endVector(); }
   public static void startAfterVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addGround(FlatBufferBuilder builder, long ground) { builder.addInt(12, (int) ground, (int) 0L); }
-  public static void addPlace(FlatBufferBuilder builder, int placeOffset) { builder.addOffset(13, placeOffset, 0); }
+  public static void addGround(FlatBufferBuilder builder, long ground) { builder.addInt(13, (int) ground, (int) 0L); }
+  public static void addPlace(FlatBufferBuilder builder, int placeOffset) { builder.addOffset(14, placeOffset, 0); }
   public static int endInRunCard(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // id
     builder.required(o, 6);  // kind
     builder.required(o, 8);  // name
     builder.required(o, 16);  // time
-    builder.required(o, 30);  // place
+    builder.required(o, 32);  // place
     return o;
   }
 

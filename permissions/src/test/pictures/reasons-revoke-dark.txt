@@ -1,0 +1,36 @@
+button “Back”  14,38 44x44
+heading “Juniper”  130.7,44 98.7x32
+    170.7,50.3 58.7x19.7 Juniper
+text “The key for the printer’s website, Use it to order prints, home-pc, studio, home-pc: Couldn’t revoke this. It’s still allowed., studio can’t do that right now, so nothing was changed. Try again later.”  32,106 211.3x170
+    32,106 211.3x42 in 2 lines The key for the printer’s website
+    32,148 126x20 Use it to order prints
+    32,168 95.7x18 home-pc, studio
+    32,186 211.3x36 in 2 lines home-pc: Couldn’t revoke this. It’s still allowed.
+    32,222 211.3x54 in 3 lines studio can’t do that right now, so nothing was changed. Try again later.
+button “Revoke, The key for the printer’s website, Revoke”  255.3,174 72.7x34
+    268.3,183 46.7x16.3 Revoke
+text “home-pc:”  32,282 53.3x18
+    32,282 53.3x18 home-pc:
+text “The disk is full, so Credential Vault can’t save anything. / Free up some space, then try again.”  32,300 296x64
+    32,300 296x40 in 2 lines The disk is full, so Credential Vault can’t save anything.
+    32,344 219.3x20 Free up some space, then try again.
+text “studio:”  32,370 39x18
+    32,370 39x18 studio:
+text “Approvals couldn’t find out which parts of CortexKit are there. / Try again in a moment.”  32,388 296x64
+    32,388 296x40 in 2 lines Approvals couldn’t find out which parts of CortexKit are there.
+    32,432 141.7x20 Try again in a moment.
+text “Run “magick identify”, In the folder harbour-walk, studio, studio: Revoke pending. Access may still be allowed., It still counts on studio until the change is confirmed there.”  32,492 296x131
+    32,492 156.7x21 Run “magick identify”
+    32,513 158.3x20 In the folder harbour-walk
+    32,533 36.3x18 studio
+    32,551 296x36 in 2 lines studio: Revoke pending. Access may still be allowed.
+    32,587 296x36 in 2 lines It still counts on studio until the change is confirmed there.
+text “studio is checking for changes to shared permissions. Until then, Fonsos ask again.”  32,629 296x40
+    32,629 296x40 in 2 lines studio is checking for changes to shared permissions. Until then, Fonsos ask again.
+button “Copy details”  32,687 78.3x20
+    32,687 78.3x20 Copy details
+text “Send mail as Mila, Broad access, Account: mila@harbour.example, To: Anyone at harbour.example, home-pc, home-pc: Couldn’t revoke this. It’s still allowed.”  32,761 211.3x59
+    32,761 128.3x21 Send mail as Mila
+    41,785 80x18 Broad access
+    32,806 202x20 Account: mila@harbour.example
+button “Revoke, Send mail as Mila, Revoke”  255.3,813.3 72.7x6.7

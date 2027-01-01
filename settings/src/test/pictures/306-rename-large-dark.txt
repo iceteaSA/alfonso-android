@@ -1,0 +1,11 @@
+sheet “Rename studio”  0,359.7 360x460.3
+heading “Rename studio”  22,385.7 215x42.3
+    22,385.7 215x42.3 Rename studio
+field “Name, Your other devices show the new name, too., Studio at home”  16,444 328x176
+    16,444 200x37 Studio at home
+    22,444 66.3x34.7 Name
+    22,550.7 316x69.3 in 2 lines Your other devices show the new name, too.
+button “Save”  16,632 328x67
+    149.3,647 61.3x37 Save
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

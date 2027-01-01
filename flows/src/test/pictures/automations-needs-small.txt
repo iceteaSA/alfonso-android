@@ -1,0 +1,29 @@
+button “Back”  14,30 44x44
+heading “Automations”  111,42 98x19.7
+    111,42 98x19.7 Automations
+field “Search, ”  16,84 232x48
+    16,84 113.3x21 
+    60,96.7 49x23 Search
+button “Filter”  258,86 44x44
+heading “NEEDS YOU”  22,158 79.3x18
+    22,158 79.3x18 NEEDS YOU
+button “GitHub activity, 4 wait for your approval”, Needs you  16,184 288x57
+    76,193 106.3x21 GitHub activity
+    76,214 135.3x18 4 wait for your approval
+button “Tide table, An update is waiting for approval.”, Needs you  16,241 288x75
+    76,250 72x21 Tide table
+    76,271 187x36 in 2 lines An update is waiting for approval.
+button “Weather report, Waiting for key access”, Needs you  16,316 288x57
+    76,325 108.3x21 Weather report
+    76,346 130x18 Waiting for key access
+button “Processor watches, 5 of 24 failed”, Needs you  16,373 288x57
+    76,382 138x21 Processor watches
+    76,403 76x18 5 of 24 failed
+button “Nightly backup check, Failed at 2:00 AM. The server didn’t answer.”, Needs you  16,430 288x75
+    76,439 155x21 Nightly backup check
+    76,460 187x36 in 2 lines Failed at 2:00 AM. The server didn’t answer.
+button “Order of the lemon cake, Needs your decision”, Needs you  16,505 288x57
+    76,514 173.7x21 Order of the lemon cake
+    76,535 117.3x18 Needs your decision
+button “Harbour mail, Doesn’t run here · Its key isn’t kept on this computer yet.”, Needs you  16,562 288x30
+    76,571 94.3x21 Harbour mail

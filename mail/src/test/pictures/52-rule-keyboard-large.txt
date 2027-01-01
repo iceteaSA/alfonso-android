@@ -1,0 +1,11 @@
+button “Back”  14,30 44x44
+heading “Mail”  140,39.7 39.7x24.3
+    140,39.7 39.7x24.3 Mail
+heading “repairs@example.com”  22,84 276x84.7
+    72,84 226x84.7 in 2 lines repairs@example.com
+heading “Receiving”  22,178.7 123.3x37
+    22,178.7 123.3x37 Receiving
+button “What counts?”  22,221 159x37.3
+    22,221 159x37.3 What counts?
+button “Save”  16,267 288x67
+    129.3,282 61.3x37 Save

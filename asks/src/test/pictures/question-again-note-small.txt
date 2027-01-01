@@ -1,0 +1,25 @@
+heading “A Fonso asks, home-pc”  16,32.7 242x39
+    16,32.7 96.7x21 A Fonso asks
+    35,53.7 50.3x18 home-pc
+button “Close”  260,30 44x44
+text “Which name should we ship?”  30,96 260x58
+text “12m”  267,159 23x18
+    267,159 23x18 12m
+heading “Outcome, OUTCOME”  22,217 70.3x18
+    22,217 70.3x18 OUTCOME
+text “Answered”  32,257 71.7x21
+    32,257 71.7x21 Answered
+text “Delivering to the Fonso.”  32,278 145.3x20
+    32,278 145.3x20 Delivering to the Fonso.
+heading “Answer, ANSWER”  22,340 59.7x18
+    22,340 59.7x18 ANSWER
+text “Settings”  32,380 51.3x20
+    32,380 51.3x20 Settings
+field “Why, if you want to say it, I tapped the wrong option.”  32,438 256x48
+    32,438 186x21 I tapped the wrong option.
+text “The Fonso waits for your new answer then. What is done already stays done.”  32,498 256x36
+    32,498 256x36 in 2 lines The Fonso waits for your new answer then. What is done already stays done.
+button “Cancel”  32,549 69.7x34
+    45,558 43.7x16.3 Cancel
+button “Open again”  190.3,549 97.7x34
+    203.3,558 71.7x16.3 Open again

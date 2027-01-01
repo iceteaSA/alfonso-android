@@ -3,6 +3,7 @@
 use std::fmt;
 use std::sync::Arc;
 
+use phone_approval::phone_signed::ChoiceGrant;
 pub use phone_approval::{Checked, NoCheck, SignEnd};
 use phone_causes::Reasons;
 pub use phone_changes::Call;
@@ -39,6 +40,8 @@ pub enum Event<O, I> {
     Opened(PageNumber, O),
     /// The person has done something on the open page.
     Input(PageNumber, I),
+    /// A durable transcript for this form. It can be replayed after Android restores an older snapshot; insert each recording only once.
+    Said(PageNumber, String, Said),
     /// The page was closed: by the person, by another one of this feature, or by [`Order::Ends`]. What was asked for it is still under
     /// way, and it's up to the feature to [forget](Order::Forget) it.
     Closed(PageNumber),
@@ -55,6 +58,10 @@ pub enum Event<O, I> {
     Fetched(Number, Result<Fetched, Failure>),
     /// The end of an [`Order::Tap`]. It comes also when the page was closed long ago.
     Tapped(Number, TapEnd),
+    /// A tap has gone to the wire client on this session and may ask one of these questions.
+    Expects(ComputerKey, Session, u64, ExpectedQuestions),
+    /// That tap no longer waits for an answer. The last member says whether an answer came from the computer.
+    ExpectsNoMore(ComputerKey, Session, u64, bool),
     /// The end of an [`Order::Sign`].
     Signed(Number, SignEnd),
     /// The end of an [`Order::Check`]. **Only [`Checked::Verified`] is a yes.**
@@ -76,6 +83,36 @@ pub enum Event<O, I> {
     Locked,
     /// The moment has come that [`wake_at`](crate::Feature::wake_at) has named.
     Wakes,
+}
+
+/// Spoken words, without their audio. A restored form receives no cursor and inserts at the end of the field.
+#[derive(Clone, PartialEq, Eq)]
+pub struct Said {
+    /// The stable recording ID, for remembering which words are already in the snapshot.
+    pub recording: String,
+    /// The transcript.
+    pub words: String,
+    /// A position in UTF-16 units, only in the core that recorded it.
+    pub cursor: Option<usize>,
+}
+
+impl fmt::Debug for Said {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Said").finish_non_exhaustive()
+    }
+}
+
+/// One field owned by a form, even when there is no computer yet to take its speech.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct SpokenField {
+    /// A name chosen by the feature that stays the same across app versions.
+    pub name: String,
+    /// The random ID of the form, the same in every snapshot of it.
+    pub form: String,
+    /// The computer and Fonso for a new recording. Existing recordings keep their original computer.
+    pub speaker: Option<(ComputerKey, FonsoId)>,
+    /// The field's text number, not its cursor or selection.
+    pub edition: u32,
 }
 
 /// What was kept under a key.
@@ -248,6 +285,28 @@ impl fmt::Debug for TapEnd {
     }
 }
 
+/// A checked grant for one tap. Its rows and the bytes behind them aren't for the record.
+#[derive(Clone, PartialEq, Eq)]
+pub struct TapGrant(Box<ChoiceGrant>);
+
+impl TapGrant {
+    /// Carry one checked choice without exposing it through the order's debug output.
+    pub fn new(grant: Box<ChoiceGrant>) -> Self {
+        Self(grant)
+    }
+
+    /// The checked choice. The signer still checks that a tap is enough and that it can sign now.
+    pub fn grant(&self) -> &ChoiceGrant {
+        &self.0
+    }
+}
+
+impl fmt::Debug for TapGrant {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str("TapGrant(..)")
+    }
+}
+
 /// Something to do.
 #[derive(Clone, Debug, PartialEq)]
 pub enum Order<O, P> {
@@ -288,12 +347,13 @@ pub enum Order<O, P> {
     /// can't be taken back, and forgetting it does nothing. For a [page of Android's](Self::Android) this only closes it, and its end still
     /// comes.
     Forget(Number),
-    /// This question mustn't leave any more. If it hasn't yet, it ends with [`Failure::NotSent`]. If it has, nothing happens, and it ends
-    /// as if nobody had said this. For a question that carries a yes of the person, when that yes doesn't count any more.
+    /// Withdraw a question or a [`TapOnce`](Self::TapOnce) that hasn't left yet. It still gets its end, as not sent if withdrawn.
     TakeBack(Number),
 
     /// Change something on a computer, because the person has tapped.
     Tap(Tap),
+    /// Make one attempt at a feature's own change. Any further attempt must come from another tap.
+    TapOnce(Tap),
     /// Have the person sign with the approval key. Only for a page that is open and in front.
     Sign {
         /// For the signature.
@@ -302,6 +362,18 @@ pub enum Order<O, P> {
         bytes: Vec<u8>,
         /// What Android's prompt says. Nothing in it comes from outside.
         sentence: Sentence,
+    },
+    /// Sign one everyday permission for the visible page using a second key already registered in this session.
+    /// Ends with [`Event::Signed`]. It never introduces a key or falls back to [`Self::Sign`].
+    SignByTap {
+        /// For the signature.
+        number: Number,
+        /// The computer where the person allows the permission.
+        computer: ComputerId,
+        /// The session with that computer at the press.
+        session: Session,
+        /// The checked choice that the person saw.
+        grant: TapGrant,
     },
     /// Tell the vault of this computer this phone's keys once more, after it has said `phone_not_registered`. The core does it by itself in
     /// each session, so nobody needs this before a vault has said that.
@@ -354,6 +426,9 @@ pub enum Order<O, P> {
     /// in this order, before those of the pages below, and come in the facts, see [`Facts::face`](crate::Facts::face). So give the list again when the
     /// page shows others, and not with each page.
     Portraits(PageNumber, Vec<Portrait>),
+    /// The whole list of dictation fields on this page. Removing one (or ending the page) deletes its recordings.
+    /// Declare the fields when a restored form opens, even if no computer is known yet. The core will then know which recordings to keep.
+    Dictates(PageNumber, Vec<SpokenField>),
     /// The page is over, for a reason that lies in the thing itself. It can have a last word for the screen, as a page. When the person
     /// can still read something on it, don't end it: they close it.
     Ends(PageNumber, Option<P>),
@@ -397,6 +472,15 @@ pub enum Order<O, P> {
     /// [named](crate::Feature::TELLS) is taken.
     Tells(Told),
 
+    /// Which approval-key surface this page shows. The core forgets it when the page closes.
+    ApprovalKeyFront(PageNumber, Option<(ComputerKey, approval_standing::Front)>),
+
+    /// The person tapped "Ask again" on this computer's page.
+    AskApprovalKeyAgain(PageNumber, ComputerKey),
+
+    /// The person tapped "Try again" on a vault hold card. Read this computer's own-proof answer again.
+    ReadVaultHold(PageNumber, ComputerKey),
+
     /// While this page is open, say in [`Facts::service_rules`](crate::Facts::service_rules) which rules of Service Connections on this
     /// computer can be removed. The core reads that computer's permissions for it, for as long as the app is in front. Ordering it again
     /// names another computer, or none as soon as the page doesn't show them any more. It also ends with the page.
@@ -411,6 +495,8 @@ pub enum Order<O, P> {
     ReadsRoom(RoomId, u64),
     /// Read the details of this work again, but only if its card is still open.
     ReadsWork(FonsoId, phone_views::WorkKey),
+    /// Share the artifacts feature's immutable read history with the question projections.
+    ReviewSeen(std::sync::Arc<phone_views::ReviewSeen>),
 
     /// A line for the app's record. Never a name, a word of an answer or anything else that is private.
     Note(String),
@@ -442,11 +528,16 @@ pub enum Change {
         /// How long the answer may take when the computer asks its owner first, or when the work takes long by itself, such as hiring a
         /// Fonso. At most [`LONGEST_CHECK`]. Without it the answer has to come within 20 seconds.
         check: Option<Millis>,
+        /// Which presence questions this call may ask. An empty list leaves them all to the person.
+        expects: ExpectedQuestions,
     },
     /// A tap that `phone-changes` knows by itself. It has its own lane, its own time, and its own rule for a doubt. Its end says the same
     /// as any other, with the computer's answer.
     Known(Box<phone_changes::Tap>),
 }
+
+/// Module and code of each question a call may ask. The computer sets the module from the service that filed the question.
+pub type ExpectedQuestions = &'static [(&'static str, &'static str)];
 
 /// No tap waits longer than this for its answer.
 pub const LONGEST_CHECK: Millis = 300_000;

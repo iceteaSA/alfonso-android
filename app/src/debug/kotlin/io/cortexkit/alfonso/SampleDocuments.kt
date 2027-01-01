@@ -50,7 +50,7 @@ private const val BLOCKS = 3_000L
 private fun page(name: String, kind: Kind, size: Long) = Page(name, ComputerKey("sample"), size, size, null, State.Ready(Stored.Folder("sample"), kind, null, false), newer = false, sourceIsGone = false, web = null)
 
 private fun paper(name: String, kind: Kind, size: Long, stands: TextStands?, rows: List<TextRows>) =
-    Paper(name, DocumentNews(1, true, page(name, kind, size), null, CopyIs.None, stands?.let { DocumentText(1, it, emptyList(), emptyList()) }, null), rows, emptyList())
+    Paper(name, DocumentNews(1, true, page(name, kind, size), null, null, CopyIs.None, stands?.let { DocumentText(1, it, emptyList(), emptyList()) }, null), rows, emptyList())
 
 private fun lines(from: Long) = TextRows.Lines(Window((from..minOf(LINES, from + 199)).map { Line(it, "value_$it = high_water(day=$it, station=\"old-harbour\")", 0, Part(0, 0)) }, from > 1, from + 200 <= LINES))
 
@@ -67,7 +67,7 @@ internal fun SampleDocument(which: String, onClose: () -> Unit) {
     val files = remember { SampleFiles() }
     var rows by remember { mutableStateOf(listOf(if (which == WORDS) blocks(0) else lines(1))) }
     val paper = when (which) {
-        LONG -> paper("tides.py", Kind.Text, 5_000_000, TextStands.Lines(LINES, Part(1, LINES + 1), null), rows)
+        LONG -> paper("tides.py", Kind.Text, 5_000_000, TextStands.Lines(LINES, Part(1, LINES + 1), null, false), rows)
         WORDS -> paper("harbour-walk.md", Kind.Markdown, 1_200_000, TextStands.Blocks(BLOCKS), rows)
         else -> paper("harbour.jpg", Kind.Picture(Format.Jpeg, 800, 600), 212_000, null, emptyList())
     }

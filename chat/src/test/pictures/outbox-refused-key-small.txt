@@ -1,0 +1,11 @@
+sheet “studio isn’t ready”  16,244 288x207
+text “studio isn’t ready”  57,258 123x21
+    57,258 123x21 studio isn’t ready
+text “Anthropic doesn’t accept your key. Save a new key. The message sends as soon as it can.”  32,285 256x60
+    32,285 256x60 in 3 lines Anthropic doesn’t accept your key. Save a new key. The message sends as soon as it can.
+button “Open sign-ins”  32,359 88x20
+    32,359 88x20 Open sign-ins
+button “Try now”  32,403 76.3x34
+    45,412 50.3x16.3 Try now
+button “Delete”  116.3,403 66.3x34
+    129.3,412 40.3x16.3 Delete

@@ -2100,6 +2100,16 @@ impl World {
                 let filed = statement(&first["statement_sha256"]);
                 assert_eq!(filed["request_id"], json!(access.request_id));
             }
+            Facts::RecoveryTransfer(transfer) => {
+                let digest = transfer
+                    .statement_sha256
+                    .as_deref()
+                    .expect("a checked statement");
+                assert_eq!(first["statement_sha256"], digest);
+                let (start, end) = transfer.window.expect("the signed validity window");
+                let issued = first["issued_at_ms"].as_i64().expect("an envelope time");
+                assert!((start..end).contains(&issued));
+            }
             Facts::Permission(_) | Facts::Permissions(_) => panic!("nobody files one here"),
         }
     }

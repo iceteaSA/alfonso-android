@@ -1,8 +1,8 @@
 //! Files on their way to a computer, before their message goes.
 
+use chat_files::File;
 use chat_outbox::{FileId, FileTrouble, MessageId, State as Stands, WaitsFor, Why};
 use phone_changes::{Order as Sequence, Stop, Tap};
-use phone_files::File;
 use phone_store::Field;
 use phone_views::ChatOf;
 
@@ -111,7 +111,7 @@ fn a_photo_goes_piece_by_piece_and_its_message_behind_it() {
         path: "/outgoing/a.jpg".into(),
         offset: 0,
         length: 128 * KIB,
-        form: phone_files::PieceForm::Raw,
+        form: chat_files::PieceForm::Raw,
     };
     assert_eq!(bench.pieces, [piece]);
     arrives(&mut bench, 500);

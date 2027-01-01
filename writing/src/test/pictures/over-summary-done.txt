@@ -1,6 +1,7 @@
-sheet “Summarize history”  14,378 332x344
-heading “Summarize history  Context and Memory Manager”  30,392 300x42
-    30,392 300x42 in 2 lines Summarize history  Context and Memory Manager
+sheet “Summarize history”  14,381 332x341
+heading “Summarize history, Context and Memory Manager”  30,395 175.7x39
+    30,395 136.7x21 Summarize history
+    30,416 175.7x18 Context and Memory Manager
 field “Keep the newest N messages, 20”, can't be pressed  244,443 86x48
     244,443 64x21 20
 text “History summarized: 1199 messages, 4 runs, 2:02 PM to 2:06 PM. The summaries replace those messages at Juniper’s next request.”, is said when it changes  30,497 300x107

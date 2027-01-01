@@ -2,5 +2,5 @@ heading “Alfonso can’t open what it saved on this phone”  22,68 316x135
     22,68 316x135 in 3 lines Alfonso can’t open what it saved on this phone
 text “The phone’s storage is full. Free some space, then try again.”  22,217 316x121
     22,217 316x121 in 3 lines The phone’s storage is full. Free some space, then try again.
-button “Try again”  16,728 328x52
-    121.3,735.7 117.3x37 Try again
+button “Try again”  16,713 328x67
+    121.3,728 117.3x37 Try again

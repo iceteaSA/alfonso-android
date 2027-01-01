@@ -22,6 +22,7 @@ use hpke::{
     Deserializable, Kem, OpModeS, Serializable, aead::ChaCha20Poly1305, kdf::HkdfSha256,
     kem::X25519HkdfSha256, rand_core, single_shot_seal_with_rng,
 };
+use key_edit::Material;
 use secret_rules::{Location, MIN_KEY_LEN, MaterialRefusal, check_admissible};
 use zeroize::{Zeroize, Zeroizing};
 
@@ -139,6 +140,11 @@ pub fn look(value: &Typed, field: &Field) -> Looked {
         trouble: trouble.filter(|_| !bytes.is_empty()),
         never_in_a_header: *field == Field::Key && !bytes.iter().all(|b| (b' '..=b'~').contains(b)),
     }
+}
+
+/// Looks at a value that is to take the place of a saved one, by the rules that all apps share for it.
+pub fn look_at_new(value: &Typed, kind: key_edit::Kind) -> key_edit::Looked {
+    key_edit::look(&value.0, kind)
 }
 
 fn trouble(bytes: &[u8], field: &Field) -> Option<ValueTrouble> {
@@ -268,6 +274,7 @@ impl fmt::Debug for ToSeal {
             What::Login => "a login",
             What::Sudo => "a password for sudo",
             What::Fields(_) => "the key of a service",
+            What::New(_) => "a new value for a saved key",
         };
         write!(f, "ToSeal({what})")
     }
@@ -283,6 +290,8 @@ pub(crate) enum What {
     Login,
     Sudo,
     Fields(Vec<FieldName>),
+    /// It takes the place of a saved value. The shared rules have looked at it, and say how it's laid out.
+    New(Material),
 }
 
 /// What is sealed. Nobody but the vault can open it.
@@ -389,6 +398,20 @@ fn plain(what: &What, values: &Values) -> Result<Zeroizing<Vec<u8>>, CantSeal> {
                 optional(link, Field::Link)?,
             ]))
         }
+        (What::New(Material::ApiKeyTrimAscii), Values::Key(key)) => {
+            Ok(framed(&[filled(key.0.trim_ascii(), Field::Key)?]))
+        }
+        (
+            What::New(Material::Login {
+                username,
+                codes_address,
+            }),
+            Values::Login { password, .. },
+        ) => Ok(framed(&[
+            username.as_bytes(),
+            filled(&password.0, Field::Password)?,
+            codes_address.as_bytes(),
+        ])),
         (What::Sudo, Values::Sudo(password)) => Ok(framed(&[checked(password, Field::Sudo)?])),
         (What::Fields(names), Values::Fields(all)) => {
             if !names.iter().eq(all.iter().map(|(name, _)| name)) {
@@ -397,6 +420,13 @@ fn plain(what: &What, values: &Values) -> Result<Zeroizing<Vec<u8>>, CantSeal> {
             fields(all)
         }
         _ => Err(CantSeal::OtherForm),
+    }
+}
+
+fn filled(value: &[u8], field: Field) -> Result<&[u8], CantSeal> {
+    match value {
+        [] => Err(CantSeal::Empty(field)),
+        value => Ok(value),
     }
 }
 

@@ -61,7 +61,7 @@ internal fun AtConnections(core: Core, navigator: Navigator, open: OpenPages, sa
         val number = page?.number ?: 0
         val means = says.means
         val around = remember(isTop, number, means) { Around(isTop, number, means, emptyList(), leadsToMadeOf = false) }
-        ConnectionsArea(about, page?.page, around, remember(does) { { does(Input.Connections(it)) } }) {
+        ConnectionsArea(about, page?.page, around, remember(does) { { does(Input.Connections(it)) } }, rememberCauseActions(navigator)) {
             when (it) {
                 ToConnections.Back -> navigator.back()
                 is ToConnections.Deeper -> navigator.open(Destination.Connections(it.at))

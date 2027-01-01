@@ -94,6 +94,10 @@ pub struct Offers {
     pub ask_back: bool,
     /// `ask.keep_for_later`.
     pub keep: bool,
+    /// `ask.reopen` is known to be available.
+    pub reopen: bool,
+    /// `ask.keep_for_later` is known to be available for the revisioned action on a closed question.
+    pub park_closed: bool,
 }
 
 impl Offers {
@@ -102,6 +106,8 @@ impl Offers {
         dismiss: true,
         ask_back: true,
         keep: true,
+        reopen: true,
+        park_closed: true,
     };
 }
 
@@ -260,6 +266,20 @@ pub enum Event {
     Keep,
     /// The person doesn't want to put it off any more.
     TakeBack,
+    /// Show the note field for an action on a closed question, or confirm it once the field is shown.
+    Again {
+        /// The number of the displayed page.
+        page: u64,
+        /// Which action.
+        action: crate::AgainAction,
+        /// Whether the person pressed the button beside the note, rather than the row that opens it.
+        confirm: bool,
+    },
+    /// Close the note field without sending.
+    CancelAgain {
+        /// The number of the displayed page.
+        page: u64,
+    },
     /// "Answer without the notes": the next answer leaves them on the phone. Nothing is sent by it. It ends as soon as the
     /// person writes, changes or deletes a note.
     WithoutNotes,
@@ -320,6 +340,8 @@ impl Event {
             | Self::AskBack { .. }
             | Self::Keep
             | Self::TakeBack
+            | Self::Again { .. }
+            | Self::CancelAgain { .. }
             | Self::WithoutNotes
             | Self::Dismiss { .. }
             | Self::Recall
@@ -406,6 +428,8 @@ pub enum Field {
     Back,
     /// The note of a question that is kept for later.
     Note,
+    /// The note of an action on a closed question.
+    AgainNote,
 }
 
 /// The answer to a reading of `ask.get`.
@@ -436,6 +460,8 @@ pub struct Progress {
 pub enum TapEnd {
     /// The computer has done it.
     Recorded(Recorded),
+    /// The service says why the closed question cannot be opened again.
+    AgainBlocked(crate::AgainBlocked),
     /// The computer has said no.
     Refused {
         /// Its code.
@@ -463,6 +489,8 @@ pub enum Recorded {
     Thread(Json),
     /// The mark of a question that is kept for later, or `None` when it isn't any more.
     Kept(Option<Json>),
+    /// The service acknowledged a reopening but did not send the full question.
+    Again,
 }
 
 /// Why the computer can't take one answer of a form.
@@ -621,6 +649,17 @@ pub enum Command {
     TakeBack {
         /// The question.
         question: QuestionId,
+    },
+    /// Bring back a closed question at the version the person saw.
+    Again {
+        /// The question.
+        question: QuestionId,
+        /// The version shown on the page.
+        revision: u64,
+        /// Whether to park it in the same step.
+        action: crate::AgainAction,
+        /// Why, if the person left a note.
+        note: Option<String>,
     },
     /// Close the question without an answer.
     Dismiss {

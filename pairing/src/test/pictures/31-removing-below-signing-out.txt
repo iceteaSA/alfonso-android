@@ -1,0 +1,9 @@
+sheet “Remove this phone from your account?”  0,519 360x301
+heading “Remove this phone from your account?”  22,545 316x50
+    22,545 316x50 in 2 lines Remove this phone from your account?
+text “It stops getting asks and notifications until it’s added again.”  22,602 316x44
+    22,602 316x44 in 2 lines It stops getting asks and notifications until it’s added again.
+button “Remove this phone”  16,662 328x52
+    111,677.7 138.3x21 Remove this phone
+button “Keep it”  16,724 328x52
+    155,739.7 50.3x21 Keep it

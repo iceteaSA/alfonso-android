@@ -38,13 +38,18 @@ public final class Held extends Table {
   public String cardId() { int o = __offset(10); return o != 0 ? __string(o + bb_pos) : null; }
   public ByteBuffer cardIdAsByteBuffer() { return __vector_as_bytebuffer(10, 1); }
   public ByteBuffer cardIdInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 10, 1); }
+  public String admissionReason() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer admissionReasonAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer admissionReasonInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
 
   public static int createHeld(FlatBufferBuilder builder,
       int stateOffset,
       int codeOffset,
       int textOffset,
-      int cardIdOffset) {
-    builder.startTable(4);
+      int cardIdOffset,
+      int admissionReasonOffset) {
+    builder.startTable(5);
+    Held.addAdmissionReason(builder, admissionReasonOffset);
     Held.addCardId(builder, cardIdOffset);
     Held.addText(builder, textOffset);
     Held.addCode(builder, codeOffset);
@@ -52,11 +57,12 @@ public final class Held extends Table {
     return Held.endHeld(builder);
   }
 
-  public static void startHeld(FlatBufferBuilder builder) { builder.startTable(4); }
+  public static void startHeld(FlatBufferBuilder builder) { builder.startTable(5); }
   public static void addState(FlatBufferBuilder builder, int stateOffset) { builder.addOffset(0, stateOffset, 0); }
   public static void addCode(FlatBufferBuilder builder, int codeOffset) { builder.addOffset(1, codeOffset, 0); }
   public static void addText(FlatBufferBuilder builder, int textOffset) { builder.addOffset(2, textOffset, 0); }
   public static void addCardId(FlatBufferBuilder builder, int cardIdOffset) { builder.addOffset(3, cardIdOffset, 0); }
+  public static void addAdmissionReason(FlatBufferBuilder builder, int admissionReasonOffset) { builder.addOffset(4, admissionReasonOffset, 0); }
   public static int endHeld(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // state

@@ -5,16 +5,17 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InFeaturesOnAutomationsVariant {
   private InFeaturesOnAutomationsVariant() { }
-  public static final int Look = 0;
-  public static final int MoreRemoved = 1;
-  public static final int OpenSheet = 2;
-  public static final int CloseSheet = 3;
-  public static final int ReadAgain = 4;
-  public static final int Press = 5;
-  public static final int Confirm = 6;
-  public static final int Dismiss = 7;
+  public static final int Review = 0;
+  public static final int Look = 1;
+  public static final int MoreRemoved = 2;
+  public static final int OpenSheet = 3;
+  public static final int CloseSheet = 4;
+  public static final int ReadAgain = 5;
+  public static final int Press = 6;
+  public static final int Confirm = 7;
+  public static final int Dismiss = 8;
 
-  public static final String[] names = { "Look", "MoreRemoved", "OpenSheet", "CloseSheet", "ReadAgain", "Press", "Confirm", "Dismiss", };
+  public static final String[] names = { "Review", "Look", "MoreRemoved", "OpenSheet", "CloseSheet", "ReadAgain", "Press", "Confirm", "Dismiss", };
 
   public static String name(int e) { return names[e]; }
 }

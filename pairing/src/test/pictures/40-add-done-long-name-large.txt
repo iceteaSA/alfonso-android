@@ -1,0 +1,9 @@
+sheet ““The big old computer from the office on the second floor by the…” is added”  0,64 360x756
+heading ““The big old computer from the office on the second floor by the…” is added”  34,110 292x211.7
+    34,110 292x211.7 in 5 lines “The big old computer from the office on the second floor by the…” is added
+text “Now press Continue on “The big old computer from the office on the second floor by the…”. It works together with your computers after that.”, is said when it changes  34,328.7 292x255.3
+    34,328.7 292x282.3 in 7 lines Now press Continue on “The big old computer from the office on the second floor by the…”. It works together with your computers after that.
+button “Done”, is said when it changes  16,632 328x67
+    147.7,647 65x37 Done
+button “Open “The big old computer from the office on the second floor by the…””, is said when it changes  16,709 328x67
+    61,724 238x37 Open “The big old computer from the office on the second floor by the…”

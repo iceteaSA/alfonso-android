@@ -187,11 +187,12 @@ fn read_row(raw: &RawValue, computer: &ComputerKey) -> Result<Held, Option<i64>>
     let is_said = row.get("message").is_some();
     let title = words(&row, "title", limits::TITLE).ok_or(Some(id))?;
     let body = row.text("body");
+    let resolution = row.text("resolution");
     let phrases = row.get("words").and_then(|words| {
-        let phrases = phone_causes::filed::phrases(words.get())?;
-        Some(Arc::new(
-            serde_json::json!({"title": &*title, "body": &body, "words": phrases}),
-        ))
+        let phrases = card_words::filed::phrases(words.get())?;
+        Some(Arc::new(serde_json::json!({
+            "title": &*title, "body": &body, "resolution": &resolution, "words": phrases,
+        })))
     });
     let excerpt = (body.as_deref()).and_then(|body| paragraph(body, limits::EXCERPT));
     let body = body.and_then(|body| prose(&body, limits::BODY));

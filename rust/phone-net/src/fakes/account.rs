@@ -5,6 +5,7 @@
 
 use std::collections::{HashMap, HashSet};
 use std::io;
+use std::time::Duration;
 
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -29,6 +30,7 @@ use super::devices::NOW;
 use super::service::{
     ACCOUNT, FAR_AHEAD, FakeService, Inside, No, ServiceSeen, phone_of, pin, refusal,
 };
+use super::signing_keys::{Certificate, KEY_LIST_ROUTE};
 use crate::computer::lock;
 
 /// The code in each mail, and the one with which a passkey ends.
@@ -46,6 +48,10 @@ pub(super) const NONCE: [u8; 32] = [7; 32];
 pub enum Instead {
     /// It says this and does nothing: the HTTP code, headers, and the body.
     Says(u16, Vec<(String, String)>, String),
+    /// It answers normally with these extra headers, preserving repeated names.
+    WithHeaders(Vec<(String, String)>),
+    /// It waits before answering normally.
+    After(Duration),
     /// It does what it was asked for, and the connection dies before the answer.
     IsLost,
     /// The connection dies before the request has reached it.
@@ -120,6 +126,10 @@ pub(super) struct Accounts {
     /// Which request to join each challenge is about.
     possessions: HashMap<String, PossessionChallenge>,
     last_number: u64,
+    pub newer_certifier: bool,
+    pub certificate: Certificate,
+    proof_requests: Vec<(bool, Vec<u8>)>,
+    enrollment_challenges: Vec<Vec<u8>>,
 }
 
 /// A phone that has joined.
@@ -142,7 +152,7 @@ impl Member {
 
 /// A request as it came.
 pub(super) struct Asked {
-    method: String,
+    pub method: String,
     /// The path without the version and without the number that is in it, for example `device/enrollments/collect`.
     pub route: String,
     /// The number of a request to join, of a new device or of a removal.
@@ -150,6 +160,7 @@ pub(super) struct Asked {
     pub bearer: String,
     /// The proof that the person has signed in just now.
     pub proof: Option<String>,
+    account_key_proof: bool,
     pub body: Vec<u8>,
 }
 
@@ -160,6 +171,15 @@ pub(super) type Said = (u16, String);
 pub(super) type Refused = (u16, &'static str);
 
 impl FakeService {
+    /// Each request that can return a certificate: whether it asked for proof, and its body.
+    pub fn account_key_requests(&self) -> Vec<(bool, Vec<u8>)> {
+        lock(&self.0.state).accounts.proof_requests.clone()
+    }
+
+    /// The enrollment intent each challenge was asked to sign.
+    pub fn enrollment_challenges(&self) -> Vec<Vec<u8>> {
+        lock(&self.0.state).accounts.enrollment_challenges.clone()
+    }
     /// From now on another device has to approve each phone that wants to join, or no longer. At first nobody has to.
     pub fn wants_approval(&self, wants: bool) {
         lock(&self.0.state).accounts.wants_approval = wants;
@@ -284,9 +304,23 @@ impl Inside {
             return Ok(());
         };
         let (instead, date) = {
-            let accounts = &mut lock(&self.state).accounts;
+            let state = &mut *lock(&self.state);
+            let accounts = &mut state.accounts;
             if accounts.is_away {
                 return Ok(());
+            }
+            state.leaving.sees(&asked);
+            state.removing.sees(&asked);
+            if matches!(
+                asked.route.as_str(),
+                "device/enroll" | "device/enrollments/collect"
+            ) {
+                accounts
+                    .proof_requests
+                    .push((asked.account_key_proof, asked.body.clone()));
+            }
+            if asked.route == "device/enroll/challenge" {
+                accounts.enrollment_challenges.push(asked.body.clone());
             }
             let its = |(route, _): &(String, Instead)| *route == asked.route;
             let at = accounts.instead.iter().position(its);
@@ -304,12 +338,32 @@ impl Inside {
             Some(Instead::IsSilent) => return std::future::pending().await,
             Some(Instead::Says(status, headers, body)) => (status, headers, body),
             Some(Instead::IsLost) => {
-                self.does(&asked);
+                self.does_with_headers(&asked);
                 return Ok(());
             }
-            None => {
-                let (status, body) = self.does(&asked);
-                (status, Vec::new(), body)
+            other => {
+                let mut headers = match other {
+                    Some(Instead::WithHeaders(headers)) => headers,
+                    Some(Instead::After(delay)) => {
+                        tokio::time::sleep(delay).await;
+                        Vec::new()
+                    }
+                    None => Vec::new(),
+                    _ => unreachable!(),
+                };
+                let ((status, body), more) = self.does_with_headers(&asked);
+                headers.extend(more);
+                let body = if status == 200
+                    && asked.account_key_proof
+                    && matches!(
+                        asked.route.as_str(),
+                        "device/enroll" | "device/enrollments/collect"
+                    ) {
+                    self.with_certificate(body)
+                } else {
+                    body
+                };
+                (status, headers, body)
             }
         };
         let mut answer = format!(
@@ -328,8 +382,20 @@ impl Inside {
         stream.shutdown().await
     }
 
+    fn does_with_headers(&self, asked: &Asked) -> (Said, Vec<(String, String)>) {
+        if super::removing::handles(asked) {
+            lock(&self.state).removes_other(asked)
+        } else {
+            (self.does(asked), Vec::new())
+        }
+    }
+
     fn does(&self, asked: &Asked) -> Said {
         let said = match (asked.method.as_str(), asked.route.as_str()) {
+            ("GET", KEY_LIST_ROUTE) if asked.bearer.is_empty() && asked.proof.is_none() => {
+                let newer = lock(&self.state).accounts.newer_certifier;
+                Ok((200, self.proof_keys.list(if newer { 2 } else { 1 })))
+            }
             ("POST", route) if route.starts_with("device/token/") => return self.renews(asked),
             ("POST", route) if route.starts_with("device/removals/self") => {
                 lock(&self.state).leaves(asked)
@@ -354,6 +420,25 @@ impl Inside {
             _ => Err((404, "not_found")),
         };
         said.unwrap_or_else(|(status, code)| (status, json!({ "error": code }).to_string()))
+    }
+
+    fn with_certificate(&self, body: String) -> String {
+        // The signed proof goes on the reply, not the service's record of the request.
+        let mut reply: Value = serde_json::from_str(&body).expect("an enrollment reply is JSON");
+        let Ok(pin) =
+            serde_json::from_value::<AccountSigningKeyPin>(reply["account_signing_key"].clone())
+        else {
+            return body;
+        };
+        let state = lock(&self.state);
+        let accounts = &state.accounts;
+        if let Some(proof) =
+            self.proof_keys
+                .certificate(accounts.certificate, accounts.newer_certifier, &pin)
+        {
+            reply["account_key_certificate"] = proof;
+        }
+        reply.to_string()
     }
 
     /// Something with the token of a phone that belongs to the account.
@@ -639,6 +724,8 @@ impl Inside {
                 if let Some(key) = key.and_then(|key| PublicKey::from_hex(key).ok()) {
                     state.routes.joins(&request.x25519_pubkey_hex, key);
                 }
+                let phone = request.x25519_pubkey_hex.clone();
+                (state.approvals).joins_with(phone, request.capabilities.clone());
                 accounts.enrollments.push(Enrollment {
                     view,
                     tokens: HashSet::new(),
@@ -962,16 +1049,23 @@ async fn read(stream: &mut TcpStream) -> io::Result<Option<Asked>> {
     let path = path.split('?').next().unwrap_or_default();
     let mut parts: Vec<&str> = path.trim_start_matches("/v1/").split('/').collect();
     let numbered = ["enrollments", "approvals", "removals", "merges"];
-    // A phone that takes itself off the account says `self` in the place of a number.
-    let has_number = parts.len() > 2 && numbered.contains(&parts[1]) && parts[2] != "self";
+    // The direct removal routes have a fixed name where a card would have a number.
+    let has_number = parts.len() > 2
+        && numbered.contains(&parts[1])
+        && !(parts[1] == "removals" && matches!(parts[2], "self" | "other"));
     let number = has_number.then(|| parts.remove(2).to_owned());
     let bearer = headers.get("authorization").copied().unwrap_or_default();
     Ok(Some(Asked {
         method: method.to_owned(),
-        route: parts.join("/"),
+        route: if path == KEY_LIST_ROUTE {
+            path.to_owned()
+        } else {
+            parts.join("/")
+        },
         number,
         bearer: bearer.trim_start_matches("Bearer ").to_owned(),
         proof: headers.get("ck-step-up").map(|&proof| proof.to_owned()),
+        account_key_proof: headers.get("ck-account-key") == Some(&"1"),
         body,
     }))
 }

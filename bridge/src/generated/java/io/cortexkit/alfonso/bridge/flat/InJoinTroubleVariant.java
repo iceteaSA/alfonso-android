@@ -13,15 +13,16 @@ public final class InJoinTroubleVariant {
   public static final int WayNotThere = 5;
   public static final int DidntWork = 6;
   public static final int NoConnection = 7;
-  public static final int Proxy = 8;
-  public static final int MaybeAccepted = 9;
-  public static final int Interrupted = 10;
-  public static final int NoMailReachesIt = 11;
-  public static final int AddressHasAccount = 12;
-  public static final int Refused = 13;
-  public static final int AppTooOld = 14;
+  public static final int AccountKeyUnproven = 8;
+  public static final int Proxy = 9;
+  public static final int MaybeAccepted = 10;
+  public static final int Interrupted = 11;
+  public static final int NoMailReachesIt = 12;
+  public static final int AddressHasAccount = 13;
+  public static final int Refused = 14;
+  public static final int AppTooOld = 15;
 
-  public static final String[] names = { "WrongCode", "TooManyTries", "Expired", "TooManyRequests", "NoSuchPasskey", "WayNotThere", "DidntWork", "NoConnection", "Proxy", "MaybeAccepted", "Interrupted", "NoMailReachesIt", "AddressHasAccount", "Refused", "AppTooOld", };
+  public static final String[] names = { "WrongCode", "TooManyTries", "Expired", "TooManyRequests", "NoSuchPasskey", "WayNotThere", "DidntWork", "NoConnection", "AccountKeyUnproven", "Proxy", "MaybeAccepted", "Interrupted", "NoMailReachesIt", "AddressHasAccount", "Refused", "AppTooOld", };
 
   public static String name(int e) { return names[e]; }
 }

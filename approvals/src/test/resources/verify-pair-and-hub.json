@@ -1,0 +1,10 @@
+{
+  "pair": {
+    "summary": "Pair this computer with “Laptop” (key 1234)? Only if both computers show the code 123456.",
+    "words": {"module": "callosum", "code": "pair_computer", "values": {"access": "pair_only", "digits": "123456", "introduces": "none", "key": "1234", "target": "Laptop"}}
+  },
+  "hub": {
+    "summary": "Make this computer use \"Studio\" as its hub? Your other computers don't change.",
+    "words": {"module": "callosum", "code": "choose_computer_hub", "values": {"choice": "rejoin", "target": "Studio"}}
+  }
+}

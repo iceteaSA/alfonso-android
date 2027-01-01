@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -26,6 +25,7 @@ import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.layout.FirstBaseline
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -35,14 +35,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.SpanStyle
-import androidx.compose.ui.text.buildAnnotatedString
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.cortexkit.alfonso.design.TextLook
 
 /**
@@ -101,19 +96,29 @@ fun Offer(title: Words, onChoose: () -> Unit, beside: Words? = null, second: Wor
 @Composable
 fun OverHeading(title: Words, beside: Words? = null) = Box(Modifier.padding(bottom = 9.dp).semantics(mergeDescendants = true) { heading() }) { Titled(title, beside) }
 
+/** The small words stand behind the title when both fit into one line. Otherwise they have a line of their own, and none of them is left alone in a second one. */
 @Composable
 private fun Titled(title: Words, beside: Words?) {
-    val look = LocalLook.current
-    val style = look.style(TextLook.cardTitle).merge(color = look.colors.ink)
-    if (beside == null) return Text(title, TextLook.cardTitle, look.colors.ink)
-    val both = remember(title, beside, look) {
-        buildAnnotatedString {
-            append(title.shown)
-            append("  ")
-            withStyle(SpanStyle(look.colors.faint, 13.sp, FontWeight.Normal)) { append(beside.behind(title)) }
+    val look = colors
+    if (beside == null) return Text(title, TextLook.cardTitle, look.ink)
+    Layout({ Text(title, TextLook.cardTitle, look.ink); Text(beside, TextLook.toolDetail, look.faint) }) { (first, second), constraints ->
+        val gap = 8.dp.roundToPx()
+        val isBeside = first.maxIntrinsicWidth(Constraints.Infinity) + gap + second.maxIntrinsicWidth(Constraints.Infinity) <= constraints.maxWidth
+        val loose = constraints.copy(minWidth = 0, minHeight = 0)
+        val name = first.measure(loose)
+        val small = second.measure(loose)
+        if (isBeside) {
+            val line = maxOf(name[FirstBaseline], small[FirstBaseline])
+            val tops = listOf(name, small).map { line - it[FirstBaseline] }
+            layout(name.width + gap + small.width, maxOf(tops[0] + name.height, tops[1] + small.height)) {
+                name.placeRelative(0, tops[0])
+                small.placeRelative(name.width + gap, tops[1])
+            }
+        } else layout(maxOf(name.width, small.width), name.height + small.height) {
+            name.placeRelative(0, 0)
+            small.placeRelative(0, name.height)
         }
     }
-    BasicText(both, style = style.merge(textDirection = title.direction))
 }
 
 /** A value in a card: its name, and at its end what changes it. [below] says what is wrong with it. */

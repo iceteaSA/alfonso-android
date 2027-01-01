@@ -1,0 +1,32 @@
+heading “Automations asks, On studio”  16,40.7 282x39
+    16,40.7 130.7x21 Automations asks
+    35,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “Flow update”  30,104 103.7x25
+    30,104 103.7x25 Flow update
+text “Update sample queue to version 2?”  30,134 217.7x20
+    30,134 217.7x20 Update sample queue to version 2?
+text “If you don’t answer: “Decline””  30,159 167.7x18
+    30,159 167.7x18 If you don’t answer: “Decline”
+text “sample-queue v2”  32,211 296x28
+    59,215 269x20 sample-queue v2
+heading “What it does, WHAT IT DOES”  22,277 100.7x18
+    22,277 100.7x18 WHAT IT DOES
+text “Checks how many jobs are queued every half hour.”  32,317 296x40
+    32,317 296x40 in 2 lines Checks how many jobs are queued every half hour.
+heading “What changed, WHAT CHANGED”  22,399 114.3x18
+    22,399 114.3x18 WHAT CHANGED
+text “Checks twice as often so the queue count stays current.”  32,439 296x40
+    32,439 296x40 in 2 lines Checks twice as often so the queue count stays current.
+text “Runs, Before Every hour · After Every 30 minutes”  16,505 328x64
+    32,517 36.3x21 Runs
+    32,538 259.3x19 Before Every hour · After Every 30 minutes
+text “Script, After New version. The source view shows it.”  16,569 328x59
+    32,581 42x21 Script
+    32,602 277x19 After New version. The source view shows it.
+text “Scroll to the end to see what you allow.”  24,630 312x28
+    51,634 285x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
+button “Decline”  16,728 328x52
+    153.3,743.7 53.7x21 Decline

@@ -161,8 +161,7 @@ fn a_move_that_takes_too_long_gives_the_words_back() {
     was_taken_by(&world, 1, &id, &words);
 }
 
-#[test]
-fn a_fonso_that_goes_where_this_phone_is_not_paired_gives_the_words_back_at_once() {
+fn moves_to_an_unpaired_computer() -> (World, String) {
     let (mut world, fonso, _) = on_a_question();
     let words = world.type_answer();
     moves(&mut world, &fonso, 2);
@@ -170,6 +169,12 @@ fn a_fonso_that_goes_where_this_phone_is_not_paired_gives_the_words_back_at_once
     world.run(5 * SECOND);
     moves(&mut world, &fonso, 2);
     world.run(20 * SECOND);
+    (world, words)
+}
+
+#[test]
+fn a_fonso_that_goes_where_this_phone_is_not_paired_gives_the_words_back_at_once() {
+    let (world, words) = moves_to_an_unpaired_computer();
     let page = world.question();
     let away = Notice::NotDone(What::Answer, Why::MovedAway);
     assert_eq!(page.notice, Some(away), "{page:?}");
@@ -449,6 +454,20 @@ fn anything(world: &mut World) {
 #[test]
 fn whatever_happens_during_moves_each_answer_is_taken_once_or_it_was_not_sent() {
     let seen = Mutex::new(BTreeSet::new());
+    let observe = |world: &World| {
+        if let Some((_, page)) = &world.screens.question {
+            let mut seen = seen.lock().expect("nobody panics with it");
+            if page.sending.is_some_and(|sending| sending.waits_for_a_move) {
+                seen.insert("waits for a move".to_owned());
+            }
+            if let Some(Notice::NotDone(What::Answer, why)) = &page.notice {
+                seen.insert(format!("{why:?}"));
+            }
+            if page.notice == Some(Notice::AnswerSent) {
+                seen.insert("sent".to_owned());
+            }
+        }
+    };
     cases("whatever_happens_during_moves", 150, |case| {
         let mut world = World::new(3, case);
         world.join(member_of(0..2));
@@ -471,18 +490,7 @@ fn whatever_happens_during_moves_each_answer_is_taken_once_or_it_was_not_sent() 
                 _ => world.random.between(0, 4 * MINUTE),
             };
             world.run(span);
-            if let Some((_, page)) = &world.screens.question {
-                let mut seen = seen.lock().expect("nobody panics with it");
-                if page.sending.is_some_and(|sending| sending.waits_for_a_move) {
-                    seen.insert("waits for a move".to_owned());
-                }
-                if let Some(Notice::NotDone(What::Answer, why)) = &page.notice {
-                    seen.insert(format!("{why:?}"));
-                }
-                if page.notice == Some(Notice::AnswerSent) {
-                    seen.insert("sent".to_owned());
-                }
-            }
+            observe(&world);
         }
         world.is_well();
         world.run(4 * MINUTE);
@@ -521,6 +529,8 @@ fn whatever_happens_during_moves_each_answer_is_taken_once_or_it_was_not_sent() 
     if std::env::var_os("PHONE_CORE_CASE").is_some() {
         return;
     }
+    // The random moves needn't land on an unpaired computer while an answer is on its way.
+    observe(&moves_to_an_unpaired_computer().0);
     let seen = seen.into_inner().expect("nobody panics with it");
     for what in [
         "waits for a move",

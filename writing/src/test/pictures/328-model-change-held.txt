@@ -1,0 +1,17 @@
+sheet “Change Juniper to GPT-5.6?”  0,326 360x494
+heading “Change Juniper to GPT-5.6?”  22,352 240x25
+    22,352 240x25 Change Juniper to GPT-5.6?
+text “This turn is waiting for Claude Opus 5.6’s limit to reset at 18:00.”  42,393 296x40
+    42,393 296x40 in 2 lines This turn is waiting for Claude Opus 5.6’s limit to reset at 18:00.
+text “Juniper’s thoughts so far are lost, because GPT-5.6 can’t read them. What it said and did stays.”  42,441 296x60
+    42,441 296x60 in 3 lines Juniper’s thoughts so far are lost, because GPT-5.6 can’t read them. What it said and did stays.
+text “The conversation is read again once: up to 654,000 tokens of your plan.”  42,509 296x40
+    42,509 296x40 in 2 lines The conversation is read again once: up to 654,000 tokens of your plan.
+button “Apply now, The turn tries GPT-5.6 now instead of waiting.”  16,560 328x81
+    143,571 74.3x21 Apply now
+    61,594 238x36 in 2 lines The turn tries GPT-5.6 now instead of waiting.
+button “Apply at the end of the turn, The turn waits until 18:00.”  16,651 328x63
+    82.3,662 195.3x21 Apply at the end of the turn
+    105.3,685 149.7x18 The turn waits until 18:00.
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

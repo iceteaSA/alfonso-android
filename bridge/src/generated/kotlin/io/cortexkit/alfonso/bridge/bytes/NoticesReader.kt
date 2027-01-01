@@ -5,6 +5,7 @@ import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.flat.ComputerName as FlatComputerName
 import io.cortexkit.alfonso.bridge.flat.InCausesNoticeText as FlatInCausesNoticeText
+import io.cortexkit.alfonso.bridge.flat.InCausesParagraph as FlatInCausesParagraph
 import io.cortexkit.alfonso.bridge.flat.InNoticesAttachment as FlatInNoticesAttachment
 import io.cortexkit.alfonso.bridge.flat.InNoticesCanMute as FlatInNoticesCanMute
 import io.cortexkit.alfonso.bridge.flat.InNoticesFull as FlatInNoticesFull
@@ -17,6 +18,7 @@ import io.cortexkit.alfonso.bridge.flat.InNoticesNoticeKind as FlatInNoticesNoti
 import io.cortexkit.alfonso.bridge.flat.InNoticesOpened as FlatInNoticesOpened
 import io.cortexkit.alfonso.bridge.flat.InNoticesOpenedVariant as FlatInNoticesOpenedVariant
 import io.cortexkit.alfonso.bridge.flat.InNoticesPage as FlatInNoticesPage
+import io.cortexkit.alfonso.bridge.flat.InNoticesReadUpTo as FlatInNoticesReadUpTo
 import io.cortexkit.alfonso.bridge.flat.InNoticesResolved as FlatInNoticesResolved
 import io.cortexkit.alfonso.bridge.flat.InNoticesRow as FlatInNoticesRow
 import io.cortexkit.alfonso.bridge.flat.InNoticesTold as FlatInNoticesTold
@@ -33,6 +35,7 @@ import io.cortexkit.alfonso.bridge.notices.NoticeKey as NoticeKeyOfNotices
 import io.cortexkit.alfonso.bridge.notices.NoticeKind as NoticeKindOfNotices
 import io.cortexkit.alfonso.bridge.notices.Opened as OpenedOfNotices
 import io.cortexkit.alfonso.bridge.notices.Page as PageOfNotices
+import io.cortexkit.alfonso.bridge.notices.ReadUpTo as ReadUpToOfNotices
 import io.cortexkit.alfonso.bridge.notices.Resolved as ResolvedOfNotices
 import io.cortexkit.alfonso.bridge.notices.Row as RowOfNotices
 import io.cortexkit.alfonso.bridge.notices.Told as ToldOfNotices
@@ -55,9 +58,11 @@ internal class NoticesReader(private val all: DownReader) {
     private val inNoticesPageFirstUnread = FlatInNoticesRow()
     private val inNoticesPageMuted = FlatInNoticesMuted()
     private val inNoticesPageOpen = FlatInNoticesOpened()
+    private val inNoticesPageReadAll = FlatInNoticesReadUpTo()
     private val inNoticesPageRows = FlatInNoticesRow()
     private val inNoticesPageTold = FlatInNoticesTold()
     private val inNoticesPageUnreadFrom = FlatComputerName()
+    private val inNoticesResolvedRead = FlatInCausesParagraph()
     private val inNoticesRowAttachments = FlatInNoticesAttachment()
     private val inNoticesRowKey = FlatInNoticesNoticeKey()
     private val inNoticesRowRead = FlatInCausesNoticeText()
@@ -68,6 +73,7 @@ internal class NoticesReader(private val all: DownReader) {
     fun inNoticesPage(from: FlatInNoticesPage, last: PageOfNotices? = null): PageOfNotices = PageOfNotices(
         rows = if (from.rowsSame()) before(last).rows else list(from.rowsLength()) { inNoticesRow(from.rows(inNoticesPageRows, it)) },
         firstUnread = if (from.firstUnreadSame()) before(last).firstUnread else list(from.firstUnreadLength()) { inNoticesRow(from.firstUnread(inNoticesPageFirstUnread, it)) },
+        readAll = if (from.readAllSame()) before(last).readAll else list(from.readAllLength()) { inNoticesReadUpTo(from.readAll(inNoticesPageReadAll, it)) },
         more = from.more(),
         loading = from.loading(),
         muted = if (from.mutedSame()) before(last).muted else list(from.mutedLength()) { inNoticesMuted(from.muted(inNoticesPageMuted, it)) },
@@ -107,6 +113,7 @@ internal class NoticesReader(private val all: DownReader) {
 
     fun inNoticesResolved(from: FlatInNoticesResolved): ResolvedOfNotices = ResolvedOfNotices(
         words = from.words(),
+        read = if (from.readVector() == null) null else list(from.readLength()) { all.causes.inCausesParagraph(from.read(inNoticesResolvedRead, it)) },
     )
 
     fun inNoticesAttachment(from: FlatInNoticesAttachment): AttachmentOfNotices = AttachmentOfNotices(
@@ -126,6 +133,11 @@ internal class NoticesReader(private val all: DownReader) {
         FlatInNoticesLeadsToVariant.Nowhere -> LeadsToOfNotices.Nowhere
         else -> throw BadBytes("LeadsToOfNotices $variant")
     }
+
+    fun inNoticesReadUpTo(from: FlatInNoticesReadUpTo): ReadUpToOfNotices = ReadUpToOfNotices(
+        computer = ComputerKey(from.computer()),
+        through = from.through(),
+    )
 
     fun inNoticesMuted(from: FlatInNoticesMuted): MutedOfNotices = MutedOfNotices(
         key = inNoticesMuteKey(from.key(inNoticesMutedKey)),

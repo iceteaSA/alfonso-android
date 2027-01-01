@@ -5,6 +5,7 @@
 
 use std::collections::{BTreeMap, BTreeSet};
 
+use phone_core::phone_permissions::Why;
 use phone_core::{Call, Refusal, RefusalDetail, Said, WatchId};
 use serde_json::{Map, Value, json};
 
@@ -139,7 +140,13 @@ pub fn params(call: &Call, known: &[&str]) -> Map<String, Value> {
 
 /// Every call about approvals says what the app can show, and always the same.
 pub fn names_the_features(features: Option<Value>) {
-    let all = json!(phone_core::phone_approval::CLIENT_FEATURES);
+    let all = json!(
+        [
+            phone_core::phone_approval::CLIENT_FEATURES.as_slice(),
+            &["folder-choice"]
+        ]
+        .concat()
+    );
     assert_eq!(features, Some(all), "the features");
 }
 
@@ -472,7 +479,11 @@ impl Computer {
     }
 
     /// The answer to one call, or the refusal.
-    pub fn answer(&mut self, call: &Call, truth: &Truth) -> Result<Vec<u8>, (Refusal, String)> {
+    pub fn answer(
+        &mut self,
+        call: &Call,
+        truth: &Truth,
+    ) -> Result<Vec<u8>, (Refusal, String, Option<Why>)> {
         let (service, watches) = service_of(call);
         assert!(!watches, "{} is a watch", call.operation);
         let run = format!("{:032x}", self.run);
@@ -483,13 +494,15 @@ impl Computer {
         }
         if service == Service::Permissions {
             let answer = truth.allowed.answer(self.at, call);
-            return answer.map_err(|code| (Refusal::NotNow, code.to_owned()));
+            return answer.map_err(|(code, causes)| {
+                (Refusal::NotNow, code.to_owned(), Why::of_value(&causes))
+            });
         }
         if service == Service::Board {
             let params = params(call, &["agentId", "ifVersion"]);
             let fonso = params["agentId"].as_str().expect("a Fonso");
             let Some(board) = truth.board(self.at, fonso) else {
-                return Err((Refusal::NotNow, "not_found".to_owned()));
+                return Err((Refusal::NotNow, "not_found".to_owned(), None));
             };
             let is_held = params.get("ifVersion") == Some(&board["version"]);
             let unchanged = json!({"unchanged": true, "version": board["version"]});
@@ -497,14 +510,14 @@ impl Computer {
         }
         if service == Service::Room {
             let answer = self.read_room(call, truth);
-            return answer.map_err(|code| (Refusal::NotAllowed, code.to_owned()));
+            return answer.map_err(|code| (Refusal::NotAllowed, code.to_owned(), None));
         }
         if service == Service::Details {
             return match self.history(call, truth) {
                 Said::Body(body) => Ok(body),
                 Said::Refused { code, .. } => {
                     let refusal = Refusal::from_word(&code, RefusalDetail::default());
-                    Err((refusal, code))
+                    Err((refusal, code, None))
                 }
             };
         }

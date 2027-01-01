@@ -64,7 +64,7 @@ pub fn granted(call: CallNumber, fonso: &str) -> Outcome {
 pub fn selected() -> Outcome {
     body(&json!({
         "decision_id": "decision-1", "expires_at_ms": 5,
-        "engine": { "model": MODEL, "module": "colliculus", "provider": "x", "local": false, "caller_local": false },
+        "engine": { "model": MODEL, "module": "colliculus", "provider": "openai", "local": false, "caller_local": false },
     }))
 }
 
@@ -200,8 +200,17 @@ impl Phone {
         phone
     }
 
-    /// A phone at its start, not connected yet.
+    /// A phone at its start, not connected yet. The person has agreed to both providers long ago.
     pub fn with(lines: &[EndLine]) -> Self {
+        let mut phone = Self::without_a_yes(lines);
+        for provider in ["OpenAI", "Google"] {
+            assert_eq!(phone.does(Event::Agreed(provider.to_owned())), []);
+        }
+        phone
+    }
+
+    /// The same, and the person hasn't been asked yet where their voice may go.
+    pub fn without_a_yes(lines: &[EndLine]) -> Self {
         let now = Now {
             steady: 50_000,
             real: START,
@@ -337,13 +346,29 @@ impl Phone {
             call: CALL,
             computer: MAC,
             fonso: FONSO.to_owned(),
+            language: None,
         })
     }
 
-    /// Up to the permission, the engine and the offer, which are all still out.
-    pub fn prepares() -> Self {
+    /// Up to the route, which is still out.
+    pub fn routes() -> Self {
         let mut phone = Self::new();
         phone.calls();
+        phone
+    }
+
+    /// Up to the permission and the offer, which are both still out.
+    pub fn prepares() -> Self {
+        let mut phone = Self::routes();
+        phone.answers("route.select", selected());
+        phone.does(Event::Ready(CALL));
+        phone
+    }
+
+    /// The same, for a call with Google's voices.
+    pub fn prepares_for_google() -> Self {
+        let mut phone = Self::routes();
+        phone.answers("route.select", google_selected());
         phone.does(Event::Ready(CALL));
         phone
     }
@@ -352,7 +377,6 @@ impl Phone {
     pub fn asks() -> Self {
         let mut phone = Self::prepares();
         phone.answers("head_reader.grant", granted(CALL, FONSO));
-        phone.answers("route.select", selected());
         phone.does(Event::Offer(CALL, Some(offer())));
         phone.does(Event::LineStored(CALL));
         phone
@@ -378,11 +402,10 @@ impl Phone {
 
     /// Up to the token, which is out.
     pub fn asks_for_google() -> Self {
-        let mut phone = Self::prepares();
+        let mut phone = Self::prepares_for_google();
         phone.does(Event::Clock(MAC, AHEAD));
         phone.does(Event::CarriesGoogle(MAC, true));
         phone.answers("head_reader.grant", granted(CALL, FONSO));
-        phone.answers("route.select", google_selected());
         phone.does(Event::Offer(CALL, Some(offer())));
         phone.does(Event::LineStored(CALL));
         phone

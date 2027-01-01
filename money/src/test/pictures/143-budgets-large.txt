@@ -1,14 +1,30 @@
 button “Back”  14,38 44x44
+button “How limits work”  302,38 44x44
 heading “Budgets”  141.3,47.7 77.3x24.3
     141.3,47.7 77.3x24.3 Budgets
-text “Limits on money that is really charged: API keys, gateways, prepaid credit, paid media and paid searches. A call on a subscription counts as $0, because the plan’s fee is fixed.”  24,92 312x277.3
-    24,92 312x277.3 in 8 lines Limits on money that is really charged: API keys, gateways, prepaid credit, paid media and paid searches. A call on a subscription counts as $0, because the plan’s fee is fixed.
-text “These limits apply on studio. Totals include spending that other computers reported for the same day or month.”  24,383.3 312x173.3
-    24,383.3 312x173.3 in 5 lines These limits apply on studio. Totals include spending that other computers reported for the same day or month.
-text “Days and months follow Coordinated Universal Time.”  24,570.7 312x104
-    24,570.7 312x104 in 3 lines Days and months follow Coordinated Universal Time.
-heading “Overall, OVERALL”  22,704.7 127.3x35.3
-    22,704.7 127.3x35.3 OVERALL
-text “All paid usage, Every Fonso, project and sign-in together”  16,748 328x72
-    82,760 177.3x37 All paid usage
-    82,797 246x69.3 in 2 lines Every Fonso, project and sign-in together
+text “Today, $14.20, of $25.00”  32,106 296x83.7
+    32,106 67.3x34.7 Today
+    32,144.7 88x37 $14.20
+    128,146 106x34.7 of $25.00
+text “This month, $212.40, No limit”  32,199.7 126x114.3
+    32,199.7 126x34.7 This month
+    32,238.3 104x37 $212.40
+    32,279.3 87x34.7 No limit
+text “208 calls have no price yet”  32,324 293.7x34.7
+    32,324 293.7x34.7 208 calls have no price yet
+heading “Computers, COMPUTERS”  22,400.7 173.7x35.3
+    22,400.7 173.7x35.3 COMPUTERS
+text “Today $12.60, This month $132.30, studio, $12.60, $132.30”  16,444 328x131
+    80,454.3 78.3x37 studio
+    32,500 67.3x34.7 Today
+    32,534.7 82.7x30.3 $12.60
+    184,500 126x34.7 This month
+    184,534.7 97.7x30.3 $132.30
+text “Today $1.60, This month $80.10, home-pc, Last report today at 9:12 AM, Its rules are different, $1.60, $80.10”  16,575 328x234
+    80,585 112.3x37 home-pc
+    80,622 248x69.3 in 2 lines Last report today at 9:12 AM
+    80,691.3 230.3x34.7 Its rules are different
+    32,734 67.3x34.7 Today
+    32,768.7 67.7x30.3 $1.60
+    184,734 126x34.7 This month
+    184,768.7 82.7x30.3 $80.10

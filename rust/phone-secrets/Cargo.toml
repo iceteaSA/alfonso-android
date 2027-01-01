@@ -11,12 +11,16 @@ aft-secret-rules = "0.74.1"
 base64 = "0.22"
 hpke = { version = "0.14.1", default-features = false, features = ["alloc", "chacha", "x25519"] }
 idna = "1"
-phone-merge = { path = "../phone-merge" }
+# Everything about changing a saved key, with its sentences.
+key-edit.workspace = true
+phone-merge.workspace = true
 # For the rule how long a "Revoke" is remembered, and for texts.
-phone-permissions = { path = "../phone-permissions" }
+phone-permissions.workspace = true
 # For the statement of a delete.
 phone-signed.workspace = true
 phone-wire = { path = "../phone-wire" }
+# For the language of these sentences.
+sentences.workspace = true
 serde = { workspace = true, features = ["rc"] }
 serde_json = { workspace = true, features = ["raw_value"] }
 zeroize = "1.9"

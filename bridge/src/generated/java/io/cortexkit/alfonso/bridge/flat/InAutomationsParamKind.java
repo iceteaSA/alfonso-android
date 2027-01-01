@@ -38,9 +38,13 @@ public final class InAutomationsParamKind extends Table {
   public long max() { int o = __offset(10); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
   public boolean hasWithin() { return 0 != __offset(12); }
   public long within() { int o = __offset(12); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public String word() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer wordAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
-  public ByteBuffer wordInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsDurationBound durationMin() { return durationMin(new io.cortexkit.alfonso.bridge.flat.InAutomationsDurationBound()); }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsDurationBound durationMin(io.cortexkit.alfonso.bridge.flat.InAutomationsDurationBound obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsDurationBound durationMax() { return durationMax(new io.cortexkit.alfonso.bridge.flat.InAutomationsDurationBound()); }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsDurationBound durationMax(io.cortexkit.alfonso.bridge.flat.InAutomationsDurationBound obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String word() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer wordAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer wordInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
 
   public static int createInAutomationsParamKind(FlatBufferBuilder builder,
       int variant,
@@ -48,18 +52,22 @@ public final class InAutomationsParamKind extends Table {
       long min,
       long max,
       long within,
+      int durationMinOffset,
+      int durationMaxOffset,
       int wordOffset) {
-    builder.startTable(6);
+    builder.startTable(8);
     InAutomationsParamKind.addWithin(builder, within);
     InAutomationsParamKind.addMax(builder, max);
     InAutomationsParamKind.addMin(builder, min);
     InAutomationsParamKind.addWord(builder, wordOffset);
+    InAutomationsParamKind.addDurationMax(builder, durationMaxOffset);
+    InAutomationsParamKind.addDurationMin(builder, durationMinOffset);
     InAutomationsParamKind.addList(builder, listOffset);
     InAutomationsParamKind.addVariant(builder, variant);
     return InAutomationsParamKind.endInAutomationsParamKind(builder);
   }
 
-  public static void startInAutomationsParamKind(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startInAutomationsParamKind(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(1, listOffset, 0); }
   public static int createListVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -67,7 +75,9 @@ public final class InAutomationsParamKind extends Table {
   public static void addMin(FlatBufferBuilder builder, long min) { builder.addLong(2, min, 0L); }
   public static void addMax(FlatBufferBuilder builder, long max) { builder.addLong(3, max, 0L); }
   public static void addWithin(FlatBufferBuilder builder, long within) { builder.addLong(4, within, 0L); }
-  public static void addWord(FlatBufferBuilder builder, int wordOffset) { builder.addOffset(5, wordOffset, 0); }
+  public static void addDurationMin(FlatBufferBuilder builder, int durationMinOffset) { builder.addOffset(5, durationMinOffset, 0); }
+  public static void addDurationMax(FlatBufferBuilder builder, int durationMaxOffset) { builder.addOffset(6, durationMaxOffset, 0); }
+  public static void addWord(FlatBufferBuilder builder, int wordOffset) { builder.addOffset(7, wordOffset, 0); }
   public static int endInAutomationsParamKind(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

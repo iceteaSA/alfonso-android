@@ -126,7 +126,13 @@ impl Calling {
                         calls: Some(call),
                         ..Telephone::default()
                     };
-                    let begins = Kind::Call(call, OnCall::Begin(fonso.clone()));
+                    let begins = Kind::Call(
+                        call,
+                        OnCall::Begin {
+                            fonso: fonso.clone(),
+                            language: None,
+                        },
+                    );
                     self.step = Step::Begins(phone.asks(None, begins), call);
                 }
                 Step::Begins(command, call) => match phone.take_end(command)? {
@@ -141,6 +147,13 @@ impl Calling {
                         phone.command(Kind::Call(call, OnCall::HangUp));
                         self.step = Step::Ends(call, voices);
                         continue;
+                    }
+                    let question = phone.pages.calls.asks.as_ref();
+                    if let Some(its) = question.filter(|its| its.call == call) {
+                        // The line of the command has said that this call may be made, and no voice goes anywhere from here.
+                        let agrees = OnCall::Agree(its.provider.clone());
+                        phone.command(Kind::Call(call, agrees));
+                        return None;
                     }
                     let page = phone.pages.calls.call.as_ref();
                     let page = page.filter(|page| page.call == call)?;

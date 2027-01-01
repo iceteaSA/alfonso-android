@@ -44,6 +44,8 @@ public final class InProgramsSheet extends Table {
   public ByteBuffer buttonsAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
   public ByteBuffer buttonsInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
   public boolean isConnected() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsExplanation explanation() { return explanation(new io.cortexkit.alfonso.bridge.flat.InProgramsExplanation()); }
+  public io.cortexkit.alfonso.bridge.flat.InProgramsExplanation explanation(io.cortexkit.alfonso.bridge.flat.InProgramsExplanation obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInProgramsSheet(FlatBufferBuilder builder,
       long id,
@@ -52,9 +54,11 @@ public final class InProgramsSheet extends Table {
       int kindOffset,
       int pageOffset,
       int buttonsOffset,
-      boolean isConnected) {
-    builder.startTable(7);
+      boolean isConnected,
+      int explanationOffset) {
+    builder.startTable(8);
     InProgramsSheet.addId(builder, id);
+    InProgramsSheet.addExplanation(builder, explanationOffset);
     InProgramsSheet.addButtons(builder, buttonsOffset);
     InProgramsSheet.addPage(builder, pageOffset);
     InProgramsSheet.addKind(builder, kindOffset);
@@ -64,7 +68,7 @@ public final class InProgramsSheet extends Table {
     return InProgramsSheet.endInProgramsSheet(builder);
   }
 
-  public static void startInProgramsSheet(FlatBufferBuilder builder) { builder.startTable(7); }
+  public static void startInProgramsSheet(FlatBufferBuilder builder) { builder.startTable(8); }
   public static void addId(FlatBufferBuilder builder, long id) { builder.addLong(0, id, 0L); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
   public static void addProgram(FlatBufferBuilder builder, int programOffset) { builder.addOffset(2, programOffset, 0); }
@@ -75,6 +79,7 @@ public final class InProgramsSheet extends Table {
   public static int createButtonsVector(FlatBufferBuilder builder, ByteBuffer data) { return builder.createByteVector(data); }
   public static void startButtonsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(1, numElems, 1); }
   public static void addIsConnected(FlatBufferBuilder builder, boolean isConnected) { builder.addBoolean(6, isConnected, false); }
+  public static void addExplanation(FlatBufferBuilder builder, int explanationOffset) { builder.addOffset(7, explanationOffset, 0); }
   public static int endInProgramsSheet(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 6);  // computer

@@ -15,7 +15,7 @@ mod sending;
 mod services;
 mod writing;
 
-pub use cards::{BASH, Makers, READ, with_a_live_page};
+pub use cards::{BASH, Makers, READ, with_a_live_page, with_a_page_that_names_its_file};
 pub use computer::*;
 pub use list::{Entry, Log};
 pub use sending::{Queued, ToAWish, Took};

@@ -1,0 +1,17 @@
+button “Back”  14,38 44x44
+heading “Automations”  120.3,47.7 119.3x24.3
+    120.3,47.7 119.3x24.3 Automations
+field “printer”  16,92 328x48
+    16,92 200x37 printer
+button “Clear”  311,107 18x18
+button “Filter”  18,142 44x44
+button “Printer, Processor watches”  16,198 328x89.7
+    76,207 86x37 Printer
+    76,244 213.3x34.7 Processor watches
+button “The price list, Wakes Juniper when the printer’s price list changes.”  16,287.7 328x89.7
+    76,296.7 163.3x37 The price list
+    76,333.7 227x34.7 Wakes Juniper when the printer’s price list changes.
+button “Paper for the printer, Compares three bakeries every evening, Paused”  16,377.3 328x163.7
+    76,386.3 128.7x111 in 3 lines Paper for the printer
+    76,497.3 128.7x34.7 Compares three bakeries every evening
+    216.7,441.3 86.3x35.3 Paused

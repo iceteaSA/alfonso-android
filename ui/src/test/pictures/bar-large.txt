@@ -1,6 +1,7 @@
 sheet “Commands”  14,40 332x313
-heading “Summarize  Context”  30,54 244.3x37
-    30,54 244.3x37 Summarize  Context
+heading “Summarize, Context”  30,54 238.3x37
+    30,54 143.7x37 Summarize
+    181.7,56 86.7x34.7 Context
 field “Keep, x”  244,131.3 86x48
     244,131.3 64x32 x
 text “That isn’t a number.”  30,211 218.7x34.7
@@ -23,7 +24,7 @@ text “The recording stopped.”, is said when it changes  80,624.7 252x74.7
     80,624.7 252x74.7 in 2 lines The recording stopped.
 button “Discard”  142,704.7 107.7x37.3
     152,704.7 87.7x37.3 Discard
-button “Use it”  249.7,702 92.3x42.3
+button “Use it”  249.7,700 92.3x46.3
     262.7,708 66.3x30.3 Use it
 text “Too long by 13 KB.”, is said when it changes  18,753.3 324x34.7
     18,753.3 324x34.7 Too long by 13 KB.

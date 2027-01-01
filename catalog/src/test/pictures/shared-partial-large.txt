@@ -1,0 +1,24 @@
+button “Back”  14,38 44x44
+heading “Catalog”  144.3,47.7 71.3x24.3
+    144.3,47.7 71.3x24.3 Catalog
+text “Applies to all computers. Updates can install 24 hours after publication.”  32,88 296x64.3
+    32,48.3 296x104 in 3 lines Applies to all computers. Updates can install 24 hours after publication.
+text “CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.”  32,160.3 296x173.3
+    32,160.3 296x173.3 in 5 lines CortexKit updates can add access. Other publishers’ updates need prior approval on that computer and can’t add access.
+one of several “All”, not chosen  16,357.7 56.3x50.7
+    29,364.7 30.3x36.7 All
+one of several “Plugins”, chosen  79.3,357.7 113.7x50.7
+    92.3,364.7 87.7x36.7 Plugins
+one of several “Skills”, not chosen  200,357.7 86.7x50.7
+    213,364.7 60.7x36.7 Skills
+one of several “Automations”, not chosen  293.7,357.7 66.3x50.7
+    306.7,364.7 157x36.7 Automations
+heading “Find a plugin, FIND A PLUGIN”  22,428.3 208x35.3
+    22,428.3 208x35.3 FIND A PLUGIN
+button “Other, @cortexkit/plugin-browse-counted, @cortexkit/plugin-browse-mcp”  16,471.7 328x199.7
+    66,483.7 69.7x37 Other
+    66,520.7 237x138.7 in 4 lines @cortexkit/plugin-browse-counted, @cortexkit/plugin-browse-mcp
+text “studio doesn’t answer.”  24,683.3 248.7x34.7
+    24,683.3 248.7x34.7 studio doesn’t answer.
+button “Try again”  24,737.3 109x37.3
+    24,737.3 109x37.3 Try again

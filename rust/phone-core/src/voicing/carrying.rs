@@ -1,22 +1,29 @@
 //! The loop's part: what the commands, the storage and the driver say goes to [`Voicing`], and what it wants done goes out.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
+use std::sync::Arc;
 
 use chat_outbox::{ComputerId, FonsoId, Now};
-use phone_feature::Offer;
 use phone_feature::causes::KnownNames;
+use phone_feature::{Offer, Said};
 use phone_notes::Record as NotesRecord;
 use phone_store::{Draft, Error, Field, KeptNotes};
 use phone_views::ComputerKey;
-use phone_voice::{RecordingId, Strip};
+use phone_voice::{HintContext, RecordingId, Strip};
 
 use super::storing::{Became, FoundVoice, VoiceJob, VoiceStored};
 use super::{Fields, OnVoice, Place, ToDo, VoiceNews, Voicing, measuring, nobody_there};
+use crate::calls::Call;
 use crate::clock::Time;
+use crate::driver::{Order, SessionId};
 use crate::fields::{FieldFacts, FieldsFacts, OpenField, StandsThere};
 use crate::kotlin::{CommandId, End, Refused, View};
 use crate::storing::Job;
 use crate::work::Work;
+
+/// A warm-up is only useful near the start of the recording.
+const QUERY: chat_outbox::Millis = 5_000;
+const FORM_REPLAYS: usize = 20;
 
 pub(super) fn now_of(time: Time) -> Now {
     Now {
@@ -84,9 +91,10 @@ impl Work {
                 else {
                     return self.reply(id, End::Refused(Refused::NotNow));
                 };
+                let hints = self.spelling_hints(place);
                 // It's answered as soon as it's known whether something is recorded.
                 return self.voicing(now, |voicing| {
-                    voicing.begins(id, (recording, place, cursor), fonso, computer);
+                    voicing.begins(id, (recording, place, cursor), fonso, computer, hints);
                 });
             }
             OnVoice::LetGo(recording) => self.voicing(now, |voicing| {
@@ -241,10 +249,144 @@ impl Work {
         let whose: BTreeSet<_> = open.iter().filter_map(OpenField::speaker).collect();
         self.voicing(now, |voicing| voicing.are_open(whose));
         self.does_what_voicing_wants(now);
+    }
+
+    /// Feature events can change the set of fields as well as their words, after voice has processed this turn.
+    pub(crate) fn shows_voice_fields(&mut self) {
+        let open = self.open_fields();
         let fields = open.into_iter().map(|its| self.facts_of(its));
         self.fields.now = FieldsFacts {
             fields: fields.collect(),
         };
+    }
+
+    pub(crate) fn speaking_fields(&self) -> Arc<[(String, String)]> {
+        let names = self
+            .voicing
+            .iter()
+            .flat_map(Voicing::waits)
+            .filter_map(|(place, _)| {
+                let Place::Feature { form, name, .. } = place else {
+                    return None;
+                };
+                Some((form, name))
+            });
+        let names: Vec<_> = names.collect::<BTreeSet<_>>().into_iter().collect();
+        let known = &self.features.facts().speaking_fields;
+        if known[..] == names[..] {
+            known.clone()
+        } else {
+            names.into()
+        }
+    }
+
+    pub(crate) fn drops_feature_speech(&mut self, places: Vec<Place>, now: Time) {
+        self.voicing(now, |voice| {
+            voice.tell(phone_voice::Event::FieldsGone(
+                places.iter().map(Place::name).collect(),
+            ))
+        });
+    }
+
+    /// Do not delete unclaimed recordings until Android has opened every restored form. A background core has no such marker.
+    pub(crate) fn sweeps_feature_speech(&mut self, now: Time) {
+        if !self.features.forms_are_restored()
+            || self.voicing.as_ref().is_none_or(|voice| voice.swept_forms)
+        {
+            return;
+        }
+        let live: Vec<_> = self
+            .features
+            .speech_fields()
+            .map(|open| open.place)
+            .collect();
+        self.voicing(now, |voice| {
+            voice.swept_forms = true;
+            let gone: BTreeSet<_> = voice
+                .voice
+                .recordings()
+                .filter(|its| match Place::read(its.field) {
+                    Some(place @ Place::Feature { .. }) => !live.contains(&place),
+                    None => true,
+                    _ => false,
+                })
+                .map(|its| its.field.clone())
+                .collect();
+            if !gone.is_empty() {
+                voice.tell(phone_voice::Event::FieldsGone(gone.into_iter().collect()));
+            }
+        });
+    }
+
+    /// Android can restore a version of the form from before any of these insertions. Replay in recording order and let the feature
+    /// decide which words it has already put in. A cursor only belongs to the core in which the recording began.
+    pub(crate) fn replays_feature_speech(&mut self) -> bool {
+        let Some(voice) = &mut self.voicing else {
+            return false;
+        };
+        let mut words: Vec<_> = voice
+            .voice
+            .retained_words()
+            .filter(|(_, id, ..)| !voice.delivered.contains(id))
+            .collect();
+        words.sort_unstable_by_key(|(order, ..)| *order);
+        let mut delivered = false;
+        for (_, id, field, words) in words {
+            let Some(place) = Place::read(field) else {
+                continue;
+            };
+            let said = Said {
+                recording: id.as_str().into(),
+                words: words.into(),
+                cursor: voice.cursors.get(id).map(|&at| at as usize),
+            };
+            if self.features.said(&place, said) {
+                voice.delivered.insert(id.clone());
+                voice.cursors.remove(id);
+                // The transcript is written and no job can still need the audio. The row lives until the form ends.
+                voice
+                    .list
+                    .push_back(ToDo::Job(VoiceJob::Delete(id.clone())));
+                delivered = true;
+            }
+        }
+        delivered
+    }
+
+    /// Run after the feature has heard the replay, so only words already handed to it can be evicted.
+    pub(crate) fn limits_feature_speech(&mut self, now: Time) {
+        self.voicing(now, |voice| {
+            let mut forms = BTreeMap::<_, Vec<_>>::new();
+            for (order, id, field, _) in voice.voice.retained_words() {
+                if let Some(Place::Feature { feature, form, .. }) = Place::read(field) {
+                    forms.entry((feature, form)).or_default().push((order, id));
+                }
+            }
+            let mut gone = Vec::new();
+            for mut recordings in forms.into_values().filter(|its| its.len() > FORM_REPLAYS) {
+                recordings.sort_unstable();
+                let extra = recordings.len() - FORM_REPLAYS;
+                for (_, id) in recordings.into_iter().take(extra) {
+                    if voice.delivered.contains(id) {
+                        gone.push(id.clone());
+                    }
+                }
+            }
+            if !gone.is_empty() {
+                voice.tell(phone_voice::Event::ForgetRetained(gone));
+            }
+        });
+    }
+
+    pub(crate) fn flush_feature_speech(&mut self, now: Time) -> bool {
+        let has_orders = self
+            .voicing
+            .as_ref()
+            .is_some_and(|voice| !voice.list.is_empty());
+        if has_orders {
+            self.does_what_voicing_wants(now);
+        }
+        has_orders
     }
 
     /// Does what [`Voicing`] has on its list. That can lead to more of it, so it goes on until the list stays empty.
@@ -284,6 +426,9 @@ impl Work {
                 Some(doing) => doing.calls_for_voicing(number, computer, call, piece),
                 None => self.voice_hears(VoiceNews::Ended(number, nobody_there()), now),
             },
+            ToDo::Query(session, computer, call) => {
+                self.queries_for_voicing(session, computer, call)
+            }
             ToDo::Say(say) => {
                 let is_taken =
                     (self.doing.as_mut()).is_some_and(|doing| doing.says(&say, now.now()));
@@ -294,7 +439,44 @@ impl Work {
         }
     }
 
+    fn queries_for_voicing(&mut self, session: SessionId, computer: ComputerKey, call: Call) {
+        let announced = self.features.offered_in(Some(session.0));
+        let offer = announced.offers.of(call.service, call.operation);
+        if offer == Offer::No
+            || (offer == Offer::NotKnownYet
+                && self
+                    .settled_offers
+                    .get(&computer)
+                    .is_some_and(|offers| offers.of(call.service, call.operation) == Offer::No))
+        {
+            return;
+        }
+        if let Some(doing) = &mut self.doing {
+            // Reserve a number without registering a reader, so even a late answer is ignored.
+            let look = doing.next_look();
+            self.order(Order::LookInSession {
+                look,
+                computer,
+                session,
+                call,
+                time: QUERY,
+            });
+        }
+    }
+
     // The fields on the screen
+
+    fn spelling_hints(&self, place: &Place) -> Option<HintContext> {
+        // A message recording does not identify a quoted post. Its draft cannot stand in for one.
+        let Place::Question(question, into) = place else {
+            return None;
+        };
+        let visible = self
+            .doing
+            .as_ref()?
+            .question_spelling_fragments(question, into)?;
+        Some(HintContext::new(self.app_language, visible))
+    }
 
     /// The fields on the screen into which the person can write, also under a page that only covers them.
     fn open_fields(&self) -> Vec<OpenField> {
@@ -320,11 +502,28 @@ impl Work {
             its.computer = (its.fonso.as_ref()).and_then(|fonso| meeting.chat_of(fonso).on);
             its
         };
-        fields.into_iter().map(on_its_computer).collect()
+        fields
+            .into_iter()
+            .map(on_its_computer)
+            .chain(self.features.speech_fields())
+            .collect()
     }
 
     fn facts_of(&self, open: OpenField) -> FieldFacts {
         let strip: Option<Strip> = (self.voicing.as_ref()).and_then(|its| its.strip(&open.place));
+        let recording_on = if matches!(open.place, Place::Feature { .. }) {
+            self.voicing
+                .as_ref()
+                .zip(strip.as_ref())
+                .and_then(|(its, strip)| its.voice.home_of(strip))
+                .map(|computer| ComputerKey::from(computer.as_str()))
+        } else {
+            None
+        };
+        let recording_computer = recording_on
+            .as_ref()
+            .and_then(|key| self.features.facts().computer_with_key(key))
+            .map(|its| its.name.clone());
         let (offers, trouble) = match &strip {
             Some(Strip::Failed { failure, .. }) => {
                 let trouble = failure.answered_on.as_ref().and_then(|computer| {
@@ -341,9 +540,11 @@ impl Work {
         };
         let (in_room, left, too_many_bytes) = match &open.place {
             Place::Message(field) => self.facts_of_words(field),
-            Place::Question(..) | Place::Note(..) => (None, None, None),
+            Place::Question(..) | Place::Note(..) | Place::Feature { .. } => (None, None, None),
         };
         FieldFacts {
+            recording_on,
+            recording_computer,
             in_room,
             left,
             too_many_bytes,

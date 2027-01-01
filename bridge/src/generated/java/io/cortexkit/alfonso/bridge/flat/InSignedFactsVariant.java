@@ -11,8 +11,9 @@ public final class InSignedFactsVariant {
   public static final int Install = 3;
   public static final int SecretUse = 4;
   public static final int VaultAccess = 5;
+  public static final int RecoveryTransfer = 6;
 
-  public static final String[] names = { "Permission", "Permissions", "Settings", "Install", "SecretUse", "VaultAccess", };
+  public static final String[] names = { "Permission", "Permissions", "Settings", "Install", "SecretUse", "VaultAccess", "RecoveryTransfer", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -1,0 +1,30 @@
+heading “Juniper asks, home-pc”  16,32.7 242x39
+    64,32.7 93x21 Juniper asks
+    83,53.7 50.3x18 home-pc
+button “Close”  260,30 44x44
+field “Or answer in your own words, Type an answer, ”  16,85 288x48
+    16,85 113.3x21 
+    32,98 111.7x23 Type an answer
+button “Dictate text in this field”  34,135 44x44
+button “Send answer”, can't be pressed  184.3,140 107.7x34
+    197.3,149 81.7x16.3 Send answer
+text “Choose an answer first.”  152,187 136x18
+    152,187 136x18 Choose an answer first.
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,247 182.7x18
+    22,247 182.7x18 ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,273 288x48
+    16,273 113.3x21 
+    32,286 138.3x23 Ask for clarification
+text “This asks for more information without sending an answer or closing the question.”  32,321 256x36
+    32,321 256x36 in 2 lines This asks for more information without sending an answer or closing the question.
+button “Add photos”  34,363 44x44
+button “Dictate text in this field”  82,363 44x44
+button “Send question”, can't be pressed  175,368 117x34
+    188,377 91x16.3 Send question
+text “Type a question first.”  167,415 121x18
+    167,415 121x18 Type a question first.
+button “Park for later, Stops the reminders to Juniper. You can still answer it.”  0,465 320x81
+    50,477 95.3x21 Park for later
+    50,498 254x36 in 2 lines Stops the reminders to Juniper. You can still answer it.
+button “Dismiss this question”  0,546 320x46
+    50,560.7 155.7x21 Dismiss this question

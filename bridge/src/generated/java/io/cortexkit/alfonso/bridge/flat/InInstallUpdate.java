@@ -34,21 +34,25 @@ public final class InInstallUpdate extends Table {
   public io.cortexkit.alfonso.bridge.flat.InInstallFiles.Vector filesVector(io.cortexkit.alfonso.bridge.flat.InInstallFiles.Vector obj) { int o = __offset(4); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InInstallUsedBy usedBy() { return usedBy(new io.cortexkit.alfonso.bridge.flat.InInstallUsedBy()); }
   public io.cortexkit.alfonso.bridge.flat.InInstallUsedBy usedBy(io.cortexkit.alfonso.bridge.flat.InInstallUsedBy obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean addsNoAccess() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInInstallUpdate(FlatBufferBuilder builder,
       int filesOffset,
-      int usedByOffset) {
-    builder.startTable(2);
+      int usedByOffset,
+      boolean addsNoAccess) {
+    builder.startTable(3);
     InInstallUpdate.addUsedBy(builder, usedByOffset);
     InInstallUpdate.addFiles(builder, filesOffset);
+    InInstallUpdate.addAddsNoAccess(builder, addsNoAccess);
     return InInstallUpdate.endInInstallUpdate(builder);
   }
 
-  public static void startInInstallUpdate(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInInstallUpdate(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addFiles(FlatBufferBuilder builder, int filesOffset) { builder.addOffset(0, filesOffset, 0); }
   public static int createFilesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFilesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addUsedBy(FlatBufferBuilder builder, int usedByOffset) { builder.addOffset(1, usedByOffset, 0); }
+  public static void addAddsNoAccess(FlatBufferBuilder builder, boolean addsNoAccess) { builder.addBoolean(2, addsNoAccess, false); }
   public static int endInInstallUpdate(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

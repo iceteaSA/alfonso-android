@@ -3,9 +3,9 @@
 use std::sync::Arc;
 
 pub use phone_notices::{
-    AskId, Came, Computer, ComputerKey, ComputerName, Does, End, Millis, MuteKey, MuteScope,
-    MuteTime, NoticeKey, Notices, Opened, Order, Owed, OwedHere, Page, RefusedHere, Row, Saw, Told,
-    UnmuteId, WatchId,
+    AllRead, AskId, Came, Computer, ComputerKey, ComputerName, Does, End, HowRead, Millis, MuteKey,
+    MuteScope, MuteTime, NoticeKey, Notices, Opened, Order, Owed, OwedHere, Page, RefusedHere, Row,
+    Saw, Told, UnmuteId, WatchId,
 };
 pub use serde_json::{Value, json};
 

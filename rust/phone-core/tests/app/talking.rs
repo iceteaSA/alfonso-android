@@ -14,6 +14,7 @@ use phone_core::{
     Call, ChatOrder, ChatRefusal, ChatReport, CommandId, End, Field, Kind, Millis, OnChat,
     OnMessage, OpenChat, OpenPage, Refused, Report, SessionId, ToFonso,
 };
+use phone_feature::causes::Reasons;
 use serde_json::Value;
 
 use crate::truth::At;
@@ -122,6 +123,15 @@ pub fn text_of(row: &Row) -> String {
 
 fn refusal(failure: Failure) -> ChatRefusal {
     match failure {
+        Failure::Refused { code, detail, .. } if code == "fed_target_unavailable" => {
+            // The library knows a reason of its own for each refusal like this.
+            let reasons = br#"{"causes":[{"code":"part_not_answering","group":"other"}]}"#;
+            ChatRefusal::NotThere {
+                code,
+                detail: detail.map(Box::new),
+                reasons: Reasons::of(reasons).expect("reasons"),
+            }
+        }
         Failure::Refused {
             code,
             message,
@@ -386,7 +396,11 @@ impl World {
 
     /// A message of the phone arrives, if it's for one of these chats.
     pub fn is_said_in_a_chat(&mut self, at: At, call: &Call) -> Option<Answer> {
-        let is_for_a_chat = ["session.enqueue_user_message", "session.chat_take_back"];
+        let is_for_a_chat = [
+            "session.enqueue_user_message",
+            "session.chat_take_back",
+            "session.retry_unsent",
+        ];
         if !is_for_a_chat.contains(&call.operation) {
             return None;
         }

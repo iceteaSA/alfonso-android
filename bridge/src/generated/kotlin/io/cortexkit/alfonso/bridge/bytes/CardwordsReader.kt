@@ -1,7 +1,9 @@
 // Made by rust/phone-mirror from the types that go down. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.bytes
 
+import io.cortexkit.alfonso.bridge.cardwords.Choice as ChoiceOfCardwords
 import io.cortexkit.alfonso.bridge.cardwords.Paragraph as ParagraphOfCardwords
+import io.cortexkit.alfonso.bridge.flat.InCardwordsChoice as FlatInCardwordsChoice
 import io.cortexkit.alfonso.bridge.flat.InCardwordsParagraph as FlatInCardwordsParagraph
 import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
 
@@ -11,6 +13,11 @@ import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSe
  */
 internal class CardwordsReader(private val all: DownReader) {
     private val inCardwordsParagraphLines = FlatInSentencesSentence()
+
+    fun inCardwordsChoice(from: FlatInCardwordsChoice): ChoiceOfCardwords = ChoiceOfCardwords(
+        id = from.id(),
+        folder = from.folder(),
+    )
 
     fun inCardwordsParagraph(from: FlatInCardwordsParagraph): ParagraphOfCardwords = ParagraphOfCardwords(
         lines = list(from.linesLength()) { all.sentences.inSentencesSentence(from.lines(inCardwordsParagraphLines, it)) },

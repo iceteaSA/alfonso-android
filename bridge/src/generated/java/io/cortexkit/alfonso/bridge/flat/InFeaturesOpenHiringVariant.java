@@ -5,12 +5,11 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InFeaturesOpenHiringVariant {
   private InFeaturesOpenHiringVariant() { }
-  public static final int Places = 0;
+  public static final int New = 0;
   public static final int ChangeFirst = 1;
-  public static final int Hire = 2;
-  public static final int Again = 3;
+  public static final int Again = 2;
 
-  public static final String[] names = { "Places", "ChangeFirst", "Hire", "Again", };
+  public static final String[] names = { "New", "ChangeFirst", "Again", };
 
   public static String name(int e) { return names[e]; }
 }

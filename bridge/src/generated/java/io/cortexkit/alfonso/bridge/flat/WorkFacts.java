@@ -36,39 +36,44 @@ public final class WorkFacts extends Table {
   public io.cortexkit.alfonso.bridge.flat.InDetailsKindChoice.Vector kindsVector(io.cortexkit.alfonso.bridge.flat.InDetailsKindChoice.Vector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind chosen() { return chosen(new io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind()); }
   public io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind chosen(io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind obj) { int o = __offset(8); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasRuns() { return 0 != __offset(10); }
-  public long runs() { int o = __offset(10); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public boolean hasActive() { return 0 != __offset(10); }
+  public long active() { int o = __offset(10); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
   public boolean hasRunningCount() { return 0 != __offset(12); }
   public long runningCount() { int o = __offset(12); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
   public boolean hasPausedCount() { return 0 != __offset(14); }
   public long pausedCount() { int o = __offset(14); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public boolean hasWaitingCount() { return 0 != __offset(16); }
+  public long waitingCount() { int o = __offset(16); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createWorkFacts(FlatBufferBuilder builder,
       int listOffset,
       int kindsOffset,
       int chosenOffset,
-      long runs,
+      long active,
       long runningCount,
-      long pausedCount) {
-    builder.startTable(6);
+      long pausedCount,
+      long waitingCount) {
+    builder.startTable(7);
+    WorkFacts.addWaitingCount(builder, waitingCount);
     WorkFacts.addPausedCount(builder, pausedCount);
     WorkFacts.addRunningCount(builder, runningCount);
-    WorkFacts.addRuns(builder, runs);
+    WorkFacts.addActive(builder, active);
     WorkFacts.addChosen(builder, chosenOffset);
     WorkFacts.addKinds(builder, kindsOffset);
     WorkFacts.addList(builder, listOffset);
     return WorkFacts.endWorkFacts(builder);
   }
 
-  public static void startWorkFacts(FlatBufferBuilder builder) { builder.startTable(6); }
+  public static void startWorkFacts(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(0, listOffset, 0); }
   public static void addKinds(FlatBufferBuilder builder, int kindsOffset) { builder.addOffset(1, kindsOffset, 0); }
   public static int createKindsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startKindsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addChosen(FlatBufferBuilder builder, int chosenOffset) { builder.addOffset(2, chosenOffset, 0); }
-  public static void addRuns(FlatBufferBuilder builder, long runs) { builder.addInt(3, (int) runs, (int) 0L); }
+  public static void addActive(FlatBufferBuilder builder, long active) { builder.addInt(3, (int) active, (int) 0L); }
   public static void addRunningCount(FlatBufferBuilder builder, long runningCount) { builder.addInt(4, (int) runningCount, (int) 0L); }
   public static void addPausedCount(FlatBufferBuilder builder, long pausedCount) { builder.addInt(5, (int) pausedCount, (int) 0L); }
+  public static void addWaitingCount(FlatBufferBuilder builder, long waitingCount) { builder.addInt(6, (int) waitingCount, (int) 0L); }
   public static int endWorkFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // list

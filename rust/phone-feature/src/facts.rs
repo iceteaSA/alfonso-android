@@ -7,7 +7,7 @@ pub use phone_approval::{NotHere, SigningHere};
 use phone_changes::OpenResets;
 use phone_link::ComputerId;
 use phone_merge::AccountMembers;
-pub use phone_pictures::Creature;
+pub use phone_pictures::{Creature, Offered};
 use phone_rooms::OpenRoom;
 use phone_views::{
     BoardTrouble, ChatOf, ComputerKey, ComputerName, Doing, Face, FonsoId, Millis, QuestionId,
@@ -15,6 +15,7 @@ use phone_views::{
 };
 use phone_wire::FleetRow;
 use phone_wire::parts::{PARTS, Part};
+use phone_wire::services::CLAUSTRUM;
 
 use crate::events::{PageNumber, Session};
 use crate::hires::OpenHire;
@@ -32,12 +33,18 @@ pub type SavedLabels = BTreeMap<ComputerKey, KeyLabels>;
 pub struct Facts {
     /// What language the app's own pages speak.
     pub language: phone_causes::Language,
+    /// How the words on a feature's buttons speak of Android's check of the person: not at all where the app draws the sign of the check.
+    pub check_by: approval_words::CheckBy,
     /// The version of the app that draws these pages.
     pub app_version: Arc<str>,
     /// What is added to steady time to age records kept across starts of the app.
     pub lasting_offset: Option<Millis>,
+    /// Another number as soon as Android has said that the phone's clock or its time zone is another one. What is today depends on both.
+    pub time_changes: u32,
     /// The paired computers, in the order of pairing.
     pub computers: Arc<[Computer]>,
+    /// What each paired computer says about this phone's approval key.
+    pub approval_keys: Arc<BTreeMap<ComputerKey, approval_standing::View>>,
     /// The vault ids and names of unpaired computers in the account's list.
     pub account_members: AccountMembers,
     /// Every Fonso that some computer names, in the order of the home page's list.
@@ -55,6 +62,8 @@ pub struct Facts {
     /// Android asks the person for a finger just now, for something that isn't of a feature, such as a card. It has one such prompt, so an
     /// [`Order::Sign`](crate::Order::Sign) or an [`Order::Check`](crate::Order::Check) would end at once.
     pub is_asked_elsewhere: bool,
+    /// A check other than the presence sheet's own check is open, including checks of other features.
+    pub is_presence_check_busy: bool,
     /// The pictures that the open pages have [asked for](crate::Order::Portraits). See [`face`](Self::face).
     pub portraits: Arc<[(Portrait, Face)]>,
     /// What the computers call this phone when they write down which device has done something. `None` until the phone's keys are open.
@@ -62,6 +71,8 @@ pub struct Facts {
     /// The kind and the version of the [creature](Creature) that a new Fonso gets. The library that draws them says it, so this app can draw
     /// it.
     pub new_creature: (Arc<str>, u32),
+    /// Every kind of creature that the same library offers for new Fonsos, in its order.
+    pub creatures: Arc<[Offered]>,
     /// Every use of a saved reset that isn't settled, also from before the start of the app. `phone-changes` holds them, and says with
     /// [`may_use`](phone_changes::OpenResets::may_use) which button can be offered.
     pub saved_resets: Arc<OpenResets>,
@@ -78,6 +89,10 @@ pub struct Facts {
     /// The review whose notes lie on the screen, while the app is in front. `None` when no page of notes is open, or when its document
     /// has no review yet.
     pub open_review: Option<OpenReview>,
+    /// A reply whose review names no document, shown on this question's own page.
+    pub question_review: Option<phone_views::ReadReview>,
+    /// The exact attachment version visible on the open document page.
+    pub open_question_document: Option<phone_views::ReadDocument>,
     /// What the person has [read, put away or muted](crate::Order::Owes) and a computer's list may not say yet, also from before the start of
     /// the app. A page lays it over what the computer has said.
     pub owed: Arc<[OwedThere]>,
@@ -98,6 +113,8 @@ pub struct Facts {
     pub room_trouble: Option<BoardTrouble>,
     /// The work whose card is open in a Fonso's details. A feature over the card leaves it open and sees the same readings.
     pub open_work: Option<Arc<OpenWork>>,
+    /// Form fields whose recordings still have no durable words. See [`Self::speaking`].
+    pub speaking_fields: Arc<[(String, String)]>,
 }
 
 impl Default for Facts {
@@ -105,9 +122,12 @@ impl Default for Facts {
     fn default() -> Self {
         Self {
             language: Default::default(),
+            check_by: approval_words::CheckBy::ThenVerify,
             app_version: "".into(),
             lasting_offset: None,
+            time_changes: 0,
             computers: Arc::new([]),
+            approval_keys: Arc::default(),
             account_members: Arc::new([]),
             fonsos: Arc::new([]),
             projects: Arc::default(),
@@ -116,14 +136,22 @@ impl Default for Facts {
             on_top: None,
             has_network: false,
             is_asked_elsewhere: false,
+            is_presence_check_busy: false,
             portraits: Arc::new([]),
             own_device: None,
             new_creature: ("creature.wild".into(), 1),
+            creatures: Arc::new([Offered {
+                kind: "creature.wild".into(),
+                version: 1,
+                versions: vec![1],
+            }]),
             saved_resets: Arc::default(),
             hires: None,
             waiting: Arc::new([]),
             questions: Arc::new([]),
             open_review: None,
+            question_review: None,
+            open_question_document: None,
             owed: Arc::new([]),
             not_owed: Arc::new([]),
             told: AllTold::default(),
@@ -131,11 +159,19 @@ impl Default for Facts {
             open_room: None,
             room_trouble: None,
             open_work: None,
+            speaking_fields: Arc::new([]),
         }
     }
 }
 
 impl Facts {
+    /// Whether a field is recording or still waiting for its words.
+    pub fn speaking(&self, form: &str, name: &str) -> bool {
+        self.speaking_fields
+            .iter()
+            .any(|(its, field)| its == form && field == name)
+    }
+
     /// The age clock at the time of this event. Before the store has opened, it follows the date.
     pub fn lasting(&self, now: crate::Now) -> Millis {
         self.lasting_offset
@@ -226,6 +262,8 @@ pub struct Computer {
     pub reach: Reach,
     /// What it offers this phone.
     pub offers: Offers,
+    /// Its latest answer says the phone needs permission to use this vault, and it offers no vault operations yet.
+    pub vault_held: bool,
     /// What the services announced beyond the operations they offer this phone.
     pub extras: phone_wire::services::Extras,
     /// In this session it announces that a phone may review what it asks the person for. `false` without a session.
@@ -237,6 +275,10 @@ pub struct Computer {
     pub words_presence: bool,
     /// Whether this phone may sign something that **the computer itself** checks, and with what. That names the session and no pairing.
     pub signing: SigningHere,
+    /// Only this connection's explicit proof counts for device administration, not a stored pairing or signing key.
+    pub session_proven: bool,
+    /// The second key, only while signing is ready and this computer has accepted it in the current session.
+    pub tap_key: Option<phone_approval::phone_signed::PublicKey>,
     /// Whether it may sign something that **its vault** checks, such as the delete of a saved key. That names the pairing, and it's ready
     /// only when the vault has taken the phone's keys in this session.
     pub signs_at_vault: SigningHere,
@@ -313,6 +355,9 @@ pub enum PortraitSize {
     Row,
     /// In the head of a sheet or a page.
     Head,
+    /// On the page where the look of a new Fonso is picked. Only a [`Creature`](Whose::Creature) is drawn so large: a Fonso keeps the
+    /// picture of its [`Head`](Self::Head).
+    Large,
 }
 
 /// A Fonso.
@@ -347,10 +392,26 @@ pub struct Fonso {
     /// things apart:** without a row nobody has said anything, a member that isn't there means that the Fonso has none, and one that is
     /// named in [`left_out`](FleetRow::left_out) couldn't be read.
     pub row: Option<Arc<FleetRow>>,
+    /// The pause as shown in lists, if nothing that needs the person takes its place.
+    pub pause: Option<phone_views::PauseWords>,
     /// The model of the next message to it. **Only for the Fonso whose chat is open,** because only the chat says it, and `None` until that
     /// one has. As long as nothing about it has changed, it's the same piece.
     pub next_model: Option<Arc<NextModel>>,
+    /// What the open chat knows about applying a change during the current turn.
+    pub model_change: Option<Arc<ModelChangeState>>,
 }
+
+/// Facts from the chat, not a local record of a request to change models.
+#[derive(Clone, Debug, PartialEq)]
+pub struct ModelChangeState {
+    /// The turn that a new choice could affect.
+    pub turn: model_change::Turn,
+    /// An accepted choice that hasn't taken effect.
+    pub pending: Option<model_change::ModelChange>,
+}
+
+// Causes contain only JSON values, whose numbers are finite.
+impl Eq for ModelChangeState {}
 
 /// The model that the next message to a Fonso would use, in the words of its chat.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -383,6 +444,7 @@ pub struct StandIn {
 pub struct Offers {
     known: Arc<BTreeSet<(&'static str, &'static str)>>,
     is_settled: bool,
+    has_vault_operation: bool,
 }
 
 /// Whether a computer offers something.
@@ -403,10 +465,19 @@ impl Offers {
         known: impl IntoIterator<Item = (&'static str, &'static str)>,
         is_settled: bool,
     ) -> Self {
+        let known: BTreeSet<_> = known.into_iter().collect();
+        let has_vault_operation = known.iter().any(|(service, _)| *service == CLAUSTRUM);
         Self {
-            known: Arc::new(known.into_iter().collect()),
+            known: Arc::new(known),
             is_settled,
+            has_vault_operation,
         }
+    }
+
+    /// The full catalog can offer vault operations that this app doesn't know how to call yet.
+    pub fn with_vault_operation(mut self, is_offered: bool) -> Self {
+        self.has_vault_operation |= is_offered;
+        self
     }
 
     /// Whether it offers this operation of this service, in the kind in which this app calls it.
@@ -417,6 +488,22 @@ impl Offers {
             false if self.is_settled => Offer::No,
             false => Offer::NotKnownYet,
         }
+    }
+
+    /// Whether it offers any operation of this service that this app calls. Without one, the service isn't there for this phone, whether the
+    /// computer doesn't have it or the person has switched all of it off.
+    pub fn has_any_of(&self, service: &str) -> bool {
+        self.known.iter().any(|(its, _)| *its == service)
+    }
+
+    /// Whether at least one operation of the vault is offered to the phone.
+    pub fn has_vault_operation(&self) -> bool {
+        self.has_vault_operation
+    }
+
+    /// Settling a catalog doesn't itself change what a computer offered.
+    pub fn same_operations(&self, other: &Self) -> bool {
+        self.known == other.known && self.has_vault_operation == other.has_vault_operation
     }
 
     /// The computer has said everything. What isn't in the list it doesn't offer.

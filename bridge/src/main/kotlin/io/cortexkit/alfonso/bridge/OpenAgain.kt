@@ -28,12 +28,7 @@ internal fun Open.asShown(page: Page): Open = when (this) {
     is Open.Catalog -> page.of<Page.Catalog>()?.catalogPage?.let { copy(openCatalog.copy(`package` = it.`package`?.id, sheet = it.sheet?.asked)) }
     is Open.Connections -> page.of<Page.Connections>()?.let { Open.Connections(it.connectionsPage.at) }
     // The form of a hire holds what the person has typed since, and no core keeps it for the next one.
-    is Open.Hiring -> when (val at = page.of<Page.Hiring>()?.hiringPage?.at) {
-        is HiringAt.Form -> Open.Hiring(OpenHiring.Again(at.computer, at.saved))
-        // They have gone back from the form, and don't want it again.
-        is HiringAt.Places -> if (openHiring is OpenHiring.Again) Open.Hiring(OpenHiring.Places(null)) else null
-        else -> null
-    }
+    is Open.Hiring -> (page.of<Page.Hiring>()?.hiringPage?.at as? HiringAt.Form)?.let { Open.Hiring(OpenHiring.Again(it.saved)) }
     // The draft holds what the person has changed and not saved.
     is Open.Makeup -> page.of<Page.Makeup>()?.let { copy(openMakeup.copy(draft = it.makeupPage.draft)) }
     is Open.MakeupPreview -> page.of<Page.MakeupPreview>()?.let { copy(openMakeupPreview.copy(tab = it.makeupPreviewPage.tab)) }

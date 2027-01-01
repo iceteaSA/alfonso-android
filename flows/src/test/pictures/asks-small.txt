@@ -1,9 +1,9 @@
-sheet “Uninstall “Remind Juniper at 6:00 PM”?”  0,315 320x325
-heading “Uninstall “Remind Juniper at 6:00 PM”?”  22,341 276x50
-    22,341 276x50 in 2 lines Uninstall “Remind Juniper at 6:00 PM”?
+sheet “Remove “Remind Juniper at 6:00 PM”?”  0,315 320x325
+heading “Remove “Remind Juniper at 6:00 PM”?”  22,341 276x50
+    22,341 276x50 in 2 lines Remove “Remind Juniper at 6:00 PM”?
 text “It stops running on home-pc. Its history stays.”  22,398 276x44
     22,398 276x44 in 2 lines It stops running on home-pc. Its history stays.
-button “Uninstall”  16,458 288x52
-    128,473.7 64x21 Uninstall
+button “Remove”  16,458 288x52
+    130.7,473.7 58.7x21 Remove
 button “Cancel”  16,520 288x52
     135.3,535.7 49.3x21 Cancel

@@ -11,9 +11,10 @@ use std::sync::Arc;
 
 use cortexkit_fed_client::enrollment::{
     EnrollmentClient, EnrollmentError, EnrollmentOutcome, EnrollmentStore as _, PendingEnrollment,
-    StartEnrollment, TerminalReason,
+    StartEnrollment, TerminalReason, UnprovenReason,
 };
 use cortexkit_fed_client::{CredentialStore as _, StoreError};
+use fed_core::rdv::COMPUTER_ADDED_CAPABILITY;
 use fed_core::rdv::approval_wire::EnrollmentView;
 use phone_core::Report;
 use phone_join::{Account, Event, JoinFailure, JoinId, Millis, Pending, Refusal, Secret};
@@ -36,7 +37,9 @@ pub(crate) enum EnrollOrder {
     },
     AskAgain(JoinId, u32),
     Withdraw(JoinId),
-    Leave,
+    PrepareLeave(u64),
+    ForgetLeave(u64),
+    ConfirmLeave(u64),
 }
 
 pub(crate) struct Enrolling {
@@ -101,10 +104,17 @@ impl Enrolling {
 
     /// Works off the orders. When there will be no more, it finishes the call that is under way and begins no other.
     pub async fn run(mut self, mut orders: UnboundedReceiver<EnrollOrder>) {
+        let mut reviews = leaving::Reviews::default();
         while let Some(order) = orders.recv().await {
             if orders.is_closed() {
                 break;
             }
+            // A phone that has left an account tells the computers of that one nothing any more. Whoever only looks at the page for
+            // signing out hasn't left.
+            let _alone = match order {
+                EnrollOrder::PrepareLeave(_) | EnrollOrder::ForgetLeave(_) => None,
+                _ => Some(self.shared.departures.stand_aside().await),
+            };
             let (what, done) = match order {
                 EnrollOrder::Join {
                     join,
@@ -114,11 +124,20 @@ impl Enrolling {
                 } => ("join", self.join(join, account_id, token, context).await),
                 EnrollOrder::AskAgain(join, errors) => ("ask", self.ask(join, errors).await),
                 EnrollOrder::Withdraw(join) => ("withdraw", self.withdraw(join).await),
-                EnrollOrder::Leave => {
-                    leaving::leave(&self.shared).await;
+                EnrollOrder::PrepareLeave(review) => {
+                    reviews.prepare(&self.shared, review).await;
+                    continue;
+                }
+                EnrollOrder::ForgetLeave(review) => {
+                    reviews.forget(review);
+                    continue;
+                }
+                EnrollOrder::ConfirmLeave(review) => {
+                    reviews.confirm(&self.shared, review).await;
                     continue;
                 }
             };
+            reviews.check_target(&self.shared).await;
             // At the beginning, the page of the sign-in says itself that the app is too old.
             match &done {
                 Err((_, EnrollmentError::AppTooOld)) if what != "join" => {
@@ -149,6 +168,7 @@ impl Enrolling {
             }
             self.shared.outlet.tell(Report::Joining(event));
         }
+        drop(reviews);
         if let Some(client) = &self.client {
             client.shutdown().await;
         }
@@ -181,7 +201,8 @@ impl Enrolling {
             account_token: token.expose().to_owned(),
             device_name: lock(&self.shared.device_name).clone(),
             platform: "android".to_owned(),
-            capabilities: Vec::new(),
+            // The library announces the other notices by itself, and has no such question for this one.
+            capabilities: vec![COMPUTER_ADDED_CAPABILITY.to_owned()],
             signin_context: context.map(|context| context.expose().to_owned()),
             dev_operator_secret: None,
         };
@@ -282,6 +303,17 @@ impl Enrolling {
             keys.map_err(|error| EnrollmentError::Store(StoreError::Backend(error.into())))?;
         let keys = Arc::new(keys.ok_or(EnrollmentError::ActiveCredentialMismatch)?);
         let store = self.shared.store.clone();
+        let signing_keys = self
+            .shared
+            .signing_keys
+            .for_enrollment(
+                &store,
+                &https(&self.shared.service.control_url),
+                self.shared.record.clone(),
+            )
+            .ok_or(EnrollmentError::AccountKeyUnproven(
+                UnprovenReason::NoActiveKey,
+            ))?;
         let client = EnrollmentClient::new(
             store.clone(),
             store.clone(),
@@ -290,7 +322,11 @@ impl Enrolling {
             Some(store),
         );
         let is_plain = self.shared.service.allow_insecure_enrollment;
-        self.client = Some(client.with_insecure_http(is_plain));
+        self.client = Some(
+            client
+                .with_insecure_http(is_plain)
+                .with_signing_keys(signing_keys),
+        );
         Ok(())
     }
 

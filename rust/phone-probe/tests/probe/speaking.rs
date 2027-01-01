@@ -113,7 +113,7 @@ fn listens(world: &World) -> Arc<Mutex<Got>> {
 
 #[test]
 fn a_recording_becomes_text_in_the_field_and_one_that_fails_waits_for_a_word() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let _talk = Talk::begins(&world);
     let got = listens(&world);
     let mut script = paired(&world, &folder);

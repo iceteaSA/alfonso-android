@@ -53,7 +53,6 @@ impl Secrets {
                 .map(|lane| lane.at.clone())
                 .collect(),
             no_changes: lane.and_then(|lane| lane.no_changes),
-            saving: self.still_saving(),
             is_reading: self.is_reading(),
             trouble: self.trouble.clone(),
             can_add: self.changeable().is_some(),
@@ -68,6 +67,9 @@ impl Secrets {
         let open = self.sheet.as_ref()?;
         Some(match &open.what {
             secrets::Sheet::Revoke(sheet) => Sheet::Revoke(self.revoke_question(open, sheet)),
+            secrets::Sheet::RevokeReported(sheet) => {
+                Sheet::RevokeReported(Box::new(sheet.question(open.id)))
+            }
             secrets::Sheet::Keep(sheet) => Sheet::Keep(self.keep_question(open, sheet)),
             secrets::Sheet::Delete(sheet) => {
                 Sheet::Delete(self.delete_question(open.id, open, sheet)?)
@@ -75,6 +77,7 @@ impl Secrets {
             secrets::Sheet::Add(form, why) => {
                 Sheet::Add(Box::new(self.form_page(open, form, why.as_ref())?))
             }
+            secrets::Sheet::Edit(sheet) => Sheet::Edit(Box::new(self.edit_page(open, sheet)?)),
             secrets::Sheet::Service(service) => {
                 Sheet::Service(Box::new(self.service_page(open, service)?))
             }
@@ -82,7 +85,8 @@ impl Secrets {
     }
 
     /// The person searches. Every word has to be there: in the name of a secret, in an address of it, or in the id of an
-    /// automation that may use it. A Fonso's name isn't looked for, because then a secret that it may *not* use would be missing.
+    /// automation that may use it. A Fonso's name isn't looked for, because then a secret that it may *not* use would be missing. In a
+    /// report it is, and so is the name of the computer that reports: there each row is a permission, and not a secret.
     pub fn search(&mut self, text: &str) {
         let text: String = text.chars().take(limits::SEARCH).collect();
         self.search = (text.split_whitespace().take(limits::WORDS))
@@ -90,7 +94,7 @@ impl Secrets {
             .collect();
     }
 
-    fn fits(&self, texts: &[&str]) -> bool {
+    pub(crate) fn fits(&self, texts: &[&str]) -> bool {
         if self.search.is_empty() {
             return true;
         }
@@ -169,19 +173,24 @@ impl Secrets {
             cards,
             ssh_keys,
             programs_elsewhere,
+            reported: self.reported(),
             elsewhere: (names.into_iter())
                 .map(|name| Elsewhere {
                     name: name.clone(),
                     others: self.others(list, name, lane, now),
                 })
                 .collect(),
-            unreadable: beside().map(|(_, list)| list.unreadable).sum::<u32>() + list.unreadable,
+            unreadable: beside().map(|(_, list)| list.unreadable).sum::<u32>()
+                + list.unreadable
+                + list.unreadable_reports,
             is_empty: beside().all(|(_, list)| list.secrets.is_empty() && list.unreadable == 0)
                 && list.secrets.is_empty()
                 && list.ssh_keys.is_empty()
                 && list.others.is_empty()
                 && !has_programs_elsewhere
-                && list.unreadable == 0,
+                && list.reports.is_empty()
+                && list.unreadable + list.unreadable_reports == 0,
+            shown_grants_incomplete: list.shown_grants_incomplete,
         }
     }
 
@@ -231,6 +240,8 @@ impl Secrets {
                 self.others(list, &secret.name, lane, now)
             },
             unreadable: secret.grants.unreadable,
+            on_the_way: secret.told.on_the_way.clone(),
+            edit: self.edit_button(lane, secret, &key),
             keeping: self.keeping(lane, secret),
             delete: self.delete_offer(&key),
             key,
@@ -263,6 +274,7 @@ impl Secrets {
             has_ended: grant.ends_at.is_some_and(|at| at <= now),
             used_at: grant.used_at,
             methods: grant.methods.clone(),
+            covers: grant.covers.clone(),
             sign_in: grant.sign_in,
             program: grant.program.clone(),
             state: self.state(grant, on, now),

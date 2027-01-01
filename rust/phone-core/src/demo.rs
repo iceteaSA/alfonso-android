@@ -58,7 +58,7 @@ impl DemoKeys {
                     .map_or(Answer::Gone, |key| Answer::Key(key.clone()))
             }
             // An approval in a demo needs no check. A real one for something invented would teach the wrong thing.
-            Ask::Check { .. } | Ask::CheckFor(_) | Ask::CheckToRun(_) => {
+            Ask::Check { .. } | Ask::CheckFor(_) | Ask::CheckAdding(_) | Ask::CheckToRun(_) => {
                 Answer::Checked(Checked::NotPossible(NoCheck::Other))
             }
             Ask::SignIn(_) => Answer::SignIn(AndroidAnswer::NotAvailable),
@@ -82,6 +82,12 @@ impl DemoKeys {
 pub(crate) fn is_about_the_account(kind: &Kind) -> bool {
     matches!(
         kind,
-        Kind::Joining(_) | Kind::Leave(_) | Kind::Unpair(_) | Kind::Account(_)
+        Kind::Joining(_)
+            | Kind::Leave(_)
+            | Kind::RemovePhone(_)
+            | Kind::Unpair(_)
+            | Kind::Removing(_)
+            | Kind::Adding(_)
+            | Kind::Account(_)
     )
 }

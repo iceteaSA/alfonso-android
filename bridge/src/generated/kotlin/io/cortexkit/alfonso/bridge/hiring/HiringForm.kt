@@ -61,13 +61,15 @@ enum class Field {
 data class FormPage(
     /** It goes up each time the page has changed. "Hire" names it. */
     val number: Long,
-    /** Where the new Fonso belongs. */
-    val place: Place,
-    /** "On studio". */
-    val computer: ComputerName,
-    /** "In charge of". */
+    /** Where the new Fonso belongs. `null` as long as no project and no head of a workspace is picked. */
+    val place: Place?,
+    /** The workspace, which can be picked before the project. `null` while nothing is picked. */
+    val workspace: InWorkspace?,
+    /** The computer that hires. It comes and goes with the place. */
+    val computer: ComputerName?,
+    /** "What is it in charge of?" */
     val purpose: TextField,
-    /** It has to be there. Not for a workspace head. */
+    /** It has to be there: for everybody who reports to the head of a project. A head finds out itself. */
     val needsPurpose: Boolean,
     /** "Name". */
     val name: TextField,
@@ -92,7 +94,7 @@ data class FormPage(
     val changes: List<Change>,
     /** Whom a workspace head reports to. `null` for a project. */
     val reportsTo: ReportsTo?,
-    /** The runners. */
+    /** The runners. None without a place. */
     val runners: List<RunnerRow>,
     /** The models of the runner. Empty until they're known. */
     val models: List<ModelRow>,
@@ -178,6 +180,15 @@ data class ModelRow(
 
 /** Why "Hire" doesn't work yet. */
 enum class NotYet {
+    /** No project and no head of a workspace is picked. */
+    PlaceMissing,
+
+    /** There is no workspace for the new project yet. */
+    WorkspaceMissing,
+
+    /** A name for the registry contains characters it doesn't accept. */
+    ProjectName,
+
     /** It has no name. */
     NameMissing,
 
@@ -204,4 +215,7 @@ enum class NotYet {
 
     /** A hire of this form is on its way, or its end is on the page. */
     Hiring,
+
+    /** What it is in charge of is longer than the service accepts. */
+    PurposeTooLong,
 }

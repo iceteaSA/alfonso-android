@@ -21,6 +21,9 @@ use super::devices::{fingerprint, is_signed, is_signed_by_device, line_for_own_r
 use super::service::{ACCOUNT, FakeService, State};
 use crate::computer::lock;
 
+const CHALLENGE: &str = "device/removals/self/challenge";
+const REMOVAL: &str = "device/removals/self";
+
 /// A question that a phone may sign to leave the account.
 struct Question {
     phone: String,
@@ -38,9 +41,20 @@ struct Question {
 pub(super) struct Leaving {
     questions: HashMap<String, Question>,
     gone: HashSet<String>,
+    challenges: usize,
+    requests: Vec<Vec<u8>>,
 }
 
 impl Leaving {
+    /// Counts wire attempts even when the script drops them before they can affect the account.
+    pub fn sees(&mut self, asked: &Asked) {
+        match asked.route.as_str() {
+            CHALLENGE => self.challenges += 1,
+            REMOVAL => self.requests.push(asked.body.clone()),
+            _ => {}
+        }
+    }
+
     /// Whether this phone has left the account.
     pub fn is_gone(&self, phone: &str) -> bool {
         self.gone.contains(phone)
@@ -48,6 +62,12 @@ impl Leaving {
 }
 
 impl FakeService {
+    /// The number of self-removal challenge attempts and the signed removal bodies, in order.
+    pub fn own_removal_requests(&self) -> (usize, Vec<Vec<u8>>) {
+        let state = lock(&self.0.state);
+        (state.leaving.challenges, state.leaving.requests.clone())
+    }
+
     /// The phones that have taken themselves off the account.
     pub fn has_left(&self, phone: fed_core::identity::PublicKey) -> bool {
         lock(&self.0.state).leaving.is_gone(&phone.to_hex())
@@ -60,7 +80,7 @@ impl State {
         if self.is_deleted() {
             return Err((403, "account_deleted"));
         }
-        if asked.route == "device/removals/self/challenge" {
+        if asked.route == CHALLENGE {
             self.asks_whoever_leaves(&asked.body)
         } else {
             self.lets_go(&asked.body)
@@ -83,6 +103,9 @@ impl State {
         if wants.account != ACCOUNT || wants.target_roster != "rendezvous" || wants.kind != "revoke"
         {
             return Err(BAD);
+        }
+        if self.is_removed() {
+            return Err(NOT_THERE);
         }
         let phone = wants.target_device_id;
         let signing_key = self.signing_key(&phone).ok_or(NOT_THERE)?;

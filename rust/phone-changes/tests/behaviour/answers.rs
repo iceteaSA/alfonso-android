@@ -105,6 +105,8 @@ const ANSWERS: &[(&str, &str)] = &[
         "agent-dnd-v1/refused-user-dnd-person-route-required.json",
         "refused: person_route_required",
     ),
+    ("agent-dnd-v1/replaced-clear-person.json", "done"),
+    ("agent-dnd-v1/replaced-set-person.json", "done"),
     ("agent-dnd-v1/restart-clear-no-claim.json", "done"),
     ("agent-dnd-v1/restart-clear.json", "done"),
     ("agent-dnd-v1/restart-hold.json", "done"),
@@ -251,6 +253,18 @@ const ANSWERS: &[(&str, &str)] = &[
     ("desktop-operator-v1/ask-persist-answer-typed.json", "done"),
     ("desktop-operator-v1/ask-request-clarification.json", "done"),
     (
+        "desktop-operator-v1/refused-form-own-answer-empty.json",
+        "refused: invalid_answers, pick own_answer_empty",
+    ),
+    (
+        "desktop-operator-v1/refused-form-own-answer-repeated.json",
+        "refused: invalid_answers, pick own_answer_repeated",
+    ),
+    (
+        "desktop-operator-v1/refused-form-own-answer-too-long.json",
+        "refused: invalid_answers, pick own_answer_too_long",
+    ),
+    (
         "desktop-operator-v1/rooms-dismiss-rejected-create.json",
         "gone: done",
     ),
@@ -293,8 +307,8 @@ const ANSWERS: &[(&str, &str)] = &[
         "notice-app-v1/notice-app.json#samples#11",
         "gone: notice.mute_invalid",
     ),
-    ("notice-app-v1/notice-app.json#samples#16", "gone: done"),
-    ("notice-app-v1/notice-app.json#samples#17", "gone: done"),
+    ("notice-app-v1/notice-app.json#samples#18", "gone: done"),
+    ("notice-app-v1/notice-app.json#samples#19", "gone: done"),
     (
         "phone-commands-v4/08-run-flush-stale.json",
         "refused: preview_stale",
@@ -702,6 +716,7 @@ const SEEN: &[(&str, [&str; 2])] = &[
         ["once more", "done"],
     ),
     ("agent-dnd-v1/fleet-person-hold.json", ["once more", "done"]),
+    ("agent-dnd-v1/fleet-replaced.json", ["once more", "done"]),
     (
         "agent-dnd-v1/fleet-restart-clear.json",
         ["once more", "done"],
@@ -803,6 +818,10 @@ const SEEN: &[(&str, [&str; 2])] = &[
     (
         "desktop-operator-v1/ask-get-without-residence.json",
         ["once more", "once more"],
+    ),
+    (
+        "desktop-operator-v1/fleet-status-with-pending-ask-without-residence.json",
+        ["once more", "done"],
     ),
     ("fed-app-reads-v1/ask.get.json", ["once more", "once more"]),
     (
@@ -925,6 +944,10 @@ const SEEN: &[(&str, [&str; 2])] = &[
     ),
     (
         "harness-switch-app-v2/status-aborted-check-stalled.json",
+        ["done: Moves(00000000000000000000000000000001)", "done"],
+    ),
+    (
+        "harness-switch-app-v2/status-aborted-spend-limit.json",
         ["done: Moves(00000000000000000000000000000001)", "done"],
     ),
     (

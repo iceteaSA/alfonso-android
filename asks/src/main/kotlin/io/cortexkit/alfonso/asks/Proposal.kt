@@ -172,6 +172,7 @@ private fun Persona(on: OnQuestionPage, hire: ToHire, head: String?) = Card {
         for (file in files) {
             val why = QuestionWords.cantOpen(file)
             LineInCard(say(QuestionWords.attachment(file)), signOf(file), if (why == null) ({ on.goes(ToQuestion.Opens(on.page.question, file)) }) else null, why?.let { say(it) })
+            ReviewLine(file, on)
         }
         if (files.isEmpty()) Spacer(Modifier.height(12.dp))
     }

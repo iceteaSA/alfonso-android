@@ -1,0 +1,46 @@
+button “Back”  14,38 44x44
+heading “Details”  153.3,50 53x19.7
+    153.3,50 53x19.7 Details
+text “Juniper”  22,92 81.7x30
+    22,92 81.7x30 Juniper
+text “Claude Opus 5.6 · Anthropic”  22,122 172.7x20
+    22,122 172.7x20 Claude Opus 5.6 · Anthropic
+tab “Team”, not chosen  16,154 109.3x44
+    53,168 35.7x16.3 Team
+tab “Setup”, not chosen  125.3,154 109.3x44
+    161.7,168 37x16.3 Setup
+tab “Context”, chosen  234.7,154 109.3x44
+    264.7,168 49.3x16.3 Context
+heading “Context, CONTEXT”  22,220 65.3x18
+    22,220 65.3x18 CONTEXT
+text “Context and Memory Manager starts with the next message.”  32,260 296x40
+    32,260 296x40 in 2 lines Context and Memory Manager starts with the next message.
+text “Waiting to check your spending limits., 36 waiting”  16,326 328x66
+    32,338 219.3x42 in 2 lines Waiting to check your spending limits.
+    263.3,349.3 64.7x19 36 waiting
+text “This chat’s summaries wait because the spending on your other computers couldn’t be checked. / It’s tried again every few minutes.”  32,392 296x84
+    32,392 296x60 in 3 lines This chat’s summaries wait because the spending on your other computers couldn’t be checked.
+    32,456 206.3x20 It’s tried again every few minutes.
+text “Tries again at 2:11 PM”  32,476 139.3x20
+    32,476 139.3x20 Tries again at 2:11 PM
+heading “Cache, CACHE”  22,538 47.3x18
+    22,538 47.3x18 CACHE
+text “94%, Read from cache”  32,578 98.7x63
+    63.3,580 36x25 94%
+    36,605 90.7x34 in 2 lines Read from cache
+text “1, Bust”  130.7,578 98.7x47
+    174.7,580 11x25 1
+    167.3,605 25.7x18 Bust
+text “212, Steps”  229.3,578 98.7x47
+    262.3,580 33x25 212
+    262.3,605 33x18 Steps
+heading “Steps, STEPS”  22,683 42.7x18
+    22,683 42.7x18 STEPS
+text “Stable  2:04 PM, 98% kept, Read 121k · Wrote 2.1k · New 318 · Out 1.2k”  16,709 328x63
+    52,721 101.3x21 Stable  2:04 PM
+    274.3,722.3 53.7x18 98% kept
+    52,742 254x18 Read 121k · Wrote 2.1k · New 318 · Out 1.2k
+text “Bust  1:41 PM, 22% kept, Read 18.4k · Wrote 61k · New 402 · Out 840, Context and Memory Manager rebuilt the history.”  16,772 328x48
+    52,784 83.3x21 Bust  1:41 PM
+    275,785.3 53x18 22% kept
+    52,805 251.3x18 Read 18.4k · Wrote 61k · New 402 · Out 840

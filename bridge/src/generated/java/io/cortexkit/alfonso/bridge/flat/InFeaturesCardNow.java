@@ -30,19 +30,23 @@ public final class InFeaturesCardNow extends Table {
   public int variant() { int o = __offset(4); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesMakingNow making() { return making(new io.cortexkit.alfonso.bridge.flat.InFeaturesMakingNow()); }
   public io.cortexkit.alfonso.bridge.flat.InFeaturesMakingNow making(io.cortexkit.alfonso.bridge.flat.InFeaturesMakingNow obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean makingSame() { int o = __offset(8); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesCardNow(FlatBufferBuilder builder,
       int variant,
-      int makingOffset) {
-    builder.startTable(2);
+      int makingOffset,
+      boolean makingSame) {
+    builder.startTable(3);
     InFeaturesCardNow.addMaking(builder, makingOffset);
+    InFeaturesCardNow.addMakingSame(builder, makingSame);
     InFeaturesCardNow.addVariant(builder, variant);
     return InFeaturesCardNow.endInFeaturesCardNow(builder);
   }
 
-  public static void startInFeaturesCardNow(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startInFeaturesCardNow(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addMaking(FlatBufferBuilder builder, int makingOffset) { builder.addOffset(1, makingOffset, 0); }
+  public static void addMakingSame(FlatBufferBuilder builder, boolean makingSame) { builder.addBoolean(2, makingSame, false); }
   public static int endInFeaturesCardNow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

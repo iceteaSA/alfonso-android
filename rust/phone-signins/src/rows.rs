@@ -76,9 +76,9 @@ impl Seen {
 pub struct Page {
     /// Only groups that have rows, in the order of the page.
     pub groups: Vec<Group>,
-    /// When the oldest list of the computers that answer was read. Only there once that is five minutes ago.
+    /// When the oldest list of the computers that answer was read, on the steady clock. Only there after five minutes.
     pub checked_at: Option<Millis>,
-    /// The page has to be made anew at this moment, because [`checked_at`](Self::checked_at) appears then.
+    /// When to make the page anew on the steady clock, because [`checked_at`](Self::checked_at) appears then.
     pub changes_at: Option<Millis>,
     /// What isn't known, by computer.
     pub notes: Vec<Note>,

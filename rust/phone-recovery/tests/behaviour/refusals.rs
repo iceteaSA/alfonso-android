@@ -129,7 +129,7 @@ fn a_code_that_nobody_knows_is_the_end() {
     let (mut phone, _, _, id, _) = sent(&Passkey::new(1));
     phone.does(Event::Sent(
         id,
-        SendEnd::Refused("something_new".to_owned()),
+        SendEnd::Refused("something_new".to_owned(), None),
     ));
     let end = End::Refused(no("something_new"));
     assert_eq!(phone.stage(), Stage::Over(end));
@@ -137,7 +137,7 @@ fn a_code_that_nobody_knows_is_the_end() {
     let (mut phone, _, _, id, _) = sent(&Passkey::new(1));
     phone.does(Event::Sent(
         id,
-        SendEnd::Refused("module_timeout".to_owned()),
+        SendEnd::Refused("module_timeout".to_owned(), None),
     ));
     assert_eq!(phone.stage(), Stage::Sealing);
     assert!(phone.page().may_exist);

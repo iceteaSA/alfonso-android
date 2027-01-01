@@ -9,8 +9,9 @@
 //! The service is `basal`, and what the person reads as an automation is a *flow* there. Its calls are described in its
 //! repository, in `docs/ops.md`.
 //!
-//! The crate has no connection, clock, thread or file, and no sentences either: what comes out are codes, moments, numbers,
-//! names and [the words of others](TheirWords). There's one [`Automations`] for the whole life of the app.
+//! The crate has no connection, clock, thread or file: what comes out are codes, moments, numbers, names and
+//! [the words of others](TheirWords). The only sentences are those that all apps of Alfonso share. **Which automation stands where, how many
+//! there are of a kind and what a search finds is decided by the crate `automations-page`,** the same for every phone. There's one [`Automations`] for the whole life of the app.
 //!
 //! ```
 //! use phone_automations::*;
@@ -31,15 +32,17 @@
 //!     "flow_id": "tides", "title": "Tide table", "state": "enabled", "owner": "ada", "audience": null,
 //!     "allowed_actions": ["pause"]}]}}"#;
 //! assert_eq!(all.told(*watch, frame, now), None);
-//! let ListChange::Fresh(lines) = all.take().unwrap().lines else { panic!("all lines") };
-//! let Shows::Automation(card, _) = &lines[0].shows else { panic!("a card") };
+//! let reader = Reader { now, zone: Zone::Utc, language: Language::English };
+//! let ListChange::Fresh(lines) = all.take(reader).unwrap().lines else { panic!("all lines") };
+//! // The first line is the heading, "RUNNING".
+//! let Shows::Automation(card, _) = &lines[1].shows else { panic!("a card") };
 //! assert_eq!(card.standing, Standing::Running);
 //!
 //! // A tap on "Pause". The card goes on saying "Running" until the computer has answered.
 //! let key = card.key.clone();
 //! let call = all.press(&key, Action::Pause).unwrap();
 //! assert_eq!((call.operation, &*call.params), ("flow.disable", r#"{"flow_id":"tides"}"#));
-//! let line = |all: &mut Automations| match all.take().unwrap().lines {
+//! let line = |all: &mut Automations| match all.take(reader).unwrap().lines {
 //!     ListChange::Changes(steps) => match &steps[..] {
 //!         [Change::Replace(Line { shows: Shows::Automation(card, _), .. })] => card.clone(),
 //!         other => panic!("one card: {other:?}"),
@@ -50,13 +53,16 @@
 //! assert_eq!((&card.standing, &card.tapped), (&Standing::Running, &Some(Tapped::UnderWay(Action::Pause))));
 //! let done = br#"{"flow_id": "tides", "state": "disabled", "changed": true}"#;
 //! assert_eq!(all.ended(call.id, End::Answer(done), now), None);
-//! assert_eq!(line(&mut all).standing, Standing::Paused { by: None });
+//! let ListChange::Changes(steps) = all.take(reader).unwrap().lines else { panic!("only what has changed") };
+//! assert_eq!(steps.len(), 2, "it isn't on any more, so it has left the page with its heading");
+//! let now_paused = all.sheet(Language::English);
+//! assert!(now_paused.is_none(), "no sheet is open");
 //! ```
 //!
 //! # The rules in short
 //!
 //! - **An automation belongs to its computer.** The same id on two computers is two automations,
-//!   also when both stand in the same group.
+//!   also when both are of one kind.
 //! - **Each row is read by itself.** One that can't be read is counted, and what a row says in a word that this version
 //!   doesn't know is unknown and never guessed.
 //! - **The list of a computer is watched while a page is in front,** and read every 30 seconds where that isn't possible.
@@ -69,7 +75,7 @@
 //! - **After a lost answer the list decides.** If none comes, or it shows the old state, nobody can tell, and another try does
 //!   no harm.
 //! - **Only what the computer allows is offered,** and only while it has a call for it.
-//! - **The filter goes by the word on the card.**
+//! - **Nothing that runs is missing from the first page.** It's in a row or in a number, or the filter hides it.
 //!
 //! # What the caller has to do
 //!
@@ -77,6 +83,7 @@
 //!    [`Automations::set_fonsos`]. For each computer say how it stands: [`Automations::set_reach`].
 //! 2. Say when a page of the automations comes to the front and when it goes, also with the whole app:
 //!    [`Automations::set_shown`]. When the person leaves it: [`Automations::close`].
+//!    Say for which computers the page has the card of a restore review: [`Automations::set_review_cards`].
 //! 3. After each call of any method, and at [`Automations::wake_at`], do what [`Automations::orders`] gives, and then hand
 //!    [`Automations::take`] and [`Automations::sheet`] to the screen.
 //! 4. Bring back every [`Ask`] with [`Automations::heard`], also when nothing has come, every frame of a watch with
@@ -98,11 +105,12 @@
 //!
 //! `json`, `held` and `answer` read what a computer says, `words` and `moments` the texts and times in it. `lane` has one
 //! computer: its list and what is asked for next. `taps` goes from the button to the word of the computer. `cards` makes the
-//! card of one automation, `page` puts the cards in groups, in order and through the search and the filter, and says what has
-//! changed. `sheet` has one automation in full. `automations` holds everything, `rows` is what comes out, and `limits` says
+//! card of one automation, `arrange` tells the shared rules what they have to know of it, and `page` makes the lines of what they
+//! answer and says what has changed. `sheet` has one automation in full. `automations` holds everything, `rows` is what comes out, and `limits` says
 //! how much is taken from outside and how long is waited.
 
 mod answer;
+mod arrange;
 mod automations;
 mod cards;
 mod held;
@@ -117,11 +125,13 @@ mod taps;
 mod words;
 mod work;
 
+pub use alfonso_chat::clock::Zone;
 pub use automations::{
     Ask, AskId, Automations, Call, CallId, Came, Computer, Fonso, InWorkspace, Now, Offers, Order,
     Reach, WatchEnd, WatchId,
 };
 pub use json::Unexpected;
+pub use page::{Reaching, Reader};
 pub use rows::*;
 pub use taps::End;
 #[doc(hidden)]
@@ -131,7 +141,10 @@ pub use work::Work;
 /// Unicode's characters, and one of them can be two units of UTF-16.
 pub const LONGEST_SEARCH: u32 = limits::SEARCH as u32;
 
+/// The words of the shared rules, and the language that they come in.
+pub use sentences::{Language, Sentence};
+
 /// The types of the crates below that the rows are made of.
-pub use phone_merge::{Change, ComputerKey, FonsoId, Keyed, Millis};
+pub use phone_merge::{ApprovalId, Change, ComputerKey, FonsoId, Keyed, Millis};
 /// How a list goes to a screen: whole, or as the steps from the last one.
 pub use phone_views::ListChange;

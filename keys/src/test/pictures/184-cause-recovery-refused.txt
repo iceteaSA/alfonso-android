@@ -1,0 +1,11 @@
+heading “Credential Vault, studio”  16,40.7 282x39
+    64,40.7 115.7x21 Credential Vault
+    83,61.7 36x18 studio
+button “Close”  300,38 44x44
+text “Make a recovery passkey file”  22,106 247.7x25
+    22,106 247.7x25 Make a recovery passkey file
+text “The vault couldn’t get confirmation. / Ask again on studio.”  58,157 255.7x45
+    58,157 255.7x21 The vault couldn’t get confirmation.
+    58,182 126x20 Ask again on studio.
+button “Done”  16,728 328x52
+    161.7,743.7 37x21 Done

@@ -9,10 +9,10 @@ use crate::{rows::ShortList, wire::Unexpected};
 /// The two clocks.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Now {
-    /// A clock that only runs forward, also while the phone sleeps. On Android `CLOCK_BOOTTIME`. When something is read again
-    /// goes by it.
+    /// A clock that only runs forward, also while the phone sleeps. On Android `CLOCK_BOOTTIME`. Readings are scheduled and
+    /// their ages measured on this clock.
     pub steady: Millis,
-    /// The time of day in Unix milliseconds. It can be wrong, and it can jump. How old something is goes by it.
+    /// The time of day in Unix milliseconds, for dates and times reported by computers. It can jump.
     pub real: Millis,
 }
 

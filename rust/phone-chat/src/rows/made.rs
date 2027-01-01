@@ -19,10 +19,11 @@ use chat_outbox::MessageId;
 use phone_display::{Form, Row as Drawn, RowCard};
 use phone_words::{Alone, Around, Growing, Tags, Written, one_line};
 
+use super::account_wait::Timed;
 use super::line::Delete;
 use super::row::{
     Above, Answer, ArrivalOpens, Call, CallState, Changes, File, FileKey, FileOpens, Flow, Letter,
-    Note, Notice, OnRefused, Own, PeerThread, Person, Picture, Question, Remark, Row, Says, Stands,
+    Note, Notice, OnRefused, PeerThread, Person, Picture, Question, Remark, Row, Says, Stands,
     Stretch, Tone, VoiceCall, Who, Words,
 };
 use super::{Line, OwnRow, entry_in, entry_of, text};
@@ -44,13 +45,19 @@ pub(crate) struct Beside<'a> {
     pub peer: Option<&'a PeerThread>,
     /// The list has only the beginning of a message of the person.
     pub is_cut: bool,
-    /// All its words were fetched separately from the list.
-    pub rest_was_read: bool,
+    /// What can be done after the rest of the text has been fetched.
+    pub fetched: Option<Fetched>,
     /// The entry ended without the tool returning a result.
     pub unanswered: bool,
     /// The person can do nothing about a message in it.
     pub is_only_read: bool,
-    pub account_wait: Option<&'a str>,
+    pub account_wait: Option<&'a Timed>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) struct Fetched {
+    pub can_edit: bool,
+    pub can_retry: bool,
 }
 
 /// The words of a row, of which it has one kind at most.
@@ -180,6 +187,20 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
         }
         Line::Sent(row, own) => (row, Some(&**own)),
         Line::Own(row, own) => {
+            let mut shown = own.says.clone();
+            shown.text = typed();
+            shown.account_wait = beside
+                .account_wait
+                .and_then(Timed::watched)
+                .map(str::to_owned);
+            if let Some(Timed::Reset(reset)) = beside.account_wait
+                && let Some(says) = &mut shown.standing.says
+            {
+                let text = says.text.get_or_insert_with(|| says.title.clone());
+                let space = text.language.join_mark(sentences::JoinMark::Sentences);
+                text.pieces
+                    .push(sentences::Piece::Words(format!("{space}{reset}")));
+            }
             return Some(Row {
                 key: own.key.clone(),
                 language: row.language.tag(),
@@ -187,11 +208,7 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
                 above: Above::Apart,
                 under: None,
                 is_stopped: false,
-                says: Says::Own(Box::new(Own {
-                    text: typed(),
-                    account_wait: beside.account_wait.map(str::to_owned),
-                    ..own.says.clone()
-                })),
+                says: Says::Own(Box::new(shown)),
             });
         }
     };
@@ -209,7 +226,13 @@ pub(crate) fn row(line: &Line, long: Long, beside: Beside) -> Option<Row> {
                     user,
                     &row.key,
                     beside,
-                    person(user, own, typed(), row.show_standing, beside.account_wait),
+                    person(
+                        user,
+                        own,
+                        typed(),
+                        row.show_standing,
+                        beside.account_wait.and_then(Timed::watched),
+                    ),
                 )
             }),
             Item::Said(said) => Says::Words(said_words(said, words, true, flow)),
@@ -389,7 +412,7 @@ fn person(
 }
 
 /// The same with what can be done about a message of another device that couldn't be sent. The shared rules say what there is and in which
-/// order. They don't know what this phone lacks: the end of a long text, and the files.
+/// order. This phone can also have the end of a long text from a separate read.
 fn with_offers(user: &User, key: &str, beside: Beside, person: Person) -> Person {
     if beside.is_only_read {
         return person;
@@ -397,7 +420,7 @@ fn with_offers(user: &User, key: &str, beside: Beside, person: Person) -> Person
     let is_cut = beside.is_cut;
     let actions = user.sending.iter().flat_map(|sending| &sending.actions);
     let offers = actions.filter_map(|action| match action.does.as_ref()? {
-        items::Does::TryAgain => (!is_cut && user.files.is_empty()).then_some(OnRefused::SendAgain),
+        items::Does::TryAgain => (!is_cut).then_some(OnRefused::SendAgain),
         items::Does::Edit => (!is_cut).then_some(OnRefused::Edit),
         items::Does::ChooseModel => Some(OnRefused::ChooseModel),
         items::Does::Delete => Some(OnRefused::Delete),
@@ -406,12 +429,13 @@ fn with_offers(user: &User, key: &str, beside: Beside, person: Person) -> Person
     let mut offers: Vec<_> = offers.collect();
     // The shared renderer sees only the prefix in the entry. Once the rest has been read,
     // Android can offer the actions that keep the words, if the message can be taken back.
-    if beside.rest_was_read
-        && !offers.contains(&OnRefused::Edit)
+    if let Some(fetched) = beside.fetched
         && let Some(before) = offers.iter().position(|offer| *offer == OnRefused::Delete)
     {
-        offers.insert(before, OnRefused::Edit);
-        if user.files.is_empty() {
+        if fetched.can_edit && !offers.contains(&OnRefused::Edit) {
+            offers.insert(before, OnRefused::Edit);
+        }
+        if fetched.can_retry && !offers.contains(&OnRefused::SendAgain) {
             offers.insert(0, OnRefused::SendAgain);
         }
     }
@@ -580,6 +604,7 @@ fn who(party: &Party, language: sentences::Language) -> Who {
     match party {
         Party::Alfonso { name, id } => Who::Fonso(name.clone(), id.clone()),
         Party::Worker { kind } => Who::Worker(kind.clone()),
+        Party::Mark(items::Mark::Mail, _) => Who::Mail,
         Party::Mark(mark, name) => Who::Other(mark.name(language), name.clone()),
     }
 }
@@ -603,7 +628,20 @@ fn letter(
         to: arrival.to.as_ref().map(|party| who(party, language)),
         subject: arrival.subject.clone(),
         lead: arrival.lead.clone(),
-        words: written(&arrival.text, around),
+        words: if matches!(arrival.from, Party::Mark(items::Mark::Mail, _)) {
+            // An address can contain Markdown punctuation. Never parse it as a link.
+            Written {
+                blocks: vec![phone_words::Numbered {
+                    number: 1,
+                    block: phone_words::Block::Paragraph(phone_words::StyledText::plain(
+                        &arrival.text,
+                    )),
+                }],
+                of: None,
+            }
+        } else {
+            written(&arrival.text, around)
+        },
         time: arrival.time.clone(),
         urgent: arrival.urgent,
         ended: arrival.ended.as_ref().map(remark),

@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.words
 
+import io.cortexkit.alfonso.bridge.CallConsent
 import io.cortexkit.alfonso.bridge.CallPage
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.causes.Trouble
@@ -89,6 +90,21 @@ object CallWords {
 
     fun muteButton(isMuted: Boolean): Sentence = say(if (isMuted) R.string.call_unmute else R.string.call_mute)
     fun mutedNote(isMuted: Boolean): Sentence? = if (isMuted) say(R.string.call_muted) else null
+
+    // ---- The question before the first call with a provider ----
+
+    /** It names the provider that the computer has chosen for this call. Whoever changes what the notice says changes the number of its text in `consent.rs` of phone-core, too. */
+    fun consentTitle(notice: CallConsent): Sentence = say(R.string.call_goes_title, calledProvider(notice.provider))
+
+    /** The paragraphs, each with its sentences. */
+    fun consentBody(notice: CallConsent): List<List<Sentence>> {
+        val provider = calledProvider(notice.provider)
+        val updates = if (notice.getsUpdates) say(R.string.call_shares_updates, provider) else null
+        return listOf(listOf(say(R.string.call_shares_voice, provider)), listOfNotNull(say(R.string.call_shares_more), updates), listOf(say(R.string.call_shares_kept)))
+    }
+
+    fun consentNotNow(): Sentence = say(R.string.call_consent_not_now)
+    fun consentAgree(): Sentence = say(R.string.call_consent_agree)
 
     // ---- Camera ----
 

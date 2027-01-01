@@ -110,6 +110,9 @@ impl ShortType {
             "text/plain" => return Self::Text,
             "image/jpeg" => return Self::Named("JPEG".into()),
             "video/quicktime" => return Self::Named("MOV".into()),
+            // "MP4" would read as a video, and nobody calls the other one "MPEG".
+            "audio/mp4" => return Self::Named("M4A".into()),
+            "audio/mpeg" => return Self::Named("MP3".into()),
             _ => {}
         }
         let is_short = |word: &&str| {
@@ -166,6 +169,9 @@ mod tests {
             (Some("image/svg+xml"), "a.svg", Kind::Picture, named("SVG")),
             (Some("image/svg+xml"), "a", Kind::Picture, ShortType::Image),
             (Some("video/quicktime"), "a.mp4", Kind::Video, named("MOV")),
+            (Some("audio/mp4"), "a", Kind::Other, named("M4A")),
+            (Some("audio/mpeg"), "a", Kind::Other, named("MP3")),
+            (Some("audio/ogg"), "a", Kind::Other, named("OGG")),
             (Some("video/x-matroska"), "a", Kind::Video, ShortType::Video),
             (Some("application/pdf"), "a.txt", Kind::Pdf, named("PDF")),
             (

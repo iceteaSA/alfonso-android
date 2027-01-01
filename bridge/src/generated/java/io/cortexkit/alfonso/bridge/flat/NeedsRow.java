@@ -41,25 +41,27 @@ public final class NeedsRow extends Table {
   public io.cortexkit.alfonso.bridge.flat.Words words(io.cortexkit.alfonso.bridge.flat.Words obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsGlanceWords approvalWords() { return approvalWords(new io.cortexkit.alfonso.bridge.flat.InApprovalwordsGlanceWords()); }
   public io.cortexkit.alfonso.bridge.flat.InApprovalwordsGlanceWords approvalWords(io.cortexkit.alfonso.bridge.flat.InApprovalwordsGlanceWords obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean stops() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean hardToUndo() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String draft() { int o = __offset(22); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer draftAsByteBuffer() { return __vector_as_bytebuffer(22, 1); }
-  public ByteBuffer draftInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 22, 1); }
-  public boolean kept() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean hasAskedAt() { return 0 != __offset(26); }
-  public long askedAt() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public boolean hasDecidesAt() { return 0 != __offset(28); }
-  public long decidesAt() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public boolean hasEndsAt() { return 0 != __offset(30); }
-  public long endsAt() { int o = __offset(30); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public boolean ended() { int o = __offset(32); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence reviewNews() { return reviewNews(new io.cortexkit.alfonso.bridge.flat.InSentencesSentence()); }
+  public io.cortexkit.alfonso.bridge.flat.InSentencesSentence reviewNews(io.cortexkit.alfonso.bridge.flat.InSentencesSentence obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean stops() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean hardToUndo() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String draft() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer draftAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer draftInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public boolean kept() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean hasAskedAt() { return 0 != __offset(28); }
+  public long askedAt() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean hasDecidesAt() { return 0 != __offset(30); }
+  public long decidesAt() { int o = __offset(30); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean hasEndsAt() { return 0 != __offset(32); }
+  public long endsAt() { int o = __offset(32); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean ended() { int o = __offset(34); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.ComputerName computerName() { return computerName(new io.cortexkit.alfonso.bridge.flat.ComputerName()); }
-  public io.cortexkit.alfonso.bridge.flat.ComputerName computerName(io.cortexkit.alfonso.bridge.flat.ComputerName obj) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.ComputerName computerName(io.cortexkit.alfonso.bridge.flat.ComputerName obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.Reach reach() { return reach(new io.cortexkit.alfonso.bridge.flat.Reach()); }
-  public io.cortexkit.alfonso.bridge.flat.Reach reach(io.cortexkit.alfonso.bridge.flat.Reach obj) { int o = __offset(36); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean readable() { int o = __offset(38); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean moving() { int o = __offset(40); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.Reach reach(io.cortexkit.alfonso.bridge.flat.Reach obj) { int o = __offset(38); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean readable() { int o = __offset(40); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean moving() { int o = __offset(42); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createNeedsRow(FlatBufferBuilder builder,
       int keyOffset,
@@ -69,6 +71,7 @@ public final class NeedsRow extends Table {
       boolean byWorker,
       int wordsOffset,
       int approvalWordsOffset,
+      int reviewNewsOffset,
       boolean stops,
       boolean hardToUndo,
       int draftOffset,
@@ -81,7 +84,7 @@ public final class NeedsRow extends Table {
       int reachOffset,
       boolean readable,
       boolean moving) {
-    builder.startTable(19);
+    builder.startTable(20);
     NeedsRow.addEndsAt(builder, endsAt);
     NeedsRow.addDecidesAt(builder, decidesAt);
     NeedsRow.addAskedAt(builder, askedAt);
@@ -89,6 +92,7 @@ public final class NeedsRow extends Table {
     NeedsRow.addReach(builder, reachOffset);
     NeedsRow.addComputerName(builder, computerNameOffset);
     NeedsRow.addDraft(builder, draftOffset);
+    NeedsRow.addReviewNews(builder, reviewNewsOffset);
     NeedsRow.addApprovalWords(builder, approvalWordsOffset);
     NeedsRow.addWords(builder, wordsOffset);
     NeedsRow.addFonso(builder, fonsoOffset);
@@ -104,7 +108,7 @@ public final class NeedsRow extends Table {
     return NeedsRow.endNeedsRow(builder);
   }
 
-  public static void startNeedsRow(FlatBufferBuilder builder) { builder.startTable(19); }
+  public static void startNeedsRow(FlatBufferBuilder builder) { builder.startTable(20); }
   public static void addKey(FlatBufferBuilder builder, int keyOffset) { builder.addOffset(0, keyOffset, 0); }
   public static void addComputer(FlatBufferBuilder builder, int computerOffset) { builder.addOffset(1, computerOffset, 0); }
   public static void addAnswerTo(FlatBufferBuilder builder, long answerTo) { builder.addLong(2, answerTo, 0L); }
@@ -112,24 +116,25 @@ public final class NeedsRow extends Table {
   public static void addByWorker(FlatBufferBuilder builder, boolean byWorker) { builder.addBoolean(4, byWorker, false); }
   public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(5, wordsOffset, 0); }
   public static void addApprovalWords(FlatBufferBuilder builder, int approvalWordsOffset) { builder.addOffset(6, approvalWordsOffset, 0); }
-  public static void addStops(FlatBufferBuilder builder, boolean stops) { builder.addBoolean(7, stops, false); }
-  public static void addHardToUndo(FlatBufferBuilder builder, boolean hardToUndo) { builder.addBoolean(8, hardToUndo, false); }
-  public static void addDraft(FlatBufferBuilder builder, int draftOffset) { builder.addOffset(9, draftOffset, 0); }
-  public static void addKept(FlatBufferBuilder builder, boolean kept) { builder.addBoolean(10, kept, false); }
-  public static void addAskedAt(FlatBufferBuilder builder, long askedAt) { builder.addLong(11, askedAt, 0L); }
-  public static void addDecidesAt(FlatBufferBuilder builder, long decidesAt) { builder.addLong(12, decidesAt, 0L); }
-  public static void addEndsAt(FlatBufferBuilder builder, long endsAt) { builder.addLong(13, endsAt, 0L); }
-  public static void addEnded(FlatBufferBuilder builder, boolean ended) { builder.addBoolean(14, ended, false); }
-  public static void addComputerName(FlatBufferBuilder builder, int computerNameOffset) { builder.addOffset(15, computerNameOffset, 0); }
-  public static void addReach(FlatBufferBuilder builder, int reachOffset) { builder.addOffset(16, reachOffset, 0); }
-  public static void addReadable(FlatBufferBuilder builder, boolean readable) { builder.addBoolean(17, readable, false); }
-  public static void addMoving(FlatBufferBuilder builder, boolean moving) { builder.addBoolean(18, moving, false); }
+  public static void addReviewNews(FlatBufferBuilder builder, int reviewNewsOffset) { builder.addOffset(7, reviewNewsOffset, 0); }
+  public static void addStops(FlatBufferBuilder builder, boolean stops) { builder.addBoolean(8, stops, false); }
+  public static void addHardToUndo(FlatBufferBuilder builder, boolean hardToUndo) { builder.addBoolean(9, hardToUndo, false); }
+  public static void addDraft(FlatBufferBuilder builder, int draftOffset) { builder.addOffset(10, draftOffset, 0); }
+  public static void addKept(FlatBufferBuilder builder, boolean kept) { builder.addBoolean(11, kept, false); }
+  public static void addAskedAt(FlatBufferBuilder builder, long askedAt) { builder.addLong(12, askedAt, 0L); }
+  public static void addDecidesAt(FlatBufferBuilder builder, long decidesAt) { builder.addLong(13, decidesAt, 0L); }
+  public static void addEndsAt(FlatBufferBuilder builder, long endsAt) { builder.addLong(14, endsAt, 0L); }
+  public static void addEnded(FlatBufferBuilder builder, boolean ended) { builder.addBoolean(15, ended, false); }
+  public static void addComputerName(FlatBufferBuilder builder, int computerNameOffset) { builder.addOffset(16, computerNameOffset, 0); }
+  public static void addReach(FlatBufferBuilder builder, int reachOffset) { builder.addOffset(17, reachOffset, 0); }
+  public static void addReadable(FlatBufferBuilder builder, boolean readable) { builder.addBoolean(18, readable, false); }
+  public static void addMoving(FlatBufferBuilder builder, boolean moving) { builder.addBoolean(19, moving, false); }
   public static int endNeedsRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // key
     builder.required(o, 6);  // computer
     builder.required(o, 14);  // words
-    builder.required(o, 36);  // reach
+    builder.required(o, 38);  // reach
     return o;
   }
 

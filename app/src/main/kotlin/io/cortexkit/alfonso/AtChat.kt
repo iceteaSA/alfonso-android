@@ -16,15 +16,14 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.cortexkit.alfonso.bridge.CallNumber
 import io.cortexkit.alfonso.bridge.ChatPage
+import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.Core
 import io.cortexkit.alfonso.bridge.End
 import io.cortexkit.alfonso.bridge.Field
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.Kind
 import io.cortexkit.alfonso.bridge.LinkIn
-import io.cortexkit.alfonso.bridge.OnCall
 import io.cortexkit.alfonso.bridge.OnChat
 import io.cortexkit.alfonso.bridge.OnMessage
 import io.cortexkit.alfonso.bridge.OnSearch
@@ -32,6 +31,7 @@ import io.cortexkit.alfonso.bridge.OpenDocument
 import io.cortexkit.alfonso.bridge.PageInput
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.RoomId
+import io.cortexkit.alfonso.bridge.chat.AdmissionPage
 import io.cortexkit.alfonso.bridge.chat.ArrivalOpens
 import io.cortexkit.alfonso.bridge.chat.Row
 import io.cortexkit.alfonso.bridge.chat.Says
@@ -41,9 +41,8 @@ import io.cortexkit.alfonso.bridge.features.OpenThread
 import io.cortexkit.alfonso.bridge.notes.Document as Notable
 import io.cortexkit.alfonso.bridge.OpenNotes
 import io.cortexkit.alfonso.bridge.outbox.MessageId
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.Why
 import io.cortexkit.alfonso.bridge.words.Target
+import io.cortexkit.alfonso.chat.AdmissionNote
 import io.cortexkit.alfonso.chat.AroundChat
 import io.cortexkit.alfonso.chat.ChatAtMessage
 import io.cortexkit.alfonso.chat.ChatScreen
@@ -67,7 +66,6 @@ import io.cortexkit.alfonso.words.Sentence
 import io.cortexkit.alfonso.words.TapWords
 import io.cortexkit.alfonso.writing.To
 import io.cortexkit.alfonso.writing.Written
-import java.util.UUID
 
 // Where the pages of chat/ meet the core, the navigator and the message bar.
 
@@ -92,16 +90,12 @@ private fun chatWith(fonso: FonsoId, core: Core, navigator: Navigator): OneChat 
     if (isCopied) Said(say(R.string.copied)) { isCopied = false }
 
     val row = home?.rows?.find { it.fonso == fonso }
-    val paired = facts?.facts?.computers
-    val computers = remember(paired) { paired.orEmpty().associate { it.key to it.name } }
     val waiting = bell?.facts?.let { it.approvals + it.questions + it.account + it.features } ?: 0
     val face = row?.face?.shown() ?: FaceOf(null)
-    val modelName: (String, String) -> String? = remember(core) {
-        { provider, model -> core.pages.setup.value?.page?.models?.find { it.id == "$provider/$model" }?.name }
-    }
-    val around = AroundChat(fonso, row?.name, face, row?.computer, remember(computers) { computers::get }, home?.facts?.offline == true, waiting, places.looksFor, row?.on, modelName)
+    val around = AroundChat(fonso, row?.name, face, row?.computer, waiting, places.looksFor, row?.on)
     val canBeCalled = calls?.facts?.canBeCalled?.contains(fonso) == true
-    val offered = OfferedInChat(calls = canBeCalled, quotes = true, takesBackWaiting = true)
+    val reports = sendsReport(core)
+    val offered = OfferedInChat(calls = canBeCalled, quotes = true, takesBackWaiting = true, reports = reports != null)
 
     fun now() = core.pages.chat.value?.takeIf { places.isOf(it, fonso) }
     val does: (OnChatPage) -> Unit = remember(core, fonso, places) {
@@ -124,12 +118,12 @@ private fun chatWith(fonso: FonsoId, core: Core, navigator: Navigator): OneChat 
             }
         }
     }
-    val goes: (ToChat) -> Unit = remember(core, fonso, navigator, activity) {
+    val goes: (ToChat) -> Unit = remember(core, fonso, navigator, activity, reports) {
         { to ->
             when (to) {
                 ToChat.Bell -> navigator.open(Sheet.Bell)
                 ToChat.Search -> now()?.let { navigator.open(Destination.SearchInChat(fonso, it.number)) }
-                ToChat.Call -> UUID.randomUUID().let { core.command(Kind.Call(CallNumber(it.mostSignificantBits, it.leastSignificantBits), OnCall.Begin(fonso))) }
+                ToChat.Call -> app.screens.callPlace.begins(fonso)
                 ToChat.Models -> {
                     // The panel stands below the chat itself, and this can be a message that was found.
                     navigator.show(Pane.Chat)
@@ -137,6 +131,7 @@ private fun chatWith(fonso: FonsoId, core: Core, navigator: Navigator): OneChat 
                     navigator.open(Sheet.Creature)
                 }
                 is ToChat.Copy -> isCopied = activity.copies(to.text)
+                is ToChat.Report -> if (reports != null) app.reports.begins(to.words, reports)
                 is ToChat.File -> now()?.let { navigator.open(Destination.Document(OpenDocument.InChat(it.number, to.file))) }
                 is ToChat.Whole -> now()?.let { navigator.open(Destination.Document(OpenDocument.Whole(it.number, to.row, to.all))) }
                 is ToChat.Changes -> now()?.chat?.let { chat ->
@@ -174,7 +169,7 @@ private fun chatWith(fonso: FonsoId, core: Core, navigator: Navigator): OneChat 
 internal fun isGivenTwice(rows: List<Row>, id: MessageId, what: OnMessage): Boolean = when (what) {
     OnMessage.Edit, OnMessage.Delete -> rows.any { row ->
         when (val says = row.says) {
-            is Says.Own -> says.own.id == id && says.own.state is State.Taken
+            is Says.Own -> says.own.id == id && says.own.takeBackFirst
             is Says.Person -> says.person.id == id
             else -> false
         }
@@ -189,7 +184,7 @@ private fun TakesBackAgain(core: Core, page: ChatPage?) {
     LaunchedEffect(page) {
         for (row in page?.rows.orEmpty().takeLast(MESSAGES_AT_END)) {
             val own = (row.says as? Says.Own)?.own ?: continue
-            if ((own.state as? State.Stopped)?.why == Why.TakenBack && own.takingBack == null && own.offers.edit && asked.add(own.id.text)) core.command(Kind.OnMessage(own.id, OnMessage.Edit))
+            if (own.finishEdit && asked.add(own.id.text)) core.command(Kind.OnMessage(own.id, OnMessage.Edit))
         }
     }
 }
@@ -212,6 +207,11 @@ private fun follows(target: Target, page: ChatPage, fonso: FonsoId, navigator: N
 }
 
 /** The chat beside the board, with its message bar. @param menu the button of the home page's menu. */
+internal fun admissionDestination(page: AdmissionPage): Destination = when (page) {
+    is AdmissionPage.Folders -> Destination.Folders(ComputerKey(page.computer))
+    AdmissionPage.Computers -> Destination.Computers
+}
+
 @Composable
 internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: OpenPages, menu: @Composable () -> Unit) {
     val app = LocalActivity.current?.application as? AlfonsoApplication ?: return
@@ -219,12 +219,20 @@ internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: Open
     val home by core.pages.home.collectAsStateWithLifecycle()
     val on = home?.rows?.find { it.fonso == fonso }?.on
     val troubleActions = rememberCauseActions(navigator)
+    val outboxActions = rememberOutboxActions(navigator)
     val facts = chat.page?.batch?.facts
     val written = Written(
         Field.Fonso(fonso), on, To.AFonso(chat.around.name, chat.around.face, chat.around.computer), chat = chat.page?.number, stops = facts?.stops, thinks = facts?.thinks == true,
     )
     val onNewest: (Boolean) -> Unit = remember(app, fonso) { { app.screens.readsNewest(fonso, it) } }
-    val wake: (@Composable () -> Unit)? = if (facts?.stillAsleep == true) ({ WakeInChat(chat.around, core, navigator, open) }) else null
+    val admission = facts?.admission
+    val note: (@Composable () -> Unit)? = if (admission == null && facts?.stillAsleep != true) null else ({
+        if (admission != null) AdmissionNote(admission) { target ->
+            val current = core.pages.chat.value
+            if (current?.number == chat.page?.number && current?.batch?.facts?.admission == admission) navigator.open(admissionDestination(target))
+        }
+        if (facts?.stillAsleep == true) WakeInChat(chat.around, core, navigator, open)
+    })
     val isDesk = LocalWindowLayout.current is WindowLayout.Desk
     val shown = remember(app, fonso, chat.page, isDesk) { app.screens.chats.shown(fonso, chat.page, keepsPrevious = isDesk) }
     val details = if (isDesk) ({ navigator.showDetails(fonso) }) else null
@@ -239,11 +247,11 @@ internal fun AtChat(fonso: FonsoId, core: Core, navigator: Navigator, open: Open
     }
     if (isDesk) DisposableEffect(app, fonso) { onDispose { app.screens.chatFocus(fonso, false) } }
     Box(Modifier.fillMaxSize().then(touches)) {
-        WithBarOf(fonso, written, core, navigator, open, note = wake, onCursor = { if (isDesk) app.screens.chatFocus(fonso, it) }) { covered ->
+        WithBarOf(fonso, written, core, navigator, open, note = note, onCursor = { if (isDesk) app.screens.chatFocus(fonso, it) }) { covered ->
             ChatProgramsPlace(fonso, chat.page, core, open, navigator) { programs ->
                 ChatScreen(shown, chat.around, chat.offered, chat.remark, covered, app.screens.chats.pictures, chat.does, chat.goes,
                     onNewest = onNewest, onDetails = details, retainedPlace = reading, isLive = chat.page != null, programs = programs,
-                    troubleActions = troubleActions, start = menu)
+                    troubleActions = troubleActions, outboxActions = outboxActions, start = menu)
             }
         }
     }
@@ -286,13 +294,14 @@ internal fun AtFound(page: Destination.FoundInChat, core: Core, navigator: Navig
     val app = LocalActivity.current?.application as? AlfonsoApplication ?: return
     val chat = chatWith(page.fonso, core, navigator)
     val troubleActions = rememberCauseActions(navigator)
+    val outboxActions = rememberOutboxActions(navigator)
     ChatProgramsPlace(page.fonso, chat.page, core, open, navigator, at = page) { programs ->
         ChatAtMessage(
             remember(chat.page) { chat.page?.shown() }, chat.around, chat.offered, app.screens.chats.pictures, chat.does, chat.goes, onBack = { navigator.back() },
             onNewest = {
                 chat.does(OnChatPage.Chat(OnChat.ToEnd))
                 navigator.show(Pane.Chat)
-            }, programs = programs, troubleActions = troubleActions,
+            }, programs = programs, troubleActions = troubleActions, outboxActions = outboxActions,
         )
     }
 }

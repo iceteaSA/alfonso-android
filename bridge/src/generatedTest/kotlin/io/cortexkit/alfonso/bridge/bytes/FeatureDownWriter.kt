@@ -174,6 +174,7 @@ internal class FeatureDownWriter(private val all: DownWriter, to: FlatBufferBuil
         val project = from.project?.let { text(it) } ?: 0
         val projectId = from.projectId?.let { text(it) } ?: 0
         val row = from.row?.let { all.wire.fleetRow(it) } ?: 0
+        val pause = from.pause?.let { all.views.pauseWords(it) } ?: 0
         val nextModel = from.nextModel?.let { nextModel(it) } ?: 0
         FlatFonso.startFonso(to)
         FlatFonso.addId(to, id)
@@ -187,6 +188,7 @@ internal class FeatureDownWriter(private val all: DownWriter, to: FlatBufferBuil
         FlatFonso.addProjectId(to, projectId)
         FlatFonso.addLeads(to, from.leads)
         FlatFonso.addRow(to, row)
+        FlatFonso.addPause(to, pause)
         FlatFonso.addNextModel(to, nextModel)
         return FlatFonso.endFonso(to)
     }

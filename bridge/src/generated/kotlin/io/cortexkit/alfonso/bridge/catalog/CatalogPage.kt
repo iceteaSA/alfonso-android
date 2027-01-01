@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-catalog/src/page.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-catalog/src/page.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.catalog
 
 import io.cortexkit.alfonso.bridge.FonsoId
@@ -33,6 +33,10 @@ data class Row(
     val id: PackageId,
     /** Its kind. */
     val kind: Kind,
+    /** For grouping plugins only. A missing or unfamiliar category belongs under Other. */
+    val category: String?,
+    /** The public listing says the plugin learns its tools from its server. */
+    val toolsFromServer: Boolean,
     /** The SHA-256 of its picture, in small hexadecimal digits. Without one the kind has a sign. */
     val picture: String?,
     /** What it's called. */
@@ -104,6 +108,11 @@ data class List(
     val switch: Switch?,
     /** There is surely nothing: everything was read a moment ago, and as a whole. */
     val isSurelyEmpty: Boolean,
+    /**
+     * Only a complete, unsearched Plugins page can give totals. The controls on the screen may already have changed
+     * while the rows of an earlier search are arriving.
+     */
+    val canCountPlugins: Boolean,
 )
 
 /** How the public list stands. */

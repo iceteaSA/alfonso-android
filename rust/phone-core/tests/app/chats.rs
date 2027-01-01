@@ -6,7 +6,7 @@ use std::time::Instant;
 
 use phone_chat::fakes::{BEGAN, Chat, ToAWish};
 use phone_chat::{Aim, Change, Edge, Goal, Level, Looking, Says, Shows, Window};
-use phone_core::chat_outbox::{MessageId, State, TakingBack, Why};
+use phone_core::chat_outbox::{Command, MessageId, State, TakingBack, Why};
 use phone_core::{
     Away, CommandId, End, Error, Field, Kind, NotRun, OnChat, OnMessage, OnQuestion, OpenChat,
     OpenPage, Refused, Report, Stage, Unarrived, Unsent, View, WritingField,
@@ -15,10 +15,19 @@ use serde_json::json;
 
 use crate::changing::Manner;
 use crate::support::{HOUR, MINUTE, Random, SECOND, cases};
+use crate::truth::key_of;
 use crate::world::World;
 
 /// The person has the app open. So many Fonsos are on the first computer, each with a chat of a few words.
 pub fn talking(computers: usize, fonsos: usize, case: u64) -> (World, Vec<String>) {
+    let (mut world, ids) = about_to_talk(computers, fonsos, case);
+    world.open();
+    world.run(10 * SECOND);
+    (world, ids)
+}
+
+/// The same before the person opens the app, for a phone that has already kept something.
+pub fn about_to_talk(computers: usize, fonsos: usize, case: u64) -> (World, Vec<String>) {
     let mut world = World::new(computers, case);
     world.change_truth(|truth| {
         for _ in 0..fonsos {
@@ -35,8 +44,6 @@ pub fn talking(computers: usize, fonsos: usize, case: u64) -> (World, Vec<String
             chat.rest();
         });
     }
-    world.open();
-    world.run(10 * SECOND);
     (world, ids)
 }
 
@@ -44,6 +51,325 @@ pub fn ends_and_opens(world: &mut World) {
     world.end_core();
     world.go_front_unopened();
     world.open();
+}
+
+#[test]
+fn a_foreign_refused_photo_cannot_be_retried_as_only_its_caption() {
+    for reason in ["account_limit_exhausted", "provider_not_signed_in"] {
+        let (mut world, ids) = talking(1, 1, 53);
+        let ada = &ids[0];
+        let previous = MessageId::new("foreign-photo");
+        world.in_the_chat(ada, |chat| {
+            chat.takes(&json!({"clientMessageId":"foreign-photo", "text":"Look at this",
+                "parts":[{"type":"file", "filename":"photo.jpg", "mime":"image/jpeg", "byteCount":677,
+                           "sha256":"ab".repeat(32), "partIndex":1}]}));
+            assert!(chat.gives_up_because(json!({"reason":"error","runnerCode":reason})));
+        });
+        world.opens_the_chat(ada);
+        world.run(SECOND);
+        let check = |world: &World| {
+            let rows = &world.screens.chat.as_ref().unwrap().rows;
+            let person = rows
+                .iter()
+                .find_map(|row| match &row.says {
+                    Says::Person(person) if person.id.as_ref() == Some(&previous) => Some(person),
+                    _ => None,
+                })
+                .expect("original foreign refusal still visible");
+            assert!(!person.offers.contains(&phone_chat::OnRefused::SendAgain));
+        };
+        check(&world);
+        let counts = |world: &World| {
+            [
+                "session.enqueue_user_message",
+                "session.retry_unsent",
+                "session.chat_take_back",
+            ]
+            .map(|op| world.tally.operations.get(op).copied().unwrap_or_default())
+        };
+        let before = counts(&world);
+        // Force a stale button press even though the row didn't offer one.
+        let press = world.command(Kind::OnMessage(previous.clone(), OnMessage::SendAgain));
+        world.run(5 * SECOND);
+        assert_eq!(counts(&world), before);
+        assert!(matches!(
+            world.screens.ends.get(&press),
+            Some(End::Refused(Refused::NotNow))
+        ));
+        check(&world);
+    }
+}
+
+/// A person can have two keys of one provider, and only the name says whose limit to raise. The vault of the computer knows it.
+#[test]
+fn a_chat_paused_at_the_limit_of_a_sign_in_names_it_once_the_vault_has_said_the_name() {
+    const ID: &str = "apikey:openai:second";
+    let (mut world, ids) = talking(1, 1, 97);
+    let ada = ids[0].as_str();
+    let resets_at = world.real() + HOUR;
+    world.in_the_chat(ada, |chat| {
+        let run = json!({
+            "runId": "r1", "state": "paused", "reason": "spend_limit",
+            "spendLimit": {
+                "scope": "sign_in", "id": ID, "period": "day", "limitNanos": 1_000_000_000,
+                "spentNanos": 1_000_000_000, "resetsAtMs": resets_at,
+            },
+        });
+        chat.says.insert("lastRun".into(), run);
+    });
+    world.opens_the_chat(ada);
+    world.run(2 * SECOND);
+    let line = |world: &World| {
+        let page = world.screens.chat.as_ref().expect("the page");
+        let mut said = page.rows.iter().filter_map(|row| match &row.says {
+            Says::Note(note) => Some(note.text.clone()),
+            _ => None,
+        });
+        let line = said.find(|text| text.starts_with("Paused: "));
+        let line = line.expect("it says so");
+        assert!(!line.contains("apikey"), "{line}");
+        line
+    };
+    let nameless = "Paused: the Fonso’s sign-in reached its $1.00 daily spending limit.";
+    assert!(line(&world).starts_with(nameless), "{}", line(&world));
+
+    let key = json!({
+        "id": ID, "incarnation": "fixture", "kind": "api_key", "name": "OpenAI", "label": "Second key", "status": {"state": "ok"},
+    });
+    (world.truth.asked.names).insert("connectors.list", json!({ "rows": [key] }));
+    let session = world.living_session(0).expect("it answers");
+    let offers = phone_core::Announced {
+        offers: phone_feature::Offers::new([("claustrum", "connectors.list")], true),
+        ..Default::default()
+    };
+    world.report(Report::Offers(session, offers));
+    world.run(2 * SECOND);
+    let named = "Paused: the sign-in “Second key” reached its $1.00 daily spending limit.";
+    assert!(line(&world).starts_with(named), "{}", line(&world));
+    assert_eq!(world.truth.asked.vault_lists_read, 1);
+
+    // It's known now, also for the next time that the chat is opened.
+    world.show(View::Home);
+    world.run(SECOND);
+    world.opens_the_chat(ada);
+    world.run(2 * SECOND);
+    assert!(line(&world).starts_with(named), "{}", line(&world));
+    assert_eq!(world.truth.asked.vault_lists_read, 1);
+}
+
+#[test]
+fn a_foreign_retry_preserves_every_attachment_in_order_with_or_without_a_caption() {
+    for (text, code) in [
+        ("", "account_limit_exhausted"),
+        ("Compare these.", "model_unknown"),
+    ] {
+        let (mut world, ids) = talking(1, 1, 61);
+        let ada = &ids[0];
+        let files = ["ab", "cd"].map(|pair| {
+            json!({
+                "type":"file", "filename":format!("{pair}.jpg"), "mime":"image/jpeg",
+                "byteCount":677, "sha256":pair.repeat(32)
+            })
+        });
+        world.in_the_chat(ada, |chat| {
+            chat.takes(&json!({"clientMessageId":"tablet", "text":text, "parts":files}));
+            assert!(chat.gives_up_because(json!({"reason":"error","runnerCode":code})));
+        });
+        world.opens_the_chat(ada);
+        world.run(SECOND);
+        retry_offered(&mut world, ada);
+        types(&mut world, ada, "Keep this draft");
+        let entry = MessageId::new("tablet");
+        let row = world
+            .screens
+            .chat
+            .as_ref()
+            .unwrap()
+            .rows
+            .iter()
+            .find_map(|row| match &row.says {
+                Says::Person(person) if person.id.as_ref() == Some(&entry) => Some(person),
+                _ => None,
+            })
+            .unwrap();
+        assert_eq!(row.files.len(), 2);
+        assert!(
+            row.offers.contains(&phone_chat::OnRefused::SendAgain),
+            "{code}: {row:?}"
+        );
+        let press = world.does_with_own(&entry, OnMessage::SendAgain);
+        world.run(10 * SECOND);
+        assert_eq!(end(&world, press), Some(&End::Done));
+        assert_eq!(reads_the_field(&mut world, ada), "Keep this draft");
+        world.in_the_chat(ada, |chat| {
+            let [accepted] = chat.sends.waiting.as_slice() else {
+                panic!("expected one replacement")
+            };
+            assert_ne!(accepted.id, "tablet");
+            assert_eq!(accepted.text, text);
+            assert_eq!(accepted.parts, files);
+        });
+        for (operation, expected) in [
+            ("session.retry_unsent", 1),
+            ("session.enqueue_user_message", 0),
+            ("session.chat_take_back", 0),
+            ("session.media_read", 0),
+        ] {
+            assert_eq!(
+                world
+                    .tally
+                    .operations
+                    .get(operation)
+                    .copied()
+                    .unwrap_or_default(),
+                expected,
+                "{operation}"
+            );
+        }
+    }
+}
+
+#[test]
+fn guarded_retry_uses_the_current_catalog_and_sends_when_storage_is_the_last_event() {
+    use phone_core::{Announced, SessionId};
+    use phone_feature::Offers;
+
+    let (mut world, ids) = talking(1, 1, 53);
+    let ada = &ids[0];
+    let at = world.truth.fonsos[ada].at;
+    let session = world.living_session(at).expect("session");
+    let previous = "quota-from-another-device";
+    let words = "  The original text.\n";
+    world.in_the_chat(ada, |chat| {
+        chat.says.insert("sender".into(), json!({"retryUnsent": true, "takeBack": true}));
+        chat.says.insert("model".into(), json!({"provider": "sample", "model": "green", "variant": "high", "defaultVariant": "low"}));
+        chat.says.insert("serviceTier".into(), json!("fast"));
+        chat.takes(&json!({"clientMessageId": previous, "text": words}));
+        assert!(chat.gives_up_because(json!({"reason": "error", "runnerCode": "account_limit_exhausted"})));
+    });
+    world.opens_the_chat(ada);
+    world.run(SECOND);
+
+    let announce = |world: &mut World, session, both: bool| {
+        let operations = ["session.enqueue_user_message", "session.retry_unsent"];
+        world.report(Report::Offers(
+            session,
+            Announced {
+                offers: Offers::new(
+                    operations
+                        .into_iter()
+                        .skip(usize::from(!both))
+                        .map(|op| ("occipital", op)),
+                    true,
+                ),
+                ..Announced::default()
+            },
+        ));
+        world.run(SECOND);
+    };
+    let presses = |world: &mut World| {
+        let command = world.command(Kind::OnMessage(
+            MessageId::new(previous),
+            OnMessage::SendAgain,
+        ));
+        world.run(SECOND);
+        command
+    };
+    let total =
+        |world: &World, op: &str| world.tally.operations.get(op).copied().unwrap_or_default();
+    let ordinary_sends = total(&world, "session.enqueue_user_message");
+    let ordinary_cleanups = total(&world, "session.chat_take_back");
+    for (catalog_session, both) in [(SessionId(session.0 + 1_000), true), (session, false)] {
+        announce(&mut world, catalog_session, both);
+        presses(&mut world);
+        assert_eq!(total(&world, "session.retry_unsent"), 0);
+        assert_eq!(
+            total(&world, "session.enqueue_user_message"),
+            ordinary_sends
+        );
+        assert_eq!(total(&world, "session.chat_take_back"), ordinary_cleanups);
+    }
+
+    announce(&mut world, session, true);
+    announce(&mut world, session, false);
+    presses(&mut world);
+    assert_eq!(total(&world, "session.retry_unsent"), 0);
+
+    announce(&mut world, session, true);
+    for offered in [false, true] {
+        world.in_the_chat(ada, |chat| {
+            chat.says.insert(
+                "sender".into(),
+                json!({"retryUnsent": offered, "takeBack": true}),
+            );
+        });
+        world.run(SECOND);
+        if !offered {
+            presses(&mut world);
+            assert_eq!(total(&world, "session.retry_unsent"), 0);
+        }
+    }
+    assert_eq!(
+        total(&world, "session.retry_unsent"),
+        0,
+        "an offer alone never sends"
+    );
+    let rows = &world.screens.chat.as_ref().unwrap().rows;
+    let person = rows
+        .iter()
+        .find_map(|row| match &row.says {
+            Says::Person(person) if person.id.as_ref() == Some(&MessageId::new(previous)) => {
+                Some(person)
+            }
+            _ => None,
+        })
+        .expect("the foreign refusal is visible");
+    assert!(person.offers.contains(&phone_chat::OnRefused::SendAgain));
+    world.manners.insert(at, Manner::Late(10 * SECOND));
+    let press = presses(&mut world);
+    assert_eq!(
+        total(&world, "session.retry_unsent"),
+        1,
+        "press ended with {:?}",
+        world.screens.ends.get(&press)
+    );
+    let (&number, retry) = world
+        .flying
+        .iter()
+        .find(|(_, request)| request.call.operation == "session.retry_unsent")
+        .unwrap();
+    let retry: serde_json::Value = serde_json::from_str(&retry.call.params).unwrap();
+    assert_eq!(retry["previousClientMessageId"], previous);
+    let params = retry.as_object().unwrap();
+    assert_eq!(params.len(), 4);
+    assert!(retry["session"].is_string() && retry["harness"].is_string());
+    assert!(!params.contains_key("model") && !params.contains_key("text"));
+    assert!(!params.contains_key("parts"));
+    assert_ne!(retry["clientMessageId"].as_str().unwrap(), previous);
+
+    let before = world.talks.asked.len();
+    world.change_ends(
+        number,
+        phone_core::ChangeEnd::Ran(phone_core::phone_changes::Answer::Refused {
+            code: "retry_claimed".into(),
+            detail: None,
+            message: None,
+        }),
+        0,
+    );
+    world.run(SECOND);
+    assert!(
+        world.talks.asked[before..]
+            .iter()
+            .any(|(_, op)| *op == "session.chat_read"),
+        "a lost claim asks about the two ids"
+    );
+    assert_eq!(total(&world, "session.retry_unsent"), 1);
+    assert_eq!(
+        total(&world, "session.enqueue_user_message"),
+        ordinary_sends
+    );
+    assert_eq!(total(&world, "session.chat_take_back"), ordinary_cleanups);
 }
 
 #[test]
@@ -71,6 +397,161 @@ fn chat_levels_are_kept_by_fonso_and_rows_say_when_they_happened() {
     assert_eq!(level(&world), Level::Conversation);
     opens(&mut world, &ids[0]);
     assert_eq!(level(&world), Level::Work);
+}
+
+#[test]
+fn admission_with_no_session_is_newer_than_an_old_deletion() {
+    use crate::truth::Doing;
+    use phone_core::Standing;
+    let recorded: serde_json::Value = serde_json::from_slice(include_bytes!(
+        "../../../phone-wire/fixtures/not-confirmed-here-0111/samples.json"
+    ))
+    .unwrap();
+    let row = &recorded["fleet-chat-missing"]["reply"]["result"]["agents"][0];
+    assert_eq!(row["releasedHere"]["reason"], "deleted");
+    assert_eq!(row.get("residence"), Some(&serde_json::Value::Null));
+    for already_open in [true, false] {
+        let (mut world, ids) = talking(1, 1, 1);
+        let ada = ids[0].as_str();
+        if already_open {
+            world.opens_the_chat(ada);
+            world.run(2 * SECOND);
+        }
+        world.change_truth(|truth| {
+            let fonso = truth.fonsos.get_mut(ada).unwrap();
+            fonso.doing = Doing::NotRunning;
+            fonso.released_here = Some(row["releasedHere"].clone());
+            fonso.status = Some(row["status"].clone());
+        });
+        world.run(3 * SECOND);
+        assert_eq!(
+            world.screens.home.rows[0].standing,
+            Standing::Admission { temporary: false }
+        );
+        if !already_open {
+            world.opens_the_chat(ada);
+            world.run(2 * SECOND);
+        }
+        let facts = &world.screens.chat.as_ref().unwrap().facts;
+        assert!(matches!(
+            facts.admission.as_deref(),
+            Some(phone_chat::Admission::Explained { opens: None, .. })
+        ));
+        if already_open {
+            assert_eq!(world.lines(), ["w1", "w2"]);
+        }
+        world.change_truth(|truth| truth.fonsos.get_mut(ada).unwrap().status = None);
+        world.run(3 * SECOND);
+        assert!(
+            world
+                .screens
+                .chat
+                .as_ref()
+                .unwrap()
+                .facts
+                .admission
+                .is_none()
+        );
+        assert!(matches!(
+            world.screens.home.rows[0].standing,
+            Standing::NotRunning { .. }
+        ));
+    }
+}
+
+#[test]
+fn admission_changes_without_reopening_the_chat_or_replacing_older_messages() {
+    use phone_chat::AdmissionPage;
+    use phone_core::Standing;
+    let (mut world, ids) = talking(1, 1, 1);
+    let ada = ids[0].as_str();
+    world.opens_the_chat(ada);
+    world.run(2 * SECOND);
+    let change = |world: &mut World, status| {
+        world.change_truth(|truth| truth.fonsos.get_mut(ada).unwrap().status = status);
+        world.run(3 * SECOND);
+        assert_eq!(world.lines(), ["w1", "w2"]);
+        world.screens.chat.as_ref().unwrap().facts.admission.clone()
+    };
+    let recorded: serde_json::Value = serde_json::from_slice(include_bytes!(
+        "../../../phone-wire/fixtures/not-confirmed-here-0111/samples.json"
+    ))
+    .unwrap();
+    let status = |case: &str| {
+        recorded[format!("fleet-{case}")]["reply"]["result"]["agents"][0]["status"].clone()
+    };
+    for (reason, temporary, opens) in [
+        ("computer_replaced", false, Some(AdmissionPage::Computers)),
+        ("residence_pending", true, None),
+        ("replacement_summary_pending", true, None),
+        ("restored_chat_pending", true, None),
+        ("restored_chat_missing", false, None),
+        (
+            "folder_not_approved",
+            true,
+            Some(AdmissionPage::Folders {
+                computer: world.screens.home.rows[0]
+                    .on
+                    .as_ref()
+                    .unwrap()
+                    .as_str()
+                    .to_owned(),
+            }),
+        ),
+    ] {
+        let mut held = status(if temporary {
+            "residence-pending"
+        } else {
+            "computer-replaced"
+        });
+        held["code"] = json!(reason);
+        held["causes"][0]["values"]["reason"] = json!(reason);
+        held["text"] = json!("Not the words on the screen");
+        let shown = change(&mut world, Some(held)).unwrap_or_else(|| panic!("{reason}"));
+        let phone_chat::Admission::Explained {
+            opens: destination,
+            says,
+            help,
+        } = &*shown
+        else {
+            panic!("{reason}")
+        };
+        assert_eq!(destination, &opens, "{reason}");
+        assert_ne!(says, help);
+        assert_eq!(
+            world.screens.home.rows[0].standing,
+            Standing::Admission { temporary }
+        );
+    }
+    for (state, temporary) in [("waiting", true), ("failed", false)] {
+        let held = json!({"code":"from_a_newer_computer","state":state,"text":"Do not show this.",
+            "causes":[{"code":"fonso_admission_wait","group":"other","values":{"reason":"from_a_newer_computer"}}]});
+        assert_eq!(
+            change(&mut world, Some(held)).as_deref(),
+            Some(&phone_chat::Admission::Status { temporary })
+        );
+        assert_eq!(
+            world.screens.home.rows[0].standing,
+            Standing::Admission { temporary }
+        );
+    }
+    assert!(change(&mut world, None).is_none());
+    assert!(!matches!(
+        world.screens.home.rows[0].standing,
+        Standing::Admission { .. }
+    ));
+    for causes in [
+        json!([{"code":"hire_folder_not_approved","group":"other","values":{"reason":"folder_not_approved"}}]),
+        json!(null),
+        json!([{"code":"fonso_admission_wait","group":"other","values":{"reason":"computer_replaced"}}]),
+    ] {
+        let held = json!({"code":"folder_not_approved","state":"waiting","text":"Still starting", "causes": causes});
+        assert!(change(&mut world, Some(held)).is_none());
+        assert!(matches!(
+            world.screens.home.rows[0].standing,
+            Standing::Held { .. }
+        ));
+    }
 }
 
 #[test]
@@ -209,6 +690,7 @@ fn a_chat_opens_and_a_reply_flows_in() {
 
 #[test]
 fn a_message_stands_there_from_the_tap_to_its_place_in_the_chat() {
+    use phone_feature::causes::outbox::MessageLook;
     let (mut world, ids) = talking(1, 1, 2);
     let ada = ids[0].as_str();
     world.opens_the_chat(ada);
@@ -220,14 +702,14 @@ fn a_message_stands_there_from_the_tap_to_its_place_in_the_chat() {
     let state = |world: &World| {
         let page = world.screens.chat.as_ref().expect("the page");
         let mut own = page.rows.iter().filter_map(|row| match &row.says {
-            Says::Own(own) => Some(own.state.clone()),
+            Says::Own(own) => Some(own.standing.stands),
             _ => None,
         });
         own.next()
     };
-    assert_eq!(state(&world), Some(State::OnItsWay));
+    assert_eq!(state(&world), Some(MessageLook::OnItsWay));
     world.run(SECOND);
-    assert_eq!(state(&world), Some(State::Taken { awaits: None }));
+    assert_eq!(state(&world), Some(MessageLook::Taken));
     let before = world.screens.chat.as_ref().expect("the page").batches.len();
     world.in_the_chat(ada, Chat::takes_the_next);
     world.run(SECOND);
@@ -283,8 +765,7 @@ fn a_refused_message_that_is_deleted_goes_from_its_computer_as_a_change() {
     }
 }
 
-#[test]
-fn stopped_messages_follow_a_switch_and_the_photo_is_brought_anew() {
+fn refused_photo() -> (World, String, MessageId, String, serde_json::Value) {
     let (mut world, ids) = talking(1, 1, 27);
     let ada = ids[0].as_str();
     world.writes_with(ada);
@@ -295,7 +776,9 @@ fn stopped_messages_follow_a_switch_and_the_photo_is_brought_anew() {
     let refused = world.sends(0, "Look at the garden.".into(), vec![photo]);
     world.run(10 * SECOND);
     let (old_harness, old_part) = world.in_the_chat(ada, |chat| {
-        assert!(chat.gives_up());
+        assert!(
+            chat.gives_up_because(json!({"reason":"error","runnerCode":"account_limit_exhausted"}))
+        );
         let queued = chat
             .sends
             .waiting
@@ -305,6 +788,41 @@ fn stopped_messages_follow_a_switch_and_the_photo_is_brought_anew() {
         (chat.key.0.clone(), queued.parts[0].clone())
     });
     world.run(3 * SECOND);
+    (world, ada.to_owned(), refused, old_harness, old_part)
+}
+
+#[test]
+fn the_original_chat_retries_a_refused_photo_without_a_new_upload() {
+    let (mut world, ada, refused, _, old_part) = refused_photo();
+    retry_offered(&mut world, &ada);
+    let began = world.tally.operations["upload.begin"];
+    let press = world.does_with_own(&refused, OnMessage::SendAgain);
+    world.run(30 * SECOND);
+    assert_eq!(end(&world, press), Some(&End::Done));
+    assert_eq!(world.tally.operations["upload.begin"], began);
+    assert_eq!(world.tally.operations["session.retry_unsent"], 1);
+    assert!(
+        !world
+            .tally
+            .operations
+            .contains_key("session.chat_take_back")
+    );
+    world.in_the_chat(&ada, |chat| {
+        assert!(chat.sends.taken_back.contains(refused.as_str()));
+        let [sent] = chat.sends.waiting.as_slice() else {
+            panic!("expected one replacement")
+        };
+        assert_eq!(sent.text, "Look at the garden.");
+        assert_eq!(old_part["attachment_id"], "up1");
+        assert_eq!(sent.parts, [old_part]);
+        assert_ne!(sent.id, refused.as_str());
+    });
+}
+
+#[test]
+fn a_switched_chat_cannot_retry_a_photo_refused_by_another_program() {
+    let (mut world, ada, refused, old_harness, old_part) = refused_photo();
+    let ada = ada.as_str();
     world.says(ada);
     world.run(4 * SECOND);
     world.in_the_chat(ada, |chat| assert!(chat.loses_sight()));
@@ -340,39 +858,41 @@ fn stopped_messages_follow_a_switch_and_the_photo_is_brought_anew() {
     });
     assert_ne!(old_harness, new_harness);
     let own = world.core().messages_of(&ada.into());
-    for (id, message) in [(&refused, "Look at the garden."), (&unknown, "")] {
+    // A copy in the new chat does not transfer the right to retry the original upload.
+    for (id, message, harness) in [
+        (&refused, "Look at the garden.", &old_harness),
+        (&unknown, "", &new_harness),
+    ] {
         let ours = &own.iter().find(|it| it.message.id == *id).unwrap().message;
         assert!(ours.text.starts_with(message));
-        assert_eq!(ours.went_to.as_ref().unwrap().harness, new_harness);
+        assert_eq!(&ours.went_to.as_ref().unwrap().harness, harness);
     }
 
     world.does_with_own(&unknown, OnMessage::Delete);
     world.run(10 * SECOND);
-    let began = world.tally.operations["upload.begin"];
-    world.does_with_own(&refused, OnMessage::SendAgain);
+    retry_offered(&mut world, ada);
+    let counts = |world: &World| {
+        [
+            "upload.begin",
+            "session.retry_unsent",
+            "session.enqueue_user_message",
+            "session.chat_take_back",
+        ]
+        .map(|op| world.tally.operations.get(op).copied().unwrap_or_default())
+    };
+    let before = counts(&world);
+    let press = world.does_with_own(&refused, OnMessage::SendAgain);
     world.run(30 * SECOND);
-    assert_eq!(world.tally.operations["upload.begin"], began + 1);
+    assert_eq!(end(&world, press), Some(&End::Refused(Refused::NotNow)));
+    assert_eq!(counts(&world), before);
     world.in_the_chat(ada, |chat| {
         assert!(chat.sends.taken_back.contains(unknown.as_str()));
-        assert!(chat.sends.taken_back.contains(refused.as_str()));
+        assert!(!chat.sends.taken_back.contains(refused.as_str()));
         assert_eq!(chat.sends.waiting.len(), 1);
         let sent = &chat.sends.waiting[0];
-        // Whether the new chat takes the photo beside the words or as a file in its project is for its computer to say. It's
-        // the new upload in both cases, because nobody there knows the old one.
-        let rest = sent.text.strip_prefix("Look at the garden.").unwrap();
-        if let Some(path) = rest.strip_prefix("\n\nUploaded file: ") {
-            assert!(
-                path.starts_with("/project-") && path.ends_with("/up2"),
-                "{path}"
-            );
-            assert!(sent.parts.is_empty());
-        } else {
-            assert_eq!(rest, "");
-            assert_eq!(sent.parts.len(), 1);
-            assert_eq!(sent.parts[0]["attachment_id"], "up2");
-        }
-        assert_eq!(old_part["attachment_id"], "up1");
-        assert_ne!(sent.id, refused.as_str());
+        assert_eq!(sent.text, "Look at the garden.");
+        assert_eq!(sent.parts, [old_part]);
+        assert_eq!(sent.id, refused.as_str());
     });
 }
 
@@ -1205,37 +1725,26 @@ pub fn something(world: &mut World, ids: &[String]) {
 
 /// What has come up in a world, so that one in which nothing happens proves nothing.
 fn looks_around(world: &mut World, seen: &mut BTreeSet<&'static str>) {
+    use phone_feature::causes::outbox::MessageLook;
     let Some(fonso) = world.chat_on_the_screen().filter(|_| world.has_a_core()) else {
         return;
     };
     let Some(page) = world.screens.chat.as_ref() else {
         return;
     };
-    let waits_at = |kind: &dyn Fn(&State) -> bool| {
+    let waits_at = |kind| {
         page.rows
             .iter()
-            .any(|row| matches!(&row.says, Says::Own(own) if kind(&own.state)))
+            .any(|row| matches!(&row.says, Says::Own(own) if kind == own.standing.stands))
     };
     let has_arrived = page.batches.iter().flat_map(|batch| &batch.changes).any(
         |change| matches!(change, Change::Replace { row } if matches!(row.says, Says::Person(_))),
     );
     for (what, is_so) in [
-        (
-            "a message on its way",
-            waits_at(&|state| matches!(state, State::OnItsWay)),
-        ),
-        (
-            "a message that waits",
-            waits_at(&|state| matches!(state, State::Waiting { .. })),
-        ),
-        (
-            "a message that was taken",
-            waits_at(&|state| matches!(state, State::Taken { .. })),
-        ),
-        (
-            "a message that has stopped",
-            waits_at(&|state| matches!(state, State::Stopped { .. })),
-        ),
+        ("a message on its way", waits_at(MessageLook::OnItsWay)),
+        ("a message that waits", waits_at(MessageLook::Waiting)),
+        ("a message that was taken", waits_at(MessageLook::Taken)),
+        ("a message that has stopped", waits_at(MessageLook::Stopped)),
         (
             "a message that is being taken back",
             page.rows
@@ -1244,9 +1753,9 @@ fn looks_around(world: &mut World, seen: &mut BTreeSet<&'static str>) {
         ),
         (
             "a message that was taken back",
-            waits_at(
-                &|state| matches!(state, State::Stopped { why, .. } if *why == Why::TakenBack),
-            ),
+            page.rows
+                .iter()
+                .any(|row| matches!(&row.says, Says::Own(own) if own.finish_edit)),
         ),
         (
             "words that are in the field again",
@@ -1460,6 +1969,145 @@ fn an_open_chat_says_that_its_computer_does_not_know_this_phone_any_more() {
     assert_eq!(shows(&world), Shows::Chat);
 }
 
+/// The chat says that its computer is being brought back from a backup when that computer has said so, in either of its two ways. A service
+/// that just isn't there says nothing of a backup, and the phone doesn't ask once more to find out.
+#[test]
+fn a_chat_says_that_its_computer_is_being_brought_back_only_when_that_computer_says_so() {
+    use phone_chat::{Why, refused};
+    let bringing = "Bringing computer 0 back. You can go on writing when it\u{2019}s done.";
+    let restoring = || Why::Restoring(bringing.into());
+    let mut calls = BTreeSet::new();
+    for (code, detail, why) in [
+        (
+            "fed_target_unavailable",
+            Some(json!({"host_reason": "restoring", "host_refusal": "target_unavailable"})),
+            restoring(),
+        ),
+        (
+            "target_unavailable",
+            Some(json!({"reason": "restoring", "expected_back": false})),
+            restoring(),
+        ),
+        ("fed_target_unavailable", None, Why::Unreachable),
+        (
+            "fed_target_unavailable",
+            Some(json!({"host_refusal": "target_unavailable"})),
+            Why::Unreachable,
+        ),
+        ("target_unavailable", None, Why::Failed),
+    ] {
+        let (mut world, ids) = talking(1, 1, 12);
+        let ada = ids[0].as_str();
+        world.opens_the_chat(ada);
+        world.run(2 * SECOND);
+        let facts = |world: &World| {
+            let page = world.screens.chat.as_ref().expect("the page");
+            (page.facts.shows.clone(), page.facts.trouble.clone())
+        };
+        assert_eq!(facts(&world), (Shows::Chat, None));
+        world.in_the_chat(ada, |chat| {
+            chat.is_closed = Some(refused(code, "Written for the log.", detail.clone()));
+        });
+        world.break_session(0, 0);
+        world.run(20 * MINUTE);
+        let case = format!("{code} {detail:?}");
+        assert_eq!(facts(&world), (Shows::Trouble(why), None), "{case}");
+        assert_eq!(world.lines(), ["w1", "w2"], "what was read stays: {case}");
+        calls.insert(format!("{:?}", world.talks.computers[&0].calls));
+        world.in_the_chat(ada, |chat| chat.is_closed = None);
+        world.run(2 * MINUTE);
+        assert_eq!(facts(&world), (Shows::Chat, None), "{case}");
+    }
+    assert_eq!(calls.len(), 1, "no refusal costs a call: {calls:?}");
+}
+
+/// The message waits for as long as the restore takes, and the mark beside it and its card say so with the shared words. When the same
+/// computer and the same chat are back, it goes there once.
+#[test]
+fn a_message_waits_in_its_chat_until_the_computer_is_brought_back_and_arrives_there_once() {
+    use phone_feature::causes::outbox::MessageLook;
+    type Standing = (MessageLook, Option<(String, Option<String>)>, Vec<Command>);
+    let standing = |world: &World| -> Standing {
+        let page = world.screens.chat.as_ref().expect("the page");
+        let mut own = page.rows.iter().filter_map(|row| match &row.says {
+            Says::Own(own) => Some(own),
+            _ => None,
+        });
+        let row = own.next().expect("the message");
+        assert!(own.next().is_none(), "it stands there once");
+        // It has the mark beside it, and nothing below it.
+        assert!(!row.shows_wait_strip && !row.shows_wait_summary && row.shows_state);
+        let its = &row.standing;
+        let says = its.says.as_ref().map(|says| {
+            let text = says.text.as_ref().map(sentences::text);
+            (sentences::text(&says.title), text)
+        });
+        let buttons = its.buttons.iter().map(|(command, _)| *command);
+        (its.stands, says, buttons.collect())
+    };
+    let waits_for = |title: &str, text: &str| -> Standing {
+        let says = Some((title.to_owned(), Some(text.to_owned())));
+        let can = vec![Command::TryNow, Command::Edit, Command::Delete];
+        (MessageLook::Waiting, says, can)
+    };
+    let is_brought_back = waits_for(
+        "computer 0 is being brought back from a backup",
+        "Your message goes out when that\u{2019}s done.",
+    );
+    for refusal in [
+        Manner::DoesNotRun(NotRun::Restoring),
+        Manner::RefusesWith(
+            "target_unavailable",
+            r#"{"reason":"restoring","expected_back":true}"#,
+        ),
+    ] {
+        let (mut world, ids) = talking(2, 1, 14);
+        let ada = ids[0].as_str();
+        world.opens_the_chat(ada);
+        world.run(2 * SECOND);
+        world.manners.insert(0, refusal);
+        world.says(ada);
+        world.run(0);
+        let id = world.core().messages_of(&ada.into())[0].message.id.clone();
+        // Other refusals end after ten minutes.
+        for passed in [10 * SECOND, 11 * MINUTE, 5 * HOUR] {
+            world.run(passed);
+            assert_eq!(standing(&world), is_brought_back, "{refusal:?}");
+        }
+        assert!(world.writer.enqueue_handoffs.len() > 1, "it goes on trying");
+
+        // Without a network the phone can't hear that word, and the message waits for the connection like any other.
+        world.lose_network();
+        world.run(MINUTE);
+        let offline = waits_for(
+            "No internet connection",
+            "This phone is offline. The message sends when you\u{2019}re back online.",
+        );
+        assert_eq!(standing(&world), offline, "{refusal:?}");
+        world.change_network(0);
+        world.run(2 * MINUTE);
+        assert_eq!(standing(&world), is_brought_back, "{refusal:?}");
+
+        let home = world.talks.homes[ada].clone();
+        world.is_well();
+        world.run(5 * MINUTE);
+        assert_eq!(world.talks.homes[ada], home, "the same chat");
+        let message = world.core().messages_of(&ada.into())[0].message.clone();
+        assert_eq!(message.id, id);
+        assert!(matches!(message.state, State::Taken { .. }), "{message:?}");
+        let went_to = message.went_to.expect("it has arrived");
+        assert_eq!(went_to.computer.as_str(), key_of(0));
+        assert_eq!((went_to.harness, went_to.session), home.1);
+        let tries = &world.writer.enqueue_handoffs;
+        assert!(tries.iter().all(|(its, _)| its == id.as_str()), "{tries:?}");
+        assert_eq!(world.chat_of(ada).sends.waiting.len(), 1, "it's there once");
+        world.in_the_chat(ada, Chat::takes_the_next);
+        world.run(2 * SECOND);
+        assert_eq!(world.lines(), ["w1", "w2", "w3"]);
+        assert!(world.core().messages_of(&ada.into()).is_empty());
+    }
+}
+
 /// The program that runs the chat is off. The page says so after ten seconds, and it doesn't take the person's message along: that one
 /// was given up meanwhile, and they can send it again.
 #[test]
@@ -1493,8 +2141,16 @@ fn a_chat_says_that_its_program_is_off_and_a_message_can_be_sent_again() {
     assert_eq!(world.lines(), ["w1", "w2", "w3"]);
     let message = world.core().messages_of(&ada.into())[0].message.clone();
     assert!(matches!(message.state, State::Stopped { .. }));
-    assert!(message.offers.send_again);
+    assert!(!message.offers.send_again);
     world.in_the_chat(ada, Chat::turns_on);
+    retry_offered(&mut world, ada);
+    world.run(2 * MINUTE);
+    assert!(
+        world.core().messages_of(&ada.into())[0]
+            .message
+            .offers
+            .send_again
+    );
     world.does_with_own(&message.id, OnMessage::SendAgain);
     world.run(2 * MINUTE);
     assert_eq!(shows(&world), Shows::Chat);
@@ -1559,18 +2215,63 @@ fn a_refused_message_of_another_device_is_edited_like_one_of_this_phone() {
     world.in_the_chat(&ada, |chat| assert!(chat.sends.waiting.is_empty()));
 }
 
-/// The app ends while the computer is asked. What was wanted goes on, and the message is there once in the end.
+fn retry_offered(world: &mut World, ada: &str) {
+    let session = world.living_session(world.truth.fonsos[ada].at).unwrap();
+    world.in_the_chat(ada, |chat| {
+        chat.says.insert(
+            "sender".into(),
+            json!({"retryUnsent":true, "takeBack":true}),
+        );
+        chat.says.insert(
+            "model".into(),
+            json!({"provider":"sample", "model":"green"}),
+        );
+    });
+    world.report(Report::Offers(
+        session,
+        phone_core::Announced {
+            offers: phone_feature::Offers::new(
+                [
+                    ("occipital", "session.enqueue_user_message"),
+                    ("occipital", "session.retry_unsent"),
+                ],
+                true,
+            ),
+            ..Default::default()
+        },
+    ));
+    world.run(SECOND);
+}
+
+/// A restart during the request must not turn it into a second message.
 #[test]
 fn a_refused_message_of_another_device_is_sent_again_also_after_the_end_of_the_app() {
     for ends in [false, true] {
         let (mut world, ada, message) = refused_elsewhere(32);
+        retry_offered(&mut world, &ada);
         world.delay = 2 * SECOND;
         let again = world.does_with_own(&message, OnMessage::SendAgain);
         world.run(SECOND);
-        let what = own(&mut world, &ada).message.taking_back;
-        assert_eq!(what, Some(TakingBack::SendAgain));
+        assert!(world.core().messages_of(&ada.as_str().into()).is_empty());
+        assert_eq!(world.lines(), ["w1", "w2", "w3"]);
+        let last = world.screens.chat.as_ref().unwrap().rows.last().unwrap();
+        assert!(
+            matches!(&last.says, Says::Person(person) if person.offers.is_empty()),
+            "{last:?}"
+        );
+        let duplicate = world.does_with_own(&message, OnMessage::SendAgain);
+        world.run(SECOND / 4);
+        assert_eq!(end(&world, duplicate), Some(&End::Refused(Refused::NotNow)));
+        assert_eq!(
+            end(&world, again),
+            None,
+            "the first press still awaits its own answer"
+        );
         if ends {
             ends_and_opens(&mut world);
+            world.run(10 * SECOND);
+            world.opens_the_chat(&ada);
+            retry_offered(&mut world, &ada);
         }
         world.run(MINUTE);
         if !ends {
@@ -1587,6 +2288,17 @@ fn a_refused_message_of_another_device_is_sent_again_also_after_the_end_of_the_a
             assert_ne!(waiting[0].id, "tablet");
         });
         assert_eq!(reads_the_field(&mut world, &ada), "");
+        for operation in ["session.enqueue_user_message", "session.chat_take_back"] {
+            assert_eq!(
+                world
+                    .tally
+                    .operations
+                    .get(operation)
+                    .copied()
+                    .unwrap_or_default(),
+                0
+            );
+        }
     }
 }
 
@@ -1599,9 +2311,17 @@ fn when_its_computer_is_away_a_refused_message_of_another_device_stays_and_the_p
             .insert(0, Manner::DoesNotRun(NotRun::NotReady));
         let command = world.does_with_own(&message, what);
         world.run(20 * SECOND);
-        assert_eq!(end(&world, command), None);
+        if what == OnMessage::Edit {
+            assert_eq!(end(&world, command), None);
+        } else {
+            assert_eq!(end(&world, command), Some(&End::Refused(Refused::NotNow)));
+        }
         world.run(20 * SECOND);
-        let not_now = End::Refused(Refused::NotTakenBack);
+        let not_now = End::Refused(if what == OnMessage::Edit {
+            Refused::NotTakenBack
+        } else {
+            Refused::NotNow
+        });
         assert_eq!(end(&world, command), Some(&not_now));
         assert_eq!(world.lines(), ["w1", "w2", "w3"]);
         assert!(world.core().messages_of(&ada.as_str().into()).is_empty());

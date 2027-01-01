@@ -1,8 +1,8 @@
 //! The account's notices about new devices, and their receipts.
 
-use phone_core::{Order, Report};
+use phone_core::{AddingReport, Order, Report};
 use phone_devices::{Action, Event};
-use phone_net::fakes::{Instead, ServiceSeen, Waiting};
+use phone_net::fakes::{ACCOUNT, Instead, ServiceSeen, Waiting};
 use phone_net::{AccountLine, Line, Receipt};
 use serde_json::json;
 
@@ -324,4 +324,73 @@ fn the_devices_of_the_account_are_told_when_they_have_changed() {
     let loft = Device::new(computer.key(), "loft");
     scene.service.changes(loft);
     assert_eq!(names(&scene), ["a phone", "loft"]);
+}
+
+/// What the service has recorded of an addition and of its end, without the number that each connection counts anew.
+fn recorded_additions() -> Vec<serde_json::Value> {
+    let recorded = include_str!("../../fixtures/add-computer-v1/notices.json");
+    let recorded: serde_json::Value = serde_json::from_str(recorded).unwrap();
+    let frames = recorded["frames"].as_array().unwrap().iter();
+    frames
+        .map(|frame| {
+            let frame: serde_json::Value =
+                serde_json::from_str(frame["frame"].as_str().unwrap()).unwrap();
+            let mut payload = frame["payload"].clone();
+            payload.as_object_mut().unwrap().remove("server_seq");
+            payload
+        })
+        .collect()
+}
+
+fn additions_marked(scene: &Scene) -> i64 {
+    let kept = scene.phone.store.noticed_additions(ACCOUNT).unwrap();
+    assert!(kept.additions.is_empty(), "nothing is taken from a frame");
+    kept.marks - kept.answered
+}
+
+/// The receipt says "stored", and the service never says it again after that. So the mark is on the storage before.
+#[test]
+fn each_recorded_frame_of_an_addition_leaves_a_mark_and_then_gets_its_receipt() {
+    let mut scene = Scene::real();
+    let _approver = Approver::connected(&mut scene);
+    for (payload, count) in recorded_additions().iter().zip(1..) {
+        scene.service.says(payload);
+        let notice = payload["notice_id"].as_str().unwrap().to_owned();
+        scene.service_sees(|log| log.contains(&ServiceSeen::Receipt(notice.clone(), 0)));
+        assert_eq!(additions_marked(&scene), count);
+    }
+    let marked = |report: &Report| {
+        matches!(
+            report,
+            Report::Adding(AddingReport::ListHasChanged(Some(2)))
+        )
+    };
+    assert!(scene.all_as_it_came().iter().any(marked));
+}
+
+#[test]
+fn an_addition_whose_mark_cant_be_kept_gets_no_receipt() {
+    let mut scene = Scene::real();
+    let _approver = Approver::connected(&mut scene);
+    let payload = &recorded_additions()[0];
+    let notice = payload["notice_id"].as_str().unwrap().to_owned();
+    let receipt = ServiceSeen::Receipt(notice, 0);
+    scene.phone.is_closed(true);
+    scene.service.says(payload);
+    noted(&scene, Receipt::NotKept, 1);
+    assert!(!scene.service.log().contains(&receipt));
+    scene.phone.is_closed(false);
+    assert_eq!(additions_marked(&scene), 0);
+}
+
+#[test]
+fn the_recorded_notices_are_those_of_the_service() {
+    use sha2::{Digest as _, Sha256};
+    let file = include_bytes!("../../fixtures/add-computer-v1/notices.json");
+    let digits: String = Sha256::digest(file)
+        .iter()
+        .map(|byte| format!("{byte:02x}"))
+        .collect();
+    let sums = include_str!("../../fixtures/add-computer-v1/SHA256SUMS");
+    assert!(sums.contains(&format!("{digits}  notices.json\n")));
 }

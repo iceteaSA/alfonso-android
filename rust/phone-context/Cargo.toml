@@ -6,9 +6,10 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+phone-causes = { path = "../phone-causes" }
 # For the numbers of the computers, and for how long a service may take.
 phone-link = { path = "../phone-link" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # For the names of the services.
 phone-wire = { path = "../phone-wire" }
 phone-words = { path = "../phone-words" }

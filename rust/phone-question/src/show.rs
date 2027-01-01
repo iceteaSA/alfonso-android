@@ -13,8 +13,8 @@ use crate::{
     machine::{InList, Question},
     page::{
         Along, AnsweredBy, Answering, Armed, Attachment, AttachmentKind, Can, Entry, FormField,
-        FormOption, FormRow, Leaves, NotYet, OptionRow, Page, Recipient, ReviewedDocument, Says,
-        Sending, Settled, Silence, Speaker, State, TextField, WaitingNotes, Way, What, Who,
+        FormOption, FormRow, Leaves, NotYet, Notice, OptionRow, Page, Recipient, ReviewedDocument,
+        Says, Sending, Settled, Silence, Speaker, State, TextField, WaitingNotes, Way, What, Who,
     },
     photos::{Photo, PhotosOf},
     record::{Asks, Closed, Record},
@@ -32,8 +32,11 @@ impl Page {
             computer: None,
             about: None,
             kept: None,
+            closed_actions: None,
+            previous: None,
             silence: None,
             document: None,
+            review_news: None,
             waiting: WaitingNotes::default(),
             proposal: None,
             answering: None,
@@ -103,8 +106,13 @@ impl Question {
                 .and_then(|place| self.name(place)),
             about: record.map(|record| record.about.clone()),
             kept: record.and_then(|record| record.kept.clone()),
+            closed_actions: self.closed_actions(),
+            previous: record
+                .filter(|_| is_open)
+                .and_then(|record| record.previous.clone()),
             silence,
             document,
+            review_news: None,
             waiting: record.map_or_else(WaitingNotes::default, |its| self.waiting_notes(its)),
             proposal: self.proposes(record),
             answering,
@@ -120,7 +128,12 @@ impl Question {
             sending,
             moving: is_open && self.listed == InList::Yes { moving: true },
             armed: self.armed.map(|armed| armed.what),
-            notice: self.notice.clone(),
+            notice: self.notice.clone().or_else(|| {
+                self.half
+                    .pending_again
+                    .filter(|_| self.tap.as_ref().is_none_or(|tap| tap.in_doubt))
+                    .map(|pending| Notice::Settling(pending.action.what()))
+            }),
             own_words,
         }
     }
@@ -280,7 +293,12 @@ impl Question {
             }
             Asks::Form(form) => {
                 let rounds = record.rounds.iter();
-                let earlier = rounds.filter(|round| round.round < form.round);
+                let shown_above = record
+                    .previous
+                    .as_ref()
+                    .and_then(crate::Previous::earlier_round);
+                let earlier = rounds
+                    .filter(|round| round.round < form.round && Some(round.round) != shown_above);
                 let rows = form.questions.iter();
                 Answering::Form {
                     questions: rows.map(|asked| self.row(form, asked)).collect(),
@@ -340,7 +358,7 @@ impl Question {
         }
     }
 
-    fn field(&self, field: &Field) -> TextField {
+    pub(crate) fn field(&self, field: &Field) -> TextField {
         let (number, text) = self.screen.get(field).cloned().unwrap_or_default();
         TextField {
             number,
@@ -354,6 +372,7 @@ impl Question {
         let mut fields = vec![
             (Field::Back, self.half.back.clone()),
             (Field::Note, self.half.note.clone()),
+            (Field::AgainNote, self.half.again_note.clone()),
             (Field::Words, self.half.words.clone()),
             (Field::Reply, self.half.reply.clone()),
         ];
@@ -461,7 +480,7 @@ impl Question {
         }
     }
 
-    fn nothing_is_in_the_way(&self) -> Result<(), NotYet> {
+    pub(crate) fn nothing_is_in_the_way(&self) -> Result<(), NotYet> {
         if self.tap.is_some() {
             return Err(NotYet::Busy);
         }
@@ -506,6 +525,7 @@ impl Question {
 /// A photo of a question back that isn't there yet. The computer's own word for it comes with the thread.
 fn on_its_way_too(photo: &Photo) -> Attachment {
     Attachment {
+        review_news: None,
         title: Some(photo.name.as_str().into()),
         kind: AttachmentKind::File,
         mime: Some(photo.mime.as_str().into()),

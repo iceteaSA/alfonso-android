@@ -94,7 +94,7 @@ fn what_is_seen_before_the_storage_answers_is_kept_beside_what_was_there() {
 #[test]
 fn those_that_were_opened_last_are_kept_and_never_too_much() {
     let mut phone = Phone::starts(None);
-    for number in 0..501 {
+    for number in 0..301 {
         phone.does(sees(JUNIPER, &format!("rv_{number}"), Some(1)));
         // This one is opened again and again, so it isn't the oldest.
         phone.does(sees(JUNIPER, "rv_0", Some(1)));
@@ -105,7 +105,7 @@ fn those_that_were_opened_last_are_kept_and_never_too_much() {
         serde_json::from_slice(kept).expect("JSON")
     };
     let all = kept(&phone);
-    assert_eq!(all.len(), 500);
+    assert_eq!(all.len(), 300);
     assert!(all.iter().any(|its| its.1 == "rv_0") && all.iter().all(|its| its.1 != "rv_1"));
 
     let long = "x".repeat(1_000);

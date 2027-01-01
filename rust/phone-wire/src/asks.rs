@@ -1,5 +1,7 @@
 //! `ask.list_pending_for_user` and `ask.watch_pending_for_user`: the questions that wait for the person.
 
+use std::sync::Arc;
+
 use serde::Deserialize;
 use serde_json::{Value, json, value::RawValue};
 
@@ -76,11 +78,88 @@ pub struct AskRow {
     pub question: String,
     /// When it was asked, in Unix milliseconds.
     pub asked_at_ms: i64,
+    /// What the service names about this question's reviews and attachment replacements.
+    pub review_facts: Option<Arc<AskReviewFacts>>,
     /// The whole row as it came.
     ///
     /// It also holds where the list stood when it was read (`asOf`), which moves with every change of any question.
     /// So two readings of an unchanged question can differ here and nowhere else.
     pub raw: Json,
+}
+
+/// Optional review and document identities read from an ask list, watch, or get row.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct AskReviewFacts {
+    /// Reviews on the question.
+    pub reviews: Vec<AskReview>,
+    /// The artifact versions of the top-level attachments.
+    pub files: Vec<AskReviewFile>,
+}
+
+/// A review and its last known reply, by the computer's clock.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AskReview {
+    /// The review's id.
+    pub id: String,
+    /// The version the review is on, if any.
+    pub artifact: Option<String>,
+    /// When the Fonso last replied, without inferring it from counts or text.
+    pub answered_at: Option<i64>,
+}
+
+/// A current artifact and the earlier versions the service links to it.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AskReviewFile {
+    /// The current artifact.
+    pub artifact: String,
+    /// Versions it replaced, oldest first.
+    pub earlier: Vec<String>,
+}
+
+fn review_facts(
+    reviews: Option<&RawValue>,
+    attachments: Option<&RawValue>,
+) -> Option<Arc<AskReviewFacts>> {
+    fn rows(raw: Option<&RawValue>) -> Vec<&RawValue> {
+        raw.and_then(|raw| serde_json::from_str(raw.get()).ok())
+            .unwrap_or_default()
+    }
+    let reviews: Vec<_> = (rows(reviews).into_iter())
+        .filter_map(|raw| {
+            let fields = Fields::of(raw);
+            let artifact = match fields.one("artifact").map(RawValue::get) {
+                None | Some("null") => None,
+                Some(_) => Some(filled(fields.text("artifact")?)?),
+            };
+            Some(AskReview {
+                id: filled(fields.text("id")?)?,
+                artifact,
+                answered_at: fields
+                    .one("lastAgentReplyAtMs")
+                    .and_then(|at| plain(at).ok()),
+            })
+        })
+        .collect();
+    let files: Vec<_> = (rows(attachments).into_iter())
+        .filter_map(|raw| {
+            let fields = Fields::of(raw);
+            if fields.text("kind").as_deref() == Some("link") {
+                return None;
+            }
+            let artifact = filled(fields.text("artifactId")?)?;
+            let mut earlier = Vec::new();
+            for before in rows(fields.one("earlier")) {
+                if let Some(before) = Fields::of(before).text("artifactId").and_then(filled)
+                    && before != artifact
+                    && !earlier.contains(&before)
+                {
+                    earlier.push(before);
+                }
+            }
+            Some(AskReviewFile { artifact, earlier })
+        })
+        .collect();
+    (!reviews.is_empty() || !files.is_empty()).then(|| Arc::new(AskReviewFacts { reviews, files }))
 }
 
 impl AskRow {
@@ -192,6 +271,10 @@ fn row(raw: &RawValue) -> Result<AskRow, String> {
         kept_for_later: Option<&'a RawValue>,
         question: String,
         asked_at: i64,
+        #[serde(borrow)]
+        reviews: Option<&'a RawValue>,
+        #[serde(borrow)]
+        attachments: Option<&'a RawValue>,
     }
     fn first() -> u64 {
         1
@@ -221,6 +304,7 @@ fn row(raw: &RawValue) -> Result<AskRow, String> {
             .and_then(|at| plain(at).ok()),
         question: wire.question,
         asked_at_ms: wire.asked_at,
+        review_facts: review_facts(wire.reviews, wire.attachments),
         raw: Json::copy(raw),
     })
 }

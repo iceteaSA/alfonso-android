@@ -1,3 +1,0 @@
-[
-  {"op":"project.get_domain","request":{"project_id":"served-project"},"principal":{"kind":"reserved","moduleId":"phone"},"reply":{"result":{"domain":null,"project_id":"served-project"}}}
-]

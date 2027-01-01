@@ -117,6 +117,12 @@ enum class TimeForm {
     /** Only the day. */
     Day,
 
+    /**
+     * Only the time of day, because the words beside it name the day. The app writes it with 12 or 24 hours, as the
+     * device is set.
+     */
+    Clock,
+
     /** How long it is from now until then. The app counts it down. */
     Left,
 }

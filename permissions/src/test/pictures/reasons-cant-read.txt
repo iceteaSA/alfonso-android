@@ -1,0 +1,12 @@
+sheet “Couldn’t read what Credential Vault allows on home-pc.”  0,415 360x405
+heading “Couldn’t read what Credential Vault allows on home-pc.”  22,441 316x50
+    22,441 316x50 in 2 lines Couldn’t read what Credential Vault allows on home-pc.
+text “Credential Vault can’t open its database. / Check that the disk works and has free space. If that doesn’t help, let CortexKit check itself.”  22,507 316x64
+    22,507 249.7x20 Credential Vault can’t open its database.
+    22,531 316x40 in 2 lines Check that the disk works and has free space. If that doesn’t help, let CortexKit check itself.
+button “In a terminal on home-pc: / ck doctor”  22,575 316x73
+    22,575 146.7x18 In a terminal on home-pc:
+button “Try again”  16,662 328x52
+    146.3,677.7 67.3x21 Try again
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

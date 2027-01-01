@@ -149,3 +149,24 @@ pub struct Shown {
     /// Its picture.
     pub picture: Picture,
 }
+
+impl Shown {
+    /// Words for TalkBack are made separately, so a change of language need not rearrange a run.
+    /// `before` must be a rendering of this same picture, if there is one.
+    pub fn with_cause_words(
+        self: &Arc<Self>,
+        view: &phone_causes::View<'_>,
+        before: Option<&Arc<Self>>,
+    ) -> Arc<Self> {
+        let before = before.unwrap_or(self);
+        let mut new = None;
+        for (card, reasons) in self.picture.causes() {
+            let sentence = reasons.known_sentence(view);
+            if before.picture.cards[card].cause != sentence {
+                let new = new.get_or_insert_with(|| (**before).clone());
+                new.picture.cards[card].cause = sentence;
+            }
+        }
+        new.map_or_else(|| before.clone(), Arc::new)
+    }
+}

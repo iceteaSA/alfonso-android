@@ -13,4 +13,14 @@ sealed interface WritingField {
 
     /** A field of a note or an answer on a document. */
     data class Note(val document: Document, val field: io.cortexkit.alfonso.bridge.notes.Field) : WritingField
+
+    /** A named field on a form whose identity survives an Android restart. */
+    data class Feature(
+        /** The feature that owns the form. */
+        val feature: String,
+        /** The identity of this form in its restored state. */
+        val form: String,
+        /** The field's name within the form. */
+        val name: String,
+    ) : WritingField
 }

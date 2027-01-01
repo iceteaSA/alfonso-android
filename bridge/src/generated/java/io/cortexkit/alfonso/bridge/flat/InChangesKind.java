@@ -27,8 +27,11 @@ public final class InChangesKind {
   public static final int StartMove = 19;
   public static final int StopMove = 20;
   public static final int OfAFeature = 21;
+  public static final int PublishPermission = 22;
+  public static final int OpenAgain = 23;
+  public static final int ParkClosed = 24;
 
-  public static final String[] names = { "Answer", "Clarify", "KeepForLater", "Dismiss", "Approve", "Stop", "SetDnd", "ClearDnd", "CreateRoom", "Invite", "Remove", "Leave", "EndRoom", "AgreeToPost", "RunCommand", "Unmute", "Revoke", "UseSavedReset", "ApplyPlan", "StartMove", "StopMove", "OfAFeature", };
+  public static final String[] names = { "Answer", "Clarify", "KeepForLater", "Dismiss", "Approve", "Stop", "SetDnd", "ClearDnd", "CreateRoom", "Invite", "Remove", "Leave", "EndRoom", "AgreeToPost", "RunCommand", "Unmute", "Revoke", "UseSavedReset", "ApplyPlan", "StartMove", "StopMove", "OfAFeature", "PublishPermission", "OpenAgain", "ParkClosed", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -115,6 +115,7 @@ class CommandWords(private val fonso: String?, private val computer: ComputerNam
             "approval_busy" -> say(R.string.command_other_approval)
             "device_proof_required" -> say(R.string.command_no_proof)
             "request_conflict" -> say(R.string.command_conflict)
+            "no_safe_boundary" -> say(R.string.command_nothing_to_summarize)
             // Not why: a stop can also have been refused or overtaken, and then something may still be running.
             "not_applied" -> say(R.string.command_nothing_changed)
             else -> say(R.string.command_refused)

@@ -4,7 +4,7 @@ use chat_outbox::{
     Address, ChatShows, ForNow, MessageId, PausedBy, Shows, State as Stands, WaitsFor, Why,
 };
 use phone_store::Field;
-use phone_views::ChatOf;
+use phone_views::{ChatOf, ComputerKey};
 
 use super::*;
 use crate::doing::{Number, SeenChat};
@@ -87,6 +87,253 @@ fn is_stopped(bench: &Bench, reason: &Why) -> bool {
     matches!(&stands[..], [Stands::Stopped { why, .. }] if why == reason)
 }
 
+const FOREIGN_REFUSAL: &str = "other-device-quota";
+
+fn retry_address() -> Address {
+    Address {
+        computer: chat_outbox::ComputerId::new(STUDIO),
+        harness: "opencode".into(),
+        session: "ses-studio".into(),
+    }
+}
+
+fn offers_retry(bench: &mut Bench, model: Option<&str>) {
+    let key = ComputerKey::from(STUDIO);
+    let at = phone_chat::Address {
+        computer: Some(phone_link::ComputerId(1)),
+        harness: "opencode".into(),
+        session: "ses-studio".into(),
+    };
+    let selection = model.map(|model| phone_chat::RetrySelection {
+        provider: "provider",
+        model,
+        variant: Some("explicit"),
+        service_tier: Some("fast"),
+    });
+    bench.does(|doing, now| {
+        doing.sync_retry_offers(
+            || selection.into_iter().map(|model| (&key, &at, model)),
+            now,
+        );
+    });
+}
+
+fn quota_refusal() -> chat_outbox::Unsent {
+    let entry =
+        json!({"state":"unsent", "reason": "error", "runnerCode": "account_limit_exhausted"});
+    let Shows::Refused(refusal) = Shows::read("refused", entry.as_object().unwrap()) else {
+        panic!("the entry must be a quota refusal");
+    };
+    refusal
+}
+
+fn presses_retry(bench: &mut Bench, id: CommandId) {
+    bench.does(|doing, now| {
+        doing.on_message_of_another_device(
+            id,
+            crate::chatting::RefusedElsewhere {
+                id: MessageId::new(FOREIGN_REFUSAL),
+                fonso: "ada".into(),
+                chat: Some(retry_address()),
+                refusal: quota_refusal(),
+                edit: None,
+                written: None,
+            },
+            OnMessage::SendAgain,
+            now,
+        );
+    });
+}
+
+fn foreign_retry() -> Bench {
+    let mut bench = Bench::new();
+    is_at(&mut bench, at(STUDIO));
+    bench.doing.take_settled_messages();
+    bench
+}
+
+#[test]
+fn a_manual_retry_identifies_the_messages_and_requires_a_matching_receipt() {
+    let mut bench = foreign_retry();
+    offers_retry(&mut bench, Some("next"));
+    presses_retry(&mut bench, 2);
+    assert!(
+        bench.changes.is_empty(),
+        "the granted ticket hasn't been checked yet"
+    );
+    bench.does(Doing::dispatch_granted_retries);
+    let [(_, operation, params)] = bench.changes.as_slice() else {
+        panic!("one guarded retry should leave, not {:?}", bench.changes);
+    };
+    let replacement = text_of(2);
+    assert_eq!(operation, chat_outbox::RETRY_UNSENT);
+    assert_eq!(
+        *params,
+        json!({
+            "harness": "opencode", "session": "ses-studio",
+            "previousClientMessageId": FOREIGN_REFUSAL, "clientMessageId": replacement,
+        })
+    );
+    assert!(
+        bench.replies.is_empty(),
+        "only the matching receipt answers the press"
+    );
+    bench.change_ends(ran(
+        &json!({"ok": true, "clientMessageId": replacement, "held": true, "duplicate": false}),
+    ));
+    assert_eq!(bench.replies, [(2, End::Done)]);
+    assert_eq!(
+        bench.doing.take_retry_reads(),
+        [(
+            retry_address(),
+            MessageId::new(FOREIGN_REFUSAL),
+            MessageId::new(replacement),
+        )]
+    );
+    assert!(bench.doing.take_retry_reads().is_empty());
+    assert!(
+        bench.doing.take_settled_messages().is_none(),
+        "a guarded predecessor must never be taken back"
+    );
+    assert!(bench.changes.is_empty());
+}
+
+#[test]
+fn retry_ticket_is_refused_when_the_offer_disappears_or_the_selection_changes() {
+    for changed in [None, Some("other")] {
+        let mut bench = foreign_retry();
+        offers_retry(&mut bench, Some("next"));
+        presses_retry(&mut bench, 2);
+        assert!(bench.doing.has_granted_retries());
+        offers_retry(&mut bench, changed);
+        bench.does(Doing::dispatch_granted_retries);
+        assert!(!bench.doing.has_granted_retries());
+        assert_eq!(bench.replies, [(2, End::Refused(Refused::NotNow))]);
+        assert!(
+            bench.changes.is_empty(),
+            "no wake, enqueue, or guarded request may leave"
+        );
+        assert!(bench.doing.take_settled_messages().is_none());
+        assert!(bench.doing.take_retry_reads().is_empty());
+    }
+}
+
+#[test]
+fn retry_ticket_is_refused_after_its_dispatch_window_without_a_tick() {
+    let mut bench = foreign_retry();
+    offers_retry(&mut bench, Some("next"));
+    presses_retry(&mut bench, 2);
+    assert!(bench.doing.has_granted_retries());
+    // Let the dispatch boundary see the new time first, before any outbox event advances its clock.
+    bench.now.steady += 600 * SECOND;
+    bench.now.real += 600 * SECOND;
+    bench.does(Doing::dispatch_granted_retries);
+    assert_eq!(bench.replies, [(2, End::Refused(Refused::NotNow))]);
+    assert!(bench.changes.is_empty());
+    assert!(!bench.doing.has_granted_retries());
+}
+
+#[test]
+fn retry_republishes_an_unchanged_offer_after_the_outbox_hears_here_again() {
+    let mut bench = foreign_retry();
+    offers_retry(&mut bench, Some("next"));
+    bench.does(|doing, now| doing.stands(&STUDIO.into(), chat_outbox::Standing::Here, now));
+    offers_retry(&mut bench, Some("next"));
+    presses_retry(&mut bench, 2);
+    bench.does(Doing::dispatch_granted_retries);
+    assert_eq!(bench.changes.len(), 1);
+    assert_eq!(bench.changes[0].1, chat_outbox::RETRY_UNSENT);
+}
+
+#[test]
+fn retry_ticket_is_discarded_when_its_session_drops() {
+    let mut bench = foreign_retry();
+    offers_retry(&mut bench, Some("next"));
+    presses_retry(&mut bench, 2);
+    assert!(bench.doing.has_granted_retries());
+    bench.hear(Fact::SessionDown(1));
+    assert!(!bench.doing.has_granted_retries());
+    bench.hear(Fact::SessionUp(1));
+    offers_retry(&mut bench, Some("next"));
+    bench.does(Doing::dispatch_granted_retries);
+    assert_eq!(bench.replies, [(2, End::Refused(Refused::NotNow))]);
+    assert!(bench.changes.is_empty());
+}
+
+#[test]
+fn retry_without_an_offer_does_not_send() {
+    let mut bench = foreign_retry();
+    offers_retry(&mut bench, None);
+    presses_retry(&mut bench, 2);
+    assert!(!bench.doing.has_granted_retries());
+    assert_eq!(bench.replies, [(2, End::Refused(Refused::NotNow))]);
+    assert!(bench.changes.is_empty());
+    assert!(bench.doing.take_settled_messages().is_none());
+}
+
+#[test]
+fn the_computer_cannot_recover_the_whole_original() {
+    let mut bench = foreign_retry();
+    offers_retry(&mut bench, Some("next"));
+    presses_retry(&mut bench, 2);
+    bench.does(Doing::dispatch_granted_retries);
+    bench.change_ends(refused("retry_incomplete"));
+    assert_eq!(bench.replies, [(2, End::Refused(Refused::RetryIncomplete))]);
+    assert!(bench.changes.is_empty());
+    assert!(bench.doing.take_settled_messages().is_none());
+}
+
+#[test]
+fn retry_that_loses_the_claim_reads_the_original_address_without_dismissing_the_refusal() {
+    let mut bench = foreign_retry();
+    offers_retry(&mut bench, Some("next"));
+    presses_retry(&mut bench, 2);
+    bench.does(Doing::dispatch_granted_retries);
+    is_at(&mut bench, at(WORKSHOP));
+    bench.change_ends(refused("retry_claimed"));
+    assert_eq!(bench.replies, [(2, End::Refused(Refused::NotTakenBack))]);
+    assert_eq!(
+        bench.doing.take_retry_reads(),
+        [(
+            retry_address(),
+            MessageId::new(FOREIGN_REFUSAL),
+            MessageId::new(text_of(2)),
+        )]
+    );
+    assert!(
+        bench.doing.take_settled_messages().is_none(),
+        "the claim did not settle the old id here"
+    );
+    assert!(
+        bench.changes.is_empty(),
+        "neither enqueue nor take-back may follow a lost claim"
+    );
+}
+
+#[test]
+fn retry_keeps_an_ordinary_offline_edit_and_reports_its_settled_id() {
+    let mut bench = Bench::new();
+    bench.doing.take_settled_messages();
+    bench.hear(Fact::SessionDown(1));
+    sends(&mut bench, 1, &at(STUDIO));
+    bench.waits(7 * SECOND);
+    assert!(matches!(
+        stands(&bench).as_slice(),
+        [Stands::Waiting { .. }]
+    ));
+    does_with(&mut bench, 2, 1, OnMessage::Edit);
+    assert_eq!(bench.replies, [(1, End::Done), (2, End::Done)]);
+    assert!(bench.changes.is_empty());
+    assert!(stands(&bench).is_empty());
+    let settled: std::collections::BTreeSet<_> = bench
+        .doing
+        .take_settled_messages()
+        .unwrap()
+        .into_iter()
+        .collect();
+    assert_eq!(settled, [MessageId::new(text_of(1))].into());
+}
+
 #[test]
 fn a_message_goes_to_the_chat_of_its_fonso_once_it_is_stored() {
     let mut bench = Bench::new();
@@ -119,7 +366,10 @@ fn a_message_goes_to_the_chat_of_its_fonso_once_it_is_stored() {
 
     // It stays until its chat shows it, and is nothing that waits in a room.
     assert_eq!(stands(&bench), [Stands::Taken { awaits: None }]);
-    assert_eq!(bench.doing.take_posts().posts, []);
+    assert_eq!(
+        bench.doing.take_posts(&Default::default(), |_| None).posts,
+        []
+    );
     assert_eq!(bench.doing.take_news_of_messages(), ["ada".into()].into());
     let shows = ChatShows {
         chat: Address {
@@ -392,11 +642,31 @@ fn spend_check_outbox_distinguishes_a_pause_a_refusal_and_an_unsent_message() {
         sends(&mut bench, 1, &at(STUDIO));
         bench.change_ends(ChangeEnd::Ran(Answer::Body(receipt.as_bytes().to_vec())));
         assert_eq!(is_stopped(&bench, &Why::SpendCheckUnavailable), unsent);
-        let messages: Vec<Unarrived> = bench.doing.messages_of(&"ada".into());
-        assert_eq!(
-            messages.iter().any(|one| one.message.offers.send_again),
-            unsent
-        );
+        offers_retry(&mut bench, Some("next"));
+        let can_retry = |bench: &Bench| {
+            bench
+                .doing
+                .messages_of(&"ada".into())
+                .iter()
+                .any(|one| one.message.offers.send_again)
+        };
+        assert!(!can_retry(&bench), "a receipt is not a live refusal");
+        if unsent {
+            let refusal = chat_outbox::Unsent {
+                reason: Some("spend_check_unavailable".into()),
+                ..Default::default()
+            };
+            bench.does(|doing, now| {
+                doing.chat_shows(
+                    ChatShows {
+                        chat: retry_address(),
+                        messages: vec![(MessageId::new(text_of(1)), Shows::Refused(refusal))],
+                    },
+                    now,
+                )
+            });
+            assert!(can_retry(&bench), "the chat has confirmed the refusal");
+        }
     }
 }
 

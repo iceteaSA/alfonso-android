@@ -2,6 +2,7 @@ package io.cortexkit.alfonso.asks
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
@@ -54,6 +55,7 @@ import io.cortexkit.alfonso.ui.PageState
 import io.cortexkit.alfonso.ui.Paragraph
 import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.RowsCard
+import io.cortexkit.alfonso.ui.SectionAction
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.Start
 import io.cortexkit.alfonso.ui.Tone
@@ -62,6 +64,7 @@ import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.rememberPage
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.saidAs
 import io.cortexkit.alfonso.ui.things.DeletionCard
 import io.cortexkit.alfonso.ui.things.WaitsCard
 import io.cortexkit.alfonso.ui.things.fonso
@@ -75,6 +78,7 @@ import io.cortexkit.alfonso.words.Timed
 import java.util.UUID
 import io.cortexkit.alfonso.bridge.devices.Row as DeviceRow
 import io.cortexkit.alfonso.ui.Row as RowPart
+import io.cortexkit.alfonso.ui.things.say
 
 /**
  * What the bell shows: the core's page for it, what the account says about new devices, and the notices.
@@ -103,6 +107,9 @@ sealed interface ToBell {
 
     /** A new device, or one that is being removed. */
     data class Device(val id: CardId) : ToBell
+
+    /** A computer that another device of the account has added. */
+    data class Addition(val life: Long) : ToBell
 
     /** Something that waits at another page of the app, such as a file that isn't saved yet. */
     data class Elsewhere(val waits: WaitsKey) : ToBell
@@ -183,6 +190,7 @@ fun BellSheet(bell: Bell?, place: BellPlace, does: (OnBell) -> Unit, goes: (ToBe
         if (place.seen != what) place.inside.beginsAnew()
         place.seen = what
     }
+    val reading = rememberReading(shown?.notices)
     var mutes by rememberSaveable(what) { mutableStateOf(false) }
     val leaves = {
         if (open != null) does(OnBell.Notices(Does.Back))
@@ -196,15 +204,18 @@ fun BellSheet(bell: Bell?, place: BellPlace, does: (OnBell) -> Unit, goes: (ToBe
             RoundButton(Sign.Close, say(R.string.page_close), { goes(ToBell.Close) })
         },
         above = {
-            if (shown != null) Chips(
-                BellTab.entries.map { say(BellWords.tab(it, shown.facts, shown.isDeleted)) }, setOf(tab.ordinal),
-                {
-                    place.comes = null
-                    leaves()
-                    place.tab.value = BellTab.entries[it]
-                },
-                isFilter = true, showsChosen = true,
-            )
+            if (shown != null) Box {
+                SaysWhenDone(reading, Modifier.matchParentSize())
+                Chips(
+                    BellTab.entries.map { say(BellWords.tab(it, shown.facts, shown.isDeleted)) }, setOf(tab.ordinal),
+                    {
+                        place.comes = null
+                        leaves()
+                        place.tab.value = BellTab.entries[it]
+                    },
+                    isFilter = true, showsChosen = true,
+                )
+            }
         },
     ) {
         if (shown == null) return@ListSheet item("reading") { Waiting(say(R.string.bell_reading)) }
@@ -216,7 +227,7 @@ fun BellSheet(bell: Bell?, place: BellPlace, does: (OnBell) -> Unit, goes: (ToBe
             if (on == null) item("reading") { Waiting(say(R.string.standing_not_read)) } else notices(on, isMuted)
         } else {
             shows(shown, tab, does) { at, to -> if (steady.takesTap(at)) goes(to) }
-            if (tab == BellTab.All) unread(shown, on, steady, place)
+            if (tab == BellTab.All) unread(shown, on, steady, place, reading)
             nothing(shown, tab)
         }
     }
@@ -225,13 +236,25 @@ fun BellSheet(bell: Bell?, place: BellPlace, does: (OnBell) -> Unit, goes: (ToBe
 }
 
 /** The first unread notices, below everything that waits for an answer. */
-private fun PageScope.unread(bell: Bell, on: OnNotices?, steady: Steady, place: BellPlace) {
+private fun PageScope.unread(bell: Bell, on: OnNotices?, steady: Steady, place: BellPlace, reading: Reading) {
     // The card of a computer that doesn't answer has said it already.
     val silent = bell.facts.silent.map { it.name } + bell.facts.unreadable.map { it.name }
     if (!bell.facts.offline) notRead(on?.its?.unreadFrom.orEmpty().filter { it !in silent }.map { say(NoticeWords.unread(it)) })
     val rows = on?.its?.firstUnread.orEmpty()
-    if (bell.facts.notices == 0L && rows.isEmpty()) return
-    section(say(R.string.notices_heading_unread), bell.facts.notices)
+    if (bell.facts.notices == 0L && rows.isEmpty()) {
+        // They were all read, and all of them are still there. Without anything else the page only says that nothing waits.
+        if (bell.rows.isNotEmpty() && on?.its?.rows.orEmpty().isNotEmpty()) allNotices(place)
+        return
+    }
+    val seen = on?.its?.readAll.orEmpty()
+    val readsAll = if (on == null || rows.isEmpty() || seen.isEmpty()) null else SectionAction(say(R.string.notices_read_all).saidAs(say(R.string.notices_read_all_said))) {
+        // A notice that has come only in the last half second wasn't seen yet.
+        if (steady.takesUnread(0)) {
+            reading.begins(seen)
+            on.does(Does.ReadAll(seen))
+        }
+    }
+    section(say(R.string.notices_heading_unread), bell.facts.notices, readsAll)
     if (on != null) for ((at, row) in rows.withIndex()) item("unread ${row.key.text}") {
         ANotice(on, row) {
             if (steady.takesUnread(at)) {
@@ -240,8 +263,10 @@ private fun PageScope.unread(bell: Bell, on: OnNotices?, steady: Steady, place: 
             }
         }
     }
-    item("all notices") { OtherList(say(R.string.notices_all)) { place.tab.value = BellTab.Notices } }
+    allNotices(place)
 }
+
+private fun PageScope.allNotices(place: BellPlace) = item("all notices") { OtherList(say(R.string.notices_all)) { place.tab.value = BellTab.Notices } }
 
 @Composable
 private fun Turns(order: BellOrder, does: (OnBell) -> Unit) {
@@ -281,7 +306,7 @@ private fun PageScope.shows(bell: Bell, tab: BellTab, does: (OnBell) -> Unit, go
     }
     if (devices.isNotEmpty() || approvals.isNotEmpty()) {
         section(say(R.string.bell_heading_approvals), BellWords.approvals(bell.facts, bell.isDeleted), tone = Tone.Amber)
-        for ((at, row) in devices.withIndex()) item("device ${row.text ?: at}") { DeviceCard(row) { goes(-1, ToBell.Device(it)) } }
+        for ((at, row) in devices.withIndex()) item("device ${row.text ?: at}") { DeviceCard(row) { goes(-1, it) } }
         for ((at, row) in approvals) item(row.key.text) { WaitsCard(row) { goes(at, ToBell.Approval((row.key as NeedsKey.Approval).approval)) } }
     }
     if (questions.isNotEmpty()) {
@@ -350,19 +375,23 @@ private fun Group(row: NeedsRow, count: Int) {
     }
 }
 
-/** A device that wants to join, or one that is being removed. What happens without an answer is the most important thing on it. */
+/** A device that wants to join, one that is being removed, or a computer that was added elsewhere. What happens without an answer is the most important thing on it. */
 @Composable
-private fun DeviceCard(row: DeviceRow, opens: (CardId) -> Unit) {
+private fun DeviceCard(row: DeviceRow, opens: (ToBell) -> Unit) {
     val title = say(DeviceWords.title(row))
     when (row) {
         is DeviceRow.Unreadable -> ApprovalCard(null, title, null, sign = Sign.Devices)
         // It has a card of its own above everything else, see `deletion`.
         DeviceRow.Deletion -> Unit
+        is DeviceRow.Addition -> {
+            val added = row.additionRow
+            ApprovalCard(null, title, { opens(ToBell.Addition(added.life)) }, why = say(added.text), sign = Sign.Laptop, shortWhy = say(added.name))
+        }
         is DeviceRow.Card -> {
             val card = row.row
             val clock = clock()
             ApprovalCard(
-                DeviceWords.name(card.name)?.let { say(it) }, title, { opens(card.id) }, timed { now -> DeviceWords.silence(card.silence, card.who, now, clock) }, sign = signOf(card),
+                DeviceWords.name(card.name)?.let { say(it) }, title, { opens(ToBell.Device(card.id)) }, timed { now -> DeviceWords.silence(card.silence, card.who, now, clock) }, sign = signOf(card),
             )
         }
     }
@@ -378,6 +407,7 @@ private fun signOf(card: CardRow) = when {
 private val DeviceRow.text: String? get() = when (this) {
     is DeviceRow.Card -> "${row.id.kind} ${row.id.id}"
     is DeviceRow.Unreadable -> id?.let { "$kind $it" }
+    is DeviceRow.Addition -> "addition ${additionRow.life}"
     DeviceRow.Deletion -> "deletion"
 }
 

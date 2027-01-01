@@ -1,0 +1,33 @@
+heading “ALF asks, On studio, agent-alf”  16,36 282x58
+    64,36 66x21 ALF asks
+    83,57 55.7x18 On studio
+    64,75 66x19 agent-alf
+button “Close”  300,43 44x44
+heading “Fonso permission”  30,114 151.7x25
+    30,114 151.7x25 Fonso permission
+text “ALF wants to change plan.md”  30,144 184.7x20
+    30,144 184.7x20 ALF wants to change plan.md
+text “If you don’t answer: “Don't allow””  30,169 188x18
+    30,169 188x18 If you don’t answer: “Don't allow”
+text “~/Work/מסמכים/notes, Folder, ‎~‎/Work‎/מסמכים‎/notes”  16,211 328x50
+    32,225.7 45x21 Folder
+    185.7,226.7 142.3x19 ‎~‎/Work‎/מסמכים‎/notes
+text “From Agent Foundational Toolkit”  24,273 188.7x18
+    24,273 188.7x18 From Agent Foundational Toolkit
+heading “Always allow changes in”  32,319 174x23
+    32,319 174x23 Always allow changes in
+text “/Users/alice, /Users/alice/Work”  32,348 296x48
+    40,356.7 7.3x19 ~
+    69.3,356.7 29.3x19 Work
+one of several “/Users/alice/Work/מסמכים, Covers everything in ⁨מסמכים⁩.”, chosen  112.7,348 58.3x48
+    120.7,362.7 42.3x19 מסמכים
+one of several “/Users/alice/Work/מסמכים/notes”, not chosen  177,348 52.7x48
+    185,362.7 36.7x19 notes
+text “Covers everything in ⁨מסמכים⁩.”, is said when it changes  32,404 180.3x20
+    32,404 180.3x20 Covers everything in ⁨מסמכים⁩.
+button “Allow once”  16,604 328x52
+    140.7,619.7 79x21 Allow once
+button “Always allow in ⁨מסמכים⁩”  16,666 328x52
+    92.7,681.3 174.7x21.7 Always allow in ⁨מסמכים⁩
+button “Don't allow”  16,728 328x52
+    141,743.7 78x21 Don't allow

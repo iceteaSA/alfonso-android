@@ -1,5 +1,5 @@
 button “Back”  14,38 44x44
-heading “Hire a Fonso”  131.3,50 97x19.7
-    131.3,50 97x19.7 Hire a Fonso
+heading “New Fonso”  137.3,50 85x19.7
+    137.3,50 85x19.7 New Fonso
 text “This persona asks you to choose options when it’s installed. Install it from the Catalog first, then hire it.”  24,92 312x36
     24,92 312x36 in 2 lines This persona asks you to choose options when it’s installed. Install it from the Catalog first, then hire it.

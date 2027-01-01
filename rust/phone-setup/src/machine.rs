@@ -8,7 +8,7 @@ use crate::desk::Desk;
 use crate::events::{Event, Fonso, Front, Now, Order, Standing};
 use crate::held::Held;
 use crate::limits::{HELD, REST};
-use crate::page::Page;
+use crate::page::{MoveState, Page};
 use crate::quiet::QuietKind;
 use crate::zone::Zone;
 
@@ -78,6 +78,25 @@ impl Setup {
         self.front.as_ref()?;
         let held = self.held.last()?;
         Some(held.page(&self.fonsos, self.zone.as_ref(), &self.desk))
+    }
+
+    /// Checked causes for the move on the page, if the same Fonso, computer and move are still held.
+    pub fn stopped_move_reasons(&self, page: &Page) -> Option<&phone_causes::Reasons> {
+        let held = self.held.last()?;
+        let card = page.setup.card.as_ref()?;
+        if held.fonso != page.fonso
+            || held.computer != page.computer
+            || !matches!(
+                card.state,
+                MoveState::Stopped {
+                    by_person: false,
+                    ..
+                }
+            )
+        {
+            return None;
+        }
+        held.moving.stopped_move_reasons(&card.switch)
     }
 
     /// Persona identities from details already read and still in memory, keyed by their Fonso and computer.

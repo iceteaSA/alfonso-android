@@ -441,6 +441,9 @@ internal class MakeupReader(private val all: DownReader) {
         version = from.version(),
         acts = from.acts(),
         checked = if (from.hasChecked()) from.checked() else null,
+        savedChanges = from.savedChanges(),
+        changes = if (from.hasChanges()) from.changes() else null,
+        canEditChanges = from.canEditChanges(),
         canChange = from.canChange(),
         isChanged = from.isChanged(),
         unavailable = from.unavailable(),
@@ -460,6 +463,8 @@ internal class MakeupReader(private val all: DownReader) {
             trouble = inMakeupTrouble(from.trouble(inMakeupAbilityNoteNotReadTrouble)),
         )
         FlatInMakeupAbilityNoteVariant.ChooseAgain -> AbilityNoteOfMakeup.ChooseAgain
+        FlatInMakeupAbilityNoteVariant.ChangesStillOff -> AbilityNoteOfMakeup.ChangesStillOff
+        FlatInMakeupAbilityNoteVariant.SaveUnconfirmed -> AbilityNoteOfMakeup.SaveUnconfirmed
         FlatInMakeupAbilityNoteVariant.NotKnown -> AbilityNoteOfMakeup.NotKnown
         else -> throw BadBytes("AbilityNoteOfMakeup $variant")
     }

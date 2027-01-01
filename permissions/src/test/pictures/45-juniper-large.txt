@@ -1,19 +1,19 @@
 button “Back”  14,38 44x44
 heading “Juniper”  124.3,44 111x32
     164.3,48 71x24.3 Juniper
-text “Send mail as Mila, Broad access, Account: mila@harbour.example, To: anyone at harbour.example, home-pc”  32,106 296x263
+text “Send mail as Mila, Broad access, Account: mila@harbour.example, To: Anyone at harbour.example, home-pc”  32,106 296x263
     32,106 222.3x37 Send mail as Mila
     41,146 158.7x35.3 Broad access
     32,184.3 296x74.7 in 2 lines Account: mila@harbour.example
-    32,259 296x74.7 in 2 lines To: anyone at harbour.example
+    32,259 296x74.7 in 2 lines To: Anyone at harbour.example
     32,333.7 105.7x35.3 home-pc
-button “Revoke, Send mail as Mila, Revoke”  32,371.7 112x42.3
+button “Revoke, Send mail as Mila, Revoke”  32,369.7 112x46.3
     45,377.7 86x30.3 Revoke
 text “The key for the printer’s website, Use it to order prints, home-pc, studio”  32,457 172x253
     32,457 172x111 in 3 lines The key for the printer’s website
     32,568 172x74.7 in 2 lines Use it to order prints
     32,642.7 172x67.3 in 2 lines home-pc, studio
-button “Revoke, The key for the printer’s website, Revoke”  216,562 112x42.3
+button “Revoke, The key for the printer’s website, Revoke”  216,560 112x46.3
     229,568 86x30.3 Revoke
-text “GitHub: harbour-walk, Read and write files, home-pc · Ends tomorrow”  32,750 172x70
+text “GitHub: harbour-walk, Read and write files, home-pc · Until Thu 10:06 AM”  32,750 172x70
     32,750 172x74 in 2 lines GitHub: harbour-walk

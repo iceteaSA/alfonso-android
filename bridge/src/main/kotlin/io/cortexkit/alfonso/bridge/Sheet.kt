@@ -17,6 +17,9 @@ sealed class Sheet {
     /** Find out whether it's the person, before a yes. The words are those that the person has just read. */
     class CheckPerson internal constructor(override val number: Long, val words: CheckWords, override val key: PromptKey) : PersonSheet()
 
+    /** Check the person for an addition without asking the account key for a signature. */
+    class CheckAdding internal constructor(override val number: Long, val words: AddingPrompt, override val key: PromptKey) : PersonSheet()
+
     /** The same check as [CheckPerson], for something that isn't a card. [what] says for what. */
     class CheckFor internal constructor(
         override val number: Long,

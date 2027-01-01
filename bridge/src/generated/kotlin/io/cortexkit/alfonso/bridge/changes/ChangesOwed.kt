@@ -11,6 +11,9 @@ sealed interface Owed {
         val notice: Long,
     ) : Owed
 
+    /** The person has read every notice of this computer that they could see, with one tap. */
+    data class NoticesRead(val allRead: AllRead) : Owed
+
     /** The person has put a notice away. */
     data class NoticeDismissed(
         /** The notice. */

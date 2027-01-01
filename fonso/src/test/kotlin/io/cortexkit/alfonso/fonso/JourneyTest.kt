@@ -10,9 +10,11 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.click
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasScrollToKeyAction
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.performScrollToKey
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.ComputerName
 import io.cortexkit.alfonso.bridge.Face
@@ -22,6 +24,11 @@ import io.cortexkit.alfonso.bridge.PersonaInfo
 import io.cortexkit.alfonso.bridge.PersonaSource
 import io.cortexkit.alfonso.bridge.Rgb
 import io.cortexkit.alfonso.bridge.features.JourneyPage
+import io.cortexkit.alfonso.bridge.journey.ServiceSaid
+import io.cortexkit.alfonso.bridge.causes.Trouble
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.features.NameOfModel
 import io.cortexkit.alfonso.bridge.features.OnJourney
 import io.cortexkit.alfonso.bridge.features.SetupPage
@@ -82,13 +89,14 @@ class JourneyTest : ScreenTest() {
         Place.Setup, "Juniper", Face("juniper.png", Rgb(0x4f9c8a)), studio, false,
         SetupTabs(juniper, ComputerKey("studio"), Known.Yes, now, isCurrent = true, team = Team(null, null, null, null, emptyList(), null, emptyList()), setup = tab), emptyList(),
         listOf(NameOfModel("anthropic/claude-opus-5-6", "Claude Opus 5.6")), modelsTrouble = null, refused = emptyList(),
+        stoppedExplanation = null,
     )
     private val rest = Page(juniper, Row(canOpen = true), null, null, null, null)
 
-    private fun shows(page: Page, heard: MutableList<Any> = ArrayList(), canMoveHarness: Boolean = page.card == null): @Composable () -> Unit = {
+    private fun shows(page: Page, heard: MutableList<Any> = ArrayList(), canMoveHarness: Boolean = page.card == null, explanation: Trouble? = null): @Composable () -> Unit = {
         val its = setup.its
         BehindChatScreen(
-            setup.copy(its = its?.copy(setup = its.setup.copy(canMove = canMoveHarness))), Summary(24, 3, 2), null, JourneyPage("Juniper", page), { heard += it }, {}, { heard += it }, { heard += it },
+            setup.copy(its = its?.copy(setup = its.setup.copy(canMove = canMoveHarness))), Summary(24, 3, 2), null, JourneyPage("Juniper", page, explanation), { heard += it }, {}, { heard += it }, { heard += it },
         )
     }
 
@@ -138,6 +146,24 @@ class JourneyTest : ScreenTest() {
         StepIs.entries.mapIndexed { place, what -> Step(what, if (place < at) Mark.Done else if (place == at) mark else Mark.None, note.takeIf { place == at }) }
 
     private fun card(state: CardState) = rest.copy(row = null, card = Card("cut_1", studio, homePc, state))
+
+    @Test fun `the stopped move keeps where the Fonso stays and says why`() {
+        val german = System.getProperty("alfonso.language") == "de"
+        fun line(words: String) = Sentence(if (german) Language.German else Language.English, listOf(Piece.Words(words)))
+        val help = if (german) "Bitte den Fonso dieser Aufgabe, sie später noch einmal zu starten." else "Ask its Fonso to start it again later."
+        val why = Trouble(
+            says = line(if (german) "Für diese Aufgabe war kein Modell verfügbar." else "No model was available for this task."),
+            short = null, help = line(help),
+            doubt = null, reason = null, command = null, link = null, quotes = emptyList(), step = null, canTryAgain = false,
+            code = null, details = null, computer = "studio",
+        )
+        val stopped = CardState.Stopped(WhyStopped.ByService("prefrontal", ServiceSaid.Refused), "Word Guard isn't installed on the other computer.")
+        val shown = shows(card(stopped), explanation = why)
+        looks("263-cause-stop-no_model_available", content = shown)
+        looks("263-cause-stop-no_model_available", listOf(Display.Large), before = {
+            onNode(hasScrollToKeyAction()).performScrollToKey("computer move")
+        }, content = shown)
+    }
 
     @Test
     fun moving() {

@@ -4,10 +4,9 @@ heading “Removed”  143.7,50 72.3x19.7
 heading “home-pc, 369”  20,98 320x21
     20,98 64.3x21 home-pc
     319.3,100.7 20.7x16 369
-button “Watch the tide office 1, Removed · Reaches Harbour”  16,127 328x71
-    73,140 257x21 Watch the tide office 1
-    89,167 165x18 Removed · Reaches Harbour
-text “Showing the newest 1 of 369.”  24,208 171x18
-    24,208 171x18 Showing the newest 1 of 369.
-button “Reading more…”, can't be pressed, under way  16,240 328x52
-    123.7,255.7 112.7x21 Reading more…
+button “Watch the tide office 1”  16,127 328x52
+    76,142.7 162x21 Watch the tide office 1
+text “Showing the newest 1 of 369.”  24,191 171x18
+    24,191 171x18 Showing the newest 1 of 369.
+button “Reading more…”, can't be pressed, under way  16,223 328x52
+    123.7,238.7 112.7x21 Reading more…

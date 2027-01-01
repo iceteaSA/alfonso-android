@@ -10,16 +10,18 @@ heading “Code Tools, CODE TOOLS”  22,219 90x18
     22,219 90x18 CODE TOOLS
 text “Longest output of a command”  32,257 216x21
     32,257 216x21 Longest output of a command
-text “100 lines, 200 lines”  32,278 141.7x20
-    32,278 56.3x20 100 lines
-    117.3,278 56.3x20 200 lines
-text “Changed by Cedar”  32,302 296x30
-    64,307 114.3x20 Changed by Cedar
-button “Exact values”  22,370 79.3x20
-    22,370 79.3x20 Exact values
-text “If you keep the approved ones, the file stays as it is and its new values have no effect.”  24,618 312x40
-    24,618 312x40 in 2 lines If you keep the approved ones, the file stays as it is and its new values have no effect.
-button “Use the new settings with your fingerprint”  16,664 328x54
-    64,670 235x42 in 2 lines Use the new settings with your fingerprint
+text “Before: 100 lines. After: 200 lines.”  32,288 296x55
+    44,296 39.3x18 Before
+    44,314 65x21 100 lines
+    210,296 29.7x18 After
+    210,314 66.7x21 200 lines
+text “Changed by Cedar”  32,351 296x30
+    64,356 114.3x20 Changed by Cedar
+button “Exact values”  22,419 79.3x20
+    22,419 79.3x20 Exact values
+text “If you keep the approved ones, the file stays as it is and its new values have no effect.”  24,620 312x40
+    24,620 312x40 in 2 lines If you keep the approved ones, the file stays as it is and its new values have no effect.
+button “Use the new settings, with your fingerprint, Use the new settings”  16,666 328x52
+    119,681.7 150.3x21 Use the new settings
 button “Keep the approved ones”  16,728 328x52
     93.3,743.7 173.3x21 Keep the approved ones

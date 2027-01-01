@@ -4,7 +4,7 @@ text “home-pc didn’t answer in time.”  22,172 316x80.7
     22,172 316x80.7 in 2 lines home-pc didn’t answer in time.
 text “It may still have added this phone.”  22,268.7 316x80.7
     22,268.7 316x80.7 in 2 lines It may still have added this phone.
-button “Check again”  16,666 328x52
-    102.7,673.7 154.7x37 Check again
-button “Not now”  16,728 328x52
-    128,735.7 104.3x37 Not now
+button “Check again”  16,636 328x67
+    102.7,651 154.7x37 Check again
+button “Not now”  16,713 328x67
+    128,728 104.3x37 Not now

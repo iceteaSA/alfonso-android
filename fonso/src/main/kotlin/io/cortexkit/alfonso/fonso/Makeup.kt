@@ -72,7 +72,7 @@ private enum class GivesUp { ToStay, ToLeave }
  * @param means how Android checks the person on this phone.
  */
 @Composable
-fun MakeupScreen(page: MakeupPage?, means: Means, does: (OnMakeup) -> Unit, goes: (ToMakeup) -> Unit) {
+fun MakeupScreen(page: MakeupPage?, means: Means?, does: (OnMakeup) -> Unit, goes: (ToMakeup) -> Unit) {
     val words = remember(page?.fonso?.name, page?.computer?.name) { MakeupWords(page?.fonso?.name, page?.computer?.name) }
     // Each tab keeps its place while another one is in front, or the page of a tool.
     val states = Tab.entries.map { key(it) { rememberPage() } }

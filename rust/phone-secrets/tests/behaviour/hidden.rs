@@ -23,7 +23,7 @@ impl Seen {
             self.debug(order);
             match order {
                 Order::Ask(call) | Order::Change(call) => self.0.push_str(call.params.as_str()),
-                Order::Keep(_, bytes) | Order::Remember(bytes) => {
+                Order::Remember(bytes) => {
                     self.0.push_str(&String::from_utf8_lossy(bytes));
                 }
                 _ => {}
@@ -93,9 +93,7 @@ fn the_value_is_in_nothing_that_comes_out() {
             };
             let sealed = seals(to_seal, values);
             seen.debug(&sealed);
-            all.sealed(id, sealed, NOW);
-            seen.all(&mut all);
-            all.kept(id, true, NOW);
+            all.sealed(id, sealed);
             let orders = seen.all(&mut all);
             // An answer with the value in it: a computer that says it back must not bring it into a log.
             let unexpected = all.ended(only_call(&orders, "secret.deposit").id, end, clocks(NOW));

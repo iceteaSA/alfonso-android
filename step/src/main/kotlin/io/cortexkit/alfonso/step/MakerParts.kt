@@ -34,6 +34,7 @@ import io.cortexkit.alfonso.bridge.display.Group
 import io.cortexkit.alfonso.bridge.display.Header
 import io.cortexkit.alfonso.bridge.display.Holds
 import io.cortexkit.alfonso.bridge.display.Item
+import io.cortexkit.alfonso.bridge.display.Opens
 import io.cortexkit.alfonso.bridge.display.Piece
 import io.cortexkit.alfonso.bridge.display.Place
 import io.cortexkit.alfonso.bridge.display.Shows
@@ -345,7 +346,8 @@ private fun CodeInside(of: OfMaker, about: String, code: Code) {
             is Chunk.ACard -> {
                 if (chunk.title.isNotEmpty()) OfGroup(chunk, of.opens(chunk.opens))
                 for (number in chunk.lines.first..minOf(chunk.lines.last, until)) {
-                    CodeLineOf(made, number, isFirst = number == chunk.lines.first, isLast = number == minOf(chunk.lines.last, until), Ground.Code, isInside = true)
+                    CodeLineOf(made, number, isFirst = number == chunk.lines.first, isLast = number == minOf(chunk.lines.last, until), Ground.Code, isInside = true,
+                        onTap = remember(of, chunk, number) { of.opensAt(code.lines[(number - 1).toInt()], chunk) })
                 }
             }
         }
@@ -499,6 +501,9 @@ private fun OfItem(item: Item) = InTwo({
 @Composable
 private fun OfRow(of: OfMaker, row: StateRow) {
     val onTap = of.opens(row.opens)
+    // A file is opened by its button. Something in it is a row that leads to its place.
+    if (row.isFile) return AFile(exact(row.label), row.detail.takeIf { it.isNotEmpty() }?.let(::exact), onTap)
+    if (row.opens.let { it is Opens.File && it.spot == null }) return AFile(written(row.label), row.detail.takeIf { it.isNotEmpty() }?.let(::written), onTap)
     io.cortexkit.alfonso.ui.Row(
         written(row.label), row.detail.takeIf { it.isNotEmpty() }?.let(::written), end = if (onTap == null) null else io.cortexkit.alfonso.ui.End.Arrow, onTap = onTap, titleLetters = Letters.RowName,
         corner = row.state?.let { own(it.text) }, cornerTone = row.state?.kind.shown(),

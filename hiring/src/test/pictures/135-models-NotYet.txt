@@ -1,38 +1,37 @@
-button “Back”  14,38 44x44
-heading “Hire a Fonso”  131.3,50 97x19.7
-    131.3,50 97x19.7 Hire a Fonso
-heading “Persona”  22,88 48.3x9
-    22,79 48.3x18 Persona
-button “SWE head, Built in.”  16,102 328x63
-    32,114 72.3x21 SWE head
-    32,135 42.7x18 Built in.
-text “Made of, 24 capabilities, 3 automations, 2 skills”  16,165 328x63
-    32,177 59x21 Made of
-    32,198 218.7x18 24 capabilities, 3 automations, 2 skills
-heading “Runs on”  22,240 47.7x18
-    22,240 47.7x18 Runs on
-button “Runner, Model Runner”  16,263 328x63
-    32,275 41.3x18 Runner
-    32,293 101x21 Model Runner
-text “Model”  16,326 328x50
-    32,340.7 45x21 Model
-text “Reading models…”  24,388 101.7x18
-    24,388 101.7x18 Reading models…
-text “Only models Model Runner can run are listed.”  24,420 261.7x18
-    24,420 261.7x18 Only models Model Runner can run are listed.
-heading “Avatar”  22,452 38x18
-    22,452 38x18 Avatar
-button “Another”  16,475 328x62
-    279,496.7 49x19 Another
-heading “Works in”  22,549 51x18
-    22,549 51x18 Works in
-text “/Users/mila/harbour-walk”  16,572 328x50
-    32,586.7 187.7x21 /Users/mila/harbour-walk
-text “The project’s folders. It changes code through workers, as Juniper does.”  24,634 312x36
-    24,634 312x36 in 2 lines The project’s folders. It changes code through workers, as Juniper does.
-button “Cancel”  16,712 81.7x44
-    34,724 45.7x20 Cancel
-button “Hire Harbour-letters”, can't be pressed  107.7,712 236.3x44
-    158.7,724 134.7x20 Hire Harbour-letters
-text “Choose a model first.”  113.7,764 122.7x18
-    113.7,764 122.7x18 Choose a model first.
+button “Close”  14,38 44x44
+heading “New Fonso”  137.3,50 85x19.7
+    137.3,50 85x19.7 New Fonso
+button “Change the look”  31,95 46x46
+field “Name, Harbour-letters”  90,94 149x48
+    90,94 113.3x21 Harbour-letters
+button “Another look”  249,108 81x20
+    249,108 81x20 Another look
+button “Project, Harbour walk”  16,164 328x50
+    32,178.7 52x21 Project
+    220.3,179.7 82.7x19 Harbour walk
+button “Workspace, Harbour”  16,214 328x50
+    32,228.7 80.7x21 Workspace
+    252.3,229.7 50.7x19 Harbour
+text “Computer, studio”  16,264 328x50
+    32,278.7 71.3x21 Computer
+    289,279.7 39x19 studio
+text “It works in ~/harbour-walk on studio.”  24,326 212.7x18
+    24,326 212.7x18 It works in ~/harbour-walk on studio.
+field “What is it in charge of?, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,358 328x110
+    16,358 300x63 in 3 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,358 133.3x18 What is it in charge of?
+button “Kind, SWE head”  16,480 328x50
+    32,494.7 32.7x21 Kind
+    240.3,495.7 62.7x19 SWE head
+button “Model, –”  16,530 328x50
+    32,544.7 45x21 Model
+    293.7,545.7 9.3x19 –
+text “Reports to, Juniper”  16,580 328x50
+    32,594.7 75.3x21 Reports to
+    281.7,595.7 46.3x19 Juniper
+text “Reading models…”  24,642 101.7x18
+    24,642 101.7x18 Reading models…
+button “Hire Harbour-letters”, can't be pressed  16,700 328x52
+    107,715.7 146.3x21 Hire Harbour-letters
+text “Choose a model first.”  24,758 122.7x18
+    24,758 122.7x18 Choose a model first.

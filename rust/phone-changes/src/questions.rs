@@ -140,6 +140,48 @@ pub enum Keep {
     No,
 }
 
+/// Brings back a closed question, optionally parking it in the same step.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct AgainQuestion {
+    /// The question's id.
+    pub question: String,
+    /// The version of the closed question that the person saw.
+    pub revision: u64,
+    /// Why the person wants it back, if they said.
+    pub note: Option<Words>,
+}
+
+impl AgainQuestion {
+    pub(crate) fn params(&self, _: &Stamp) -> Value {
+        let mut params = json!({ "id": self.question, "revision": self.revision });
+        if let Some(note) = &self.note {
+            params["note"] = note.as_str().into();
+        }
+        params
+    }
+
+    pub(crate) fn read(&self, raw: &RawValue) -> Read {
+        if let Some(code) = Answer::refusal_in_the_body(raw) {
+            return Read::refused(Refused::with_code(code));
+        }
+        let Ok(value) = serde_json::from_str::<Value>(raw.get()) else {
+            return Read::Unclear(None);
+        };
+        let is_ours = value.get("id").and_then(Value::as_str) == Some(self.question.as_str());
+        let reopened = value
+            .get("revision")
+            .and_then(Value::as_u64)
+            .is_some_and(|revision| revision > self.revision)
+            && value.get("previous").is_some_and(Value::is_object);
+        let parked = value.get("kept_for_later").is_some_and(Value::is_object);
+        if is_ours && (reopened || parked) {
+            Read::Done(Done::Plain)
+        } else {
+            Read::Unclear(None)
+        }
+    }
+}
+
 /// Closes a question without an answer.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Dismiss {

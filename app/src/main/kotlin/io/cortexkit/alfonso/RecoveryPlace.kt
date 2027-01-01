@@ -38,6 +38,7 @@ internal fun RecoveryPlace(page: Destination.Recovery, isTop: Boolean, core: Cor
             },
             leftBehind = copies,
             sawLeftBehind = { app?.screens?.sawUnfinishedRecovery(page) },
+            actions = rememberCauseActions(navigator),
         )
     }
 }

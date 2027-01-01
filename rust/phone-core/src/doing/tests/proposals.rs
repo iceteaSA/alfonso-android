@@ -116,7 +116,7 @@ impl Bench {
         let look = self.looks.remove(place.expect(operation)).0;
         let body = body.map(|body| json!({ "result": body }).to_string());
         let answer = body.map(|body| Answer::Body(body.into_bytes()));
-        self.does(|doing, now| doing.looked(look, answer, now));
+        self.does(|doing, now| doing.looked(look, answer, None, now));
     }
 
     fn refuses(&mut self, operation: &str) {
@@ -127,7 +127,7 @@ impl Bench {
             message: None,
             detail: None,
         };
-        self.does(|doing, now| doing.looked(look, Some(answer), now));
+        self.does(|doing, now| doing.looked(look, Some(answer), None, now));
     }
 
     /// The names that are being asked for.
@@ -339,7 +339,7 @@ fn a_session_that_ends_in_the_middle_takes_its_questions_along() {
     // Their ends cross the new questions.
     for look in old {
         bench.looks.retain(|(its, _)| *its != look);
-        bench.does(|doing, now| doing.looked(look, None, now));
+        bench.does(|doing, now| doing.looked(look, None, None, now));
     }
     assert_eq!(bench.to_hire().can_hire, READING);
     bench.ends(PLACES, Some(&places()));
@@ -392,7 +392,7 @@ fn a_page_that_is_closed_waits_for_nothing() {
     for (look, operation) in looks {
         let body = json!({ "result": answer_to(&operation) }).to_string();
         let answer = Answer::Body(body.into_bytes());
-        bench.does(|doing, now| doing.looked(look, Some(answer), now));
+        bench.does(|doing, now| doing.looked(look, Some(answer), None, now));
     }
     // The next opening asks once more.
     bench.opens("ask-1");
@@ -536,7 +536,7 @@ impl World {
             )),
         };
         let answer = answer.filter(|_| self.has_a_session);
-        (self.bench).does(|doing, now| doing.looked(look, answer, now));
+        (self.bench).does(|doing, now| doing.looked(look, answer, None, now));
     }
 
     fn a_change_ends(&mut self, is_kind: bool) {

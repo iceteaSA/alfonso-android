@@ -5,6 +5,44 @@ use phone_core::{Kind, Millis, Reach, WatchEnd};
 use crate::support::{HOUR, MINUTE, SECOND};
 use crate::world::World;
 
+#[test]
+fn one_computers_answer_never_dates_another_computers_first_attempt() {
+    let reach = |world: &World, at| {
+        world
+            .screens
+            .app
+            .as_ref()
+            .unwrap()
+            .computers
+            .iter()
+            .find(|row| row.key.as_str() == crate::truth::key_of(at))
+            .unwrap()
+            .reach
+    };
+    for silent in [0, 1] {
+        let mut world = World::new(2, 1);
+        world.is_asked = true;
+        world.vanish(silent, 0);
+        world.open();
+        world.run(SECOND);
+        assert_eq!(reach(&world, 1 - silent), Reach::Answering);
+        assert_eq!(
+            reach(&world, silent),
+            Reach::Connecting { last_answer: None }
+        );
+        world.run(MINUTE);
+        assert_eq!(reach(&world, silent), Reach::silent(None));
+
+        world.come_back(silent);
+        world.run(MINUTE);
+        assert_eq!(reach(&world, silent), Reach::Answering);
+        let last = world.real();
+        world.vanish(silent, 0);
+        world.run(MINUTE);
+        assert_eq!(reach(&world, silent), Reach::silent(Some(last)));
+    }
+}
+
 /// An app that is in front and at rest, and whose loop is asked now and then whether it still runs.
 fn at_rest(fonsos: usize) -> World {
     let mut world = crate::world::at_rest(fonsos);

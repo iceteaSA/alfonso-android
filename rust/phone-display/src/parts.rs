@@ -11,7 +11,7 @@ use crate::card::{
     SourceKind, Table, Text, Tone, ToolSign, Width, Words,
 };
 use crate::limits::{CELL, COLUMNS, DETAIL, LABEL, LINE, LINES, ROWS, TITLE};
-use crate::opens::CanOpen;
+use crate::opens::{CallOrigin, CanOpen};
 use crate::seen;
 use crate::template::Side;
 
@@ -174,6 +174,10 @@ pub(crate) fn most_lines(members: Members) -> Made<u8> {
 pub(crate) struct Maker<'a> {
     pub side: Side,
     pub can_open: &'a CanOpen,
+    /// Where the files are that the page names.
+    pub origin: CallOrigin<'a>,
+    /// The lines that the call has found are whole lines of their files, so they can be compared with them.
+    pub finds_whole_lines: bool,
     /// What the head of the page is called.
     pub title: Option<&'a str>,
     /// What a box says whose content isn't here.
@@ -186,6 +190,8 @@ impl<'a> Maker<'a> {
         Self {
             side,
             can_open,
+            origin: CallOrigin::default(),
+            finds_whole_lines: false,
             title,
             empty: Holds::NotKept,
             parts: Vec::new(),

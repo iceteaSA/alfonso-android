@@ -59,7 +59,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class ProposalTest : ScreenTest() {
-    private val file = Attachment("persona-sign-writer.md", AttachmentKind.File, "text/markdown", 2_000, null, Opens.Inline(0))
+    private val file = Attachment("persona-sign-writer.md", AttachmentKind.File, "text/markdown", 2_000, null, Opens.Inline(0), reviewNews = null)
     private val hire = ToHire(
         "Harbour-signs", null, Named("p", "Harbour walk"), isWorkspace = false, Named("j", "Juniper"), "/Users/mila/harbour-walk/signs",
         Words("The signs along the walk: their texts in three languages, their sizes, and the printer’s questions."),

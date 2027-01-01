@@ -41,43 +41,36 @@ public final class InSecretsPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.InSecretsAt.Vector silentVector(io.cortexkit.alfonso.bridge.flat.InSecretsAt.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean hasNoChanges() { return 0 != __offset(10); }
   public int noChanges() { int o = __offset(10); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsStillSaving saving(int j) { return saving(new io.cortexkit.alfonso.bridge.flat.InSecretsStillSaving(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsStillSaving saving(io.cortexkit.alfonso.bridge.flat.InSecretsStillSaving obj, int j) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int savingLength() { int o = __offset(12); return o != 0 ? __vector_len(o) : 0; }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsStillSaving.Vector savingVector() { return savingVector(new io.cortexkit.alfonso.bridge.flat.InSecretsStillSaving.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsStillSaving.Vector savingVector(io.cortexkit.alfonso.bridge.flat.InSecretsStillSaving.Vector obj) { int o = __offset(12); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsShown list() { return list(new io.cortexkit.alfonso.bridge.flat.InSecretsShown()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsShown list(io.cortexkit.alfonso.bridge.flat.InSecretsShown obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean isReading() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsShown list(io.cortexkit.alfonso.bridge.flat.InSecretsShown obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean isReading() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsListTrouble trouble() { return trouble(new io.cortexkit.alfonso.bridge.flat.InSecretsListTrouble()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsListTrouble trouble(io.cortexkit.alfonso.bridge.flat.InSecretsListTrouble obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean canAdd() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsListTrouble trouble(io.cortexkit.alfonso.bridge.flat.InSecretsListTrouble obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean canAdd() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsSaid said(int j) { return said(new io.cortexkit.alfonso.bridge.flat.InSecretsSaid(), j); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsSaid said(io.cortexkit.alfonso.bridge.flat.InSecretsSaid obj, int j) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
-  public int saidLength() { int o = __offset(22); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsSaid said(io.cortexkit.alfonso.bridge.flat.InSecretsSaid obj, int j) { int o = __offset(20); return o != 0 ? obj.__assign(__indirect(__vector(o) + j * 4), bb) : null; }
+  public int saidLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
   public io.cortexkit.alfonso.bridge.flat.InSecretsSaid.Vector saidVector() { return saidVector(new io.cortexkit.alfonso.bridge.flat.InSecretsSaid.Vector()); }
-  public io.cortexkit.alfonso.bridge.flat.InSecretsSaid.Vector saidVector(io.cortexkit.alfonso.bridge.flat.InSecretsSaid.Vector obj) { int o = __offset(22); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean hasChangesAt() { return 0 != __offset(24); }
-  public long changesAt() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public io.cortexkit.alfonso.bridge.flat.InSecretsSaid.Vector saidVector(io.cortexkit.alfonso.bridge.flat.InSecretsSaid.Vector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean hasChangesAt() { return 0 != __offset(22); }
+  public long changesAt() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
 
   public static int createInSecretsPage(FlatBufferBuilder builder,
       int keptOffset,
       int askingOffset,
       int silentOffset,
       int noChanges,
-      int savingOffset,
       int listOffset,
       boolean isReading,
       int troubleOffset,
       boolean canAdd,
       int saidOffset,
       long changesAt) {
-    builder.startTable(11);
+    builder.startTable(10);
     InSecretsPage.addChangesAt(builder, changesAt);
     InSecretsPage.addSaid(builder, saidOffset);
     InSecretsPage.addTrouble(builder, troubleOffset);
     InSecretsPage.addList(builder, listOffset);
-    InSecretsPage.addSaving(builder, savingOffset);
     InSecretsPage.addSilent(builder, silentOffset);
     InSecretsPage.addAsking(builder, askingOffset);
     InSecretsPage.addKept(builder, keptOffset);
@@ -87,7 +80,7 @@ public final class InSecretsPage extends Table {
     return InSecretsPage.endInSecretsPage(builder);
   }
 
-  public static void startInSecretsPage(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startInSecretsPage(FlatBufferBuilder builder) { builder.startTable(10); }
   public static void addKept(FlatBufferBuilder builder, int keptOffset) { builder.addOffset(0, keptOffset, 0); }
   public static void addAsking(FlatBufferBuilder builder, int askingOffset) { builder.addOffset(1, askingOffset, 0); }
   public static int createAskingVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
@@ -96,17 +89,14 @@ public final class InSecretsPage extends Table {
   public static int createSilentVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSilentVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addNoChanges(FlatBufferBuilder builder, int noChanges) { builder.addByte(3, (byte) noChanges, (byte) 0); }
-  public static void addSaving(FlatBufferBuilder builder, int savingOffset) { builder.addOffset(4, savingOffset, 0); }
-  public static int createSavingVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
-  public static void startSavingVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(5, listOffset, 0); }
-  public static void addIsReading(FlatBufferBuilder builder, boolean isReading) { builder.addBoolean(6, isReading, false); }
-  public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(7, troubleOffset, 0); }
-  public static void addCanAdd(FlatBufferBuilder builder, boolean canAdd) { builder.addBoolean(8, canAdd, false); }
-  public static void addSaid(FlatBufferBuilder builder, int saidOffset) { builder.addOffset(9, saidOffset, 0); }
+  public static void addList(FlatBufferBuilder builder, int listOffset) { builder.addOffset(4, listOffset, 0); }
+  public static void addIsReading(FlatBufferBuilder builder, boolean isReading) { builder.addBoolean(5, isReading, false); }
+  public static void addTrouble(FlatBufferBuilder builder, int troubleOffset) { builder.addOffset(6, troubleOffset, 0); }
+  public static void addCanAdd(FlatBufferBuilder builder, boolean canAdd) { builder.addBoolean(7, canAdd, false); }
+  public static void addSaid(FlatBufferBuilder builder, int saidOffset) { builder.addOffset(8, saidOffset, 0); }
   public static int createSaidVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startSaidVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addChangesAt(FlatBufferBuilder builder, long changesAt) { builder.addLong(10, changesAt, 0L); }
+  public static void addChangesAt(FlatBufferBuilder builder, long changesAt) { builder.addLong(9, changesAt, 0L); }
   public static int endInSecretsPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // kept

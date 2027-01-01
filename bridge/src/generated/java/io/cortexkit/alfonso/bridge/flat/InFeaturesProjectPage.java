@@ -39,23 +39,30 @@ public final class InFeaturesProjectPage extends Table {
   public io.cortexkit.alfonso.bridge.flat.Fonso.Vector fonsosVector() { return fonsosVector(new io.cortexkit.alfonso.bridge.flat.Fonso.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.Fonso.Vector fonsosVector(io.cortexkit.alfonso.bridge.flat.Fonso.Vector obj) { int o = __offset(10); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean fonsosSame() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesProjectWords words() { return words(new io.cortexkit.alfonso.bridge.flat.InFeaturesProjectWords()); }
+  public io.cortexkit.alfonso.bridge.flat.InFeaturesProjectWords words(io.cortexkit.alfonso.bridge.flat.InFeaturesProjectWords obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public boolean wordsSame() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInFeaturesProjectPage(FlatBufferBuilder builder,
       int pageOffset,
       boolean pageSame,
       int markOffset,
       int fonsosOffset,
-      boolean fonsosSame) {
-    builder.startTable(5);
+      boolean fonsosSame,
+      int wordsOffset,
+      boolean wordsSame) {
+    builder.startTable(7);
+    InFeaturesProjectPage.addWords(builder, wordsOffset);
     InFeaturesProjectPage.addFonsos(builder, fonsosOffset);
     InFeaturesProjectPage.addMark(builder, markOffset);
     InFeaturesProjectPage.addPage(builder, pageOffset);
+    InFeaturesProjectPage.addWordsSame(builder, wordsSame);
     InFeaturesProjectPage.addFonsosSame(builder, fonsosSame);
     InFeaturesProjectPage.addPageSame(builder, pageSame);
     return InFeaturesProjectPage.endInFeaturesProjectPage(builder);
   }
 
-  public static void startInFeaturesProjectPage(FlatBufferBuilder builder) { builder.startTable(5); }
+  public static void startInFeaturesProjectPage(FlatBufferBuilder builder) { builder.startTable(7); }
   public static void addPage(FlatBufferBuilder builder, int pageOffset) { builder.addOffset(0, pageOffset, 0); }
   public static void addPageSame(FlatBufferBuilder builder, boolean pageSame) { builder.addBoolean(1, pageSame, false); }
   public static void addMark(FlatBufferBuilder builder, int markOffset) { builder.addOffset(2, markOffset, 0); }
@@ -63,6 +70,8 @@ public final class InFeaturesProjectPage extends Table {
   public static int createFonsosVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startFonsosVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addFonsosSame(FlatBufferBuilder builder, boolean fonsosSame) { builder.addBoolean(4, fonsosSame, false); }
+  public static void addWords(FlatBufferBuilder builder, int wordsOffset) { builder.addOffset(5, wordsOffset, 0); }
+  public static void addWordsSame(FlatBufferBuilder builder, boolean wordsSame) { builder.addBoolean(6, wordsSame, false); }
   public static int endInFeaturesProjectPage(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

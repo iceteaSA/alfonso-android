@@ -38,6 +38,8 @@ pub struct Sends {
     pub waiting: Vec<Queued>,
     /// Every id that was ever taken. A repeat changes nothing.
     pub seen: BTreeSet<String>,
+    /// A retry receipt is tied to both ids. A repeat can read it even after the original has gone.
+    pub replacements: BTreeSet<(String, String)>,
     /// The next one is refused.
     pub refuses_next: bool,
     /// The runner refuses each one with this `detail`.
@@ -53,6 +55,35 @@ pub struct Sends {
 }
 
 impl Chat {
+    pub(super) fn retry(&mut self, params: &Value) -> Option<Value> {
+        let previous = params["previousClientMessageId"].as_str()?;
+        let next = params["clientMessageId"].as_str()?;
+        assert_eq!(
+            params.as_object()?.len(),
+            4,
+            "only the chat and the two ids"
+        );
+        let pair = (previous.to_owned(), next.to_owned());
+        if self.sends.replacements.contains(&pair) {
+            return Some(json!({"ok":true, "clientMessageId":next, "duplicate":true}));
+        }
+        if self.says.get("sender")?["retryUnsent"] != true || self.sends.seen.contains(next) {
+            return None;
+        }
+        let original = self
+            .sends
+            .waiting
+            .iter()
+            .find(|msg| msg.id == previous && msg.state == "unsent")?;
+        let whole = json!({"clientMessageId":next, "text":original.text, "parts":original.parts});
+        if self.takes(&whole) != Took::It {
+            return None;
+        }
+        self.settles(previous);
+        self.sends.replacements.insert(pair);
+        Some(json!({"ok":true,"clientMessageId":next,"held":true,"duplicate":false}))
+    }
+
     /// Words of a message that waits or was refused, from the byte `from` on. Without such a message there is no answer.
     pub(super) fn words_from(&self, params: &Value) -> Option<Value> {
         let its = (self.sends.waiting.iter()).find(|its| params["text"] == *its.id)?;

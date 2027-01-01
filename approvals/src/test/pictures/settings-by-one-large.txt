@@ -2,22 +2,20 @@ heading “Approval needed, On studio”  16,36 282x50.7
     16,36 150.7x26.7 Approval needed
     35,62.7 72.3x24 On studio
 button “Close”  300,39.3 44x44
-heading “A setting was changed in CortexKit’s files”  30,90.7 300x93.7
-    30,57.3 300x127 in 3 lines A setting was changed in CortexKit’s files
-text “It doesn’t count until you approve it.”  30,189.3 300x74.7
-    30,189.3 300x74.7 in 2 lines It doesn’t count until you approve it.
-heading “Code Tools, CODE TOOLS”  22,304 179.7x35.3
-    22,304 179.7x35.3 CODE TOOLS
-text “Longest output of a command”  32,359.3 296x74
-    32,359.3 296x74 in 2 lines Longest output of a command
-text “100 lines, 200 lines”  32,433.3 237.7x37.3
-    32,433.3 104.3x37.3 100 lines
-    165.3,433.3 104.3x37.3 200 lines
-text “Changed by Cedar”  32,474.7 296x46.3
-    64,479.7 211.3x37.3 Changed by Cedar
-button “Exact values”  22,550.3 146.7x37.3
-    22,550.3 146.7x37.3 Exact values
-button “Approve with your fingerprint”  16,632 328x86
-    64,638 235x74 in 2 lines Approve with your fingerprint
-button “Undo the change”  16,728 328x52
-    74.3,735.7 211.7x37 Undo the change
+heading “Code Tools, CODE TOOLS”  22,126.7 179.7x35.3
+    22,126.7 179.7x35.3 CODE TOOLS
+text “Longest output of a command”  32,182 296x74
+    32,182 296x74 in 2 lines Longest output of a command
+text “Before: 100 lines. After: 200 lines.”  32,266 296x204.7
+    44,274 78x35.3 Before
+    44,309.3 114.7x37 100 lines
+    44,390.3 58.7x35.3 After
+    44,425.7 114.7x37 200 lines
+text “Changed by Cedar”  32,478.7 296x46.3
+    64,483.7 211.3x37.3 Changed by Cedar
+button “Exact values”  22,554.3 146.7x37.3
+    22,554.3 146.7x37.3 Exact values
+button “Approve, with your fingerprint, Approve”  16,636 328x67
+    141.7,651 104.7x37 Approve
+button “Undo the change”  16,713 328x67
+    74.3,728 211.7x37 Undo the change

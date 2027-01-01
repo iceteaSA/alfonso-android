@@ -140,6 +140,7 @@ internal class BudgetsReader(private val all: DownReader) {
     fun inBudgetsShown(from: FlatInBudgetsShown): ShownOfBudgets = ShownOfBudgets(
         computer = inBudgetsComputerName(from.computer(inBudgetsShownComputer)),
         readAt = from.readAt(),
+        readAtSteady = from.readAtSteady(),
         syncedAt = if (from.hasSyncedAt()) from.syncedAt() else null,
         answers = from.answers(),
         rows = list(from.rowsLength()) { inBudgetsRow(from.rows(inBudgetsShownRows, it)) },

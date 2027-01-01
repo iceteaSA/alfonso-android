@@ -7,7 +7,7 @@ use crate::limits::{
     CONTEXT_LIFE, JOIN_AGAIN, JOIN_TRIES, LEAST_WAIT, LIBRARY, SECOND, TOKEN_LIFE, UNFINISHED,
 };
 use crate::machine::{State, World};
-use crate::page::{Page, ProxyTrouble, Refusal, Stopping, Trouble};
+use crate::page::{Page, Refusal, Stopping, Trouble};
 use crate::pairing::Pairing;
 use crate::record::Kept;
 use crate::secret::Address;
@@ -92,8 +92,10 @@ enum Next {
     /// A call is under way.
     Result,
     Try(Millis),
+    /// The service has named this moment for the next try.
+    Service(Millis),
     /// The person decides.
-    Person(Option<ProxyTrouble>),
+    Person(Trouble),
 }
 
 impl Entering {
@@ -120,9 +122,8 @@ impl Entering {
 
     pub fn page(&self) -> Page {
         Page::Joining {
-            trouble: match self.next {
-                Next::Person(Some(why)) => Some(Trouble::Proxy(why)),
-                Next::Person(None) => Some(Trouble::NoConnection),
+            trouble: match &self.next {
+                Next::Person(why) => Some(why.clone()),
                 _ => None,
             },
         }
@@ -154,7 +155,7 @@ impl Entering {
             .get(self.tries.saturating_sub(1))
             .map(|wait| now.saturating_add(*wait))
             .filter(|at| self.may_try(*at));
-        self.next = at.map_or(Next::Person(None), Next::Try);
+        self.next = at.map_or(Next::Person(Trouble::NoConnection), Next::Try);
     }
 
     fn may_try(&self, at: Millis) -> bool {
@@ -174,13 +175,22 @@ impl Entering {
         if world.turn.has_come(self.good_until) {
             return (SignIn::because(Trouble::Expired).into(), true);
         }
+        if let Next::Service(at) = self.next {
+            if !world.turn.has_come(at) {
+                return (self.into(), false);
+            }
+            // The wait was the service's wish, so it doesn't count as time in which the tries have failed.
+            self.began = world.turn.now.steady;
+            self.tries = 0;
+            self.next = Next::Try(self.began);
+        }
         if let Next::Try(at) = self.next
             && world.turn.has_come(at)
         {
             let now = world.turn.now.steady;
             if !self.may_try(now) {
                 // Android had stopped the app. Nobody expects a try now that nobody has asked for.
-                self.next = Next::Person(None);
+                self.next = Next::Person(Trouble::NoConnection);
                 return (self.into(), true);
             }
             self.tries += 1;
@@ -207,6 +217,7 @@ pub(crate) struct Waiting {
     wait: Millis,
     ask_at: Millis,
     stopping: Stopping,
+    account_key_unproven: bool,
     /// The person has stopped it, and until when a start still remembers that. Whatever comes of the request, they didn't want it any
     /// more.
     stopped: Option<Ending>,
@@ -229,6 +240,7 @@ impl Waiting {
                 None => Stopping::No,
             },
             stopped,
+            account_key_unproven: false,
         }
     }
 
@@ -258,6 +270,7 @@ impl Waiting {
                 stopping => stopping.unwrap_or(Stopping::No),
             },
             stopped: before.and_then(|before| before.stopped),
+            account_key_unproven: false,
         }
     }
 
@@ -266,6 +279,7 @@ impl Waiting {
             code: self.code.clone(),
             since: self.since,
             stopping: self.stopping,
+            account_key_unproven: self.account_key_unproven,
         }
     }
 
@@ -294,6 +308,7 @@ impl Waiting {
         match world.look_at_call() {
             Waited::Still => return (self.into(), false),
             Waited::TooLong(kind) => {
+                self.account_key_unproven = false;
                 self.failed(kind, &world.turn);
                 return (self.into(), true);
             }
@@ -359,12 +374,21 @@ fn entering_failed(
         JoinFailure::Refused(_) => {}
         // The page has long gone on without it.
         _ if is_late => return entering.into(),
-        JoinFailure::Proxy(why) => {
-            entering.next = Next::Person(Some(why));
+        JoinFailure::Proxy(_) | JoinFailure::AccountKeyUnproven => {
+            entering.next = Next::Person(trouble(failure));
             return entering.into();
         }
         JoinFailure::NoConnection => {
             entering.failed(turn.now.steady);
+            return entering.into();
+        }
+        JoinFailure::ServiceBusy { wait } => {
+            // While the phone waits by itself, the page has no way back. So a longer wait is for the person to decide.
+            entering.next = if wait <= JOIN_TRIES {
+                Next::Service(turn.after(wait))
+            } else {
+                Next::Person(Trouble::NoConnection)
+            };
             return entering.into();
         }
         _ => {}
@@ -375,7 +399,8 @@ fn entering_failed(
 /// What the person hears of a joining that has ended with nothing and that nobody goes on with.
 pub(crate) fn trouble(failure: JoinFailure) -> Trouble {
     match failure {
-        JoinFailure::NoConnection => Trouble::NoConnection,
+        JoinFailure::NoConnection | JoinFailure::ServiceBusy { .. } => Trouble::NoConnection,
+        JoinFailure::AccountKeyUnproven => Trouble::AccountKeyUnproven,
         JoinFailure::Proxy(why) => Trouble::Proxy(why),
         JoinFailure::AppTooOld => Trouble::AppTooOld,
         JoinFailure::Refused(refusal) => Trouble::Refused(refusal),
@@ -402,6 +427,7 @@ fn waiting_failed(
         }
         // The library keeps the request then, and it still waits on the other devices.
         JoinFailure::Refused(Refusal::Refused) if kind == CallKind::Withdraw => {
+            waiting.account_key_unproven = false;
             waiting.failed(kind, turn);
             waiting.into()
         }
@@ -414,10 +440,17 @@ fn waiting_failed(
         JoinFailure::AlreadyIn => {
             waiting.failed(kind, turn);
             waiting.stopping = Stopping::AlreadyIn;
+            waiting.account_key_unproven = false;
             waiting.into()
         }
         JoinFailure::Refused(refusal) => SignIn::because(Trouble::Refused(refusal)).into(),
         _ if is_late => waiting.into(),
+        JoinFailure::ServiceBusy { wait } => {
+            waiting.account_key_unproven = false;
+            waiting.failed(kind, turn);
+            waiting.ask_at = waiting.ask_at.max(turn.after(wait));
+            waiting.into()
+        }
         // The library can't work with its own request any more. Without this the person could never leave this page.
         JoinFailure::Broken if kind == CallKind::Withdraw => {
             SignIn::because(Trouble::DidntWork).into()
@@ -425,8 +458,10 @@ fn waiting_failed(
         // An app that is too old goes on waiting, too. The bar above every page says why nothing happens.
         JoinFailure::Broken
         | JoinFailure::NoConnection
+        | JoinFailure::AccountKeyUnproven
         | JoinFailure::Proxy(_)
         | JoinFailure::AppTooOld => {
+            waiting.account_key_unproven = failure == JoinFailure::AccountKeyUnproven;
             waiting.failed(kind, turn);
             waiting.into()
         }

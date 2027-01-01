@@ -87,11 +87,15 @@ impl<'a> Members<'a> {
         self.0.iter().any(|(member, _)| member == name)
     }
 
-    fn read<T: Deserialize<'a>>(&self, name: &str) -> Option<T> {
+    pub(crate) fn read<T: Deserialize<'a>>(&self, name: &str) -> Option<T> {
         match self.get(name) {
             Member::Value(raw) => serde_json::from_str(raw.get()).ok(),
             _ => None,
         }
+    }
+
+    pub(crate) fn reasons(&self) -> Option<phone_causes::Reasons> {
+        phone_causes::Reasons::in_list(&self.read("causes")?)
     }
 
     /// A text as it came, also an empty one.

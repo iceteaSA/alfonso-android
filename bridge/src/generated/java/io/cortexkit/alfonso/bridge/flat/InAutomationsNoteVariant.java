@@ -12,9 +12,8 @@ public final class InAutomationsNoteVariant {
   public static final int Unreadable = 4;
   public static final int NoTemplates = 5;
   public static final int TemplatesUnreadable = 6;
-  public static final int MayReach = 7;
 
-  public static final String[] names = { "NotYetRead", "Silent", "NotAllowed", "NotOffered", "Unreadable", "NoTemplates", "TemplatesUnreadable", "MayReach", };
+  public static final String[] names = { "NotYetRead", "Silent", "NotAllowed", "NotOffered", "Unreadable", "NoTemplates", "TemplatesUnreadable", };
 
   public static String name(int e) { return names[e]; }
 }

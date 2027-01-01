@@ -1,0 +1,19 @@
+button “Back”  14,38 44x44
+heading “studio”  151,47.7 58x24.3
+    151,47.7 58x24.3 studio
+text “Laptop, Main computer · Last seen: 11:06 AM”  66,88 147.3x197.3
+    66,99.7 81.3x35 Laptop
+    66,134.7 147.3x138.7 in 4 lines Main computer · Last seen: 11:06 AM
+button “Unpair, Laptop, Unpair”  225.3,163 102.7x46.3
+    238.3,171 76.7x30.3 Unpair
+text “Attic · 42bb44f0, Connected”  66,285.3 147.3x128.7
+    66,297.3 147.3x70 in 2 lines Attic · 42bb44f0
+    66,367.3 120x34.7 Connected
+button “Unpair, Attic · 42bb44f0, Unpair”  225.3,326.3 102.7x46.3
+    238.3,334.3 76.7x30.3 Unpair
+text “Phone · bae93fea, Connected, This phone can’t approve anything on studio yet, so it can’t unpair this device.”  66,414 147.3x406
+    66,426 147.3x70 in 2 lines Phone · bae93fea
+    66,496 120x34.7 Connected
+    66,530.7 147.3x277.3 in 8 lines This phone can’t approve anything on studio yet, so it can’t unpair this device.
+button “Unpair, Phone · bae93fea, Unpair”, This phone can’t approve anything on studio yet, so it can’t unpair this device., can't be pressed  225.3,593.7 102.7x46.3
+    238.3,601.7 76.7x30.3 Unpair

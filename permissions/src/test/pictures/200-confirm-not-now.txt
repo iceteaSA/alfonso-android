@@ -7,7 +7,7 @@ text “On studio and home-pc”  32,562 137.3x18
     32,562 137.3x18 On studio and home-pc
 text “Check the date and time on this phone.”  30,618 241x20
     30,618 241x20 Check the date and time on this phone.
-button “Confirm with your screen lock”  16,662 328x52
-    83.3,677.7 215.7x21 Confirm with your screen lock
+button “Confirm, with your screen lock, Confirm”  16,662 328x52
+    165,677.7 58x21 Confirm
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

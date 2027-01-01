@@ -417,9 +417,9 @@ fn every_answer_about_an_install_has_its_page() {
     assert_eq!(seen, recorded_replies(folder));
 }
 
-/// The page goes by the codes that it has always had. The exact cause beside them changes nothing on it.
+/// The program state and the buttons still go by the codes that the computer used before it sent causes.
 #[test]
-fn an_answer_that_names_its_cause_gives_the_same_page() {
+fn an_answer_that_names_its_cause_keeps_the_same_page_facts() {
     let own: Vec<String> = files()
         .into_iter()
         .filter(|file| file.starts_with(WITH_CAUSES))
@@ -449,6 +449,89 @@ fn an_answer_that_names_its_cause_gives_the_same_page() {
     }
     assert_eq!(own.len(), 7);
     assert!(pages.len() > 4, "{pages:?}");
+}
+
+fn cause_view(language: &str) -> phone_causes::View<'static> {
+    phone_causes::View {
+        module: "thalamus-harness",
+        computer: "studio",
+        computer_id: Some("computer-1"),
+        clock_ahead: None,
+        app_version: "1",
+        language: phone_causes::app_language(language),
+        names: &(),
+        fonso: None,
+        may_unlock: false,
+        may_install: true,
+        changes: false,
+        same_again: false,
+    }
+}
+
+#[test]
+fn program_causes_keep_the_same_fault_on_the_model_line_sign_in_and_sheet() {
+    let bytes = sample(&format!("{WITH_CAUSES}/program-has-fault.row.json"));
+    let row: Value = serde_json::from_slice(&bytes).unwrap();
+    let program = Program::ClaudeCode;
+    let view = cause_view("en");
+    let response = status(std::slice::from_ref(&row));
+    let model = |view| {
+        let Some(ProgramStatus::Needs(line)) =
+            status_line(&response, key("studio"), &program, Some(OPEN), view)
+        else {
+            panic!("a program line");
+        };
+        *line
+    };
+    let mut line = model(Some(&view));
+    let cause = line
+        .explanation
+        .take()
+        .expect("a known fault on the model line");
+    assert_eq!(line, model(None));
+    assert_eq!(cause.place, phone_programs::ExplanationPlace::Reason);
+    assert!(cause.trouble.help.is_none());
+    assert!(
+        cause
+            .trouble
+            .details
+            .as_ref()
+            .unwrap()
+            .contains("Exits while reading café")
+    );
+    let cached =
+        phone_programs::CatalogOfPrograms::read(key("studio"), &response, Some(OPEN)).unwrap();
+    let saved = cached.needs("oauth:anthropic", &view);
+    assert_eq!(saved.lines[0].explanation.as_ref(), Some(&cause));
+    assert_ne!(
+        cached.needs("oauth:anthropic", &cause_view("de")).lines[0]
+            .explanation
+            .as_ref()
+            .unwrap()
+            .trouble
+            .says,
+        cause.trouble.says
+    );
+    let mut phone = Phone::new();
+    phone.opens(program);
+    phone.hears(&[row]);
+    let mut sheet = phone.sheet().clone();
+    phone.programs.explain_sheet(&mut sheet, &view);
+    assert_eq!(sheet.explanation.take(), Some(cause));
+    assert_eq!(&sheet, phone.sheet());
+}
+
+#[test]
+fn program_causes_replace_the_clocks_refusal_without_changing_the_sheet_buttons() {
+    let body = sample(&format!("{WITH_CAUSES}/clock-wrong.refusal.json"));
+    let mut phone = pressed(Program::ClaudeCode, false);
+    phone.ended(answer(&body));
+    let mut sheet = phone.sheet().clone();
+    phone.programs.explain_sheet(&mut sheet, &cause_view("en"));
+    let cause = sheet.explanation.take().expect("the known refusal");
+    assert_eq!(cause.place, phone_programs::ExplanationPlace::Heading);
+    assert!(cause.trouble.details.unwrap().contains("5 December 2039"));
+    assert_eq!(&sheet, phone.sheet());
 }
 
 fn recorded_replies(folder: &str) -> BTreeSet<String> {
@@ -500,12 +583,14 @@ fn a_recorded_switched_off_program_is_not_offered_by_cards_or_model_pickers() {
     assert_eq!(card.line.button, None);
     assert!(!card.send_again);
     assert!(matches!(
-        status_line(&bytes, key("studio"), &Program::ClaudeCode, Some(OPEN)),
-        Some(ProgramStatus::Needs(Line {
-            says: Says::SwitchedOff { .. },
-            button: None,
-            ..
-        }))
+        status_line(
+            &bytes,
+            key("studio"),
+            &Program::ClaudeCode,
+            Some(OPEN),
+            None
+        ),
+        Some(ProgramStatus::Needs(line)) if matches!(line.says, Says::SwitchedOff { .. }) && line.button.is_none()
     ));
     let needs = phone.needs(CLAUDE);
     assert_eq!(needs.lines, [card.line]);

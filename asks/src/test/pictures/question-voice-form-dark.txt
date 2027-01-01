@@ -1,0 +1,36 @@
+heading “Juniper asks, home-pc”  16,40.7 282x39
+    64,40.7 93x21 Juniper asks
+    83,61.7 50.3x18 home-pc
+button “Close”  300,38 44x44
+box “Write my own”, off  16,88 328x33
+    64,85.7 98x21 Write my own
+field “How many?, sheets, 200”  16,133 220x95
+    16,133 113.3x21 200
+    22,133 68.3x18 How many?
+    22,210 38.7x18 sheets
+button “Decrease”  254,164.7 44x44
+button “Increase”  302,164.7 44x44
+field “What should stand on top?, The upper path”  16,263 274x48
+    16,263 113.3x21 The upper path
+button “Dictate text in this field”  298,265 44x44
+text “One line is enough.”  22,317 110x18
+    22,317 110x18 One line is enough.
+button “Send answers”  16,353 328x52
+    129.3,368.7 101.3x21 Send answers
+heading “Ask Juniper a question, ASK JUNIPER A QUESTION”  22,431 182.7x18
+    22,431 182.7x18 ASK JUNIPER A QUESTION
+field “Ask Juniper a question, Ask for clarification, ”  16,457 328x48
+    16,457 113.3x21 
+    32,470 138.3x23 Ask for clarification
+text “This asks for more information without sending an answer or closing the question.”  32,505 296x36
+    32,505 296x36 in 2 lines This asks for more information without sending an answer or closing the question.
+button “Dictate text in this field”  34,547 44x44
+button “Send question”, can't be pressed  215,552 117x34
+    228,561 91x16.3 Send question
+text “Type a question first.”  207,599 121x18
+    207,599 121x18 Type a question first.
+button “Park for later, Stops the reminders to Juniper. You can still answer it.”  0,649 360x81
+    50,661 95.3x21 Park for later
+    50,682 294x36 in 2 lines Stops the reminders to Juniper. You can still answer it.
+button “Dismiss this question”  0,730 360x50
+    50,744.7 155.7x21 Dismiss this question

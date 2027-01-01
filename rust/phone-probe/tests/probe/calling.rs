@@ -73,7 +73,7 @@ fn takes_calls(world: &World) -> Arc<Mutex<Calls>> {
 
 #[test]
 fn a_call_goes_up_to_the_providers_answer_and_ends_and_only_when_it_may_cost_something() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let _talk = Talk::begins(&world);
     let calls = takes_calls(&world);
     let mut script = paired(&world, &folder);

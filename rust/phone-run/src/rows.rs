@@ -130,6 +130,8 @@ pub struct Card {
     pub paused_reason: Option<OwnWords>,
     /// What the computer says went wrong, only for a failed step.
     pub failure: Option<OwnWords>,
+    /// What went wrong, in the app's language for TalkBack, when the cause is known.
+    pub cause: Option<phone_causes::Sentence>,
     /// The short word at the end. A paused step has none.
     pub detail: Option<Detail>,
     /// The chat that a tap opens, with [`name`](Self::name) as its title. Without one, the card can't be tapped.

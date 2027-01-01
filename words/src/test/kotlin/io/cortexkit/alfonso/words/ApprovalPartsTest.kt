@@ -43,7 +43,7 @@ class ApprovalPartsTest {
     @Test fun `the two clock parts keep their own next change`() {
         val at = Instant.parse("2026-12-23T14:06:00Z").toEpochMilli()
         val now = Instant.parse("2026-12-23T13:00:00Z").toEpochMilli()
-        val real = Piece.Time(at, TimeForm.Moment).words(utc, now)
+        val real = Piece.Time(at, TimeForm.Moment).words(utc, now, isAlone = true)
         assertEquals("14:06", Finished.write(real.words))
         assertEquals(Instant.parse("2026-12-24T00:00:00Z").toEpochMilli(), real.changesAt)
         val left = Piece.Countdown(5_000).words(0)

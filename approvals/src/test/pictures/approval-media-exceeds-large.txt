@@ -9,14 +9,13 @@ text “Video”  30,263.7 66x37.3
     30,263.7 66x37.3 Video
 text “Expires in 24 h”  30,306 300x45.3
     57,310 273x37.3 Expires in 24 h
-text “Model, example-model · a provider this phone doesn’t know”  16,375.3 328x12.7
+text “Model, example-model · a provider this phone doesn’t know”  16,375.3 328x48
     32,387.3 78.7x37 Model
-text “The provider may charge more than the reserved amount.”  24,396 312x112
-    24,396 312x112 in 3 lines The provider may charge more than the reserved amount.
-button “Approve once, Verify it’s you to approve”  16,514 328x127.3
-    95,525 173x37 Approve once
-    64,564 235x69.3 in 2 lines Verify it’s you to approve
-button “Decline”  16,641.3 328x52
-    133.3,649 93.3x37 Decline
+text “The provider may charge more than the reserved amount.”  24,431.3 312x112
+    24,431.3 312x112 in 3 lines The provider may charge more than the reserved amount.
+button “Approve once, with your fingerprint, Approve once”  16,549.3 328x67
+    107.7,564.3 173x37 Approve once
+button “Decline”  16,626.3 328x67
+    133.3,641.3 93.3x37 Decline
 text “Approve once covers this request only.”  24,709.3 312x74.7
     24,709.3 312x74.7 in 2 lines Approve once covers this request only.

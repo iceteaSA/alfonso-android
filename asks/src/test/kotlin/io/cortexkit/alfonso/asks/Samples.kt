@@ -1,5 +1,6 @@
 package io.cortexkit.alfonso.asks
 
+import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.graphics.ImageBitmap
@@ -38,6 +39,12 @@ import io.cortexkit.alfonso.bridge.words.Numbered
 import io.cortexkit.alfonso.bridge.words.StyledText
 import io.cortexkit.alfonso.bridge.words.Written
 import io.cortexkit.alfonso.ui.LittlePictures
+import io.cortexkit.alfonso.ui.RoundMicrophone
+import io.cortexkit.alfonso.ui.SpeaksInto
+import io.cortexkit.alfonso.ui.SpokenField
+import io.cortexkit.alfonso.ui.SpokenFields
+import io.cortexkit.alfonso.ui.Touches
+import io.cortexkit.alfonso.ui.own
 
 // Invented values for the pictures: the ones of the approved drawings, as the core would give them.
 
@@ -52,7 +59,7 @@ internal val studio = ComputerKey("studio")
 internal fun asker(name: String) = Asker(FonsoId(name.lowercase()), name, Face("${name.lowercase()}.png", null))
 
 internal fun ask(id: String, fonso: String?, words: String, ago: Long, stops: Boolean = false, hardToUndo: Boolean = false) = NeedsRow(
-    NeedsKey.Question(QuestionId(id)), homePc, 1, fonso?.let(::asker), byWorker = false, Words.Text(words), approvalWords = null, stops, hardToUndo, draft = null, kept = false, NOW - ago,
+    NeedsKey.Question(QuestionId(id)), homePc, 1, fonso?.let(::asker), byWorker = false, Words.Text(words), approvalWords = null, reviewNews = null, stops, hardToUndo, draft = null, kept = false, NOW - ago,
     decidesAt = null, endsAt = null, ended = false, computerName = null, Reach.Answering, readable = true, moving = false,
 )
 
@@ -92,8 +99,9 @@ internal val none = Count(0, 0, 0)
 private val nothing = Allowed.No(io.cortexkit.alfonso.bridge.question.NotYet.Nothing)
 
 internal fun page(answering: Answering? = Answering.Plain(options, field())) = Page(
-    number = 7, QuestionId("a"), Who(asker("Juniper"), isWorker = false), recipient = null, ComputerName("home-pc", null), about(), kept = null, Silence.Waits, document = null,
-    WaitingNotes(emptyList(), none), proposal = null, answering, answerPhotos = null, thread = emptyList(), back = field(), backPhotos = null, note = field(),
+    number = 7, QuestionId("a"), Who(asker("Juniper"), isWorker = false), recipient = null, ComputerName("home-pc", null), about(), kept = null,
+    closedActions = null, previous = null, Silence.Waits, document = null,
+    reviewNews = null, WaitingNotes(emptyList(), none), proposal = null, answering, answerPhotos = null, thread = emptyList(), back = field(), backPhotos = null, note = field(),
     Can(nothing, nothing, nothing, Allowed.Yes, Allowed.Yes), Open,
     sending = null, moving = false, armed = null, notice = null, ownWords = emptyList(),
 )
@@ -108,4 +116,45 @@ internal fun toAda(answering: Answering? = Answering.Plain(options, field(locked
 internal object BluePhotos : LittlePictures {
     override fun picture(file: String): State<ImageBitmap?> =
         mutableStateOf(createBitmap(40, 30).apply { eraseColor(0xff6f8fb5.toInt()) }.asImageBitmap())
+}
+
+/**
+ * A button at every field that the page asks for, and nothing behind it.
+ *
+ * @property waiting for these something was said that isn't text yet.
+ */
+internal class Microphones<F>(private val waiting: Set<F> = emptySet()) : SpokenFields<F> {
+    val asked = LinkedHashSet<F>()
+
+    override fun waits(field: F) = field in waiting
+
+    @Composable
+    override fun into(field: F): SpeaksInto {
+        asked += field
+        return OneMicrophone
+    }
+}
+
+private object OneMicrophone : SpeaksInto {
+    override val stands = false
+    override val hasButton = true
+    override fun takesLetters(number: Long) = true
+
+    @Composable
+    override fun Instead() = Unit
+
+    @Composable
+    override fun Button(field: SpokenField, isFree: Boolean) {
+        if (isFree) RoundMicrophone(own("Dictate text in this field"), {}, NoTouches)
+    }
+
+    @Composable
+    override fun Below() = Unit
+}
+
+private object NoTouches : Touches {
+    override fun down(width: Int, height: Int, at: Long) = Unit
+    override fun move(x: Float, y: Float, at: Long) = Unit
+    override fun up(x: Float, y: Float, at: Long) = Unit
+    override fun takenAway(at: Long) = Unit
 }

@@ -101,7 +101,7 @@ class PhoneWordsTest {
         assertEquals("On studio", Finished.text(PhoneWords.on(studio)))
         assertEquals("Claude Code", Finished.text(ProgramWords(studio).name(Program.ClaudeCode)))
         assertEquals("Another program", Finished.text(ProgramWords(studio).name(Program.Other("x"))))
-        val missing = ProgramLine(ComputerKey("k"), Program.Other("x"), Says.Missing, InstallKind.Install, OpenWith.Install, null)
+        val missing = ProgramLine(ComputerKey("k"), Program.Other("x"), Says.Missing, InstallKind.Install, OpenWith.Install, null, null)
         assertEquals("Needs another program, which isn’t on studio.", Finished.text(ProgramWords(studio).line(missing)))
     }
 

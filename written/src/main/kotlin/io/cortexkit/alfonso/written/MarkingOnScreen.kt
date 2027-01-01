@@ -20,6 +20,7 @@ import android.view.WindowManager
 import android.widget.Magnifier
 import android.widget.PopupWindow
 import androidx.core.view.size
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
 import kotlin.math.roundToInt
@@ -29,8 +30,9 @@ import kotlin.math.roundToInt
  *
  * @property quotes takes the words into the message field. Only a chat has it.
  * @property inFront what a page adds before everything else, such as a note on these lines.
+ * @property atEnd what a page adds behind everything else, for something that is rarely needed.
  */
-class MarkBar(val quotes: ((String) -> Unit)? = null, val inFront: List<Own> = emptyList()) {
+class MarkBar(val quotes: ((String) -> Unit)? = null, val inFront: List<Own> = emptyList(), val atEnd: List<Own> = emptyList()) {
     class Own(val words: Sentence, val does: (from: Spot, to: Spot, words: String) -> Unit)
 }
 
@@ -163,7 +165,10 @@ class MarkingOnScreen(private val view: View, val marking: Marking, private val 
     fun begin(spot: Spot): Boolean {
         now?.takeIf { it !== this }?.marking?.clear()
         now = this
-        return marking.begin(spot)
+        val begins = marking.begin(spot)
+        // Where there's no word nothing is marked, and the next tap has no marking to end.
+        if (!marking.isThere) now = null
+        return begins
     }
 
     /** It goes on, and takes whole words with it. */
@@ -267,15 +272,18 @@ class MarkingOnScreen(private val view: View, val marking: Marking, private val 
         override fun onCreateActionMode(mode: ActionMode, menu: Menu): Boolean {
             val bar = bar()
             shown = menu
-            own = bar.inFront
-            own.forEachIndexed { at, one -> menu.add(Menu.NONE, FIRST_OWN + at, at, letters().texts.write(one.words)) }
-            fun add(id: Int, words: Int) {
-                menu.add(Menu.NONE, id, menu.size, letters().string(words)).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
+            own = bar.inFront + bar.atEnd
+            bar.inFront.forEachIndexed { at, one -> menu.add(Menu.NONE, FIRST_OWN + at, at, letters().texts.write(one.words)) }
+            fun add(id: Int, words: String) {
+                menu.add(Menu.NONE, id, menu.size, words).setShowAsAction(MenuItem.SHOW_AS_ACTION_IF_ROOM)
             }
-            add(android.R.id.copy, R.string.copy)
+            fun add(id: Int, words: Int) = add(id, letters().string(words))
+            // Both are for another app.
+            if (WaysOut.areOpen) add(android.R.id.copy, R.string.copy)
             if (bar.quotes != null) add(QUOTE, R.string.written_quote)
-            if (marking.text?.canBeShared == true) add(android.R.id.shareText, R.string.written_share)
+            if (WaysOut.areOpen && marking.text?.canBeShared == true) add(android.R.id.shareText, R.string.written_share)
             add(android.R.id.selectAll, R.string.written_select_all)
+            bar.atEnd.forEachIndexed { at, one -> add(FIRST_OWN + bar.inFront.size + at, letters().texts.write(one.words)) }
             return true
         }
 

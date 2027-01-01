@@ -12,19 +12,19 @@ text “Juniper, Chair”  16,257.7 328x95.7
 text “Ember, Invited”  82,365.3 76x93.7
     82,377.3 76x35 Ember
     82,412.3 74x34.7 Invited
-button “Remove, Ember, Remove”  181.3,390.7 146.7x42.3
+button “Remove, Ember, Remove”  181.3,388.7 146.7x46.3
     220.3,396.7 94.7x30.3 Remove
 text “Moss”  82,471 65.3x59
     82,483 65.3x35 Moss
-button “Remove, Moss, Remove”  181.3,479 146.7x42.3
+button “Remove, Moss, Remove”  181.3,477 146.7x46.3
     220.3,485 94.7x30.3 Remove
 text “Tally”  82,542 55.7x59
     82,554 55.7x35 Tally
-button “Remove, Tally, Remove”  181.3,550 146.7x42.3
+button “Remove, Tally, Remove”  181.3,548 146.7x46.3
     220.3,556 94.7x30.3 Remove
 text “You”  16,613 328x62
     82,625.7 48.3x37 You
 heading “Room actions, ROOM ACTIONS”  22,703 221.7x35.3
     22,703 221.7x35.3 ROOM ACTIONS
 button “Leave room”  16,746.3 328x39.7
-    120.3,754 147.3x37 Leave room
+    120.3,761.3 147.3x37 Leave room

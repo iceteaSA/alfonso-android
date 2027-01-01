@@ -3,6 +3,7 @@ package io.cortexkit.alfonso.bridge.verify
 
 import io.cortexkit.alfonso.bridge.approval.NoCheck
 import io.cortexkit.alfonso.bridge.approval.Paragraph
+import io.cortexkit.alfonso.bridge.approvalwords.Heading
 
 /**
  * One sheet. The original question never changes: another question is another sheet, with another number. A screen only
@@ -31,6 +32,8 @@ data class Sheet(
     val endsAt: Long?,
     /** How far it is. */
     val stage: Stage,
+    /** Why an approval from this phone wouldn't count on this computer. */
+    val keyNote: Heading?,
     /** "Approve". */
     val approve: Approve,
     /** "Decline". */

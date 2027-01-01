@@ -6,14 +6,15 @@ use phone_merge::{BoxId, ComputerKey, Millis};
 use phone_views::PairedComputer;
 use rusqlite::{Connection, OptionalExtension as _, Transaction, params};
 
-use super::{LibraryStore, pairing, proof_keys, registry};
+use super::{ExactPairing, LibraryStore, bindings, departures, pairing, proof_keys, registry};
+use crate::LossMark;
 use crate::error::Error;
 use crate::sort::ForSent;
-use crate::{calls, features, hires, owed, quiet, records, runs, vault, words};
+use crate::{calls, features, hires, owed, quiet, records, reviewed, runs, vault, words};
 
 /// So many addresses of a computer are kept, the newest ones. A computer at home gets another one now and then, and each
 /// old one costs time when it's tried.
-const ADDRESSES: i64 = 8;
+pub(super) const ADDRESSES: i64 = 8;
 
 /// A paired computer.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -131,20 +132,87 @@ impl LibraryStore {
     /// [`StoreAction::Forget`](phone_views::StoreAction::Forget) does that. It never ends a pairing: it can come late, when
     /// the computer is paired anew.
     pub fn unpair(&self, computer: PublicKey, words: &ForSent) -> Result<(), Error> {
+        self.sent
+            .write_and_free(|transaction| unpair(transaction, computer, words))
+    }
+
+    /// Local cleanup only. A replacement pairing must keep its words, even if the driver
+    /// has not yet told the phone about it. A stale check rolls back pending writes too.
+    pub fn unpair_local(&self, pairing: &ExactPairing, words: &ForSent) -> Result<(), Error> {
+        self.is_of_this_file(pairing)?;
         self.sent.write_and_free(|transaction| {
-            end_pairing(transaction, computer)?;
-            let its = [computer_key(computer)];
-            let freed = words::forget(transaction, &its, &words.stays)?;
-            owed::forget(transaction, &its)?;
-            // A yes that was signed for this pairing must not go out in the next one.
-            vault::forget(transaction, &its)?;
-            records::forget(transaction, &its)?;
-            hires::forget(transaction, &its)?;
-            features::forget(transaction, &its)?;
-            calls::forget(transaction, &its)?;
-            Ok(freed)
+            is_current(transaction, pairing)?;
+            unpair(transaction, pairing.computer, words)
         })
     }
+
+    /// What a removal of exactly this pairing would throw away now, as a mark to compare with later.
+    /// [`Error::OldEdition`] when the pairing isn't the current one.
+    pub fn loss_mark(&self, pairing: &ExactPairing) -> Result<LossMark, Error> {
+        self.is_of_this_file(pairing)?;
+        // An end that waits for the next write is in the file as soon as anything is written, so it counts already.
+        let ended = self.sent.ended_commands();
+        self.sent.file.read(|connection| {
+            is_current(connection, pairing)?;
+            reviewed::mark(connection, pairing.computer, &ended)
+        })
+    }
+
+    /// [`unpair_local`](Self::unpair_local) after the account has confirmed the removal of this computer. **Nobody is asked again,**
+    /// so it removes nothing when the pairing is another one by now or when it holds anything else than the person has read about.
+    /// Both are [`Error::OldEdition`], looked at in the same transaction that removes.
+    pub fn unpair_reviewed(
+        &self,
+        pairing: &ExactPairing,
+        words: &ForSent,
+        reviewed: &LossMark,
+    ) -> Result<(), Error> {
+        self.is_of_this_file(pairing)?;
+        self.sent.write_and_free(|transaction| {
+            is_current(transaction, pairing)?;
+            // What waited for a write is in the file by now.
+            if reviewed::mark(transaction, pairing.computer, &[])? != *reviewed {
+                return Err(Error::OldEdition);
+            }
+            unpair(transaction, pairing.computer, words)
+        })
+    }
+
+    fn is_of_this_file(&self, pairing: &ExactPairing) -> Result<(), Error> {
+        if self.sent.identity().name == pairing.file_name {
+            Ok(())
+        } else {
+            Err(Error::OldEdition)
+        }
+    }
+}
+
+fn is_current(connection: &Connection, pairing: &ExactPairing) -> Result<(), Error> {
+    let query = "SELECT EXISTS(SELECT 1 FROM computers WHERE key = ?1 AND number = ?2)";
+    let key = pairing.computer.to_hex();
+    let is: bool = connection.query_row(query, params![key, pairing.number], |row| row.get(0))?;
+    if is { Ok(()) } else { Err(Error::OldEdition) }
+}
+
+pub(super) fn unpair(
+    transaction: &Transaction,
+    computer: PublicKey,
+    words: &ForSent,
+) -> Result<Vec<String>, Error> {
+    end_pairing(transaction, computer)?;
+    let its = [computer_key(computer)];
+    let freed = words::forget(transaction, &its, &words.stays)?;
+    owed::forget(transaction, &its)?;
+    // Signed approvals for this pairing must not be sent in the next one.
+    vault::forget(transaction, &its)?;
+    records::forget(transaction, &its)?;
+    hires::forget(transaction, &its)?;
+    features::forget(transaction, &its)?;
+    calls::forget(transaction, &its)?;
+    if let Some(addition) = &words.addition {
+        addition.write(transaction)?;
+    }
+    Ok(freed)
 }
 
 // Every query sees the same state, because each read is one transaction.
@@ -233,6 +301,8 @@ pub(super) fn pair(
         .query_row(query, [&key], |row| row.get(0))
         .optional()?;
     let name = registry::newest_name(transaction, computer)?.or(old_name.flatten());
+    departures::retire(transaction, computer)?;
+    bindings::forget(transaction, &key)?;
     // Only a new line gets a number that was never used. An update would keep the old one.
     transaction.execute("DELETE FROM computers WHERE key = ?1", [&key])?;
     transaction.execute(
@@ -247,6 +317,7 @@ pub(super) fn pair(
 /// it stays, and so do poisoned epochs: a change that is still open may have run, and must never turn into one that surely didn't.
 pub(super) fn end_pairing(transaction: &Transaction, computer: PublicKey) -> Result<(), Error> {
     let key = computer.to_hex();
+    bindings::forget(transaction, &key)?;
     transaction.execute("DELETE FROM computers WHERE key = ?1", [&key])?;
     transaction.execute("DELETE FROM addresses WHERE computer = ?1", [&key])?;
     pairing::delete_record(transaction, computer)?;

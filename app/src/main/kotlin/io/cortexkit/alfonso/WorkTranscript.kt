@@ -51,7 +51,6 @@ internal fun AtWorkTranscript(destination: Destination.WorkTranscript, core: Cor
     val context = LocalContext.current
     val open = destination.open
     val newest by core.pages.chat.collectAsStateWithLifecycle()
-    val home by core.pages.home.collectAsStateWithLifecycle()
     val facts by core.pages.app.collectAsStateWithLifecycle()
     var isCopied by remember { mutableStateOf(false) }
     if (isCopied) Said(say(R.string.copied)) { isCopied = false }
@@ -64,9 +63,8 @@ internal fun AtWorkTranscript(destination: Destination.WorkTranscript, core: Cor
     val paired = facts?.facts?.computers
     val computers = remember(paired) { paired.orEmpty().associate { it.key to it.name } }
     val computerName = computers[open.computer]
-    val isOffline = home?.facts?.offline == true
-    val around = remember(open.fonso, computerName, computers, isOffline, title) {
-        AroundChat(open.fonso, title, FaceOf(null), computerName, { computers[it] }, isOffline, 0L, on = open.computer)
+    val around = remember(open.fonso, computerName, title) {
+        AroundChat(open.fonso, title, FaceOf(null), computerName, 0L, on = open.computer)
     }
     val does: (OnChatPage.Chat) -> Unit = { what ->
         now()?.let { core.command(Kind.OnPage(it.number, PageInput.Chat(what.what))) }

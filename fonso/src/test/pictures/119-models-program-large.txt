@@ -5,5 +5,5 @@ heading “OpenCode 2”  122.7,105.7 114.3x24.3
     122.7,105.7 114.3x24.3 OpenCode 2
 text “Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet.”  32,150 164.3x234
     32,162 164.3x210 in 6 lines Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet.
-button “Set up…, Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet., Set up…”  208.3,245.7 119.7x42.3
+button “Set up…, Needs OpenCode 2, and yours on studio isn’t set up for CortexKit yet., Set up…”  208.3,243.7 119.7x46.3
     221.3,251.7 93.7x30.3 Set up…

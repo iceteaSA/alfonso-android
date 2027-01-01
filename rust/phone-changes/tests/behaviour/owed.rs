@@ -1,8 +1,8 @@
 //! Small things that a computer only has to hear some time.
 
 use phone_changes::{
-    Action, Changes, Event, Found, Gone, HereHeard, KeysHeard, MuteScope, MuteTime, Now, Order,
-    Owed, OwedLine, PersonIs,
+    Action, AllRead, Changes, Event, Found, Gone, HereHeard, HowRead, KeysHeard, MuteScope,
+    MuteTime, Now, Order, Owed, OwedLine, PersonIs,
 };
 
 use phone_wire::SenderKeyRefusal;
@@ -696,4 +696,206 @@ fn a_word_about_the_person_ends_with_its_session() {
         phone.ends(change, ran(HEARD));
         assert_eq!(told(&phone.said), [HereHeard::Taken]);
     }
+}
+
+/// The one tap that reads everything up to this moment, with the unread notices that the person saw.
+fn all_read(through: i64, unread: &[i64]) -> Owed {
+    on_its_way(through, unread, HowRead::AtOnce)
+}
+
+fn on_its_way(through: i64, unread: &[i64], how: HowRead) -> Owed {
+    Owed::NoticesRead(AllRead {
+        through,
+        unread: unread.to_vec(),
+        how,
+    })
+}
+
+/// The app has ended after this was written, and begins again so much later.
+fn starts_again(line: OwedLine, after: i64) -> Phone {
+    let found = Found {
+        lines: Vec::new(),
+        owed: vec![(MAC, line)],
+    };
+    Phone::found_after(found, after, 0).0
+}
+
+/// The parameters of what goes out now, and its number.
+fn reads(phone: &Phone) -> (phone_changes::ChangeId, String) {
+    let (change, call, _) = phone.sent();
+    assert_eq!(call.operation, "notice.read");
+    (change, call.params)
+}
+
+/// The recorded answers to a read up to a moment, by their requests.
+fn recorded(is_refused: bool) -> phone_changes::Outcome {
+    let text = include_str!("../../fixtures/notice-app-v1/notice-app.json");
+    let app: serde_json::Value = serde_json::from_str(text).expect("JSON");
+    let is_it = |one: &&serde_json::Value| {
+        let request = &one["request"];
+        request["method"] == "notice.read"
+            && request["params"].get("throughMs").is_some()
+            && one["reply"].get("error").is_some() == is_refused
+    };
+    let samples = app["samples"].as_array().expect("a list").iter();
+    let reply = &samples.clone().find(is_it).expect("it's recorded")["reply"];
+    match reply["error"]["code"].as_str() {
+        Some(code) => refused(code),
+        None => ran(&reply["result"].to_string()),
+    }
+}
+
+#[test]
+fn all_notices_are_read_with_one_call() {
+    let mut phone = Phone::new();
+    owe(&mut phone, all_read(10, &[2, 1]));
+    assert_eq!(stored(&phone.said)[0].key, "notices");
+    assert_eq!(owed(&phone), [all_read(10, &[2, 1])]);
+    // The computer isn't there. It hears it when it comes.
+    assert_eq!(sends(&phone.said), []);
+    phone.wait(DAY);
+    phone.event(Event::SessionUp(MAC));
+    let (change, params) = reads(&phone);
+    assert_eq!(params, r#"{"throughMs":10}"#);
+    phone.ends(change, recorded(false));
+    assert_eq!(gone(&phone.said), [Gone::Done(all_read(10, &[2, 1]))]);
+    assert_eq!(sends(&phone.said), [], "nothing goes by its number");
+}
+
+/// Its page says which ones are still there as they were seen, and only those go by their numbers.
+#[test]
+fn an_older_computer_reads_all_notices_one_after_the_other() {
+    use HowRead::{NeedsNumbers, OneByOne};
+    for refusal in [refused("notice.not_found"), recorded(true)] {
+        let mut phone = Phone::connected();
+        owe(&mut phone, all_read(30, &[4, 3, 2, 1]));
+        let (change, _) = reads(&phone);
+        phone.wait(5 * SECOND);
+        phone.ends(change, refusal);
+        assert_eq!(gone(&phone.said), [], "they still count as read");
+        let all = [on_its_way(30, &[4, 3, 2, 1], NeedsNumbers)];
+        assert_eq!(owed(&phone), all);
+        assert_eq!(stored(&phone.said)[0].since, REAL, "the week goes on");
+        assert_eq!(phone.wait(DAY), [], "nothing goes without a list");
+        // One of them has changed since, so its number stands for another version now.
+        owe(&mut phone, on_its_way(30, &[3, 2, 1], OneByOne));
+        let (change, params) = reads(&phone);
+        assert_eq!(params, r#"{"noticeId":3}"#);
+        phone.ends(change, ran(r#"{"id":3,"state":"read"}"#));
+        assert_eq!(gone(&phone.said), []);
+
+        // The app ends here, and begins again with what was written. By then others can have changed.
+        let mut phone = starts_again(stored(&phone.said).remove(0), DAY);
+        phone.event(Event::SessionUp(MAC));
+        assert_eq!(sends(&phone.said), []);
+        assert_eq!(owed(&phone), [on_its_way(30, &[2, 1], NeedsNumbers)]);
+        owe(&mut phone, on_its_way(30, &[2, 1], OneByOne));
+        let (change, params) = reads(&phone);
+        assert_eq!(params, r#"{"noticeId":2}"#);
+        // One that is gone holds up nobody.
+        phone.ends(change, refused("notice.not_found"));
+        let (change, params) = reads(&phone);
+        assert_eq!(params, r#"{"noticeId":1}"#);
+        phone.ends(change, LOST);
+        phone.wait(5 * SECOND);
+        let (change, params) = reads(&phone);
+        assert_eq!(params, r#"{"noticeId":1}"#, "a doubt is no trouble");
+        phone.ends(change, ran(r#"{"id":1,"state":"read"}"#));
+        let done = on_its_way(30, &[], OneByOne);
+        assert_eq!(gone(&phone.said), [Gone::Done(done)]);
+    }
+}
+
+#[test]
+fn numbers_that_were_said_in_an_earlier_session_are_asked_for_again() {
+    use HowRead::{NeedsNumbers, OneByOne};
+    let mut phone = Phone::connected();
+    owe(&mut phone, all_read(30, &[2, 1]));
+    let (change, _) = reads(&phone);
+    phone.ends(change, refused("notice.not_found"));
+    owe(&mut phone, on_its_way(30, &[2, 1], OneByOne));
+    let (change, _) = reads(&phone);
+    phone.event(Event::SessionDown(MAC));
+    phone.event(Event::SessionUp(MAC));
+    phone.ends(change, ran(r#"{"id":2,"state":"read"}"#));
+    assert_eq!(owed(&phone), [on_its_way(30, &[2, 1], NeedsNumbers)]);
+    assert_eq!(sends(&phone.said), []);
+    // Nothing is left that is still as it was seen.
+    owe(&mut phone, on_its_way(30, &[], OneByOne));
+    let ended = on_its_way(30, &[2, 1], NeedsNumbers);
+    assert_eq!(gone(&phone.said), [Gone::Done(ended)]);
+}
+
+/// A call without an answer is made again, with the same moment however late that is. A list that has come meanwhile ends it.
+#[test]
+fn a_call_for_all_without_an_answer_goes_again_until_a_list_says_how_it_is() {
+    let mut phone = Phone::connected();
+    owe(&mut phone, all_read(30, &[2]));
+    for (times, rest) in [(1, 5), (2, 10)] {
+        let (change, params) = reads(&phone);
+        assert_eq!(params, r#"{"throughMs":30}"#);
+        phone.ends(change, LOST);
+        let how = HowRead::Unanswered(times);
+        assert_eq!(owed(&phone), [on_its_way(30, &[2], how)]);
+        phone.wait(rest * SECOND);
+    }
+    let (change, _) = reads(&phone);
+    // One that surely never left leaves no further doubt.
+    phone.ends(change, DID_NOT_RUN);
+    let twice = on_its_way(30, &[2], HowRead::Unanswered(2));
+    assert_eq!(stored(&phone.said), []);
+    assert_eq!(owed(&phone), std::slice::from_ref(&twice));
+
+    // The list of an older tap says nothing about this one.
+    owe(&mut phone, on_its_way(20, &[], HowRead::Listed));
+    assert_eq!(owed(&phone), std::slice::from_ref(&twice));
+    owe(&mut phone, on_its_way(30, &[], HowRead::Listed));
+    assert_eq!(gone(&phone.said), [Gone::Done(twice)]);
+    assert_eq!(phone.wait(DAY), []);
+    owe(&mut phone, on_its_way(30, &[], HowRead::Listed));
+    assert_eq!((owed(&phone), phone.said.len()), (vec![], 0));
+}
+
+#[test]
+fn after_days_and_a_start_the_moment_is_still_that_of_the_tap() {
+    let mut phone = Phone::new();
+    owe(&mut phone, all_read(30, &[2]));
+    let line = stored(&phone.said).remove(0);
+    let mut phone = starts_again(line.clone(), 6 * DAY);
+    phone.event(Event::SessionUp(MAC));
+    assert_eq!(reads(&phone).1, r#"{"throughMs":30}"#);
+    let phone = starts_again(line, 8 * DAY);
+    assert_eq!(owed(&phone), [], "after a week it's over");
+}
+
+#[test]
+fn any_other_refusal_of_all_ends_it_and_nothing_goes_by_its_number() {
+    let mut phone = Phone::connected();
+    let all = all_read(30, &[3, 2]);
+    owe(&mut phone, all.clone());
+    let (change, _) = reads(&phone);
+    phone.ends(change, refused("not_allowed"));
+    let code = "not_allowed".to_owned();
+    assert_eq!(gone(&phone.said), [Gone::Refused(all, code)]);
+    assert_eq!((sends(&phone.said), owed(&phone)), (vec![], vec![]));
+    assert_eq!(phone.changes.wake_at(), None);
+}
+
+#[test]
+fn a_newer_tap_on_all_takes_the_older_one_with_it() {
+    let mut phone = Phone::new();
+    owe(&mut phone, all_read(30, &[3, 2]));
+    owe(&mut phone, all_read(20, &[9]));
+    assert_eq!(owed(&phone), [all_read(30, &[3, 2])], "it's an older one");
+    // Only the newest is unread on the page by then, and an older computer still has to hear of the others.
+    owe(&mut phone, all_read(40, &[4]));
+    assert_eq!(owed(&phone), [all_read(40, &[4, 3, 2])]);
+
+    let many: Vec<i64> = (100..299).collect();
+    owe(&mut phone, all_read(50, &many));
+    let Owed::NoticesRead(all) = &owed(&phone)[0] else {
+        panic!("all are read");
+    };
+    let (count, last) = (all.unread.len(), all.unread[199]);
+    assert_eq!((count, last), (200, 4), "there's an end to it");
 }

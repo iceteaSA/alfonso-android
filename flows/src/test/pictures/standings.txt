@@ -1,31 +1,28 @@
 button “Back”  14,38 44x44
-heading “File watches”  132,50 96x19.7
-    132,50 96x19.7 File watches
-text “Template”  31,95 56.3x18
-    31,95 56.3x18 Template
-text “Each wakes one Fonso when a file changes.”  22,124 271.7x20
-    22,124 271.7x20 Each wakes one Fonso when a file changes.
-button “Flow 0, Turned off for Juniper · Reaches Juniper”  16,158 328x71
-    73,171 257x21 Flow 0
-    89,198 233.7x18 Turned off for Juniper · Reaches Juniper
-button “Flow 1, Paused · Reaches every Fonso, Version 3 is waiting for approval.”  16,239 328x96
-    61,252 269x21 Flow 1
-    46,280 174.7x18 Paused · Reaches every Fonso
-    30,304 188.3x18 Version 3 is waiting for approval.
-button “Flow 2, Waits for your approval · Reaches Juniper”  16,345 328x87
-    73,358 257x21 Flow 2
-    89,385 241x34 in 2 lines Waits for your approval · Reaches Juniper
-button “Flow 3, Not installed. The time to get key access ran out. · Reaches every Fonso”  16,442 328x88
-    61,455 269x21 Flow 3
-    46,483 284x34 in 2 lines Not installed. The time to get key access ran out. · Reaches every Fonso
-button “Flow 4, Waiting for key access · Reaches Juniper”  16,540 328x71
-    73,553 257x21 Flow 4
-    89,580 236x18 Waiting for key access · Reaches Juniper
-button “Flow 5, Waiting for approval · Reaches every Fonso”  16,621 328x72
-    61,634 269x21 Flow 5
-    46,662 250.3x18 Waiting for approval · Reaches every Fonso
-button “Flow 6, Needs reconciling · Reaches Juniper”  16,703 328x71
-    73,716 257x21 Flow 6
-    89,743 210.7x18 Needs reconciling · Reaches Juniper
-button “Flow 7, It isn’t known how this stands · Reaches every Fonso”  16,784 328x36
-    61,797 269x21 Flow 7
+heading “Paused”  151.3,50 57.3x19.7
+    151.3,50 57.3x19.7 Paused
+button “Automation 0, Turned off for Juniper”  16,92 328x57
+    76,101 97.7x21 Automation 0
+    76,122 127.3x18 Turned off for Juniper
+button “Automation 1”  16,149 328x52
+    76,164.7 97.7x21 Automation 1
+button “Automation 2, Paused by Moss”  16,201 328x57
+    76,210 97.7x21 Automation 2
+    76,231 95.7x18 Paused by Moss
+button “Automation 3”  16,258 328x52
+    76,273.7 97.7x21 Automation 3
+button “Automation 4, It isn’t known how this stands”  16,310 328x57
+    76,319 97.7x21 Automation 4
+    76,340 171x18 It isn’t known how this stands
+button “Tide table every morning, Fetches the tides for the harbour walk and tells Harbour when they change., Waiting for home-pc to confirm this version”  16,367 328x93
+    76,376 179.7x21 Tide table every morning
+    76,397 227x18 Fetches the tides for the harbour walk and tells Harbour when they change.
+    76,415 227x36 in 2 lines Waiting for home-pc to confirm this version
+button “Prices for Saturday’s cake, Compares three bakeries every evening, Pausing…”  16,460 328x75
+    76,469 187.7x21 Prices for Saturday’s cake
+    76,490 227x18 Compares three bakeries every evening
+    76,508 55.7x18 Pausing…
+button “Morning note, Writes what’s on today and which letters wait, Couldn’t reach home-pc. Nothing was changed.”  16,535 328x93
+    76,544 96.3x21 Morning note
+    76,565 227x18 Writes what’s on today and which letters wait
+    76,583 227x36 in 2 lines Couldn’t reach home-pc. Nothing was changed.

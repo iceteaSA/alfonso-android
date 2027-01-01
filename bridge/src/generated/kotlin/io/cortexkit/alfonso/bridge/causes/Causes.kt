@@ -27,7 +27,10 @@ data class Trouble(
     val canTryAgain: Boolean,
     /** The refusal code, only when there's no exact sentence for it. */
     val code: String?,
-    /** The technical details to copy, only when there's no exact sentence. */
+    /**
+     * The technical details to copy when there's no exact sentence or the cause replaces the computer's own failure
+     * text.
+     */
     val details: String?,
     /** The answering computer, even when its cause appears on a page about several computers. */
     val computer: String?,
@@ -93,4 +96,7 @@ sealed interface Leads {
         /** Which Fonso. */
         val fonso: String,
     ) : Leads
+
+    /** The list, never the computer that sent the checklist. */
+    data object Computers : Leads
 }

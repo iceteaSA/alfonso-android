@@ -5,12 +5,13 @@ package io.cortexkit.alfonso.bridge.flat;
 @SuppressWarnings("unused")
 public final class InApprovalOutcomeVariant {
   private InApprovalOutcomeVariant() { }
-  public static final int Done = 0;
-  public static final int NotDone = 1;
-  public static final int NotKnown = 2;
-  public static final int Other = 3;
+  public static final int Awaited = 0;
+  public static final int Done = 1;
+  public static final int NotDone = 2;
+  public static final int NotKnown = 3;
+  public static final int Other = 4;
 
-  public static final String[] names = { "Done", "NotDone", "NotKnown", "Other", };
+  public static final String[] names = { "Awaited", "Done", "NotDone", "NotKnown", "Other", };
 
   public static String name(int e) { return names[e]; }
 }

@@ -1,0 +1,28 @@
+button “Back”  14,30 44x44
+heading “@vendor/plugin-browse-bundle”  68,32.3 232x39.3
+    68,32.3 232x39.3 in 2 lines @vendor/plugin-browse-bundle
+text “Plugin”  22,84 71x21
+    50,84 43x21 Plugin
+text “@vendor”  22,107 51.3x18
+    22,107 51.3x18 @vendor
+heading “@vendor/plugin-browse-bundle”  22,134 270.7x25
+    22,134 270.7x25 @vendor/plugin-browse-bundle
+text “A plugin without a connector.”  22,163 206.7x23
+    22,163 206.7x23 A plugin without a connector.
+text “@vendor/plugin-browse-bundle”  22,191 205.3x19
+    22,191 205.3x19 @vendor/plugin-browse-bundle
+text “Version 1.0.0”  24,222 76x18
+    24,222 76x18 Version 1.0.0
+text “Not from CortexKit. @vendor published this package and wrote what it says about itself. CortexKit hasn’t reviewed it.”  30,266 260x60
+    30,266 260x60 in 3 lines Not from CortexKit. @vendor published this package and wrote what it says about itself. CortexKit hasn’t reviewed it.
+text “Publisher, @vendor”  32,364 256x22
+    32,366 54x18 Publisher
+    142,364 59x22 @vendor
+text “Latest version, 1.0.0, published Oct 8, 2030”  32,393 256x44
+    32,395 81.7x18 Latest version
+    142,393 146x44 in 2 lines 1.0.0, published Oct 8, 2030
+text “Here, Not installed”  32,444 256x22
+    32,446 27.7x18 Here
+    142,444 84.3x22 Not installed
+text “No computer answers right now.”  24,492 187.3x18
+    24,492 187.3x18 No computer answers right now.

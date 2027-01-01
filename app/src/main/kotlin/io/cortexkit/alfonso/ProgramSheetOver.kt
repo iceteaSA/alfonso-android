@@ -20,6 +20,7 @@ import io.cortexkit.alfonso.bridge.programs.Button
 import io.cortexkit.alfonso.navigation.Navigator
 import io.cortexkit.alfonso.navigation.ProgramPlace
 import io.cortexkit.alfonso.settings.ProgramSheet
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.words.ProgramWords
 
 /**
@@ -70,11 +71,12 @@ internal fun ProgramSheetOver(program: ProgramPlace?, core: Core, open: OpenPage
             },
             { address ->
                 if (activity != null) try {
-                    activity.startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
+                    if (WaysOut.leads()) activity.startActivity(Intent(Intent.ACTION_VIEW, address.toUri()))
                 } catch (_: ActivityNotFoundException) {
                     // A phone without a browser has no page for the terms; the sheet stays as it is.
                 }
             },
+            rememberCauseActions(navigator),
         )
     }
 }

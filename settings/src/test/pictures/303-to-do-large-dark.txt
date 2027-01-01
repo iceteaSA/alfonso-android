@@ -1,0 +1,14 @@
+button “Back”  14,38 44x44
+heading “studio”  151,47.7 58x24.3
+    151,47.7 58x24.3 studio
+text “Connected, 2 Fonsos: Moss and Tally”  16,92 328x130.3
+    52,104 135.3x37 Connected
+    52,141 276x69.3 in 2 lines 2 Fonsos: Moss and Tally
+heading “What’s left to do, WHAT’S LEFT TO DO, 3”  22,250.3 299.3x35.3
+    22,250.3 279.7x35.3 WHAT’S LEFT TO DO
+    307.7,250.3 13.7x32 3
+box “Pair your phone with this computer”, on  16,293.7 50x48
+box “After a restore, 3 automations are paused, so that you can look at them first. / They stay paused until you turn them back on.”, off  16,393.7 50x48
+button “Open Automations, After a restore, 3 automations are paused, so that you can look at them first., Open Automations”  66,661 218x48
+    66,666 218x37.3 Open Automations
+box “Check whether the lost computer is still listed under Computers. If it is, remove it from your account.”, off  16,709 50x48

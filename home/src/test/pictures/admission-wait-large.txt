@@ -1,0 +1,17 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  145.7,48.3 68.7x23.7
+    145.7,48.3 68.7x23.7 Juniper
+text “The map is drawn. I’m checking the walking times now.”  132,113 196x220
+    132,113 196x220 in 5 lines The map is drawn. I’m checking the walking times now.
+text “Can’t take messages yet”  116,346 228x80.3
+    134,355 210x71.3 in 2 lines Can’t take messages yet
+tab “Board 2, Board”, chosen  16,440.3 164x48
+    53.7,449.3 69.3x30.3 Board
+tab “Artifacts”, not chosen  180,440.3 164x46.3
+    211,448.3 102.3x30.3 Artifacts
+button “Handout for the harbour walk”, 2 open, folded  16,496.3 328x127
+    32,510.3 270x74 in 2 lines Handout for the harbour walk
+button “Signs at the east entrance”, 1 open, folded  16,635.3 328x127
+    32,649.3 270x74 in 2 lines Signs at the east entrance
+text “Juniper”, Can’t take messages yet  0,724 360x80

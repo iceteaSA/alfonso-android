@@ -1,0 +1,13 @@
+sheet “Connect “Test Mac” with your computers?”  0,64 360x756
+heading “Connect “Test Mac” with your computers?”  34,110 292x50
+    34,110 292x50 in 2 lines Connect “Test Mac” with your computers?
+text “It isn’t in this phone’s network.”, is said when it changes  34,167 217.7x21
+    34,167 217.7x21 It isn’t in this phone’s network.
+text “Connect it only if you’re setting it up yourself. If somebody sent you this code, don’t.”, is said when it changes  34,195 292x69
+    34,195 292x69 in 3 lines Connect it only if you’re setting it up yourself. If somebody sent you this code, don’t.
+text “It’s this phone’s first computer. This phone can use it after ten minutes and answer its questions.”, is said when it changes  0,292 360x50
+    24,292 312x36 in 2 lines It’s this phone’s first computer. This phone can use it after ten minutes and answer its questions.
+button “Connect it anyway”, is said when it changes  16,662 328x52
+    114.3,677.7 131.3x21 Connect it anyway
+button “Not now”, is said when it changes  16,724 328x52
+    150.3,739.7 59.3x21 Not now

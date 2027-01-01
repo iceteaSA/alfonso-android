@@ -1,0 +1,24 @@
+sheet “Review update”  0,64 360x756
+heading “Review update”  22,90 316x42.3
+    22,90 316x42.3 Review update
+tab “Changes”, chosen  16,143 164x46.3
+    46.7,151 102.7x30.3 Changes
+tab “Details”, not chosen  180,143 164x46.3
+    221.7,151 81x30.3 Details
+text “Some tools are treated as read-only, so they run without asking you: Get issue, Search issues.”  30,198.3 300x4
+    30,53 300x149.3 in 4 lines Some tools are treated as read-only, so they run without asking you: Get issue, Search issues.
+text “No additional access.”  16,226.3 328x98
+    66,238.3 262x74 in 2 lines No additional access.
+text “Service connection, Linear, The server supplies the tool list.”  16,336.3 328x165
+    32,348.3 211x34.7 Service connection
+    32,383 78.3x37 Linear
+    32,420 296x69.3 in 2 lines The server supplies the tool list.
+text “URL, https://new.example.test/mcp”  16,501.3 328x53.7
+    64,512.3 47x37.3 URL
+    64,549.7 264x74.7 in 2 lines https://new.example.test/mcp
+button “Update”  16,555 328x67
+    135.7,570 89x37 Update
+button “Check again”  16,632 328x67
+    102.7,647 154.7x37 Check again
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel

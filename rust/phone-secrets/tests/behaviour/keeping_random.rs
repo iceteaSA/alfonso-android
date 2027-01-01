@@ -595,6 +595,8 @@ fn whatever_happens_the_last_copy_stays_and_the_named_computer_has_it() {
             .map(|index| Computer {
                 keeps_alone: Some(can[index]),
                 deletes_elsewhere: false,
+                offers_revoke: true,
+                edits_keys: None,
                 ..computer(index)
             })
             .collect();
@@ -711,7 +713,7 @@ fn whatever_happens_the_last_copy_stays_and_the_named_computer_has_it() {
                     };
                     all = Secrets::new();
                     all.set_computers(paired.clone(), NOW);
-                    all.restore(phone.memory.as_deref(), Vec::new(), NOW);
+                    all.restore(phone.memory.as_deref());
                     for (index, is_here) in here.iter().enumerate() {
                         all.session(&key(index), *is_here, NOW);
                     }

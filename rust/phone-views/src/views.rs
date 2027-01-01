@@ -6,6 +6,7 @@ use std::{
     sync::Arc,
 };
 
+use alfonso_chat::clock::Zone;
 use phone_board::Parked;
 use phone_merge::{
     Computer, ComputerKey, Dock, DockEvent, DockView, FonsoId, FonsoRow, Known, Location, Memory,
@@ -61,6 +62,7 @@ pub struct Views {
     filter_revision: u64,
     account: OfTheAccount,
     at_features: Vec<WaitsKey>,
+    review_seen: Option<Arc<crate::ReviewSeen>>,
     bell_order: BellOrder,
     /// See [`Saved::quiet`].
     pub(crate) quiet: BTreeSet<ComputerKey>,
@@ -69,6 +71,7 @@ pub struct Views {
     /// computer that was unpaired and paired again can't be taken for a new one.
     begun: u64,
     home: Page<HomeRow, HomeFacts>,
+    pauses: BTreeMap<FonsoId, home::PauseWords>,
     bell: Page<NeedsRow, BellFacts>,
     approval_glances: BTreeMap<ComputerKey, ApprovalGlances>,
     boards: Boards,
@@ -208,6 +211,7 @@ impl Views {
             filter_revision: 0,
             dock: Dock::new(dock.clone(), chosen.clone()),
             at_features: Vec::new(),
+            review_seen: None,
             account: OfTheAccount {
                 waiting: 0,
                 nothing_waits: true,
@@ -217,6 +221,7 @@ impl Views {
             offline: false,
             begun: 0,
             home: Page::new(HomeFacts::default()),
+            pauses: BTreeMap::new(),
             bell: Page::new(BellFacts::default()),
             approval_glances: BTreeMap::new(),
             boards: Boards::default(),
@@ -292,6 +297,9 @@ impl Views {
         if effect.names {
             self.names_are_others();
             self.open_rooms.is_stale(false);
+            if let Some(page) = &mut self.details {
+                page.is_stale = true;
+            }
         }
         self.follow_the_rooms(now);
         if self.rooms.is_stale {
@@ -375,6 +383,37 @@ impl Views {
         let page = self.details.as_mut()?;
         page.set_shells_offered(offered)
             .then(|| ViewId::Details(page.fonso.clone()))
+    }
+
+    /// Who answered the history that still stands on the open page.
+    pub fn details_cause_computer(&self) -> Option<&ComputerKey> {
+        self.histories.read_from(&self.details.as_ref()?.fonso)
+    }
+
+    /// Refreshes the words and destinations for failed work when facts outside the history change.
+    pub fn set_details_cause_options(
+        &mut self,
+        computer: ComputerKey,
+        app_version: std::sync::Arc<str>,
+        clock_ahead: Option<Millis>,
+        may_install: bool,
+        now: Now,
+    ) -> Option<ViewId> {
+        let page = self.details.as_mut()?;
+        let options = crate::details::CauseOptions {
+            computer: Some(computer),
+            app_version,
+            clock_ahead,
+            may_install,
+        };
+        if page.cause_options == options {
+            return None;
+        }
+        page.cause_options = options;
+        page.is_stale = true;
+        self.make_details_page(now);
+        let page = self.details.as_ref()?;
+        page.has_news().then(|| ViewId::Details(page.fonso.clone()))
     }
 
     /// What is new on a page since the last call, or `None`. The steps lead from the page as it was then to the page as
@@ -547,6 +586,19 @@ impl Views {
     /// long as nothing in it has changed. `None` while no room is shown, or nobody has said anything of it.
     pub fn whole_room(&self) -> Option<&std::sync::Arc<phone_rooms::OpenRoom>> {
         self.open_rooms.whole()
+    }
+
+    /// The open room's own title, or the one the list has read for it.
+    pub fn room_title(&self, room: &RoomId) -> Option<std::sync::Arc<str>> {
+        self.open_rooms
+            .whole()
+            .filter(|_| self.open_rooms.shown() == Some(room))
+            .and_then(|whole| whole.title.clone())
+            .or_else(|| {
+                self.rooms
+                    .listed(room)
+                    .and_then(|listed| listed.title.clone())
+            })
     }
 
     /// Why nothing newer comes of the shown room although its computer answers, see
@@ -1045,6 +1097,7 @@ impl Views {
             }
             Input::LookAtRoom { room, mark } => self.open_rooms.look_again(&room, mark),
             Input::Posts(posts) => output.room_shows = self.open_rooms.set_posts(posts),
+            Input::OutboxWords(words) => self.open_rooms.use_outbox_words(words),
             Input::Agrees {
                 room,
                 seq,
@@ -1053,6 +1106,14 @@ impl Views {
             Input::Answers { room, seq } => self.open_rooms.answers(room, seq),
             Input::ReadIsTold(answer) => self.rooms.is_told(&answer),
             Input::ReadIsRefused(room) => self.rooms.is_refused(&room),
+            Input::NoticesRead(computer, how) => {
+                if let Some(index) = self.index_of(&computer) {
+                    let said = &mut self.said[index];
+                    let before = said.unread_notices();
+                    said.notices_were_read(how, self.begun);
+                    effect.pages = said.unread_notices() != before;
+                }
+            }
             Input::Shown(fonso) => {
                 let page = self.fonso.as_mut();
                 if let Some(page) = page.filter(|page| Some(&page.fonso) == fonso.as_ref()) {
@@ -1131,6 +1192,7 @@ impl Views {
             } => {
                 let shown = self.details.as_ref().map(|page| &page.fonso);
                 let (said, beside) = self.histories.hears(&computer, asked, news, shown, now);
+                effect.fonso = matches!(said, crate::HistorySaid::Taken);
                 output.history = Some(said);
                 output.asks.extend(beside);
                 if let Some(page) = &mut self.details {
@@ -1234,6 +1296,13 @@ impl Views {
             Input::AtFeatures(waits) => {
                 effect.pages = self.at_features != waits;
                 self.at_features = waits;
+            }
+            Input::ReviewSeen(seen) => {
+                effect.pages = match (&self.review_seen, &seen) {
+                    (Some(old), Some(new)) => !Arc::ptr_eq(old, new),
+                    (old, new) => old.is_some() != new.is_some(),
+                };
+                self.review_seen = seen;
             }
             Input::Account(account) => {
                 effect.pages = self.account != account;
@@ -1538,7 +1607,8 @@ impl Views {
                     &self.faces,
                     &self.unsent,
                     &self.seen_failures,
-                    real,
+                    (real, self.language),
+                    None,
                 )
             })
             .collect();
@@ -1565,7 +1635,7 @@ impl Views {
             find,
             &computers,
             &self.faces,
-            (self.bell_order, self.language),
+            (self.bell_order, self.language, self.review_seen.as_deref()),
             real,
         );
         let facts = bell::beside(
@@ -1583,7 +1653,7 @@ impl Views {
                 && row.readable
                 && (words.card.is_some()
                     || matches!(&row.words, facts::Words::Approval { line, .. }
-                        if !matches!(line, phone_approval::GlanceLine::Question(_) | phone_approval::GlanceLine::Unreadable)))
+                        if !matches!(line.as_ref(), phone_approval::GlanceLine::Question(_) | phone_approval::GlanceLine::Unreadable)))
             {
                 glances
                     .entry(key.computer.clone())
@@ -1604,7 +1674,24 @@ impl Views {
 
         let sleepy = self.merged.fonsos.iter().filter_map(home::gets_sleepy_at);
         let ends = (self.merged.approvals.iter()).filter_map(|row| row.carry.ends_at);
-        self.clock = Clock::around(real, sleepy.chain(ends));
+        self.pauses.clear();
+        let mut pause_wake = None;
+        for row in &self.merged.fonsos {
+            if let Some(pause) = home::shown_pause(row, &computers) {
+                self.pauses.insert(
+                    row.fonso.clone(),
+                    home::PauseWords::at(pause, real, self.language),
+                );
+                pause_wake = pause_wake
+                    .into_iter()
+                    .chain(pause.next_wake(real, Zone::Local))
+                    .min();
+            }
+        }
+        self.clock = Clock::around(real, sleepy.chain(ends).chain(pause_wake));
+        if !self.pauses.is_empty() {
+            self.clock.from = real;
+        }
 
         let portrayed = |fonso: &FonsoId| {
             let row = self.merged.fonsos.get(find(fonso)?)?;
@@ -1636,6 +1723,11 @@ impl Views {
         }
     }
 
+    /// The fleet's pause words for a Fonso listed on another page, if no higher-priority state applies.
+    pub fn pause_words(&self, fonso: &FonsoId) -> Option<&home::PauseWords> {
+        self.pauses.get(fonso)
+    }
+
     /// After [`make_pages`](Self::make_pages), if both have to be made, because it shows some of the bell's rows.
     fn make_fonso_page(&mut self, now: Now) {
         if let Some(page) = &mut self.fonso {
@@ -1649,7 +1741,8 @@ impl Views {
                 unsent: &self.unsent,
                 seen_failures: &self.seen_failures,
             };
-            page.make(&phone, &mut self.boards, now);
+            let detail_pause = self.histories.turn_paused(&page.fonso);
+            page.make(&phone, &mut self.boards, now, self.language, detail_pause);
         }
     }
 
@@ -1665,7 +1758,7 @@ impl Views {
                 unsent: &self.unsent,
                 seen_failures: &self.seen_failures,
             };
-            page.make(&phone, &mut self.histories, now);
+            page.make(&phone, &mut self.histories, self.language, now);
         }
     }
 
@@ -1804,7 +1897,9 @@ fn portrayed(
     Portrayed {
         fonso: from.fonso.clone(),
         picture: from.name.picture.clone(),
-        mood: match home::standing(from, computers, seen_failure) {
+        mood: match home::standing(from, computers, seen_failure, None, |_| {
+            home::Standing::Idle { since: None }
+        }) {
             home::Standing::Failed { .. } => home::Mood::Neutral,
             _ => home::mood(from, computers, real),
         },

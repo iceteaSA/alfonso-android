@@ -5,7 +5,7 @@ import io.cortexkit.alfonso.bridge.question.DecimalMark
 import java.io.File
 import java.util.concurrent.Executor
 
-internal val SIZES = Sizes(dock = 96, sheet = 72, list = 48, call = 250)
+internal val SIZES = Sizes(dock = 96, sheet = 72, list = 48, call = 250, look = 148)
 
 /** The setup of an app whose folders are all below this one. */
 internal fun setup(folder: File, world: String?, notifications: Notifications = NoNotifications, appLanguage: (() -> String)? = null, deliver: Executor) =

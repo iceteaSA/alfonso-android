@@ -134,7 +134,7 @@ impl Behind {
                 .collect();
         };
         let is_untold = step.is_untold();
-        let Some(page) = step.tells_of_card(around, source, zone) else {
+        let Some(page) = step.tells_of_card(around.clone(), source, zone) else {
             return Vec::new();
         };
         let mut events = Vec::new();

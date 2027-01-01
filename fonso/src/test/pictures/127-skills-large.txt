@@ -28,11 +28,11 @@ one of several “Off”, not chosen, can't be pressed  32,548.3 262x48
     144.7,557.3 36.7x30.3 Off
 one of several “Search”, not chosen, can't be pressed  32,596.3 262x48
     122.3,605.3 81.7x30.3 Search
-one of several “Pinned”, chosen, can't be pressed  32,644.3 262x48
+one of several “Pinned”, chosen, can't be pressed  32,644.3 262x36.7
     122.3,653.3 81.7x30.3 Pinned
-text “1 change”  22,695 115x37
-    22,695 115x37 1 change
-button “Cancel”  16,736 118.7x48
-    34,742 82.7x36 Cancel
-button “Save”  143.7,736 200.3x48
-    214.3,742 59x36 Save
+text “1 change”  22,683 115x37
+    22,683 115x37 1 change
+button “Cancel”  16,724 118.7x60
+    34,736 82.7x36 Cancel
+button “Save”  143.7,724 200.3x60
+    214.3,736 59x36 Save

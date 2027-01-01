@@ -26,7 +26,8 @@ internal sealed interface Keep {
 /** A new kind of command needs its line here: nobody else can know what the end of a core means for it. */
 internal val Kind.keep: Keep
     get() = when (this) {
-        is Kind.Show, is Kind.Open -> Keep.Newest("the shown page")
+        is Kind.Show -> Keep.Newest("the shown page")
+        is Kind.Open -> if (page is OpenPage.SetupRequest) Keep.WithItsCore else Keep.Newest("the shown page")
         is Kind.Draft -> Keep.Newest(field)
         // The last one that came into the middle is the shown page, and those before it are of no interest.
         is Kind.Dock -> if (command is DockCommand.Passes) Keep.Newest("the shown page") else Keep.Always
@@ -41,15 +42,20 @@ internal val Kind.keep: Keep
         is Kind.AlertsOf, is Kind.Clear,
         -> Keep.Always
         // A hold of the button means something only to the core whose button it was, and a proof stays nowhere.
-        is Kind.Account -> if (what is OnAccount.Delete) Keep.WithItsCore else Keep.Always
+        is Kind.Account -> if (what is OnAccount.Delete || what == OnAccount.SetupAlertTapped) Keep.WithItsCore else Keep.Always
+        // A later core can assign the same number to a different phone removal.
+        is Kind.RemovePhone -> Keep.WithItsCore
+        // Each tap names what this core has shown, and the next one asks the person anew.
+        is Kind.Removing, is Kind.Adding -> Keep.WithItsCore
         // It names the page of the record by the number that it has in this core. Its end has what was asked for.
         is Kind.OnRecord, Kind.CheckComputer -> Keep.WithItsCore
+        is Kind.ReportContent -> Keep.WithItsCore
         is Kind.Feature -> when (what) {
             is OnFeature.Input -> Keep.Never
             // A tap in the bell.
             is OnFeature.Waits -> Keep.Always
             // [OpenFeatures] knows it.
-            is OnFeature.Open, is OnFeature.Close, is OnFeature.OnTop -> Keep.ToldAnew
+            is OnFeature.Open, is OnFeature.Close, is OnFeature.OnTop, OnFeature.Restored -> Keep.ToldAnew
         }
         // The page is the answer to an input, and the core saves it by itself. A question dies with its core.
         is Kind.OnPage, is Kind.Answer, Kind.Malformed -> Keep.Never
@@ -64,22 +70,24 @@ internal val Kind.keep: Keep
 internal val Kind.isSecret: Boolean
     get() = when (this) {
         // A token, a code, or the text of a scanned code.
-        is Kind.Joining -> true
-        is Kind.Answer -> true
+        is Kind.Joining, is Kind.Adding -> true
+        is Kind.Answer, is Kind.ReportContent -> true
         // The same, for a sign-in to delete the account.
         is Kind.Account -> what is OnAccount.Delete
-        // Never put a work title or an artifact link's label in the restart note, even before the core answers the opening command.
+        // Never put a work title, an artifact link's label, or a path and a line of a call in the restart note, even before the core answers the opening command.
         is Kind.Open -> when (val page = page) {
             is OpenPage.Transcript -> true
-            is OpenPage.Document -> ((page.document as? OpenDocument.OnBoard)?.target as? Target.Artifact)?.words != null
+            is OpenPage.Document -> page.document is OpenDocument.InCall || ((page.document as? OpenDocument.OnBoard)?.target as? Target.Artifact)?.words != null
             else -> false
         }
         is Kind.OnPage -> (input as? PageInput.Approval)?.what is OnApproval.Send
+        // A new process won't replay a tap to call, so the raw locale doesn't need to be written to disk.
+        is Kind.Call -> (what as? OnCall.Begin)?.language != null
         is Kind.Show, is Kind.Draft, is Kind.Tap, is Kind.Owe, is Kind.Told, is Kind.Post, is Kind.Send,
         is Kind.OnMessage, is Kind.AddFile, is Kind.RemoveFile, is Kind.ReadDraft, is Kind.Dock, is Kind.BellOrder,
         is Kind.OnDetails, is Kind.OnRoom, is Kind.Stage, is Kind.Unstage, is Kind.ReadStaged, is Kind.Share,
-        Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.Feature, is Kind.Voice, is Kind.Call, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
-        is Kind.OnRecord, Kind.CheckComputer, Kind.Malformed, is Kind.Layout, is Kind.PhoneSpeech,
+        Kind.ForgetLost, is Kind.Leave, is Kind.Unpair, Kind.KeysAgain, is Kind.Feature, is Kind.Voice, Kind.SendWhatWaits, is Kind.AlertsOf, is Kind.Clear,
+        is Kind.OnRecord, Kind.CheckComputer, is Kind.RemovePhone, is Kind.Removing, Kind.Malformed, is Kind.Layout, is Kind.PhoneSpeech,
         -> false
     }
 
@@ -90,7 +98,7 @@ internal val OpenPage.view: View
         is OpenPage.Approval -> View.Approval
         is OpenPage.Notes -> View.Notes
         is OpenPage.Document -> View.Document
-        is OpenPage.Card -> View.Account
+        is OpenPage.Card, is OpenPage.SetupRequest -> View.Account
         is OpenPage.Chat, is OpenPage.Transcript -> View.Chat
         is OpenPage.Step -> View.Step
         is OpenPage.Search -> View.Search

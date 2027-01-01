@@ -48,7 +48,7 @@ use chat_outbox::{ChatShows, MessageId};
 use phone_chat::phone_display::Stored;
 use phone_chat::{
     Address, Aim, AllOf, Chats, Event, FallbackRound, Level, Life, NextModel, Now, Number, OfAWork,
-    Output, OwnMessage, PageId, Ready, RowCopy, ToColor, Unknown, Waiting, Zone,
+    Output, OwnMessage, PageId, Ready, RetrySelection, RowCopy, ToColor, Unknown, Waiting, Zone,
 };
 use phone_feature::Technical;
 use phone_link::ComputerId;
@@ -61,7 +61,7 @@ use crate::documents::WriteText;
 use crate::driver::{Order, SessionId};
 use crate::pages::{OnChat, OpenChat, OpenTranscript, PageNumber};
 use crate::storing::Job;
-pub use behind::{OnSearch, OnStep, SearchNews, StepNews, TextLines};
+pub use behind::{OnSearch, OnStep, SearchGapWords, SearchNews, StepNews, TextLines};
 pub(crate) use carrying::Chatroom;
 pub use near::{ChatLinks, RowPictures};
 pub use orders::{ChatOrder, ChatRefusal, ChatReport};
@@ -85,9 +85,14 @@ const OF_ALL_WORKS: &str = "work";
 pub(crate) struct SeenComputer {
     pub id: ComputerId,
     pub key: ComputerKey,
+    /// What the phone calls it, if a list has it yet.
+    pub name: Option<Arc<str>>,
     pub session: Option<SessionId>,
     pub answers: bool,
     pub refuses_phone: bool,
+    pub retry_offered: bool,
+    /// Whether it gives files to this phone, and by which id the calls name it.
+    pub files: phone_chat::phone_display::FileReader,
 }
 
 /// Whose chat a page is.
@@ -162,12 +167,11 @@ impl OpenIs<'_> {
 pub(crate) struct RefusedElsewhere {
     pub id: MessageId,
     pub fonso: FonsoId,
+    pub refusal: chat_outbox::Unsent,
     /// The chat that lists it. `None` while nobody knows its computer.
     pub chat: Option<chat_outbox::Address>,
-    /// All of its words.
-    pub text: String,
-    /// It has files, and they are on the other device.
-    pub has_files: bool,
+    /// Only edits carry the message text across this boundary.
+    pub edit: Option<String>,
     pub written: Option<Millis>,
 }
 
@@ -239,6 +243,7 @@ pub(crate) struct Chatting {
     faces: faces::Faces,
     pages: Vec<Page>,
     computers: Vec<SeenComputer>,
+    any_retry_offered: bool,
     /// The chats in the storage, by their pages.
     kept: BTreeMap<String, KeptChat>,
     /// Only explicit picks; chats without one follow the profile. See [`Whose::level`].
@@ -314,6 +319,7 @@ impl Chatting {
             faces: faces::Faces::default(),
             pages: Vec::new(),
             computers: Vec::new(),
+            any_retry_offered: false,
             kept: kept
                 .into_iter()
                 .map(|its| (its.page.clone(), its))
@@ -530,15 +536,23 @@ impl Chatting {
         Some(&page.whose)
     }
 
+    pub fn is_listed_refusal(&self, message: &MessageId) -> bool {
+        self.chats.is_listed_refusal(message)
+    }
+
     /// See [`Chats::refused_elsewhere`]. In the transcript of a work there's none.
-    pub fn refused_elsewhere(&self, message: &MessageId) -> Option<RefusedElsewhere> {
-        let its = self.chats.refused_elsewhere(message)?;
+    pub fn refused_elsewhere(&self, message: &MessageId, retry: bool) -> Option<RefusedElsewhere> {
+        let its = if retry {
+            self.chats.retry_elsewhere(message)?
+        } else {
+            self.chats.refused_elsewhere(message)?
+        };
         Some(RefusedElsewhere {
             id: message.clone(),
             fonso: self.whose_is_open()?.fonso()?.clone(),
+            refusal: its.refusal,
             chat: its.at.and_then(|at| self.in_the_outbox(at)),
-            text: its.text,
-            has_files: its.has_files,
+            edit: its.edit,
             written: its.written,
         })
     }
@@ -612,6 +626,16 @@ impl Chatting {
         }
         for its in self.computers.clone() {
             let known = before.iter().find(|known| known.id == its.id);
+            // Opening the session can immediately produce a refusal that names this computer.
+            if known.and_then(|known| known.name.as_ref()) != its.name.as_ref() {
+                self.tell(
+                    Event::ComputerName {
+                        computer: its.id,
+                        name: its.name,
+                    },
+                    now,
+                );
+            }
             let session = its.session.map(|session| session.0);
             if known.and_then(|known| known.session) != its.session {
                 let computer = its.id;
@@ -624,6 +648,10 @@ impl Chatting {
             if known.is_some_and(|known| known.refuses_phone) != its.refuses_phone {
                 let (computer, refuses) = (its.id, its.refuses_phone);
                 self.tell(Event::RefusesPhone { computer, refuses }, now);
+            }
+            if known.map(|known| &known.files) != Some(&its.files) {
+                let (computer, reader) = (its.id, its.files);
+                self.tell(Event::Files { computer, reader }, now);
             }
         }
         if !names.is_empty() {
@@ -670,6 +698,44 @@ impl Chatting {
         for (place, chat) in transcripts.collect::<Vec<_>>() {
             self.looks_where_it_is(place, &chat, now);
         }
+        self.any_retry_offered = self.computers.iter().any(|its| its.retry_offered);
+        for place in 0..self.computers.len() {
+            let its = &self.computers[place];
+            let (computer, offered) = (its.id, its.retry_offered);
+            if let Some(session) = its.session
+                && !before.iter().any(|known| {
+                    known.id == computer
+                        && known.session == Some(session)
+                        && known.retry_offered == offered
+                })
+            {
+                self.tell(
+                    Event::RetryAvailable {
+                        computer,
+                        session: session.0,
+                        offered,
+                    },
+                    now,
+                );
+            }
+        }
+    }
+
+    pub fn retry_offers(
+        &self,
+    ) -> impl Iterator<Item = (&ComputerKey, &Address, RetrySelection<'_>)> {
+        self.any_retry_offered
+            .then(|| self.chats.retry_offers())
+            .into_iter()
+            .flatten()
+            .filter_map(|(at, selection)| {
+                let id = at.computer?;
+                let its = self
+                    .computers
+                    .iter()
+                    .find(|its| its.id == id && its.retry_offered)?;
+                Some((&its.key, at, selection))
+            })
     }
 
     /// Tells the chat where the page at this place of the list is, if that's somewhere else now.
@@ -736,9 +802,65 @@ impl Chatting {
         before.or(kept)
     }
 
-    /// Nothing is sent under these ids any more. Said once, after the outbox was read.
+    /// Nothing is sent under these ids any more, as confirmed by the outbox.
     pub fn knows_settled(&mut self, ids: Vec<MessageId>, now: Time) {
         self.tell(Event::Settled(ids), now);
+    }
+
+    pub fn retry_pairs(
+        &mut self,
+        pending: Vec<(chat_outbox::Address, MessageId, MessageId)>,
+        now: Time,
+    ) {
+        let pending = pending
+            .into_iter()
+            .filter_map(|(chat, id, new)| {
+                let computer = self
+                    .computers
+                    .iter()
+                    .find(|it| it.key.as_str() == chat.computer.as_str())?
+                    .id;
+                Some((
+                    Address {
+                        computer: Some(computer),
+                        harness: chat.harness,
+                        session: chat.session,
+                    },
+                    id,
+                    new,
+                ))
+            })
+            .collect();
+        self.tell(Event::RetryPairs(pending), now);
+    }
+
+    pub fn read_retry(
+        &mut self,
+        chat: chat_outbox::Address,
+        previous: MessageId,
+        replacement: MessageId,
+        now: Time,
+    ) {
+        let Some(its) = self
+            .computers
+            .iter()
+            .find(|its| its.key.as_str() == chat.computer.as_str())
+        else {
+            return;
+        };
+        let at = Address {
+            computer: Some(its.id),
+            harness: chat.harness,
+            session: chat.session,
+        };
+        self.tell(
+            Event::ReadRetry {
+                at,
+                previous,
+                replacement,
+            },
+            now,
+        );
     }
 
     /// The outbox has other messages for this Fonso than before.
@@ -957,7 +1079,33 @@ impl Chatting {
     }
 
     pub fn use_language(&mut self, language: sentences::Language, now: Time) {
+        self.wants_a_look = true;
         self.tell(Event::Language(language), now);
+    }
+
+    pub fn use_outbox_words(&mut self, words: phone_feature::causes::outbox::Words, now: Time) {
+        self.chats.use_outbox_words(words, now_of(now));
+        self.tick(now);
+    }
+
+    /// The line of a chat that is paused at the limit of a saved key or account names it. A name that has come or changed goes to the screen
+    /// with what else is new.
+    pub fn names_the_sign_in(&mut self, facts: &phone_feature::Facts, now: Time) {
+        let name = self.sign_in_of_the_pause(facts).and_then(|(computer, id)| {
+            let names = facts.saved.get(&computer)?;
+            names.get(id.as_str()).cloned()
+        });
+        self.chats.sign_in_is_called(name, now_of(now));
+        self.tick(now);
+    }
+
+    /// The saved key or account at whose spending limit the open chat is paused, and the computer that has it.
+    pub fn sign_in_of_the_pause(
+        &self,
+        facts: &phone_feature::Facts,
+    ) -> Option<(ComputerKey, String)> {
+        let (computer, id) = self.chats.paused_at_sign_in()?;
+        Some((facts.computer(computer)?.key.clone(), id))
     }
 
     // The page
@@ -1027,6 +1175,19 @@ impl Chatting {
         let page = self.pages.iter().find(|its| its.id == *id)?;
         let (model, stands_in) = self.chats.next_model()?;
         Some((page.whose.fonso()?, model, stands_in))
+    }
+
+    pub fn model_change(
+        &self,
+    ) -> Option<(
+        &FonsoId,
+        model_change::Turn,
+        Option<&model_change::ModelChange>,
+    )> {
+        let (id, _) = self.open.as_ref()?;
+        let page = self.pages.iter().find(|its| its.id == *id)?;
+        let (turn, pending) = self.chats.model_change()?;
+        Some((page.whose.fonso()?, turn, pending))
     }
 
     /// "Show all" on this page: whose chat it is, and what the row has now.

@@ -68,6 +68,9 @@ impl Needs {
 
 use Needs::{All, Any};
 
+/// The way to Sign-ins & keys, including from another feature's page.
+pub const SIGN_INS: Needs = All(&[(CLAUSTRUM, "connectors.list")]);
+
 /// The reads that make each page useful, and the operations behind controls like hiring and moving.
 pub const PARTS: &[(Part, Needs)] = &[
     (Part::Rooms, All(&[(PREFRONTAL, "rooms.list_for_user")])),
@@ -76,7 +79,7 @@ pub const PARTS: &[(Part, Needs)] = &[
         Part::Catalog,
         All(&[(ENTORHINAL, "catalog.installed_watch")]),
     ),
-    (Part::SignIns, All(&[(CLAUSTRUM, "connectors.list")])),
+    (Part::SignIns, SIGN_INS),
     (Part::Secrets, All(&[(CLAUSTRUM, "secret.list")])),
     (Part::Quotas, All(&[(INSULA, "usage.get")])),
     (Part::Budgets, All(&[(ASTROCYTE, "spend.limits.status")])),

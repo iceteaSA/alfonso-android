@@ -3,11 +3,13 @@
 //! This is the way that both kinds of calls have in common: Android, the permission, the engine, the line of the end, the token, the
 //! sound, the camera and the end. What a call with Google's voices has beyond that is in [`Google`], from the answer to the token on.
 
+use std::collections::BTreeSet;
+
 use crate::camera::Camera;
 use crate::errand::Errand;
 use crate::events::{
     Action, Answer, AskId, CallNumber, CameraId, CameraTrouble, CloseId, ComputerId, EndLine, How,
-    Kind, Message, Millis, Outcome, PostId, Request, SayId, Sdp, Side, WatchId,
+    Kind, Message, Millis, Notice, Outcome, PostId, Request, SayId, Sdp, Side, WatchId,
 };
 use crate::gate::Gate;
 use crate::google::{Attached, Google, News};
@@ -27,6 +29,14 @@ use crate::words::Words;
 /// How far it is. Each step has a moment at which it's given up.
 #[derive(Clone, Copy, Debug)]
 enum Phase {
+    /// Only the route is asked for. Nothing else begins before it's known to whom the voice would go.
+    Routing {
+        until: Millis,
+        /// The person hasn't agreed to any provider yet, so the notice comes in any case, and until then there's no call that could end.
+        only_asks: bool,
+    },
+    /// The notice about this provider waits for the person.
+    Consent,
     /// Android gets ready, and the person may have to allow the microphone.
     Android {
         until: Millis,
@@ -69,6 +79,7 @@ pub(crate) struct Call {
     pub number: CallNumber,
     pub computer: ComputerId,
     fonso: String,
+    language: Option<crate::Language>,
     /// The number, as the computer gets it.
     id: String,
     phase: Phase,
@@ -77,6 +88,16 @@ pub(crate) struct Call {
     route_retries: u8,
     select_at: Option<Millis>,
     engine: Option<Engine>,
+    /// The choice can expire while Android asks about the microphone.
+    route_until: Option<Millis>,
+    /// To whom the person's voice may go, by the names that the notice has shown.
+    agreed: BTreeSet<String>,
+    /// The person has left the page, so a notice would come out of nowhere.
+    may_not_ask: bool,
+    /// Android has been asked to prepare it. From then on it can't go away without its end.
+    was_prepared: bool,
+    /// The provider of a choice that the computer itself has contradicted, while it chooses once more.
+    contradicted: Option<String>,
     /// The kind of call that the token is asked for.
     kind: Kind,
     /// The computer has named the right kind after the token was asked for with the wrong one. That helps once.
@@ -158,23 +179,32 @@ impl Call {
         number: CallNumber,
         computer: ComputerId,
         fonso: String,
+        language: Option<crate::Language>,
+        agreed: BTreeSet<String>,
         known: Known,
-        turn: &mut Turn,
+        turn: &Turn,
     ) -> Self {
-        turn.act(Action::Prepare(number));
+        let phase = Phase::Routing {
+            until: turn.after(PREPARING),
+            only_asks: agreed.is_empty(),
+        };
         Self {
             number,
             computer,
             fonso,
+            language,
             id: number.id(),
-            phase: Phase::Android {
-                until: turn.after(ANDROID),
-            },
+            phase,
             permission: Permission::default(),
             selecting: Errand::default(),
             route_retries: 0,
             select_at: None,
             engine: None,
+            route_until: None,
+            agreed,
+            may_not_ask: false,
+            was_prepared: false,
+            contradicted: None,
             kind: Kind::OpenAi,
             has_changed_kind: false,
             carries_google: known.carries_google,
@@ -193,6 +223,95 @@ impl Call {
             doing: None,
             quiet_since: Millis::MIN,
             causes: None,
+        }
+    }
+
+    /// Android doesn't have it, or not any more.
+    pub fn is_routing(&self) -> bool {
+        matches!(self.phase, Phase::Routing { .. } | Phase::Consent)
+    }
+
+    /// Whoever takes it back leaves nothing behind: no computer and no part of Android knows it.
+    pub fn is_without_a_trace(&self) -> bool {
+        !self.was_prepared
+    }
+
+    /// The person hasn't agreed to anything about it yet, or not to the choice of now. So it ends with whatever it stands on.
+    pub fn is_selecting(&self) -> bool {
+        let only_asks = matches!(
+            self.phase,
+            Phase::Routing {
+                only_asks: true,
+                ..
+            }
+        );
+        only_asks || matches!(self.phase, Phase::Consent)
+    }
+
+    /// The notice that stands on the screen.
+    pub fn notice(&self) -> Option<Notice> {
+        let engine = self.engine.as_ref();
+        let engine = engine.filter(|_| matches!(self.phase, Phase::Consent))?;
+        Some(Notice {
+            call: self.number,
+            provider: engine.provider.clone(),
+            gets_updates: engine.kinds.iter().any(|kind| kind.gets_updates()),
+        })
+    }
+
+    /// The person has agreed to the notice. Meanwhile somebody may have set another voice on the computer, and no word of that comes by
+    /// itself. So the computer chooses once more, and only a choice for the same provider goes on without a new notice.
+    pub fn agrees(&mut self, turn: &Turn) {
+        let Some(Notice { provider, .. }) = self.notice() else {
+            return;
+        };
+        self.agreed.insert(provider);
+        self.may_not_ask = false;
+        self.chooses_again();
+        self.phase = Phase::Routing {
+            until: turn.after(PREPARING),
+            only_asks: false,
+        };
+    }
+
+    fn chooses_again(&mut self) {
+        self.engine = None;
+        self.route_retries = 0;
+        self.tries = 0;
+    }
+
+    /// Everything that Android has for this call goes, because the person may take any time for the notice. Agreeing prepares it anew.
+    fn goes_back_to_the_notice(&mut self, turn: &mut Turn) {
+        turn.act(Action::HangUp(self.number));
+        self.offer = None;
+        self.sound = Sound::NotYet;
+        self.route_until = None;
+        self.phase = Phase::Consent;
+    }
+
+    pub fn asks_no_more(&mut self) {
+        self.may_not_ask = true;
+    }
+
+    fn prepares_android(&mut self, turn: &mut Turn) {
+        let now = turn.now.steady;
+        let engine = self.engine.as_ref();
+        // By the computer's own clock. When nobody knows how that stands, or by it the choice was over before it came, the choice
+        // counts for no longer than an ordinary preparation. A new one costs only a question.
+        let expires = engine.and_then(|it| it.expires_at).zip(self.ahead);
+        let until = expires.map(|(expiry, ahead)| expiry.saturating_sub(ahead));
+        let until = until.filter(|until| *until > now);
+        self.route_until = Some(until.unwrap_or_else(|| turn.after(PREPARING)));
+        self.was_prepared = true;
+        self.phase = Phase::Android {
+            until: turn.after(ANDROID),
+        };
+        turn.act(Action::Prepare(self.number));
+    }
+
+    pub fn forgets_selection(&mut self, turn: &mut Turn) {
+        if let Some(ask) = self.selecting.give_up() {
+            turn.act(Action::Forget(ask));
         }
     }
 
@@ -226,7 +345,7 @@ impl Call {
             self.phase = Phase::Preparing {
                 until: turn.after(PREPARING),
             };
-            // Which kind it is shows only later. Waiting for that would cost every call of this kind the time that an offer takes.
+            // The computer can still name another kind, so each call begins with an offer of this one.
             turn.act(Action::MakeOffer(self.number, Kind::OpenAi));
         }
     }
@@ -515,7 +634,23 @@ impl Call {
                 let Some(engine) = &self.engine else {
                     return Some(Why::NotNow);
                 };
-                self.kind = engine.kind;
+                self.kind = *engine.kinds.first()?;
+                let has_agreed = self.agreed.contains(&engine.provider);
+                let is_the_same = self.contradicted.take().as_ref() == Some(&engine.provider);
+                if self.lacks_google() {
+                    return Some(Why::ComputerTooOld);
+                }
+                // The computer names one provider and wants to talk like another. Nobody can say then who would hear the person.
+                if is_the_same || (!has_agreed && self.may_not_ask) {
+                    return Some(Why::NotThisMoment);
+                }
+                match (self.phase, has_agreed) {
+                    (Phase::Routing { .. }, true) => self.prepares_android(turn),
+                    (Phase::Routing { .. }, false) => self.phase = Phase::Consent,
+                    // This choice has replaced another one while Android has the call.
+                    (_, true) => {}
+                    (_, false) => self.goes_back_to_the_notice(turn),
+                }
                 None
             }
             Outcome::Ran(Answer::Refused { code, detail }) => {
@@ -524,7 +659,8 @@ impl Call {
                     .and_then(|detail| serde_json::from_slice(detail).ok());
                 if let Some(delay) = phone_wire::route_retry_delay(code, routing.as_ref())
                     && self.route_retries < phone_wire::ROUTE_RETRIES
-                    && let Phase::Preparing { until } = &mut self.phase
+                    && let Phase::Preparing { until } | Phase::Routing { until, .. } =
+                        &mut self.phase
                 {
                     self.route_retries += 1;
                     self.select_at = Some(turn.after(delay));
@@ -568,8 +704,19 @@ impl Call {
                 {
                     // Nothing has begun there, and the computer has said how it would. So it's asked once more, for the same call.
                     self.has_changed_kind = true;
-                    self.kind = kind;
-                    self.tries = 0;
+                    let engine = self.engine.as_ref()?;
+                    if engine.kinds.contains(&kind) {
+                        self.kind = kind;
+                        self.tries = 0;
+                        return None;
+                    }
+                    // This provider doesn't talk like that, so the voice would go to another one than the choice has named. The person
+                    // has only agreed to the named one. A new choice says who it is, and it's looked at like the first one.
+                    self.contradicted = Some(engine.provider.clone());
+                    self.chooses_again();
+                    self.phase = Phase::Preparing {
+                        until: turn.after(PREPARING),
+                    };
                     return None;
                 }
                 return Some(self.fails(Failure {
@@ -634,8 +781,27 @@ impl Call {
                 return Some(why);
             }
         }
+        if self.permission.is_over(turn) {
+            return Some(Why::PermissionOver);
+        }
+        // Even a permission to read the chat discloses the Fonso and call. While choosing, nothing but the route can leave. Only one that
+        // the computer has given already is kept alive, because it gives no second one for the same call.
+        if self.is_routing() && self.permission.holds(turn) {
+            self.permission
+                .go_on(&self.id, &self.fonso, self.computer, is_here, turn);
+        }
+        match self.phase {
+            Phase::Routing { until, .. } => {
+                self.asks_for_route(is_here, turn);
+                return turn
+                    .is_overdue(until)
+                    .then_some(Self::why_preparation_ended(is_here));
+            }
+            Phase::Consent => return self.lacks_google().then_some(Why::ComputerTooOld),
+            _ => {}
+        }
         let is_pass_over = (self.google.as_ref()).is_some_and(|google| google.is_over(turn));
-        if self.permission.is_over(turn) || is_pass_over {
+        if is_pass_over {
             return Some(Why::PermissionOver);
         }
         if let Some(google) = &mut self.google
@@ -649,25 +815,24 @@ impl Call {
         }
         self.camera
             .go_on(self.number, self.permission.until(), turn);
-        if !matches!(self.phase, Phase::Android { .. }) {
+        if matches!(self.phase, Phase::Preparing { .. })
+            && let now = turn.now.steady
+            && self.route_until.take_if(|until| *until <= now).is_some()
+        {
+            self.chooses_again();
+        }
+        // Without a choice nobody knows yet whether there will be a call.
+        if !matches!(self.phase, Phase::Android { .. }) && self.engine.is_some() {
             self.permission
                 .go_on(&self.id, &self.fonso, self.computer, is_here, turn);
         }
         match self.phase {
+            Phase::Routing { .. } | Phase::Consent => unreachable!(),
             Phase::Android { until } => {
                 return turn.is_overdue(until).then_some(Why::AndroidRefused);
             }
             Phase::Preparing { until } => {
-                if is_here
-                    && self.engine.is_none()
-                    && self.select_at.is_none_or(|at| turn.has_come(at))
-                    && self.selecting.is_due(turn)
-                {
-                    self.select_at = None;
-                    let request = wire::select();
-                    self.selecting
-                        .send(self.computer, request, How::Change, SEND, turn);
-                }
+                self.asks_for_route(is_here, turn);
                 if self.engine.is_some() && self.lacks_google() {
                     return Some(Why::ComputerTooOld);
                 }
@@ -675,12 +840,7 @@ impl Call {
                 if is_here && is_whole && self.permission.holds(turn) {
                     self.store_the_line(turn);
                 } else if turn.is_overdue(until) {
-                    let why = if is_here {
-                        Why::CouldNotStart
-                    } else {
-                        Why::NoConnection
-                    };
-                    return Some(why);
+                    return Some(Self::why_preparation_ended(is_here));
                 }
             }
             Phase::Storing { until } => {
@@ -720,6 +880,26 @@ impl Call {
         None
     }
 
+    fn why_preparation_ended(is_here: bool) -> Why {
+        if is_here {
+            Why::CouldNotStart
+        } else {
+            Why::NoConnection
+        }
+    }
+
+    fn asks_for_route(&mut self, is_here: bool, turn: &mut Turn) {
+        if is_here
+            && self.engine.is_none()
+            && self.select_at.is_none_or(|at| turn.has_come(at))
+            && self.selecting.is_due(turn)
+        {
+            self.select_at = None;
+            self.selecting
+                .send(self.computer, wire::select(), How::Change, SEND, turn);
+        }
+    }
+
     /// Google's voices need more from the computer than it has.
     fn lacks_google(&self) -> bool {
         self.kind == Kind::Google && self.carries_google == Some(false)
@@ -737,7 +917,15 @@ impl Call {
     fn token_request(&self) -> Option<Request> {
         let engine = self.engine.as_ref()?;
         let offer = (self.offer.as_ref()).filter(|_| self.kind == Kind::OpenAi);
-        Some(wire::token(&self.id, &self.fonso, engine, self.kind, offer))
+        let language = self.language.as_ref().map(|language| language.0.as_str());
+        Some(wire::token(
+            &self.id,
+            &self.fonso,
+            engine,
+            self.kind,
+            offer,
+            language,
+        ))
     }
 
     /// From here on an end of the app leaves a line behind, and the next start reports the end of a call that nobody has made.
@@ -846,6 +1034,8 @@ impl Call {
                 line: self.line,
                 google,
             });
+        } else if self.is_routing() {
+            self.forgets_selection(turn);
         } else {
             turn.act(Action::HangUp(self.number));
         }
@@ -868,20 +1058,19 @@ impl Call {
             turn.act(Action::DeleteLine(self.number));
             None
         });
-        let closes_by_itself = why.closes_by_itself(was_running);
         let can_try_again = why.can_try_again();
-        let page = Page {
+        let mut page = Page {
             state: State::Over { why, was_running },
             is_on_hold: false,
             camera: CameraPage::NotOffered,
             said: None,
             doing: None,
             is_connecting_again: false,
-            closes_by_itself,
             can_try_again,
             causes: self.causes.take(),
             ..self.page()
         };
+        page.closes_by_itself = page.goes_by_itself();
         let give_back = if was_running {
             None
         } else {
@@ -896,5 +1085,61 @@ impl Call {
             leaving,
             give_back,
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::*;
+    use crate::events::Now;
+
+    /// No provider has two kinds of calls yet, so only from in here one can have them.
+    #[test]
+    fn a_correction_between_two_kinds_of_the_same_provider_goes_on_with_the_same_choice() {
+        let mut turn = Turn::new(Now { steady: 0, real: 0 });
+        let agreed = BTreeSet::from(["Harbour".to_owned()]);
+        let known = Known {
+            carries_google: Some(true),
+            ahead: None,
+        };
+        let mut call = Call::new(
+            CallNumber(1),
+            ComputerId(1),
+            "fonso".to_owned(),
+            None,
+            agreed,
+            known,
+            &turn,
+        );
+        call.engine = Some(Engine {
+            decision: "d1".to_owned(),
+            model: "m".to_owned(),
+            provider: "Harbour".to_owned(),
+            kinds: &[Kind::Google, Kind::OpenAi],
+            expires_at: None,
+        });
+        call.kind = Kind::Google;
+        call.phase = Phase::Consent;
+        let notice = call.notice().expect("it stands there");
+        assert!(notice.gets_updates, "it holds for each kind it can become");
+
+        call.phase = Phase::Asking { until: TOKEN };
+        let refusal = Outcome::Ran(Answer::Refused {
+            code: "protocol_unsupported".to_owned(),
+            detail: Some(
+                json!({ "class": "permanent", "protocol": "openai_live" })
+                    .to_string()
+                    .into(),
+            ),
+        });
+        assert_eq!(call.token_ended(&refusal, 0, &mut turn), None);
+        assert!(matches!(call.phase, Phase::Asking { .. }));
+        assert_eq!(call.kind, Kind::OpenAi);
+        let request = call.token_request().expect("the choice still counts");
+        assert!(request.params.contains(r#""decision_id":"d1""#));
+        assert!(request.params.contains("openai_live"));
+        assert!(turn.actions.is_empty(), "{:?}", turn.actions);
     }
 }

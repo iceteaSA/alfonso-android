@@ -1,0 +1,11 @@
+text “This is a demo. Nothing leaves this phone.”  18,28 225.3x36
+    18,28 225.3x36 in 2 lines This is a demo. Nothing leaves this phone.
+button “Leave”  255.3,26 58.7x40
+    267.3,37 34.7x18 Leave
+sheet “Mute notices?”  0,433 320x207
+heading “Mute notices?”  22,459 120.7x25
+    22,459 120.7x25 Mute notices?
+text “Cedar isn't heard for a day.”  22,500 163.7x20
+    22,500 163.7x20 Cedar isn't heard for a day.
+button “Mute”  16,520 288x52
+    141.7,535.7 37x21 Mute

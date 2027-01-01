@@ -3,7 +3,8 @@
 use std::sync::Arc;
 
 use phone_feature::{
-    Boxed, Event, Facts, Failure, Feature as _, Now, Offer, Offers, Order, Parcel, Random, TapEnd,
+    Boxed, Event, Facts, Failure, Feature as _, Now, Offer, Offers, Order, Parcel, Random, Said,
+    TapEnd,
 };
 
 use crate::counter::Counter;
@@ -41,6 +42,21 @@ fn a_parcel_says_nothing_of_what_is_in_it() {
         words.open::<String>().as_deref(),
         Some("a word of the person")
     );
+}
+
+#[test]
+fn a_transcript_event_does_not_log_its_words() {
+    let words = "a dictated private purpose";
+    let event = Event::<(), ()>::Said(
+        7,
+        "purpose".into(),
+        Said {
+            recording: "one".into(),
+            words: words.into(),
+            cursor: None,
+        },
+    );
+    assert!(!format!("{event:?}").contains(words));
 }
 
 /// A page that calls a computer too old while its services are still starting would send the person to an update for nothing.

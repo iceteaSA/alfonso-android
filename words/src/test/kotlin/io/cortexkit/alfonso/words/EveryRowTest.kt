@@ -20,7 +20,6 @@ import io.cortexkit.alfonso.bridge.DocumentNews
 import io.cortexkit.alfonso.bridge.End
 import io.cortexkit.alfonso.bridge.EventLine
 import io.cortexkit.alfonso.bridge.FonsoFacts
-import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.HomeFacts
 import io.cortexkit.alfonso.bridge.HomeRow
 import io.cortexkit.alfonso.bridge.LaneRow
@@ -52,8 +51,6 @@ import io.cortexkit.alfonso.bridge.features.ConnectionsPage
 import io.cortexkit.alfonso.bridge.install.Page as InstallPage
 import io.cortexkit.alfonso.bridge.install.Text as InstallText
 import io.cortexkit.alfonso.bridge.install.TextContent
-import io.cortexkit.alfonso.bridge.permissions.Change as PermissionChange
-import io.cortexkit.alfonso.bridge.permissions.Effect as PermissionEffect
 import io.cortexkit.alfonso.bridge.voice.NotBegun
 import io.cortexkit.alfonso.bridge.voice.Strip as VoiceStrip
 import io.cortexkit.alfonso.bridge.CallPage
@@ -111,12 +108,7 @@ import io.cortexkit.alfonso.bridge.programs.Line as ProgramLine
 import io.cortexkit.alfonso.bridge.project.FactOfListOfMember
 import io.cortexkit.alfonso.bridge.project.Step as ProjectStep
 import io.cortexkit.alfonso.bridge.notes.Way
-import io.cortexkit.alfonso.bridge.outbox.Message
-import io.cortexkit.alfonso.bridge.outbox.To
 import io.cortexkit.alfonso.bridge.permissions.Asking
-import io.cortexkit.alfonso.bridge.permissions.HolderRow
-import io.cortexkit.alfonso.bridge.permissions.Note as PermissionNote
-import io.cortexkit.alfonso.bridge.permissions.Row as PermissionRow
 import io.cortexkit.alfonso.bridge.permissions.Sheet
 import io.cortexkit.alfonso.bridge.question.Answering
 import io.cortexkit.alfonso.bridge.question.RecordedWhole
@@ -313,7 +305,6 @@ class EveryRowTest : RowChecks(seed = 1) {
         }
 
         override fun rooms(rooms: List<RoomLine>, facts: RoomListFacts, posts: RoomsFacts) {
-            posts.posts.forEach(::post)
             ours(RoomWords.empty(facts))
             for (line in rooms) {
                 ours(RoomWords.part(line.part))
@@ -333,21 +324,13 @@ class EveryRowTest : RowChecks(seed = 1) {
             }
         }
 
-        private fun post(post: Message) {
-            for (isOffline in listOf(true, false)) {
-                val words = PostWords(::computer, { null }, isOffline, utc)
-                ours(words.state(post, moment()))
-                ours { now -> words.state(post, now)?.let { Timed(it.text ?: it.title, it.changesAt) } }
-            }
-        }
-
         override fun room(rows: List<RoomPageRow>, facts: RoomPageFacts) {
             for (hasRows in listOf(true, false)) ours(RoomWords.note(facts, hasRows))
             ours(RoomWords.noRows(facts))
             ours(RoomWords.cantPost(facts))
             facts.goal?.let { ours(RoomWords.way(it.way)) }
             for (line in rows) when (line) {
-                is RoomPageRow.Waits -> post(line.post)
+                is RoomPageRow.Waits -> Unit // The core has already made these sentences.
                 is RoomPageRow.There -> {
                     ours(RoomWords.agreement(line.agreement))
                     val shown = line.row.what
@@ -431,7 +414,6 @@ class EveryRowTest : RowChecks(seed = 1) {
                 ours(ChatWords.takenBack(says.person))
             }
             is Says.Own -> {
-                ours(PostWords(::computer, { null }, false, utc).state(says.own.state, To.Fonso(FonsoId("f"), null), moment()))
                 ours(says.own.takingBack?.let(ChatWords::takingBack))
             }
             is Says.Stretch -> {
@@ -574,106 +556,38 @@ class EveryRowTest : RowChecks(seed = 1) {
         }
 
         override fun permissions(facts: PermissionsFacts) {
-            facts.asking?.let { asking ->
-                ours { PermissionWords.asking(asking, it, utc) }
-                if (asking is Asking.NothingLeft) asking.list.forEach { one -> ours { PermissionWords.leftOut(one, it, utc) } }
-                if (asking is Asking.Sign) sheet(asking.sheet)
-                if (asking is Asking.Ask) {
-                    val question = asking.question
-                    ours(PermissionWords.title(question))
-                    ours(PermissionWords.holder(question))
-                    PermissionWords.afterwards(question).forEach(::ours)
-                    question.mail?.let { PermissionWords.mail(it, isAsked = true).forEach(::ours) }
-                    val effect = if (question.change == PermissionChange.AllowAgain) PermissionEffect.Refused else PermissionEffect.Allowed
-                    question.elsewhere.forEach { ours(PermissionWords.elsewhere(it, effect, isAsked = true)) }
-                    for (choice in question.choices) {
-                        ours(PermissionWords.choice(choice, question))
-                        ours(PermissionWords.yes(choice, question))
-                    }
-                }
+            val rows = when (val shown = facts.shown) {
+                is PermissionsShown.Holder -> shown.page.rows
+                is PermissionsShown.Search -> shown.found.found.flatMap { it.rows }
+                is PermissionsShown.Holders, PermissionsShown.Question -> emptyList()
             }
-            when (val shown = facts.shown) {
-                is PermissionsShown.Holders -> {
-                    shown.page.holders.forEach(::holder)
-                    shown.page.notes.forEach(::permissionNote)
-                    ours(PermissionWords.empty(shown.page.nothing))
-                    shown.page.checkedAt?.let { at -> ours { PermissionWords.checked(at, it) } }
-                    ours { PermissionWords.intro(shown.page.checkedAt, it) }
+            for (row in rows) for (place in row.places) ours(PermissionWords.says(place, row))
+            when (val asking = facts.asking) {
+                is Asking.Ask -> {
+                    ours(PermissionWords.scroll(asking.question))
+                    ours(PermissionWords.press(asking.question))
                 }
-                is PermissionsShown.Holder -> {
-                    holder(shown.page.holder)
-                    shown.page.notes.forEach(::permissionNote)
-                    shown.page.rows.forEach { permission(it, shown.page.holder.name) }
-                    shown.page.confirmAll.forEach { ours(PermissionWords.confirmAll(it)) }
-                    ours(PermissionWords.none(shown.page))
-                    ours(PermissionWords.none(shown.page.copy(notes = emptyList())))
-                }
-                PermissionsShown.Question -> {}
-                is PermissionsShown.Search -> {
-                    ours(PermissionWords.noMatch(shown.found.text))
-                    for (found in shown.found.found) found.rows.forEach { permission(it, found.holder.name) }
-                }
+                is Asking.Sign -> sheet(asking.sheet)
+                else -> {}
             }
         }
 
+        /** Pages of other areas have such a sheet, too. */
         private fun sheet(sheet: Sheet) {
             ours(PermissionWords.title(sheet))
             ours(PermissionWords.some(sheet))
             ours(PermissionWords.notSigned(sheet))
-            ours(PermissionWords.scroll(sheet))
-            Means.entries.forEach { ours(PermissionWords.yes(sheet, it)) }
             PermissionWords.afterwards(sheet).forEach(::ours)
             for (part in sheet.parts) ours { PermissionWords.where(part, it, utc) }
-            sheet.leftOut.forEach { one -> ours { PermissionWords.leftOut(one, it, utc) } }
-        }
-
-        private fun holder(row: HolderRow) {
-            ours(PermissionWords.holder(row))
-            ours(PermissionWords.holderNote(row))
-            ours(PermissionWords.count(row))
-        }
-
-        private fun permissionNote(note: PermissionNote) {
-            ours(PermissionWords.note(note, moment(), utc))
-            ours { now -> PermissionWords.note(note, now, utc).let { said -> said.text?.let { Timed(it, said.changesAt) } } }
-        }
-
-        private fun permission(row: PermissionRow, holder: String?) {
-            ours(PermissionWords.mark(row))
-            ours(PermissionWords.counts(row))
-            ours(PermissionWords.worker(row, holder))
-            ours(PermissionWords.methods(row))
-            ours { PermissionWords.ends(row, it, utc) }
-            ours(PermissionWords.left(row, holder))
-            row.mail?.let { PermissionWords.mail(it, isAsked = false).forEach(::ours) }
-            ours(PermissionWords.offer(row.offer))
-            ours(PermissionWords.module(row.module))
-            for (place in row.places) {
-                ours { PermissionWords.seen(place, it, utc) }
-                ours(PermissionWords.stoppedBy(place))
-                ours(PermissionWords.waiting(place))
-                ours(PermissionWords.state(place, row.effect))
-                ours(PermissionWords.state(place, row))
-                ours(PermissionWords.stoppedBy(place, row))
-                ours { PermissionWords.seen(place, row, it, utc) }
-                ours(PermissionWords.computer(place.computer))
-                PermissionWords.removal(place, row.effect).forEach(::ours)
-            }
-            row.elsewhere.forEach { ours(PermissionWords.elsewhere(it, row.effect, isAsked = false)) }
-            ours(PermissionWords.where(row))
-            PermissionWords.states(row).forEach { ours(it.second) }
-            ours { PermissionWords.whereAndHowLong(row, it, utc) }
-            ours(PermissionWords.stillCounts(row))
-            row.places.forEach { ours(PermissionWords.says(it, row)) }
         }
 
         override fun share(facts: ShareFacts) {
             ours(facts.sent?.to?.let(ShareWords::whereItIs))
-            facts.sent?.to?.forEach { (to, became) ->
+            facts.sent?.to?.forEach { (_, became) ->
                 for (name in listOf("Juniper", null)) {
                     ours(ShareWords.became(became, name))
-                    ours { ShareWords.row(became, to, name, null, it, utc) }
-                    if (became is Became.Refused) ours { ShareWords.why(became, to, name, null, it, utc) }
+                    ours(ShareWords.row(became, name))
+                    if (became is Became.Refused) ours(ShareWords.notSent(say(R.string.app_name)))
                 }
             }
         }
@@ -786,10 +700,17 @@ class EveryRowTest : RowChecks(seed = 1) {
             }
         }
 
+        /** The titles of a transfer and of a program that gets a password come from the shared rules alone. SharedApprovalTest checks them. */
+        private fun onlySharedWordsNameIt(facts: Facts) = when (facts) {
+            is Facts.RecoveryTransfer -> true
+            is Facts.SecretUse -> facts.secretUse.requests.mapNotNull { it.says }.firstOrNull()?.wants is Wants.Program
+            else -> false
+        }
+
         private fun signed(signed: Signed) {
             val studio = ComputerName("studio", null)
             for (computer in listOf(studio, null)) {
-                signed.facts?.let { ours(SignedWords.title(it, computer)) }
+                signed.facts?.takeUnless(::onlySharedWordsNameIt)?.let { ours(SignedWords.title(it, computer)) }
                 signed.noYes?.let { ours(SignedWords.noYes(it, signed, computer)) }
             }
             signed.onlyNo.forEach { ours(SignedWords.onlyNo(it)) }
@@ -800,11 +721,11 @@ class EveryRowTest : RowChecks(seed = 1) {
                 ours(SignedWords.workers(choice))
             }
             signed.yes?.let { yes ->
-                Means.entries.forEach { ours(SignedWords.yes(yes, signed, it)) }
+                ours(SignedWords.yes(yes, signed))
                 signed.facts?.let { ours(SignedWords.lastsLong(yes, it)) }
             }
             when (val facts = signed.facts) {
-                null -> {}
+                null, is Facts.RecoveryTransfer -> {}
                 is Facts.Permission -> permission(facts.permission)
                 is Facts.Permissions -> facts.permissions.forEach(::permission)
                 is Facts.Settings -> settings(facts.settings)
@@ -831,6 +752,7 @@ class EveryRowTest : RowChecks(seed = 1) {
                         when (val wants = use.wants) {
                             is Wants.Secret -> destination(wants.goesTo)
                             is Wants.Sudo -> ours(SignedWords.undoable(wants.undoable, use.asks))
+                            is Wants.Program -> ours(SignedWords.undoable(wants.undoable, use.asks))
                             is Wants.Ssh -> {}
                         }
                     }
@@ -908,7 +830,6 @@ class EveryRowTest : RowChecks(seed = 1) {
         override fun approval(page: io.cortexkit.alfonso.bridge.approval.Page) {
             ours(ApprovalWords.title(page.who))
             ours(ApprovalWords.work(page.who))
-            ours(ApprovalWords.requestName(page))
             ours(ApprovalWords.lookalikes(page))
             ours(ApprovalWords.place(page.place))
             ours(ApprovalWords.askedOn(page.place))
@@ -1159,31 +1080,8 @@ class EveryRowTest : RowChecks(seed = 1) {
             ContextWords.notes(step).forEach(::ours)
         }
 
-        override fun project(page: ProjectPage) = on("project") {
-            val words = ProjectWords(page)
-            ours(words.title())
-            ours(words.gone())
-            ours(words.folders())
-            ours(words.fonsos())
-            (page.page.members as? FactOfListOfMember.Is)?.value?.forEach { ours(words.role(it)) }
-            ours(words.kind())
-            ours(words.isKindOld())
-            ours(words.pack())
-            words.packNotes().forEach(::ours)
-            ours(words.onlyThere())
-            for (choice in page.page.kinds.orEmpty() + page.page.packs.orEmpty()) {
-                ours(words.choice(choice.subject))
-                words.choiceNotes(choice).forEach(::ours)
-                ours(words.title(choice.subject))
-                Means.entries.forEach { ours(words.yes(choice.subject, it)) }
-            }
-            ours(words.back())
-            ours(words.status())
-            page.page.step?.let { step ->
-                ours(words.step(step))
-                if (step is ProjectStep.Ask) words.meaning(step.question).forEach(::ours)
-            }
-        }
+        override fun project(page: ProjectPage) = Unit
+
 
         override fun profile(page: ProfilePage) = on("profile") {
             val words = ProfileWords(::computer)
@@ -1210,22 +1108,8 @@ class EveryRowTest : RowChecks(seed = 1) {
             }
         }
 
-        override fun folders(page: FoldersPage) = on("folders") {
-            val words = FoldersWords(page)
-            words.notes().forEach(::ours)
-            for (row in page.its.workspaces + page.its.projects) {
-                ours(words.state(row))
-                row.why?.let { ours(words.why(it)) }
-            }
-            for (tapped in page.its.tapped) {
-                ours(words.kind(tapped.kind))
-                ours(words.tapped(tapped))
-            }
-            page.its.sheet?.let {
-                ours(words.title(it))
-                ours(words.noYes(it))
-            }
-        }
+        /** The core has all of its sentences. */
+        override fun folders(page: FoldersPage) = Unit
 
         override fun reach(page: ReachPage) = on("reach") {
             val words = ReachWords(page)
@@ -1259,7 +1143,7 @@ class EveryRowTest : RowChecks(seed = 1) {
                     ours(RunWords.name(card))
                     ours(RunWords.model(card))
                     ours { RunWords.status(card, it) }
-                    ours { RunWords.spokenStatus(card, it) }
+                    ours { RunWords.spokenStatus(card, it, utc) }
                     ours(RunWords.detail(card))
                     ours(RunWords.why(card))
                     ours(RunWords.after(card, shown.picture))
@@ -1314,277 +1198,7 @@ class EveryRowTest : RowChecks(seed = 1) {
             line.noInstall?.let { ours(words.noInstall(it, line.program)) }
         }
 
-        override fun catalog(page: CatalogPage) {
-            on("catalog") {
-                CatalogFilter.values().forEach { ours(CatalogWords.filter(it)) }
-                CatalogKind.values().forEach { ours(CatalogWords.kind(it)) }
-                val list = page.list
-                list.rows.forEach { row ->
-                    ours(CatalogWords.title(row.title))
-                    ours(CatalogWords.scope(row.title))
-                    ours(CatalogWords.summary(row))
-                    ours(CatalogWords.packageName(row))
-                    ours(CatalogWords.rowDetail(row))
-                    ours(CatalogWords.updateLabel(row.update))
-                    ours(CatalogWords.publisher(row.publisher))
-                    ours(CatalogWords.used(row.used))
-                }
-                list.notes.forEach { ours(CatalogWords.note(it, utc)) }
-                CatalogWords.publicNotes(list.public).forEach(::ours)
-                ours(CatalogWords.readAt(list.public, utc))
-                ours(CatalogWords.switchStatus(list.switch))
-                ours(CatalogWords.empty(list, ""))
-                ours(CatalogWords.empty(list, "memory"))
-                ours(CatalogWords.switchTitleLabel())
-                ours(CatalogWords.switchScopeText())
-                ours(CatalogWords.switchAccessText())
-                ours(CatalogWords.removeOnComputerLabel())
-                page.`package`?.let { open ->
-                    ours(CatalogWords.packageMissing(open))
-                    open.its?.let { pkg ->
-                        ours(CatalogWords.title(pkg.row.title))
-                        ours(CatalogWords.publisher(pkg.row.publisher))
-                        ours(CatalogWords.publisherWarning(pkg))
-                        ours(CatalogWords.used(pkg.row.used))
-                        ours(CatalogWords.usersLine(pkg.users))
-                        ours(CatalogWords.labelOnComputers())
-                        ours(CatalogWords.labelUsedBy())
-                        ours(CatalogWords.labelWorksOn())
-                        ours(CatalogWords.labelHere())
-                        ours(CatalogWords.canLabel())
-                        ours(CatalogWords.turnOnForFonso())
-                        ours(CatalogWords.button(pkg.button))
-                        pkg.published?.let { published ->
-                            ours(CatalogWords.versionLine(pkg.row.publisher, published.version))
-                            ours(CatalogWords.platforms(published.platforms))
-                            ours(CatalogWords.publishedLabel())
-                            ours { now -> CatalogWords.publishedDay(published, now, utc) }
-                            CatalogWords.toolFacts(published, pkg.row.kind).forEach { (label, value) ->
-                                ours(label)
-                                ours(value)
-                            }
-                            ours(CatalogWords.toolNote(published))
-                            published.memory?.let { memory ->
-                                ours(CatalogWords.memoryRole(memory.role))
-                                ours(CatalogWords.memorySummary(memory))
-                            }
-                        }
-                        pkg.computers.forEach { c ->
-                            ours(CatalogWords.state(c.state))
-                            ours(CatalogWords.seen(c.seen))
-                            ours(CatalogWords.chosen(c.chosen))
-                            ours(CatalogWords.blocker(c.trouble))
-                            c.approve?.let { approveVersion -> ours(CatalogWords.versionLine(null, approveVersion)) }
-                            CatalogWords.checkNotes(c.check).forEach(::ours)
-                            c.check?.failed?.forEach { failed -> ours(CatalogWords.checkWhom(failed)) }
-                            c.versions.forEach { version -> catalogVersion(version) }
-                        }
-                        pkg.users.fonsos.forEach { ours(CatalogWords.userName(it)) }
-                        pkg.users.projects.forEach { ours(CatalogWords.projectName(it)) }
-                        pkg.users.computers.forEach { ours(CatalogWords.personalComputerLine(it)) }
-                    }
-                    open.approvals.forEach { pair -> ours(InstallWords.title(pair.second)) }
-                    open.underWay.forEach { ours(InstallWords.underWay(it)) }
-                }
-            }
-            on("install") {
-                page.sheet?.let { sheet -> installSheet(sheet, page.text) }
-            }
-        }
-
-        private fun catalogVersion(version: CatalogVersion) {
-            ours(CatalogWords.versionTitle(version))
-            ours(CatalogWords.selection(version.isChosen))
-            ours(CatalogWords.wantedItself(version.isWantedItself))
-            CatalogWords.neededBy(version).forEach(::ours)
-            CatalogWords.githubLines(version).forEach(::ours)
-            ours(CatalogWords.newerLine(version.update))
-            ours(CatalogWords.newerUnknown(version.update))
-            ours(CatalogWords.needsApprovalNote(version.update))
-            val how = (version.update as? Newer.Available)?.how
-            ours { now -> how?.let { h -> CatalogWords.updateHow(h, now, utc) } }
-            ours { now -> CatalogWords.cameByItself(version.cameByItself, now, utc) }
-            ours(CatalogWords.usersLine(version.users))
-            version.users.fonsos.forEach { ours(CatalogWords.userName(it)) }
-            version.users.projects.forEach { ours(CatalogWords.projectName(it)) }
-            version.users.computers.forEach { ours(CatalogWords.personalComputerLine(it)) }
-            version.memory?.let { memory ->
-                ours(CatalogWords.memoryRole(memory.role))
-                ours(CatalogWords.memorySummary(memory))
-            }
-        }
-
-        private fun installSheet(sheet: InstallPage, text: InstallText?) {
-            ours(InstallWords.title(sheet.asked))
-            ours(InstallWords.kind(sheet.asked.kind))
-            for (means in Means.values()) {
-                ours(InstallWords.yes(sheet.asked.what, sheet.computer.name, sheet.asksTwice, means))
-            }
-            ours(InstallWords.twiceNote(sheet.asksTwice, sheet.computer.name))
-            ours { now -> InstallWords.expires(sheet.end, now) }
-            ours(InstallWords.endNote(sheet.end))
-            InstallWords.state(sheet).forEach(::ours)
-            val st = sheet.state
-            if (st is io.cortexkit.alfonso.bridge.install.State.Saved) {
-                st.saved.computers.forEach { pair -> ours(InstallWords.here(pair.second)) }
-            }
-            ours(InstallWords.noYes(sheet))
-            sheet.access.forEach { box ->
-                ours(InstallWords.accessTitle(box))
-                ours(InstallWords.accessAllow(box))
-                box.more.forEach { ours(InstallWords.moreLine(it)) }
-            }
-            sheet.line?.let { line -> ours(InstallWords.line(line, sheet.computer.name)) }
-            ours(InstallWords.changedBanner(sheet))
-            sheet.permissions?.let { p ->
-                ours(InstallWords.permissionsCount(p))
-                ours(InstallWords.permissionsSize(p))
-                ours(InstallWords.permissionsTooMany(p))
-            }
-            sheet.choosing.forEach { choosing ->
-                choosing.chosen.forEach { id -> ours(InstallWords.onlyHere(choosing, id, sheet.computer.name)) }
-            }
-            installReview(sheet.review ?: FourthReviews.sampleReview(), sheet)
-            sheet.text?.let { tp ->
-                ours(InstallWords.textTitle(tp.of))
-                ours(InstallWords.textState(tp))
-                ours(InstallWords.textLoaded(tp.state))
-            }
-            text?.let { t ->
-                ours(InstallWords.textLanguage(t.content))
-                InstallWords.textLines(t.content).forEach(::ours)
-                val content = t.content
-                if (content is TextContent.Files) {
-                    val comp = content.comparison
-                    ours(InstallWords.comparisonCut(comp))
-                    ours(InstallWords.usedByTotal(comp.usedBy))
-                    ours(InstallWords.usedByCutNote(comp.usedBy, sheet.computer.name))
-                    comp.files.forEach { f ->
-                        ours(InstallWords.filePath(f))
-                        ours(InstallWords.changed(f.change))
-                        InstallWords.fileSide(f.before).forEach(::ours)
-                        InstallWords.fileSide(f.after).forEach(::ours)
-                        InstallWords.fileDiff(f).forEach(::ours)
-                        ours(InstallWords.fileNoDiff(f))
-                    }
-                }
-            }
-            InstallWords.progressTitle().let(::ours)
-            InstallWords.tryAgain().let(::ours)
-            InstallWords.checkAgain().let(::ours)
-            InstallWords.checkStatus().let(::ours)
-            InstallWords.close().let(::ours)
-            InstallWords.cancel().let(::ours)
-            InstallWords.doneLabel().let(::ours)
-            InstallWords.partOfRequestLabel().let(::ours)
-            InstallWords.includedWithParentLabel().let(::ours)
-            InstallWords.connectHeading().let(::ours)
-            InstallWords.approveBeforeNote(false).let(::ours)
-            InstallWords.approveBeforeNote(true).let(::ours)
-        }
-
-        private fun installReview(review: io.cortexkit.alfonso.bridge.install.Review, sheet: InstallPage) {
-            ours(InstallWords.versionLine(review.subject.version))
-            ours(InstallWords.subjectTitleLine(review.subject))
-            InstallWords.subjectSummary(review.subject).forEach(::ours)
-            ours(InstallWords.proposalNote(review) { "Juniper" })
-            review.packages.forEach { pkg ->
-                ours(InstallWords.status(pkg.status, pkg.needsApprovalHere))
-                val fromVer = (pkg.status as? io.cortexkit.alfonso.bridge.install.Status.Updated)?.from
-                ours(InstallWords.publisherLine(pkg.from, pkg.version, fromVer))
-                ours(InstallWords.fromIsOutside(pkg.from))
-                ours(InstallWords.packageNameLine(pkg))
-                ours(InstallWords.kind(pkg.kind))
-                InstallWords.packageSummary(pkg).forEach(::ours)
-                InstallWords.packageParents(pkg).forEach(::ours)
-                InstallWords.packageSkills(pkg).forEach(::ours)
-            }
-            review.notChecked.forEach { item ->
-                ours(InstallWords.notCheckedLine(item, ComputerName(sheet.computer.name, null)))
-            }
-            InstallWords.notCheckedLines(review.notChecked, ComputerName(sheet.computer.name, null)).forEach(::ours)
-            InstallWords.flaws(review.flaws).forEach(::ours)
-            review.signIns.forEach { signIn ->
-                ours(InstallWords.needLine(signIn.need, "Google"))
-                InstallWords.neededByLines(signIn).forEach(::ours)
-            }
-            review.choices.forEach { choices ->
-                ours(InstallWords.choiceHeading(choices))
-                InstallWords.choiceNote(choices).forEach(::ours)
-                InstallWords.choicePackages(choices).forEach(::ours)
-                ours(InstallWords.choiceLimit(choices))
-                ours(InstallWords.choiceKind(choices.kind))
-                choices.options.forEach { opt ->
-                    ours(InstallWords.choiceText(opt))
-                    ours(InstallWords.choiceId(opt))
-                }
-            }
-            review.update?.let { update ->
-                update.files.forEach { f -> ours(InstallWords.filesComparable(f)) }
-            }
-            review.sections.forEach { section ->
-                ours(InstallWords.sectionLabel(section))
-                InstallWords.sectionProseLines(section).forEach(::ours)
-                when (val content = section.content) {
-                    is io.cortexkit.alfonso.bridge.install.Content.Flows -> content.flows.forEach { flow ->
-                        InstallWords.prose(flow.title).forEach(::ours)
-                        InstallWords.prose(flow.purpose).forEach(::ours)
-                        InstallWords.prose(flow.runs).forEach(::ours)
-                        InstallWords.prose(flow.explanation).forEach(::ours)
-                        InstallWords.accessLines(flow.canRead).forEach(::ours)
-                        InstallWords.accessLines(flow.canChange).forEach(::ours)
-                        flow.more.forEach { pair ->
-                            own(pair.first)?.let(::ours)
-                            own(pair.second)?.let(::ours)
-                        }
-                        InstallWords.flowWarnings(flow).forEach(::ours)
-                        ours(InstallWords.sourceInfo(flow.source))
-                        flow.update?.let { u ->
-                            InstallWords.flowUpdateChanges(u).forEach(::ours)
-                            u.rows.forEach { row ->
-                                ours(InstallWords.flowRowLabel(row))
-                                ours(InstallWords.flowRowChange(row))
-                                ours(InstallWords.flowRowBefore(row))
-                                ours(InstallWords.flowRowAfter(row))
-                            }
-                            InstallWords.accessChange(u.access).forEach(::ours)
-                        }
-                    }
-                    is io.cortexkit.alfonso.bridge.install.Content.Plugins -> content.plugins.forEach { plugin ->
-                        InstallWords.pluginServiceLines(plugin.service).forEach(::ours)
-                        val serviceTools = plugin.service?.tools ?: io.cortexkit.alfonso.bridge.install.Tools.FromTheServer
-                        ours(InstallWords.pluginTools(serviceTools))
-                        InstallWords.pluginToolFacts(serviceTools).forEach { pair ->
-                            ours(pair.first)
-                            ours(pair.second)
-                        }
-                        plugin.scopes.forEach { row ->
-                            ours(InstallWords.scopeText(row.scope))
-                            ours(InstallWords.scopeCode(row.scope))
-                            ours(InstallWords.scopeMark(row))
-                        }
-                        plugin.needs.forEach { need -> ours(InstallWords.needLine(need, plugin.service?.name)) }
-                        InstallWords.pluginWarnings(plugin).forEach(::ours)
-                        ours(InstallWords.pluginUpdateNote(plugin))
-                        plugin.update?.let { u ->
-                            ours(InstallWords.keepsAccess(u, plugin.service != null))
-                            u.rows.forEach { row ->
-                                ours(InstallWords.pluginRowMark(row))
-                                ours(InstallWords.pluginRowTitle(row))
-                                InstallWords.pluginRowBefore(row).forEach(::ours)
-                                InstallWords.pluginRowAfter(row).forEach(::ours)
-                                if (row is io.cortexkit.alfonso.bridge.install.PluginRow.Action) {
-                                    val r = row.after?.risk ?: row.before?.risk
-                                    if (r != null) ours(InstallWords.risk(r))
-                                    InstallWords.alsoChanged(row.also).forEach(::ours)
-                                }
-                            }
-                        }
-                    }
-                    is io.cortexkit.alfonso.bridge.install.Content.Text -> Unit
-                }
-            }
-        }
+        override fun catalog(page: CatalogPage) = Unit
 
         override fun connections(page: ConnectionsPage) = on("connections") {
             ConnectionWords.titleAll().let(::ours)
@@ -1682,9 +1296,15 @@ class EveryRowTest : RowChecks(seed = 1) {
                     tools.waiting.forEach(::toolRow)
                     tools.others.forEach(::toolRow)
                     ours(ConnectionWords.approveBlock(tools.approve))
-                    Means.values().forEach { means -> ours(ConnectionWords.approveButton(tools.approve, means)) }
+                    ours(ConnectionWords.approveButton(tools.approve))
                 }
                 tp.change?.let { ours(ConnectionWords.change(it, null)) }
+            }
+            page.onlyHere?.let { only -> ours { now -> ConnectionWords.onlyHere(only, now, utc) } }
+            page.sharing?.let { ours(ConnectionWords.sharing(it)) }
+            page.ruleSheet?.let { asked ->
+                ours(ConnectionWords.signButton())
+                ours(ConnectionWords.signing(asked.takesATap))
             }
             page.draft?.let { draft ->
                 ours(ConnectionWords.missing(draft.missing))
@@ -1697,7 +1317,7 @@ class EveryRowTest : RowChecks(seed = 1) {
                 draft.actionChoices.forEach { ac -> ours(ConnectionWords.actionChoiceLine(ac)) }
                 ours(ConnectionWords.draftPreview(draft, "Gmail"))
                 draft.rule?.let { r -> behind(ConnectionWords.preview(r, "Gmail")) }
-                Means.values().forEach { means -> ours(ConnectionWords.addRuleButton(draft.asksThePerson, means)) }
+                ours(ConnectionWords.addRuleButton())
                 draft.state?.let { cs -> ours(ConnectionWords.changeState(cs, addingRule = true, targetKind = draft.kind)) }
             }
             page.history?.let { hp ->
@@ -1748,6 +1368,7 @@ class EveryRowTest : RowChecks(seed = 1) {
 
         override fun fields(facts: FieldsFacts) = on("voice") {
             VoiceWords.buttonLabel().let(::ours)
+            VoiceWords.dictateLabel().let(::ours)
             VoiceWords.releaseToCancel().let(::ours)
             VoiceWords.micOff().let(::ours)
             VoiceWords.settingsLabel().let(::ours)
@@ -1783,6 +1404,12 @@ class EveryRowTest : RowChecks(seed = 1) {
             CallWords.closeLabel().let(::ours)
             CallWords.resumeLabel().let(::ours)
             CallWords.hangUpLabel().let(::ours)
+            facts.asks?.let { notice ->
+                CallWords.consentTitle(notice).let(::ours)
+                CallWords.consentBody(notice).flatten().forEach(::ours)
+            }
+            CallWords.consentNotNow().let(::ours)
+            CallWords.consentAgree().let(::ours)
             val page = facts.call ?: return@on
             ours(CallWords.title(page))
             ours(CallWords.noticeTitle(page))

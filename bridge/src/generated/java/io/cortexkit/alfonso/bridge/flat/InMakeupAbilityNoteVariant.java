@@ -9,9 +9,11 @@ public final class InMakeupAbilityNoteVariant {
   public static final int NotSaved = 1;
   public static final int NotRead = 2;
   public static final int ChooseAgain = 3;
-  public static final int NotKnown = 4;
+  public static final int ChangesStillOff = 4;
+  public static final int SaveUnconfirmed = 5;
+  public static final int NotKnown = 6;
 
-  public static final String[] names = { "MayStillFinish", "NotSaved", "NotRead", "ChooseAgain", "NotKnown", };
+  public static final String[] names = { "MayStillFinish", "NotSaved", "NotRead", "ChooseAgain", "ChangesStillOff", "SaveUnconfirmed", "NotKnown", };
 
   public static String name(int e) { return names[e]; }
 }

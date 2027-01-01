@@ -29,23 +29,28 @@ public final class CallsFacts extends Table {
 
   public io.cortexkit.alfonso.bridge.flat.CallPage call() { return call(new io.cortexkit.alfonso.bridge.flat.CallPage()); }
   public io.cortexkit.alfonso.bridge.flat.CallPage call(io.cortexkit.alfonso.bridge.flat.CallPage obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String canBeCalled(int j) { int o = __offset(6); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int canBeCalledLength() { int o = __offset(6); return o != 0 ? __vector_len(o) : 0; }
+  public io.cortexkit.alfonso.bridge.flat.CallConsent asks() { return asks(new io.cortexkit.alfonso.bridge.flat.CallConsent()); }
+  public io.cortexkit.alfonso.bridge.flat.CallConsent asks(io.cortexkit.alfonso.bridge.flat.CallConsent obj) { int o = __offset(6); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String canBeCalled(int j) { int o = __offset(8); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int canBeCalledLength() { int o = __offset(8); return o != 0 ? __vector_len(o) : 0; }
   public StringVector canBeCalledVector() { return canBeCalledVector(new StringVector()); }
-  public StringVector canBeCalledVector(StringVector obj) { int o = __offset(6); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public StringVector canBeCalledVector(StringVector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
 
   public static int createCallsFacts(FlatBufferBuilder builder,
       int callOffset,
+      int asksOffset,
       int canBeCalledOffset) {
-    builder.startTable(2);
+    builder.startTable(3);
     CallsFacts.addCanBeCalled(builder, canBeCalledOffset);
+    CallsFacts.addAsks(builder, asksOffset);
     CallsFacts.addCall(builder, callOffset);
     return CallsFacts.endCallsFacts(builder);
   }
 
-  public static void startCallsFacts(FlatBufferBuilder builder) { builder.startTable(2); }
+  public static void startCallsFacts(FlatBufferBuilder builder) { builder.startTable(3); }
   public static void addCall(FlatBufferBuilder builder, int callOffset) { builder.addOffset(0, callOffset, 0); }
-  public static void addCanBeCalled(FlatBufferBuilder builder, int canBeCalledOffset) { builder.addOffset(1, canBeCalledOffset, 0); }
+  public static void addAsks(FlatBufferBuilder builder, int asksOffset) { builder.addOffset(1, asksOffset, 0); }
+  public static void addCanBeCalled(FlatBufferBuilder builder, int canBeCalledOffset) { builder.addOffset(2, canBeCalledOffset, 0); }
   public static int createCanBeCalledVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startCanBeCalledVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static int endCallsFacts(FlatBufferBuilder builder) {

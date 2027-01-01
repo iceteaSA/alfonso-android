@@ -2,25 +2,20 @@ heading “Juniper asks, On studio”  16,36 282x50.7
     64,36 115.7x26.7 Juniper asks
     83,62.7 72.3x24 On studio
 button “Close”  300,39.3 44x44
-text “Key goes in the Authorization header, as a bearer token”  32,90.7 296x47.7
-    59,22.3 269x112 in 3 lines Key goes in the Authorization header, as a bearer token
-heading “How long, HOW LONG”  22,178.3 156.3x35.3
-    22,178.3 156.3x35.3 HOW LONG
-one of several “Once”, chosen  16,221.7 91.3x50.7
-    29,228.7 65.3x36.7 Once
-one of several “For an hour”, not chosen  114.3,221.7 165x50.7
-    127.3,228.7 139x36.7 For an hour
-one of several “For a day”, not chosen  16,272.3 136.7x50.7
-    29,279.3 110.7x36.7 For a day
-one of several “Until you revoke it”, not chosen  16,323 243.3x50.7
-    29,330 217.3x36.7 Until you revoke it
-text “Covers only this Fonso, not its workers.”  20,381.7 320x82.7
-    47,385.7 293x74.7 in 2 lines Covers only this Fonso, not its workers.
-text “Only on studio”  20,464.3 320x45.3
-    47,468.3 293x37.3 Only on studio
-text “The request calls itself “Harbour”.”  24,522.7 312x69.3
-    24,522.7 312x69.3 in 2 lines The request calls itself “Harbour”.
-button “Allow both with your fingerprint”  16,632 328x86
-    64,638 235x74 in 2 lines Allow both with your fingerprint
-button “Decline”  16,728 328x52
-    133.3,735.7 93.3x37 Decline
+heading “Juniper wants to use 2 secrets”  30,106.7 300x84.7
+    30,106.7 300x84.7 in 2 lines Juniper wants to use 2 secrets
+text “The Fonso never sees them. The computer adds them to the Fonso’s requests.”  30,196.3 300x149.3
+    30,196.3 300x149.3 in 4 lines The Fonso never sees them. The computer adds them to the Fonso’s requests.
+text “Expires in 9 min”  30,350.7 300x45.3
+    57,354.7 273x37.3 Expires in 9 min
+text “printer-site”  66,420 140.7x61
+    66,432 140.7x37 printer-site
+switch “printer-site”, on  281,436.7 46x27
+text “Sent only to api.printer.example”  32,481 296x62.3
+    59,485 269x74.7 in 2 lines Sent only to api.printer.example
+text “Scroll to the end to see what you allow.”  24,545.3 312x82.7
+    51,549.3 285x74.7 in 2 lines Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,636 328x67
+    46,651 253x37 Scroll down to allow
+button “Decline”  16,713 328x67
+    133.3,728 93.3x37 Decline

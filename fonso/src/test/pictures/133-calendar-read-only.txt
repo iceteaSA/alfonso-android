@@ -1,0 +1,45 @@
+button “Back”  14,38 44x44
+heading “What Ada is made of”  100.7,50 158.3x19.7
+    100.7,50 158.3x19.7 What Ada is made of
+text “SWE head persona”  22,88 316x20
+    22,88 316x20 SWE head persona
+tab “Automations”, not chosen  16,124 4.7x36
+tab “Skills”, not chosen  20.7,124 68.7x36
+    38,134 34.3x16.3 Skills
+tab “Workers”, not chosen  89.3,124 86.7x36
+    106.7,134 52.3x16.3 Workers
+tab “Plugins”, not chosen  176,124 82x36
+    193.3,134 47.7x16.3 Plugins
+tab “Abilities”, chosen  258,124 86x36
+    275.3,134 51.7x16.3 Abilities
+heading “On studio, ON STUDIO, 1 of 3 on”  22,186 132.3x18
+    22,186 78.3x18 ON STUDIO
+    106.3,186 48x18 1 of 3 on
+text “Choose what Ada can access. To turn an ability on, verify it’s you.”  24,212 312x36
+    24,212 312x36 in 2 lines Choose what Ada can access. To turn an ability on, verify it’s you.
+box “Calendar”, on  18,278.7 48x48
+button “Calendar, @cortexkit · version 1.0.0 · It can read., Reads: Private, Team”, unfolded  66,262 278x81
+    66,274 64.7x21 Calendar
+    66,295 220.7x18 @cortexkit · version 1.0.0 · It can read.
+    66,313 121x18 Reads: Private, Team
+box “It can make changes, Only in the calendars you picked. Ada asks first, unless you allowed that kind of change before.”, off  16,343.7 328x99
+    64,355.7 149x21 It can make changes
+    64,376.7 264x54 in 3 lines Only in the calendars you picked. Ada asks first, unless you allowed that kind of change before.
+text “Calendars, Choose 1 to 64”  28,442.7 304x50
+    44,457.3 73x21 Calendars
+    222,458.3 94x19 Choose 1 to 64
+box “Private, iCloud”, on  28,492.7 304x63
+    76,504.7 51.3x21 Private
+    76,525.7 36.3x18 iCloud
+box “Team, iCloud”, on  28,555.7 304x63
+    76,567.7 40.7x21 Team
+    76,588.7 36.3x18 iCloud
+box “Holidays, Subscribed”, off  28,618.7 304x63
+    76,630.7 63x21 Holidays
+    76,651.7 64.7x18 Subscribed
+box “Contacts, @cortexkit · version 1.0.0 · It can read.”, off  16,693.7 328x63
+    64,705.7 64.3x21 Contacts
+    64,726.7 220.7x18 @cortexkit · version 1.0.0 · It can read.
+box “Reminders, @cortexkit · version 1.0.0 · It can read.”, off  16,756.7 328x63
+    64,768.7 78.3x21 Reminders
+    64,789.7 220.7x18 @cortexkit · version 1.0.0 · It can read.

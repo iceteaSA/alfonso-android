@@ -1,0 +1,19 @@
+sheet “Port the parser”  0,361 360x459
+heading “Port the parser”  22,387 128.7x25
+    22,387 128.7x25 Port the parser
+text “Mason, Failed”  16,428 328x50
+    32,442.7 49x21 Mason
+    290.7,443.7 37.3x19 Failed
+text “This task ended with an error and delivered nothing.”  32,490 296x42
+    32,490 296x42 in 2 lines This task ended with an error and delivered nothing.
+text “Took, <1m, 2:05 PM to 2:06 PM”  16,544 328x50
+    32,558.7 34.7x21 Took
+    171.3,559.7 156.7x19 <1m, 2:05 PM to 2:06 PM
+text “What Juniper asked for”  22,606 134.7x18
+    22,606 134.7x18 What Juniper asked for
+text “What it was asked to do isn’t recorded.”  22,634 239x20
+    22,634 239x20 What it was asked to do isn’t recorded.
+button “Copy details”  16,678 78.3x20
+    16,678 78.3x20 Copy details
+button “Done”  16,724 328x52
+    161.7,739.7 37x21 Done

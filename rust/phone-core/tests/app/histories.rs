@@ -279,7 +279,7 @@ impl World {
                     && paused == all(*steps, So::Paused, only)
                     && facts.work.running_count == count(So::Running)
                     && facts.work.paused_count == count(So::Paused)
-                    && facts.work.runs == Some(all(*steps, So::Running, None).len() as u32)
+                    && facts.work.active == Some(all(*steps, So::Running, None).len() as u32)
             });
             assert!(is_so, "{id} runs {running:?} {facts:?}, and had {known:?}");
             // Whatever lies between the first and the last one is there.
@@ -342,7 +342,7 @@ impl World {
             .map_or(0, |line| step_of(&line.0.id));
         assert_eq!(newest, steps, "{id}");
         if facts.work.chosen.is_none() {
-            let count = facts.work.runs.expect("it was read");
+            let count = facts.work.active.expect("it was read");
             assert_eq!(count as usize, all(steps, So::Running, None).len());
         }
         for line in &page.work.rows {

@@ -8,6 +8,8 @@
     <string name="page_leave">关闭</string>
     <string name="page_share">分享</string>
     <string name="page_save">保存</string>
+    <string name="page_demo">这是演示。任何内容都不会离开这部手机。</string>
+    <string name="page_demo_leave">退出</string>
     <string name="page_preparing">正在 %1$s 上准备网页</string>
     <string name="page_cannot_show">无法显示这个网页。</string>
     <string name="page_not_prepared">无法准备这个网页。</string>

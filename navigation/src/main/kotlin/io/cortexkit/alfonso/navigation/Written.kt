@@ -8,11 +8,8 @@ import io.cortexkit.alfonso.bridge.OpenDocument
 import io.cortexkit.alfonso.bridge.OpenNotes
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.RoomId
-import io.cortexkit.alfonso.bridge.automations.AutomationKey
 import io.cortexkit.alfonso.bridge.automations.Filter
-import io.cortexkit.alfonso.bridge.automations.GroupKey
 import io.cortexkit.alfonso.bridge.automations.View
-import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.catalog.PackageId
 import io.cortexkit.alfonso.bridge.connections.ConnectionKey
 import io.cortexkit.alfonso.bridge.devices.CardId
@@ -24,7 +21,6 @@ import io.cortexkit.alfonso.bridge.documents.Source
 import io.cortexkit.alfonso.bridge.documents.Within
 import io.cortexkit.alfonso.bridge.features.ConnectionsAt
 import io.cortexkit.alfonso.bridge.features.OpenConnection
-import io.cortexkit.alfonso.bridge.features.OpenHiring
 import io.cortexkit.alfonso.bridge.features.OpenRecovery
 import io.cortexkit.alfonso.bridge.features.OpenThread
 import io.cortexkit.alfonso.bridge.features.SignInsAt
@@ -44,18 +40,21 @@ private fun List<Destination>.kept() = takeWhile {
         // Its title is somebody's own words, and the next process doesn't open a transcript by itself.
         is Destination.WorkTranscript -> false
         is Destination.Persona -> false
+        // Setup requests come from the current account, not from a note about the last process.
+        is Destination.Device -> !it.overSetup
+        Destination.SetupArrival -> false
         else -> true
     }
 }
 
-/** A picture or a file of a chat is only known by its row, and a "Show all" lies in memory. After an end of the process neither is there. */
+/** A picture or a file of a chat is only known by its row, a file of a call by the page of that call, and a "Show all" lies in memory. After an end of the process neither is there. */
 private val OpenDocument.canBeKept
     get() = when (this) {
         is OpenDocument.Noted -> true
         is OpenDocument.Linked -> (link as? Opens.Document)?.source.let { it is Source.File || it is Source.Artifact }
         // An artifact from a Fonso's list can be opened by its id alone. A picture of a chat comes in the same form, and belongs to its row.
         is OpenDocument.Named -> opening.source is Source.Artifact && opening.within == Within.Elsewhere
-        is OpenDocument.OnBoard, is OpenDocument.Attached, is OpenDocument.InChat, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.RoomWhole, is OpenDocument.SentWhole, is OpenDocument.ThreadWhole -> false
+        is OpenDocument.OnBoard, is OpenDocument.Attached, is OpenDocument.InChat, is OpenDocument.InCall, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.RoomWhole, is OpenDocument.SentWhole, is OpenDocument.ThreadWhole -> false
     }
 
 /**
@@ -105,17 +104,20 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             is Destination.Approval -> listOf("approval", page.computer.text, page.id.text)
             is Destination.Device -> listOf("device", page.card.kind.name, page.card.id)
             Destination.Arrived -> listOf("arrived")
+            Destination.SetupArrival -> error("An account alert over setup isn't restored")
             is Destination.History -> listOf("history", page.fonso?.text)
             Destination.Catalog -> listOf("catalog")
             is Destination.CatalogPackage -> listOf("package", page.id.kind, page.id.name)
             Destination.Computers -> listOf("computers")
             is Destination.Computer -> listOf("computer", page.key.text)
+            is Destination.Parts -> listOf("parts", page.computer.text)
+            Destination.Updates -> listOf("updates")
             is Destination.Folders -> listOf("folders", page.computer.text)
             is Destination.Reach -> listOf("reach", page.computer.text)
             Destination.AddComputer -> listOf("add")
             is Destination.Connections -> listOf("connections") + parts(page.at)
             is Destination.Project -> listOf("project", page.computer.text, page.project)
-            is Destination.Hiring -> (page.opens as? OpenHiring.Hire)?.let { listOf("hire-result", it.key) } ?: listOf("hiring")
+            is Destination.Hiring -> listOf("hiring")
             Destination.Budgets -> listOf("budgets")
             Destination.Quotas -> listOf("quotas")
             Destination.Rooms -> listOf("rooms")
@@ -129,6 +131,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             is Destination.Recovery -> (page.opens as? OpenRecovery.Card)?.let { listOf("recovery-card", it.computer.text, it.card) } ?: listOf("recovery")
             is Destination.Behind -> listOf("behind", page.fonso.text, page.place.name)
             is Destination.MadeOf -> listOf("made of", page.fonso.text, page.tab.name, page.visit.toString())
+            is Destination.Mail -> listOf("mail", page.fonso.text)
             // It lies over the form of a hire, and what was filled in there isn't kept in this text.
             is Destination.Persona -> throw IllegalArgumentException("it isn't kept")
             is Destination.Flows -> listOf("flows", page.key?.computer?.text, page.key?.provider, page.key?.connection) + parts(page.view)
@@ -143,22 +146,27 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
         }
 
         private fun parts(view: View): List<String?> = when (view) {
-            is View.Groups -> listOf("all", view.search, view.filter.which.name, view.filter.fonso?.text)
-            is View.Group -> when (val group = view.group) {
-                is GroupKey.Persona -> listOf("persona", group.id, group.`package`)
-                is GroupKey.Template -> listOf("copies", group.template)
-                is GroupKey.Single -> listOf("single", group.automation.computer.text, group.automation.id)
-            }
+            is View.All -> listOf("all", view.search) + parts(view.filter)
+            is View.Kind -> listOf("kind", view.id) + parts(view.filter)
+            is View.Paused -> listOf("paused") + parts(view.filter)
             is View.Templates -> listOf("templates", view.search)
             is View.Template -> listOf("template", view.text)
             View.Removed -> listOf("removed")
         }
 
+        /** How many Fonsos there are, because the workspaces stand behind them. */
+        private fun parts(filter: Filter): List<String> = listOf(filter.fonsos.size.toString()) + filter.fonsos.map { it.text } + filter.workspaces
+
+        private fun filter(parts: List<String?>): Filter {
+            val fonsos = parts[0]!!.toInt()
+            val ids = parts.drop(1).map { it!! }
+            return Filter(ids.take(fonsos).map(::FonsoId), ids.drop(fonsos))
+        }
+
         private fun flows(parts: List<String?>): View = when (parts[0]) {
-            "all" -> View.Groups(parts[1]!!, Filter(Which.valueOf(parts[2]!!), parts[3]?.let(::FonsoId)))
-            "persona" -> View.Group(GroupKey.Persona(parts[1]!!, parts[2]!!))
-            "copies" -> View.Group(GroupKey.Template(parts[1]!!))
-            "single" -> View.Group(GroupKey.Single(AutomationKey(ComputerKey(parts[1]!!), parts[2]!!)))
+            "all" -> View.All(parts[1]!!, filter(parts.drop(2)))
+            "kind" -> View.Kind(parts[1]!!, filter(parts.drop(2)))
+            "paused" -> View.Paused(filter(parts.drop(1)))
             "templates" -> View.Templates(parts[1]!!)
             "template" -> View.Template(parts[1]!!)
             "removed" -> View.Removed
@@ -240,13 +248,14 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             "package" -> Destination.CatalogPackage(PackageId(parts[1]!!, parts[2]!!))
             "computers" -> Destination.Computers
             "computer" -> Destination.Computer(ComputerKey(parts[1]!!))
+            "parts" -> Destination.Parts(ComputerKey(parts[1]!!))
+            "updates" -> Destination.Updates
             "folders" -> Destination.Folders(ComputerKey(parts[1]!!))
             "reach" -> Destination.Reach(ComputerKey(parts[1]!!))
             "add" -> Destination.AddComputer
             "connections" -> Destination.Connections(connections(parts.drop(1)))
             "project" -> Destination.Project(ComputerKey(parts[1]!!), parts[2]!!)
             "hiring" -> Destination.Hiring()
-            "hire-result" -> Destination.Hiring(OpenHiring.Hire(parts[1]!!))
             "budgets" -> Destination.Budgets
             "quotas" -> Destination.Quotas
             "rooms" -> Destination.Rooms
@@ -262,6 +271,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
             "recovery-card" -> Destination.Recovery(OpenRecovery.Card(ComputerKey(parts[1]!!), parts[2]!!))
             "behind" -> Destination.Behind(FonsoId(parts[1]!!), Place.valueOf(parts[2]!!))
             "made of" -> Destination.MadeOf(FonsoId(parts[1]!!), Tab.valueOf(parts[2]!!), parts[3]!!.toInt())
+            "mail" -> Destination.Mail(FonsoId(parts[1]!!))
             "flows" -> Destination.Flows(flows(parts.drop(4)), parts[1]?.let { FlowKey(ComputerKey(it), parts[2]!!, parts[3]!!) })
             "run" -> Destination.Run(ComputerKey(parts[1]!!), parts[2]!!, parts[3]?.let(::FonsoId))
             "permissions" -> Destination.Permissions(if (parts.size == 1) null else holder(parts))
@@ -318,7 +328,7 @@ internal data class Written(val at: Long, val where: Where, val used: List<Strin
                 val source = opening.source as Source.Artifact
                 listOf("named", source.computer.text, source.id, opening.name, opening.mime, opening.line?.toString(), opening.artifactIsPage?.toString())
             }
-            is OpenDocument.OnBoard, is OpenDocument.Attached, is OpenDocument.InChat, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.RoomWhole, is OpenDocument.SentWhole, is OpenDocument.ThreadWhole -> throw IllegalArgumentException("it isn't kept")
+            is OpenDocument.OnBoard, is OpenDocument.Attached, is OpenDocument.InChat, is OpenDocument.InCall, is OpenDocument.Whole, is OpenDocument.QuestionWhole, is OpenDocument.RoomWhole, is OpenDocument.SentWhole, is OpenDocument.ThreadWhole -> throw IllegalArgumentException("it isn't kept")
         }
 
         private fun file(parts: List<String?>): OpenDocument {

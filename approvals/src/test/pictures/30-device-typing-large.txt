@@ -8,9 +8,9 @@ field “Type the code shown on “Mila’s laptop”., 4071 9385 2___”  16,30
     16,304.7 309x48 4071 9385 2___
 text “Joins on Friday at 2:06 PM unless cancelled”  58,408.7 272x121
     58,408.7 272x121 in 3 lines Joins on Friday at 2:06 PM unless cancelled
-button “Cancel request”  16,587.3 328x52
-    86,595 188.3x37 Cancel request
-button “Approve with your fingerprint”, can't be pressed  16,649.3 328x86
-    64,655.3 235x74 in 2 lines Approve with your fingerprint
+button “Cancel request”  16,591.3 328x67
+    86,606.3 188.3x37 Cancel request
+button “Approve, with your fingerprint, Approve”, can't be pressed  16,668.3 328x67
+    141.7,683.3 104.7x37 Approve
 text “3 digits are missing.”  24,741.3 224x34.7
     24,741.3 224x34.7 3 digits are missing.

@@ -1,0 +1,41 @@
+heading “Approval needed, On studio”  16,40.7 282x39
+    16,40.7 121x21 Approval needed
+    35,61.7 55.7x18 On studio
+button “Close”  300,38 44x44
+heading “3 settings were changed in CortexKit’s files”  30,104 300x50
+    30,104 300x50 in 2 lines 3 settings were changed in CortexKit’s files
+text “They don’t count until you approve them.”  30,159 250.3x20
+    30,159 250.3x20 They don’t count until you approve them.
+heading “Code Tools, CODE TOOLS”  22,219 90x18
+    22,219 90x18 CODE TOOLS
+text “Keep edits inside project”  32,257 178.3x21
+    32,257 178.3x21 Keep edits inside project
+text “Before: On. After: Off.”  32,288 296x55
+    44,296 39.3x18 Before
+    44,314 20x21 On
+    210,296 29.7x18 After
+    210,314 22.3x21 Off
+text “Loosens a protection”  32,347 296x28
+    59,351 269x20 Loosens a protection
+heading “Context and Memory Manager, CONTEXT AND MEMORY MANAGER”  22,415 242.3x18
+    22,415 242.3x18 CONTEXT AND MEMORY MANAGER
+text “Clock note interval”  32,453 135.3x21
+    32,453 135.3x21 Clock note interval
+text “Before: 30m. After: 1h.”  32,484 296x55
+    44,492 39.3x18 Before
+    44,510 32x21 30m
+    210,492 29.7x18 After
+    210,510 18.3x21 1h
+text “Reranking candidate count”  32,567 193.3x21
+    32,567 193.3x21 Reranking candidate count
+text “Before: 5. After: 10.”  32,598 296x30
+    44,606 39.3x18 Before
+    44,624 9x21 5
+    210,606 29.7x18 After
+    210,624 18.7x21 10
+text “Scroll to the end to see what you allow.”  24,630 312x28
+    51,634 285x20 Scroll to the end to see what you allow.
+button “Scroll down to allow”  16,666 328x52
+    107.7,681.7 144.7x21 Scroll down to allow
+button “Undo the changes”  16,728 328x52
+    115.3,743.7 129.7x21 Undo the changes

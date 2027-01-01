@@ -6,13 +6,13 @@ text “apt-get install ghostscript --no-install-recommends --yes /  / printf '%
     32,108.7 276x224 in 6 lines apt-get install ghostscript --no-install-recommends --yes printf '%s\n' done
 text “/home/mila/print”  32,352.7 296x20.3
     59,356.7 269x37.3 /home/mila/print
-button “Scroll down to allow”  16,375 328x52
-    46,382.7 253x37 Scroll down to allow
-button “Send it once, Verify it’s you to approve”  16,437 328x130.3
-    103.7,448 155.7x37 Send it once
-    64,487 235x69.3 in 2 lines Verify it’s you to approve
-button “Always allow, Juniper may send email with Gmail to anna@harbour-print.example., On studio and home-pc”  16,577.3 328x150.7
-    99.7,588.3 163.7x37 Always allow
-    64,627.3 235x138.7 in 4 lines Juniper may send email with Gmail to anna@harbour-print.example.
-button “Don’t send”  16,728 328x52
-    114,735.7 132x37 Don’t send
+button “Scroll down to allow”  16,375 328x67
+    46,390 253x37 Scroll down to allow
+button “Send it once, with your fingerprint, Send it once, Verify it’s you to approve”  16,452 328x130.3
+    116.3,463 155.7x37 Send it once
+    89,502 210x69.3 in 2 lines Verify it’s you to approve
+button “Always allow, with your fingerprint, Always allow, Juniper may send email with Gmail to anna@harbour-print.example., On studio and home-pc”  16,592.3 328x120.7
+    112.3,603.3 163.7x37 Always allow
+    89,642.3 210x173.3 in 5 lines Juniper may send email with Gmail to anna@harbour-print.example.
+button “Don’t send”  16,713 328x67
+    114,728 132x37 Don’t send

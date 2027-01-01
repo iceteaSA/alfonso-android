@@ -3,6 +3,72 @@
 use crate::support::*;
 
 #[test]
+fn ended_github_accounts_are_not_an_empty_list_or_live_connections() {
+    let sample: Value = serde_json::from_str(include_str!(
+        "../../fixtures/connections-app-v1.27/overview-github-app-ended.json"
+    ))
+    .unwrap();
+    let mut bench = Bench::new(1);
+    bench.does(Event::Front(Some(Front::List)));
+    bench.hears("connections.overview", &sample);
+    let page = bench.all.list(phone_causes::Language::English);
+    assert!(!page.nothing);
+    assert!(page.rows.is_empty());
+    for language in phone_causes::Language::ALL {
+        let current = bench.all.list(language);
+        let note = |account, reason| Note::GithubEnded {
+            computer: None,
+            explanation: phone_causes::github_ended(language, account, reason).unwrap(),
+        };
+        assert_eq!(
+            current.notes,
+            [
+                note("example-org", Some("admin_left")),
+                note("sample-team", None)
+            ]
+        );
+    }
+}
+
+#[test]
+fn an_unrecognized_reason_never_suggests_reconnecting() {
+    let mut bench = Bench::new(1);
+    bench.does(Event::Front(Some(Front::List)));
+    let mut body = overview("new", &[row("mail")]);
+    body["github_app"] = json!({"ended": [
+        {"account":"first","reason":"moved"}, {"account":"second","reason":"app_removed"},
+        {"account":"third","reason":"disconnected"}, {"account":"  "},
+        {"account":"fourth","reason":"new_reason"}
+    ]});
+    bench.hears("connections.overview", &body);
+    let list = bench.all.list(phone_causes::Language::English);
+    assert_eq!(list.rows.len(), 1);
+    let reasons: Vec<_> = list
+        .notes
+        .iter()
+        .map(|note| match note {
+            Note::GithubEnded { explanation, .. } => explanation.clone(),
+            _ => panic!("the list could be read"),
+        })
+        .collect();
+    assert_eq!(
+        reasons,
+        [
+            ("first", Some("moved")),
+            ("second", Some("app_removed")),
+            ("third", Some("disconnected")),
+            ("fourth", None)
+        ]
+        .map(|(account, reason)| phone_causes::github_ended(
+            phone_causes::Language::English,
+            account,
+            reason
+        )
+        .unwrap())
+    );
+}
+
+#[test]
 fn linked_services_take_the_overviews_own_credential_and_state() {
     let sample: Value = serde_json::from_str(include_str!(
         "../../fixtures/connections-app-v1.25/phone-overview.json"
@@ -45,7 +111,7 @@ fn linked_services_take_the_overviews_own_credential_and_state() {
     assert!(
         bench
             .all
-            .list()
+            .list(phone_causes::Language::English)
             .rows
             .iter()
             .any(|row| row.key.id.as_ref() == "exa")
@@ -71,7 +137,7 @@ fn listed(rows: &[Value]) -> ListPage {
     let mut bench = Bench::new(1);
     bench.does(Event::Front(Some(Front::List)));
     bench.hears("connections.overview", &overview("d1", rows));
-    bench.all.list()
+    bench.all.list(phone_causes::Language::English)
 }
 
 fn names(page: &ListPage) -> Vec<String> {
@@ -203,7 +269,7 @@ fn nothing_is_joined_across_computers() {
     bench.does(Event::Front(Some(Front::List)));
     bench.hears("connections.overview", &overview("d1", &[row("a")]));
     bench.hears("connections.overview", &overview("d2", &[row("a")]));
-    let rows = bench.all.list().rows;
+    let rows = bench.all.list(phone_causes::Language::English).rows;
     assert_eq!(rows.len(), 2);
     assert_ne!(rows[0].key, rows[1].key);
     let on: Vec<_> = (rows.iter())
@@ -242,7 +308,7 @@ fn a_computer_that_is_silent_or_can_not_be_read_has_a_line_and_no_rows() {
     bench.hears("connections.overview", &overview("d1", &[]));
     bench.is_silent("connections.overview");
     bench.hears("connections.overview", &json!([]));
-    let page = bench.all.list();
+    let page = bench.all.list(phone_causes::Language::English);
     assert!(matches!(
         &page.notes[..],
         [Note::NotAnswering { computer: one }, Note::CantRead { computer: other }]
@@ -262,7 +328,7 @@ fn a_computer_that_is_silent_or_can_not_be_read_has_a_line_and_no_rows() {
     for _ in 0..3 {
         bench.hears("connections.overview", &overview("d1", &[]));
     }
-    let page = bench.all.list();
+    let page = bench.all.list(phone_causes::Language::English);
     assert!(page.nothing && page.notes.is_empty());
 }
 
@@ -273,12 +339,12 @@ fn what_was_read_goes_when_its_computer_falls_silent() {
     bench.hears("connections.overview", &overview("d1", &[row("a")]));
     bench.does(Event::Pull);
     assert_eq!(
-        bench.all.list().rows.len(),
+        bench.all.list(phone_causes::Language::English).rows.len(),
         1,
         "it stays while it's being read"
     );
     bench.is_silent("connections.overview");
-    assert_eq!(bench.all.list().rows, []);
+    assert_eq!(bench.all.list(phone_causes::Language::English).rows, []);
 }
 
 #[test]
@@ -307,5 +373,5 @@ fn an_older_answer_never_replaces_a_newer_one() {
     bench.does(Event::Pull);
     bench.hears("connections.overview", &overview("d2", &[]));
     bench.answers(&old, &overview("d1", &[row("a")]));
-    assert_eq!(bench.all.list().rows, []);
+    assert_eq!(bench.all.list(phone_causes::Language::English).rows, []);
 }

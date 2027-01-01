@@ -9,7 +9,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -18,10 +18,10 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.automations.Empty
 import io.cortexkit.alfonso.bridge.automations.Filter
-import io.cortexkit.alfonso.bridge.automations.GroupKey
 import io.cortexkit.alfonso.bridge.automations.Head
 import io.cortexkit.alfonso.bridge.automations.Line
 import io.cortexkit.alfonso.bridge.automations.LineKey
+import io.cortexkit.alfonso.bridge.automations.Links
 import io.cortexkit.alfonso.bridge.automations.More
 import io.cortexkit.alfonso.bridge.automations.Note
 import io.cortexkit.alfonso.bridge.automations.ParamKind
@@ -29,39 +29,43 @@ import io.cortexkit.alfonso.bridge.automations.RemovedOn
 import io.cortexkit.alfonso.bridge.automations.Shows
 import io.cortexkit.alfonso.bridge.automations.TemplatePage
 import io.cortexkit.alfonso.bridge.automations.View
-import io.cortexkit.alfonso.bridge.automations.Which
 import io.cortexkit.alfonso.bridge.features.AutomationsPage
 import io.cortexkit.alfonso.bridge.features.OnAutomations
 import io.cortexkit.alfonso.ui.Action
 import io.cortexkit.alfonso.ui.ActionRow
-import io.cortexkit.alfonso.ui.Badge
+import io.cortexkit.alfonso.ui.ButtonLook
+import io.cortexkit.alfonso.ui.CutParagraph
+import io.cortexkit.alfonso.ui.Dotted
 import io.cortexkit.alfonso.ui.End
+import io.cortexkit.alfonso.ui.FaceSize
+import io.cortexkit.alfonso.ui.Facts
 import io.cortexkit.alfonso.ui.Found
 import io.cortexkit.alfonso.ui.Letters
+import io.cortexkit.alfonso.ui.ListSheet
 import io.cortexkit.alfonso.ui.MainButton
-import io.cortexkit.alfonso.ui.Menu
-import io.cortexkit.alfonso.ui.MenuItem
 import io.cortexkit.alfonso.ui.NamedFact
 import io.cortexkit.alfonso.ui.Page
 import io.cortexkit.alfonso.ui.PageScope
+import io.cortexkit.alfonso.ui.PageState
 import io.cortexkit.alfonso.ui.Paragraph
-import io.cortexkit.alfonso.ui.Picker
 import io.cortexkit.alfonso.ui.Press
+import io.cortexkit.alfonso.ui.RoundButton
 import io.cortexkit.alfonso.ui.Row
 import io.cortexkit.alfonso.ui.RowsCard
 import io.cortexkit.alfonso.ui.SearchField
+import io.cortexkit.alfonso.ui.Section
 import io.cortexkit.alfonso.ui.Sign
 import io.cortexkit.alfonso.ui.SignedNote
-import io.cortexkit.alfonso.ui.Tabs
+import io.cortexkit.alfonso.ui.Start
+import io.cortexkit.alfonso.ui.TextLink
 import io.cortexkit.alfonso.ui.Tone
 import io.cortexkit.alfonso.ui.Waiting
 import io.cortexkit.alfonso.ui.Words
-import io.cortexkit.alfonso.ui.ButtonLook
-import io.cortexkit.alfonso.ui.Facts
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
-import io.cortexkit.alfonso.ui.rememberMenuPlace
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.ui.things.shown
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.ui.together
@@ -71,62 +75,95 @@ import io.cortexkit.alfonso.words.fonsoName
 import io.cortexkit.alfonso.ui.Empty as NothingThere
 
 /**
- * All flows in their groups, or the templates.
+ * What needs the person and what runs. With words typed it's what was found.
  *
  * @param view what the person looks at. [page] can be some letters of the search behind it.
  * @param looks they look at something else in this same list.
+ * @param opens a page behind the card of a computer that was brought back.
  */
 @Composable
-internal fun FlowsScreen(view: View, page: AutomationsPage?, names: Names, looks: (View) -> Unit, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) {
-    var isChoosing by remember { mutableStateOf(false) }
-    val place = rememberMenuPlace()
-    val longest = page?.longestSearch?.toInt() ?: Int.MAX_VALUE
-    Page(say(R.string.flows_title), { goes(ToFlows.Back) }, say(R.string.page_back)) {
-        item("tabs") {
-            Tabs(listOf(say(R.string.flows_title), say(R.string.flows_templates)), if (view is View.Groups) 0 else 1, { looks(if (it == 0) allFlows else View.Templates("")) })
-        }
-        when (view) {
-            is View.Groups -> item("search") {
-                SearchField(say(R.string.flows_search), view.search, { looks(view.copy(search = it)) }, longest) {
-                    Picker(say(names.words.filter(view.filter)), { isChoosing = true }, place, sign = Sign.Filter, isHigh = true)
-                }
+internal fun FlowsScreen(view: View.All, page: AutomationsPage?, names: Names, state: PageState, actions: TroubleActions?, looks: (View) -> Unit, opens: (OpenReview) -> Unit, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) {
+    var isChoosing by rememberSaveable { mutableStateOf(false) }
+    Page(say(R.string.flows_title), { goes(ToFlows.Back) }, say(R.string.page_back), state = state) {
+        item("search") {
+            // The button says that something is hidden, and for whoever can't see its dot also what is shown.
+            val shown = names.words.filter(view.filter.fonsos.map { id -> page?.fonsos.orEmpty().find { it.id == id }?.name }, page?.workspaces.orEmpty().filter { it.id in view.filter.workspaces }.map { it.name })
+            SearchField(say(R.string.flows_search), view.search, { looks(view.copy(search = it)) }, page?.longestSearch?.toInt() ?: Int.MAX_VALUE) {
+                RoundButton(Sign.Filter, say(R.string.home_filter), { isChoosing = true }, dot = shown?.let { Dotted(say(it)) })
             }
-            is View.Templates -> item("search templates") { SearchField(say(R.string.flows_search_templates), view.search, { looks(View.Templates(it)) }, longest) }
-            is View.Group, is View.Template, View.Removed -> Unit
         }
         if (page == null) return@Page
+        reviews(page, actions, does, opens)
         above(page, names)
         lines(page, names, does, goes)
-        val removed = (page.facts.head as? Head.Groups)?.let { names.words.removedRow(it.removed) }
-        if (removed != null) item("removed") { RowsCard { Row(say(removed), end = End.Arrow, onTap = { goes(ToFlows.Deeper(View.Removed)) }) } }
+        (page.facts.head as? Head.All)?.links?.let { links(it, view.filter, goes) }
     }
-    if (isChoosing && view is View.Groups) {
-        val chooses = { filter: Filter -> looks(view.copy(filter = filter)) }
-        Menu(
-            Which.entries.map { MenuItem(say(names.words.which(it)), isOn = view.filter.which == it) { chooses(view.filter.copy(which = it)) } } +
-                MenuItem(say(R.string.flow_every_fonso), isOn = view.filter.fonso == null, isApart = true) { chooses(view.filter.copy(fonso = null)) } +
-                page?.fonsos.orEmpty().map { MenuItem(say(fonsoName(it.name)), isOn = view.filter.fonso == it.id, face = it.face.shown()) { chooses(view.filter.copy(fonso = it.id)) } },
-            place, { isChoosing = false },
-        )
+    if (isChoosing) FlowFilter(view.filter, page, { looks(view.copy(filter = it)) }) { isChoosing = false }
+}
+
+/** Where the page leads, below everything else. */
+private fun PageScope.links(links: Links, filter: Filter, goes: (ToFlows) -> Unit) = item("links") {
+    val leads = { to: View -> { goes(ToFlows.Deeper(to)) } }
+    RowsCard {
+        links.paused?.let { Row(say(it.label), end = End.Value(own(it.count.toString())) + End.Arrow, onTap = leads(View.Paused(filter))) }
+        links.removed?.let { Row(say(it), end = End.Arrow, onTap = leads(View.Removed)) }
+        Row(say(links.canSetUp), end = End.Arrow, onTap = leads(View.Templates("")))
     }
 }
 
-/** The copies of one thing. */
+/** Which Fonsos and which workspaces are shown. Each tap counts at once, and the page behind follows. */
 @Composable
-internal fun GroupScreen(page: AutomationsPage?, names: Names, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) {
-    val group = (page?.facts?.head as? Head.Group)?.groupCard
-    Page(group?.let { own(it.title.text) } ?: say(R.string.flows_title), { goes(ToFlows.Back) }, say(R.string.page_back), hasCome = page != null) {
+private fun FlowFilter(filter: Filter, page: AutomationsPage?, chooses: (Filter) -> Unit, onClose: () -> Unit) =
+    ListSheet(onClose, say(R.string.home_filter), { close -> RoundButton(Sign.Close, say(R.string.page_close), close) }) {
+        fun <T> List<T>.with(one: T): List<T> = if (one in this) this - one else this + one
+        if (filter != noFilter) item("clear") { Box(Modifier.padding(horizontal = 22.dp)) { TextLink(say(R.string.filter_clear_all), { chooses(noFilter) }) } }
+        section(say(R.string.share_fonsos))
+        rowsCard(page?.fonsos.orEmpty(), { "fonso ${it.id.text}" }) {
+            Row(say(fonsoName(it.name)), start = Start.AFace(it.face.shown(), FaceSize.Small), end = End.Check(it.id in filter.fonsos), onTap = { chooses(filter.copy(fonsos = filter.fonsos.with(it.id))) })
+        }
+        val workspaces = page?.workspaces.orEmpty()
+        if (workspaces.isNotEmpty()) section(say(R.string.folders_workspaces))
+        rowsCard(workspaces, { "workspace ${it.id}" }) {
+            Row(own(it.name), end = End.Check(it.id in filter.workspaces), onTap = { chooses(filter.copy(workspaces = filter.workspaces.with(it.id))) })
+        }
+    }
+
+/** Everything of one kind. */
+@Composable
+internal fun KindScreen(page: AutomationsPage?, names: Names, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) {
+    val kind = (page?.facts?.head as? Head.Kind)?.kindHead
+    Page(kind?.let { own(it.title.text) } ?: say(R.string.flows_title), { goes(ToFlows.Back) }, say(R.string.page_back), hasCome = page != null) {
         if (page == null) return@Page
-        if (group != null) item("group") {
-            Column(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp)) {
-                names.words.kind(group)?.let { Badge(say(it)) }
-                group.does.shown()?.let { Column(Modifier.padding(top = 8.dp)) { Paragraph(own(it), Letters.Second) } }
+        kind?.does.shown()?.let { does ->
+            item("does") {
+                Box(Modifier.padding(start = 22.dp, end = 22.dp, bottom = 14.dp)) {
+                    if (kind?.isWhole == true) CutParagraph(own(does), say(R.string.flow_more), about = null) else Paragraph(own(does), Letters.Second)
+                }
             }
         }
         above(page, names)
         lines(page, names, does, goes)
     }
 }
+
+/** What somebody has paused. */
+@Composable
+internal fun PausedScreen(page: AutomationsPage?, names: Names, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) =
+    Page((page?.facts?.head as? Head.Paused)?.let { say(it.title) }, { goes(ToFlows.Back) }, say(R.string.page_back), hasCome = page != null) {
+        if (page == null) return@Page
+        above(page, names)
+        lines(page, names, does, goes)
+    }
+
+/** What Fonsos can set up. */
+@Composable
+internal fun TemplatesScreen(view: View.Templates, page: AutomationsPage?, names: Names, looks: (View) -> Unit, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) =
+    Page((page?.facts?.head as? Head.Templates)?.let { say(it.title) }, { goes(ToFlows.Back) }, say(R.string.page_back)) {
+        item("search templates") { SearchField(say(R.string.flows_search), view.search, { looks(View.Templates(it)) }, page?.longestSearch?.toInt() ?: Int.MAX_VALUE) }
+        if (page == null) return@Page
+        above(page, names)
+        lines(page, names, does, goes)
+    }
 
 /** Something of which copies can be made: what it asks for, who may do it, and its newest copies. Nobody makes one here, because only a Fonso does. */
 @Composable
@@ -141,14 +178,8 @@ internal fun TemplateScreen(page: AutomationsPage?, names: Names, does: (OnAutom
             section(say(R.string.template_newest))
         } else above(page, names)
         lines(page, names, does, goes)
-        if (template != null && template.groups.isNotEmpty()) item("copies") {
-            RowsCard {
-                for (group in template.groups) {
-                    // Nearly always there's one. The copies that a persona brings along stand in a group of their own.
-                    val title = if (template.groups.size == 1) say(names.words.made(template.card)) else say(if (group is GroupKey.Persona) R.string.flow_a_persona else R.string.flow_template)
-                    Row(title, end = End.Arrow, onTap = { goes(ToFlows.Deeper(View.Group(group))) })
-                }
-            }
+        template?.kind?.let { kind ->
+            item("copies") { RowsCard { Row(say(names.words.made(template.card)), end = End.Arrow, onTap = { goes(ToFlows.Deeper(View.Kind(kind, noFilter))) }) } }
         }
     }
 }
@@ -178,22 +209,21 @@ private fun PageScope.asksFor(template: TemplatePage, names: Names) {
 /** What was uninstalled, for each computer by itself. */
 @Composable
 internal fun RemovedScreen(page: AutomationsPage?, names: Names, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) =
-    Page(say(R.string.flow_removed), { goes(ToFlows.Back) }, say(R.string.page_back), hasCome = page != null) {
+    Page((page?.facts?.head as? Head.Removed)?.let { say(it.title) }, { goes(ToFlows.Back) }, say(R.string.page_back), hasCome = page != null) {
         if (page == null) return@Page
         above(page, names)
         lines(page, names, does, goes)
     }
 
-/** What has to be known about all of the lines. It stands above them, because below three hundred cards nobody would find it. */
+/** What has to be known about all of the lines. It stands above them, because below three hundred of them nobody would find it. */
 private fun PageScope.above(page: AutomationsPage, names: Names) {
     page.facts.checkedAt?.let { at ->
-        item("checked") { timed { now -> names.words.checked(at, now) }?.let { SignedNote(Sign.Clock, it) } }
+        item("checked") { timed(isSteady = true) { now -> names.words.checked(at, now) }?.let { SignedNote(Sign.Clock, it) } }
     }
     page.facts.notes.forEachIndexed { at, note ->
-        val filter = (page.view as? View.Groups)?.filter?.fonso
         item("computer note $at") {
-            val title = timed { now -> names.words.note(note, filter, now).let { Timed(it.title, it.changesAt) } } ?: return@item
-            val text = timed { now -> names.words.note(note, filter, now).let { heading -> heading.text?.let { Timed(it, heading.changesAt) } } }
+            val title = timed { now -> names.words.note(note, now).let { Timed(it.title, it.changesAt) } } ?: return@item
+            val text = timed { now -> names.words.note(note, now).let { heading -> heading.text?.let { Timed(it, heading.changesAt) } } }
             SignedNote(signOf(note), if (text == null) title else together(listOf(Found(title), Found(own("\n")), Found(text))).words)
         }
     }
@@ -203,41 +233,50 @@ private fun signOf(note: Note): Sign = when (note) {
     is Note.NotYetRead -> Sign.Clock
     is Note.Silent -> Sign.Away
     is Note.NotAllowed, is Note.NotOffered -> Sign.Lock
-    is Note.Unreadable, is Note.NoTemplates, is Note.TemplatesUnreadable, is Note.MayReach -> Sign.Warning
+    is Note.Unreadable, is Note.NoTemplates, is Note.TemplatesUnreadable -> Sign.Warning
 }
 
+/** The lines in their order. Those between two headings are the rows of one card, and each of them is laid out only when it's seen. */
 private fun PageScope.lines(page: AutomationsPage, names: Names, does: (OnAutomations) -> Unit, goes: (ToFlows) -> Unit) {
     /** The computer whose removed ones are being listed. What is said about all of them stands below the last one. */
     var on: RemovedOn? = null
-    val isInGroups = page.view.let { it is View.Groups && it.search.isBlank() && it.filter == allFlows.filter }
-    for (line in page.lines) {
-        val key = keyOf(line)
-        when (val shows = line.shows) {
-            is Shows.Group -> item(key, "group") { GroupOfFlows(shows.groupCard, names) { goes(ToFlows.Deeper(View.Group(shows.groupCard.key))) } }
-            is Shows.Heading -> item(key, "heading") {
-                val heading = shows.heading
-                val found = (page.view as? View.Groups)?.let { names.words.found(heading, it.filter) }
-                Heading(own(heading.title.text), found?.let { say(it) })
-            }
-            is Shows.Automation -> item(key, "flow") { OneFlow(shows.card, shows.marks, names, isInGroups) { does(OnAutomations.OpenSheet(shows.card.key)) } }
-            is Shows.Template -> item(key, "template") { OneTemplate(shows.templateCard, shows.marks, names) { goes(ToFlows.Deeper(View.Template(shows.templateCard.key))) } }
-            is Shows.Removed -> {
-                on?.let { removedEnd(it, names, does) }
-                on = shows.removedOn
-                item(key, "computer") { Heading(named(shows.removedOn.computer), shows.removedOn.total?.let { own(it.toString()) }) }
+    val rows = ArrayList<Line>()
+    val filter = (page.view as? View.All)?.filter ?: noFilter
+    fun ends() {
+        rowsCard(rows.toList(), ::keyOf) { line ->
+            when (val shows = line.shows) {
+                is Shows.Kind -> KindRow(shows.kindCard) { goes(ToFlows.Deeper(View.Kind(shows.kindCard.id, filter))) }
+                is Shows.Automation -> FlowRow(shows.card, shows.beside, names) { does(OnAutomations.OpenSheet(shows.card.key)) }
+                is Shows.Heading, is Shows.Template, is Shows.Removed -> Unit
             }
         }
+        rows.clear()
     }
+    for (line in page.lines) when (val shows = line.shows) {
+        is Shows.Kind, is Shows.Automation -> rows += line
+        is Shows.Heading -> {
+            ends()
+            item(keyOf(line), "section") { Section(say(shows.sentence)) }
+        }
+        is Shows.Template -> item(keyOf(line), "template") { OneTemplate(shows.templateCard, shows.marks, names) { goes(ToFlows.Deeper(View.Template(shows.templateCard.key))) } }
+        is Shows.Removed -> {
+            ends()
+            on?.let { removedEnd(it, names, does) }
+            on = shows.removedOn
+            item(keyOf(line), "computer") { Heading(named(shows.removedOn.computer), shows.removedOn.total?.let { own(it.toString()) }) }
+        }
+    }
+    ends()
     on?.let { removedEnd(it, names, does) }
     page.facts.empty?.let { empty ->
         item("empty") {
-            val words = say(names.words.empty(empty, page.view))
+            val words = if (empty is Empty.NothingYet) say(empty.sentence) else names.words.empty(empty, page.view)?.let { say(it) } ?: return@item
             if (empty == Empty.Reading) Waiting(words) else NothingThere(words, if (empty == Empty.NoHits) Sign.Search else Sign.Flow)
         }
     }
 }
 
-/** The name of a group or a computer over what is listed of it, as it is and not in capitals, and how many that is. */
+/** The name of a computer over what is listed of it, as it is and not in capitals, and how many that is. */
 @Composable
 private fun Heading(name: Words, count: Words?) = FlowRow(
     Modifier.fillMaxWidth().padding(start = 20.dp, end = 20.dp, top = 6.dp, bottom = 8.dp).semantics(mergeDescendants = true) { heading() }, Arrangement.SpaceBetween,
@@ -260,14 +299,11 @@ private fun PageScope.removedEnd(on: RemovedOn, names: Names, does: (OnAutomatio
 
 /** Everything that tells one line from the others, as a text, because Android keeps the keys of a list. */
 private fun keyOf(line: Line): String = when (val key = line.key) {
-    is LineKey.Group -> "group ${keyOf(key.group)}"
+    is LineKey.Heading -> "heading ${key.heading.name}"
+    is LineKey.Kind -> "kind ${key.text}"
+    is LineKey.KindInNeed -> "kind in need ${key.need.name} ${key.id}"
     is LineKey.Automation -> "flow ${key.automation.computer.text} ${key.automation.id}"
+    is LineKey.AutomationInNeed -> "flow in need ${key.automation.computer.text} ${key.automation.id}"
     is LineKey.Template -> "template ${key.text}"
     is LineKey.Computer -> "computer ${key.computer.text}"
-}
-
-private fun keyOf(group: GroupKey): String = when (group) {
-    is GroupKey.Persona -> "persona ${group.id} ${group.`package`}"
-    is GroupKey.Template -> "template ${group.template}"
-    is GroupKey.Single -> "single ${group.automation.computer.text} ${group.automation.id}"
 }

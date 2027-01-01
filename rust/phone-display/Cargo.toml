@@ -11,7 +11,7 @@ alfonso-chat.workspace = true
 cortexkit-occipital-call-view.workspace = true
 cortexkit-occipital-lang.workspace = true
 cortexkit-occipital-registry.workspace = true
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # For the one list of the signs that nobody can see.
 phone-signed.workspace = true
 phone-views = { path = "../phone-views" }

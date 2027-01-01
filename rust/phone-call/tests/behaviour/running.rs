@@ -4,8 +4,8 @@ use phone_call::{Action, Doing, Event, Gate, Outcome, Side, State, WatchId, Why}
 use serde_json::{Value, json};
 
 use crate::support::{
-    CALL, FONSO, MAC, MINUTE, Phone, SECOND, SECRET, granted, offer, refused, selected, started,
-    token, watch_says, words,
+    CALL, FONSO, MAC, MINUTE, Phone, SECOND, SECRET, granted, offer, refused, started, token,
+    watch_says, words,
 };
 
 #[test]
@@ -58,7 +58,6 @@ fn mute_counts_from_the_first_sound_on() {
         assert!(phone.page().is_muted);
         if phone.asked("realtime.token").is_none() && phone.watch.is_none() {
             phone.answers("head_reader.grant", granted(CALL, FONSO));
-            phone.answers("route.select", selected());
             phone.does(Event::Offer(CALL, Some(offer())));
             phone.does(Event::LineStored(CALL));
         }
@@ -396,8 +395,8 @@ fn a_spend_limit_names_its_card_or_has_none() {
         (json!({ "card_id": too_long }), None),
         (json!({ "card_id": 7 }), None),
     ] {
-        // A running call that ends at the limit asks for the card only while there is one to open, so its page stays then and
-        // goes away by itself otherwise.
+        // A running call that ends at the limit asks for the card only while there is one to open. Its page stays either way, because
+        // it says why the call has ended.
         let mut phone = Phone::runs();
         let ended = json!({ "type": "ended", "failure": {
             "code": "spend_limit_reached", "class": "transient", "message": "m", "detail": detail,
@@ -411,8 +410,7 @@ fn a_spend_limit_names_its_card_or_has_none() {
             (Why::SpendLimit { card: card.clone() }, true),
             "{detail}"
         );
-        let has_card = card.is_some();
-        assert_eq!(phone.page().closes_by_itself, !has_card, "{detail}");
+        assert!(!phone.page().closes_by_itself, "{detail}");
         assert!(phone.page().can_try_again, "{detail}");
 
         // A call that couldn't start stays on its page either way, and says which card if there is one.

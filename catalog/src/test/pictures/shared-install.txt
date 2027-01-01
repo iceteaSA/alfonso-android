@@ -1,0 +1,28 @@
+sheet “Review installation”  0,64 360x756
+heading “Review installation”  22,90 316x25
+    22,90 316x25 Review installation
+tab “Overview”, chosen  16,127 164x44
+    69,141 58.3x16.3 Overview
+tab “Details”, not chosen  180,127 164x44
+    240.3,141 43.7x16.3 Details
+text “Verified first-party version, @cortexkit/plugin-server-listed, CortexKit, @cortexkit/plugin-server-listed, Linear service connection”  22,185 316x79
+    54,185 227.7x21 @cortexkit/plugin-server-listed
+    74,206 53.3x18 CortexKit
+    54,224 227.3x19 @cortexkit/plugin-server-listed
+    54,246 148x18 Linear service connection
+text “Service connection, Linear, The server supplies the tool list.”  16,276 328x81
+    32,288 110x18 Service connection
+    32,306 45.3x21 Linear
+    32,327 183x18 The server supplies the tool list.
+text “URL, https://Mcp.example.com/Team-A/mcp”  16,357 328x62
+    64,368 84x20 URL
+    156,368 172x40 in 2 lines https://Mcp.example.com/Team-A/mcp
+text “Sign-in, https://Mcp.example.com/Team-A/mcp”  16,419 328x62
+    64,430 84x20 Sign-in
+    156,430 172x40 in 2 lines https://Mcp.example.com/Team-A/mcp
+button “Install”  16,600 328x52
+    157.7,615.7 44.7x21 Install
+button “Check again”  16,662 328x52
+    135.7,677.7 88.7x21 Check again
+button “Cancel”  16,724 328x52
+    155.3,739.7 49.3x21 Cancel

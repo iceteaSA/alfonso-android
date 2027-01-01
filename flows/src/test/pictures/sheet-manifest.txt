@@ -1,40 +1,21 @@
-sheet “harbour-walk #14”  0,64 360x756
-heading “harbour-walk #14”  22,100 270x25
-    22,100 270x25 harbour-walk #14
-button “Close”  302,92 44x44
-text “Reaches, Juniper”  32,138 296x6
-    32,124 49.3x18 Reaches
-    142,122 50x22 Juniper
-text “Runs on, A pull request gets feedback”  32,151 296x44
-    32,153 47.3x18 Runs on
-    142,151 186x44 in 2 lines A pull request gets feedback
-text “Computer, home-pc”  32,202 296x22
-    32,204 57.3x18 Computer
-    142,202 58.3x22 home-pc
-text “Current version, 3”  32,231 296x22
-    32,233 88.3x18 Current version
-    142,231 8.3x22 3
-heading “Recent runs, RECENT RUNS”  22,295 96.7x18
-    22,295 96.7x18 RECENT RUNS
-text “pull_request, Succeeded, 4m ago”  16,321 328x64
-    32,333 79.7x21 Succeeded
-    32,354 88x19 pull_request
-    280.7,343.3 47.3x19 4m ago
-text “check_run, Failed, 2h ago”  16,385 328x64
-    32,397 43.7x21 Failed
-    32,418 66x19 check_run
-    285.3,407.3 42.7x19 2h ago
-button “Manifest”  16,461 328x50
-    32,475.7 64x21 Manifest
-text “trigger:”  32,537 58.7x19
-    32,537 58.7x19 trigger:
-text “  on: plexus/pull_request_review”  32,556 234.7x19
-    32,556 234.7x19   on: plexus/pull_request_review
-text “  repo: harbour/harbour-walk”  32,575 205.3x19
-    32,575 205.3x19   repo: harbour/harbour-walk
-button “Pause”  16,620 328x52
-    157.7,635.7 45x21 Pause
-text “Pausing also stops a run that’s under way.”  24,682 312x18
-    24,682 312x18 Pausing also stops a run that’s under way.
-button “Uninstall”  16,712 328x52
-    148,727.7 64x21 Uninstall
+sheet “Details”  0,64 360x756
+button “Back”  14,96 44x44
+button “Close”  302,96 44x44
+heading “Details”  153.3,108 53x19.7
+    153.3,108 53x19.7 Details
+text “github-watch_1d40e2f9a7b3”  22,150 183.3x19
+    22,150 183.3x19 github-watch_1d40e2f9a7b3
+text “Came from, Made from GitHub watches by Juniper”  32,193 296x44
+    32,195 64.7x18 Came from
+    142,193 186x44 in 2 lines Made from GitHub watches by Juniper
+text “Current version, 3”  32,244 296x22
+    32,246 88.3x18 Current version
+    142,244 8.3x22 3
+button “Manifest”  16,292 328x50
+    32,306.7 64x21 Manifest
+text “trigger:”  32,368 58.7x19
+    32,368 58.7x19 trigger:
+text “  on: plexus/pull_request_review”  32,387 234.7x19
+    32,387 234.7x19   on: plexus/pull_request_review
+text “  repo: harbour/harbour-walk”  32,406 205.3x19
+    32,406 205.3x19   repo: harbour/harbour-walk

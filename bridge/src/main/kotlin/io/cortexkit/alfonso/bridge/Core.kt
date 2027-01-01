@@ -148,6 +148,17 @@ class Core internal constructor(
         wantedPlace.compareAndSet(place, null)
     }
 
+    /** A place the add-computer sheet leads to, valid until the core takes it back. */
+    data class AddingPlace(val life: Long, val destination: AddingDestination)
+
+    private val pendingAddingPlace = MutableStateFlow<AddingPlace?>(null)
+
+    /** The navigation consumes each place once with [takeAddingPlace]. */
+    val addingPlace: StateFlow<AddingPlace?> get() = pendingAddingPlace
+
+    /** Returns false if the core took the place back or the navigation already consumed it. */
+    fun takeAddingPlace(place: AddingPlace): Boolean = pendingAddingPlace.compareAndSet(place, null)
+
     private val openLeads = MutableStateFlow(emptyList<Lead>())
 
     /**
@@ -314,6 +325,7 @@ class Core internal constructor(
 
     /**
      * Gives the core a command. It returns at once, also when no core is open: then the next one gets it.
+     * A content report needs a core already open in front and never starts one.
      *
      * @param computer the computer of the row that the person has touched, for a command about something of one computer.
      * @param seen the page that the person saw. Only where the answer depends on what they saw.
@@ -323,6 +335,20 @@ class Core internal constructor(
      */
     fun command(kind: Kind, computer: ComputerKey? = null, seen: Page? = null, then: (End) -> Unit = {}): Long {
         val id = newId()
+        if (kind is Kind.ReportContent) {
+            val sent = Sent(Command(id, again = false, computer, seen?.revision, kind), then)
+            val given = synchronized(lock) {
+                if (handle == 0L || ends == handle || isClosed || startsOver || !inFront) false
+                else {
+                    kept.add(sent)
+                    taps++
+                    give(sent)
+                    true
+                }
+            }
+            if (!given) end(sent, End.ContentReported(ReportStatus.Failed))
+            return id
+        }
         val replaced = synchronized(lock) {
             val forCore = if (kind is Kind.Feature) Kind.Feature(features.forCore(id, kind.what, pages::leave)) else kind
             val sent = Sent(Command(id, again = false, computer, seen?.revision, forCore), then)
@@ -466,6 +492,7 @@ class Core internal constructor(
         tell(
             when (of) {
                 Tells.Account -> Signal.AccountAlert
+                Tells.Additions -> Signal.AdditionAlert
                 is Tells.Review -> Signal.ReviewAlert(ReviewId(of.review))
             },
         )
@@ -582,10 +609,15 @@ class Core internal constructor(
         if (inFront != now) {
             inFront = now
             moves++
+            if (now && handle != 0L) tellsRestoredForms()
             // In the back, Android may end the app without a word, and then only the note knows where the person was.
             noteJob = if (!now) NoteJob.Write else if (noted.isEmpty()) NoteJob.Delete else null
         }
         lock.notifyAll()
+    }
+
+    private fun tellsRestoredForms() {
+        if (features.formsAreRestored) give(Sent(Command(newId(), again = false, null, null, Kind.Feature(OnFeature.Restored))) {})
     }
 
     private fun give(sent: Sent) {
@@ -681,6 +713,7 @@ class Core internal constructor(
                 turnsToDemo
             } ?: return hasTurned
             if (toDemo) isDemoNow.value = true
+            phone.rests(toDemo)
             forget()
             // Also before it begins: whatever may lie there is older.
             if (!setup.demoFolder.deleteRecursively()) record.line("something of a demo can't be deleted now")
@@ -708,6 +741,7 @@ class Core internal constructor(
         }
         screenBefore.value = Before(null, endedItself = false, at = null)
         wantedPlace.value = null
+        pendingAddingPlace.value = null
         openLeads.value = emptyList()
         pages.forget()
         accountsLeft.update { it + 1 }
@@ -757,7 +791,8 @@ class Core internal constructor(
                     freshCache = freshCache,
                     filesFolder = folders.outgoing.path,
                     voiceFolder = folders.voice.path,
-                    hasMicrophone = setup.hasMicrophone,
+                    // Nothing is recorded in a demo, so no field of it offers to speak into it.
+                    hasMicrophone = setup.hasMicrophone && !isDemo,
                     front = inFront,
                     view = atOpening.pages.firstOrNull()?.view ?: atOpening.view,
                     open = atOpening.pages.firstOrNull(),
@@ -789,6 +824,7 @@ class Core internal constructor(
             // Before the pages, because it decides which of them are up to date together.
             for (kind in listOfNotNull(layout, phoneSpeech) + atOpening.commandsAfterTheFirst()) give(Sent(Command(newId(), again = false, null, null, kind)) {})
             for ((id, what) in features.forTheNextCore(::newId)) give(Sent(Command(id, again = false, null, null, Kind.Feature(what))) {})
+            if (inFront) tellsRestoredForms()
             val toldAnew = kept.endWhatIsToldAnew()
             val refused = if (core > 1) kept.endWithTheirCore() else emptyList()
             kept.unanswered.forEach(::give)
@@ -860,6 +896,9 @@ class Core internal constructor(
                     is Given.Call -> order(given.order)
                     is Given.Show -> goThere(given.place)
                     is Given.GoTo -> leads(Lead.To(given.goTo)) { it is Lead.To }
+                    is Given.AddingPlace -> pendingAddingPlace.update { old ->
+                        given.destination?.let { AddingPlace(given.life, it) } ?: old?.takeUnless { it.life == given.life }
+                    }
                     is Given.Opens -> (down.feature as? OfFeature.Opens)?.let { opens ->
                         leads(Lead.Opens(opens.open)) { it is Lead.Opens && it.page.javaClass == opens.open.javaClass }
                     }
@@ -891,6 +930,7 @@ class Core internal constructor(
             isClosed
         }
         openSheets.value = emptyList()
+        pendingAddingPlace.value = null
         // A feature that still wants its page opened says so again in the next core.
         openLeads.update { leads -> leads.filterNot { it is Lead.Opens } }
         // The next core knows only of the file, and can't stop what it hasn't begun.
@@ -996,6 +1036,7 @@ class Core internal constructor(
         sheet = when (ask) {
             is Ask.Check -> Sheet.CheckPerson(number, ask.words, check())
             is Ask.CheckFor -> Sheet.CheckFor(number, ask.checkFor, check())
+            is Ask.CheckAdding -> Sheet.CheckAdding(number, ask.addingPrompt, check())
             is Ask.CheckToRun -> Sheet.CheckToRun(number, ask.title, check())
             is Ask.SignIn -> Sheet.SignIn(number, ask.ask, answered)
             is Ask.ForAFeature -> Sheet.ForAFeature(number, ask.what, endsWith(core, number, ask, ::closes))

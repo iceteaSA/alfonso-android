@@ -14,8 +14,9 @@ use phone_feature::{
     PortraitSize, Random, Tap, TapEnd, Whose,
 };
 use phone_panel::{
-    AskId, ChangeId, Choice, Empty, End, Event as Its, ListIs, Models, Name, NextModel, Offered,
-    OnPanel, Order as Wants, Page, Panel as Rules, StandIn, Stands, details_of, set_model,
+    AskId, ChangeFacts, ChangeId, Choice, CostRead, Empty, End, Event as Its, ListIs, Models, Name,
+    NextModel, Offered, OnPanel, Order as Wants, Page, Panel as Rules, StandIn, Stands,
+    change_model, details_of, set_model,
 };
 use phone_programs::Program;
 use phone_wire::services::{OCCIPITAL, PREFRONTAL, STRIATUM};
@@ -26,6 +27,7 @@ const DETAILS: &str = "agent.details";
 const MODELS: &str = "route.head_choices";
 const NAMES: &str = "display.model_names";
 const CHANGE: &str = "runner_head.set_model";
+const COSTS: &str = "runner_head.model_change_costs";
 
 type Orders = Vec<Order<OpenPanel, PanelPage>>;
 
@@ -34,6 +36,7 @@ type Orders = Vec<Order<OpenPanel, PanelPage>>;
 enum Ordered {
     Details(AskId),
     Models(AskId),
+    Costs(AskId),
     Names,
     Change(ChangeId),
 }
@@ -68,6 +71,7 @@ struct Told {
     stands: Stands,
     row: Option<Arc<FleetRow>>,
     next_model: Option<Arc<phone_feature::NextModel>>,
+    decision: Arc<ChangeFacts>,
 }
 
 /// A question that is out, with what the patience for it learns from.
@@ -88,8 +92,8 @@ pub struct Panel {
     names: Names,
     /// Every question that is out.
     asked: Vec<Asked>,
-    /// For the details, for the models and for their names.
-    patience: [Patience; 3],
+    /// Each reading has its own patience estimate.
+    patience: [Patience; 4],
     /// What people call the program whose models were asked for last. `None` for one that has no such name here.
     program: Option<Arc<str>>,
     model_read: Option<(AskId, ComputerKey, Arc<str>)>,
@@ -119,6 +123,7 @@ fn stands_of(fonso: &FonsoId, facts: &Facts) -> Stands {
         session: on.session,
         details: offered(PREFRONTAL, DETAILS),
         models: offered(STRIATUM, MODELS),
+        costs: offered(PREFRONTAL, COSTS),
     }
 }
 
@@ -210,16 +215,36 @@ impl Panel {
                     self.model_read = None;
                     self.status_read = None;
                 }
-                let mut numbers = [Ordered::Details(id), Ordered::Models(id)].into_iter();
+                let mut numbers = [
+                    Ordered::Details(id),
+                    Ordered::Models(id),
+                    Ordered::Costs(id),
+                ]
+                .into_iter();
                 let number = numbers.find_map(|its| self.numbers.take_its(&its));
                 self.asked.retain(|asked| Some(asked.number) != number);
                 return Ok(number.map(Order::Forget));
+            }
+            Wants::ReadCosts {
+                id,
+                session,
+                fonso,
+                choice,
+            } => {
+                let call = Call {
+                    service: PREFRONTAL,
+                    operation: COSTS,
+                    params: set_model(&fonso, &choice),
+                };
+                self.asks(Ordered::Costs(id), session, call, now)
             }
             Wants::Change {
                 id,
                 fonso,
                 computer,
                 choice,
+                model_from,
+                model_basis,
             } => {
                 let computer = facts.computer_with_key(&computer);
                 let computer = computer.ok_or(Its::Ended(id, End::NotSent))?.id;
@@ -227,10 +252,16 @@ impl Panel {
                     number: self.numbers.give(Ordered::Change(id)),
                     computer,
                     change: Change::Call {
+                        expects: &[],
                         call: Call {
                             service: PREFRONTAL,
                             operation: CHANGE,
-                            params: set_model(&fonso, &choice),
+                            params: change_model(
+                                &fonso,
+                                &choice,
+                                model_from,
+                                model_basis.as_deref(),
+                            ),
                         },
                         lane: Lane::InTurn(fonso.to_string()),
                         check: None,
@@ -281,6 +312,24 @@ impl Panel {
             let is_there = told.is_some_and(|told| told.stands == stands);
             let known_row = told.and_then(|told| told.row.clone());
             let known_next = told.and_then(|told| told.next_model.clone());
+            let chat = its.and_then(|it| it.model_change.as_ref());
+            let decision = ChangeFacts {
+                language: facts.language,
+                about: its
+                    .and_then(|it| it.name.as_deref())
+                    .map_or(model_change::About::ThisChat, |name| {
+                        model_change::About::Fonso(name.to_owned())
+                    }),
+                turn: chat.map_or(model_change::Turn::None, |it| it.turn.clone()),
+                pending: chat.and_then(|it| it.pending.clone()),
+            };
+            let known_decision = told
+                .map(|it| &it.decision)
+                .filter(|it| it.as_ref() == &decision);
+            let change_in_chat = known_decision.is_none();
+            let decision = known_decision
+                .cloned()
+                .unwrap_or_else(|| Arc::new(decision));
             let has_other_row = (row.as_ref().zip(known_row.as_ref()))
                 .is_some_and(|(row, known)| !Arc::ptr_eq(row, known) && row != known);
             let has_other_next = next.is_some() && next != known_next;
@@ -288,6 +337,7 @@ impl Panel {
                 stands: stands.clone(),
                 row: row.or(known_row),
                 next_model: next.clone().or(known_next),
+                decision: decision.clone(),
             };
             self.told.insert(fonso.clone(), told);
             if !is_there {
@@ -298,7 +348,10 @@ impl Panel {
             }
             if let Some(next) = next.filter(|_| has_other_next) {
                 let next = Arc::new(next_model(&next));
-                orders.extend(self.tells(Its::NextModel(fonso, next), facts, now));
+                orders.extend(self.tells(Its::NextModel(fonso.clone(), next), facts, now));
+            }
+            if change_in_chat || !is_there {
+                orders.extend(self.tells(Its::ChangeFacts(fonso, decision), facts, now));
             }
         }
         orders
@@ -351,14 +404,38 @@ impl Panel {
             return orders;
         };
         if std::mem::take(&mut self.is_new) {
-            let page = self.rules.page();
+            let computer = facts.fonso(fonso).and_then(|it| match &it.chat {
+                phone_feature::ChatOf::At { computer, .. } => facts.computer_with_key(computer),
+                _ => None,
+            });
+            let page = if let Some(computer) = computer {
+                let names = causes::KnownNames::new(facts, &computer.key);
+                self.rules.page_in(&model_change::Around {
+                    on: causes::on_computer(
+                        &computer.name.name,
+                        Some(computer.key.as_str()),
+                        facts.language,
+                    ),
+                    names: &names,
+                })
+            } else {
+                self.rules.page()
+            };
             if self.its.as_deref() != page.as_ref() {
                 self.its = page.map(Arc::new);
             }
         }
-        let Some(its) = self.its.clone() else {
+        let Some(mut its) = self.its.clone() else {
             return orders;
         };
+        if let ListIs::NothingToChoose(Some(empty)) = &its.list.is
+            && let phone_programs::ModelsWhy::Program(line) = &empty.why
+            && let Some(explanation) = self.installations.explains(line, facts)
+            && let ListIs::NothingToChoose(Some(empty)) = &mut Arc::make_mut(&mut its).list.is
+            && let phone_programs::ModelsWhy::Program(line) = &mut empty.why
+        {
+            line.explanation = Some(explanation);
+        }
         let portrait = Portrait {
             of: Whose::Fonso(fonso.clone()),
             size: PortraitSize::Head,
@@ -410,6 +487,16 @@ impl Panel {
         }
         let its = match what {
             Ordered::Details(id) => Its::Read(id, result.ok()),
+            Ordered::Costs(id) => Its::Costs(
+                id,
+                match result {
+                    Ok(body) => CostRead::Answered(body),
+                    Err(Failure::Refused { code, .. }) if code == "unknown_method" => {
+                        CostRead::NotOffered
+                    }
+                    Err(_) => CostRead::Lost,
+                },
+            ),
             Ordered::Models(id) => {
                 let fallback = |models, why: Option<phone_programs::ModelsWhy>| Models {
                     models,
@@ -477,6 +564,7 @@ fn place(what: Ordered) -> usize {
         Ordered::Details(_) | Ordered::Change(_) => 0,
         Ordered::Models(_) => 1,
         Ordered::Names => 2,
+        Ordered::Costs(_) => 3,
     }
 }
 
@@ -539,8 +627,11 @@ impl Feature for Panel {
             | Event::Checked(..)
             | Event::Android(..)
             | Event::Registered(..)
+            | Event::Expects(..)
+            | Event::ExpectsNoMore(..)
             | Event::DepositKey(..)
             | Event::Found(..)
+            | Event::Said(..)
             | Event::Fetched(..) => {}
         }
         orders.extend(self.tells_names(facts, now));

@@ -30,33 +30,39 @@ public final class InCatalogRow extends Table {
   public io.cortexkit.alfonso.bridge.flat.InCatalogPackageId id() { return id(new io.cortexkit.alfonso.bridge.flat.InCatalogPackageId()); }
   public io.cortexkit.alfonso.bridge.flat.InCatalogPackageId id(io.cortexkit.alfonso.bridge.flat.InCatalogPackageId obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public int kind() { int o = __offset(6); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
-  public String picture() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer pictureAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
-  public ByteBuffer pictureInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public String category() { int o = __offset(8); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer categoryAsByteBuffer() { return __vector_as_bytebuffer(8, 1); }
+  public ByteBuffer categoryInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 8, 1); }
+  public boolean toolsFromServer() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String picture() { int o = __offset(12); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer pictureAsByteBuffer() { return __vector_as_bytebuffer(12, 1); }
+  public ByteBuffer pictureInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 12, 1); }
   public io.cortexkit.alfonso.bridge.flat.InCatalogTitle title() { return title(new io.cortexkit.alfonso.bridge.flat.InCatalogTitle()); }
-  public io.cortexkit.alfonso.bridge.flat.InCatalogTitle title(io.cortexkit.alfonso.bridge.flat.InCatalogTitle obj) { int o = __offset(10); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InCatalogTitle title(io.cortexkit.alfonso.bridge.flat.InCatalogTitle obj) { int o = __offset(14); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
   public io.cortexkit.alfonso.bridge.flat.InCatalogPublisher publisher() { return publisher(new io.cortexkit.alfonso.bridge.flat.InCatalogPublisher()); }
-  public io.cortexkit.alfonso.bridge.flat.InCatalogPublisher publisher(io.cortexkit.alfonso.bridge.flat.InCatalogPublisher obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String summary() { int o = __offset(14); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer summaryAsByteBuffer() { return __vector_as_bytebuffer(14, 1); }
-  public ByteBuffer summaryInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 14, 1); }
-  public String role() { int o = __offset(16); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer roleAsByteBuffer() { return __vector_as_bytebuffer(16, 1); }
-  public ByteBuffer roleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 16, 1); }
+  public io.cortexkit.alfonso.bridge.flat.InCatalogPublisher publisher(io.cortexkit.alfonso.bridge.flat.InCatalogPublisher obj) { int o = __offset(16); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String summary() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer summaryAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
+  public ByteBuffer summaryInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
+  public String role() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer roleAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
+  public ByteBuffer roleInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
   public io.cortexkit.alfonso.bridge.flat.InCatalogUsed used() { return used(new io.cortexkit.alfonso.bridge.flat.InCatalogUsed()); }
-  public io.cortexkit.alfonso.bridge.flat.InCatalogUsed used(io.cortexkit.alfonso.bridge.flat.InCatalogUsed obj) { int o = __offset(18); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public String soleFonsoName() { int o = __offset(20); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer soleFonsoNameAsByteBuffer() { return __vector_as_bytebuffer(20, 1); }
-  public ByteBuffer soleFonsoNameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
-  public boolean hasReads() { return 0 != __offset(22); }
-  public long reads() { int o = __offset(22); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public boolean hasChanges() { return 0 != __offset(24); }
-  public long changes() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
-  public boolean update() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public io.cortexkit.alfonso.bridge.flat.InCatalogUsed used(io.cortexkit.alfonso.bridge.flat.InCatalogUsed obj) { int o = __offset(22); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public String soleFonsoName() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer soleFonsoNameAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer soleFonsoNameInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public boolean hasReads() { return 0 != __offset(26); }
+  public long reads() { int o = __offset(26); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean hasChanges() { return 0 != __offset(28); }
+  public long changes() { int o = __offset(28); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public boolean update() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createInCatalogRow(FlatBufferBuilder builder,
       int idOffset,
       int kind,
+      int categoryOffset,
+      boolean toolsFromServer,
       int pictureOffset,
       int titleOffset,
       int publisherOffset,
@@ -67,7 +73,7 @@ public final class InCatalogRow extends Table {
       long reads,
       long changes,
       boolean update) {
-    builder.startTable(12);
+    builder.startTable(14);
     InCatalogRow.addChanges(builder, changes);
     InCatalogRow.addReads(builder, reads);
     InCatalogRow.addSoleFonsoName(builder, soleFonsoNameOffset);
@@ -77,30 +83,34 @@ public final class InCatalogRow extends Table {
     InCatalogRow.addPublisher(builder, publisherOffset);
     InCatalogRow.addTitle(builder, titleOffset);
     InCatalogRow.addPicture(builder, pictureOffset);
+    InCatalogRow.addCategory(builder, categoryOffset);
     InCatalogRow.addId(builder, idOffset);
     InCatalogRow.addUpdate(builder, update);
+    InCatalogRow.addToolsFromServer(builder, toolsFromServer);
     InCatalogRow.addKind(builder, kind);
     return InCatalogRow.endInCatalogRow(builder);
   }
 
-  public static void startInCatalogRow(FlatBufferBuilder builder) { builder.startTable(12); }
+  public static void startInCatalogRow(FlatBufferBuilder builder) { builder.startTable(14); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
   public static void addKind(FlatBufferBuilder builder, int kind) { builder.addByte(1, (byte) kind, (byte) 0); }
-  public static void addPicture(FlatBufferBuilder builder, int pictureOffset) { builder.addOffset(2, pictureOffset, 0); }
-  public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(3, titleOffset, 0); }
-  public static void addPublisher(FlatBufferBuilder builder, int publisherOffset) { builder.addOffset(4, publisherOffset, 0); }
-  public static void addSummary(FlatBufferBuilder builder, int summaryOffset) { builder.addOffset(5, summaryOffset, 0); }
-  public static void addRole(FlatBufferBuilder builder, int roleOffset) { builder.addOffset(6, roleOffset, 0); }
-  public static void addUsed(FlatBufferBuilder builder, int usedOffset) { builder.addOffset(7, usedOffset, 0); }
-  public static void addSoleFonsoName(FlatBufferBuilder builder, int soleFonsoNameOffset) { builder.addOffset(8, soleFonsoNameOffset, 0); }
-  public static void addReads(FlatBufferBuilder builder, long reads) { builder.addLong(9, reads, 0L); }
-  public static void addChanges(FlatBufferBuilder builder, long changes) { builder.addLong(10, changes, 0L); }
-  public static void addUpdate(FlatBufferBuilder builder, boolean update) { builder.addBoolean(11, update, false); }
+  public static void addCategory(FlatBufferBuilder builder, int categoryOffset) { builder.addOffset(2, categoryOffset, 0); }
+  public static void addToolsFromServer(FlatBufferBuilder builder, boolean toolsFromServer) { builder.addBoolean(3, toolsFromServer, false); }
+  public static void addPicture(FlatBufferBuilder builder, int pictureOffset) { builder.addOffset(4, pictureOffset, 0); }
+  public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(5, titleOffset, 0); }
+  public static void addPublisher(FlatBufferBuilder builder, int publisherOffset) { builder.addOffset(6, publisherOffset, 0); }
+  public static void addSummary(FlatBufferBuilder builder, int summaryOffset) { builder.addOffset(7, summaryOffset, 0); }
+  public static void addRole(FlatBufferBuilder builder, int roleOffset) { builder.addOffset(8, roleOffset, 0); }
+  public static void addUsed(FlatBufferBuilder builder, int usedOffset) { builder.addOffset(9, usedOffset, 0); }
+  public static void addSoleFonsoName(FlatBufferBuilder builder, int soleFonsoNameOffset) { builder.addOffset(10, soleFonsoNameOffset, 0); }
+  public static void addReads(FlatBufferBuilder builder, long reads) { builder.addLong(11, reads, 0L); }
+  public static void addChanges(FlatBufferBuilder builder, long changes) { builder.addLong(12, changes, 0L); }
+  public static void addUpdate(FlatBufferBuilder builder, boolean update) { builder.addBoolean(13, update, false); }
   public static int endInCatalogRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // id
-    builder.required(o, 10);  // title
-    builder.required(o, 18);  // used
+    builder.required(o, 14);  // title
+    builder.required(o, 22);  // used
     return o;
   }
 

@@ -15,8 +15,9 @@ public final class EndVariant {
   public static final int NotSent = 7;
   public static final int Restoring = 8;
   public static final int MaybeArrived = 9;
+  public static final int ContentReported = 10;
 
-  public static final String[] names = { "Done", "Did", "Draft", "Staged", "RecordPiece", "Shared", "Refused", "NotSent", "Restoring", "MaybeArrived", };
+  public static final String[] names = { "Done", "Did", "Draft", "Staged", "RecordPiece", "Shared", "Refused", "NotSent", "Restoring", "MaybeArrived", "ContentReported", };
 
   public static String name(int e) { return names[e]; }
 }

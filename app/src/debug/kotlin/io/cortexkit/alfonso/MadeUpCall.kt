@@ -57,7 +57,7 @@ internal fun MadeUpCall(isOver: Boolean, isFinished: Boolean, onClose: () -> Uni
                 is OnCall.Mute -> page = page.copy(isMuted = it.on)
                 is OnCall.Camera -> page = page.copy(camera = if (it.on) CameraPage.On(Lens.Back) else CameraPage.Off(null))
                 OnCall.TurnCamera -> page = page.copy(camera = CameraPage.On(if ((page.camera as? CameraPage.On)?.lens == Lens.Back) Lens.Front else Lens.Back))
-                is OnCall.Begin, OnCall.HangUp, OnCall.Resume, OnCall.Close -> onClose()
+                is OnCall.Begin, is OnCall.Agree, is OnCall.Decline, OnCall.NotNow, OnCall.HangUp, OnCall.Resume, OnCall.Close -> onClose()
             }
         },
         goes = {

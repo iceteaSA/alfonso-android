@@ -33,7 +33,7 @@ impl Two {
     }
 
     /// Somebody begins at the other computer.
-    fn begins(&self, scene: &Scene) {
+    pub fn begins(&self, scene: &Scene) {
         scene.phone.finds(&self.home);
         self.home.adds(scene.phone.key(), &self.studio, "studio");
     }

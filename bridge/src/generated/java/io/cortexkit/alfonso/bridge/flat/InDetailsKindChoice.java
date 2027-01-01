@@ -29,21 +29,21 @@ public final class InDetailsKindChoice extends Table {
 
   public io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind kind() { return kind(new io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind()); }
   public io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind kind(io.cortexkit.alfonso.bridge.flat.InDetailsWorkKind obj) { int o = __offset(4); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
-  public boolean hasRunning() { return 0 != __offset(6); }
-  public long running() { int o = __offset(6); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
+  public boolean hasActive() { return 0 != __offset(6); }
+  public long active() { int o = __offset(6); return o != 0 ? (long)bb.getInt(o + bb_pos) & 0xFFFFFFFFL : 0L; }
 
   public static int createInDetailsKindChoice(FlatBufferBuilder builder,
       int kindOffset,
-      long running) {
+      long active) {
     builder.startTable(2);
-    InDetailsKindChoice.addRunning(builder, running);
+    InDetailsKindChoice.addActive(builder, active);
     InDetailsKindChoice.addKind(builder, kindOffset);
     return InDetailsKindChoice.endInDetailsKindChoice(builder);
   }
 
   public static void startInDetailsKindChoice(FlatBufferBuilder builder) { builder.startTable(2); }
   public static void addKind(FlatBufferBuilder builder, int kindOffset) { builder.addOffset(0, kindOffset, 0); }
-  public static void addRunning(FlatBufferBuilder builder, long running) { builder.addInt(1, (int) running, (int) 0L); }
+  public static void addActive(FlatBufferBuilder builder, long active) { builder.addInt(1, (int) active, (int) 0L); }
   public static int endInDetailsKindChoice(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // kind

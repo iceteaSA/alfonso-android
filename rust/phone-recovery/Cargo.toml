@@ -6,6 +6,7 @@ edition.workspace = true
 publish.workspace = true
 
 [dependencies]
+phone-causes = { path = "../phone-causes" }
 base64 = "0.22"
 # Every byte of a statement, an answer, a file and the words is this library's.
 cortexkit-recovery-file.workspace = true

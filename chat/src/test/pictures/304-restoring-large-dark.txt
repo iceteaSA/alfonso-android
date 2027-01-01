@@ -1,0 +1,16 @@
+button “Menu”  14,38 44x44
+button “Search”  204,38 48x44
+button “Needs you”, 3  252,38 48x44
+button “Chat detail”  300,38 48x44
+button “Juniper, Voice call, Juniper”  70.7,38 122.7x44
+    84.7,48.3 68.7x23.7 Juniper
+text “Bringing studio back. You can go on writing when it’s done.”  24,88 312x104
+    24,88 312x104 in 3 lines Bringing studio back. You can go on writing when it’s done.
+text “I’ve drawn it on the map and put the times beside it.”  16,206 328x89
+text “Good. Is the handout ready?”, You · 14:01  82.7,319 247.3x80.7
+text “Yes, both pages are done. I’ve put it into the folder print.”, Juniper · 14:02  16,421.7 328x121
+button “studio is being brought back from a backup”  28.7,613.3 32x28
+text “The printer called. They need the size of the back page.”, You · 14:05  82.7,566.7 247.3x121
+button “More for Juniper”  12,746 44x44
+field “Message Juniper, ”  64,729.7 284x60.3
+    64,729.7 200x40.3 

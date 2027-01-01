@@ -21,6 +21,7 @@ import io.cortexkit.alfonso.bridge.signed.Holder
 import io.cortexkit.alfonso.bridge.signed.Install
 import io.cortexkit.alfonso.bridge.signed.InstallRequest
 import io.cortexkit.alfonso.bridge.signed.InstallWants
+import io.cortexkit.alfonso.bridge.signed.Lasts
 import io.cortexkit.alfonso.bridge.signed.Named
 import io.cortexkit.alfonso.bridge.signed.Permission
 import io.cortexkit.alfonso.bridge.signed.Request
@@ -51,6 +52,7 @@ import io.cortexkit.alfonso.ui.exact
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.plus
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.filed
 import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.then
@@ -68,7 +70,7 @@ import io.cortexkit.alfonso.words.applicationSentence
  * The page of a card whose yes is a signature. **Nothing on it comes from the card's own words,** because nobody has signed them: the sentences are
  * made of what is signed. Only what an automation says about itself stands here as well, apart from all else and under a heading of its own.
  */
-internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turnsExact: () -> Unit, faces: (String) -> Face?, taps: Taps, end: String, shown: Shown) {
+internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turnsExact: () -> Unit, faces: (String) -> Face?, taps: Taps, end: String, shown: Shown, expanded: List<String>, unfolds: (String) -> Unit) {
     val facts = signed.facts
     val words = shown.signed
     item("question") { Question(page, facts, shown) }
@@ -78,12 +80,21 @@ internal fun PageScope.signed(page: Page, signed: Signed, isExact: Boolean, turn
         is Facts.Permissions -> facts.permissions.forEachIndexed { at, one -> permission("permission $at", one, signed, isAlone = false, words?.permissions?.getOrNull(at)) }
         is Facts.Install -> install(page, signed, facts.install, words)
         is Facts.VaultAccess -> item("access") { Access(facts.vaultAccess, words?.vault) }
+        is Facts.RecoveryTransfer -> words?.transfer?.let { transfer ->
+            // Both names and both ids come from the giving computer’s statement, not the phone’s address book.
+            item("transfer") {
+                RowsCard {
+                    Row(say(transfer.title))
+                    for (row in transfer.rows) row.line?.let { Line(say(row.title), say(it), tone = Tone.Ink) }
+                }
+            }
+        }
         is Facts.Settings -> settings(signed, facts.settings, isExact, turnsExact, faces, words?.settings)
         null -> Unit
     }
     if (facts != null) lengths(page, signed, taps, words)
     endsHere(end)
-    signed.saysItself?.let { saysItself(it, words?.install) }
+    signed.saysItself?.let { saysItself(it, words?.install, expanded, unfolds) }
 }
 
 @Composable
@@ -100,7 +111,24 @@ private fun Question(page: Page, facts: Facts?, shown: Shown) = Wash(null) {
 
 // ---- What a Fonso wants to use ----
 
+/** A password passed to a program needs its own warning, not just the usual title for a saved item. */
+internal fun Signed.programCanBeShown(words: SharedSigned?): Boolean {
+    val requests = (facts as? Facts.SecretUse)?.secretUse?.requests ?: return true
+    if (requests.none { it.says?.wants is Wants.Program }) return true
+    val run = requests.singleOrNull()?.says?.wants as? Wants.Program ?: return false
+    val labels = words?.requests?.singleOrNull() ?: return false
+    return labels.program != null && words.question.line != null && labels.undoable != null &&
+        (run.purpose.isBlank() || labels.why != null) && (run.expects.isBlank() || labels.expects != null) &&
+        yes?.choice?.lasts == Lasts.Once
+}
+
 private fun PageScope.requests(signed: Signed, use: SecretUse, taps: Taps, words: List<RequestWords>?) {
+    val program = use.requests.singleOrNull()?.says?.wants as? Wants.Program
+    val labels = words?.singleOrNull()
+    if (program != null && labels?.program != null) {
+        item("program") { ProgramDetails(program, labels) }
+        return
+    }
     item("requests") {
         RowsCard { use.requests.forEachIndexed { at, one -> ARequest(signed, one, at, taps, words?.getOrNull(at)) } }
     }
@@ -112,6 +140,39 @@ private fun PageScope.requests(signed: Signed, use: SecretUse, taps: Taps, words
     }
 }
 
+/** Values are the signed facts. One paragraph per argument keeps quoting, empty arguments and reading order intact. */
+@Composable
+private fun ProgramDetails(run: Wants.Program, words: RequestWords) {
+    val labels = words.program ?: return
+    Card {
+        Paragraph(say(labels.path), Letters.Small)
+        Paragraph(exact(run.path), Letters.Code)
+        run.file?.let { file ->
+            Box(Modifier.padding(top = 14.dp)) { Paragraph(say(labels.file), Letters.Small) }
+            Paragraph(exact(file), Letters.Code)
+        }
+        Box(Modifier.padding(top = 14.dp)) { Paragraph(say(labels.arguments), Letters.Small) }
+        for (argument in run.argumentLines) {
+            Box(Modifier.padding(top = 4.dp)) { Paragraph(exact(argument), Letters.Code) }
+        }
+        Box(Modifier.padding(top = 14.dp)) { Paragraph(say(labels.folder), Letters.Small) }
+        Paragraph(exact(run.folder), Letters.Code)
+        Box(Modifier.padding(top = 14.dp)) { Paragraph(say(labels.computer), Letters.Small) }
+        Paragraph(say(labels.computerName), Letters.Body)
+    }
+    Card {
+        words.why?.let {
+            Paragraph(say(it), Letters.Small)
+            Box(Modifier.padding(top = 4.dp)) { Paragraph(own(run.purpose), Letters.Voice) }
+        }
+        words.expects?.let {
+            Box(Modifier.padding(top = 14.dp)) { Paragraph(say(it), Letters.Small) }
+            Box(Modifier.padding(top = 4.dp)) { Paragraph(own(run.expects), Letters.Voice) }
+        }
+        words.undoable?.let { Box(Modifier.padding(top = 14.dp)) { Paragraph(say(it)) } }
+    }
+}
+
 @Composable
 private fun ARequest(signed: Signed, request: Request, at: Int, taps: Taps, words: RequestWords?) {
     val switch = signed.things.getOrNull(at)
@@ -120,6 +181,7 @@ private fun ARequest(signed: Signed, request: Request, at: Int, taps: Taps, word
     val title = when (val wants = says?.wants) {
         is Wants.Secret -> own(wants.name)
         is Wants.Sudo -> own(wants.name)
+        is Wants.Program -> say(R.string.no_unreadable)
         is Wants.Ssh -> exact("${wants.user}@${wants.host}:${wants.port}")
         null -> words?.unreadable?.let { say(it) } ?: say(R.string.no_unreadable)
     }
@@ -135,6 +197,7 @@ private fun ARequest(signed: Signed, request: Request, at: Int, taps: Taps, word
 @Composable
 private fun WhatFor(use: Use, words: RequestWords?) {
     when (val wants = use.wants) {
+        is Wants.Program -> Unit // A complete, single request has its own layout above.
         is Wants.Secret -> {
             GoesTo(wants.goesTo, words?.destination)
             words?.signsIn?.let { Fact(Sign.Tick, say(it)) }
@@ -220,7 +283,11 @@ private fun PageScope.permission(key: String, permission: Permission, signed: Si
                 // The label is the guard's word, and the key is what counts.
                 if (what.label != what.key) add { Exactly(what.key) }
             }
-            for ((effect, ability) in row.abilities.withIndex()) add { said?.effects?.getOrNull(effect)?.let { Line(say(it), own(ability.label)) } }
+            for ((which, ability) in row.abilities.withIndex()) add {
+                // The English name is what is signed. Where nobody has translated exactly that, it stands here itself.
+                val name = said?.abilities?.getOrNull(which)?.sentence?.let { say(it) } ?: filed(null, ability.label) ?: own(ability.label)
+                said?.effects?.getOrNull(which)?.let { Line(say(it), name) }
+            }
             said?.methods?.let { add { Inside { Fact(Sign.Filter, say(it)) } } }
             row.subject.destination?.let { add { Inside { GoesTo(it, said?.destination) } } }
             said?.signsIn?.let { add { Inside { Fact(Sign.Tick, say(it)) } } }
@@ -298,7 +365,7 @@ private fun Wanted(request: InstallRequest, words: InstallRequestWords?) = RowsC
 }
 
 /** It's no reason for a yes, so it stands last, and nothing of it looks like what is signed. */
-private fun PageScope.saysItself(itself: SaysItself, words: InstallWords?) {
+private fun PageScope.saysItself(itself: SaysItself, words: InstallWords?, expanded: List<String>, unfolds: (String) -> Unit) {
     section(words?.saysItself?.let { say(it.applicationSentence()) } ?: say(R.string.install_says_itself))
     val title = itself.title?.takeIf { it.isSeen }
     val facts = itself.facts.filter { it.value.isSeen }
@@ -315,7 +382,7 @@ private fun PageScope.saysItself(itself: SaysItself, words: InstallWords?) {
     itself.comparison?.let { comparison(it, words?.comparison) }
     capabilities(itself.capabilities, words?.capabilities)
     itself.dryRun?.let { trial(it, words?.trial) }
-    itself.source?.let { source(it, words?.source) }
+    itself.source?.let { source(it, words?.source, expanded, unfolds) }
 }
 
 // ---- Access to the vault ----

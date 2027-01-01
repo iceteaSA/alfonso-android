@@ -27,7 +27,7 @@ import io.cortexkit.alfonso.words.R
  */
 @Composable
 fun OneApproval(
-    card: ApprovalKey, newest: ApprovalPage?, means: Means, faces: (String) -> Face?, does: (number: Long, what: OnApproval) -> Unit, goes: (ToApproval) -> Unit,
+    card: ApprovalKey, newest: ApprovalPage?, means: Means?, faces: (String) -> Face?, does: (number: Long, what: OnApproval) -> Unit, goes: (ToApproval) -> Unit,
 ) = key(card) { // Another card has other buttons, also where they look the same: a finger that went down on one of this card can't be lifted on one of the next.
     // One that lies below another page, or that moves away, keeps what it has shown.
     val last = remember { arrayOfNulls<ApprovalPage>(1) }
@@ -42,7 +42,7 @@ fun OneApproval(
         ApprovalScreen(
             shown, page.text, page.face, means, faces,
             // A cached card takes no taps. When page numbering starts over, a different card can have the same number.
-            { input -> if (now?.isSameAs(page) == true) does(page.number, input) }, goes, page.words, page.computerRefusesPhone,
+            { input -> if (now?.isSameAs(page) == true) does(page.number, input) }, goes, page.words, page.computerRefusesPhone, page.vaultHold,
         )
     }
 }

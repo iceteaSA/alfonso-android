@@ -67,6 +67,18 @@ internal class Picture(val width: Int, val height: Int, val pixels: IntArray) {
             abs((a shr 16 and 255) - (b shr 16 and 255)) <= ROOM && abs((a shr 8 and 255) - (b shr 8 and 255)) <= ROOM &&
                 abs((a and 255) - (b and 255)) <= ROOM
 
+        fun beside(all: List<Picture>): Picture {
+            val width = all.sumOf { it.width } + (all.size - 1) * GAP
+            val height = all.maxOf { it.height }
+            val whole = IntArray(width * height) { WHITE }
+            var from = 0
+            for (one in all) {
+                for (y in 0 until one.height) one.pixels.copyInto(whole, y * width + from, y * one.width, (y + 1) * one.width)
+                from += one.width + GAP
+            }
+            return Picture(width, height, whole)
+        }
+
         fun read(file: File): Picture {
             val image = ImageIO.read(file)
             return Picture(image.width, image.height, image.getRGB(0, 0, image.width, image.height, null, 0, image.width))

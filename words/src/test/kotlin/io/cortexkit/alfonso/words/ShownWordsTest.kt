@@ -18,6 +18,7 @@ import io.cortexkit.alfonso.bridge.threads.Side
 import io.cortexkit.alfonso.bridge.threads.ThreadPage
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Test
 
 /** What a sentence may say depends on what stands beside it: messages that somebody reads, or a reason. */
@@ -63,6 +64,14 @@ class ShownWordsTest {
         fun search(hasHits: Boolean) = Finished.text(ChatWords.finding(Finding.Failed, hasHits, studio)!!)
         assertEquals("studio can’t be reached right now, so older messages aren’t searched.", search(hasHits = true))
         assertEquals("Couldn’t search this chat.", search(hasHits = false))
+    }
+
+    @Test
+    fun `a gap takes the place of no results but not a retry message`() {
+        assertEquals("No results", Finished.text(ChatWords.finding(Finding.Found, hasHits = false, studio)!!))
+        assertNull(ChatWords.finding(Finding.Found, hasHits = false, studio, hasGap = true))
+        val failed = ChatWords.finding(Finding.Failed, hasHits = true, studio, hasGap = true)!!
+        assertEquals("studio can’t be reached right now, so older messages aren’t searched.", Finished.text(failed))
     }
 
     private fun roomWith(trouble: BoardTrouble) = RoomPageFacts(

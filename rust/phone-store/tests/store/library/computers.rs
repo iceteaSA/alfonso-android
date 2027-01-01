@@ -129,7 +129,7 @@ fn the_newest_addresses_of_a_paired_computer_are_kept() {
 }
 
 /// Gives a computer everything that a pairing can have, and a change that is still open.
-fn with_everything(store: &LibraryStore, sent: &Sent, computer: i64) -> EffectRef {
+pub(super) fn with_everything(store: &LibraryStore, sent: &Sent, computer: i64) -> EffectRef {
     let its = key(computer);
     pair(store, its, [1; 16]);
     store.learn_address(its, "192.0.2.1:9444").unwrap();

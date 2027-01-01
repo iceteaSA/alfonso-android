@@ -35,12 +35,15 @@ import io.cortexkit.alfonso.bridge.Span
 import io.cortexkit.alfonso.bridge.documents.Chat
 import io.cortexkit.alfonso.bridge.documents.Opens
 import io.cortexkit.alfonso.bridge.documents.Source
-import io.cortexkit.alfonso.bridge.outbox.Message
+import io.cortexkit.alfonso.bridge.RoomPost
+import io.cortexkit.alfonso.bridge.causes.MessageLook
+import io.cortexkit.alfonso.bridge.causes.MessageStanding
+import io.cortexkit.alfonso.bridge.outbox.Command
 import io.cortexkit.alfonso.bridge.outbox.MessageId
-import io.cortexkit.alfonso.bridge.outbox.Offers
-import io.cortexkit.alfonso.bridge.outbox.Room
-import io.cortexkit.alfonso.bridge.outbox.State
-import io.cortexkit.alfonso.bridge.outbox.To
+import io.cortexkit.alfonso.bridge.outboxwords.Says
+import io.cortexkit.alfonso.bridge.sentences.Language
+import io.cortexkit.alfonso.bridge.sentences.Piece
+import io.cortexkit.alfonso.bridge.sentences.Sentence
 import io.cortexkit.alfonso.bridge.rooms.Agreement
 import io.cortexkit.alfonso.bridge.rooms.Answered
 import io.cortexkit.alfonso.bridge.rooms.Answers
@@ -97,7 +100,7 @@ internal fun fonso(name: String) = Author(Who.Member(FonsoId(name.lowercase())),
 internal val you = Author(Who.You, "Mila")
 
 internal val known = Known(
-    isOffline = false, { if (it == studio) studioName else null },
+    { if (it == studio) studioName else null },
     { id -> looks.entries.find { it.key.lowercase() == id.text }?.let { FaceOf("${id.text}.png", it.value or (0xff shl 24)) } },
 )
 internal val all = Offered(answers = true)
@@ -162,8 +165,23 @@ internal fun there(key: RowKey, at: Long?, what: Shown, seq: Long? = (key as? Ro
 internal fun happened(seq: Long, at: Long, what: Happened) = there(RowKey.Event(seq), at, Shown.Happened(what))
 internal fun names(vararg names: String, others: Long = 0) = Names(names.map(::fonso), others)
 
-internal fun waits(id: String, text: String, state: State, offers: Offers = Offers(false, false, false, false, false), at: Long = at(14, 5)) = RoomPageRow.Waits(
-    RowKey.Sent(id), Message(MessageId(id), MessageId(id), To.Room(Room(studio, harbour.text), answers = null, urgent = false), wentTo = null, refusedBy = null, text, emptyList(), at, state, null, offers), written(text), answers = null,
+private fun line(text: String) = Sentence(Language.English, listOf(Piece.Words(text)))
+internal fun standing(look: MessageLook, title: String, text: String? = null, vararg buttons: Command) =
+    MessageStanding(look, Says(line(title), text?.let(::line), null, null), buttons.map { command ->
+        command to line(when (command) {
+            Command.Edit -> "Edit"
+            Command.Delete -> "Delete"
+            Command.TryNow -> "Try now"
+            Command.SendAgain -> "Send again"
+            else -> error("not a post button")
+        })
+    }, null)
+
+internal val sending = standing(MessageLook.OnItsWay, "Sending…")
+internal fun away(vararg buttons: Command) = standing(MessageLook.Waiting, "Can’t reach studio", "This phone can’t connect to studio right now. It keeps trying, and the message sends when it gets through.", *buttons)
+
+internal fun waits(id: String, text: String, standing: MessageStanding, at: Long = at(14, 5)) = RoomPageRow.Waits(
+    RowKey.Sent(id), RoomPost(MessageId(id), harbour, text, at, standing, studio), written(text), answers = null,
 )
 
 internal val firstPost = "The printer needs the sizes by four. Is the wide sign decided?"
@@ -210,7 +228,7 @@ internal val lines = listOf(
     line(listed("rm_winter", "Which path for the winter?", unread = Count.Exactly(2), kind = RoomKind.Meeting, members = 3), RoomPart.Meetings),
 ) + List(8) { line(listed("rm_over_$it", "Harbour walk, part ${it + 1}", state = if (it % 2 == 0) RoomState.Archived else RoomState.Cancelled, kind = if (it % 2 == 0) RoomKind.Channel else RoomKind.Meeting), RoomPart.Ended) }
 
-internal fun list(rooms: List<RoomLine> = lines, isRead: Boolean = true, isWhole: Boolean = true, posts: List<Message> = emptyList(), unreadable: List<MessageId> = emptyList(), mayCome: Boolean = true) =
+internal fun list(rooms: List<RoomLine> = lines, isRead: Boolean = true, isWhole: Boolean = true, posts: List<RoomPost> = emptyList(), unreadable: List<MessageId> = emptyList(), mayCome: Boolean = true) =
     RoomsShown(rooms, RoomListFacts(isRead, isWhole, mayCome), RoomsFacts(posts, unreadable))
 
 /** A tap on the first letters of a line, because a link is only as wide as its words. */

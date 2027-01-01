@@ -1,25 +1,25 @@
-sheet “Add a rule”  0,195 360x625
-heading “Add a rule”  22,221 86.7x25
-    22,221 86.7x25 Add a rule
-button “Who, Juniper”  16,262 328x63
-    32,274 26x18 Who
-    32,292 55x21 Juniper
-button “What, Open pages”  16,325 328x63
-    32,337 30x18 What
-    32,355 85.3x21 Open pages
-button “To, This domain and its subdomains”  16,388 328x63
-    32,400 14.7x18 To
-    32,418 235x21 This domain and its subdomains
-field “Site, harbour-tickets.example”  16,463 328x71
-    16,463 171.3x21 harbour-tickets.example
-    22,463 22.7x18 Site
-one of several “Allow”, chosen  16,553 164x34
-    80.7,562 35x16.3 Allow
-one of several “Don’t allow”, not chosen  180,553 164x34
-    227.7,562 69x16.3 Don’t allow
-text “Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.”  22,606 316x40
-    22,606 316x40 in 2 lines Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.
-button “Add the rule with your fingerprint”  16,660 328x54
-    64,666 235x42 in 2 lines Add the rule with your fingerprint
+sheet “Add a rule”  0,197 360x623
+heading “Add a rule”  22,223 86.7x25
+    22,223 86.7x25 Add a rule
+button “Who, Juniper”  16,264 328x63
+    32,276 26x18 Who
+    32,294 55x21 Juniper
+button “What, Open pages”  16,327 328x63
+    32,339 30x18 What
+    32,357 85.3x21 Open pages
+button “To, This domain and its subdomains”  16,390 328x63
+    32,402 14.7x18 To
+    32,420 235x21 This domain and its subdomains
+field “Site, harbour-tickets.example”  16,465 328x71
+    16,465 171.3x21 harbour-tickets.example
+    22,465 22.7x18 Site
+one of several “Allow”, chosen  16,555 164x34
+    80.7,564 35x16.3 Allow
+one of several “Don’t allow”, not chosen  180,555 164x34
+    227.7,564 69x16.3 Don’t allow
+text “Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.”  22,608 316x40
+    22,608 316x40 in 2 lines Juniper may use “Open pages” for “harbour-tickets.example” and its subdomains.
+button “Add the rule, with your fingerprint, Add the rule”  16,662 328x52
+    150.3,677.7 87.7x21 Add the rule
 button “Cancel”  16,724 328x52
     155.3,739.7 49.3x21 Cancel

@@ -1,0 +1,26 @@
+button “Back”  14,30 44x44
+heading “Assign an address”  529.3,42 141.3x19.7
+    529.3,42 141.3x19.7 Assign an address
+field “Search addresses, ”  316,80 568x48
+    316,80 113.3x21 
+    360,92.7 126.7x23 Search addresses
+button “billing@example.com”  316,142 568x62
+    382,162.7 156x21 billing@example.com
+button “billing@example.com, Use the one from Gmail”, can't be pressed  316,204 568x63
+    382,216 156x21 billing@example.com
+    382,237 136.3x18 Use the one from Gmail
+button “office@example.net, Twice in Mail on Birch”, can't be pressed  316,267 568x63
+    382,279 144.3x21 office@example.net
+    382,300 125.3x18 Twice in Mail on Birch
+button “orders@example.com”  316,330 568x62
+    382,350.7 158.7x21 orders@example.com
+button “repairs@example.com, Mira has it”, can't be pressed  316,392 568x63
+    382,404 162.7x21 repairs@example.com
+    382,425 60.3x18 Mira has it
+button “studio@example.com, Cedar gets its mail now”  316,455 568x63
+    382,467 156.7x21 studio@example.com
+    382,488 135.3x18 Cedar gets its mail now
+text “Oak isn’t answering, so its addresses aren’t listed.”  324,530 286.7x18
+    324,530 286.7x18 Oak isn’t answering, so its addresses aren’t listed.
+button “Connect a mail account…”  316,562 568x50
+    332,576.7 181.3x21 Connect a mail account…

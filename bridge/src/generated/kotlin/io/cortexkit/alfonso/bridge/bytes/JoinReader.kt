@@ -121,6 +121,7 @@ internal class JoinReader(private val all: DownReader) {
             code = from.code(),
             since = from.since(),
             stopping = inJoinStopping(from.stopping()),
+            accountKeyUnproven = from.accountKeyUnproven(),
         )
         FlatInJoinPageVariant.NoComputer -> PageOfJoin.NoComputer(afterAll = from.afterAll())
         FlatInJoinPageVariant.Pairing -> PageOfJoin.Pairing(
@@ -166,6 +167,7 @@ internal class JoinReader(private val all: DownReader) {
         FlatInJoinTroubleVariant.WayNotThere -> TroubleOfJoin.WayNotThere(way = inJoinWay(from.way()))
         FlatInJoinTroubleVariant.DidntWork -> TroubleOfJoin.DidntWork
         FlatInJoinTroubleVariant.NoConnection -> TroubleOfJoin.NoConnection
+        FlatInJoinTroubleVariant.AccountKeyUnproven -> TroubleOfJoin.AccountKeyUnproven
         FlatInJoinTroubleVariant.Proxy -> TroubleOfJoin.Proxy(why = inJoinProxyTrouble(from.why()))
         FlatInJoinTroubleVariant.MaybeAccepted -> TroubleOfJoin.MaybeAccepted
         FlatInJoinTroubleVariant.Interrupted -> TroubleOfJoin.Interrupted

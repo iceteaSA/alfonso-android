@@ -5,16 +5,16 @@ text “Open tides.example, Website: reading only, studio, home-pc”  32,106 17
     32,106 172x111 in 3 lines Open tides.example
     32,217 172x74.7 in 2 lines Website: reading only
     32,291.7 172x67.3 in 2 lines studio, home-pc
-button “Revoke, Open tides.example, Revoke”  216,211 112x42.3
+button “Revoke, Open tides.example, Revoke”  216,209 112x46.3
     229,217 86x30.3 Revoke
 text “Send mail as Mila, Account: mila@harbour.example, To: anna@harbour-print.example, studio”  32,399 296x259
     32,399 222.3x37 Send mail as Mila
     32,436 296x74.7 in 2 lines Account: mila@harbour.example
     32,510.7 296x112 in 3 lines To: anna@harbour-print.example
     32,622.7 73.7x35.3 studio
-button “Revoke, Send mail as Mila, Revoke”  32,660.7 112x42.3
+button “Revoke, Send mail as Mila, Revoke”  32,658.7 112x46.3
     45,666.7 86x30.3 Revoke
-text “Needs your confirmation on home-pc”  32,706 170.7x104
-    32,706 170.7x104 in 3 lines Needs your confirmation on home-pc
+text “Needs your confirmation for home-pc”  32,706 170.7x104
+    32,706 170.7x104 in 3 lines Needs your confirmation for home-pc
 button “Confirm…, Send mail as Mila, Confirm…”  214.7,739.3 113.3x37.3
     214.7,739.3 113.3x37.3 Confirm…

@@ -14,10 +14,10 @@ text “Recovery key 3f9c a1d2”  32,321 256x28
     59,325 229x20 Recovery key 3f9c a1d2
 text “Asked today at 2:06 PM”  32,349 256x28
     59,353 229x20 Asked today at 2:06 PM
-text “The file holds your recovery key, not your vault. If you lose every computer, you’ll also need a vault backup.”  24,403 272x11
+text “The file holds your recovery key, not your vault. If you lose every computer, you’ll also need a vault backup.”  24,403 272x13
     24,403 272x54 in 3 lines The file holds your recovery key, not your vault. If you lose every computer, you’ll also need a vault backup.
-button “Make it with your fingerprint”  16,416 288x54
-    64,422 195x42 in 2 lines Make it with your fingerprint
+button “Make it, with your fingerprint, Make it”  16,418 288x52
+    147.3,433.7 53.7x21 Make it
 button “Decline”  16,480 288x52
     133.3,495.7 53.7x21 Decline
 text “Android asks more than once: for the passkey, and to approve.”  24,542 272x36

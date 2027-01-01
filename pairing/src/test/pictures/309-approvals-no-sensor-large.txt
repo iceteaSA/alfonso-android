@@ -2,5 +2,5 @@ heading “This phone can’t verify it’s you”  22,68 316x90
     22,68 316x90 in 2 lines This phone can’t verify it’s you
 text “On Android 10, only a fingerprint or your face can do that, and this phone has no sensor for either. Whatever needs this check has to be approved on another device.”  22,172 316x322.7
     22,172 316x322.7 in 8 lines On Android 10, only a fingerprint or your face can do that, and this phone has no sensor for either. Whatever needs this check has to be approved on another device.
-button “OK”  16,728 328x52
-    161.7,735.7 37x37 OK
+button “OK”  16,713 328x67
+    161.7,728 37x37 OK

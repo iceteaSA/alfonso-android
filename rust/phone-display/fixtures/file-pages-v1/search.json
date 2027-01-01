@@ -1,0 +1,84 @@
+{
+  "input": {
+    "query": "retire",
+    "path": "src"
+  },
+  "record": {
+    "outcome": "success",
+    "durationMs": 0,
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "query": "retire",
+    "folder": "src",
+    "shownResults": 1,
+    "shownFiles": 1,
+    "coverage": "incomplete",
+    "totalResultsLowerBound": 1,
+    "totalFilesLowerBound": 1
+  },
+  "completion": null,
+  "detail": {
+    "files": [
+      {
+        "path": "src/display.rs",
+        "results": [
+          {
+            "name": "display",
+            "kind": "file_summary",
+            "startLine": 3,
+            "endLine": 3,
+            "location": "matching_line",
+            "match": "words",
+            "snippet": "fn retire() {}"
+          }
+        ]
+      }
+    ],
+    "root": "/sample/marsh-survey",
+    "root_computer": "0123456789abcdef0123456789abcdef",
+    "folder": "src"
+  },
+  "output": "src/display.rs:3 [exact]\n      fn retire() {}\n\nFound 1 result(s).\ntrigram: ready\nsemantic: unavailable: disabled\nSearch status: partial/incomplete.",
+  "isError": false,
+  "tool": "search",
+  "page": [
+    {
+      "component": "CardHeader",
+      "props": {
+        "title": "retire",
+        "subtitle": "src"
+      }
+    },
+    {
+      "component": "ToolText",
+      "props": {
+        "text": "1+ results",
+        "tone": "muted"
+      }
+    },
+    {
+      "component": "Matches",
+      "props": {
+        "groups": [
+          {
+            "title": "src/display.rs",
+            "open": "file:src/display.rs",
+            "lines": [
+              {
+                "n": 3,
+                "text": "fn retire() {}",
+                "how": "words"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "component": "CodeBlock",
+      "props": {
+        "codeString": "src/display.rs:3 [exact]\n      fn retire() {}\n\nFound 1 result(s).\ntrigram: ready\nsemantic: unavailable: disabled\nSearch status: partial/incomplete."
+      }
+    }
+  ]
+}

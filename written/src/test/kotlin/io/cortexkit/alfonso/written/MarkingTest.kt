@@ -21,6 +21,8 @@ import io.cortexkit.alfonso.ui.MenuItem
 import io.cortexkit.alfonso.ui.PostCard
 import io.cortexkit.alfonso.ui.checks.ScreenTest
 import io.cortexkit.alfonso.ui.own
+import io.cortexkit.alfonso.words.R
+import io.cortexkit.alfonso.words.Sentence
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -154,6 +156,26 @@ class MarkingTest : ScreenTest() {
             assertEquals(words, copied())
             assertFalse(hands.marking.isThere)
             assertNull(MarkingOnScreen.now)
+        }
+    }
+
+    @Test
+    fun `what a page adds stands before everything else and behind it, and each hears the marked words`() {
+        val heard = ArrayList<String>()
+        fun own(name: Sentence) = MarkBar.Own(name) { _, _, words -> heard += "${name.resource} $words" }
+        val front = Sentence(R.string.done, null, emptyList())
+        val end = Sentence(R.string.report_open, null, emptyList())
+        for ((title, wanted) in listOf("Done" to front, "Report…" to end)) {
+            screen({ Column { WrittenWords(written(said("Dry until five")), opens = OpensWhat.WebOnly, bar = MarkBar({}, listOf(own(front)), listOf(own(end)))) {} } }) {
+                onNodeWithText("Dry until five").performTouchInput { longPressAndGo(Offset(15.dp.toPx(), 12.dp.toPx()), Offset(15.dp.toPx(), 12.dp.toPx())) }
+                val menu = checkNotNull(MarkingOnScreen.now?.menu)
+                val titles = List(menu.size()) { menu.getItem(it).title.toString() }
+                assertEquals(listOf("Done", "Copy", "Quote", "Share", "Select all", "Report…"), titles)
+                heard.clear()
+                runOnUiThread { menu.performIdentifierAction(menu.getItem(titles.indexOf(title)).itemId, 0) }
+                assertEquals(listOf("${wanted.resource} Dry"), heard)
+                assertNull("the marking ends", MarkingOnScreen.now)
+            }
         }
     }
 

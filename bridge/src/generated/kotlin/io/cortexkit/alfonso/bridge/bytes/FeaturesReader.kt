@@ -1,18 +1,28 @@
 // Made by rust/phone-mirror from the types that go down. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge.bytes
 
+import io.cortexkit.alfonso.bridge.ApprovalId
 import io.cortexkit.alfonso.bridge.ComputerKey
 import io.cortexkit.alfonso.bridge.FonsoId
 import io.cortexkit.alfonso.bridge.QuestionId
 import io.cortexkit.alfonso.bridge.SavedForm
 import io.cortexkit.alfonso.bridge.connections.Seen as SeenOfConnections
+import io.cortexkit.alfonso.bridge.features.AboutHistory as AboutHistoryOfFeatures
+import io.cortexkit.alfonso.bridge.features.AnswerByline as AnswerBylineOfFeatures
+import io.cortexkit.alfonso.bridge.features.AnswerFact as AnswerFactOfFeatures
+import io.cortexkit.alfonso.bridge.features.AnswerWords as AnswerWordsOfFeatures
+import io.cortexkit.alfonso.bridge.features.ApprovalKeyCard as ApprovalKeyCardOfFeatures
+import io.cortexkit.alfonso.bridge.features.AutomationRefusal as AutomationRefusalOfFeatures
 import io.cortexkit.alfonso.bridge.features.AutomationsPage as AutomationsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.BudgetsPage as BudgetsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.CardNow as CardNowOfFeatures
 import io.cortexkit.alfonso.bridge.features.CardOfMessage as CardOfMessageOfFeatures
 import io.cortexkit.alfonso.bridge.features.CardPage as CardPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.CatalogPage as CatalogPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.CatalogWords as CatalogWordsOfFeatures
+import io.cortexkit.alfonso.bridge.features.ComputerDevicesPage as ComputerDevicesPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ComputerOfPlaces as ComputerOfPlacesOfFeatures
+import io.cortexkit.alfonso.bridge.features.ComputerToPick as ComputerToPickOfFeatures
 import io.cortexkit.alfonso.bridge.features.ConnectionsAt as ConnectionsAtOfFeatures
 import io.cortexkit.alfonso.bridge.features.ConnectionsPage as ConnectionsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ContextOf as ContextOfOfFeatures
@@ -21,18 +31,49 @@ import io.cortexkit.alfonso.bridge.features.ContextPage as ContextPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ContextShown as ContextShownOfFeatures
 import io.cortexkit.alfonso.bridge.features.ContextTab as ContextTabOfFeatures
 import io.cortexkit.alfonso.bridge.features.ContextView as ContextViewOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesAction as DevicesActionOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesBlocked as DevicesBlockedOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesButton as DevicesButtonOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesConfirmation as DevicesConfirmationOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesIcon as DevicesIconOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesLink as DevicesLinkOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesNotSent as DevicesNotSentOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesOffer as DevicesOfferOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesOutcome as DevicesOutcomeOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesPeer as DevicesPeerOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesRefusal as DevicesRefusalOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesRename as DevicesRenameOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesResult as DevicesResultOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesRow as DevicesRowOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesSection as DevicesSectionOfFeatures
+import io.cortexkit.alfonso.bridge.features.DevicesStatus as DevicesStatusOfFeatures
 import io.cortexkit.alfonso.bridge.features.FaceOf as FaceOfOfFeatures
 import io.cortexkit.alfonso.bridge.features.FilePage as FilePageOfFeatures
+import io.cortexkit.alfonso.bridge.features.FolderRowTrouble as FolderRowTroubleOfFeatures
+import io.cortexkit.alfonso.bridge.features.FolderRowWords as FolderRowWordsOfFeatures
+import io.cortexkit.alfonso.bridge.features.FolderSheetWords as FolderSheetWordsOfFeatures
+import io.cortexkit.alfonso.bridge.features.FolderTappedTrouble as FolderTappedTroubleOfFeatures
 import io.cortexkit.alfonso.bridge.features.FoldersPage as FoldersPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.FoldersWords as FoldersWordsOfFeatures
+import io.cortexkit.alfonso.bridge.features.HeldAutomation as HeldAutomationOfFeatures
 import io.cortexkit.alfonso.bridge.features.HireOf as HireOfOfFeatures
 import io.cortexkit.alfonso.bridge.features.HiringAt as HiringAtOfFeatures
 import io.cortexkit.alfonso.bridge.features.HiringPage as HiringPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.HistoryLines as HistoryLinesOfFeatures
 import io.cortexkit.alfonso.bridge.features.HistoryPage as HistoryPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.HistoryQuestionWords as HistoryQuestionWordsOfFeatures
+import io.cortexkit.alfonso.bridge.features.HistoryRowWords as HistoryRowWordsOfFeatures
+import io.cortexkit.alfonso.bridge.features.HistoryTrouble as HistoryTroubleOfFeatures
+import io.cortexkit.alfonso.bridge.features.HistoryWords as HistoryWordsOfFeatures
+import io.cortexkit.alfonso.bridge.features.InFilter as InFilterOfFeatures
 import io.cortexkit.alfonso.bridge.features.JourneyPage as JourneyPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.LastWord as LastWordOfFeatures
 import io.cortexkit.alfonso.bridge.features.Lines as LinesOfFeatures
 import io.cortexkit.alfonso.bridge.features.LinkedServices as LinkedServicesOfFeatures
+import io.cortexkit.alfonso.bridge.features.LookRow as LookRowOfFeatures
+import io.cortexkit.alfonso.bridge.features.LooksPage as LooksPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.MadeOn as MadeOnOfFeatures
+import io.cortexkit.alfonso.bridge.features.MailPlace as MailPlaceOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakeupPage as MakeupPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakeupPreviewPage as MakeupPreviewPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.MakeupRefused as MakeupRefusedOfFeatures
@@ -47,11 +88,13 @@ import io.cortexkit.alfonso.bridge.features.OpenAccount as OpenAccountOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenAnswer as OpenAnswerOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenArtifacts as OpenArtifactsOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenCatalog as OpenCatalogOfFeatures
+import io.cortexkit.alfonso.bridge.features.OpenComputerDevices as OpenComputerDevicesOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenConnection as OpenConnectionOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenContext as OpenContextOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenHiring as OpenHiringOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenHistory as OpenHistoryOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenJourney as OpenJourneyOfFeatures
+import io.cortexkit.alfonso.bridge.features.OpenMail as OpenMailOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenMakeup as OpenMakeupOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenMakeupPreview as OpenMakeupPreviewOfFeatures
 import io.cortexkit.alfonso.bridge.features.OpenNotices as OpenNoticesOfFeatures
@@ -76,11 +119,19 @@ import io.cortexkit.alfonso.bridge.features.PackagePicture as PackagePictureOfFe
 import io.cortexkit.alfonso.bridge.features.Page as PageOfFeatures
 import io.cortexkit.alfonso.bridge.features.PanelPage as PanelPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.Part as PartOfFeatures
-import io.cortexkit.alfonso.bridge.features.PlacesPage as PlacesPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.Picker as PickerOfFeatures
+import io.cortexkit.alfonso.bridge.features.PickerPage as PickerPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.PickerRow as PickerRowOfFeatures
+import io.cortexkit.alfonso.bridge.features.PickerSection as PickerSectionOfFeatures
+import io.cortexkit.alfonso.bridge.features.Picks as PicksOfFeatures
+import io.cortexkit.alfonso.bridge.features.PlaceRows as PlaceRowsOfFeatures
+import io.cortexkit.alfonso.bridge.features.PlaceToMake as PlaceToMakeOfFeatures
+import io.cortexkit.alfonso.bridge.features.PluginTopic as PluginTopicOfFeatures
 import io.cortexkit.alfonso.bridge.features.PreviewState as PreviewStateOfFeatures
 import io.cortexkit.alfonso.bridge.features.ProfilePage as ProfilePageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ProgramsPage as ProgramsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ProjectPage as ProjectPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.ProjectWords as ProjectWordsOfFeatures
 import io.cortexkit.alfonso.bridge.features.ProposalNow as ProposalNowOfFeatures
 import io.cortexkit.alfonso.bridge.features.QuotasComputer as QuotasComputerOfFeatures
 import io.cortexkit.alfonso.bridge.features.QuotasPage as QuotasPageOfFeatures
@@ -89,7 +140,27 @@ import io.cortexkit.alfonso.bridge.features.ReachPage as ReachPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.ReadNow as ReadNowOfFeatures
 import io.cortexkit.alfonso.bridge.features.RecoveryPage as RecoveryPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RefusedMessage as RefusedMessageOfFeatures
+import io.cortexkit.alfonso.bridge.features.RegisterWords as RegisterWordsOfFeatures
+import io.cortexkit.alfonso.bridge.features.RestoreCause as RestoreCauseOfFeatures
+import io.cortexkit.alfonso.bridge.features.RestoreChecklist as RestoreChecklistOfFeatures
+import io.cortexkit.alfonso.bridge.features.RestoreNotice as RestoreNoticeOfFeatures
 import io.cortexkit.alfonso.bridge.features.RestorePage as RestorePageOfFeatures
+import io.cortexkit.alfonso.bridge.features.RestorePart as RestorePartOfFeatures
+import io.cortexkit.alfonso.bridge.features.RestoreProgress as RestoreProgressOfFeatures
+import io.cortexkit.alfonso.bridge.features.RestoreRun as RestoreRunOfFeatures
+import io.cortexkit.alfonso.bridge.features.RestoreTask as RestoreTaskOfFeatures
+import io.cortexkit.alfonso.bridge.features.ReviewAction as ReviewActionOfFeatures
+import io.cortexkit.alfonso.bridge.features.ReviewButton as ReviewButtonOfFeatures
+import io.cortexkit.alfonso.bridge.features.ReviewCard as ReviewCardOfFeatures
+import io.cortexkit.alfonso.bridge.features.ReviewDetail as ReviewDetailOfFeatures
+import io.cortexkit.alfonso.bridge.features.ReviewLink as ReviewLinkOfFeatures
+import io.cortexkit.alfonso.bridge.features.ReviewNotice as ReviewNoticeOfFeatures
+import io.cortexkit.alfonso.bridge.features.ReviewNoticeKind as ReviewNoticeKindOfFeatures
+import io.cortexkit.alfonso.bridge.features.ReviewPage as ReviewPageOfFeatures
+import io.cortexkit.alfonso.bridge.features.ReviewReminder as ReviewReminderOfFeatures
+import io.cortexkit.alfonso.bridge.features.RowExplanation as RowExplanationOfFeatures
+import io.cortexkit.alfonso.bridge.features.RowWords as RowWordsOfFeatures
+import io.cortexkit.alfonso.bridge.features.RunExplanation as RunExplanationOfFeatures
 import io.cortexkit.alfonso.bridge.features.RunPage as RunPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.RunsOn as RunsOnOfFeatures
 import io.cortexkit.alfonso.bridge.features.SecretsFonso as SecretsFonsoOfFeatures
@@ -104,6 +175,7 @@ import io.cortexkit.alfonso.bridge.features.StepsPiece as StepsPieceOfFeatures
 import io.cortexkit.alfonso.bridge.features.Taken as TakenOfFeatures
 import io.cortexkit.alfonso.bridge.features.ThreadsPage as ThreadsPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.UnfinishedFile as UnfinishedFileOfFeatures
+import io.cortexkit.alfonso.bridge.features.VaultHold as VaultHoldOfFeatures
 import io.cortexkit.alfonso.bridge.features.VerifyPage as VerifyPageOfFeatures
 import io.cortexkit.alfonso.bridge.features.Whole as WholeOfFeatures
 import io.cortexkit.alfonso.bridge.features.Whom as WhomOfFeatures
@@ -113,7 +185,10 @@ import io.cortexkit.alfonso.bridge.flat.ComputerName as FlatComputerName
 import io.cortexkit.alfonso.bridge.flat.Face as FlatFace
 import io.cortexkit.alfonso.bridge.flat.Fonso as FlatFonso
 import io.cortexkit.alfonso.bridge.flat.InApprovalNotHere as FlatInApprovalNotHere
+import io.cortexkit.alfonso.bridge.flat.InApprovalwordsAskAgainWords as FlatInApprovalwordsAskAgainWords
+import io.cortexkit.alfonso.bridge.flat.InApprovalwordsVaultHoldWords as FlatInApprovalwordsVaultHoldWords
 import io.cortexkit.alfonso.bridge.flat.InArtifactsPage as FlatInArtifactsPage
+import io.cortexkit.alfonso.bridge.flat.InAutomationsAutomationKey as FlatInAutomationsAutomationKey
 import io.cortexkit.alfonso.bridge.flat.InAutomationsCard as FlatInAutomationsCard
 import io.cortexkit.alfonso.bridge.flat.InAutomationsFacts as FlatInAutomationsFacts
 import io.cortexkit.alfonso.bridge.flat.InAutomationsLine as FlatInAutomationsLine
@@ -125,19 +200,30 @@ import io.cortexkit.alfonso.bridge.flat.InCatalogList as FlatInCatalogList
 import io.cortexkit.alfonso.bridge.flat.InCatalogPackage as FlatInCatalogPackage
 import io.cortexkit.alfonso.bridge.flat.InCatalogPackageId as FlatInCatalogPackageId
 import io.cortexkit.alfonso.bridge.flat.InCatalogView as FlatInCatalogView
+import io.cortexkit.alfonso.bridge.flat.InCausesLeads as FlatInCausesLeads
 import io.cortexkit.alfonso.bridge.flat.InCausesTrouble as FlatInCausesTrouble
+import io.cortexkit.alfonso.bridge.flat.InComputersPage as FlatInComputersPage
 import io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionKey as FlatInConnectionsConnectionKey
 import io.cortexkit.alfonso.bridge.flat.InConnectionsConnectionPage as FlatInConnectionsConnectionPage
 import io.cortexkit.alfonso.bridge.flat.InConnectionsDraftPage as FlatInConnectionsDraftPage
 import io.cortexkit.alfonso.bridge.flat.InConnectionsHistoryPage as FlatInConnectionsHistoryPage
 import io.cortexkit.alfonso.bridge.flat.InConnectionsLinkedService as FlatInConnectionsLinkedService
 import io.cortexkit.alfonso.bridge.flat.InConnectionsListPage as FlatInConnectionsListPage
+import io.cortexkit.alfonso.bridge.flat.InConnectionsOnlyHere as FlatInConnectionsOnlyHere
+import io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSharing as FlatInConnectionsRuleSharing
+import io.cortexkit.alfonso.bridge.flat.InConnectionsRuleSheet as FlatInConnectionsRuleSheet
 import io.cortexkit.alfonso.bridge.flat.InConnectionsToolsPage as FlatInConnectionsToolsPage
 import io.cortexkit.alfonso.bridge.flat.InConnectionsUsePage as FlatInConnectionsUsePage
 import io.cortexkit.alfonso.bridge.flat.InContextFacts as FlatInContextFacts
 import io.cortexkit.alfonso.bridge.flat.InContextPanelFills as FlatInContextPanelFills
 import io.cortexkit.alfonso.bridge.flat.InContextStepRow as FlatInContextStepRow
 import io.cortexkit.alfonso.bridge.flat.InDetailsWorkKey as FlatInDetailsWorkKey
+import io.cortexkit.alfonso.bridge.flat.InFeaturesAnswerByline as FlatInFeaturesAnswerByline
+import io.cortexkit.alfonso.bridge.flat.InFeaturesAnswerBylineVariant as FlatInFeaturesAnswerBylineVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesAnswerFact as FlatInFeaturesAnswerFact
+import io.cortexkit.alfonso.bridge.flat.InFeaturesAnswerWords as FlatInFeaturesAnswerWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesApprovalKeyCard as FlatInFeaturesApprovalKeyCard
+import io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationRefusal as FlatInFeaturesAutomationRefusal
 import io.cortexkit.alfonso.bridge.flat.InFeaturesAutomationsPage as FlatInFeaturesAutomationsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesBudgetsPage as FlatInFeaturesBudgetsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesCardNow as FlatInFeaturesCardNow
@@ -145,7 +231,10 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesCardNowVariant as FlatInFeatur
 import io.cortexkit.alfonso.bridge.flat.InFeaturesCardOfMessage as FlatInFeaturesCardOfMessage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesCardPage as FlatInFeaturesCardPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesCatalogPage as FlatInFeaturesCatalogPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesCatalogWords as FlatInFeaturesCatalogWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesComputerDevicesPage as FlatInFeaturesComputerDevicesPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesComputerOfPlaces as FlatInFeaturesComputerOfPlaces
+import io.cortexkit.alfonso.bridge.flat.InFeaturesComputerToPick as FlatInFeaturesComputerToPick
 import io.cortexkit.alfonso.bridge.flat.InFeaturesConnectionsAt as FlatInFeaturesConnectionsAt
 import io.cortexkit.alfonso.bridge.flat.InFeaturesConnectionsAtVariant as FlatInFeaturesConnectionsAtVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesConnectionsPage as FlatInFeaturesConnectionsPage
@@ -155,18 +244,48 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesContextPage as FlatInFeaturesC
 import io.cortexkit.alfonso.bridge.flat.InFeaturesContextShown as FlatInFeaturesContextShown
 import io.cortexkit.alfonso.bridge.flat.InFeaturesContextShownVariant as FlatInFeaturesContextShownVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesContextTab as FlatInFeaturesContextTab
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesAction as FlatInFeaturesDevicesAction
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesActionVariant as FlatInFeaturesDevicesActionVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesBlocked as FlatInFeaturesDevicesBlocked
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesBlockedVariant as FlatInFeaturesDevicesBlockedVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesButton as FlatInFeaturesDevicesButton
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesConfirmation as FlatInFeaturesDevicesConfirmation
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesLink as FlatInFeaturesDevicesLink
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesOutcome as FlatInFeaturesDevicesOutcome
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesPeer as FlatInFeaturesDevicesPeer
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesRename as FlatInFeaturesDevicesRename
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesResult as FlatInFeaturesDevicesResult
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesResultVariant as FlatInFeaturesDevicesResultVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesRow as FlatInFeaturesDevicesRow
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesSection as FlatInFeaturesDevicesSection
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesStatus as FlatInFeaturesDevicesStatus
+import io.cortexkit.alfonso.bridge.flat.InFeaturesDevicesStatusVariant as FlatInFeaturesDevicesStatusVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesFaceOf as FlatInFeaturesFaceOf
 import io.cortexkit.alfonso.bridge.flat.InFeaturesFilePage as FlatInFeaturesFilePage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesFolderRowTrouble as FlatInFeaturesFolderRowTrouble
+import io.cortexkit.alfonso.bridge.flat.InFeaturesFolderRowWords as FlatInFeaturesFolderRowWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesFolderSheetWords as FlatInFeaturesFolderSheetWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesFolderTappedTrouble as FlatInFeaturesFolderTappedTrouble
 import io.cortexkit.alfonso.bridge.flat.InFeaturesFoldersPage as FlatInFeaturesFoldersPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesFoldersWords as FlatInFeaturesFoldersWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesHeldAutomation as FlatInFeaturesHeldAutomation
 import io.cortexkit.alfonso.bridge.flat.InFeaturesHireOf as FlatInFeaturesHireOf
 import io.cortexkit.alfonso.bridge.flat.InFeaturesHiringAt as FlatInFeaturesHiringAt
 import io.cortexkit.alfonso.bridge.flat.InFeaturesHiringAtVariant as FlatInFeaturesHiringAtVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesHiringPage as FlatInFeaturesHiringPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesHistoryLines as FlatInFeaturesHistoryLines
 import io.cortexkit.alfonso.bridge.flat.InFeaturesHistoryPage as FlatInFeaturesHistoryPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesHistoryQuestionWords as FlatInFeaturesHistoryQuestionWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesHistoryRowWords as FlatInFeaturesHistoryRowWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesHistoryTrouble as FlatInFeaturesHistoryTrouble
+import io.cortexkit.alfonso.bridge.flat.InFeaturesHistoryWords as FlatInFeaturesHistoryWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesInFilter as FlatInFeaturesInFilter
 import io.cortexkit.alfonso.bridge.flat.InFeaturesJourneyPage as FlatInFeaturesJourneyPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesLastWord as FlatInFeaturesLastWord
 import io.cortexkit.alfonso.bridge.flat.InFeaturesLines as FlatInFeaturesLines
 import io.cortexkit.alfonso.bridge.flat.InFeaturesLinkedServices as FlatInFeaturesLinkedServices
+import io.cortexkit.alfonso.bridge.flat.InFeaturesLookRow as FlatInFeaturesLookRow
+import io.cortexkit.alfonso.bridge.flat.InFeaturesLooksPage as FlatInFeaturesLooksPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMadeOn as FlatInFeaturesMadeOn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupPage as FlatInFeaturesMakeupPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesMakeupPreviewPage as FlatInFeaturesMakeupPreviewPage
@@ -182,12 +301,14 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenAccount as FlatInFeaturesO
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenAnswer as FlatInFeaturesOpenAnswer
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenArtifacts as FlatInFeaturesOpenArtifacts
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenCatalog as FlatInFeaturesOpenCatalog
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenComputerDevices as FlatInFeaturesOpenComputerDevices
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenConnection as FlatInFeaturesOpenConnection
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenContext as FlatInFeaturesOpenContext
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHiring as FlatInFeaturesOpenHiring
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHiringVariant as FlatInFeaturesOpenHiringVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenHistory as FlatInFeaturesOpenHistory
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenJourney as FlatInFeaturesOpenJourney
+import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMail as FlatInFeaturesOpenMail
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMakeup as FlatInFeaturesOpenMakeup
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenMakeupPreview as FlatInFeaturesOpenMakeupPreview
 import io.cortexkit.alfonso.bridge.flat.InFeaturesOpenNotices as FlatInFeaturesOpenNotices
@@ -219,10 +340,19 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesPageVariant as FlatInFeaturesP
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPanelPage as FlatInFeaturesPanelPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPart as FlatInFeaturesPart
 import io.cortexkit.alfonso.bridge.flat.InFeaturesPartVariant as FlatInFeaturesPartVariant
-import io.cortexkit.alfonso.bridge.flat.InFeaturesPlacesPage as FlatInFeaturesPlacesPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPickerPage as FlatInFeaturesPickerPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPickerRow as FlatInFeaturesPickerRow
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPickerSection as FlatInFeaturesPickerSection
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPicks as FlatInFeaturesPicks
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPicksVariant as FlatInFeaturesPicksVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceRows as FlatInFeaturesPlaceRows
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMake as FlatInFeaturesPlaceToMake
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPlaceToMakeVariant as FlatInFeaturesPlaceToMakeVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesPluginTopic as FlatInFeaturesPluginTopic
 import io.cortexkit.alfonso.bridge.flat.InFeaturesProfilePage as FlatInFeaturesProfilePage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesProgramsPage as FlatInFeaturesProgramsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesProjectPage as FlatInFeaturesProjectPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesProjectWords as FlatInFeaturesProjectWords
 import io.cortexkit.alfonso.bridge.flat.InFeaturesProposalNow as FlatInFeaturesProposalNow
 import io.cortexkit.alfonso.bridge.flat.InFeaturesProposalNowVariant as FlatInFeaturesProposalNowVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesQuotasComputer as FlatInFeaturesQuotasComputer
@@ -233,7 +363,27 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesReachPage as FlatInFeaturesRea
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPage as FlatInFeaturesRecoveryPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRecoveryPageVariant as FlatInFeaturesRecoveryPageVariant
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRefusedMessage as FlatInFeaturesRefusedMessage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRegisterWords as FlatInFeaturesRegisterWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRegisterWordsVariant as FlatInFeaturesRegisterWordsVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreCause as FlatInFeaturesRestoreCause
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreChecklist as FlatInFeaturesRestoreChecklist
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreNotice as FlatInFeaturesRestoreNotice
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRestorePage as FlatInFeaturesRestorePage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRestorePart as FlatInFeaturesRestorePart
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreProgress as FlatInFeaturesRestoreProgress
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreRun as FlatInFeaturesRestoreRun
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRestoreTask as FlatInFeaturesRestoreTask
+import io.cortexkit.alfonso.bridge.flat.InFeaturesReviewButton as FlatInFeaturesReviewButton
+import io.cortexkit.alfonso.bridge.flat.InFeaturesReviewCard as FlatInFeaturesReviewCard
+import io.cortexkit.alfonso.bridge.flat.InFeaturesReviewDetail as FlatInFeaturesReviewDetail
+import io.cortexkit.alfonso.bridge.flat.InFeaturesReviewDetailVariant as FlatInFeaturesReviewDetailVariant
+import io.cortexkit.alfonso.bridge.flat.InFeaturesReviewLink as FlatInFeaturesReviewLink
+import io.cortexkit.alfonso.bridge.flat.InFeaturesReviewNotice as FlatInFeaturesReviewNotice
+import io.cortexkit.alfonso.bridge.flat.InFeaturesReviewPage as FlatInFeaturesReviewPage
+import io.cortexkit.alfonso.bridge.flat.InFeaturesReviewReminder as FlatInFeaturesReviewReminder
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRowExplanation as FlatInFeaturesRowExplanation
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRowWords as FlatInFeaturesRowWords
+import io.cortexkit.alfonso.bridge.flat.InFeaturesRunExplanation as FlatInFeaturesRunExplanation
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRunPage as FlatInFeaturesRunPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesRunsOn as FlatInFeaturesRunsOn
 import io.cortexkit.alfonso.bridge.flat.InFeaturesSecretsFonso as FlatInFeaturesSecretsFonso
@@ -249,6 +399,7 @@ import io.cortexkit.alfonso.bridge.flat.InFeaturesStepsPiece as FlatInFeaturesSt
 import io.cortexkit.alfonso.bridge.flat.InFeaturesTaken as FlatInFeaturesTaken
 import io.cortexkit.alfonso.bridge.flat.InFeaturesThreadsPage as FlatInFeaturesThreadsPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesUnfinishedFile as FlatInFeaturesUnfinishedFile
+import io.cortexkit.alfonso.bridge.flat.InFeaturesVaultHold as FlatInFeaturesVaultHold
 import io.cortexkit.alfonso.bridge.flat.InFeaturesVerifyPage as FlatInFeaturesVerifyPage
 import io.cortexkit.alfonso.bridge.flat.InFeaturesWhole as FlatInFeaturesWhole
 import io.cortexkit.alfonso.bridge.flat.InFeaturesWholeVariant as FlatInFeaturesWholeVariant
@@ -258,8 +409,8 @@ import io.cortexkit.alfonso.bridge.flat.InFoldersPage as FlatInFoldersPage
 import io.cortexkit.alfonso.bridge.flat.InHiringEnded as FlatInHiringEnded
 import io.cortexkit.alfonso.bridge.flat.InHiringFormPage as FlatInHiringFormPage
 import io.cortexkit.alfonso.bridge.flat.InHiringHirePage as FlatInHiringHirePage
+import io.cortexkit.alfonso.bridge.flat.InHiringInWorkspace as FlatInHiringInWorkspace
 import io.cortexkit.alfonso.bridge.flat.InHiringPersonaPreview as FlatInHiringPersonaPreview
-import io.cortexkit.alfonso.bridge.flat.InHiringPlaceRow as FlatInHiringPlaceRow
 import io.cortexkit.alfonso.bridge.flat.InHistoryAnswer as FlatInHistoryAnswer
 import io.cortexkit.alfonso.bridge.flat.InHistoryPage as FlatInHistoryPage
 import io.cortexkit.alfonso.bridge.flat.InHistoryQuestion as FlatInHistoryQuestion
@@ -268,6 +419,7 @@ import io.cortexkit.alfonso.bridge.flat.InInstallPage as FlatInInstallPage
 import io.cortexkit.alfonso.bridge.flat.InInstallText as FlatInInstallText
 import io.cortexkit.alfonso.bridge.flat.InInstallUnderWay as FlatInInstallUnderWay
 import io.cortexkit.alfonso.bridge.flat.InJourneyPage as FlatInJourneyPage
+import io.cortexkit.alfonso.bridge.flat.InMailMailContent as FlatInMailMailContent
 import io.cortexkit.alfonso.bridge.flat.InMakeupBar as FlatInMakeupBar
 import io.cortexkit.alfonso.bridge.flat.InMakeupFrame as FlatInMakeupFrame
 import io.cortexkit.alfonso.bridge.flat.InMakeupPage as FlatInMakeupPage
@@ -280,6 +432,17 @@ import io.cortexkit.alfonso.bridge.flat.InMembersOpen as FlatInMembersOpen
 import io.cortexkit.alfonso.bridge.flat.InMembersPage as FlatInMembersPage
 import io.cortexkit.alfonso.bridge.flat.InNoticesNoticeKey as FlatInNoticesNoticeKey
 import io.cortexkit.alfonso.bridge.flat.InNoticesPage as FlatInNoticesPage
+import io.cortexkit.alfonso.bridge.flat.InPackagewordsCatalogPackageSays as FlatInPackagewordsCatalogPackageSays
+import io.cortexkit.alfonso.bridge.flat.InPackagewordsCatalogSays as FlatInPackagewordsCatalogSays
+import io.cortexkit.alfonso.bridge.flat.InPackagewordsInstallSays as FlatInPackagewordsInstallSays
+import io.cortexkit.alfonso.bridge.flat.InPackagewordsLine as FlatInPackagewordsLine
+import io.cortexkit.alfonso.bridge.flat.InPackagewordsListSays as FlatInPackagewordsListSays
+import io.cortexkit.alfonso.bridge.flat.InPackagewordsProjectSays as FlatInPackagewordsProjectSays
+import io.cortexkit.alfonso.bridge.flat.InPackagewordsReviewSays as FlatInPackagewordsReviewSays
+import io.cortexkit.alfonso.bridge.flat.InPackagewordsRowSays as FlatInPackagewordsRowSays
+import io.cortexkit.alfonso.bridge.flat.InPackagewordsSheetSays as FlatInPackagewordsSheetSays
+import io.cortexkit.alfonso.bridge.flat.InPackagewordsTextSays as FlatInPackagewordsTextSays
+import io.cortexkit.alfonso.bridge.flat.InPackagewordsUnderWaySays as FlatInPackagewordsUnderWaySays
 import io.cortexkit.alfonso.bridge.flat.InPanelPage as FlatInPanelPage
 import io.cortexkit.alfonso.bridge.flat.InProfileKnown as FlatInProfileKnown
 import io.cortexkit.alfonso.bridge.flat.InProfilePage as FlatInProfilePage
@@ -298,11 +461,12 @@ import io.cortexkit.alfonso.bridge.flat.InReachPage as FlatInReachPage
 import io.cortexkit.alfonso.bridge.flat.InReachServicePage as FlatInReachServicePage
 import io.cortexkit.alfonso.bridge.flat.InRecoveryOpeningPage as FlatInRecoveryOpeningPage
 import io.cortexkit.alfonso.bridge.flat.InRecoveryPage as FlatInRecoveryPage
-import io.cortexkit.alfonso.bridge.flat.InRestoreCard as FlatInRestoreCard
 import io.cortexkit.alfonso.bridge.flat.InRunShown as FlatInRunShown
 import io.cortexkit.alfonso.bridge.flat.InRunStands as FlatInRunStands
 import io.cortexkit.alfonso.bridge.flat.InSecretsPage as FlatInSecretsPage
 import io.cortexkit.alfonso.bridge.flat.InSecretsSheet as FlatInSecretsSheet
+import io.cortexkit.alfonso.bridge.flat.InSentencesSentence as FlatInSentencesSentence
+import io.cortexkit.alfonso.bridge.flat.InSetupMoveExplanation as FlatInSetupMoveExplanation
 import io.cortexkit.alfonso.bridge.flat.InSetupPage as FlatInSetupPage
 import io.cortexkit.alfonso.bridge.flat.InSetupZone as FlatInSetupZone
 import io.cortexkit.alfonso.bridge.flat.InShellsCommands as FlatInShellsCommands
@@ -323,8 +487,11 @@ import io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInApprovalNotHere as
 import io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInInstallAsked as FlatPairOfComputerKeyAndInInstallAsked
 import io.cortexkit.alfonso.bridge.flat.PairOfComputerKeyAndInProgramsProgram as FlatPairOfComputerKeyAndInProgramsProgram
 import io.cortexkit.alfonso.bridge.flat.PairOfFonsoIdAndFace as FlatPairOfFonsoIdAndFace
+import io.cortexkit.alfonso.bridge.flat.PairOfFonsoIdAndInSentencesSentence as FlatPairOfFonsoIdAndInSentencesSentence
+import io.cortexkit.alfonso.bridge.flat.PairOfInHistoryWhoseAndInSentencesSentence as FlatPairOfInHistoryWhoseAndInSentencesSentence
 import io.cortexkit.alfonso.bridge.flat.PersonaInfo as FlatPersonaInfo
 import io.cortexkit.alfonso.bridge.flat.Reach as FlatReach
+import io.cortexkit.alfonso.bridge.folders.RowKey as RowKeyOfFolders
 import io.cortexkit.alfonso.bridge.programs.CardId as CardIdOfPrograms
 
 /**
@@ -332,11 +499,37 @@ import io.cortexkit.alfonso.bridge.programs.CardId as CardIdOfPrograms
  * only one thread may use it. Only a type that can hold itself gets a new one each time.
  */
 internal class FeaturesReader(private val all: DownReader) {
+    private val inFeaturesAnswerBylineWordsSentence = FlatInSentencesSentence()
+    private val inFeaturesAnswerFactLabel = FlatInSentencesSentence()
+    private val inFeaturesAnswerFactValue = FlatInSentencesSentence()
+    private val inFeaturesAnswerWordsAllowedHeading = FlatInSentencesSentence()
+    private val inFeaturesAnswerWordsAnswer = FlatInSentencesSentence()
+    private val inFeaturesAnswerWordsByline = FlatInFeaturesAnswerByline()
+    private val inFeaturesAnswerWordsFrom = FlatInFeaturesAnswerFact()
+    private val inFeaturesAnswerWordsHeading = FlatInSentencesSentence()
+    private val inFeaturesAnswerWordsMoment = FlatInSentencesSentence()
+    private val inFeaturesAnswerWordsNotes = FlatInSentencesSentence()
+    private val inFeaturesAnswerWordsPage = FlatInSentencesSentence()
+    private val inFeaturesAnswerWordsPermissions = FlatInSentencesSentence()
+    private val inFeaturesAnswerWordsRefusedHeading = FlatInSentencesSentence()
+    private val inFeaturesAnswerWordsTitle = FlatInSentencesSentence()
+    private val inFeaturesAnswerWordsVerified = FlatInFeaturesAnswerFact()
+    private val inFeaturesApprovalKeyCardWords = FlatInApprovalwordsAskAgainWords()
+    private val inFeaturesAutomationRefusalKey = FlatInAutomationsAutomationKey()
+    private val inFeaturesAutomationRefusalTrouble = FlatInCausesTrouble()
+    private val inFeaturesAutomationsPageChangeExplanations = FlatInFeaturesAutomationRefusal()
+    private val inFeaturesAutomationsPageDetailsExplanation = FlatInCausesTrouble()
     private val inFeaturesAutomationsPageFacts = FlatInAutomationsFacts()
     private val inFeaturesAutomationsPageFonsos = FlatFonso()
+    private val inFeaturesAutomationsPageHeld = FlatInFeaturesHeldAutomation()
     private val inFeaturesAutomationsPageLines = FlatInAutomationsLine()
+    private val inFeaturesAutomationsPageReviews = FlatInFeaturesReviewPage()
+    private val inFeaturesAutomationsPageRowExplanations = FlatInFeaturesRowExplanation()
+    private val inFeaturesAutomationsPageRunExplanations = FlatInFeaturesRunExplanation()
     private val inFeaturesAutomationsPageSheet = FlatInAutomationsSheet()
+    private val inFeaturesAutomationsPageStandingExplanation = FlatInCausesTrouble()
     private val inFeaturesAutomationsPageView = FlatInAutomationsView()
+    private val inFeaturesAutomationsPageWorkspaces = FlatInFeaturesInFilter()
     private val inFeaturesBudgetsPageCheck = FlatInBudgetsCheckPage()
     private val inFeaturesBudgetsPageComputers = FlatPairOfComputerKeyAndComputerName()
     private val inFeaturesBudgetsPageFaces = FlatPairOfFonsoIdAndFace()
@@ -352,17 +545,41 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesCatalogPagePictures = FlatInFeaturesPackagePicture()
     private val inFeaturesCatalogPageSheet = FlatInInstallPage()
     private val inFeaturesCatalogPageText = FlatInInstallText()
+    private val inFeaturesCatalogPageWords = FlatInFeaturesCatalogWords()
+    private val inFeaturesCatalogWordsFilters = FlatInSentencesSentence()
+    private val inFeaturesCatalogWordsInstall = FlatInPackagewordsInstallSays()
+    private val inFeaturesCatalogWordsList = FlatInPackagewordsCatalogSays()
+    private val inFeaturesCatalogWordsMissing = FlatInSentencesSentence()
+    private val inFeaturesCatalogWordsPackageIt = FlatInPackagewordsCatalogPackageSays()
+    private val inFeaturesCatalogWordsReview = FlatInPackagewordsReviewSays()
+    private val inFeaturesCatalogWordsRows = FlatInFeaturesRowWords()
+    private val inFeaturesCatalogWordsText = FlatInPackagewordsTextSays()
+    private val inFeaturesCatalogWordsTopics = FlatInFeaturesPluginTopic()
+    private val inFeaturesCatalogWordsUnderWay = FlatInPackagewordsUnderWaySays()
+    private val inFeaturesComputerDevicesPageApprovalKey = FlatInFeaturesApprovalKeyCard()
+    private val inFeaturesComputerDevicesPageConfirmation = FlatInFeaturesDevicesConfirmation()
+    private val inFeaturesComputerDevicesPageOutcome = FlatInFeaturesDevicesOutcome()
+    private val inFeaturesComputerDevicesPageSection = FlatInFeaturesDevicesSection()
+    private val inFeaturesComputerDevicesPageStatus = FlatInFeaturesDevicesStatus()
     private val inFeaturesComputerOfPlacesName = FlatComputerName()
+    private val inFeaturesComputerToPickName = FlatComputerName()
     private val inFeaturesConnectionsAtHistoryOpenConnection = FlatInFeaturesOpenConnection()
     private val inFeaturesConnectionsAtOneOpenConnection = FlatInFeaturesOpenConnection()
     private val inFeaturesConnectionsAtToolsOpenConnection = FlatInFeaturesOpenConnection()
     private val inFeaturesConnectionsPageAt = FlatInFeaturesConnectionsAt()
+    private val inFeaturesConnectionsPageCannotSign = FlatInApprovalNotHere()
+    private val inFeaturesConnectionsPageChangeExplanation = FlatInCausesTrouble()
     private val inFeaturesConnectionsPageDraft = FlatInConnectionsDraftPage()
+    private val inFeaturesConnectionsPageDraftExplanation = FlatInCausesTrouble()
     private val inFeaturesConnectionsPageFaces = FlatInFeaturesFaceOf()
     private val inFeaturesConnectionsPageHistory = FlatInConnectionsHistoryPage()
     private val inFeaturesConnectionsPageList = FlatInConnectionsListPage()
     private val inFeaturesConnectionsPageOne = FlatInConnectionsConnectionPage()
     private val inFeaturesConnectionsPageOneUse = FlatInConnectionsUsePage()
+    private val inFeaturesConnectionsPageOnlyHere = FlatInConnectionsOnlyHere()
+    private val inFeaturesConnectionsPageProblemExplanation = FlatInCausesTrouble()
+    private val inFeaturesConnectionsPageRuleSheet = FlatInConnectionsRuleSheet()
+    private val inFeaturesConnectionsPageSharing = FlatInConnectionsRuleSharing()
     private val inFeaturesConnectionsPageTools = FlatInConnectionsToolsPage()
     private val inFeaturesContextOfFace = FlatFace()
     private val inFeaturesContextOnName = FlatComputerName()
@@ -374,33 +591,128 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesContextShownTabContextTab = FlatInFeaturesContextTab()
     private val inFeaturesContextTabFacts = FlatInContextFacts()
     private val inFeaturesContextTabSteps = FlatInFeaturesStepsPiece()
+    private val inFeaturesContextTabSummaryTrouble = FlatInCausesTrouble()
+    private val inFeaturesDevicesActionIntroduceLeft = FlatInFeaturesDevicesPeer()
+    private val inFeaturesDevicesActionIntroduceRight = FlatInFeaturesDevicesPeer()
+    private val inFeaturesDevicesActionUnpairTarget = FlatInFeaturesDevicesPeer()
+    private val inFeaturesDevicesButtonLabel = FlatInSentencesSentence()
+    private val inFeaturesDevicesConfirmationComputer = FlatInFeaturesDevicesPeer()
+    private val inFeaturesDevicesConfirmationNo = FlatInSentencesSentence()
+    private val inFeaturesDevicesConfirmationTarget = FlatInFeaturesDevicesPeer()
+    private val inFeaturesDevicesConfirmationTexts = FlatInSentencesSentence()
+    private val inFeaturesDevicesConfirmationTitle = FlatInSentencesSentence()
+    private val inFeaturesDevicesConfirmationYes = FlatInSentencesSentence()
+    private val inFeaturesDevicesLinkBlocked = FlatInFeaturesDevicesBlocked()
+    private val inFeaturesDevicesLinkButton = FlatInFeaturesDevicesButton()
+    private val inFeaturesDevicesLinkText = FlatInSentencesSentence()
+    private val inFeaturesDevicesLinkWhy = FlatInSentencesSentence()
+    private val inFeaturesDevicesOutcomeAction = FlatInFeaturesDevicesAction()
+    private val inFeaturesDevicesOutcomeComputer = FlatInFeaturesDevicesPeer()
+    private val inFeaturesDevicesOutcomeResult = FlatInFeaturesDevicesResult()
+    private val inFeaturesDevicesOutcomeText = FlatInSentencesSentence()
+    private val inFeaturesDevicesRenameAsk = FlatInSentencesSentence()
+    private val inFeaturesDevicesRenameBlocked = FlatInFeaturesDevicesBlocked()
+    private val inFeaturesDevicesRenameButton = FlatInFeaturesDevicesButton()
+    private val inFeaturesDevicesRenameCancel = FlatInSentencesSentence()
+    private val inFeaturesDevicesRenameLabel = FlatInSentencesSentence()
+    private val inFeaturesDevicesRenameMain = FlatInSentencesSentence()
+    private val inFeaturesDevicesRenameNoName = FlatInSentencesSentence()
+    private val inFeaturesDevicesRenameSave = FlatInSentencesSentence()
+    private val inFeaturesDevicesRenameText = FlatInSentencesSentence()
+    private val inFeaturesDevicesRenameWhy = FlatInSentencesSentence()
+    private val inFeaturesDevicesRowBlocked = FlatInFeaturesDevicesBlocked()
+    private val inFeaturesDevicesRowButton = FlatInFeaturesDevicesButton()
+    private val inFeaturesDevicesRowDetails = FlatInSentencesSentence()
+    private val inFeaturesDevicesRowName = FlatInSentencesSentence()
+    private val inFeaturesDevicesRowWhy = FlatInSentencesSentence()
+    private val inFeaturesDevicesSectionLines = FlatInSentencesSentence()
+    private val inFeaturesDevicesSectionLinks = FlatInFeaturesDevicesLink()
+    private val inFeaturesDevicesSectionRename = FlatInFeaturesDevicesRename()
+    private val inFeaturesDevicesSectionRows = FlatInFeaturesDevicesRow()
+    private val inFeaturesDevicesSectionTitle = FlatInSentencesSentence()
+    private val inFeaturesDevicesStatusWaitingDevicesBlocked = FlatInFeaturesDevicesBlocked()
     private val inFeaturesFaceOfFace = FlatFace()
     private val inFeaturesFilePageOpening = FlatInRecoveryOpeningPage()
     private val inFeaturesFilePageUnfinished = FlatInFeaturesUnfinishedFile()
+    private val inFeaturesFolderRowTroubleTrouble = FlatInCausesTrouble()
+    private val inFeaturesFolderRowWordsState = FlatInSentencesSentence()
+    private val inFeaturesFolderRowWordsWhy = FlatInSentencesSentence()
+    private val inFeaturesFolderSheetWordsApprove = FlatInSentencesSentence()
+    private val inFeaturesFolderSheetWordsStatus = FlatInSentencesSentence()
+    private val inFeaturesFolderSheetWordsTitle = FlatInSentencesSentence()
+    private val inFeaturesFolderSheetWordsWarning = FlatInSentencesSentence()
+    private val inFeaturesFolderTappedTroubleTrouble = FlatInCausesTrouble()
     private val inFeaturesFoldersPageIts = FlatInFoldersPage()
     private val inFeaturesFoldersPageOn = FlatComputerName()
+    private val inFeaturesFoldersPageRowTroubles = FlatInFeaturesFolderRowTrouble()
+    private val inFeaturesFoldersPageTappedTroubles = FlatInFeaturesFolderTappedTrouble()
+    private val inFeaturesFoldersPageTrouble = FlatInCausesTrouble()
+    private val inFeaturesFoldersPageWords = FlatInFeaturesFoldersWords()
+    private val inFeaturesFoldersWordsNotes = FlatInSentencesSentence()
+    private val inFeaturesFoldersWordsProjects = FlatInSentencesSentence()
+    private val inFeaturesFoldersWordsRetry = FlatInSentencesSentence()
+    private val inFeaturesFoldersWordsRows = FlatInFeaturesFolderRowWords()
+    private val inFeaturesFoldersWordsSheet = FlatInFeaturesFolderSheetWords()
+    private val inFeaturesFoldersWordsTapped = FlatInSentencesSentence()
+    private val inFeaturesFoldersWordsTitle = FlatInSentencesSentence()
+    private val inFeaturesFoldersWordsWarning = FlatInSentencesSentence()
+    private val inFeaturesFoldersWordsWorkspaces = FlatInSentencesSentence()
+    private val inFeaturesHeldAutomationCauses = FlatInCausesTrouble()
+    private val inFeaturesHeldAutomationKey = FlatInAutomationsAutomationKey()
+    private val inFeaturesHeldAutomationLabel = FlatInSentencesSentence()
     private val inFeaturesHireOfOn = FlatComputerName()
     private val inFeaturesHireOfPage = FlatInHiringHirePage()
     private val inFeaturesHiringAtFormCreature = FlatFace()
     private val inFeaturesHiringAtFormForm = FlatInHiringFormPage()
+    private val inFeaturesHiringAtFormLooks = FlatInFeaturesLooksPage()
     private val inFeaturesHiringAtFormModelsTrouble = FlatInCausesTrouble()
-    private val inFeaturesHiringAtHireHire = FlatInFeaturesHireOf()
-    private val inFeaturesHiringAtPlacesPlacesPage = FlatInFeaturesPlacesPage()
+    private val inFeaturesHiringAtFormPicker = FlatInFeaturesPickerPage()
+    private val inFeaturesHiringAtFormPlace = FlatInFeaturesPlaceRows()
     private val inFeaturesHiringAtProposalProposal = FlatInFeaturesProposalNow()
     private val inFeaturesHiringPageAt = FlatInFeaturesHiringAt()
     private val inFeaturesHiringPageFaces = FlatInFeaturesFaceOf()
     private val inFeaturesHiringPageHires = FlatInFeaturesHireOf()
     private val inFeaturesHiringPageRefused = FlatInCausesTrouble()
+    private val inFeaturesHistoryLinesText = FlatInSentencesSentence()
+    private val inFeaturesHistoryLinesTitle = FlatInSentencesSentence()
     private val inFeaturesHistoryPageAnswer = FlatInFeaturesOpenAnswer()
     private val inFeaturesHistoryPageFaces = FlatInFeaturesFaceOf()
     private val inFeaturesHistoryPageIts = FlatInHistoryPage()
     private val inFeaturesHistoryPageQuestion = FlatInHistoryQuestion()
-    private val inFeaturesHistoryPageTroubles = FlatCauseOn()
+    private val inFeaturesHistoryPageTroubles = FlatInFeaturesHistoryTrouble()
+    private val inFeaturesHistoryPageWords = FlatInFeaturesHistoryWords()
+    private val inFeaturesHistoryQuestionWordsButton = FlatInSentencesSentence()
+    private val inFeaturesHistoryQuestionWordsParagraphs = FlatInSentencesSentence()
+    private val inFeaturesHistoryQuestionWordsTitle = FlatInSentencesSentence()
+    private val inFeaturesHistoryRowWordsAnswer = FlatInSentencesSentence()
+    private val inFeaturesHistoryRowWordsAsker = FlatInFeaturesAnswerByline()
+    private val inFeaturesHistoryRowWordsBy = FlatInSentencesSentence()
+    private val inFeaturesHistoryRowWordsTitle = FlatInSentencesSentence()
+    private val inFeaturesHistoryTroubleTrouble = FlatInCausesTrouble()
+    private val inFeaturesHistoryWordsAllFonsos = FlatInSentencesSentence()
+    private val inFeaturesHistoryWordsAnsweredBy = FlatInSentencesSentence()
+    private val inFeaturesHistoryWordsBy = FlatPairOfInHistoryWhoseAndInSentencesSentence()
+    private val inFeaturesHistoryWordsDelete = FlatInSentencesSentence()
+    private val inFeaturesHistoryWordsDeletions = FlatInFeaturesHistoryLines()
+    private val inFeaturesHistoryWordsEmpty = FlatInSentencesSentence()
+    private val inFeaturesHistoryWordsFonso = FlatInSentencesSentence()
+    private val inFeaturesHistoryWordsFonsos = FlatInSentencesSentence()
+    private val inFeaturesHistoryWordsNotes = FlatInFeaturesHistoryLines()
+    private val inFeaturesHistoryWordsOlder = FlatInSentencesSentence()
+    private val inFeaturesHistoryWordsPull = FlatInSentencesSentence()
+    private val inFeaturesHistoryWordsQuestion = FlatInFeaturesHistoryQuestionWords()
+    private val inFeaturesHistoryWordsRows = FlatInFeaturesHistoryRowWords()
+    private val inFeaturesHistoryWordsShowAll = FlatInSentencesSentence()
+    private val inFeaturesHistoryWordsTitle = FlatInSentencesSentence()
     private val inFeaturesJourneyPageIts = FlatInJourneyPage()
+    private val inFeaturesJourneyPageStoppedExplanation = FlatInCausesTrouble()
     private val inFeaturesLastWordComputer = FlatComputerName()
     private val inFeaturesLinesLines = FlatInShellsStepLines()
     private val inFeaturesLinesPart = FlatInFeaturesPart()
     private val inFeaturesLinkedServicesRows = FlatInConnectionsLinkedService()
+    private val inFeaturesLookRowCreature = FlatFace()
+    private val inFeaturesLooksPageCreature = FlatFace()
+    private val inFeaturesLooksPageKinds = FlatInFeaturesLookRow()
     private val inFeaturesMadeOnName = FlatComputerName()
     private val inFeaturesMadeOnReach = FlatReach()
     private val inFeaturesMakeupPageBar = FlatInMakeupBar()
@@ -422,6 +734,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesMakeupPreviewPageRows = FlatInMakeupPage()
     private val inFeaturesMakeupRefusedAt = FlatInMakeupRefusedAt()
     private val inFeaturesMakeupRefusedTrouble = FlatInCausesTrouble()
+    private val inFeaturesMakingNowExplanation = FlatInCausesTrouble()
     private val inFeaturesMakingNowPage = FlatInRecoveryPage()
     private val inFeaturesMakingNowRemedy = FlatComputerName()
     private val inFeaturesMembersComputerName = FlatComputerName()
@@ -438,18 +751,21 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesOpenAccountPage = FlatInQuotasAccountPage()
     private val inFeaturesOpenAnswerFace = FlatFace()
     private val inFeaturesOpenAnswerIts = FlatInHistoryAnswer()
+    private val inFeaturesOpenAnswerWords = FlatInFeaturesAnswerWords()
     private val inFeaturesOpenArtifactsOpenArtifacts = FlatInFeaturesOpenArtifacts()
     private val inFeaturesOpenAutomationsView = FlatInAutomationsView()
     private val inFeaturesOpenCatalogOpenCatalog = FlatInFeaturesOpenCatalog()
     private val inFeaturesOpenCatalogPackageIt = FlatInCatalogPackageId()
     private val inFeaturesOpenCatalogSheet = FlatInInstallAsked()
     private val inFeaturesOpenCatalogView = FlatInCatalogView()
+    private val inFeaturesOpenComputerDevicesOpenComputerDevices = FlatInFeaturesOpenComputerDevices()
     private val inFeaturesOpenConnectionKey = FlatInConnectionsConnectionKey()
     private val inFeaturesOpenConnectionsConnectionsAt = FlatInFeaturesConnectionsAt()
     private val inFeaturesOpenContextOpenContext = FlatInFeaturesOpenContext()
     private val inFeaturesOpenHiringOpenHiring = FlatInFeaturesOpenHiring()
     private val inFeaturesOpenHistoryOpenHistory = FlatInFeaturesOpenHistory()
     private val inFeaturesOpenJourneyOpenJourney = FlatInFeaturesOpenJourney()
+    private val inFeaturesOpenMailOpenMail = FlatInFeaturesOpenMail()
     private val inFeaturesOpenMakeupOpenMakeup = FlatInFeaturesOpenMakeup()
     private val inFeaturesOpenMakeupPreviewOpenMakeupPreview = FlatInFeaturesOpenMakeupPreview()
     private val inFeaturesOpenMakeupPreviewPersona = FlatInHiringPersonaPreview()
@@ -485,16 +801,19 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesPackagePageIts = FlatInCatalogPackage()
     private val inFeaturesPackagePageReview = FlatInInstallAsked()
     private val inFeaturesPackagePageUnderWay = FlatInInstallUnderWay()
+    private val inFeaturesPageAllComputersAllComputersPage = FlatInComputersPage()
     private val inFeaturesPageArtifactsPage = FlatInArtifactsPage()
     private val inFeaturesPageAutomationsAutomationsPage = FlatInFeaturesAutomationsPage()
     private val inFeaturesPageBudgetsBudgetsPage = FlatInFeaturesBudgetsPage()
     private val inFeaturesPageCatalogCatalogPage = FlatInFeaturesCatalogPage()
+    private val inFeaturesPageComputerDevicesComputerDevicesPage = FlatInFeaturesComputerDevicesPage()
     private val inFeaturesPageConnectionsConnectionsPage = FlatInFeaturesConnectionsPage()
     private val inFeaturesPageContextContextPage = FlatInFeaturesContextPage()
     private val inFeaturesPageFoldersFoldersPage = FlatInFeaturesFoldersPage()
     private val inFeaturesPageHiringHiringPage = FlatInFeaturesHiringPage()
     private val inFeaturesPageHistoryHistoryPage = FlatInFeaturesHistoryPage()
     private val inFeaturesPageJourneyJourneyPage = FlatInFeaturesJourneyPage()
+    private val inFeaturesPageMailMailPage = FlatInMailMailContent()
     private val inFeaturesPageMakeupMakeupPage = FlatInFeaturesMakeupPage()
     private val inFeaturesPageMakeupPreviewMakeupPreviewPage = FlatInFeaturesMakeupPreviewPage()
     private val inFeaturesPageMembersMembersPage = FlatInFeaturesMembersPage()
@@ -519,8 +838,24 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesPanelPageIts = FlatInPanelPage()
     private val inFeaturesPanelPageOn = FlatComputerName()
     private val inFeaturesPanelPageTrouble = FlatInCausesTrouble()
-    private val inFeaturesPlacesPageComputers = FlatInFeaturesComputerOfPlaces()
-    private val inFeaturesPlacesPageRows = FlatInHiringPlaceRow()
+    private val inFeaturesPickerPageComputers = FlatInFeaturesComputerOfPlaces()
+    private val inFeaturesPickerPageHint = FlatInSentencesSentence()
+    private val inFeaturesPickerPageLine = FlatInSentencesSentence()
+    private val inFeaturesPickerPageSections = FlatInFeaturesPickerSection()
+    private val inFeaturesPickerRowDetail = FlatInSentencesSentence()
+    private val inFeaturesPickerRowPicks = FlatInFeaturesPicks()
+    private val inFeaturesPickerRowTitle = FlatInSentencesSentence()
+    private val inFeaturesPickerSectionRows = FlatInFeaturesPickerRow()
+    private val inFeaturesPickerSectionTitle = FlatInSentencesSentence()
+    private val inFeaturesPicksMakeValue = FlatInFeaturesPlaceToMake()
+    private val inFeaturesPlaceRowsComputers = FlatInFeaturesComputerToPick()
+    private val inFeaturesPlaceRowsNewProject = FlatInSentencesSentence()
+    private val inFeaturesPlaceRowsNewWorkspace = FlatInSentencesSentence()
+    private val inFeaturesPlaceRowsProjectNote = FlatInSentencesSentence()
+    private val inFeaturesPlaceRowsRegister = FlatInFeaturesRegisterWords()
+    private val inFeaturesPlaceRowsWorkspace = FlatInHiringInWorkspace()
+    private val inFeaturesPluginTopicExamples = FlatInPackagewordsLine()
+    private val inFeaturesPluginTopicLabel = FlatInSentencesSentence()
     private val inFeaturesProfilePageIts = FlatInProfilePage()
     private val inFeaturesProfilePageKnown = FlatInProfileKnown()
     private val inFeaturesProgramsPageCards = FlatInFeaturesCardOfMessage()
@@ -529,6 +864,12 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesProgramsPageSignIns = FlatInFeaturesNeedsOfSignIn()
     private val inFeaturesProjectPageFonsos = FlatFonso()
     private val inFeaturesProjectPagePage = FlatInProjectPage()
+    private val inFeaturesProjectPageWords = FlatInFeaturesProjectWords()
+    private val inFeaturesProjectWordsKinds = FlatInPackagewordsListSays()
+    private val inFeaturesProjectWordsPacks = FlatInPackagewordsListSays()
+    private val inFeaturesProjectWordsPage = FlatInPackagewordsProjectSays()
+    private val inFeaturesProjectWordsRoles = FlatPairOfFonsoIdAndInSentencesSentence()
+    private val inFeaturesProjectWordsSheet = FlatInPackagewordsSheetSays()
     private val inFeaturesProposalNowOverEnded = FlatInHiringEnded()
     private val inFeaturesQuotasComputerName = FlatComputerName()
     private val inFeaturesQuotasPageComputers = FlatInFeaturesQuotasComputer()
@@ -542,8 +883,68 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesRecoveryPageCardCardPage = FlatInFeaturesCardPage()
     private val inFeaturesRecoveryPageFileFilePage = FlatInFeaturesFilePage()
     private val inFeaturesRefusedMessageProgram = FlatInProgramsProgram()
-    private val inFeaturesRestorePageCard = FlatInRestoreCard()
-    private val inFeaturesRestorePageTrouble = FlatInCausesTrouble()
+    private val inFeaturesRegisterWordsAtProjectSentence = FlatInSentencesSentence()
+    private val inFeaturesRegisterWordsAtWorkspaceSentence = FlatInSentencesSentence()
+    private val inFeaturesRegisterWordsMadeSentence = FlatInSentencesSentence()
+    private val inFeaturesRegisterWordsMakingSentence = FlatInSentencesSentence()
+    private val inFeaturesRegisterWordsNotVerifiedSentence = FlatInSentencesSentence()
+    private val inFeaturesRegisterWordsRefusedTrouble = FlatInCausesTrouble()
+    private val inFeaturesRegisterWordsTryAgainSentence = FlatInSentencesSentence()
+    private val inFeaturesRestoreCauseAdvice = FlatInSentencesSentence()
+    private val inFeaturesRestoreCauseStep = FlatInCausesLeads()
+    private val inFeaturesRestoreCauseText = FlatInSentencesSentence()
+    private val inFeaturesRestoreChecklistHeading = FlatInSentencesSentence()
+    private val inFeaturesRestoreChecklistRows = FlatInFeaturesRestoreTask()
+    private val inFeaturesRestoreNoticeCauses = FlatInFeaturesRestoreCause()
+    private val inFeaturesRestoreNoticeText = FlatInSentencesSentence()
+    private val inFeaturesRestorePageChecklist = FlatInFeaturesRestoreChecklist()
+    private val inFeaturesRestorePageNotice = FlatInFeaturesRestoreNotice()
+    private val inFeaturesRestorePageRun = FlatInFeaturesRestoreRun()
+    private val inFeaturesRestorePartCauses = FlatInFeaturesRestoreCause()
+    private val inFeaturesRestorePartName = FlatInSentencesSentence()
+    private val inFeaturesRestorePartProgress = FlatInFeaturesRestoreProgress()
+    private val inFeaturesRestorePartState = FlatInSentencesSentence()
+    private val inFeaturesRestoreProgressText = FlatInSentencesSentence()
+    private val inFeaturesRestoreRunCauses = FlatInFeaturesRestoreCause()
+    private val inFeaturesRestoreRunChats = FlatInSentencesSentence()
+    private val inFeaturesRestoreRunContinuation = FlatInSentencesSentence()
+    private val inFeaturesRestoreRunHeading = FlatInSentencesSentence()
+    private val inFeaturesRestoreRunLostRemoved = FlatInSentencesSentence()
+    private val inFeaturesRestoreRunParts = FlatInFeaturesRestorePart()
+    private val inFeaturesRestoreRunPhase = FlatInSentencesSentence()
+    private val inFeaturesRestoreRunProgress = FlatInFeaturesRestoreProgress()
+    private val inFeaturesRestoreRunUnchanged = FlatInSentencesSentence()
+    private val inFeaturesRestoreTaskCauses = FlatInFeaturesRestoreCause()
+    private val inFeaturesReviewButtonLabel = FlatInSentencesSentence()
+    private val inFeaturesReviewCardAdvice = FlatInSentencesSentence()
+    private val inFeaturesReviewCardButtons = FlatInFeaturesReviewButton()
+    private val inFeaturesReviewCardCanGoOn = FlatInFeaturesReviewLink()
+    private val inFeaturesReviewCardDetail = FlatInFeaturesReviewDetail()
+    private val inFeaturesReviewCardHeading = FlatInSentencesSentence()
+    private val inFeaturesReviewCardIntro = FlatInSentencesSentence()
+    private val inFeaturesReviewCardReminders = FlatInFeaturesReviewLink()
+    private val inFeaturesReviewDetailCanGoOnIncomplete = FlatInSentencesSentence()
+    private val inFeaturesReviewDetailCanGoOnIntro = FlatInSentencesSentence()
+    private val inFeaturesReviewDetailCanGoOnRows = FlatInAutomationsCard()
+    private val inFeaturesReviewDetailCanGoOnTitle = FlatInSentencesSentence()
+    private val inFeaturesReviewDetailRemindersIncomplete = FlatInSentencesSentence()
+    private val inFeaturesReviewDetailRemindersIntro = FlatInSentencesSentence()
+    private val inFeaturesReviewDetailRemindersRemindersRows = FlatInFeaturesReviewReminder()
+    private val inFeaturesReviewDetailRemindersTitle = FlatInSentencesSentence()
+    private val inFeaturesReviewLinkLabel = FlatInSentencesSentence()
+    private val inFeaturesReviewNoticeCauses = FlatInCausesTrouble()
+    private val inFeaturesReviewNoticeCheckAgain = FlatInSentencesSentence()
+    private val inFeaturesReviewNoticeText = FlatInSentencesSentence()
+    private val inFeaturesReviewPageCard = FlatInFeaturesReviewCard()
+    private val inFeaturesReviewPageNotice = FlatInFeaturesReviewNotice()
+    private val inFeaturesReviewReminderHeading = FlatInSentencesSentence()
+    private val inFeaturesReviewReminderOutcome = FlatInSentencesSentence()
+    private val inFeaturesReviewReminderText = FlatInSentencesSentence()
+    private val inFeaturesRowExplanationKey = FlatInAutomationsAutomationKey()
+    private val inFeaturesRowExplanationTrouble = FlatInCausesTrouble()
+    private val inFeaturesRowWordsInUse = FlatInPackagewordsRowSays()
+    private val inFeaturesRowWordsRow = FlatInPackagewordsRowSays()
+    private val inFeaturesRunExplanationTrouble = FlatInCausesTrouble()
     private val inFeaturesRunPageBy = FlatInFeaturesStartedBy()
     private val inFeaturesRunPageComputer = FlatInFeaturesRunsOn()
     private val inFeaturesRunPageShown = FlatInRunShown()
@@ -558,6 +959,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesSecretsPageList = FlatInSecretsPage()
     private val inFeaturesSecretsPageSavedPrograms = FlatInProgramsLine()
     private val inFeaturesSecretsPageSheet = FlatInSecretsSheet()
+    private val inFeaturesSecretsPageVaultHolds = FlatInFeaturesVaultHold()
     private val inFeaturesSetupPageFace = FlatFace()
     private val inFeaturesSetupPageFaces = FlatInFeaturesFaceOf()
     private val inFeaturesSetupPageIts = FlatInSetupPage()
@@ -565,6 +967,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesSetupPageModelsTrouble = FlatInCausesTrouble()
     private val inFeaturesSetupPageOn = FlatComputerName()
     private val inFeaturesSetupPageRefused = FlatInFeaturesSetupRefused()
+    private val inFeaturesSetupPageStoppedExplanation = FlatInSetupMoveExplanation()
     private val inFeaturesSetupRefusedTrouble = FlatInCausesTrouble()
     private val inFeaturesShellsPageComputer = FlatComputerName()
     private val inFeaturesShellsPageLines = FlatInFeaturesLines()
@@ -583,6 +986,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesSignInsPageRow = FlatInSigninsRow()
     private val inFeaturesSignInsPageSheet = FlatInSigninsSheet()
     private val inFeaturesSignInsPageTroubles = FlatCauseOn()
+    private val inFeaturesSignInsPageVaultHolds = FlatInFeaturesVaultHold()
     private val inFeaturesStartedByFace = FlatFace()
     private val inFeaturesStepsPieceSteps = FlatInContextStepRow()
     private val inFeaturesTakenWhat = FlatInFeaturesWhole()
@@ -590,6 +994,7 @@ internal class FeaturesReader(private val all: DownReader) {
     private val inFeaturesThreadsPageOtherFace = FlatFace()
     private val inFeaturesThreadsPageThread = FlatInThreadsThreadPage()
     private val inFeaturesUnfinishedFileName = FlatComputerName()
+    private val inFeaturesVaultHoldWords = FlatInApprovalwordsVaultHoldWords()
     private val inFeaturesVerifyPageComputer = FlatComputerName()
     private val inFeaturesVerifyPageSaid = FlatInFeaturesLastWord()
     private val inFeaturesVerifyPageSheet = FlatInVerifySheet()
@@ -603,6 +1008,8 @@ internal class FeaturesReader(private val all: DownReader) {
     private val pairOfComputerKeyAndInInstallAskedSecond = FlatInInstallAsked()
     private val pairOfComputerKeyAndInProgramsProgramSecond = FlatInProgramsProgram()
     private val pairOfFonsoIdAndFaceSecond = FlatFace()
+    private val pairOfFonsoIdAndInSentencesSentenceSecond = FlatInSentencesSentence()
+    private val pairOfInHistoryWhoseAndInSentencesSentenceSecond = FlatInSentencesSentence()
 
     fun inFeaturesPage(from: FlatInFeaturesPage, last: PageOfFeatures? = null): PageOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesPageVariant.Programs -> PageOfFeatures.Programs(
@@ -695,13 +1102,22 @@ internal class FeaturesReader(private val all: DownReader) {
         FlatInFeaturesPageVariant.Restore -> PageOfFeatures.Restore(
             restorePage = inFeaturesRestorePage(from.restorePage(inFeaturesPageRestoreRestorePage), (last as? PageOfFeatures.Restore)?.restorePage),
         )
+        FlatInFeaturesPageVariant.ComputerDevices -> PageOfFeatures.ComputerDevices(
+            computerDevicesPage = inFeaturesComputerDevicesPage(from.computerDevicesPage(inFeaturesPageComputerDevicesComputerDevicesPage), (last as? PageOfFeatures.ComputerDevices)?.computerDevicesPage),
+        )
+        FlatInFeaturesPageVariant.Mail -> PageOfFeatures.Mail(
+            mailPage = all.mail.inMailMailContent(from.mailPage(inFeaturesPageMailMailPage), (last as? PageOfFeatures.Mail)?.mailPage),
+        )
+        FlatInFeaturesPageVariant.AllComputers -> PageOfFeatures.AllComputers(
+            page = all.computers.inComputersPage(from.allComputersPage(inFeaturesPageAllComputersAllComputersPage)),
+        )
         else -> throw BadBytes("PageOfFeatures $variant")
     }
 
     fun inFeaturesProgramsPage(from: FlatInFeaturesProgramsPage, last: ProgramsPageOfFeatures? = null): ProgramsPageOfFeatures = ProgramsPageOfFeatures(
         cards = if (from.cardsSame()) before(last).cards else list(from.cardsLength()) { inFeaturesCardOfMessage(from.cards(inFeaturesProgramsPageCards, it)) },
         signIns = if (from.signInsSame()) before(last).signIns else list(from.signInsLength()) { inFeaturesNeedsOfSignIn(from.signIns(inFeaturesProgramsPageSignIns, it)) },
-        sheet = from.sheet(inFeaturesProgramsPageSheet)?.let { all.programs.inProgramsSheet(it) },
+        sheet = if (from.sheetSame()) before(last).sheet else from.sheet(inFeaturesProgramsPageSheet)?.let { all.programs.inProgramsSheet(it) },
         computers = if (from.computersSame()) before(last).computers else list(from.computersLength()) { pairOfComputerKeyAndComputerName(from.computers(inFeaturesProgramsPageComputers, it)) },
     )
 
@@ -745,6 +1161,7 @@ internal class FeaturesReader(private val all: DownReader) {
         at = inFeaturesSignInsAt(from.at(inFeaturesSignInsPageAt)),
         search = from.search(),
         list = if (from.listSame()) before(last).list else all.signins.inSigninsPage(from.list(inFeaturesSignInsPageList)),
+        vaultHolds = if (from.vaultHoldsSame()) before(last).vaultHolds else list(from.vaultHoldsLength()) { inFeaturesVaultHold(from.vaultHolds(inFeaturesSignInsPageVaultHolds, it)) },
         focus = from.focus(inFeaturesSignInsPageFocus)?.let { all.signins.inSigninsPlace(it) },
         row = if (from.rowSame()) before(last).row else from.row(inFeaturesSignInsPageRow)?.let { all.signins.inSigninsRow(it) },
         one = if (from.oneSame()) before(last).one else from.one(inFeaturesSignInsPageOne)?.let { all.signins.inSigninsSignInPage(it) },
@@ -774,6 +1191,11 @@ internal class FeaturesReader(private val all: DownReader) {
         else -> throw BadBytes("SignInsAtOfFeatures $variant")
     }
 
+    fun inFeaturesVaultHold(from: FlatInFeaturesVaultHold): VaultHoldOfFeatures = VaultHoldOfFeatures(
+        computer = ComputerKey(from.computer()),
+        words = all.approvalwords.inApprovalwordsVaultHoldWords(from.words(inFeaturesVaultHoldWords)),
+    )
+
     fun inFeaturesLinkedServices(from: FlatInFeaturesLinkedServices): LinkedServicesOfFeatures = LinkedServicesOfFeatures(
         rows = list(from.rowsLength()) { all.connections.inConnectionsLinkedService(from.rows(inFeaturesLinkedServicesRows, it)) },
         status = all.connections.inConnectionsLinkedStatus(from.status()),
@@ -781,6 +1203,7 @@ internal class FeaturesReader(private val all: DownReader) {
 
     fun inFeaturesSecretsPage(from: FlatInFeaturesSecretsPage, last: SecretsPageOfFeatures? = null): SecretsPageOfFeatures = SecretsPageOfFeatures(
         list = if (from.listSame()) before(last).list else from.list(inFeaturesSecretsPageList)?.let { all.secrets.inSecretsPage(it) },
+        vaultHolds = if (from.vaultHoldsSame()) before(last).vaultHolds else list(from.vaultHoldsLength()) { inFeaturesVaultHold(from.vaultHolds(inFeaturesSecretsPageVaultHolds, it)) },
         search = from.search(),
         sheet = if (from.sheetSame()) before(last).sheet else from.sheet(inFeaturesSecretsPageSheet)?.let { all.secrets.inSecretsSheet(it) },
         fonsos = if (from.fonsosSame()) before(last).fonsos else list(from.fonsosLength()) { inFeaturesSecretsFonso(from.fonsos(inFeaturesSecretsPageFonsos, it)) },
@@ -846,25 +1269,138 @@ internal class FeaturesReader(private val all: DownReader) {
         on = all.views.computerName(from.on(inFeaturesFoldersPageOn)),
         isStarting = from.isStarting(),
         its = if (from.itsSame()) before(last).its else all.folders.inFoldersPage(from.its(inFeaturesFoldersPageIts), last?.its),
+        words = if (from.wordsSame()) before(last).words else inFeaturesFoldersWords(from.words(inFeaturesFoldersPageWords)),
+        trouble = from.trouble(inFeaturesFoldersPageTrouble)?.let { all.causes.inCausesTrouble(it) },
+        rowTroubles = if (from.rowTroublesSame()) before(last).rowTroubles else list(from.rowTroublesLength()) { inFeaturesFolderRowTrouble(from.rowTroubles(inFeaturesFoldersPageRowTroubles, it)) },
+        tappedTroubles = if (from.tappedTroublesSame()) before(last).tappedTroubles else list(from.tappedTroublesLength()) { inFeaturesFolderTappedTrouble(from.tappedTroubles(inFeaturesFoldersPageTappedTroubles, it)) },
+    )
+
+    fun inFeaturesFoldersWords(from: FlatInFeaturesFoldersWords): FoldersWordsOfFeatures = FoldersWordsOfFeatures(
+        title = all.sentences.inSentencesSentence(from.title(inFeaturesFoldersWordsTitle)),
+        warning = all.sentences.inSentencesSentence(from.warning(inFeaturesFoldersWordsWarning)),
+        workspaces = all.sentences.inSentencesSentence(from.workspaces(inFeaturesFoldersWordsWorkspaces)),
+        projects = all.sentences.inSentencesSentence(from.projects(inFeaturesFoldersWordsProjects)),
+        notes = list(from.notesLength()) { all.sentences.inSentencesSentence(from.notes(inFeaturesFoldersWordsNotes, it)) },
+        retry = from.retry(inFeaturesFoldersWordsRetry)?.let { all.sentences.inSentencesSentence(it) },
+        rows = list(from.rowsLength()) { inFeaturesFolderRowWords(from.rows(inFeaturesFoldersWordsRows, it)) },
+        tapped = list(from.tappedLength()) { all.sentences.inSentencesSentence(from.tapped(inFeaturesFoldersWordsTapped, it)) },
+        sheet = from.sheet(inFeaturesFoldersWordsSheet)?.let { inFeaturesFolderSheetWords(it) },
+    )
+
+    fun inFeaturesFolderRowWords(from: FlatInFeaturesFolderRowWords): FolderRowWordsOfFeatures = FolderRowWordsOfFeatures(
+        row = RowKeyOfFolders(from.row()),
+        state = from.state(inFeaturesFolderRowWordsState)?.let { all.sentences.inSentencesSentence(it) },
+        why = from.why(inFeaturesFolderRowWordsWhy)?.let { all.sentences.inSentencesSentence(it) },
+    )
+
+    fun inFeaturesFolderSheetWords(from: FlatInFeaturesFolderSheetWords): FolderSheetWordsOfFeatures = FolderSheetWordsOfFeatures(
+        title = all.sentences.inSentencesSentence(from.title(inFeaturesFolderSheetWordsTitle)),
+        warning = all.sentences.inSentencesSentence(from.warning(inFeaturesFolderSheetWordsWarning)),
+        status = from.status(inFeaturesFolderSheetWordsStatus)?.let { all.sentences.inSentencesSentence(it) },
+        approve = all.sentences.inSentencesSentence(from.approve(inFeaturesFolderSheetWordsApprove)),
+    )
+
+    fun inFeaturesFolderRowTrouble(from: FlatInFeaturesFolderRowTrouble): FolderRowTroubleOfFeatures = FolderRowTroubleOfFeatures(
+        row = RowKeyOfFolders(from.row()),
+        trouble = all.causes.inCausesTrouble(from.trouble(inFeaturesFolderRowTroubleTrouble)),
+    )
+
+    fun inFeaturesFolderTappedTrouble(from: FlatInFeaturesFolderTappedTrouble): FolderTappedTroubleOfFeatures = FolderTappedTroubleOfFeatures(
+        at = from.at(),
+        trouble = all.causes.inCausesTrouble(from.trouble(inFeaturesFolderTappedTroubleTrouble)),
     )
 
     fun inFeaturesHistoryPage(from: FlatInFeaturesHistoryPage, last: HistoryPageOfFeatures? = null): HistoryPageOfFeatures = HistoryPageOfFeatures(
         its = if (from.itsSame()) before(last).its else all.history.inHistoryPage(from.its(inFeaturesHistoryPageIts), last?.its),
+        words = if (from.wordsSame()) before(last).words else inFeaturesHistoryWords(from.words(inFeaturesHistoryPageWords)),
         answer = if (from.answerSame()) before(last).answer else from.answer(inFeaturesHistoryPageAnswer)?.let { inFeaturesOpenAnswer(it) },
         question = from.question(inFeaturesHistoryPageQuestion)?.let { all.history.inHistoryQuestion(it) },
         faces = if (from.facesSame()) before(last).faces else list(from.facesLength()) { inFeaturesFaceOf(from.faces(inFeaturesHistoryPageFaces, it)) },
-        troubles = if (from.troublesSame()) before(last).troubles else list(from.troublesLength()) { all.feature.causeOn(from.troubles(inFeaturesHistoryPageTroubles, it)) },
+        troubles = if (from.troublesSame()) before(last).troubles else list(from.troublesLength()) { inFeaturesHistoryTrouble(from.troubles(inFeaturesHistoryPageTroubles, it)) },
+    )
+
+    fun inFeaturesHistoryWords(from: FlatInFeaturesHistoryWords): HistoryWordsOfFeatures = HistoryWordsOfFeatures(
+        title = all.sentences.inSentencesSentence(from.title(inFeaturesHistoryWordsTitle)),
+        answeredBy = all.sentences.inSentencesSentence(from.answeredBy(inFeaturesHistoryWordsAnsweredBy)),
+        by = list(from.byLength()) { pairOfInHistoryWhoseAndInSentencesSentence(from.by(inFeaturesHistoryWordsBy, it)) },
+        fonso = all.sentences.inSentencesSentence(from.fonso(inFeaturesHistoryWordsFonso)),
+        allFonsos = all.sentences.inSentencesSentence(from.allFonsos(inFeaturesHistoryWordsAllFonsos)),
+        fonsos = list(from.fonsosLength()) { all.sentences.inSentencesSentence(from.fonsos(inFeaturesHistoryWordsFonsos, it)) },
+        empty = from.empty(inFeaturesHistoryWordsEmpty)?.let { all.sentences.inSentencesSentence(it) },
+        showAll = from.showAll(inFeaturesHistoryWordsShowAll)?.let { all.sentences.inSentencesSentence(it) },
+        older = from.older(inFeaturesHistoryWordsOlder)?.let { all.sentences.inSentencesSentence(it) },
+        notes = list(from.notesLength()) { inFeaturesHistoryLines(from.notes(inFeaturesHistoryWordsNotes, it)) },
+        pull = from.pull(inFeaturesHistoryWordsPull)?.let { all.sentences.inSentencesSentence(it) },
+        delete = list(from.deleteLength()) { all.sentences.inSentencesSentence(from.delete(inFeaturesHistoryWordsDelete, it)) },
+        deletions = list(from.deletionsLength()) { inFeaturesHistoryLines(from.deletions(inFeaturesHistoryWordsDeletions, it)) },
+        rows = list(from.rowsLength()) { inFeaturesHistoryRowWords(from.rows(inFeaturesHistoryWordsRows, it)) },
+        question = from.question(inFeaturesHistoryWordsQuestion)?.let { inFeaturesHistoryQuestionWords(it) },
+    )
+
+    fun inFeaturesHistoryLines(from: FlatInFeaturesHistoryLines): HistoryLinesOfFeatures = HistoryLinesOfFeatures(
+        title = all.sentences.inSentencesSentence(from.title(inFeaturesHistoryLinesTitle)),
+        text = from.text(inFeaturesHistoryLinesText)?.let { all.sentences.inSentencesSentence(it) },
+    )
+
+    fun inFeaturesHistoryRowWords(from: FlatInFeaturesHistoryRowWords): HistoryRowWordsOfFeatures = HistoryRowWordsOfFeatures(
+        title = from.title(inFeaturesHistoryRowWordsTitle)?.let { all.sentences.inSentencesSentence(it) },
+        asker = list(from.askerLength()) { inFeaturesAnswerByline(from.asker(inFeaturesHistoryRowWordsAsker, it)) },
+        answer = from.answer(inFeaturesHistoryRowWordsAnswer)?.let { all.sentences.inSentencesSentence(it) },
+        by = all.sentences.inSentencesSentence(from.by(inFeaturesHistoryRowWordsBy)),
+    )
+
+    fun inFeaturesAnswerByline(from: FlatInFeaturesAnswerByline): AnswerBylineOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesAnswerBylineVariant.Words -> AnswerBylineOfFeatures.Words(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesAnswerBylineWordsSentence)),
+        )
+        FlatInFeaturesAnswerBylineVariant.AsWritten -> AnswerBylineOfFeatures.AsWritten(text = from.text())
+        else -> throw BadBytes("AnswerBylineOfFeatures $variant")
+    }
+
+    fun inFeaturesHistoryQuestionWords(from: FlatInFeaturesHistoryQuestionWords): HistoryQuestionWordsOfFeatures = HistoryQuestionWordsOfFeatures(
+        title = all.sentences.inSentencesSentence(from.title(inFeaturesHistoryQuestionWordsTitle)),
+        paragraphs = list(from.paragraphsLength()) { all.sentences.inSentencesSentence(from.paragraphs(inFeaturesHistoryQuestionWordsParagraphs, it)) },
+        button = all.sentences.inSentencesSentence(from.button(inFeaturesHistoryQuestionWordsButton)),
     )
 
     fun inFeaturesOpenAnswer(from: FlatInFeaturesOpenAnswer): OpenAnswerOfFeatures = OpenAnswerOfFeatures(
         its = all.history.inHistoryAnswer(from.its(inFeaturesOpenAnswerIts)),
         face = from.face(inFeaturesOpenAnswerFace)?.let { all.views.face(it) },
+        words = inFeaturesAnswerWords(from.words(inFeaturesOpenAnswerWords)),
+    )
+
+    fun inFeaturesAnswerWords(from: FlatInFeaturesAnswerWords): AnswerWordsOfFeatures = AnswerWordsOfFeatures(
+        page = all.sentences.inSentencesSentence(from.page(inFeaturesAnswerWordsPage)),
+        title = from.title(inFeaturesAnswerWordsTitle)?.let { all.sentences.inSentencesSentence(it) },
+        byline = list(from.bylineLength()) { inFeaturesAnswerByline(from.byline(inFeaturesAnswerWordsByline, it)) },
+        allowedHeading = from.allowedHeading(inFeaturesAnswerWordsAllowedHeading)?.let { all.sentences.inSentencesSentence(it) },
+        refusedHeading = from.refusedHeading(inFeaturesAnswerWordsRefusedHeading)?.let { all.sentences.inSentencesSentence(it) },
+        heading = all.sentences.inSentencesSentence(from.heading(inFeaturesAnswerWordsHeading)),
+        answer = from.answer(inFeaturesAnswerWordsAnswer)?.let { all.sentences.inSentencesSentence(it) },
+        moment = all.sentences.inSentencesSentence(from.moment(inFeaturesAnswerWordsMoment)),
+        from = inFeaturesAnswerFact(from.from(inFeaturesAnswerWordsFrom)),
+        verified = from.verified(inFeaturesAnswerWordsVerified)?.let { inFeaturesAnswerFact(it) },
+        notes = list(from.notesLength()) { all.sentences.inSentencesSentence(from.notes(inFeaturesAnswerWordsNotes, it)) },
+        permissions = list(from.permissionsLength()) { all.sentences.inSentencesSentence(from.permissions(inFeaturesAnswerWordsPermissions, it)) },
+    )
+
+    fun inFeaturesAnswerFact(from: FlatInFeaturesAnswerFact): AnswerFactOfFeatures = AnswerFactOfFeatures(
+        label = all.sentences.inSentencesSentence(from.label(inFeaturesAnswerFactLabel)),
+        value = all.sentences.inSentencesSentence(from.value(inFeaturesAnswerFactValue)),
     )
 
     fun inFeaturesFaceOf(from: FlatInFeaturesFaceOf): FaceOfOfFeatures = FaceOfOfFeatures(
         fonso = FonsoId(from.fonso()),
         face = all.views.face(from.face(inFeaturesFaceOfFace)),
     )
+
+    fun inFeaturesHistoryTrouble(from: FlatInFeaturesHistoryTrouble): HistoryTroubleOfFeatures = HistoryTroubleOfFeatures(
+        about = inFeaturesAboutHistory(from.about()),
+        computer = ComputerKey(from.computer()),
+        trouble = all.causes.inCausesTrouble(from.trouble(inFeaturesHistoryTroubleTrouble)),
+    )
+
+    fun inFeaturesAboutHistory(number: Int): AboutHistoryOfFeatures = AboutHistoryOfFeatures.entries[number]
 
     fun inFeaturesProfilePage(from: FlatInFeaturesProfilePage, last: ProfilePageOfFeatures? = null): ProfilePageOfFeatures = ProfilePageOfFeatures(
         its = if (from.itsSame()) before(last).its else all.profile.inProfilePage(from.its(inFeaturesProfilePageIts)),
@@ -895,39 +1431,23 @@ internal class FeaturesReader(private val all: DownReader) {
     )
 
     fun inFeaturesHiringAt(from: FlatInFeaturesHiringAt, last: HiringAtOfFeatures? = null): HiringAtOfFeatures = when (val variant = from.variant()) {
-        FlatInFeaturesHiringAtVariant.Places -> HiringAtOfFeatures.Places(
-            placesPage = if (from.placesPageSame()) before((last as? HiringAtOfFeatures.Places)).placesPage else inFeaturesPlacesPage(from.placesPage(inFeaturesHiringAtPlacesPlacesPage)),
-        )
         FlatInFeaturesHiringAtVariant.Proposal -> HiringAtOfFeatures.Proposal(
             proposal = inFeaturesProposalNow(from.proposal(inFeaturesHiringAtProposalProposal)),
         )
         FlatInFeaturesHiringAtVariant.Form -> HiringAtOfFeatures.Form(
             form = if (from.formSame()) before((last as? HiringAtOfFeatures.Form)).form else all.hiring.inHiringFormPage(from.form(inFeaturesHiringAtFormForm)),
+            purposeForm = from.purposeForm(),
+            place = inFeaturesPlaceRows(from.place(inFeaturesHiringAtFormPlace)),
+            picker = if (from.pickerSame()) before((last as? HiringAtOfFeatures.Form)).picker else from.picker(inFeaturesHiringAtFormPicker)?.let { inFeaturesPickerPage(it) },
             creature = all.views.face(from.creature(inFeaturesHiringAtFormCreature)),
+            looks = from.looks(inFeaturesHiringAtFormLooks)?.let { inFeaturesLooksPage(it) },
             models = inFeaturesReadNow(from.models()),
             modelsTrouble = from.modelsTrouble(inFeaturesHiringAtFormModelsTrouble)?.let { all.causes.inCausesTrouble(it) },
-            computer = ComputerKey(from.computer()),
+            computer = from.computer()?.let { ComputerKey(it) },
             saved = SavedForm(bytes(from.savedAsByteBuffer())),
-        )
-        FlatInFeaturesHiringAtVariant.Hire -> HiringAtOfFeatures.Hire(
-            hire = from.hire(inFeaturesHiringAtHireHire)?.let { inFeaturesHireOf(it) },
         )
         else -> throw BadBytes("HiringAtOfFeatures $variant")
     }
-
-    fun inFeaturesPlacesPage(from: FlatInFeaturesPlacesPage): PlacesPageOfFeatures = PlacesPageOfFeatures(
-        rows = list(from.rowsLength()) { all.hiring.inHiringPlaceRow(from.rows(inFeaturesPlacesPageRows, it)) },
-        computers = list(from.computersLength()) { inFeaturesComputerOfPlaces(from.computers(inFeaturesPlacesPageComputers, it)) },
-    )
-
-    fun inFeaturesComputerOfPlaces(from: FlatInFeaturesComputerOfPlaces): ComputerOfPlacesOfFeatures = ComputerOfPlacesOfFeatures(
-        key = ComputerKey(from.key()),
-        name = all.views.computerName(from.name(inFeaturesComputerOfPlacesName)),
-        read = inFeaturesReadNow(from.read()),
-        cannotHire = from.cannotHire(),
-    )
-
-    fun inFeaturesReadNow(number: Int): ReadNowOfFeatures = ReadNowOfFeatures.entries[number]
 
     fun inFeaturesProposalNow(from: FlatInFeaturesProposalNow): ProposalNowOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesProposalNowVariant.Reading -> ProposalNowOfFeatures.Reading(now = inFeaturesReadNow(from.now()))
@@ -938,6 +1458,112 @@ internal class FeaturesReader(private val all: DownReader) {
         FlatInFeaturesProposalNowVariant.NotAHire -> ProposalNowOfFeatures.NotAHire
         else -> throw BadBytes("ProposalNowOfFeatures $variant")
     }
+
+    fun inFeaturesReadNow(number: Int): ReadNowOfFeatures = ReadNowOfFeatures.entries[number]
+
+    fun inFeaturesPlaceRows(from: FlatInFeaturesPlaceRows): PlaceRowsOfFeatures = PlaceRowsOfFeatures(
+        canChange = from.canChange(),
+        workspace = from.workspace(inFeaturesPlaceRowsWorkspace)?.let { all.hiring.inHiringInWorkspace(it) },
+        showsComputer = from.showsComputer(),
+        computers = list(from.computersLength()) { inFeaturesComputerToPick(from.computers(inFeaturesPlaceRowsComputers, it)) },
+        newProject = from.newProject(inFeaturesPlaceRowsNewProject)?.let { all.sentences.inSentencesSentence(it) },
+        newWorkspace = from.newWorkspace(inFeaturesPlaceRowsNewWorkspace)?.let { all.sentences.inSentencesSentence(it) },
+        register = from.register(inFeaturesPlaceRowsRegister)?.let { inFeaturesRegisterWords(it) },
+        projectNote = from.projectNote(inFeaturesPlaceRowsProjectNote)?.let { all.sentences.inSentencesSentence(it) },
+    )
+
+    fun inFeaturesComputerToPick(from: FlatInFeaturesComputerToPick): ComputerToPickOfFeatures = ComputerToPickOfFeatures(
+        key = ComputerKey(from.key()),
+        name = all.views.computerName(from.name(inFeaturesComputerToPickName)),
+        isChosen = from.isChosen(),
+    )
+
+    fun inFeaturesRegisterWords(from: FlatInFeaturesRegisterWords): RegisterWordsOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesRegisterWordsVariant.Making -> RegisterWordsOfFeatures.Making(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsMakingSentence)),
+        )
+        FlatInFeaturesRegisterWordsVariant.TryAgain -> RegisterWordsOfFeatures.TryAgain(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsTryAgainSentence)),
+        )
+        FlatInFeaturesRegisterWordsVariant.AtProject -> RegisterWordsOfFeatures.AtProject(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsAtProjectSentence)),
+        )
+        FlatInFeaturesRegisterWordsVariant.AtWorkspace -> RegisterWordsOfFeatures.AtWorkspace(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsAtWorkspaceSentence)),
+        )
+        FlatInFeaturesRegisterWordsVariant.NotVerified -> RegisterWordsOfFeatures.NotVerified(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsNotVerifiedSentence)),
+        )
+        FlatInFeaturesRegisterWordsVariant.NotSent -> RegisterWordsOfFeatures.NotSent
+        FlatInFeaturesRegisterWordsVariant.Refused -> RegisterWordsOfFeatures.Refused(
+            code = from.code(),
+            trouble = from.trouble(inFeaturesRegisterWordsRefusedTrouble)?.let { all.causes.inCausesTrouble(it) },
+        )
+        FlatInFeaturesRegisterWordsVariant.Made -> RegisterWordsOfFeatures.Made(
+            sentence = all.sentences.inSentencesSentence(from.sentence(inFeaturesRegisterWordsMadeSentence)),
+        )
+        else -> throw BadBytes("RegisterWordsOfFeatures $variant")
+    }
+
+    fun inFeaturesPickerPage(from: FlatInFeaturesPickerPage): PickerPageOfFeatures = PickerPageOfFeatures(
+        picker = inFeaturesPicker(from.picker()),
+        typed = from.typed(),
+        hint = all.sentences.inSentencesSentence(from.hint(inFeaturesPickerPageHint)),
+        line = from.line(inFeaturesPickerPageLine)?.let { all.sentences.inSentencesSentence(it) },
+        sections = list(from.sectionsLength()) { inFeaturesPickerSection(from.sections(inFeaturesPickerPageSections, it)) },
+        computers = list(from.computersLength()) { inFeaturesComputerOfPlaces(from.computers(inFeaturesPickerPageComputers, it)) },
+    )
+
+    fun inFeaturesPicker(number: Int): PickerOfFeatures = PickerOfFeatures.entries[number]
+
+    fun inFeaturesPickerSection(from: FlatInFeaturesPickerSection): PickerSectionOfFeatures = PickerSectionOfFeatures(
+        title = from.title(inFeaturesPickerSectionTitle)?.let { all.sentences.inSentencesSentence(it) },
+        rows = list(from.rowsLength()) { inFeaturesPickerRow(from.rows(inFeaturesPickerSectionRows, it)) },
+    )
+
+    fun inFeaturesPickerRow(from: FlatInFeaturesPickerRow): PickerRowOfFeatures = PickerRowOfFeatures(
+        title = all.sentences.inSentencesSentence(from.title(inFeaturesPickerRowTitle)),
+        detail = from.detail(inFeaturesPickerRowDetail)?.let { all.sentences.inSentencesSentence(it) },
+        showsDetail = from.showsDetail(),
+        isChosen = from.isChosen(),
+        picks = inFeaturesPicks(from.picks(inFeaturesPickerRowPicks)),
+        head = from.head()?.let { FonsoId(it) },
+    )
+
+    fun inFeaturesPicks(from: FlatInFeaturesPicks): PicksOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesPicksVariant.Project -> PicksOfFeatures.Project(id = from.id())
+        FlatInFeaturesPicksVariant.Workspace -> PicksOfFeatures.Workspace(id = from.workspaceId())
+        FlatInFeaturesPicksVariant.WorkspaceHead -> PicksOfFeatures.WorkspaceHead(id = from.id())
+        FlatInFeaturesPicksVariant.Name -> PicksOfFeatures.Name
+        FlatInFeaturesPicksVariant.Make -> PicksOfFeatures.Make(value = inFeaturesPlaceToMake(from.value(inFeaturesPicksMakeValue)))
+        else -> throw BadBytes("PicksOfFeatures $variant")
+    }
+
+    fun inFeaturesPlaceToMake(from: FlatInFeaturesPlaceToMake): PlaceToMakeOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesPlaceToMakeVariant.LikeTheFonso -> PlaceToMakeOfFeatures.LikeTheFonso
+        FlatInFeaturesPlaceToMakeVariant.Project -> PlaceToMakeOfFeatures.Project(name = from.name())
+        FlatInFeaturesPlaceToMakeVariant.Workspace -> PlaceToMakeOfFeatures.Workspace(name = from.name())
+        else -> throw BadBytes("PlaceToMakeOfFeatures $variant")
+    }
+
+    fun inFeaturesComputerOfPlaces(from: FlatInFeaturesComputerOfPlaces): ComputerOfPlacesOfFeatures = ComputerOfPlacesOfFeatures(
+        key = ComputerKey(from.key()),
+        name = all.views.computerName(from.name(inFeaturesComputerOfPlacesName)),
+        read = inFeaturesReadNow(from.read()),
+        cannotHire = from.cannotHire(),
+    )
+
+    fun inFeaturesLooksPage(from: FlatInFeaturesLooksPage): LooksPageOfFeatures = LooksPageOfFeatures(
+        creature = all.views.face(from.creature(inFeaturesLooksPageCreature)),
+        kinds = list(from.kindsLength()) { inFeaturesLookRow(from.kinds(inFeaturesLooksPageKinds, it)) },
+    )
+
+    fun inFeaturesLookRow(from: FlatInFeaturesLookRow): LookRowOfFeatures = LookRowOfFeatures(
+        kind = from.kind(),
+        of = from.of(),
+        creature = all.views.face(from.creature(inFeaturesLookRowCreature)),
+        isChosen = from.isChosen(),
+    )
 
     fun inFeaturesHireOf(from: FlatInFeaturesHireOf): HireOfOfFeatures = HireOfOfFeatures(
         key = from.key(),
@@ -956,6 +1582,7 @@ internal class FeaturesReader(private val all: DownReader) {
         models = if (from.modelsSame()) before(last).models else list(from.modelsLength()) { inFeaturesNameOfModel(from.models(inFeaturesSetupPageModels, it)) },
         modelsTrouble = from.modelsTrouble(inFeaturesSetupPageModelsTrouble)?.let { all.causes.inCausesTrouble(it) },
         refused = if (from.refusedSame()) before(last).refused else list(from.refusedLength()) { inFeaturesSetupRefused(from.refused(inFeaturesSetupPageRefused, it)) },
+        stoppedExplanation = from.stoppedExplanation(inFeaturesSetupPageStoppedExplanation)?.let { all.setup.inSetupMoveExplanation(it) },
     )
 
     fun inFeaturesNameOfModel(from: FlatInFeaturesNameOfModel): NameOfModelOfFeatures = NameOfModelOfFeatures(
@@ -971,6 +1598,7 @@ internal class FeaturesReader(private val all: DownReader) {
     fun inFeaturesJourneyPage(from: FlatInFeaturesJourneyPage, last: JourneyPageOfFeatures? = null): JourneyPageOfFeatures = JourneyPageOfFeatures(
         name = from.name(),
         its = if (from.itsSame()) before(last).its else all.journey.inJourneyPage(from.its(inFeaturesJourneyPageIts), last?.its),
+        stoppedExplanation = if (from.stoppedExplanationSame()) before(last).stoppedExplanation else from.stoppedExplanation(inFeaturesJourneyPageStoppedExplanation)?.let { all.causes.inCausesTrouble(it) },
     )
 
     fun inFeaturesAutomationsPage(from: FlatInFeaturesAutomationsPage, last: AutomationsPageOfFeatures? = null): AutomationsPageOfFeatures = AutomationsPageOfFeatures(
@@ -978,14 +1606,125 @@ internal class FeaturesReader(private val all: DownReader) {
         lines = if (from.linesSame()) before(last).lines else list(from.linesLength()) { all.automations.inAutomationsLine(from.lines(inFeaturesAutomationsPageLines, it)) },
         facts = if (from.factsSame()) before(last).facts else all.automations.inAutomationsFacts(from.facts(inFeaturesAutomationsPageFacts), last?.facts),
         sheet = if (from.sheetSame()) before(last).sheet else from.sheet(inFeaturesAutomationsPageSheet)?.let { all.automations.inAutomationsSheet(it, last?.sheet) },
+        standingExplanation = from.standingExplanation(inFeaturesAutomationsPageStandingExplanation)?.let { all.causes.inCausesTrouble(it) },
+        detailsExplanation = from.detailsExplanation(inFeaturesAutomationsPageDetailsExplanation)?.let { all.causes.inCausesTrouble(it) },
+        runExplanations = list(from.runExplanationsLength()) { inFeaturesRunExplanation(from.runExplanations(inFeaturesAutomationsPageRunExplanations, it)) },
+        changeExplanations = list(from.changeExplanationsLength()) { inFeaturesAutomationRefusal(from.changeExplanations(inFeaturesAutomationsPageChangeExplanations, it)) },
         longestSearch = from.longestSearch(),
         fonsos = if (from.fonsosSame()) before(last).fonsos else list(from.fonsosLength()) { all.feature.fonso(from.fonsos(inFeaturesAutomationsPageFonsos, it)) },
+        workspaces = if (from.workspacesSame()) before(last).workspaces else list(from.workspacesLength()) { inFeaturesInFilter(from.workspaces(inFeaturesAutomationsPageWorkspaces, it)) },
+        reviews = if (from.reviewsSame()) before(last).reviews else list(from.reviewsLength()) { inFeaturesReviewPage(from.reviews(inFeaturesAutomationsPageReviews, it)) },
+        held = if (from.heldSame()) before(last).held else list(from.heldLength()) { inFeaturesHeldAutomation(from.held(inFeaturesAutomationsPageHeld, it)) },
+        rowExplanations = list(from.rowExplanationsLength()) { inFeaturesRowExplanation(from.rowExplanations(inFeaturesAutomationsPageRowExplanations, it)) },
+    )
+
+    fun inFeaturesRunExplanation(from: FlatInFeaturesRunExplanation): RunExplanationOfFeatures = RunExplanationOfFeatures(
+        id = from.id(),
+        trouble = all.causes.inCausesTrouble(from.trouble(inFeaturesRunExplanationTrouble)),
+    )
+
+    fun inFeaturesAutomationRefusal(from: FlatInFeaturesAutomationRefusal): AutomationRefusalOfFeatures = AutomationRefusalOfFeatures(
+        key = all.automations.inAutomationsAutomationKey(from.key(inFeaturesAutomationRefusalKey)),
+        trouble = all.causes.inCausesTrouble(from.trouble(inFeaturesAutomationRefusalTrouble)),
+        approval = from.approval()?.let { ApprovalId(it) },
+    )
+
+    fun inFeaturesInFilter(from: FlatInFeaturesInFilter): InFilterOfFeatures = InFilterOfFeatures(
+        id = from.id(),
+        name = from.name(),
+    )
+
+    fun inFeaturesReviewPage(from: FlatInFeaturesReviewPage): ReviewPageOfFeatures = ReviewPageOfFeatures(
+        computer = ComputerKey(from.computer()),
+        seen = if (from.hasSeen()) from.seen() else null,
+        notice = from.notice(inFeaturesReviewPageNotice)?.let { inFeaturesReviewNotice(it) },
+        card = from.card(inFeaturesReviewPageCard)?.let { inFeaturesReviewCard(it) },
+    )
+
+    fun inFeaturesReviewNotice(from: FlatInFeaturesReviewNotice): ReviewNoticeOfFeatures = ReviewNoticeOfFeatures(
+        kind = inFeaturesReviewNoticeKind(from.kind()),
+        text = all.sentences.inSentencesSentence(from.text(inFeaturesReviewNoticeText)),
+        causes = list(from.causesLength()) { all.causes.inCausesTrouble(from.causes(inFeaturesReviewNoticeCauses, it)) },
+        checkAgain = from.checkAgain(inFeaturesReviewNoticeCheckAgain)?.let { all.sentences.inSentencesSentence(it) },
+    )
+
+    fun inFeaturesReviewNoticeKind(number: Int): ReviewNoticeKindOfFeatures = ReviewNoticeKindOfFeatures.entries[number]
+
+    fun inFeaturesReviewCard(from: FlatInFeaturesReviewCard): ReviewCardOfFeatures = ReviewCardOfFeatures(
+        heading = all.sentences.inSentencesSentence(from.heading(inFeaturesReviewCardHeading)),
+        intro = from.intro(inFeaturesReviewCardIntro)?.let { all.sentences.inSentencesSentence(it) },
+        canGoOn = inFeaturesReviewLink(from.canGoOn(inFeaturesReviewCardCanGoOn)),
+        reminders = inFeaturesReviewLink(from.reminders(inFeaturesReviewCardReminders)),
+        canOpen = from.canOpen(),
+        buttons = list(from.buttonsLength()) { inFeaturesReviewButton(from.buttons(inFeaturesReviewCardButtons, it)) },
+        canPress = from.canPress(),
+        sending = if (from.hasSending()) inFeaturesReviewAction(from.sending()) else null,
+        advice = from.advice(inFeaturesReviewCardAdvice)?.let { all.sentences.inSentencesSentence(it) },
+        detail = from.detail(inFeaturesReviewCardDetail)?.let { inFeaturesReviewDetail(it) },
+    )
+
+    fun inFeaturesReviewLink(from: FlatInFeaturesReviewLink): ReviewLinkOfFeatures = ReviewLinkOfFeatures(
+        label = all.sentences.inSentencesSentence(from.label(inFeaturesReviewLinkLabel)),
+        count = from.count(),
+    )
+
+    fun inFeaturesReviewButton(from: FlatInFeaturesReviewButton): ReviewButtonOfFeatures = ReviewButtonOfFeatures(
+        label = all.sentences.inSentencesSentence(from.label(inFeaturesReviewButtonLabel)),
+        action = inFeaturesReviewAction(from.action()),
+    )
+
+    fun inFeaturesReviewAction(number: Int): ReviewActionOfFeatures = ReviewActionOfFeatures.entries[number]
+
+    fun inFeaturesReviewDetail(from: FlatInFeaturesReviewDetail): ReviewDetailOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesReviewDetailVariant.CanGoOn -> ReviewDetailOfFeatures.CanGoOn(
+            title = all.sentences.inSentencesSentence(from.title(inFeaturesReviewDetailCanGoOnTitle)),
+            intro = all.sentences.inSentencesSentence(from.intro(inFeaturesReviewDetailCanGoOnIntro)),
+            rows = list(from.rowsLength()) { all.automations.inAutomationsCard(from.rows(inFeaturesReviewDetailCanGoOnRows, it)) },
+            incomplete = from.incomplete(inFeaturesReviewDetailCanGoOnIncomplete)?.let { all.sentences.inSentencesSentence(it) },
+        )
+        FlatInFeaturesReviewDetailVariant.Reminders -> ReviewDetailOfFeatures.Reminders(
+            title = all.sentences.inSentencesSentence(from.title(inFeaturesReviewDetailRemindersTitle)),
+            intro = all.sentences.inSentencesSentence(from.intro(inFeaturesReviewDetailRemindersIntro)),
+            rows = list(from.remindersRowsLength()) { inFeaturesReviewReminder(from.remindersRows(inFeaturesReviewDetailRemindersRemindersRows, it)) },
+            isReading = from.isReading(),
+            canReadMore = from.canReadMore(),
+            incomplete = from.incomplete(inFeaturesReviewDetailRemindersIncomplete)?.let { all.sentences.inSentencesSentence(it) },
+        )
+        else -> throw BadBytes("ReviewDetailOfFeatures $variant")
+    }
+
+    fun inFeaturesReviewReminder(from: FlatInFeaturesReviewReminder): ReviewReminderOfFeatures = ReviewReminderOfFeatures(
+        fonso = from.fonso()?.let { FonsoId(it) },
+        heading = from.heading(inFeaturesReviewReminderHeading)?.let { all.sentences.inSentencesSentence(it) },
+        text = from.text(inFeaturesReviewReminderText)?.let { all.sentences.inSentencesSentence(it) },
+        outcome = all.sentences.inSentencesSentence(from.outcome(inFeaturesReviewReminderOutcome)),
+    )
+
+    fun inFeaturesHeldAutomation(from: FlatInFeaturesHeldAutomation): HeldAutomationOfFeatures = HeldAutomationOfFeatures(
+        key = all.automations.inAutomationsAutomationKey(from.key(inFeaturesHeldAutomationKey)),
+        label = all.sentences.inSentencesSentence(from.label(inFeaturesHeldAutomationLabel)),
+        causes = list(from.causesLength()) { all.causes.inCausesTrouble(from.causes(inFeaturesHeldAutomationCauses, it)) },
+        isOnCard = from.isOnCard(),
+    )
+
+    fun inFeaturesRowExplanation(from: FlatInFeaturesRowExplanation): RowExplanationOfFeatures = RowExplanationOfFeatures(
+        key = all.automations.inAutomationsAutomationKey(from.key(inFeaturesRowExplanationKey)),
+        trouble = all.causes.inCausesTrouble(from.trouble(inFeaturesRowExplanationTrouble)),
     )
 
     fun inFeaturesProjectPage(from: FlatInFeaturesProjectPage, last: ProjectPageOfFeatures? = null): ProjectPageOfFeatures = ProjectPageOfFeatures(
         page = if (from.pageSame()) before(last).page else all.project.inProjectPage(from.page(inFeaturesProjectPagePage)),
         mark = from.mark(),
         fonsos = if (from.fonsosSame()) before(last).fonsos else list(from.fonsosLength()) { all.feature.fonso(from.fonsos(inFeaturesProjectPageFonsos, it)) },
+        words = if (from.wordsSame()) before(last).words else inFeaturesProjectWords(from.words(inFeaturesProjectPageWords)),
+    )
+
+    fun inFeaturesProjectWords(from: FlatInFeaturesProjectWords): ProjectWordsOfFeatures = ProjectWordsOfFeatures(
+        page = all.packagewords.inPackagewordsProjectSays(from.page(inFeaturesProjectWordsPage)),
+        kinds = from.kinds(inFeaturesProjectWordsKinds)?.let { all.packagewords.inPackagewordsListSays(it) },
+        packs = from.packs(inFeaturesProjectWordsPacks)?.let { all.packagewords.inPackagewordsListSays(it) },
+        sheet = from.sheet(inFeaturesProjectWordsSheet)?.let { all.packagewords.inPackagewordsSheetSays(it) },
+        roles = list(from.rolesLength()) { pairOfFonsoIdAndInSentencesSentence(from.roles(inFeaturesProjectWordsRoles, it)) },
     )
 
     fun inFeaturesMakeupPage(from: FlatInFeaturesMakeupPage, last: MakeupPageOfFeatures? = null): MakeupPageOfFeatures = MakeupPageOfFeatures(
@@ -1068,6 +1807,7 @@ internal class FeaturesReader(private val all: DownReader) {
     fun inFeaturesContextTab(from: FlatInFeaturesContextTab, last: ContextTabOfFeatures? = null): ContextTabOfFeatures = ContextTabOfFeatures(
         steps = if (from.stepsSame()) before(last).steps else list(from.stepsLength()) { inFeaturesStepsPiece(from.steps(inFeaturesContextTabSteps, it)) },
         facts = if (from.factsSame()) before(last).facts else all.context.inContextFacts(from.facts(inFeaturesContextTabFacts), last?.facts),
+        summaryTrouble = if (from.summaryTroubleSame()) before(last).summaryTrouble else from.summaryTrouble(inFeaturesContextTabSummaryTrouble)?.let { all.causes.inCausesTrouble(it) },
         heardAt = if (from.hasHeardAt()) from.heardAt() else null,
     )
 
@@ -1113,6 +1853,7 @@ internal class FeaturesReader(private val all: DownReader) {
         pictures = if (from.picturesSame()) before(last).pictures else list(from.picturesLength()) { inFeaturesPackagePicture(from.pictures(inFeaturesCatalogPagePictures, it)) },
         faces = if (from.facesSame()) before(last).faces else list(from.facesLength()) { pairOfFonsoIdAndFace(from.faces(inFeaturesCatalogPageFaces, it)) },
         computers = if (from.computersSame()) before(last).computers else list(from.computersLength()) { pairOfComputerKeyAndComputerName(from.computers(inFeaturesCatalogPageComputers, it)) },
+        words = if (from.wordsSame()) before(last).words else inFeaturesCatalogWords(from.words(inFeaturesCatalogPageWords), last?.words),
     )
 
     fun inFeaturesPackagePage(from: FlatInFeaturesPackagePage, last: PackagePageOfFeatures? = null): PackagePageOfFeatures = PackagePageOfFeatures(
@@ -1128,13 +1869,46 @@ internal class FeaturesReader(private val all: DownReader) {
         bytes = bytes(from.bytesAsByteBuffer()),
     )
 
+    fun inFeaturesCatalogWords(from: FlatInFeaturesCatalogWords, last: CatalogWordsOfFeatures? = null): CatalogWordsOfFeatures = CatalogWordsOfFeatures(
+        list = if (from.listSame()) before(last).list else all.packagewords.inPackagewordsCatalogSays(from.list(inFeaturesCatalogWordsList)),
+        filters = if (from.filtersSame()) before(last).filters else list(from.filtersLength()) { all.sentences.inSentencesSentence(from.filters(inFeaturesCatalogWordsFilters, it)) },
+        rows = if (from.rowsSame()) before(last).rows else list(from.rowsLength()) { inFeaturesRowWords(from.rows(inFeaturesCatalogWordsRows, it)) },
+        topics = if (from.topicsSame()) before(last).topics else list(from.topicsLength()) { inFeaturesPluginTopic(from.topics(inFeaturesCatalogWordsTopics, it)) },
+        `package` = if (from.packageItSame()) before(last).`package` else from.packageIt(inFeaturesCatalogWordsPackageIt)?.let { all.packagewords.inPackagewordsCatalogPackageSays(it) },
+        missing = list(from.missingLength()) { all.sentences.inSentencesSentence(from.missing(inFeaturesCatalogWordsMissing, it)) },
+        underWay = list(from.underWayLength()) { all.packagewords.inPackagewordsUnderWaySays(from.underWay(inFeaturesCatalogWordsUnderWay, it)) },
+        install = if (from.installSame()) before(last).install else from.install(inFeaturesCatalogWordsInstall)?.let { all.packagewords.inPackagewordsInstallSays(it) },
+        review = if (from.reviewSame()) before(last).review else from.review(inFeaturesCatalogWordsReview)?.let { all.packagewords.inPackagewordsReviewSays(it) },
+        text = if (from.textSame()) before(last).text else from.text(inFeaturesCatalogWordsText)?.let { all.packagewords.inPackagewordsTextSays(it) },
+    )
+
+    fun inFeaturesRowWords(from: FlatInFeaturesRowWords): RowWordsOfFeatures = RowWordsOfFeatures(
+        row = all.packagewords.inPackagewordsRowSays(from.row(inFeaturesRowWordsRow)),
+        inUse = from.inUse(inFeaturesRowWordsInUse)?.let { all.packagewords.inPackagewordsRowSays(it) },
+        topic = if (from.hasTopic()) all.packagewords.inPackagewordsCategory(from.topic()) else null,
+    )
+
+    fun inFeaturesPluginTopic(from: FlatInFeaturesPluginTopic): PluginTopicOfFeatures = PluginTopicOfFeatures(
+        category = all.packagewords.inPackagewordsCategory(from.category()),
+        code = from.code(),
+        label = all.sentences.inSentencesSentence(from.label(inFeaturesPluginTopicLabel)),
+        examples = from.examples(inFeaturesPluginTopicExamples)?.let { all.packagewords.inPackagewordsLine(it) },
+    )
+
     fun inFeaturesConnectionsPage(from: FlatInFeaturesConnectionsPage, last: ConnectionsPageOfFeatures? = null): ConnectionsPageOfFeatures = ConnectionsPageOfFeatures(
         at = inFeaturesConnectionsAt(from.at(inFeaturesConnectionsPageAt)),
         list = if (from.listSame()) before(last).list else all.connections.inConnectionsListPage(from.list(inFeaturesConnectionsPageList)),
         one = if (from.oneSame()) before(last).one else from.one(inFeaturesConnectionsPageOne)?.let { all.connections.inConnectionsConnectionPage(it) },
+        problemExplanation = from.problemExplanation(inFeaturesConnectionsPageProblemExplanation)?.let { all.causes.inCausesTrouble(it) },
+        changeExplanation = from.changeExplanation(inFeaturesConnectionsPageChangeExplanation)?.let { all.causes.inCausesTrouble(it) },
+        draftExplanation = from.draftExplanation(inFeaturesConnectionsPageDraftExplanation)?.let { all.causes.inCausesTrouble(it) },
         tools = if (from.toolsSame()) before(last).tools else from.tools(inFeaturesConnectionsPageTools)?.let { all.connections.inConnectionsToolsPage(it) },
         history = if (from.historySame()) before(last).history else from.history(inFeaturesConnectionsPageHistory)?.let { all.connections.inConnectionsHistoryPage(it) },
         draft = if (from.draftSame()) before(last).draft else from.draft(inFeaturesConnectionsPageDraft)?.let { all.connections.inConnectionsDraftPage(it) },
+        onlyHere = from.onlyHere(inFeaturesConnectionsPageOnlyHere)?.let { all.connections.inConnectionsOnlyHere(it) },
+        ruleSheet = if (from.ruleSheetSame()) before(last).ruleSheet else from.ruleSheet(inFeaturesConnectionsPageRuleSheet)?.let { all.connections.inConnectionsRuleSheet(it) },
+        cannotSign = from.cannotSign(inFeaturesConnectionsPageCannotSign)?.let { all.approval.inApprovalNotHere(it) },
+        sharing = from.sharing(inFeaturesConnectionsPageSharing)?.let { all.connections.inConnectionsRuleSharing(it) },
         oneUse = if (from.oneUseSame()) before(last).oneUse else from.oneUse(inFeaturesConnectionsPageOneUse)?.let { all.connections.inConnectionsUsePage(it) },
         isChanging = from.isChanging(),
         isAdding = from.isAdding(),
@@ -1162,7 +1936,7 @@ internal class FeaturesReader(private val all: DownReader) {
 
     fun inFeaturesRecoveryPage(from: FlatInFeaturesRecoveryPage, last: RecoveryPageOfFeatures? = null): RecoveryPageOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesRecoveryPageVariant.Card -> RecoveryPageOfFeatures.Card(
-            cardPage = inFeaturesCardPage(from.cardPage(inFeaturesRecoveryPageCardCardPage)),
+            cardPage = inFeaturesCardPage(from.cardPage(inFeaturesRecoveryPageCardCardPage), (last as? RecoveryPageOfFeatures.Card)?.cardPage),
         )
         FlatInFeaturesRecoveryPageVariant.File -> RecoveryPageOfFeatures.File(
             filePage = inFeaturesFilePage(from.filePage(inFeaturesRecoveryPageFileFilePage), (last as? RecoveryPageOfFeatures.File)?.filePage),
@@ -1170,18 +1944,20 @@ internal class FeaturesReader(private val all: DownReader) {
         else -> throw BadBytes("RecoveryPageOfFeatures $variant")
     }
 
-    fun inFeaturesCardPage(from: FlatInFeaturesCardPage): CardPageOfFeatures = CardPageOfFeatures(
+    fun inFeaturesCardPage(from: FlatInFeaturesCardPage, last: CardPageOfFeatures? = null): CardPageOfFeatures = CardPageOfFeatures(
         computer = ComputerKey(from.computer()),
         name = from.name(inFeaturesCardPageName)?.let { all.views.computerName(it) },
         card = from.card(),
-        now = inFeaturesCardNow(from.now(inFeaturesCardPageNow)),
+        now = inFeaturesCardNow(from.now(inFeaturesCardPageNow), last?.now),
     )
 
-    fun inFeaturesCardNow(from: FlatInFeaturesCardNow): CardNowOfFeatures = when (val variant = from.variant()) {
+    fun inFeaturesCardNow(from: FlatInFeaturesCardNow, last: CardNowOfFeatures? = null): CardNowOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesCardNowVariant.Reading -> CardNowOfFeatures.Reading
         FlatInFeaturesCardNowVariant.NotRead -> CardNowOfFeatures.NotRead
         FlatInFeaturesCardNowVariant.NoLongerOpen -> CardNowOfFeatures.NoLongerOpen
-        FlatInFeaturesCardNowVariant.Is -> CardNowOfFeatures.Is(making = inFeaturesMakingNow(from.making(inFeaturesCardNowIsMaking)))
+        FlatInFeaturesCardNowVariant.Is -> CardNowOfFeatures.Is(
+            making = if (from.makingSame()) before((last as? CardNowOfFeatures.Is)).making else inFeaturesMakingNow(from.making(inFeaturesCardNowIsMaking)),
+        )
         else -> throw BadBytes("CardNowOfFeatures $variant")
     }
 
@@ -1190,6 +1966,7 @@ internal class FeaturesReader(private val all: DownReader) {
         shortKey = from.shortKey(),
         passkey = from.passkey(),
         remedy = from.remedy(inFeaturesMakingNowRemedy)?.let { all.views.computerName(it) },
+        explanation = from.explanation(inFeaturesMakingNowExplanation)?.let { all.causes.inCausesTrouble(it) },
     )
 
     fun inFeaturesFilePage(from: FlatInFeaturesFilePage, last: FilePageOfFeatures? = null): FilePageOfFeatures = FilePageOfFeatures(
@@ -1250,10 +2027,204 @@ internal class FeaturesReader(private val all: DownReader) {
 
     fun inFeaturesRestorePage(from: FlatInFeaturesRestorePage, last: RestorePageOfFeatures? = null): RestorePageOfFeatures = RestorePageOfFeatures(
         computer = ComputerKey(from.computer()),
-        card = if (from.cardSame()) before(last).card else from.card(inFeaturesRestorePageCard)?.let { all.restore.inRestoreCard(it) },
-        notice = if (from.hasNotice()) all.restore.inRestoreNotice(from.notice()) else null,
-        trouble = if (from.troubleSame()) before(last).trouble else from.trouble(inFeaturesRestorePageTrouble)?.let { all.causes.inCausesTrouble(it) },
+        run = if (from.runSame()) before(last).run else from.run(inFeaturesRestorePageRun)?.let { inFeaturesRestoreRun(it) },
+        checklist = if (from.checklistSame()) before(last).checklist else from.checklist(inFeaturesRestorePageChecklist)?.let { inFeaturesRestoreChecklist(it) },
+        notice = if (from.noticeSame()) before(last).notice else from.notice(inFeaturesRestorePageNotice)?.let { inFeaturesRestoreNotice(it) },
     )
+
+    fun inFeaturesRestoreRun(from: FlatInFeaturesRestoreRun): RestoreRunOfFeatures = RestoreRunOfFeatures(
+        id = from.id(),
+        heading = all.sentences.inSentencesSentence(from.heading(inFeaturesRestoreRunHeading)),
+        phase = from.phase(inFeaturesRestoreRunPhase)?.let { all.sentences.inSentencesSentence(it) },
+        progress = from.progress(inFeaturesRestoreRunProgress)?.let { inFeaturesRestoreProgress(it) },
+        causes = list(from.causesLength()) { inFeaturesRestoreCause(from.causes(inFeaturesRestoreRunCauses, it)) },
+        unchanged = from.unchanged(inFeaturesRestoreRunUnchanged)?.let { all.sentences.inSentencesSentence(it) },
+        lostRemoved = from.lostRemoved(inFeaturesRestoreRunLostRemoved)?.let { all.sentences.inSentencesSentence(it) },
+        continuation = from.continuation(inFeaturesRestoreRunContinuation)?.let { all.sentences.inSentencesSentence(it) },
+        isUnfinished = from.isUnfinished(),
+        chats = from.chats(inFeaturesRestoreRunChats)?.let { all.sentences.inSentencesSentence(it) },
+        parts = list(from.partsLength()) { inFeaturesRestorePart(from.parts(inFeaturesRestoreRunParts, it)) },
+    )
+
+    fun inFeaturesRestoreProgress(from: FlatInFeaturesRestoreProgress): RestoreProgressOfFeatures = RestoreProgressOfFeatures(
+        text = all.sentences.inSentencesSentence(from.text(inFeaturesRestoreProgressText)),
+        done = from.done(),
+        total = from.total(),
+    )
+
+    fun inFeaturesRestoreCause(from: FlatInFeaturesRestoreCause): RestoreCauseOfFeatures = RestoreCauseOfFeatures(
+        text = all.sentences.inSentencesSentence(from.text(inFeaturesRestoreCauseText)),
+        advice = from.advice(inFeaturesRestoreCauseAdvice)?.let { all.sentences.inSentencesSentence(it) },
+        step = from.step(inFeaturesRestoreCauseStep)?.let { all.causes.inCausesLeads(it) },
+    )
+
+    fun inFeaturesRestorePart(from: FlatInFeaturesRestorePart): RestorePartOfFeatures = RestorePartOfFeatures(
+        name = all.sentences.inSentencesSentence(from.name(inFeaturesRestorePartName)),
+        state = from.state(inFeaturesRestorePartState)?.let { all.sentences.inSentencesSentence(it) },
+        isBack = from.isBack(),
+        progress = from.progress(inFeaturesRestorePartProgress)?.let { inFeaturesRestoreProgress(it) },
+        causes = list(from.causesLength()) { inFeaturesRestoreCause(from.causes(inFeaturesRestorePartCauses, it)) },
+    )
+
+    fun inFeaturesRestoreChecklist(from: FlatInFeaturesRestoreChecklist): RestoreChecklistOfFeatures = RestoreChecklistOfFeatures(
+        run = from.run(),
+        heading = all.sentences.inSentencesSentence(from.heading(inFeaturesRestoreChecklistHeading)),
+        rows = list(from.rowsLength()) { inFeaturesRestoreTask(from.rows(inFeaturesRestoreChecklistRows, it)) },
+    )
+
+    fun inFeaturesRestoreTask(from: FlatInFeaturesRestoreTask): RestoreTaskOfFeatures = RestoreTaskOfFeatures(
+        id = from.id(),
+        canTick = from.canTick(),
+        done = if (from.hasDone()) from.done() else null,
+        pending = from.pending(),
+        causes = list(from.causesLength()) { inFeaturesRestoreCause(from.causes(inFeaturesRestoreTaskCauses, it)) },
+    )
+
+    fun inFeaturesRestoreNotice(from: FlatInFeaturesRestoreNotice): RestoreNoticeOfFeatures = RestoreNoticeOfFeatures(
+        text = all.sentences.inSentencesSentence(from.text(inFeaturesRestoreNoticeText)),
+        causes = list(from.causesLength()) { inFeaturesRestoreCause(from.causes(inFeaturesRestoreNoticeCauses, it)) },
+    )
+
+    fun inFeaturesComputerDevicesPage(from: FlatInFeaturesComputerDevicesPage, last: ComputerDevicesPageOfFeatures? = null): ComputerDevicesPageOfFeatures = ComputerDevicesPageOfFeatures(
+        computer = ComputerKey(from.computer()),
+        status = inFeaturesDevicesStatus(from.status(inFeaturesComputerDevicesPageStatus)),
+        section = if (from.sectionSame()) before(last).section else from.section(inFeaturesComputerDevicesPageSection)?.let { inFeaturesDevicesSection(it) },
+        approvalKey = if (from.approvalKeySame()) before(last).approvalKey else from.approvalKey(inFeaturesComputerDevicesPageApprovalKey)?.let { inFeaturesApprovalKeyCard(it) },
+        busy = from.busy(),
+        confirmation = from.confirmation(inFeaturesComputerDevicesPageConfirmation)?.let { inFeaturesDevicesConfirmation(it) },
+        outcome = from.outcome(inFeaturesComputerDevicesPageOutcome)?.let { inFeaturesDevicesOutcome(it) },
+    )
+
+    fun inFeaturesDevicesStatus(from: FlatInFeaturesDevicesStatus): DevicesStatusOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesDevicesStatusVariant.Waiting -> DevicesStatusOfFeatures.Waiting(
+            devicesBlocked = inFeaturesDevicesBlocked(from.devicesBlocked(inFeaturesDevicesStatusWaitingDevicesBlocked)),
+        )
+        FlatInFeaturesDevicesStatusVariant.Unsupported -> DevicesStatusOfFeatures.Unsupported
+        FlatInFeaturesDevicesStatusVariant.Current -> DevicesStatusOfFeatures.Current
+        else -> throw BadBytes("DevicesStatusOfFeatures $variant")
+    }
+
+    fun inFeaturesDevicesBlocked(from: FlatInFeaturesDevicesBlocked): DevicesBlockedOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesDevicesBlockedVariant.Offline -> DevicesBlockedOfFeatures.Offline
+        FlatInFeaturesDevicesBlockedVariant.NoPhoneProof -> DevicesBlockedOfFeatures.NoPhoneProof
+        FlatInFeaturesDevicesBlockedVariant.Identity -> DevicesBlockedOfFeatures.Identity
+        FlatInFeaturesDevicesBlockedVariant.NoReading -> DevicesBlockedOfFeatures.NoReading
+        FlatInFeaturesDevicesBlockedVariant.MissingOperation -> DevicesBlockedOfFeatures.MissingOperation
+        FlatInFeaturesDevicesBlockedVariant.Offer -> DevicesBlockedOfFeatures.Offer(devicesOffer = inFeaturesDevicesOffer(from.devicesOffer()))
+        FlatInFeaturesDevicesBlockedVariant.NoApprovalKey -> DevicesBlockedOfFeatures.NoApprovalKey
+        FlatInFeaturesDevicesBlockedVariant.Busy -> DevicesBlockedOfFeatures.Busy
+        FlatInFeaturesDevicesBlockedVariant.RefreshNeedsCheck -> DevicesBlockedOfFeatures.RefreshNeedsCheck
+        FlatInFeaturesDevicesBlockedVariant.Unsettled -> DevicesBlockedOfFeatures.Unsettled
+        else -> throw BadBytes("DevicesBlockedOfFeatures $variant")
+    }
+
+    fun inFeaturesDevicesOffer(number: Int): DevicesOfferOfFeatures = DevicesOfferOfFeatures.entries[number]
+
+    fun inFeaturesDevicesSection(from: FlatInFeaturesDevicesSection): DevicesSectionOfFeatures = DevicesSectionOfFeatures(
+        title = all.sentences.inSentencesSentence(from.title(inFeaturesDevicesSectionTitle)),
+        rename = from.rename(inFeaturesDevicesSectionRename)?.let { inFeaturesDevicesRename(it) },
+        rows = list(from.rowsLength()) { inFeaturesDevicesRow(from.rows(inFeaturesDevicesSectionRows, it)) },
+        links = list(from.linksLength()) { inFeaturesDevicesLink(from.links(inFeaturesDevicesSectionLinks, it)) },
+        lines = list(from.linesLength()) { all.sentences.inSentencesSentence(from.lines(inFeaturesDevicesSectionLines, it)) },
+    )
+
+    fun inFeaturesDevicesRename(from: FlatInFeaturesDevicesRename): DevicesRenameOfFeatures = DevicesRenameOfFeatures(
+        label = all.sentences.inSentencesSentence(from.label(inFeaturesDevicesRenameLabel)),
+        main = from.main(inFeaturesDevicesRenameMain)?.let { all.sentences.inSentencesSentence(it) },
+        name = from.name(),
+        noName = all.sentences.inSentencesSentence(from.noName(inFeaturesDevicesRenameNoName)),
+        button = from.button(inFeaturesDevicesRenameButton)?.let { inFeaturesDevicesButton(it) },
+        why = from.why(inFeaturesDevicesRenameWhy)?.let { all.sentences.inSentencesSentence(it) },
+        blocked = from.blocked(inFeaturesDevicesRenameBlocked)?.let { inFeaturesDevicesBlocked(it) },
+        ask = all.sentences.inSentencesSentence(from.ask(inFeaturesDevicesRenameAsk)),
+        text = all.sentences.inSentencesSentence(from.text(inFeaturesDevicesRenameText)),
+        save = all.sentences.inSentencesSentence(from.save(inFeaturesDevicesRenameSave)),
+        cancel = all.sentences.inSentencesSentence(from.cancel(inFeaturesDevicesRenameCancel)),
+    )
+
+    fun inFeaturesDevicesButton(from: FlatInFeaturesDevicesButton): DevicesButtonOfFeatures = DevicesButtonOfFeatures(
+        label = all.sentences.inSentencesSentence(from.label(inFeaturesDevicesButtonLabel)),
+        handle = if (from.hasHandle()) from.handle() else null,
+    )
+
+    fun inFeaturesDevicesRow(from: FlatInFeaturesDevicesRow): DevicesRowOfFeatures = DevicesRowOfFeatures(
+        fingerprint = from.fingerprint(),
+        duplicateName = from.duplicateName(),
+        icon = inFeaturesDevicesIcon(from.icon()),
+        name = all.sentences.inSentencesSentence(from.name(inFeaturesDevicesRowName)),
+        details = list(from.detailsLength()) { all.sentences.inSentencesSentence(from.details(inFeaturesDevicesRowDetails, it)) },
+        button = from.button(inFeaturesDevicesRowButton)?.let { inFeaturesDevicesButton(it) },
+        why = from.why(inFeaturesDevicesRowWhy)?.let { all.sentences.inSentencesSentence(it) },
+        blocked = from.blocked(inFeaturesDevicesRowBlocked)?.let { inFeaturesDevicesBlocked(it) },
+    )
+
+    fun inFeaturesDevicesIcon(number: Int): DevicesIconOfFeatures = DevicesIconOfFeatures.entries[number]
+
+    fun inFeaturesDevicesLink(from: FlatInFeaturesDevicesLink): DevicesLinkOfFeatures = DevicesLinkOfFeatures(
+        left = from.left(),
+        right = from.right(),
+        text = all.sentences.inSentencesSentence(from.text(inFeaturesDevicesLinkText)),
+        button = from.button(inFeaturesDevicesLinkButton)?.let { inFeaturesDevicesButton(it) },
+        why = from.why(inFeaturesDevicesLinkWhy)?.let { all.sentences.inSentencesSentence(it) },
+        blocked = from.blocked(inFeaturesDevicesLinkBlocked)?.let { inFeaturesDevicesBlocked(it) },
+    )
+
+    fun inFeaturesApprovalKeyCard(from: FlatInFeaturesApprovalKeyCard): ApprovalKeyCardOfFeatures = ApprovalKeyCardOfFeatures(
+        canPress = from.canPress(),
+        isUnderWay = from.isUnderWay(),
+        words = all.approvalwords.inApprovalwordsAskAgainWords(from.words(inFeaturesApprovalKeyCardWords)),
+    )
+
+    fun inFeaturesDevicesConfirmation(from: FlatInFeaturesDevicesConfirmation): DevicesConfirmationOfFeatures = DevicesConfirmationOfFeatures(
+        handle = from.handle(),
+        computer = inFeaturesDevicesPeer(from.computer(inFeaturesDevicesConfirmationComputer)),
+        target = inFeaturesDevicesPeer(from.target(inFeaturesDevicesConfirmationTarget)),
+        check = from.check(),
+        title = all.sentences.inSentencesSentence(from.title(inFeaturesDevicesConfirmationTitle)),
+        texts = list(from.textsLength()) { all.sentences.inSentencesSentence(from.texts(inFeaturesDevicesConfirmationTexts, it)) },
+        yes = all.sentences.inSentencesSentence(from.yes(inFeaturesDevicesConfirmationYes)),
+        no = all.sentences.inSentencesSentence(from.no(inFeaturesDevicesConfirmationNo)),
+    )
+
+    fun inFeaturesDevicesPeer(from: FlatInFeaturesDevicesPeer): DevicesPeerOfFeatures = DevicesPeerOfFeatures(
+        fingerprint = from.fingerprint(),
+        name = from.name(),
+        duplicateName = from.duplicateName(),
+    )
+
+    fun inFeaturesDevicesOutcome(from: FlatInFeaturesDevicesOutcome): DevicesOutcomeOfFeatures = DevicesOutcomeOfFeatures(
+        computer = inFeaturesDevicesPeer(from.computer(inFeaturesDevicesOutcomeComputer)),
+        action = inFeaturesDevicesAction(from.action(inFeaturesDevicesOutcomeAction)),
+        name = from.name(),
+        result = inFeaturesDevicesResult(from.result(inFeaturesDevicesOutcomeResult)),
+        text = from.text(inFeaturesDevicesOutcomeText)?.let { all.sentences.inSentencesSentence(it) },
+    )
+
+    fun inFeaturesDevicesAction(from: FlatInFeaturesDevicesAction): DevicesActionOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesDevicesActionVariant.Rename -> DevicesActionOfFeatures.Rename
+        FlatInFeaturesDevicesActionVariant.Unpair -> DevicesActionOfFeatures.Unpair(
+            target = inFeaturesDevicesPeer(from.target(inFeaturesDevicesActionUnpairTarget)),
+            check = from.check(),
+        )
+        FlatInFeaturesDevicesActionVariant.Introduce -> DevicesActionOfFeatures.Introduce(
+            left = inFeaturesDevicesPeer(from.left(inFeaturesDevicesActionIntroduceLeft)),
+            right = inFeaturesDevicesPeer(from.right(inFeaturesDevicesActionIntroduceRight)),
+        )
+        else -> throw BadBytes("DevicesActionOfFeatures $variant")
+    }
+
+    fun inFeaturesDevicesResult(from: FlatInFeaturesDevicesResult): DevicesResultOfFeatures = when (val variant = from.variant()) {
+        FlatInFeaturesDevicesResultVariant.Confirmed -> DevicesResultOfFeatures.Confirmed
+        FlatInFeaturesDevicesResultVariant.Cancelled -> DevicesResultOfFeatures.Cancelled
+        FlatInFeaturesDevicesResultVariant.NotSent -> DevicesResultOfFeatures.NotSent(devicesNotSent = inFeaturesDevicesNotSent(from.devicesNotSent()))
+        FlatInFeaturesDevicesResultVariant.Refused -> DevicesResultOfFeatures.Refused(devicesRefusal = inFeaturesDevicesRefusal(from.devicesRefusal()))
+        FlatInFeaturesDevicesResultVariant.Unknown -> DevicesResultOfFeatures.Unknown
+        else -> throw BadBytes("DevicesResultOfFeatures $variant")
+    }
+
+    fun inFeaturesDevicesNotSent(number: Int): DevicesNotSentOfFeatures = DevicesNotSentOfFeatures.entries[number]
+
+    fun inFeaturesDevicesRefusal(number: Int): DevicesRefusalOfFeatures = DevicesRefusalOfFeatures.entries[number]
 
     fun inFeaturesOpen(from: FlatInFeaturesOpen): OpenOfFeatures = when (val variant = from.variant()) {
         FlatInFeaturesOpenVariant.Programs -> OpenOfFeatures.Programs(
@@ -1340,6 +2311,13 @@ internal class FeaturesReader(private val all: DownReader) {
         FlatInFeaturesOpenVariant.Restore -> OpenOfFeatures.Restore(
             openRestore = inFeaturesOpenRestore(from.openRestore(inFeaturesOpenRestoreOpenRestore)),
         )
+        FlatInFeaturesOpenVariant.ComputerDevices -> OpenOfFeatures.ComputerDevices(
+            openComputerDevices = inFeaturesOpenComputerDevices(from.openComputerDevices(inFeaturesOpenComputerDevicesOpenComputerDevices)),
+        )
+        FlatInFeaturesOpenVariant.Mail -> OpenOfFeatures.Mail(
+            openMail = inFeaturesOpenMail(from.openMail(inFeaturesOpenMailOpenMail)),
+        )
+        FlatInFeaturesOpenVariant.AllComputers -> OpenOfFeatures.AllComputers
         else -> throw BadBytes("OpenOfFeatures $variant")
     }
 
@@ -1402,16 +2380,12 @@ internal class FeaturesReader(private val all: DownReader) {
     )
 
     fun inFeaturesOpenHiring(from: FlatInFeaturesOpenHiring): OpenHiringOfFeatures = when (val variant = from.variant()) {
-        FlatInFeaturesOpenHiringVariant.Places -> OpenHiringOfFeatures.Places(fonso = from.fonso()?.let { FonsoId(it) })
+        FlatInFeaturesOpenHiringVariant.New -> OpenHiringOfFeatures.New(fonso = from.fonso()?.let { FonsoId(it) })
         FlatInFeaturesOpenHiringVariant.ChangeFirst -> OpenHiringOfFeatures.ChangeFirst(
             computer = ComputerKey(from.computer()),
             question = QuestionId(from.question()),
         )
-        FlatInFeaturesOpenHiringVariant.Hire -> OpenHiringOfFeatures.Hire(key = from.key())
-        FlatInFeaturesOpenHiringVariant.Again -> OpenHiringOfFeatures.Again(
-            computer = ComputerKey(from.computer()),
-            saved = SavedForm(bytes(from.savedAsByteBuffer())),
-        )
+        FlatInFeaturesOpenHiringVariant.Again -> OpenHiringOfFeatures.Again(saved = SavedForm(bytes(from.savedAsByteBuffer())))
         else -> throw BadBytes("OpenHiringOfFeatures $variant")
     }
 
@@ -1486,6 +2460,17 @@ internal class FeaturesReader(private val all: DownReader) {
         computer = ComputerKey(from.computer()),
     )
 
+    fun inFeaturesOpenComputerDevices(from: FlatInFeaturesOpenComputerDevices): OpenComputerDevicesOfFeatures = OpenComputerDevicesOfFeatures(
+        computer = ComputerKey(from.computer()),
+    )
+
+    fun inFeaturesOpenMail(from: FlatInFeaturesOpenMail): OpenMailOfFeatures = OpenMailOfFeatures(
+        fonso = FonsoId(from.fonso()),
+        place = inFeaturesMailPlace(from.place()),
+    )
+
+    fun inFeaturesMailPlace(number: Int): MailPlaceOfFeatures = MailPlaceOfFeatures.entries[number]
+
     private fun pairOfComputerKeyAndComputerName(from: FlatPairOfComputerKeyAndComputerName) = Pair(ComputerKey(from.first()), all.views.computerName(from.second(pairOfComputerKeyAndComputerNameSecond)))
 
     private fun pairOfComputerKeyAndInApprovalNotHere(from: FlatPairOfComputerKeyAndInApprovalNotHere) = Pair(ComputerKey(from.first()), all.approval.inApprovalNotHere(from.second(pairOfComputerKeyAndInApprovalNotHereSecond)))
@@ -1495,4 +2480,8 @@ internal class FeaturesReader(private val all: DownReader) {
     private fun pairOfComputerKeyAndInProgramsProgram(from: FlatPairOfComputerKeyAndInProgramsProgram) = Pair(ComputerKey(from.first()), all.programs.inProgramsProgram(from.second(pairOfComputerKeyAndInProgramsProgramSecond)))
 
     private fun pairOfFonsoIdAndFace(from: FlatPairOfFonsoIdAndFace) = Pair(FonsoId(from.first()), all.views.face(from.second(pairOfFonsoIdAndFaceSecond)))
+
+    private fun pairOfFonsoIdAndInSentencesSentence(from: FlatPairOfFonsoIdAndInSentencesSentence) = Pair(FonsoId(from.first()), all.sentences.inSentencesSentence(from.second(pairOfFonsoIdAndInSentencesSentenceSecond)))
+
+    private fun pairOfInHistoryWhoseAndInSentencesSentence(from: FlatPairOfInHistoryWhoseAndInSentencesSentence) = Pair(all.history.inHistoryWhose(from.first()), all.sentences.inSentencesSentence(from.second(pairOfInHistoryWhoseAndInSentencesSentenceSecond)))
 }

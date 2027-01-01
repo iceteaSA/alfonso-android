@@ -12,16 +12,16 @@ text “Expires in 9 min”  32,258 296x28
     59,262 269x20 Expires in 9 min
 field “Code, 4071 9385 2___”  16,312 328x62
     16,312 220x34 4071 9385 2___
-button “Always allow these programs for this project”  16,390 328x54
-    64,396 235x42 in 2 lines Always allow these programs for this project
+button “Always allow these programs for this project, with your fingerprint, Always allow these programs for this project”  16,390 328x72
+    89,405 210x42 in 2 lines Always allow these programs for this project
 button “Scroll down to allow”  16,482 328x52
     107.7,497.7 144.7x21 Scroll down to allow
-button “Send it once, Verify it’s you to approve”  16,544 328x63
+button “Send it once, with your fingerprint, Send it once, Verify it’s you to approve”  16,544 328x63
     149.7,555 89.3x21 Send it once
     123.7,578 141x18 Verify it’s you to approve
-button “Always allow, Juniper may send email with Gmail to anna@harbour-print.example., On studio and home-pc”  16,617 328x101
-    134.7,628 93.7x21 Always allow
-    64,651 235x36 in 2 lines Juniper may send email with Gmail to anna@harbour-print.example.
-    114.3,689 134.3x18 On studio and home-pc
+button “Always allow, with your fingerprint, Always allow, Juniper may send email with Gmail to anna@harbour-print.example., On studio and home-pc”  16,617 328x101
+    147.3,628 93.7x21 Always allow
+    89,651 210x36 in 2 lines Juniper may send email with Gmail to anna@harbour-print.example.
+    127,689 134.3x18 On studio and home-pc
 button “Don’t send”  16,728 328x52
     142.3,743.7 75.7x21 Don’t send

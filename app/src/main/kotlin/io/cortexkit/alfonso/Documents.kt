@@ -40,8 +40,8 @@ import io.cortexkit.alfonso.page.PageOpening
 import io.cortexkit.alfonso.page.PageState
 import io.cortexkit.alfonso.page.PageWish
 import io.cortexkit.alfonso.page.Pages
+import io.cortexkit.alfonso.ui.WaysOut
 import io.cortexkit.alfonso.words.DocumentWords
-import io.cortexkit.alfonso.words.R
 import io.cortexkit.alfonso.words.Sentence
 import io.cortexkit.alfonso.words.computerName
 import io.cortexkit.alfonso.words.nameOf
@@ -151,8 +151,9 @@ internal class Documents(private val application: AlfonsoApplication, private va
 
     // ---- Out to other apps ----
 
-    fun share(path: String, offers: Offers?) = exchange.givingOut.share(File(path), offers, ::given)
-    fun openWith(path: String, offers: Offers) = exchange.givingOut.open(File(path), offers, ::given)
+    // The pages of the demo have no button for these three.
+    fun share(path: String, offers: Offers?) = if (!WaysOut.leads()) Unit else exchange.givingOut.share(File(path), offers, ::given)
+    fun openWith(path: String, offers: Offers) = if (!WaysOut.leads()) Unit else exchange.givingOut.open(File(path), offers, ::given)
 
     private fun given(result: GivingOut.Result) {
         when (result) {
@@ -163,6 +164,7 @@ internal class Documents(private val application: AlfonsoApplication, private va
     }
 
     fun save(file: Stored, offers: Offers) {
+        if (!WaysOut.leads()) return
         val place = core.placeOf(file) ?: return
         val saving = exchange.saving
         if (saving.isForGallery(offers.mime)) saving.intoGallery(place, offers.name, offers.mime, ::saved) else chooses?.invoke(saving.dialog(offers.name), place)
@@ -179,6 +181,7 @@ internal class Documents(private val application: AlfonsoApplication, private va
     }
 
     private fun copies(copied: Copied) {
+        if (!WaysOut.leads()) return
         when (copied) {
             is Copied.Text -> {
                 val isCopied = exchange.copy(copied.text)
@@ -238,7 +241,7 @@ internal class Documents(private val application: AlfonsoApplication, private va
         now.wantsSource = false
         val texts = textsOf(application.resources)
         val name = texts.write(computerName(computerOf(page)))
-        now.web = Pages.open(application, page.news.page.name ?: texts.write(DocumentWords.unnamed(page.news.page)), name, name, isFromRight(application.resources), OfPage(now))
+        now.web = Pages.open(application, page.news.page.name ?: texts.write(DocumentWords.unnamed(page.news.page)), name, name, isFromRight(application.resources), OfPage(now), isOfDemo = core.isDemo.value)
         does(OnPaper.Document(OnDocument.ShowWeb))
     }
 
@@ -247,6 +250,7 @@ internal class Documents(private val application: AlfonsoApplication, private va
             if (opened !== now) return
             when (wish) {
                 PageWish.SOURCE -> now.wantsSource = true
+                PageWish.LEAVE_DEMO -> core.endDemo()
                 PageWish.TRY_AGAIN -> does(OnPaper.Document(OnDocument.ShowWeb))
                 PageWish.FULLY -> does(OnPaper.Document(OnDocument.RunFully))
                 PageWish.SHARE -> {

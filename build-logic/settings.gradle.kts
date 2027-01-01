@@ -1,3 +1,13 @@
+pluginManagement {
+    repositories {
+        // As below, also for what Gradle's own plugin for these files needs. Without this it asks only the plugin portal, which sometimes
+        // says that it doesn't have a part.
+        maven("https://maven-central-eu.storage-download.googleapis.com/maven2/")
+        mavenCentral()
+        gradlePluginPortal()
+    }
+}
+
 dependencyResolutionManagement {
     repositories {
         google()

@@ -1,0 +1,6 @@
+text “This is a demo. Nothing leaves this phone.”  18,43 243.7x18
+    18,43 243.7x18 This is a demo. Nothing leaves this phone.
+button “Leave”  295.3,32 58.7x40
+    307.3,43 34.7x18 Leave
+button “Close”  15,89 48x48
+button “Save”  296,89 48x48

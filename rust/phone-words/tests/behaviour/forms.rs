@@ -21,7 +21,7 @@ fn markdown() {
         ),
         (
             "# One\n\nTwo lines\nof text  \nand a break\n\n---\n\n## Three `x`",
-            "H1 One · P Two lines of text↵and a break · --- · H2 Three [c:x]",
+            "H1 One · P Two lines↵of text↵and a break · --- · H2 Three [c:x]",
         ),
         (
             "- one\n- two **b**\n  - deep\n\n3. [ ] open\n4. [x] done",
@@ -29,7 +29,7 @@ fn markdown() {
         ),
         (
             "> quoted\n> more\n>\n> - in\n\nafter",
-            "QUOTE{P quoted more · LIST{P in}} · P after",
+            "QUOTE{P quoted↵more · LIST{P in}} · P after",
         ),
         (
             "```rust\nfn main() {\n    a();\n}\n```\n\nafter",

@@ -9,16 +9,25 @@ import io.cortexkit.alfonso.bridge.flat.InSecretsElsewhereKey as FlatInSecretsEl
 import io.cortexkit.alfonso.bridge.flat.InSecretsField as FlatInSecretsField
 import io.cortexkit.alfonso.bridge.flat.InSecretsFieldName as FlatInSecretsFieldName
 import io.cortexkit.alfonso.bridge.flat.InSecretsFieldVariant as FlatInSecretsFieldVariant
+import io.cortexkit.alfonso.bridge.flat.InSecretsOnEdit as FlatInSecretsOnEdit
+import io.cortexkit.alfonso.bridge.flat.InSecretsOnEditVariant as FlatInSecretsOnEditVariant
+import io.cortexkit.alfonso.bridge.flat.InSecretsReportKey as FlatInSecretsReportKey
 import io.cortexkit.alfonso.bridge.flat.InSecretsRowKey as FlatInSecretsRowKey
+import io.cortexkit.alfonso.bridge.flat.InSecretsSeenEdit as FlatInSecretsSeenEdit
 import io.cortexkit.alfonso.bridge.flat.InSignedSyncedVersion as FlatInSignedSyncedVersion
 import io.cortexkit.alfonso.bridge.secrets.CardKey as CardKeyOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Edit as EditOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.ElsewhereKey as ElsewhereKeyOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.Field as FieldOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.FieldId as FieldIdOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.FieldName as FieldNameOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.OnEdit as OnEditOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.PlaceKind as PlaceKindOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.ReportKey as ReportKeyOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.RowKey as RowKeyOfSecrets
 import io.cortexkit.alfonso.bridge.secrets.SecretKind as SecretKindOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.SeenEdit as SeenEditOfSecrets
+import io.cortexkit.alfonso.bridge.secrets.SheetId as SheetIdOfSecrets
 
 /**
  * It keeps the accessors of the generated code, one for each place that needs one, instead of making a new one for each row. So
@@ -50,6 +59,14 @@ internal class SecretsUpReader(private val all: UpReader) {
         items = list(from.itemsLength()) { all.signed.inSignedSyncedVersion(from.items(inSecretsElsewhereKeyItems, it)) },
     )
 
+    fun inSecretsReportKey(from: FlatInSecretsReportKey): ReportKeyOfSecrets = ReportKeyOfSecrets(
+        vault = ComputerKey(from.vault()),
+        reading = from.reading(),
+        computer = from.computer(),
+        id = from.id(),
+        digest = from.digest(),
+    )
+
     fun inSecretsPlaceKind(number: Int): PlaceKindOfSecrets = PlaceKindOfSecrets.entries[number]
 
     fun inSecretsField(from: FlatInSecretsField): FieldOfSecrets = when (val variant = from.variant()) {
@@ -68,6 +85,24 @@ internal class SecretsUpReader(private val all: UpReader) {
         name = from.name(),
         most = from.most(),
     )
+
+    fun inSecretsSeenEdit(from: FlatInSecretsSeenEdit): SeenEditOfSecrets = SeenEditOfSecrets(
+        sheet = SheetIdOfSecrets(from.sheet()),
+        state = from.state(),
+    )
+
+    fun inSecretsOnEdit(from: FlatInSecretsOnEdit): OnEditOfSecrets = when (val variant = from.variant()) {
+        FlatInSecretsOnEditVariant.Website -> OnEditOfSecrets.Website(field = FieldIdOfSecrets(from.field()), text = from.text())
+        FlatInSecretsOnEditVariant.Left -> OnEditOfSecrets.Left(field = FieldIdOfSecrets(from.field()))
+        FlatInSecretsOnEditVariant.Add -> OnEditOfSecrets.Add
+        FlatInSecretsOnEditVariant.Remove -> OnEditOfSecrets.Remove(field = FieldIdOfSecrets(from.field()))
+        FlatInSecretsOnEditVariant.CancelWebsites -> OnEditOfSecrets.CancelWebsites
+        FlatInSecretsOnEditVariant.Replace -> OnEditOfSecrets.Replace
+        FlatInSecretsOnEditVariant.CancelReplace -> OnEditOfSecrets.CancelReplace
+        FlatInSecretsOnEditVariant.SaveWebsites -> OnEditOfSecrets.SaveWebsites
+        FlatInSecretsOnEditVariant.ReplaceKey -> OnEditOfSecrets.ReplaceKey
+        else -> throw BadBytes("OnEditOfSecrets $variant")
+    }
 
     fun inSecretsEdit(from: FlatInSecretsEdit): EditOfSecrets = when (val variant = from.variant()) {
         FlatInSecretsEditVariant.Kind -> EditOfSecrets.Kind(secretKind = inSecretsSecretKind(from.secretKind()))

@@ -1,0 +1,28 @@
+{
+  "reply": {
+    "code": "grant_changed",
+    "detail": {
+      "causes": [
+        {
+          "code": "permission_outdated",
+          "group": "other",
+          "started": "no"
+        }
+      ]
+    },
+    "message": "what was signed doesn't count here any more; prepare it again and let the person read it"
+  },
+  "request": {
+    "method": "rules.add",
+    "params": {
+      "action": "save_note",
+      "connection_id": "plugin-example__mail",
+      "container_b64url": "eyJyZWNvcmQiOnsiY29tcHV0ZXJzIjpbIjAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDBhIiwiMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMGIiXSwiZGVsaXZlcl91bnRpbF9tcyI6MTgwMDYwNDgwMDAwMCwiZmxlZXRfaWQiOiJmbGVldC1leGFtcGxlIiwiaWQiOiIwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMyIsImlzc3VlZF9hdF9tcyI6MTgwMDAwMDAwMDAwMCwiaXNzdWVyIjoicGxleHVzIiwia2luZCI6ImZsZWV0LWdyYW50L3YxIiwicGF5bG9hZF9kaWdlc3QiOiIwZTNiYjdjNGRhNGQzMTc0NGNhYWUzOGZlODFjMzY4ZDJjYjNiNDRmYjE5NzZiNDk0OTdmYmViZGRiYjdkN2JmIn0sInNpZ25lciI6eyJrZXkiOiJkZXZpY2UiLCJmaW5nZXJwcmludCI6ImM4ZjE5M2U2NzhlNzYyZjljNGIyOGZjOWUxMWE2ZTQzZDVjZDc5MmQyZTFlMzc2ZTU2YjgwYTc2ZjIyNzQ0YWMifSwic2lnbmF0dXJlIjoiTUVRQ0lGSGdrNEhOQy1PbXNjOWtDRUFSd0NSbXBvdkM4Mmh6emp4amhtYUMwR0hnQWlCbjNOQTNJUUtUQTJtUzlsTm9DWnhicHF2X2YtOEhvSVJ6bVhZRjJQUEJRUSIsInBheWxvYWQiOiJleUpqYjIxd2RYUmxjbk1pT2xzaU1EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNR0VpTENJd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdZaUpkTENKa1pXTnBjMmx2YmlJNkluVnpaU0lzSW1WNGNHbHlaWE5mWVhSZmJYTWlPbTUxYkd3c0ltZHlZVzUwWDJsa0lqb2lNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURBd01EQXdNREF3TURNaUxDSnBjM04xWlhJaU9pSndiR1Y0ZFhNaUxDSnJhVzVrSWpvaVozSmhiblF0Y0dGNWJHOWhaQzkyTVNJc0luSmxjR3hoWTJWeklqcGJYU3dpY205M2N5STZXM3NpWVdOMGFXOXVjeUk2VzNzaVpHVm1hVzVwZEdsdmJsOWthV2RsYzNRaU9pSXpaV0ZqT1RjNE16TTNPRGMxTWpRMk5UY3paV1ExTnpCaU9EWmhNRFV4TUdFek5EVTFZbUZtTlRReVpEZzFOVGt6TVROak56WmtNRGhqWkdNMVl6WTBJaXdpWldabVpXTjBJam9pWTJoaGJtZGxJaXdpYVdRaU9pSjBiMjlzTG5WdVlYTnJaV1E2YzJGMlpWOXViM1JsSWl3aWJHRmlaV3dpT2lKQmJIZGhlWE1nZFhObElITmhkbVZmYm05MFpTSjlYU3dpYUc5c1pHVnlJanA3SW1GblpXNTBYMmxrSWpvaVlXZGxiblJmWTJWa1lYSWlMQ0pyYVc1a0lqb2lZV2RsYm5RaWZTd2ljM1ZpYW1WamRDSTZleUpwWkNJNklrQmxlR0Z0Y0d4bEwzQnNkV2RwYmkxdFlXbHNJaXdpYTJsdVpDSTZJbkJoWTJ0aFoyVWlmWDFkZlEifQ",
+      "effect": "allow",
+      "holder": {
+        "agent_id": "agent_cedar",
+        "kind": "agent"
+      }
+    }
+  }
+}

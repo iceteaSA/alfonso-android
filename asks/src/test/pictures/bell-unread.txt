@@ -11,18 +11,19 @@ one of several “Asks 3”, not chosen  181.3,153 66x34
     194.3,160.3 40x19.3 Asks 3
 one of several “Notices 2”, not chosen  254.3,153 84.7x34
     267.3,160.3 58.7x19.3 Notices 2
-button “May the ramp get its own picture?, 1h”  16,194 328x0.7
-heading “1”  18,209.7 92.7x32
-    105.7,217.7 5x16 1
-text “Moss”  18,209.7 80.7x32
-    59,215.3 39.7x21 Moss
-button “Which paper should the sign be printed on?, Hard to undo, 3h”  16,248.7 328x100.3
-    30,261.7 300x46.3 in 2 lines Which paper should the sign be printed on?
-    39,316 79.3x18 Hard to undo
-    293,316 14x18 3h
+heading “1”  18,203.7 92.7x32
+    105.7,211.7 5x16 1
+text “Moss”  18,203.7 80.7x32
+    59,209.3 39.7x21 Moss
+button “Which paper should the sign be printed on?, Hard to undo, 3h”  16,242.7 328x100.3
+    30,255.7 300x46.3 in 2 lines Which paper should the sign be printed on?
+    39,310 79.3x18 Hard to undo
+    293,310 14x18 3h
 heading “Unread notices, UNREAD NOTICES, 2”  22,377 136x18
     22,377 123.3x18 UNREAD NOTICES
     151.3,377 6.7x16 2
+button “Mark all notices read, Mark all read”  255.7,355 82.3x48
+    255.7,377 82.3x20 Mark all read
 button “Unread, Moss, 2 hr ago, The price for the wider sign has arrived., 148 euros for one, 270 for two. The offer ends on Friday.”  16,403 328x116
     72,422.7 35x16.3 Moss
     281.7,422 47.3x18 2 hr ago

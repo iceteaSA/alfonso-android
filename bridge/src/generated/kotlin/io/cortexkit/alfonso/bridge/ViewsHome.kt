@@ -86,6 +86,14 @@ enum class Mood {
     Neutral,
 }
 
+/** The two ways of saying that a Fonso's turn is paused. */
+data class PauseWords(
+    /** The short line for a list. */
+    val line: String,
+    /** The sentence for the Fonso's page and the spoken label. */
+    val sentence: String,
+)
+
 /** Where a Fonso stands. Of all that apply, it's the one that comes first here. */
 sealed interface Standing {
     /** Its computer doesn't accept this phone any more. */
@@ -169,6 +177,12 @@ sealed interface Standing {
         val endedAt: Long?,
     ) : Standing
 
+    /** The chat cannot take messages after a restore or a change of computer. */
+    data class Admission(
+        /** Whether the computer is still trying to get the chat ready. */
+        val temporary: Boolean,
+    ) : Standing
+
     /** It should run and takes no turns. */
     data class Held(
         /** What it waits for. */
@@ -177,6 +191,12 @@ sealed interface Standing {
         val says: String?,
         /** The approval for which it waits, as long as that is open. A tap on the sentence opens it. */
         val card: ApprovalKey?,
+    ) : Standing
+
+    /** Its turn stands still until something outside changes. */
+    data class Paused(
+        /** The words for the line and the page. */
+        val words: PauseWords,
     ) : Standing
 
     /** It works. */

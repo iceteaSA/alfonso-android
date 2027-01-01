@@ -68,7 +68,7 @@ struct Tracker {
 /// The lists of the other two services, in the form of their samples. Every computer has the project of the recorded status.
 static PLACES_SAMPLE: LazyLock<Value> = LazyLock::new(|| {
     let cases: Value = serde_json::from_str(include_str!(
-        "../../../phone-folders/fixtures/projects-place-v1.16/list.json"
+        "../../fixtures/projects-place-v1.16/list.json"
     ))
     .expect("a sample");
     let mut places = cases[0]["reply"].clone();
@@ -225,13 +225,9 @@ impl Trackers {
     fn expected(
         &self,
         facts: &Facts,
-        read_at: i64,
+        read_at: phone_budgets::Now,
         is_named: bool,
     ) -> (phone_budgets::Page, CheckPage) {
-        let now = phone_budgets::Now {
-            steady: 0,
-            real: read_at,
-        };
         let computers = (facts.computers.iter()).map(|its| phone_budgets::Computer {
             key: its.key.clone(),
             name: its.name.name.clone(),
@@ -259,7 +255,7 @@ impl Trackers {
         let mut rules = phone_budgets::Budgets::new();
         while !events.is_empty() {
             for event in std::mem::take(&mut events) {
-                for order in rules.on(event, now).orders {
+                for order in rules.on(event, read_at).orders {
                     if let Wants::Ask {
                         number,
                         computer,
@@ -274,7 +270,7 @@ impl Trackers {
                 }
             }
         }
-        (rules.page(read_at + 600_000), rules.check())
+        (rules.page(read_at.real + 600_000), rules.check())
     }
 }
 
@@ -373,7 +369,16 @@ impl Toy for Trackers {
     }
 
     fn is_right(&self, (): &(), page: &BudgetsPage, facts: &Facts) -> Result<(), String> {
-        let read_at = page.page.shown.as_ref().map_or(0, |shown| shown.read_at);
+        let read_at =
+            page.page
+                .shown
+                .as_ref()
+                .map_or(phone_budgets::Now { steady: 0, real: 0 }, |shown| {
+                    phone_budgets::Now {
+                        steady: shown.read_at_steady,
+                        real: shown.read_at,
+                    }
+                });
         let rows = page.page.shown.iter().flat_map(|shown| &shown.rows);
         let is_named = |what: &What| matches!(what, What::Project { name: Some(_), .. });
         // When the answer was lost, nobody is asked again before the next session, and it stays "Another project".

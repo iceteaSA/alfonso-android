@@ -6,6 +6,7 @@ import io.cortexkit.alfonso.bridge.flat.InProgramsBar as FlatInProgramsBar
 import io.cortexkit.alfonso.bridge.flat.InProgramsBarVariant as FlatInProgramsBarVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsBroken as FlatInProgramsBroken
 import io.cortexkit.alfonso.bridge.flat.InProgramsCard as FlatInProgramsCard
+import io.cortexkit.alfonso.bridge.flat.InProgramsExplanation as FlatInProgramsExplanation
 import io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhy as FlatInProgramsFailedWhy
 import io.cortexkit.alfonso.bridge.flat.InProgramsFailedWhyVariant as FlatInProgramsFailedWhyVariant
 import io.cortexkit.alfonso.bridge.flat.InProgramsInstallKind as FlatInProgramsInstallKind
@@ -30,6 +31,7 @@ import io.cortexkit.alfonso.bridge.flat.InProgramsShownVariant as FlatInPrograms
 import io.cortexkit.alfonso.bridge.programs.Bar as BarOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Broken as BrokenOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Card as CardOfPrograms
+import io.cortexkit.alfonso.bridge.programs.Explanation as ExplanationOfPrograms
 import io.cortexkit.alfonso.bridge.programs.FailedWhy as FailedWhyOfPrograms
 import io.cortexkit.alfonso.bridge.programs.InstallKind as InstallKindOfPrograms
 import io.cortexkit.alfonso.bridge.programs.Line as LineOfPrograms
@@ -95,6 +97,7 @@ internal class ProgramsDownWriter(private val all: DownWriter, to: FlatBufferBui
         val says = inProgramsSays(from.says)
         val kind = inProgramsInstallKind(from.kind)
         val noInstall = from.noInstall?.let { inProgramsNoInstall(it) } ?: 0
+        val explanation = from.explanation?.let { inProgramsExplanation(it) } ?: 0
         FlatInProgramsLine.startInProgramsLine(to)
         FlatInProgramsLine.addComputer(to, computer)
         FlatInProgramsLine.addProgram(to, program)
@@ -102,6 +105,7 @@ internal class ProgramsDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInProgramsLine.addKind(to, kind)
         from.button?.let { present { FlatInProgramsLine.addButton(to, it.ordinal) } }
         FlatInProgramsLine.addNoInstall(to, noInstall)
+        FlatInProgramsLine.addExplanation(to, explanation)
         return FlatInProgramsLine.endInProgramsLine(to)
     }
 
@@ -311,6 +315,14 @@ internal class ProgramsDownWriter(private val all: DownWriter, to: FlatBufferBui
         }
     }
 
+    fun inProgramsExplanation(from: ExplanationOfPrograms): Int {
+        val trouble = all.causes.inCausesTrouble(from.trouble)
+        FlatInProgramsExplanation.startInProgramsExplanation(to)
+        FlatInProgramsExplanation.addPlace(to, from.place.ordinal)
+        FlatInProgramsExplanation.addTrouble(to, trouble)
+        return FlatInProgramsExplanation.endInProgramsExplanation(to)
+    }
+
     fun inProgramsNeeds(from: NeedsOfPrograms): Int {
         val lines = places(from.lines) { inProgramsLine(it) }
         FlatInProgramsNeeds.startInProgramsNeeds(to)
@@ -325,6 +337,7 @@ internal class ProgramsDownWriter(private val all: DownWriter, to: FlatBufferBui
         val kind = inProgramsInstallKind(from.kind)
         val page = inProgramsPage(from.page)
         val buttons = ordinals(from.buttons) { it.ordinal }
+        val explanation = from.explanation?.let { inProgramsExplanation(it) } ?: 0
         FlatInProgramsSheet.startInProgramsSheet(to)
         FlatInProgramsSheet.addId(to, from.id.number)
         FlatInProgramsSheet.addComputer(to, computer)
@@ -333,6 +346,7 @@ internal class ProgramsDownWriter(private val all: DownWriter, to: FlatBufferBui
         FlatInProgramsSheet.addPage(to, page)
         FlatInProgramsSheet.addButtons(to, buttons)
         FlatInProgramsSheet.addIsConnected(to, from.isConnected)
+        FlatInProgramsSheet.addExplanation(to, explanation)
         return FlatInProgramsSheet.endInProgramsSheet(to)
     }
 

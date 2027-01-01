@@ -17,12 +17,12 @@ button “How tools work”  22,246.7 179.7x48
 button “Agent basics, Talks to you, asks you, keeps its board.”  16,294.7 328x130.3
     66,306.7 163.3x37 Agent basics
     66,343.7 237x69.3 in 2 lines Talks to you, asks you, keeps its board.
-button “Notes and memory, Remembers what matters for the project.”  16,425 328x157
+button “Notes and memory, Remembers what matters for the project.”  16,425 328x145
     66,437 237x74 in 2 lines Notes and memory
     66,511 237x104 in 3 lines Remembers what matters for the project.
-text “Browser isn’t offered anymore. Take the change back, or choose something else.”  22,584 316x148
-    22,584 316x148 in 4 lines Browser isn’t offered anymore. Take the change back, or choose something else.
-button “Cancel”  16,736 118.7x48
-    34,742 82.7x36 Cancel
-button “Save”, can't be pressed  143.7,736 200.3x48
-    214.3,742 59x36 Save
+text “Browser isn’t offered anymore. Take the change back, or choose something else.”  22,572 316x148
+    22,572 316x148 in 4 lines Browser isn’t offered anymore. Take the change back, or choose something else.
+button “Cancel”  16,724 118.7x60
+    34,736 82.7x36 Cancel
+button “Save”, can't be pressed  143.7,724 200.3x60
+    214.3,736 59x36 Save

@@ -1,0 +1,22 @@
+button “Back”  14,30 44x44
+heading “Juniper”  110.7,36 98.7x32
+    150.7,42.3 58.7x19.7 Juniper
+text “Run “magick identify”, In the folder harbour-walk, studio, studio: Die Berechtigung wird noch widerrufen. Bis dahin ist der Zugriff vielleicht noch erlaubt., Die Regel gilt noch auf studio, bis die Änderung dort bestätigt ist.”  32,98 256x149
+    32,98 156.7x21 Run “magick identify”
+    32,119 158.3x20 In the folder harbour-walk
+    32,139 36.3x18 studio
+    32,157 256x54 in 3 lines studio: Die Berechtigung wird noch widerrufen. Bis dahin ist der Zugriff vielleicht noch erlaubt.
+    32,211 256x36 in 2 lines Die Regel gilt noch auf studio, bis die Änderung dort bestätigt ist.
+text “The key for the printer’s website, Use it to order prints, Wurde auf home-pc widerrufen. Auf anderen Computern läuft der Widerruf…, home-pc: Wurde widerrufen, attic: Nicht bestätigt, Die Regel gilt noch auf attic, bis die Änderung dort bestätigt ist.”  32,287 256x149
+    32,287 231.3x21 The key for the printer’s website
+    32,308 126x20 Use it to order prints
+    32,328 256x36 in 2 lines Wurde auf home-pc widerrufen. Auf anderen Computern läuft der Widerruf…
+    32,364 159.3x18 home-pc: Wurde widerrufen
+    32,382 116.7x18 attic: Nicht bestätigt
+    32,400 256x36 in 2 lines Die Regel gilt noch auf attic, bis die Änderung dort bestätigt ist.
+text “Send mail as Mila, Konto: mila@harbour.example, An: anna@harbour-print.example, studio”  32,476 147.7x116
+    32,476 128.3x21 Send mail as Mila
+    32,497 147.7x40 in 2 lines Konto: mila@harbour.example
+    32,537 147.7x60 in 3 lines An: anna@harbour-print.example
+button “Widerrufen, Send mail as Mila, Widerrufen”  191.7,528.3 96.3x34
+    204.7,537.3 70.3x16.3 Widerrufen

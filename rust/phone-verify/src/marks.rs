@@ -33,6 +33,11 @@ impl Marks {
         self.0.iter().any(|(there, _)| there == mark)
     }
 
+    /// Removes expired marks without scheduling a wake-up to remove them.
+    pub fn forget_at(&mut self, now: Millis) {
+        self.0.retain(|(_, until)| now < *until);
+    }
+
     pub fn remove(&mut self, mark: &str) -> bool {
         let before = self.0.len();
         self.0.retain(|(there, _)| there != mark);

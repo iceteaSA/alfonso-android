@@ -2,20 +2,17 @@ heading “Approval needed, On studio”  16,36 282x50.7
     16,36 150.7x26.7 Approval needed
     35,62.7 72.3x24 On studio
 button “Close”  300,39.3 44x44
-heading “Code Tools, CODE TOOLS”  22,90.7 179.7x16.3
-    22,71.7 179.7x35.3 CODE TOOLS
-text “Longest output of a command”  32,127 296x74
-    32,127 296x74 in 2 lines Longest output of a command
-text “100 lines, 200 lines”  32,201 237.7x37.3
-    32,201 104.3x37.3 100 lines
-    165.3,201 104.3x37.3 200 lines
-text “Changed by Cedar”  32,242.3 296x46.3
-    64,247.3 211.3x37.3 Changed by Cedar
-button “Exact values”  22,318 146.7x37.3
-    22,318 146.7x37.3 Exact values
-text “If you keep the approved ones, the file stays as it is and its new values have no effect.”  24,405.7 312x149.3
-    24,405.7 312x149.3 in 4 lines If you keep the approved ones, the file stays as it is and its new values have no effect.
-button “Use the new settings with your fingerprint”  16,561 328x123
-    64,567 235x111 in 3 lines Use the new settings with your fingerprint
-button “Keep the approved ones”  16,694 328x86
-    36,700 263x74 in 2 lines Keep the approved ones
+text “Before: 100 lines. After: 200 lines.”  32,90.7 296x144.7
+    44,74 114.7x37 100 lines
+    44,155 58.7x35.3 After
+    44,190.3 114.7x37 200 lines
+text “Changed by Cedar”  32,243.3 296x46.3
+    64,248.3 211.3x37.3 Changed by Cedar
+button “Exact values”  22,319 146.7x37.3
+    22,319 146.7x37.3 Exact values
+text “If you keep the approved ones, the file stays as it is and its new values have no effect.”  24,406.7 312x149.3
+    24,406.7 312x149.3 in 4 lines If you keep the approved ones, the file stays as it is and its new values have no effect.
+button “Use the new settings, with your fingerprint, Use the new settings”  16,562 328x104
+    89,577 210x74 in 2 lines Use the new settings
+button “Keep the approved ones”  16,676 328x104
+    61,691 238x74 in 2 lines Keep the approved ones

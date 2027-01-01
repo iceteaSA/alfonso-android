@@ -65,16 +65,12 @@ internal val forms: List<Form<*>> = listOf(
         keeps = { page ->
             (page.at as? HiringAt.Form)?.let {
                 Bundle().apply {
-                    putString("computer", it.computer.text)
                     putByteArray("bytes", it.saved.bytes.array)
                 }
             }
         },
         opens = { bundle ->
-            val computer = bundle.getString("computer")
-            val bytes = bundle.getByteArray("bytes")
-            if (computer == null || bytes == null) null
-            else HIRING_PAGE to Open.Hiring(OpenHiring.Again(ComputerKey(computer), SavedForm(Bytes(bytes))))
+            bundle.getByteArray("bytes")?.let { HIRING_PAGE to Open.Hiring(OpenHiring.Again(SavedForm(Bytes(it)))) }
         },
     ),
     // The core has the whole form in its page, so nothing of it is only on the screen.

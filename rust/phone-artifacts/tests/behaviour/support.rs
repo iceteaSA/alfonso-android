@@ -82,6 +82,7 @@ impl Phone {
                     assert!(self.asked.len() < before, "nobody waits for {number:?}");
                 }
                 Order::Keep(kept) => self.kept = Some(kept),
+                Order::KeepDocuments(_) => panic!("the list tests do not open documents"),
             }
         }
     }

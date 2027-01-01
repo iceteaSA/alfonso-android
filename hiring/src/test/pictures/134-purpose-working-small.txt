@@ -1,0 +1,31 @@
+button “Close”  14,30 44x44
+heading “New Fonso”  117.3,42 85x19.7
+    117.3,42 85x19.7 New Fonso
+button “Change the look”  31,95 46x46
+field “Name, Harbour-letters”  90,94 109x48
+    90,94 109x21 Harbour-letters
+button “Another look”  209,108 81x20
+    209,108 81x20 Another look
+button “Project, Harbour walk”  16,164 288x50
+    32,178.7 52x21 Project
+    180.3,179.7 82.7x19 Harbour walk
+button “Workspace, Harbour”  16,214 288x50
+    32,228.7 80.7x21 Workspace
+    212.3,229.7 50.7x19 Harbour
+text “Computer, studio”  16,264 288x50
+    32,278.7 71.3x21 Computer
+    249,279.7 39x19 studio
+text “It works in ~/harbour-walk on studio.”  24,326 212.7x18
+    24,326 212.7x18 It works in ~/harbour-walk on studio.
+text “Turning it into text…”, is said when it changes  32,393 144.3x20
+    55,393 121.3x20 Turning it into text…
+button “Cancel”  235.7,393 62.3x20
+    245.7,393 42.3x20 Cancel
+button “Kind, SWE head”  16,441 288x50
+    32,455.7 32.7x21 Kind
+    200.3,456.7 62.7x19 SWE head
+button “Model, Claude Opus 5.6”  16,491 288x3
+button “Hire Harbour-letters”, can't be pressed  16,496 288x52
+    87,511.7 146.3x21 Hire Harbour-letters
+text “Checking…”  46,554 62x18
+    46,554 62x18 Checking…

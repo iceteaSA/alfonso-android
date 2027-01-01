@@ -847,6 +847,18 @@ impl Moving {
         })
     }
 
+    pub fn stopped_move_reasons(&self, switch: &str) -> Option<&phone_causes::Reasons> {
+        let record = self.record()?;
+        let stopped = record.stopped.as_ref()?;
+        if *record.switch != *switch
+            || record.state != SwitchState::Aborted
+            || *stopped.code == *"cancelled"
+        {
+            return None;
+        }
+        stopped.reasons.as_ref()
+    }
+
     pub fn card(&self, computer: Option<&ComputerKey>, desk: &Desk) -> Option<MoveCard> {
         if let Some(begun) = &self.begun {
             return Some(MoveCard {

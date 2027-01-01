@@ -50,6 +50,19 @@ pub(crate) enum Member<'a> {
 /// An object's members, each still unread.
 pub(crate) struct Members<'a>(Vec<(String, &'a RawValue)>);
 
+/// The answer as it came, bare or inside `{"result": ...}`.
+pub(crate) fn raw_of_answer(body: &[u8]) -> Option<&RawValue> {
+    if body.len() > limits::ANSWER {
+        return None;
+    }
+    let whole: &RawValue = serde_json::from_slice(body).ok()?;
+    match Members::of(whole)?.get("result") {
+        Member::Value(result) => Some(result),
+        Member::Absent => Some(whole),
+        Member::Null | Member::Unclear => None,
+    }
+}
+
 impl<'a> Members<'a> {
     /// The whole answer. It may be bare or stand inside `{"result": ...}`.
     pub(crate) fn of_answer(body: &'a [u8]) -> Result<Self, Unexpected> {
@@ -125,6 +138,10 @@ impl<'a> Members<'a> {
 
     pub(crate) fn list(&self, name: &str) -> Option<Vec<&'a RawValue>> {
         self.read(name)
+    }
+
+    pub(crate) fn reasons(&self) -> Option<phone_causes::Reasons> {
+        phone_causes::Reasons::in_list(&self.read("causes")?)
     }
 
     /// The list `name` of a whole answer. Without it, or with more rows than anybody has, the answer is none.

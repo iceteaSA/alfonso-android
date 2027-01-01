@@ -52,6 +52,9 @@ sealed interface OnSignIns {
     /** They pull the list down to read everything anew. */
     data object Read : OnSignIns
 
+    /** They have tried to allow vault use and want this computer to be asked again. */
+    data class RetryVault(val computer: ComputerKey) : OnSignIns
+
     /** They want only the rows with these words. An empty text brings all of them back. */
     data class Search(val text: String) : OnSignIns
 
@@ -99,6 +102,8 @@ data class SignInsPage(
     val search: String,
     /** The list, with only those rows. */
     val list: io.cortexkit.alfonso.bridge.signins.Page,
+    /** The paired computers that keep their vaults from this phone, instead of their unavailable notes. */
+    val vaultHolds: List<VaultHold>,
     /** The row to bring into sight on a list opened from a cause. It does not open a sheet. */
     val focus: Place?,
     /** Everywhere but at the list: the row with all its computers. `null` when it isn't there any more. */

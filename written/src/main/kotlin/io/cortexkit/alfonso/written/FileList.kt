@@ -63,6 +63,7 @@ import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.text
 import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withTranslation
@@ -125,12 +126,21 @@ class FilePlace internal constructor(internal val list: LazyListState, sideways:
 @Composable
 fun rememberFilePlace(about: Any?, row: Int = 0): FilePlace = rememberSaveable(about, saver = FilePlace.Saver) { FilePlace(LazyListState(maxOf(0, row)), 0f) }
 
+/** How many lines of a [FileList] stand in this height, those that are only half there not counted. */
+@Composable
+fun linesIn(height: Dp): Int {
+    val letters = rememberLetters()
+    val line = remember(letters) { LineSizes(letters, 1, false).line }
+    return with(LocalDensity.current) { (height.toPx() / line).toInt() }
+}
+
 /**
  * A file, line by line: numbers at the left that stay where they are, and lines that never break and move sideways together. Every line is equally high, so
  * the end of a file of 5 MB is as near as that of one of five lines, and nothing jumps when lines come.
  *
  * @param section the lines that can be shown. Others lie before and behind them, see [above] and [below].
  * @param named the line that a link has named. It stands on amber for a moment.
+ * @param staysNamed it's marked for as long as the page is open, because the page is about that line.
  * @param isChange the lines are those of a change, with + and − before them.
  * @param onNeeds asks for lines that will be seen soon and that [lines] doesn't have yet. It gets the number of the first of them.
  * @param on what is marked and tinted, from [rememberWordsOnPage]. The number of a line is that of its block.
@@ -141,14 +151,14 @@ fun rememberFilePlace(about: Any?, row: Int = 0): FilePlace = rememberSaveable(a
 @Composable
 fun FileList(
     lines: SourceLines, section: LongRange, place: FilePlace, room: PaddingValues, onNeeds: (Long) -> Unit, named: Long? = null, isChange: Boolean = false,
-    on: WordsOnPage = rememberWordsOnPage(), beside: @Composable (key: Any) -> Unit = {}, headCount: Int = 0, above: LazyListScope.() -> Unit = {}, below: LazyListScope.() -> Unit = {},
+    on: WordsOnPage = rememberWordsOnPage(), beside: @Composable (key: Any) -> Unit = {}, headCount: Int = 0, staysNamed: Boolean = false, above: LazyListScope.() -> Unit = {}, below: LazyListScope.() -> Unit = {},
 ) {
     val letters = rememberLetters()
     val lineRoom = remember(letters) { LineRoom(letters, null) }
     val begins = remember(on.tints) { on.tints.groupBy { it.key }.values.map { it.first() }.asReversed().associateBy { it.from.block } }
     val sizes = remember(letters, section.last, begins.isEmpty()) { LineSizes(letters, section.last, begins.isNotEmpty()) }
     val fades = remember(named) { Animatable(if (named == null) 0f else 1f) }
-    if (named != null) LaunchedEffect(named) {
+    if (named != null && !staysNamed) LaunchedEffect(named) {
         delay(NAMED_FOR)
         fades.animateTo(0f, tween(600))
     }
@@ -202,7 +212,7 @@ fun FileList(
                         on.seesMarks()
                         val line = lines.shown(number)
                         val change = if (isChange) changeOf(lines.line(number)?.text) else LineGround.None
-                        if (number == named && fades.value > 0f) drawRect(look.wash, alpha = fades.value)
+                        if (number == named && fades.value > 0f) drawRect(if (staysNamed) look.chosen else look.wash, alpha = fades.value)
                         ground(change, look)
                         line(number, line, sizes, place.sideways, on, letters)
                     }.semantics {
@@ -267,10 +277,15 @@ private fun lineAt(at: Offset, place: FilePlace, lines: SourceLines, sizes: Line
     return lines.shown(number)?.drawn?.letterAt(at.x - sizes.text + place.sideways, at.y - row.offset, number, Around.Nothing)?.let { number to it }
 }
 
-/** A long press marks a word, and a tap on a tint is heard. As in [touched], for a list in which the lines are no blocks of a [Laid]. */
+/**
+ * A long press marks a word, and a tap on a tint is heard. As in [touched], for a list in which the lines are no blocks of a [Laid].
+ *
+ * @param onTap what any other tap does. Null for nothing.
+ */
 @Composable
-internal fun Modifier.touchedLines(on: WordsOnPage, at: (Offset) -> Pair<Long, Found.Words>?): Modifier {
+internal fun Modifier.touchedLines(on: WordsOnPage, onTap: (() -> Unit)? = null, at: (Offset) -> Pair<Long, Found.Words>?): Modifier {
     val finds by rememberUpdatedState(at)
+    val taps by rememberUpdatedState(onTap)
     val coordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
     return onGloballyPositioned { coordinates[0] = it }.pointerInput(on) {
         fun inRoot(at: Offset) = coordinates[0]?.takeIf { it.isAttached }?.localToRoot(at) ?: at
@@ -292,11 +307,10 @@ internal fun Modifier.touchedLines(on: WordsOnPage, at: (Offset) -> Pair<Long, F
                 up.consume()
                 return@awaitEachGesture marked.marking.clear()
             }
-            val (number, found) = finds(down.position) ?: return@awaitEachGesture
-            on.tintAt(number, found)?.let {
-                up.consume()
-                on.onTint(it.key)
-            }
+            val tint = finds(down.position)?.let { (number, found) -> on.tintAt(number, found) }?.takeIf { it.says != null || taps == null }
+            if (tint == null && taps == null) return@awaitEachGesture
+            up.consume()
+            if (tint != null) on.onTint(tint.key) else taps?.invoke()
         }
     }
 }

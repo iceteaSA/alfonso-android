@@ -16,7 +16,7 @@ fn was_asked(world: &World, route: &str) {
 
 #[test]
 fn killed_while_it_joins_the_lost_answer_comes_with_the_next_join() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     // The service has taken the phone in, and nobody hears of it.
     world.service.instead("device/enroll", Instead::IsLost);
@@ -47,7 +47,7 @@ fn killed_while_it_joins_the_lost_answer_comes_with_the_next_join() {
 
 #[test]
 fn killed_while_it_waits_for_approval_it_goes_on_waiting() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     world.service.wants_approval(true);
     let (mut script, _) = Script::opens(&folder);
     let id = script.asks("join", world.sign_in());
@@ -66,7 +66,7 @@ fn killed_while_it_waits_for_approval_it_goes_on_waiting() {
 
 #[test]
 fn killed_while_it_pairs_the_old_code_is_over_and_a_new_one_works() {
-    let (world, folder) = (World::new(), Folder::new());
+    let (world, folder) = Folder::with_world(World::new());
     let (mut script, _) = Script::opens(&folder);
     script.does("join", world.sign_in());
     let id = world.begins_to_pair(&mut script);

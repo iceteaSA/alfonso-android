@@ -1,0 +1,40 @@
+button “Back”  14,38 44x44
+button “Add a secret”  302,38 44x44
+heading “Sign-ins & keys”  120,50 119.7x19.7
+    120,50 119.7x19.7 Sign-ins & keys
+tab “Sign-ins & keys”, not chosen  16,94 164x44
+    49,108 98x16.3 Sign-ins & keys
+tab “Secrets”, chosen  180,94 164x44
+    238,108 48.3x16.3 Secrets
+field “Search secrets, ”  16,140 328x48
+    16,140 113.3x21 
+    60,152.7 105.3x23 Search secrets
+text “Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.”  24,198 312x72
+    24,198 312x72 in 4 lines Secrets are API keys, website logins and sudo passwords your Fonsos can use without ever seeing them. They’re on all your computers, and a Fonso needs your approval before it can use one.
+heading “deploy-key, API key”  32,297 163.7x25
+    32,297 94x25 deploy-key
+    143,300.7 43.7x18 API key
+text “Used on api.example.com, every path”  32,324 296x28
+    59,328 269x20 Used on api.example.com, every path
+text “Key goes in the Authorization header, as a bearer token”  32,354 296x40
+    32,354 296x40 in 2 lines Key goes in the Authorization header, as a bearer token
+text “No Fonso may use it yet. A Fonso asks first, and you approve here.”  32,420 296x36
+    32,420 296x36 in 2 lines No Fonso may use it yet. A Fonso asks first, and you approve here.
+button “Delete deploy-key”  32,481 165.3x34
+    71,490 113.3x16.3 Delete deploy-key
+heading “Reported by Laptop, REPORTED BY LAPTOP”  22,555 155x18
+    22,555 155x18 REPORTED BY LAPTOP
+text “Laptop says that it allowed these. studio can’t check them, because it doesn’t know the device they were approved on.”  24,581 312x54
+    24,581 312x54 in 3 lines Laptop says that it allowed these. studio can’t check them, because it doesn’t know the device they were approved on.
+heading “deploy-key”  32,662 94x25
+    32,662 94x25 deploy-key
+text “Cedar, Until revoked”  82,700 75x61
+    82,712 38x19 Cedar
+    82,731 75x18 Until revoked
+button “Revoke, deploy-key · Cedar · Until revoked, Revoke”  255.3,713.3 72.7x34
+    268.3,722.3 46.7x16.3 Revoke
+text “The automation deploy may use it, Version 2 · GET only”  82,761 161.3x59
+    82,773 161.3x38 in 2 lines The automation deploy may use it
+    82,811 115.7x18 Version 2 · GET only
+button “Revoke, deploy-key · The automation deploy may use it · Version 2 · GET only, Revoke”  255.3,784 72.7x34
+    268.3,793 46.7x16.3 Revoke

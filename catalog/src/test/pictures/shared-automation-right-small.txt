@@ -1,0 +1,23 @@
+sheet “Review update”  0,64 320x576
+heading “Review update”  22,90 276x25
+    22,90 276x25 Review update
+tab “Changes”, chosen  16,127 144x44
+    60,141 56x16.3 Changes
+tab “Details”, not chosen  160,127 144x44
+    210.3,141 43.7x16.3 Details
+text ““GitHub activity” can do more after this update”  30,189 260x42
+    30,189 260x42 in 2 lines “GitHub activity” can do more after this update
+text “Can use a new operation: plexus.github_read”  30,236 260x40
+    30,236 260x40 in 2 lines Can use a new operation: plexus.github_read
+text “plexus.github_read”  30,281 132x19
+    30,281 132x19 plexus.github_read
+box “Allow more access for “GitHub activity””, off  30,310 260x54
+    61,318 229x42 in 2 lines Allow more access for “GitHub activity”
+button “Update”  16,364 288x52
+    134.3,379.7 51.3x21 Update
+text “Allow the new access above first.”  24,426 192x18
+    24,426 192x18 Allow the new access above first.
+button “Check again”  16,458 288x52
+    115.7,473.7 88.7x21 Check again
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

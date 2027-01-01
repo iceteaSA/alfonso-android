@@ -1,0 +1,15 @@
+sheet “Add a computer”  0,64 360x756
+heading “Add a computer”  34,110 292x25
+    34,110 292x25 Add a computer
+text “Try again at 18:42.”, is said when it changes  34,142 132x23
+    34,142 132x23 Try again at 18:42.
+text “Try again tomorrow at 08:42.”, is said when it changes  34,172 204.7x23
+    34,172 204.7x23 Try again tomorrow at 08:42.
+text “Try again later.”, is said when it changes  34,202 104.7x23
+    34,202 104.7x23 Try again later.
+text “Or do it in the same network.”, is said when it changes  34,232 203.7x23
+    34,232 203.7x23 Or do it in the same network.
+button “Scan again”, is said when it changes  16,662 328x52
+    140.3,677.7 79.7x21 Scan again
+button “Close”, is said when it changes  16,724 328x52
+    159.7,739.7 40.7x21 Close

@@ -35,6 +35,7 @@
 //! let mut verify = Verify::new(Vec::new(), now);
 //! verify.handle(Event::SessionUp {
 //!     computer: studio.clone(),
+//!     session: 1,
 //!     features: vec!["presence-review-v1".to_owned()],
 //!     offers_watch: true,
 //! }, now);
@@ -76,9 +77,11 @@
 //! # Where a yes can leave
 //!
 //! Only in [`Action::Send`], and only after [`Event::Signed`] with a signature that is one of the bytes that were given out in
-//! [`Action::Sign`]. Those are only given out for a tap on "Approve" that the sheet offers: at least
-//! [`NEW_BUTTONS_WAIT`](phone_approval::NEW_BUTTONS_WAIT) after it has appeared, for a request that is certainly open, whose text is the
-//! one that its digest names, whose three facts are those of this session, and, for a review, after its end was on the screen.
+//! [`Action::Sign`]. For a tap on "Approve", the sheet's buttons must have been up for
+//! [`NEW_BUTTONS_WAIT`](phone_approval::NEW_BUTTONS_WAIT). A question expected by this phone's own call can begin the check as
+//! soon as it arrives and gets an available sheet. Either way the request must be certainly open, its text must match its digest,
+//! and the computer's key, the phone's fingerprint and the pairing ID must match this session. A review always needs a tap after
+//! its end was on the screen.
 //!
 //! # What the caller has to do
 //!
@@ -104,6 +107,7 @@
 mod alert;
 mod computer;
 mod events;
+mod expecting;
 mod limits;
 mod machine;
 mod marks;

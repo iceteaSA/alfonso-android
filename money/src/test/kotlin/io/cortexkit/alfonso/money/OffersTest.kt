@@ -19,7 +19,7 @@ import org.junit.Test
 
 /** The two pages lead to each other only when a computer offers the other one. */
 class OffersTest : ScreenTest() {
-    private val budgets = BudgetSamples(now)
+    private val budgets = BudgetSamples(now, steady)
     private val homePc = ComputerKey("home-pc")
 
     /** A computer that hasn't said anything lacks nothing, and neither does one that has said its whole list. */
@@ -38,5 +38,5 @@ class OffersTest : ScreenTest() {
         assertEquals(onlyWhereOffered, isThere("For paid usage, see the Budgets page.", AppPart.Budgets, AppPart.Quotas) { QuotasScreen(QuotaSamples(now).withState(PageState.Nothing), {}, {}) })
 
     @Test
-    fun `the way to the quotas`() = assertEquals(onlyWhereOffered, isThere("Quotas", AppPart.Quotas, AppPart.Budgets) { BudgetsScreen(budgets.withRows(budgets.unknown()), {}, {}) })
+    fun `the way to the quotas`() = assertEquals(onlyWhereOffered, isThere("Subscriptions are on Quotas", AppPart.Quotas, AppPart.Budgets) { BudgetsScreen(budgets.withRows(budgets.unknown()), {}, {}) })
 }

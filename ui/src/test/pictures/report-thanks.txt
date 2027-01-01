@@ -1,0 +1,7 @@
+sheet “Thank you”  0,618 360x202
+button “Close”  16,646 73.7x44
+    34,658 37.7x20 Close
+heading “Thank you”  102.7,655.3 89x25
+    102.7,655.3 89x25 Thank you
+text “CortexKit has your report. It doesn’t say who sent it, so nobody can write back to you.”  22,716 316x46
+    22,716 316x46 in 2 lines CortexKit has your report. It doesn’t say who sent it, so nobody can write back to you.

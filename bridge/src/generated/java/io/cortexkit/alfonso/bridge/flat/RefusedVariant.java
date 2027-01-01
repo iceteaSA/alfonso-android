@@ -24,8 +24,9 @@ public final class RefusedVariant {
   public static final int HasArrived = 16;
   public static final int Voice = 17;
   public static final int NotTakenBack = 18;
+  public static final int RetryIncomplete = 19;
 
-  public static final String[] names = { "Malformed", "StorageFull", "Storage", "TooLate", "Changed", "NotPaired", "Moving", "MovedAway", "WithoutPhotos", "Code", "Files", "Photo", "TooLong", "MessageTooLong", "NotNow", "Gone", "HasArrived", "Voice", "NotTakenBack", };
+  public static final String[] names = { "Malformed", "StorageFull", "Storage", "TooLate", "Changed", "NotPaired", "Moving", "MovedAway", "WithoutPhotos", "Code", "Files", "Photo", "TooLong", "MessageTooLong", "NotNow", "Gone", "HasArrived", "Voice", "NotTakenBack", "RetryIncomplete", };
 
   public static String name(int e) { return names[e]; }
 }

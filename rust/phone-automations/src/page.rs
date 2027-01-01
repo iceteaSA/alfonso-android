@@ -1,28 +1,42 @@
-//! From the cards to the page that is looked at: groups, order, search, filter, and what has changed since the last time.
+//! From the cards to the page that is looked at: the lines in the order of the shared rules, and what has changed since the last time.
 
-use std::{
-    collections::{HashMap, HashSet},
-    sync::Arc,
+use std::{collections::HashMap, sync::Arc};
+
+use alfonso_chat::clock::Zone;
+use automations_page::{
+    Asked, FoundSays, KindSays, LeftOut, NeedRow, Others, RunRow, words as shared,
 };
-
-use phone_merge::{FonsoId, changes};
+use phone_merge::{FonsoId, Millis, changes};
 use phone_views::ListChange;
+use sentences::{Language, Sentence};
 
 pub(crate) use crate::cards::Cards;
 use crate::{
     answer::Template,
-    automations::{Automations, InWorkspace},
+    arrange::{Arranged, kind_of, ours},
+    automations::{Automations, Now},
     cards::Made,
-    held::Held,
+    held::Held as HeldRow,
     lane::{Lane, Trouble},
     limits,
     rows::{
-        AutomationKey, Card, Empty, Facts, Filter, GroupCard, GroupKey, Head, Heading, Line,
-        LineKey, Makers, Mark, Marks, More, NamePart, News, Note, Reaches, RemovedOn, Shows,
-        Standing, TemplateCard, TemplatePage, TheirWords, View, Which,
+        AtEnd, AutomationKey, Below, Beside, Card, Empty, Facts, Filter, Head, Heading, KindCard,
+        KindHead, Line, LineKey, Links, Makers, Mark, Marks, More, News, Note, PausedLink,
+        RemovedOn, Shows, TemplateCard, TemplatePage, TheirWords, View,
     },
     words::{folded, places},
 };
+
+/// Who reads a page: when, where and in which language. The day of a reminder and the words around the lists depend on it.
+#[derive(Clone, Copy, Debug)]
+pub struct Reader {
+    /// The moment.
+    pub now: Now,
+    /// Where the person is. In tests it's a zone that doesn't depend on the computer.
+    pub zone: Zone,
+    /// The language of the app.
+    pub language: Language,
+}
 
 /// What the screen has, and what it looks at.
 #[derive(Clone, Debug)]
@@ -30,6 +44,8 @@ pub(crate) struct Screen {
     view: View,
     /// Something may be new.
     has_changed: bool,
+    /// From this moment on, on the steady clock, the same lists give another page: a reminder is over, or a day has begun.
+    pub(crate) turns_at: Option<Millis>,
     /// What was taken last. `None` if the screen has nothing it could go on from.
     taken: Option<Taken>,
 }
@@ -37,6 +53,7 @@ pub(crate) struct Screen {
 #[derive(Clone, Debug)]
 struct Taken {
     view: View,
+    language: Language,
     lines: Vec<Line>,
     facts: Facts,
 }
@@ -44,11 +61,12 @@ struct Taken {
 impl Default for Screen {
     fn default() -> Self {
         Self {
-            view: View::Groups {
+            view: View::All {
                 search: String::new(),
                 filter: Filter::default(),
             },
             has_changed: true,
+            turns_at: None,
             taken: None,
         }
     }
@@ -72,57 +90,44 @@ impl Screen {
         self.taken = None;
         self.has_changed = true;
     }
+
+    /// Looks at the clock.
+    pub(crate) fn time_is(&mut self, now: Now) {
+        if self.turns_at.is_some_and(|at| at <= now.steady) {
+            self.turns_at = None;
+            self.has_changed = true;
+        }
+    }
 }
 
 /// Whether it's the same page, perhaps with another search.
 fn is_same_page(one: &View, other: &View) -> bool {
     match (one, other) {
-        (View::Groups { .. }, View::Groups { .. })
-        | (View::Templates { .. }, View::Templates { .. }) => true,
+        (View::All { .. }, View::All { .. }) | (View::Templates { .. }, View::Templates { .. }) => {
+            true
+        }
         _ => one == other,
     }
 }
 
-/// An automation with its place.
-struct Item {
-    /// The computer's place in the order of pairing.
-    lane: usize,
-    row: Arc<Held>,
-    made: Made,
+/// A page as it's put together.
+struct Page {
+    lines: Vec<Line>,
+    head: Head,
+    /// What isn't on it, and why.
+    left_out: LeftOut,
+    /// When the same lists give another page, by the time of day.
+    turns_at: Option<Millis>,
 }
 
-impl Item {
-    fn card(&self) -> &Card {
-        &self.made.card
-    }
-
-    fn line(&self, words: &[&str], work: &crate::work::Counter) -> Line {
-        Line {
-            key: LineKey::Automation(self.card().key.clone()),
-            shows: Shows::Automation(self.made.card.clone(), marks(self.card(), words, work)),
+impl Page {
+    fn new(lines: Vec<Line>, head: Head) -> Self {
+        Self {
+            lines,
+            head,
+            left_out: LeftOut::default(),
+            turns_at: None,
         }
-    }
-}
-
-struct Group {
-    key: GroupKey,
-    /// In their order. There's at least one.
-    items: Vec<Item>,
-    title: TheirWords,
-    order: String,
-    template: Option<Arc<Template>>,
-}
-
-fn group_of(key: &AutomationKey, row: &Held) -> GroupKey {
-    if let Some(persona) = row.comes_with() {
-        return GroupKey::Persona {
-            id: persona.name.id.clone(),
-            package: persona.package.clone(),
-        };
-    }
-    match &row.template {
-        Some(template) => GroupKey::Template(template.clone()),
-        None => GroupKey::Single(key.clone()),
     }
 }
 
@@ -130,49 +135,50 @@ fn count(number: usize) -> u32 {
     u32::try_from(number).unwrap_or(u32::MAX)
 }
 
-/// Whether a card belongs to what is shown. It goes by the word on the card and by nothing else.
-fn stands_so(card: &Card, which: Which) -> bool {
-    let standing = &card.standing;
-    match which {
-        Which::All => true,
-        Which::Running => *standing == Standing::Running,
-        Which::Paused => matches!(
-            standing,
-            Standing::Paused { .. } | Standing::TurnedOff { .. } | Standing::AfterMove { .. }
-        ),
-        Which::Failed => card.has_failed,
+fn counted(number: u64) -> u32 {
+    u32::try_from(number).unwrap_or(u32::MAX)
+}
+
+fn heading(heading: Heading, words: Sentence) -> Line {
+    Line {
+        key: LineKey::Heading(heading),
+        shows: Shows::Heading(words),
     }
 }
 
-fn marks(card: &Card, words: &[&str], work: &crate::work::Counter) -> Arc<Marks> {
-    if words.is_empty() {
-        return Arc::default();
+/// What a page is narrowed to, as the shared rules have it.
+fn asked(search: &str, filter: &Filter) -> Asked {
+    Asked {
+        typed: search.into(),
+        fonsos: (filter.fonsos.iter())
+            .map(|id| id.as_str().into())
+            .collect(),
+        workspaces: filter.workspaces.clone(),
     }
-    work.count(|work| work.marked += 1);
-    let name = card.name.parts.iter().map(|part| match part {
-        NamePart::Text(text) => Some(text),
-        NamePart::At { .. } => None,
-    });
-    Arc::new(Marks {
-        name: in_texts(name, words),
-        does: in_texts([card.does.as_ref()].into_iter(), words),
-        words: in_texts(card.words.iter().map(Some), words),
-    })
 }
 
-fn in_texts<'a>(
-    texts: impl Iterator<Item = Option<&'a TheirWords>>,
-    words: &[&str],
-) -> Arc<[Mark]> {
-    let of = |(index, text): (usize, Option<&'a TheirWords>)| {
-        let found = text.map(|text| places(text.as_str(), words));
-        (found.unwrap_or_default().into_iter()).map(move |place| Mark {
-            text: count(index),
-            from: place.start,
-            to: place.end,
-        })
+/// What somebody has written into a copy that is called like all others of its kind. An older computer has no name for each of them, and nobody
+/// could tell their rows apart.
+fn own_words(made: &Made, kind: &automations_page::TheirWords) -> Option<TheirWords> {
+    let is_called_like_it = folded(made.its.name.as_str()) == folded(kind.as_str());
+    (made.card.words.first().cloned()).filter(|_| is_called_like_it)
+}
+
+/// What stands below the name of an automation: its short line, or else its purpose, which the screen cuts to one line. Nothing if that
+/// already is its name.
+fn short_line(made: &Made) -> Option<TheirWords> {
+    let its = &made.its;
+    let line = its.line.as_ref().or(its.purpose.as_ref())?;
+    (*line != its.name).then(|| ours(line))
+}
+
+fn marks_in(text: &TheirWords, words: &[&str]) -> Arc<[Mark]> {
+    let places = places(text.as_str(), words).into_iter();
+    let mark = |place: std::ops::Range<u32>| Mark {
+        from: place.start,
+        to: place.end,
     };
-    texts.enumerate().flat_map(of).collect()
+    places.map(mark).collect()
 }
 
 /// The words of a search, folded.
@@ -188,22 +194,30 @@ fn split(search: &str) -> Vec<&str> {
         .collect()
 }
 
-/// Whether something reaches a Fonso.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Fits {
-    Yes,
-    No,
-    /// Nobody can tell.
-    Perhaps,
+/// The automations that are for one Fonso.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Reaching {
+    /// Their cards, by name.
+    pub cards: Vec<Arc<Card>>,
+    /// Nobody can tell of so many more whether they are for it, because its workspace isn't known, or because they name somebody whom this
+    /// version can't read.
+    pub may_reach: u32,
 }
 
 impl Automations {
-    pub(crate) fn make_news(&mut self) -> Option<News> {
-        if !std::mem::take(&mut self.screen.has_changed) {
+    pub(crate) fn make_news(&mut self, reader: Reader) -> Option<News> {
+        self.screen.time_is(reader.now);
+        let speaks = |taken: &Taken| taken.language == reader.language;
+        if self.screen.taken.as_ref().is_some_and(speaks)
+            && !std::mem::take(&mut self.screen.has_changed)
+        {
             return None;
         }
+        self.screen.has_changed = false;
         let view = self.screen.view.clone();
-        let (lines, facts) = self.page(&view);
+        let (lines, facts, turns_at) = self.page(&view, reader);
+        let ahead = reader.now.steady.saturating_sub(reader.now.real);
+        self.screen.turns_at = turns_at.map(|at| at.saturating_add(ahead));
         let is_same = |taken: &&Taken| is_same_page(&taken.view, &view);
         let steps = match self.screen.taken.as_ref().filter(is_same) {
             None => ListChange::Fresh(lines.clone()),
@@ -217,6 +231,7 @@ impl Automations {
         };
         self.screen.taken = Some(Taken {
             view,
+            language: reader.language,
             lines,
             facts: facts.clone(),
         });
@@ -224,257 +239,358 @@ impl Automations {
         Some(News { lines, facts })
     }
 
-    fn page(&mut self, view: &View) -> (Vec<Line>, Facts) {
-        let mut may_reach = 0;
-        let mut is_narrowed = false;
-        let (lines, head) = match view {
-            View::Groups { search, filter } => {
-                let removed = (self.lanes.iter())
-                    .filter_map(|lane| lane.list.as_ref()?.removed)
-                    .fold(0, u32::saturating_add);
-                let search = search_words(search);
-                let words = split(&search);
-                is_narrowed = !words.is_empty() || *filter != Filter::default();
-                let groups = self.groups();
-                let lines = if is_narrowed {
-                    self.found(&groups, &words, filter, &mut may_reach)
-                } else {
-                    groups.iter().map(|group| self.whole(group)).collect()
-                };
-                (lines, Head::Groups { removed })
+    fn page(&mut self, view: &View, reader: Reader) -> (Vec<Line>, Facts, Option<Millis>) {
+        let page = match view {
+            View::All { search, filter } => {
+                let arranged = self.arranged();
+                self.first_page(&arranged, &asked(search, filter), reader)
             }
-            View::Group(key) => {
-                let groups = self.groups();
-                let group = groups.iter().find(|group| group.key == *key);
-                let items = group.map(|group| &group.items[..]).unwrap_or_default();
-                let lines = items
-                    .iter()
-                    .map(|item| item.line(&[], &self.work))
-                    .collect();
-                let card = group.map(|group| Arc::new(self.group_card(group)));
-                (lines, Head::Group(card))
+            View::Kind { id, filter } => {
+                let arranged = self.arranged();
+                self.kind_page(&arranged, id, &asked("", filter), reader)
+            }
+            View::Paused { filter } => {
+                let arranged = self.arranged();
+                self.paused_page(&arranged, &asked("", filter), reader)
             }
             View::Templates { search } => {
                 let search = search_words(search);
-                let words = split(&search);
-                is_narrowed = !words.is_empty();
-                (self.found_templates(&words), Head::Templates)
+                let head = Head::Templates {
+                    title: shared::can_set_up(reader.language),
+                };
+                Page::new(self.found_templates(&split(&search)), head)
             }
-            View::Template(name) => self.template_page(name),
-            View::Removed => (self.removed(), Head::Removed),
+            View::Template(name) => {
+                let (lines, head) = self.template_page(name);
+                Page::new(lines, head)
+            }
+            View::Removed => {
+                let title = shared::removed_list(reader.language);
+                Page::new(self.removed(), Head::Removed { title })
+            }
         };
-        let notes = self.notes(view, may_reach);
-        let empty = lines.is_empty().then(|| self.why_empty(view, is_narrowed));
+        let empty = (page.lines.is_empty())
+            .then(|| self.why_empty(view, &page, reader.language))
+            .flatten();
         let facts = Facts {
-            head,
+            head: page.head,
             checked_at: self.checked_at(),
-            notes: notes.into(),
+            notes: self
+                .notes_about(matches!(view, View::Templates { .. } | View::Template(_)))
+                .into(),
             empty,
         };
-        (lines, facts)
+        (page.lines, facts, page.turns_at)
     }
 
-    /// All automations in their groups. Only the cards that have changed are made.
-    fn groups(&mut self) -> Vec<Group> {
-        let mut rows: Vec<(usize, AutomationKey, Arc<Held>)> = Vec::new();
-        for (lane, held) in self.lanes.iter().enumerate() {
-            for row in held.list.iter().flat_map(|list| list.rows.values()) {
-                let key = AutomationKey {
-                    computer: held.computer.key.clone(),
-                    id: row.id.clone(),
+    /// The last card that was made of an automation.
+    fn made_of(&self, arranged: &Arranged, key: &automations_page::Key) -> Option<&Made> {
+        self.cards.last(arranged.key(key)?)
+    }
+
+    fn line(
+        &self,
+        arranged: &Arranged,
+        key: &automations_page::Key,
+        beside: impl FnOnce(&Made) -> Beside,
+    ) -> Option<Line> {
+        let made = self.made_of(arranged, key)?;
+        let beside = beside(made);
+        let its = made.card.key.clone();
+        Some(Line {
+            key: if beside.need.is_some() {
+                LineKey::AutomationInNeed(its)
+            } else {
+                LineKey::Automation(its)
+            },
+            shows: Shows::Automation(made.card.clone(), Arc::new(beside)),
+        })
+    }
+
+    fn first_page(&self, arranged: &Arranged, asked: &Asked, reader: Reader) -> Page {
+        let language = reader.language;
+        let page = match arranged.all.page(asked, reader.now.real, &reader.zone) {
+            automations_page::Shown::Page(page) => page,
+            automations_page::Shown::Found(found) => {
+                let line = |row: automations_page::FoundRow| {
+                    let below = row.says.map(|says| match says {
+                        FoundSays::Kind(words)
+                        | FoundSays::Line(words)
+                        | FoundSays::Value(words)
+                        | FoundSays::Fonso(words) => ours(&words),
+                    });
+                    let end = (row.is_paused).then(|| AtEnd::Says(shared::paused(language)));
+                    self.line(arranged, &row.key, |_| Beside {
+                        need: None,
+                        below,
+                        end,
+                    })
                 };
-                rows.push((lane, key, row.clone()));
+                let lines = found.rows.into_iter().filter_map(line).collect();
+                return Page {
+                    left_out: found.left_out,
+                    ..Page::new(lines, Head::All { links: None })
+                };
+            }
+        };
+        let mut lines = Vec::new();
+        if !page.needs.is_empty() {
+            lines.push(heading(Heading::NeedsYou, shared::needs_you(language)));
+        }
+        lines.extend(page.needs.into_iter().filter_map(|row| match row {
+            NeedRow::One { key, need } => self.line(arranged, &key, |_| Beside {
+                need: Some(need.into()),
+                ..Beside::default()
+            }),
+            NeedRow::Several {
+                kind,
+                title,
+                need,
+                count,
+                of,
+            } => Some(Line {
+                key: LineKey::KindInNeed {
+                    id: kind.clone(),
+                    need: need.into(),
+                },
+                shows: Shows::Kind(Arc::new(KindCard {
+                    icon: self.icon_of(&kind),
+                    id: kind,
+                    title: ours(&title),
+                    below: Some(Below::Ours(shared::several(language, need, count, of))),
+                    count: None,
+                    need: Some(need.into()),
+                })),
+            }),
+        }));
+        if !page.running.is_empty() {
+            lines.push(heading(Heading::Running, shared::running(language)));
+        }
+        lines.extend(page.running.into_iter().filter_map(|row| match row {
+            RunRow::One { key } => self.line(arranged, &key, |made| Beside {
+                below: short_line(made),
+                ..Beside::default()
+            }),
+            RunRow::Kind {
+                kind,
+                title,
+                says,
+                count,
+            } => Some(Line {
+                key: LineKey::Kind(kind.clone()),
+                shows: Shows::Kind(Arc::new(KindCard {
+                    icon: self.icon_of(&kind),
+                    id: kind,
+                    title: ours(&title),
+                    below: says.map(|says| match says {
+                        KindSays::Line(words) => Below::Theirs(ours(&words)),
+                        KindSays::Next(when) => {
+                            Below::Ours(shared::next(language, when, &reader.zone))
+                        }
+                    }),
+                    count: Some(counted(count)),
+                    need: None,
+                })),
+            }),
+        }));
+        let links = Links {
+            paused: (page.paused > 0).then(|| PausedLink {
+                label: shared::paused_list(language),
+                count: counted(page.paused),
+            }),
+            removed: (self.count_removed() > 0).then(|| shared::removed_list(language)),
+            can_set_up: shared::can_set_up(language),
+        };
+        Page {
+            lines,
+            head: Head::All { links: Some(links) },
+            left_out: page.left_out,
+            turns_at: page.changes_at,
+        }
+    }
+
+    /// The picture of a kind: that of its template, and else of the first automation that has one.
+    fn icon_of(&self, kind: &Arc<str>) -> Option<Arc<str>> {
+        let templates = self
+            .lanes
+            .iter()
+            .filter_map(|lane| lane.templates.list.as_ref()?.get(kind));
+        let rows = self.lanes.iter().filter_map(|lane| lane.list.as_ref());
+        let mut rows = rows.flat_map(|list| list.rows.values());
+        (templates
+            .filter_map(|template| template.icon.clone())
+            .next())
+        .or_else(|| rows.find_map(|row| row.icon.clone().filter(|_| kind_of(row) == Some(kind))))
+    }
+
+    fn kind_page(&self, arranged: &Arranged, id: &Arc<str>, asked: &Asked, reader: Reader) -> Page {
+        let language = reader.language;
+        let Some(page) = (arranged.all).kind_page(id, asked, reader.now.real, &reader.zone) else {
+            return Page::new(Vec::new(), Head::Kind(None));
+        };
+        let mut lines: Vec<Line> = (page.needs.iter())
+            .filter_map(|key| {
+                self.line(arranged, key, |made| Beside {
+                    need: need_of(made),
+                    below: own_words(made, &page.title),
+                    end: None,
+                })
+            })
+            .collect();
+        match page.others {
+            Others::ByName(keys) => lines.extend(keys.iter().filter_map(|key| {
+                self.line(arranged, key, |made| Beside {
+                    end: (made.card.last_run.as_ref()).map(|run| AtEnd::Ran { at: run.at }),
+                    below: own_words(made, &page.title),
+                    need: None,
+                })
+            })),
+            Others::ByDay {
+                today,
+                tomorrow,
+                later,
+            } => {
+                for (day, words, all) in [
+                    (Heading::Today, shared::today_heading(language), today),
+                    (
+                        Heading::Tomorrow,
+                        shared::tomorrow_heading(language),
+                        tomorrow,
+                    ),
+                    (Heading::Later, shared::later_heading(language), later),
+                ] {
+                    if !all.is_empty() {
+                        lines.push(heading(day, words));
+                    }
+                    lines.extend(all.iter().filter_map(|due| {
+                        self.line(arranged, &due.key, |made| Beside {
+                            end: Some(AtEnd::Says(shared::moment(
+                                language,
+                                due.when,
+                                &reader.zone,
+                            ))),
+                            below: own_words(made, &page.title),
+                            need: None,
+                        })
+                    }));
+                }
             }
         }
-        let mut places: HashMap<GroupKey, usize> = HashMap::new();
-        let mut groups: Vec<(GroupKey, Vec<Item>)> = Vec::new();
-        let count = rows.len();
-        for (lane, key, row) in rows {
-            let Some(made) = self.made(&key, &row) else {
+        if !page.paused.is_empty() {
+            lines.push(heading(Heading::Paused, shared::paused_heading(language)));
+        }
+        let paused = page.paused.iter();
+        lines.extend(paused.filter_map(|key| {
+            self.line(arranged, key, |made| Beside {
+                below: own_words(made, &page.title),
+                ..Beside::default()
+            })
+        }));
+        let (does, is_whole) = match &page.about {
+            Some(automations_page::About::Purpose(words)) => (Some(ours(words)), true),
+            Some(automations_page::About::Line(words)) => (Some(ours(words)), false),
+            None => (None, false),
+        };
+        Page {
+            lines,
+            head: Head::Kind(Some(Arc::new(KindHead {
+                title: ours(&page.title),
+                does,
+                is_whole,
+            }))),
+            left_out: page.left_out,
+            turns_at: page.changes_at,
+        }
+    }
+
+    fn paused_page(&self, arranged: &Arranged, asked: &Asked, reader: Reader) -> Page {
+        let page = arranged.all.paused_page(asked);
+        // Many of one kind would say the same long line one below the other, so its name stands there.
+        let mut titles: HashMap<Arc<str>, Option<TheirWords>> = HashMap::new();
+        let mut lines = Vec::new();
+        for key in &page.paused {
+            let Some(kind) = self
+                .made_of(arranged, key)
+                .map(|made| made.its.kind.as_ref())
+            else {
                 continue;
             };
-            let group = group_of(&key, &row);
-            let place = *places.entry(group.clone()).or_insert_with(|| {
-                groups.push((group, Vec::new()));
-                groups.len() - 1
-            });
-            groups[place].1.push(Item { lane, row, made });
-        }
-        if self.has_cards() > count {
-            let used: HashSet<AutomationKey> = (groups.iter())
-                .flat_map(|(_, items)| items.iter().map(|item| item.card().key.clone()))
-                .collect();
-            self.keep_cards(|key| used.contains(key));
-        }
-        let mut groups: Vec<Group> = (groups.into_iter())
-            .map(|(key, items)| self.group(key, items))
-            .collect();
-        groups.sort_by(|one, other| {
-            let kind = |group: &Group| match group.key {
-                GroupKey::Persona { .. } => 0,
-                GroupKey::Template(_) => 1,
-                GroupKey::Single(_) => 2,
-            };
-            (kind(one).cmp(&kind(other)))
-                .then_with(|| other.items.len().cmp(&one.items.len()))
-                .then_with(|| one.order.cmp(&other.order))
-                .then_with(|| one.key.cmp(&other.key))
-        });
-        groups
-    }
-
-    fn group(&self, key: GroupKey, mut items: Vec<Item>) -> Group {
-        items.sort_by(|one, other| {
-            let place = |item: &Item| (item.lane, item.row.id.clone());
-            (one.made.order.cmp(&other.made.order)).then_with(|| place(one).cmp(&place(other)))
-        });
-        let name = match &key {
-            GroupKey::Persona { package, .. } => Some(package),
-            GroupKey::Template(name) => Some(name),
-            GroupKey::Single(_) => None,
-        };
-        // The one of the first computer that has a copy, so that the title doesn't depend on who answers first.
-        let first = items.iter().map(|item| item.lane).min().unwrap_or_default();
-        let template = name.and_then(|name| self.template(&self.lanes[first], name));
-        let title = match name {
-            Some(name) => template
-                .and_then(|template| template.title.clone())
-                .unwrap_or_else(|| TheirWords(name.clone())),
-            // It has no heading: its card stands for itself.
-            None => TheirWords("".into()),
-        };
-        let order = match name {
-            Some(_) => folded(title.as_str()),
-            None => items[0].made.order.name.clone(),
-        };
-        Group {
-            template: template.cloned(),
-            key,
-            items,
-            title,
-            order,
-        }
-    }
-
-    /// The line of a group with nothing narrowed.
-    fn whole(&self, group: &Group) -> Line {
-        if let GroupKey::Single(_) = group.key {
-            return group.items[0].line(&[], &self.work);
-        }
-        Line {
-            key: LineKey::Group(group.key.clone()),
-            shows: Shows::Group(Arc::new(self.group_card(group))),
-        }
-    }
-
-    fn group_card(&self, group: &Group) -> GroupCard {
-        let items = &group.items;
-        let fonsos: HashSet<&FonsoId> = (items.iter())
-            .filter_map(|item| item.row.owner.as_ref().or_else(|| item.row.fonso()))
-            .collect();
-        let template = group.template.as_deref();
-        let row = &items[0].row;
-        let lane = items[0].lane;
-        let is_together = items.iter().all(|item| item.lane == lane);
-        GroupCard {
-            key: group.key.clone(),
-            title: if let GroupKey::Single(_) = group.key {
-                (row.title.clone()).unwrap_or_else(|| TheirWords(row.id.clone()))
-            } else {
-                group.title.clone()
-            },
-            persona: match group.key {
-                GroupKey::Persona { .. } => {
-                    (items.iter()).find_map(|item| item.row.comes_with()?.name.title.clone())
-                }
-                _ => None,
-            },
-            icon: (template.and_then(|template| template.icon.clone()))
-                .or_else(|| row.icon.clone()),
-            does: (template.and_then(|template| template.purpose.clone()))
-                .or_else(|| row.purpose.clone()),
-            fonsos: count(fonsos.len()),
-            copies: count(items.len()),
-            failed: count(items.iter().filter(|item| item.card().has_failed).count()),
-            computer: (is_together && self.lanes.len() > 1).then(|| self.lanes[lane].name.clone()),
-        }
-    }
-
-    /// What fits the search and the filter, under the names of the groups.
-    fn found(
-        &self,
-        groups: &[Group],
-        words: &[&str],
-        filter: &Filter,
-        may_reach: &mut u32,
-    ) -> Vec<Line> {
-        let mut lines = Vec::new();
-        for group in groups {
-            // A word that stands in the name of the group is found in each copy.
-            let template = group.template.as_deref();
-            let does = template.and_then(|template| template.purpose.as_ref());
-            let of_group = format!(
-                "{}\n{}",
-                folded(group.title.as_str()),
-                folded(does.map_or("", TheirWords::as_str))
-            );
-            let left: Vec<&str> = (words.iter().copied())
-                .filter(|word| !of_group.contains(word))
-                .collect();
-            let mut found = Vec::new();
-            for item in &group.items {
-                self.work.count(|work| work.searched += 1);
-                let is_hit = stands_so(item.card(), filter.which)
-                    && left.iter().all(|word| item.made.search.contains(word));
-                if !is_hit {
-                    continue;
-                }
-                match filter
-                    .fonso
-                    .as_ref()
-                    .map_or(Fits::Yes, |fonso| self.reaches(item, fonso))
-                {
-                    Fits::Yes => found.push(item.line(words, &self.work)),
-                    Fits::Perhaps => *may_reach += 1,
-                    Fits::No => {}
-                }
-            }
-            let is_single = matches!(group.key, GroupKey::Single(_));
-            if !found.is_empty() && !is_single {
-                let heading = Heading {
-                    group: group.key.clone(),
-                    title: group.title.clone(),
-                    found: count(found.len()),
-                    copies: count(group.items.len()),
+            let title = kind.and_then(|kind| {
+                let title = || {
+                    let page = arranged.all.kind_page(
+                        &kind.id,
+                        &Asked::default(),
+                        reader.now.real,
+                        &reader.zone,
+                    );
+                    page.map(|page| ours(&page.title))
                 };
-                lines.push(Line {
-                    key: LineKey::Group(group.key.clone()),
-                    shows: Shows::Heading(Arc::new(heading)),
-                });
-            }
-            lines.append(&mut found);
+                titles.entry(kind.id.clone()).or_insert_with(title).clone()
+            });
+            lines.extend(self.line(arranged, key, |made| Beside {
+                below: title.or_else(|| short_line(made)),
+                ..Beside::default()
+            }));
         }
-        lines
+        Page {
+            left_out: page.left_out,
+            ..Page::new(
+                lines,
+                Head::Paused {
+                    title: shared::paused_list(reader.language),
+                },
+            )
+        }
     }
 
-    /// Whether an automation reaches a Fonso, by what its card says.
-    fn reaches(&self, item: &Item, fonso: &FonsoId) -> Fits {
-        let known = self.fonsos.get(fonso);
-        let fits = |fits: bool| if fits { Fits::Yes } else { Fits::No };
-        match &item.row.reaches {
-            // Every Fonso of its computer. One on another computer isn't among them.
-            Reaches::EveryFonso => {
-                let on = known.and_then(|known| known.on.as_ref());
-                fits(on.is_none_or(|on| *on == self.lanes[item.lane].computer.key))
+    /// How many were removed on all computers, as far as they have said it.
+    fn count_removed(&self) -> u32 {
+        (self.lanes.iter())
+            .filter_map(|lane| lane.list.as_ref()?.removed)
+            .fold(0, u32::saturating_add)
+    }
+
+    /// Each automation that waits for a restore review, with what its computer said about it. No card is made for it, and it's the same
+    /// whatever is looked at.
+    pub fn held_for_review(&self) -> Vec<(AutomationKey, automation_review::Row)> {
+        let of = |lane: &Lane| {
+            let computer = lane.computer.key.clone();
+            let rows = lane.list.iter().flat_map(|list| list.rows.values());
+            let held = rows.filter_map(|row| {
+                let key = AutomationKey {
+                    computer: computer.clone(),
+                    id: row.id.clone(),
+                };
+                Some((key, row.restore.clone()?))
+            });
+            held.collect::<Vec<_>>()
+        };
+        self.lanes.iter().flat_map(of).collect()
+    }
+
+    /// The automations that are for this Fonso: for it alone, for every Fonso of its computer, or for its workspace.
+    pub fn reaching(&mut self, fonso: &FonsoId) -> Reaching {
+        self.arranged();
+        let mut all = Vec::new();
+        let mut may_reach = 0;
+        for lane in &self.lanes {
+            for row in lane.list.iter().flat_map(|list| list.rows.values()) {
+                let key = AutomationKey {
+                    computer: lane.computer.key.clone(),
+                    id: row.id.clone(),
+                };
+                match self.reaches(lane, row, fonso) {
+                    Some(true) => all.extend(self.cards.last(&key)),
+                    None => may_reach += 1,
+                    Some(false) => {}
+                }
             }
-            Reaches::Fonso(id) => fits(id == fonso),
-            Reaches::Workspace { id, .. } => match (id, known.map(|known| &known.workspace)) {
-                (None, _) | (_, None | Some(InWorkspace::NotKnown)) => Fits::Perhaps,
-                (Some(_), Some(InWorkspace::None)) => Fits::No,
-                (Some(id), Some(InWorkspace::One(its))) => fits(id == its),
-            },
-            Reaches::Nobody => Fits::No,
-            Reaches::Unknown => Fits::Perhaps,
+        }
+        // The computers are in the order of pairing already, and the automations of each by their ids.
+        all.sort_by_cached_key(|made| folded(made.its.name.as_str()));
+        Reaching {
+            cards: all.into_iter().map(|made| made.card.clone()).collect(),
+            may_reach,
         }
     }
 
@@ -524,9 +640,8 @@ impl Automations {
                 }
             }
             let marks = Marks {
-                name: in_texts([Some(&card.title)].into_iter(), words),
-                does: in_texts([card.does.as_ref()].into_iter(), words),
-                words: Arc::default(),
+                name: marks_in(&card.title, words),
+                does: (card.does.as_ref()).map_or_else(Arc::default, |does| marks_in(does, words)),
             };
             (words.iter())
                 .all(|word| search.contains(word))
@@ -539,33 +654,55 @@ impl Automations {
     }
 
     fn template_page(&mut self, name: &Arc<str>) -> (Vec<Line>, Head) {
-        let is_of_it = |item: &Item| {
-            let package = item.row.persona.as_ref().map(|persona| &persona.package);
-            item.row.template.as_ref().or(package) == Some(name)
+        self.arranged();
+        let is_of_it = |row: &HeldRow| {
+            let package = row.persona.as_ref().map(|persona| &persona.package);
+            row.template.as_ref().or(package) == Some(name) || kind_of(row) == Some(name)
         };
-        let groups = self.groups();
-        let mut with: Vec<&Group> = (groups.iter())
-            .filter(|group| group.items.iter().any(is_of_it))
-            .collect();
-        with.sort_by_key(|group| std::cmp::Reverse(group.items.len()));
-        let mut copies: Vec<&Item> = (with.iter())
-            .flat_map(|group| &group.items)
-            .filter(|item| is_of_it(item) && item.card().standing != Standing::Removed)
-            .collect();
+        let mut copies: Vec<(usize, &Arc<HeldRow>, &Made)> = Vec::new();
+        for (index, lane) in self.lanes.iter().enumerate() {
+            let rows = lane.list.iter().flat_map(|list| list.rows.values());
+            copies.extend(rows.filter(|row| is_of_it(row)).filter_map(|row| {
+                let key = AutomationKey {
+                    computer: lane.computer.key.clone(),
+                    id: row.id.clone(),
+                };
+                Some((index, row, self.cards.last(&key)?))
+            }));
+        }
+        // Nearly always all of them are of the kind with this name. An older computer can still call them by another one.
+        let mut kinds: HashMap<&Arc<str>, usize> = HashMap::new();
+        for kind in copies.iter().filter_map(|(_, row, _)| kind_of(row)) {
+            *kinds.entry(kind).or_default() += 1;
+        }
+        let kind = (kinds.into_iter())
+            .max_by_key(|(kind, count)| (*count, std::cmp::Reverse(*kind)))
+            .map(|(kind, _)| kind.clone());
         // No computer says when a copy was made. The last run comes nearest, and before the first run the next moment.
-        copies.sort_by_key(|item| {
-            let ran = item.row.last_run.as_ref().map(|run| run.at);
-            let next = item.row.once.flatten().filter(|_| ran.is_none());
+        copies.sort_by_key(|(lane, row, _)| {
+            let ran = row.last_run.as_ref().map(|run| run.at);
+            let next = row.runs_once_at.filter(|_| ran.is_none());
             (
                 std::cmp::Reverse(ran),
                 next.is_none(),
                 next,
-                item.row.id.clone(),
-                item.lane,
+                row.id.clone(),
+                *lane,
             )
         });
         let newest = copies.iter().take(limits::NEWEST);
-        let lines = newest.map(|item| item.line(&[], &self.work)).collect();
+        let line = |(_, _, made): &(usize, &Arc<HeldRow>, &Made)| {
+            let ran = made.card.last_run.as_ref();
+            let beside = Beside {
+                end: ran.map(|run| AtEnd::Ran { at: run.at }),
+                ..Beside::default()
+            };
+            Line {
+                key: LineKey::Automation(made.card.key.clone()),
+                shows: Shows::Automation(made.card.clone(), Arc::new(beside)),
+            }
+        };
+        let lines = newest.map(line).collect();
         let mut templates = self.templates().into_iter();
         let page = templates
             .find(|(card, _)| card.key == *name)
@@ -573,7 +710,7 @@ impl Automations {
                 Arc::new(TemplatePage {
                     card: Arc::new(card),
                     asks_for: template.asks_for.clone(),
-                    groups: with.iter().map(|group| group.key.clone()).collect(),
+                    kind: kind.clone(),
                 })
             });
         (lines, Head::Template(page))
@@ -619,16 +756,21 @@ impl Automations {
         lines
     }
 
-    /// The oldest moment of those that answer and that no watch keeps right. The others have a note with their own.
+    /// The oldest moment on the steady clock of those that answer and that no watch keeps right.
     fn checked_at(&self) -> Option<phone_merge::Millis> {
         let is_old =
             |lane: &&Lane| lane.trouble.is_none() && !lane.is_watched() && !is_silent(lane);
         let old = self.lanes.iter().filter(is_old);
-        old.filter_map(|lane| lane.checked_at).min()
+        old.filter_map(|lane| lane.checked_at.map(|at| at.steady))
+            .min()
     }
 
-    fn notes(&self, view: &View, may_reach: u32) -> Vec<Note> {
-        let is_about_templates = matches!(view, View::Templates { .. } | View::Template(_));
+    /// What isn't known of the computers' lists.
+    pub fn notes(&self) -> Vec<Note> {
+        self.notes_about(false)
+    }
+
+    fn notes_about(&self, is_about_templates: bool) -> Vec<Note> {
         let mut notes = Vec::new();
         for lane in &self.lanes {
             let computer = || lane.name.clone();
@@ -643,7 +785,10 @@ impl Automations {
                     computer: computer(),
                 }),
                 trouble if trouble.is_some() || is_silent(lane) => {
-                    let since = lane.checked_at.filter(|_| lane.list.is_some());
+                    let since = lane
+                        .checked_at
+                        .filter(|_| lane.list.is_some())
+                        .map(|at| at.real);
                     notes.push(Note::Silent {
                         computer: computer(),
                         since,
@@ -678,13 +823,11 @@ impl Automations {
                 }
             }
         }
-        if may_reach > 0 {
-            notes.push(Note::MayReach { count: may_reach });
-        }
         notes
     }
 
-    fn why_empty(&self, view: &View, is_narrowed: bool) -> Empty {
+    /// `None` if the page isn't really empty: something lies behind its links, or waits in the review whose card stands there.
+    fn why_empty(&self, view: &View, page: &Page, language: Language) -> Option<Empty> {
         let is_about_templates = matches!(view, View::Templates { .. } | View::Template(_));
         let has_something = |lane: &Lane| {
             if is_about_templates {
@@ -714,16 +857,45 @@ impl Automations {
             };
             is_missing && lane.trouble.is_none() && !is_silent(lane)
         };
+        let is_searched_for = match view {
+            View::Templates { search } => !search.trim().is_empty(),
+            _ => page.left_out.search > 0,
+        };
         if self.lanes.iter().any(may_come) {
-            Empty::Reading
-        } else if is_narrowed && self.lanes.iter().any(has_something) {
-            Empty::NoHits
-        } else if self.lanes.iter().all(is_read) {
-            Empty::Nothing
-        } else {
-            Empty::NotKnown
+            return Some(Empty::Reading);
+        }
+        if is_searched_for && self.lanes.iter().any(has_something) {
+            return Some(Empty::NoHits);
+        }
+        if page.left_out.filter > 0 {
+            return Some(Empty::Hidden);
+        }
+        let is_first = matches!(view, View::All { .. });
+        if is_first && self.lanes.iter().any(has_something) {
+            return None;
+        }
+        if !self.lanes.iter().all(is_read) {
+            return Some(Empty::NotKnown);
+        }
+        match is_first {
+            true if self.count_removed() > 0 => None,
+            true => Some(Empty::NothingYet(shared::nothing_yet(language))),
+            false => Some(Empty::Nothing),
         }
     }
+}
+
+/// What one that stands among those that need the person needs. The page of a kind says only that it does.
+fn need_of(made: &Made) -> Option<crate::rows::Need> {
+    let its = &made.its;
+    let has_failed = its.last_run.is_some_and(|run| run.failed);
+    let need = match its.stands {
+        automations_page::Stands::Off(need) => Some(need),
+        _ => its
+            .needs
+            .or(has_failed.then_some(automations_page::Need::RunFailed)),
+    };
+    need.map(Into::into)
 }
 
 pub(crate) fn is_silent(lane: &Lane) -> bool {

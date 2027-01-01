@@ -1,32 +1,32 @@
 button “Back”  14,38 44x44
 heading “Juniper”  130.7,44 98.7x32
     170.7,50.3 58.7x19.7 Juniper
-text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, home-pc, Waiting for you to verify it’s you…, It still counts on home-pc until the change is confirmed there.”  32,106 296x151
+text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, home-pc, home-pc: Waiting for you to verify it’s you…, It still counts on home-pc until the change is confirmed there.”  32,106 296x151
     32,106 128.3x21 Send mail as Mila
     32,127 202x20 Account: mila@harbour.example
     32,147 174x20 To: press@harbour.example
     32,167 68.7x18 Not allowed
     32,185 52.7x18 home-pc
-    32,203 188.7x18 Waiting for you to verify it’s you…
+    32,203 245.3x18 home-pc: Waiting for you to verify it’s you…
     32,221 296x36 in 2 lines It still counts on home-pc until the change is confirmed there.
-text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, home-pc, studio, Allowed again. The computers are being told., It still counts on home-pc and studio until the change is confirmed there.”  32,297 296x151
+text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, home-pc, studio, Sent. Waiting for the computers to apply it., It still counts on home-pc and studio until the change is confirmed there.”  32,297 296x151
     32,297 128.3x21 Send mail as Mila
     32,318 202x20 Account: mila@harbour.example
     32,338 174x20 To: press@harbour.example
     32,358 68.7x18 Not allowed
     32,376 95.7x18 home-pc, studio
-    32,394 260.3x18 Allowed again. The computers are being told.
+    32,394 246.3x18 Sent. Waiting for the computers to apply it.
     32,412 296x36 in 2 lines It still counts on home-pc and studio until the change is confirmed there.
-text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, home-pc, It isn’t known yet whether this has arrived. Alfonso keeps trying., It still counts on home-pc until the change is confirmed there.”  32,488 296x169
+text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Not allowed, home-pc, home-pc: It isn’t known yet whether this has arrived. Alfonso keeps trying., It still counts on home-pc until the change is confirmed there.”  32,488 296x169
     32,488 128.3x21 Send mail as Mila
     32,509 202x20 Account: mila@harbour.example
     32,529 174x20 To: press@harbour.example
     32,549 68.7x18 Not allowed
     32,567 52.7x18 home-pc
-    32,585 296x36 in 2 lines It isn’t known yet whether this has arrived. Alfonso keeps trying.
+    32,585 296x36 in 2 lines home-pc: It isn’t known yet whether this has arrived. Alfonso keeps trying.
     32,621 296x36 in 2 lines It still counts on home-pc until the change is confirmed there.
-text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Allowed again on home-pc.”  32,697 202x79
+text “Send mail as Mila, Account: mila@harbour.example, To: press@harbour.example, Removed”  32,697 202x79
     32,697 128.3x21 Send mail as Mila
     32,718 202x20 Account: mila@harbour.example
     32,738 174x20 To: press@harbour.example
-    32,758 155.7x18 Allowed again on home-pc.
+    32,758 54.3x18 Removed

@@ -1,0 +1,15 @@
+button “Menu”  14,38 44x44
+button “Filter”  302,38 44x44
+text “Juniper”  152.3,50.7 55x19
+    152.3,50.7 55x19 Juniper
+text “Nothing posted yet.”  132,113 165x26
+    132,113 165x26 Nothing posted yet.
+text “Paused: the account’s usage limit was reached. Next try: 2 Jan 23:15.”  116,152 228x46.3
+    119,161 225x37.3 in 2 lines Paused: the account’s usage limit was reached. Next try: 2 Jan 23:15.
+tab “Board”, chosen  16,214.3 164x44
+    79.3,228.3 37.7x16.3 Board
+tab “Artifacts”, not chosen  180,214.3 164x44
+    234.3,228.3 55.3x16.3 Artifacts
+text “No lanes yet. Each piece of work Juniper takes on shows here as a lane.”  24,268.3 312x36
+    24,268.3 312x36 in 2 lines No lanes yet. Each piece of work Juniper takes on shows here as a lane.
+text “Juniper”, Paused: the account’s usage limit was reached. Next try: 2 Jan 23:15.  0,724 360x80

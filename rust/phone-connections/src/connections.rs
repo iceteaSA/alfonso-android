@@ -5,14 +5,15 @@ use std::{
     sync::Arc,
 };
 
-use phone_merge::{ComputerKey, FonsoId};
+use phone_merge::{ComputerKey, FonsoId, Millis};
+use phone_permissions::{QuestionId, SignEnd, SigningId};
 use phone_wire::services::{MCP_STDIO_ADAPTER, PLEXUS};
 use serde::Serialize;
 
 use crate::{
-    audit,
+    TheirWords, audit,
     changes::{Change, End, Operation, Outcome, Phase, Wish},
-    draft::{Draft, Edit},
+    draft::{Draft, Edit, NewRule},
     history::History,
     json::{Members, Unexpected},
     limits,
@@ -23,6 +24,7 @@ use crate::{
         Stamp, Standing, ToolKey, UseId,
     },
     sandbox::{self, About as Server},
+    sharing::{Clocks, Here, Noted, Passing, Publish, RuleSharing, Signs, TapSigns, Way},
     tools::{self, Status, ToolList},
 };
 
@@ -104,6 +106,19 @@ pub enum Event<'a> {
     /// What the page of the permissions says about removing the rules of this computer, by their ids. It's always the whole list.
     Removals(ComputerKey, Vec<(Arc<str>, Removal)>),
 
+    /// The two clocks of the phone. It comes before every other event of that moment.
+    Now {
+        /// The one that nobody can set, and by which the computers' clocks are known.
+        steady: Millis,
+        /// In Unix milliseconds. It can be wrong.
+        real: Millis,
+    },
+    /// What this phone knows about a computer for a signature. It has to come before a rule is added there, and again whenever any of
+    /// that information changes. **Without it no rule for all computers is ever signed.**
+    Here(Here),
+    /// The phone's screen lock has closed. Every yes that hasn't left yet is dropped.
+    Locked,
+
     /// Another page is in front, or the same one again after the app was away. `None` when none of them is. **It has to be sent
     /// each time:** nothing is read and nothing is watched for a page that isn't in front.
     Front(Option<Front>),
@@ -146,8 +161,21 @@ pub enum Event<'a> {
     Draft(Edit),
     /// The person adds the rule of the draft, as it stands on the screen.
     AddRule(Stamp),
-    /// The person closes the draft. If it was sent already, it goes on.
+    /// The person closes the draft. If it was sent already, it goes on. A rule that they have still to read about, or that is signed and
+    /// hasn't left yet, is dropped.
     EndRule,
+    /// "Allow" on the [sheet](crate::RuleSheet) with this id.
+    Signs(QuestionId),
+    /// The sheet with this id was closed. Nothing is added, and the draft stays.
+    ClosesSheet(QuestionId),
+    /// Android's check has ended. Each [`Order::Sign`] gets exactly one of these, unless it was taken back.
+    Signed(SigningId, SignEnd<'a>),
+    /// How an [`Order::Prepare`] has ended. Each gets exactly one, unless it was [forgotten](Order::Forget).
+    Prepared(AskId, End<'a>),
+    /// The time of an [`Order::Wait`] is over.
+    Waited,
+    /// How an [`Order::Publish`] has ended. Each gets exactly one.
+    Published(ChangeId, End<'a>),
 
     /// A tool is chosen for the approval, or not any more.
     Choose(ToolKey, bool),
@@ -176,8 +204,34 @@ pub enum Event<'a> {
 pub enum Order {
     /// Read something from a computer. A computer without a session is waited for, like for every page.
     Ask(Ask),
-    /// Make this call, once, and never again by itself.
+    /// Ask a computer how far a rule would reach. It changes nothing there, and its end comes back in [`Event::Prepared`]. A computer that
+    /// surely doesn't offer it has refused it with `unknown_method`.
+    Prepare(Ask),
+    /// Nobody waits any more for this [`Prepare`](Self::Prepare).
+    Forget(AskId),
+    /// Have the person sign exactly these bytes, with ECDSA on P-256 and SHA-256, **with the key that checks who they are,** and answer
+    /// with [`Event::Signed`].
+    Sign(SigningId, Signs),
+    /// Sign a checked everyday permission with the tap key registered in this session. Ends with [`Event::Signed`].
+    SignByTap {
+        /// For the signature.
+        id: SigningId,
+        /// The paired computer on the sheet.
+        computer: ComputerKey,
+        /// The live session on the sheet.
+        session: u64,
+        /// The checked permission, not the bytes to sign.
+        grant: TapSigns,
+    },
+    /// Nobody waits for this signature. Close Android's check if there is one.
+    EndSign(SigningId),
+    /// Send [`Event::Waited`] after so many milliseconds. A later one takes the place of the one before.
+    Wait(Millis),
+    /// Make this call, once, and never again by itself. It can wait for its turn or for a session, so ask
+    /// [`may_dispatch`](Connections::may_dispatch) right before it leaves.
     Change(Call),
+    /// Let this computer pass a signed permission on to the others. It counts there already, so this goes also when nobody looks any more.
+    Publish(Publish),
     /// Let the page of the permissions ask the person whether this rule is to be removed.
     Remove {
         /// The computer.
@@ -233,10 +287,12 @@ pub struct Ask {
     pub operation: &'static str,
     /// The parameters, as JSON.
     pub params: String,
+    /// A change that the person has tapped waits for it. It's asked also when they have closed the page, but not after half a minute.
+    pub is_for_a_change: bool,
 }
 
 /// A change to be made.
-#[derive(Clone, Debug, PartialEq, Eq)]
+#[derive(Clone, PartialEq, Eq)]
 pub struct Call {
     /// For [`Event::Ended`].
     pub id: ChangeId,
@@ -252,6 +308,29 @@ pub struct Call {
     pub params: String,
     /// The computer can ask the person who is there before it does this, so the answer can take 300 seconds.
     pub may_ask_the_person: bool,
+    /// It holds a signed permission.
+    pub is_signed: bool,
+    /// On the steady clock: at this moment or after it, it mustn't leave any more.
+    pub until: Option<Millis>,
+}
+
+/// Without the parameters when they hold a signature.
+impl std::fmt::Debug for Call {
+    fn fmt(&self, to: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let mut shown = to.debug_struct("Call");
+        shown
+            .field("id", &self.id)
+            .field("operation", &self.operation);
+        shown
+            .field("computer", &self.computer)
+            .field("connection", &self.connection);
+        match self.is_signed {
+            true => shown.field("params", &"signed"),
+            false => shown.field("params", &self.params),
+        };
+        shown.field("may_ask_the_person", &self.may_ask_the_person);
+        shown.field("until", &self.until).finish_non_exhaustive()
+    }
 }
 
 /// Why the last reading has brought nothing.
@@ -361,6 +440,13 @@ pub(crate) struct Open {
     pub draft: Option<Draft>,
     /// The end of the last try belongs to the draft as it stands.
     pub draft_was_tried: bool,
+    /// The sentence beside the button of the draft.
+    pub only_here: Option<Noted>,
+    /// The rules for which the person has seen the sheet for all computers in this visit. None of them is added for this computer alone
+    /// without a word.
+    pub shown_shared: HashSet<NewRule>,
+    /// Counts what "Add" would do. The button's stamp has it.
+    pub turn: u64,
     pub choice: Choice,
     /// Which page was in front last.
     last_front: Option<Front>,
@@ -418,11 +504,17 @@ pub struct Connections {
     pub(crate) front: Option<Front>,
     pub(crate) open: Option<Open>,
     /// The last change of each connection.
-    changes: BTreeMap<ConnectionKey, Change>,
+    pub(crate) changes: BTreeMap<ConnectionKey, Change>,
+    /// What became of the last rule for all computers of each connection.
+    pub(crate) sharings: BTreeMap<ConnectionKey, Passing>,
+    pub(crate) now: Clocks,
+    pub(crate) here: HashMap<ComputerKey, Here>,
+    /// Something is new about this computer, so what the person reads is compared once more.
+    pub(crate) here_is_new: Option<ComputerKey>,
     questions: HashMap<AskId, Question>,
     /// The last number that was given to anything.
     number: u64,
-    orders: Vec<Order>,
+    pub(crate) orders: Vec<Order>,
 }
 
 #[derive(Serialize)]
@@ -467,6 +559,15 @@ impl Connections {
             }
             Event::NewSession(computer) => self.new_session(&computer),
             Event::Removals(computer, rules) => self.set_removals(computer, rules),
+            Event::Now { steady, real } => {
+                self.now = Clocks { steady, real };
+                // It comes with every other event, and mostly nothing here is about time.
+                if self.changes.values().all(|change| change.way.is_plain()) {
+                    return Vec::new();
+                }
+            }
+            Event::Here(here) => self.knows_here(here),
+            Event::Locked => self.is_locked(),
             Event::Front(front) => self.comes_to_front(front),
             Event::Open { key, seen } => self.opens(key, seen),
             Event::Close => self.closes(),
@@ -487,6 +588,12 @@ impl Connections {
                     open.draft = None;
                 }
             }
+            Event::Signs(sheet) => self.signs(sheet),
+            Event::ClosesSheet(sheet) => self.closes_the_sheet(sheet),
+            Event::Signed(id, end) => self.signed(id, end),
+            Event::Prepared(ask, end) => self.prepared(ask, end),
+            Event::Waited => self.has_waited(),
+            Event::Published(id, end) => self.published(id, end),
             Event::Choose(tool, is_chosen) => self.chooses(tool, is_chosen),
             Event::Approve(stamp) => self.approves(stamp),
             Event::SwitchTool(tool, on) => self.switches(tool, on),
@@ -497,6 +604,7 @@ impl Connections {
             Event::Notice(watch, body) => self.noticed(watch, body),
             Event::WatchEnded(watch, end) => self.watch_ended(watch, end),
         }
+        self.minds_the_rule();
         self.mind_watches();
         std::mem::take(&mut self.orders)
     }
@@ -529,8 +637,12 @@ impl Connections {
                 self.orders.push(Order::Unwatch(watch));
             }
             let key = &gone.computer.key;
+            // An open check of the person and a question close with what they were about.
+            self.takes_back_all_of(key);
             self.changes.retain(|its, _| its.computer != *key);
             self.questions.retain(|_, its| its.computer != *key);
+            self.sharings.retain(|its, _| its.computer != *key);
+            self.here.remove(key);
             self.removals.remove(key);
         }
         if let Some(open) = &mut self.open
@@ -627,6 +739,9 @@ impl Connections {
             newest_failed: false,
             draft: None,
             draft_was_tried: false,
+            only_here: None,
+            shown_shared: HashSet::new(),
+            turn: 0,
             choice: Choice::default(),
             last_front: None,
         });
@@ -640,6 +755,7 @@ impl Connections {
         if !self.changes.get(&open.key).is_some_and(Change::is_open) {
             self.changes.remove(&open.key);
         }
+        self.forgets_what_was_shared(&open.key);
         if self.front != Some(Front::List) {
             self.front = None;
         }
@@ -687,7 +803,7 @@ impl Connections {
 
     // The questions
 
-    fn next_number(&mut self) -> u64 {
+    pub(crate) fn next_number(&mut self) -> u64 {
         self.number += 1;
         self.number
     }
@@ -710,6 +826,7 @@ impl Connections {
             service,
             operation,
             params,
+            is_for_a_change: false,
         }));
         let question = Question {
             computer: computer.clone(),
@@ -727,6 +844,15 @@ impl Connections {
             lane.reads_again = false;
         }
         id.0
+    }
+
+    /// Reads the list once more before a change goes out.
+    pub(crate) fn ask_for_a_change(&mut self, computer: &ComputerKey) -> u64 {
+        let number = self.ask_overview(computer);
+        if let Some(Order::Ask(ask)) = self.orders.last_mut() {
+            ask.is_for_a_change = true;
+        }
+        number
     }
 
     fn ask_part(&mut self, about: About) {
@@ -856,7 +982,12 @@ impl Connections {
         }
     }
 
-    fn records(&mut self, computer: &ComputerKey, operation: &'static str, what: Unexpected) {
+    pub(crate) fn records(
+        &mut self,
+        computer: &ComputerKey,
+        operation: &'static str,
+        what: Unexpected,
+    ) {
         self.orders.push(Order::Record {
             computer: computer.clone(),
             operation,
@@ -1129,6 +1260,10 @@ impl Connections {
 
     /// The person wants something changed. The list is read first: no call can say whose sign-in it means.
     fn begins(&mut self, wish: Wish) {
+        self.begins_with(wish, Way::Plain);
+    }
+
+    fn begins_with(&mut self, wish: Wish, way: Way) {
         let Some(open) = &self.open else {
             return;
         };
@@ -1136,11 +1271,14 @@ impl Connections {
             return;
         };
         let key = open.key.clone();
-        let number = self.ask_overview(&key.computer);
+        let number = self.ask_for_a_change(&key.computer);
         let change = Change {
             wish,
             identity,
             phase: Phase::Looks(number),
+            way,
+            is_void: false,
+            explanation: None,
         };
         self.changes.insert(key, change);
     }
@@ -1151,7 +1289,7 @@ impl Connections {
             .filter(|(key, change)| {
                 let is_due = match change.phase {
                     Phase::Looks(asked) => asked <= number,
-                    Phase::Out(_) | Phase::Reads(..) | Phase::Over(_) => false,
+                    _ => false,
                 };
                 key.computer == *computer && is_due
             })
@@ -1169,7 +1307,8 @@ impl Connections {
         }
     }
 
-    fn goes_out(&mut self, key: &ConnectionKey) {
+    /// Whose sign-in it is, was just read.
+    pub(crate) fn goes_out(&mut self, key: &ConnectionKey) {
         let id = self.next_number();
         let Some(lane) = self
             .lanes
@@ -1184,6 +1323,14 @@ impl Connections {
         let is_partial = lane.overview.as_ref().is_some_and(|its| its.is_partial);
         match lane.connection(&key.id) {
             Some(found) if lane.trouble.is_none() && found.identity == change.identity => {
+                if matches!(change.way, Way::Asks { .. }) {
+                    return self.prepares(key);
+                }
+                let until = change.way.until();
+                if until.is_some_and(|until| until <= self.now.steady) {
+                    return self.is_not_sent(key, true);
+                }
+                let container = change.way.container();
                 change.phase = Phase::Out(id);
                 self.orders.push(Order::Change(Call {
                     id: ChangeId(id),
@@ -1191,18 +1338,17 @@ impl Connections {
                     service: PLEXUS,
                     operation: change.wish.operation(),
                     connection: key.id.clone(),
-                    params: change.wish.params(&key.id),
-                    may_ask_the_person: change.wish.may_ask_the_person(),
+                    params: change.wish.params(&key.id, container),
+                    // The signature is the person's yes already.
+                    may_ask_the_person: change.way.may_ask() && change.wish.may_ask_the_person(),
+                    is_signed: container.is_some(),
+                    until,
                 }));
             }
             // Nobody could say to whom it would go.
-            None if lane.trouble.is_none() && !is_partial => {
-                self.changes.remove(key);
-            }
-            Some(_) if lane.trouble.is_none() => {
-                self.changes.remove(key);
-            }
-            _ => self.is_over(key, ChangeState::NotSent),
+            None if lane.trouble.is_none() && !is_partial => self.has_nobody(key),
+            Some(_) if lane.trouble.is_none() => self.has_nobody(key),
+            _ => self.is_not_sent(key, false),
         }
     }
 
@@ -1212,36 +1358,84 @@ impl Connections {
             return;
         };
         let key = key.clone();
-        let shows = shows(&change.wish);
+        if matches!(change.way, Way::Signed(_)) {
+            return self.a_signed_call_ended(&key, end);
+        }
         let operation = change.wish.operation().name();
         let (outcome, unexpected) = change.wish.outcome(end);
         if let Some(unexpected) = unexpected {
             self.records(&key.computer, operation, unexpected);
         }
-        let reads = match outcome {
-            Outcome::Gone => return self.is_gone(&key),
+        match outcome {
+            Outcome::Gone => self.is_gone(&key),
             Outcome::Said(said) => {
                 let after = self.number;
                 let change = self.changes.get_mut(&key).expect("it was found");
                 change.phase = Phase::Reads(said, after);
-                true
+                self.reads_behind(&key);
             }
-            Outcome::Over(state) => {
-                // The refusal says that something is other than on the screen.
-                let reads = matches!(state, ChangeState::Refused(_));
-                self.is_over(&key, state);
-                reads
-            }
+            Outcome::Over(state) => self.is_over_with(&key, state, end),
+        }
+    }
+
+    /// The computer has said no, to the rule itself or to the question about it.
+    pub(crate) fn is_refused(&mut self, key: &ConnectionKey, end: End<'_>) {
+        let Some(change) = self.changes.get(key) else {
+            return;
         };
+        match change.wish.outcome(end).0 {
+            Outcome::Gone => self.is_gone(key),
+            Outcome::Over(state) => self.is_over_with(key, state, end),
+            Outcome::Said(_) => {}
+        }
+    }
+
+    fn is_over_with(&mut self, key: &ConnectionKey, state: ChangeState, end: End<'_>) {
+        // The refusal says that something is other than on the screen.
+        let reads = matches!(state, ChangeState::Refused(_));
+        if matches!(
+            state,
+            ChangeState::Refused(Refused::StoppedByRule { .. } | Refused::Other { .. })
+        ) && let End::Refused {
+            detail: Some(detail),
+            message,
+            ..
+        } = end
+            && let Some(reasons) = Members::of_answer(detail)
+                .ok()
+                .and_then(|detail| detail.reasons())
+            && let Some(change) = self.changes.get_mut(key)
+        {
+            change.explanation = Some((
+                reasons,
+                message.and_then(|message| TheirWords::of(message, limits::DESCRIPTION)),
+            ));
+        }
+        let shows = self.changes.get(key).map(|change| shows(&change.wish));
+        self.is_over(key, state);
+        if let Some(shows) = shows.filter(|_| reads) {
+            self.reads_part_behind(key, shows);
+        }
+    }
+
+    /// Reads what shows how the change of this connection stands, for whoever looks.
+    pub(crate) fn reads_behind(&mut self, key: &ConnectionKey) {
+        if let Some(change) = self.changes.get(key) {
+            let shows = shows(&change.wish);
+            self.reads_part_behind(key, shows);
+        }
+    }
+
+    fn reads_part_behind(&mut self, key: &ConnectionKey, shows: About) {
         // The list has the number of tools that wait. Where it's watched, a notice comes when that is another one.
         let is_watched = (self.lane(&key.computer)).is_some_and(|lane| lane.watch.is_some());
         let is_in_the_list = shows != About::Policies && self.front == Some(Front::List);
-        if reads && is_in_the_list && !is_watched {
+        if is_in_the_list && !is_watched {
             self.ask_overview(&key.computer);
         }
         let is_shown = (self.open.as_ref())
-            .is_some_and(|open| open.key == key && open.standing == Standing::Here);
-        if reads && is_shown && self.is_page_in_front() {
+            .is_some_and(|open| open.key == *key && open.standing == Standing::Here);
+        if is_shown && self.is_page_in_front() {
             match shows {
                 // The number of tools that wait stands in the list, so that one comes first.
                 About::Tools => self.read(&key.computer),
@@ -1291,7 +1485,7 @@ impl Connections {
         self.is_over(&key, state);
     }
 
-    fn is_over(&mut self, key: &ConnectionKey, state: ChangeState) {
+    pub(crate) fn is_over(&mut self, key: &ConnectionKey, state: ChangeState) {
         let open = self.open.as_mut().filter(|open| open.key == *key);
         let Some(change) = self.changes.get_mut(key) else {
             return;
@@ -1308,7 +1502,10 @@ impl Connections {
                 ChangeState::Refused(Refused::NeedsMailRule) => {
                     its.was_refused_for_the_account(rule);
                 }
-                ChangeState::Saved | ChangeState::SavedNotShown => open.draft = None,
+                // The person can have begun to write another rule in it.
+                ChangeState::Saved | ChangeState::SavedNotShown if open.draft_was_tried => {
+                    open.draft = None;
+                }
                 _ => {}
             }
         }
@@ -1317,7 +1514,7 @@ impl Connections {
 
     /// The computer knows this connection no more.
     fn is_gone(&mut self, key: &ConnectionKey) {
-        self.changes.remove(key);
+        self.has_nobody(key);
         if let Some(overview) = self
             .lane_mut(&key.computer)
             .and_then(|lane| lane.overview.as_mut())
@@ -1420,7 +1617,9 @@ impl Connections {
         };
         let is_out = (self.changes.get(&open.key)).is_some_and(|change| {
             let is_its = matches!(&change.wish, Wish::Add { draft: its, .. } if *its == draft.id);
-            is_its && change.is_open()
+            // Before the computer has the rule, the person can still want another one. That takes back what they have read and signed.
+            let is_fixed = change.way.is_plain() || matches!(change.phase, Phase::Reads(..));
+            is_its && change.is_open() && is_fixed
         });
         if is_out {
             // What is on its way stays what stands on the screen.
@@ -1459,12 +1658,18 @@ impl Connections {
         let Some(rule) = draft.rule(list) else {
             return;
         };
-        if stamp(&(draft.id, &rule)) != on_screen {
+        if open.stamp_of(draft, &rule) != on_screen {
             return;
         }
         let draft = draft.id;
         open.draft_was_tried = true;
-        self.begins(Wish::Add { rule, draft });
+        let key = open.key.clone();
+        let way = self.way_of(&rule, draft);
+        match &way {
+            Way::Signed(_) => self.passes(&key, RuleSharing::Adding),
+            _ => self.forgets_what_was_shared(&key),
+        }
+        self.begins_with(Wish::Add { rule, draft }, way);
     }
 
     /// Whether the rule of the draft can be added now.
@@ -1476,20 +1681,27 @@ impl Connections {
             return false;
         };
         let was_there = matches!(self.draft_state(), Some(ChangeState::WasThere));
-        self.can_change() && draft.rule(list).is_some() && !draft.needs_account() && !was_there
+        let is_free = !was_there && !self.is_publishing(&open.key) && self.may_try_again();
+        self.can_change() && draft.rule(list).is_some() && !draft.needs_account() && is_free
     }
 
     /// What became of the last try with the draft as it stands.
     pub(crate) fn draft_state(&self) -> Option<ChangeState> {
-        let open = self.open.as_ref()?;
-        let draft = open.draft.as_ref()?;
-        let change = self.change().filter(
-            |change| matches!(&change.wish, Wish::Add { draft: its, .. } if *its == draft.id),
-        );
+        let draft = self.open.as_ref()?.draft.as_ref()?;
         if draft.needs_account() {
             return Some(ChangeState::Refused(Refused::NeedsMailRule));
         }
-        change.filter(|_| open.draft_was_tried).map(Change::state)
+        self.draft_change().and_then(Change::state)
+    }
+
+    pub(crate) fn draft_change(&self) -> Option<&Change> {
+        let open = self.open.as_ref()?;
+        let draft = open.draft.as_ref()?;
+        self.change().filter(|change| {
+            open.draft_was_tried
+                && !draft.needs_account()
+                && matches!(&change.wish, Wish::Add { draft: its, .. } if *its == draft.id)
+        })
     }
 
     fn chooses(&mut self, tool: ToolKey, is_chosen: bool) {

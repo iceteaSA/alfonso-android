@@ -25,8 +25,8 @@ use phone_makeup::{
 use serde_json::{Value, json};
 
 use crate::by_hand::{
-    PAGE, Phone, TOO_OLD, computer, facts, fonso, key, later, refused_with_a_reason, row as row_of,
-    words,
+    PAGE, Phone, TOO_OLD, computer, facts, fonso, key, later, publish_call, refused_with_a_reason,
+    row as row_of, words,
 };
 use crate::records;
 
@@ -1419,16 +1419,6 @@ impl Toy for Computers {
     fn changes(&mut self, computer: &ComputerKey, call: &Call) -> Said {
         self.counts(call.operation);
         let params: Value = serde_json::from_str(&call.params).expect("it's JSON");
-        if call.operation == "fleet.record_publish" {
-            let containers = &params["containers_b64url"];
-            self.takes(containers);
-            let one = |its: &Value| {
-                let payload = records::payload_of(its.as_str().expect("a text"));
-                json!({"id": payload["grant_id"], "record_digest": "d", "state": "queued"})
-            };
-            let all = containers.as_array().expect("a list").iter().map(one);
-            return body(&json!({"result": {"records": all.collect::<Vec<_>>()}}));
-        }
         let signed = &params["container_b64url"];
         let signed = signed
             .is_string()
@@ -1494,6 +1484,18 @@ impl Toy for Computers {
     }
 
     fn changes_what_is_known(&mut self, computer: &ComputerKey, tap: &KnownTap) -> Said {
+        if let KnownTap::PublishPermission(publish) = tap {
+            self.counts("fleet.record_publish");
+            let params: Value = serde_json::from_str(publish.params.get()).expect("it's JSON");
+            let containers = &params["containers_b64url"];
+            self.takes(containers);
+            let one = |its: &Value| {
+                let payload = records::payload_of(its.as_str().expect("a text"));
+                json!({"id": payload["grant_id"], "record_digest": "d", "state": "queued"})
+            };
+            let all = containers.as_array().expect("a list").iter().map(one);
+            return body(&json!({"result": {"records": all.collect::<Vec<_>>()}}));
+        }
         let KnownTap::Revoke(revoke) = tap else {
             panic!("this page has no other: {tap:?}");
         };
@@ -1934,7 +1936,10 @@ fn each_step_goes_as_the_tap_that_it_is() {
     let [Order::Tap(tap)] = &orders[..] else {
         panic!("{orders:?}")
     };
-    let Change::Call { call, lane, check } = &tap.change else {
+    let Change::Call {
+        call, lane, check, ..
+    } = &tap.change
+    else {
         panic!("{tap:?}")
     };
     assert_eq!(
@@ -2045,11 +2050,32 @@ fn a_plugin_for_all_computers_is_signed_once() {
     let signature = SignEnd::Signature(approval_key().sign(&bytes));
     let orders = hands.phone.hears(Event::Signed(number, signature));
     assert_eq!(hands.phone.page().sheet, None);
+    let [Order::Tap(publish)] = &orders[..] else {
+        panic!("{orders:?}");
+    };
+    assert_eq!((publish.computer, publish.until), (ComputerId(1), None));
+    let call = publish_call(publish, hands.phone.now);
+    assert_eq!(
+        (call.service, call.operation),
+        ("cingulate", "fleet.record_publish")
+    );
+    let params: Value = serde_json::from_str(&call.params).expect("publish parameters");
+    assert_eq!(
+        params["subject_names"],
+        hands.prepared["result"]["subject_names"]
+    );
+    let said = json!({"result": {"records": [{"id": machine(5), "record_digest": "d", "state": "queued"}]}});
+    let done = TapEnd::Done(said.to_string().into());
+    let orders = hands.phone.hears(Event::Tapped(publish.number, done));
+
     let tapped = |orders: &Orders| {
         let [Order::Tap(tap)] = &orders[..] else {
             panic!("{orders:?}")
         };
-        let Change::Call { call, lane, check } = &tap.change else {
+        let Change::Call {
+            call, lane, check, ..
+        } = &tap.change
+        else {
             panic!("{tap:?}")
         };
         assert_eq!(
@@ -2058,18 +2084,15 @@ fn a_plugin_for_all_computers_is_signed_once() {
         );
         (tap.number, call.clone())
     };
-    let (number, call) = tapped(&orders);
-    assert_eq!(
-        (call.service, call.operation),
-        ("cingulate", "fleet.record_publish")
-    );
-    let said = json!({"result": {"records": [{"id": machine(5), "record_digest": "d", "state": "queued"}]}});
-    let done = TapEnd::Done(said.to_string().into());
-    let orders = hands.phone.hears(Event::Tapped(number, done));
     let (number, first) = tapped(&orders);
     assert_eq!(
         (first.service, first.operation),
         ("plexus", "plugin_access.grant")
+    );
+    let grant: Value = serde_json::from_str(&first.params).expect("plugin grant parameters");
+    assert_eq!(
+        params["containers_b64url"],
+        json!([grant["container_b64url"]])
     );
 
     // The service hasn't heard of the key yet, and gets the very same call a moment later.

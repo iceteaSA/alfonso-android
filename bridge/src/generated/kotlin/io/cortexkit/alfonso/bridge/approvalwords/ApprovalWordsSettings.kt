@@ -5,6 +5,11 @@ import io.cortexkit.alfonso.bridge.sentences.Sentence
 
 /** Words around the changes and their effects, in the order of the page and the settings facts. */
 data class SettingsWords(
+    /**
+     * Two small labels, above the value before and above the one afterwards. The two values are what the page is about.
+     * `null` only in an empty value of this type.
+     */
+    val beforeAndAfter: Pair<Sentence, Sentence>?,
     /** What to say beside the exact values, in the same order as `Signed::changes`. */
     val changes: List<ChangeWords>,
     /** The button to see the exact values, if the computer has also explained them. */
@@ -43,6 +48,24 @@ data class SettingsWords(
 data class ChangeWords(
     /** The app's name for the module when the computer hasn't provided one. */
     val module: Sentence?,
+    /**
+     * What the setting is called, in the person's language. It stands in the place of
+     * [ChangeWords.title][io.cortexkit.alfonso.bridge.approval.ChangeWords.title]. `null` if the computer's title isn't
+     * exactly the one that the module publishes for this setting: then the computer's words stand there, as English.
+     */
+    val title: Sentence?,
+    /**
+     * The value before in the person's language, where the computer's word for it is the label of one of this setting's
+     * choices, such as "Ask me first", or one that every setting can have, such as "On". It stands in the place of
+     * [ChangeWords.from][io.cortexkit.alfonso.bridge.approval.ChangeWords.from]. `null` for every other value, so also
+     * for all that a person wrote: then the computer's words stand there.
+     */
+    val from: Sentence?,
+    /**
+     * The same for the value afterwards, in the place of
+     * [ChangeWords.to][io.cortexkit.alfonso.bridge.approval.ChangeWords.to].
+     */
+    val to: Sentence?,
     /** The signed values, when shown in their exact form. */
     val values: Pair<SettingValue, SettingValue>?,
     /** Where the before and after values come from. */

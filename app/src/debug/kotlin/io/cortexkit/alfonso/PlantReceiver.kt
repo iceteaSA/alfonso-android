@@ -31,7 +31,7 @@ class PlantReceiver : BroadcastReceiver() {
                 core.command(Kind.Dock(DockCommand.Chosen(row.fonso))) { Log.i(DEMO, "chose $text: $it") }
             }
             "tell" -> Log.i(DEMO, "$text: before ${core.before.value?.screen?.words?.map { it.text }}, offers restart: ${core.offersRestart.value}")
-            // The demo of the first page, before that page has its button. Only where nobody is signed in.
+            // The demo without a tap on the first page. Only where nobody is signed in.
             "demo" -> Log.i(DEMO, "the demo begins: ${core.beginDemo()}")
             "own" -> core.endDemo()
             else -> plant(what.orEmpty())

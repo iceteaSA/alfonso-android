@@ -93,7 +93,7 @@ scripts/make-icons.py --check
 
 # The programs that say whether a release is right, the one that makes the icon, what is worked out from a measurement, and the way of
 # the sentences to a translator and back.
-for test in test_app_texts test_build_release test_compare_builds test_licenses test_make_icons test_measure_app; do
+for test in test_app_texts test_build_release test_compare_builds test_licenses test_make_icons test_measure_app test_take_demo_world; do
   python3 "scripts/tests/$test.py"
 done
 

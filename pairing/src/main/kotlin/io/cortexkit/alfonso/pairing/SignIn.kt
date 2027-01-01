@@ -12,6 +12,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import io.cortexkit.alfonso.bridge.OnJoining
 import io.cortexkit.alfonso.bridge.Reason
@@ -26,6 +27,7 @@ import io.cortexkit.alfonso.ui.Card
 import io.cortexkit.alfonso.ui.Drawing
 import io.cortexkit.alfonso.ui.Failure
 import io.cortexkit.alfonso.ui.Field
+import io.cortexkit.alfonso.ui.FootLink
 import io.cortexkit.alfonso.ui.FullPage
 import io.cortexkit.alfonso.ui.FullWords
 import io.cortexkit.alfonso.ui.Letters
@@ -57,7 +59,7 @@ import io.cortexkit.alfonso.words.Sentence
 @Composable
 internal fun SignInPage(
     page: Page.SignIn, signedOut: SignedOut?, lost: Reason?, isAtAddress: Boolean, setAtAddress: (Boolean) -> Unit,
-    does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit,
+    does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit, looksAround: (() -> Unit)? = null,
 ) {
     // Whoever is here for the first time is welcomed. Somebody who was here before has a reason to read, or has typed something already.
     val isNew = signedOut == null && lost == null && page.trouble == null && page.address == null && page.underWay == null
@@ -65,7 +67,7 @@ internal fun SignInPage(
     // Whoever taps a way to sign in has read the reason, and `goes(ToJoining.HasRead)` has the core forget it. The page then looks like that of
     // somebody new, so it remembers that they aren't.
     LaunchedEffect(isNew) { if (!isNew) hasBegun = true }
-    if (isNew && !hasBegun) return WelcomePage { hasBegun = true }
+    if (isNew && !hasBegun) return WelcomePage(looksAround) { hasBegun = true }
 
     // The address belongs to an account that was opened in another way. Then only that way is offered, until the person goes back to all of them.
     val hasAccount = page.trouble as? Trouble.AddressHasAccount
@@ -129,8 +131,15 @@ private fun NameSheet(page: Page.SignIn, closes: () -> Unit, does: (OnJoining) -
     }
 }
 
+/** @param looksAround opens the demo, for somebody who has no computer with CortexKit yet. Null while the core doesn't offer it. */
 @Composable
-private fun WelcomePage(begins: () -> Unit) = FullPage(say(R.string.welcome_title), foot = { MainButton(say(R.string.welcome_start), begins) }) {
+private fun WelcomePage(looksAround: (() -> Unit)?, begins: () -> Unit) = FullPage(
+    say(R.string.welcome_title),
+    foot = {
+        MainButton(say(R.string.welcome_start), begins)
+        if (looksAround != null) FootLink(say(R.string.look_around_first), looksAround)
+    },
+) {
     Drawing(io.cortexkit.alfonso.pairing.R.drawable.pairing_alfonso, HERO)
     FullWords(say(R.string.welcome_text))
 }
@@ -163,13 +172,23 @@ internal fun JoiningPage(page: Page.Joining, does: (OnJoining) -> Unit) {
 @Composable
 internal fun WaitingPage(page: Page.WaitingForApproval, does: (OnJoining) -> Unit, goes: (ToJoining) -> Unit) {
     val stopping: Sentence? = JoinWords.stopping(page.stopping)
+    val compact = page.stopping != Stopping.AlreadyIn && LocalDensity.current.fontScale > 1.3f
     FullPage(
         say(R.string.waiting_title),
+        compact = compact,
         foot = {
             // Once somebody has let this phone in, there's no request left to cancel. Signing out takes the phone off the account.
             if (page.stopping == Stopping.AlreadyIn) SignOut(goes)
             else {
-                Failure(stopping?.takeIf { page.stopping != Stopping.UnderWay }?.let { say(it) })
+                val failure = when {
+                    page.accountKeyUnproven -> say(R.string.waiting_key_unproven)
+                    page.stopping == Stopping.UnderWay -> null
+                    else -> stopping?.let { say(it) }
+                }
+                Failure(failure)
+                Wash(say(R.string.waiting_cancel_warning_title)) {
+                    Paragraph(say(R.string.waiting_cancel_warning_text), tone = Tone.Ink)
+                }
                 val press = if (page.stopping == Stopping.UnderWay) Press.UnderWay else Press.Yes
                 MainButton(say(R.string.waiting_cancel), { does(OnJoining.StopWaiting) }, press, ButtonLook.Plain)
             }
@@ -177,8 +196,8 @@ internal fun WaitingPage(page: Page.WaitingForApproval, does: (OnJoining) -> Uni
     ) {
         if (stopping != null && page.stopping == Stopping.AlreadyIn) Wash(null) { Paragraph(say(stopping), tone = Tone.Ink) }
         if (page.stopping != Stopping.AlreadyIn) {
-            FullWords(say(R.string.waiting_text))
-            FullWords(say(R.string.waiting_code))
+            FullWords(say(R.string.waiting_text), compact = compact)
+            FullWords(say(R.string.waiting_code), compact = compact)
             Card { Paragraph(own(page.code), Letters.Digits, isCentered = true) }
         }
     }

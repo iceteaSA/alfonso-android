@@ -51,6 +51,7 @@ pub fn sizes(density: f32) -> Sizes {
         sheet: pixels(38.0),
         list: pixels(40.0),
         call: pixels(250.0),
+        look: pixels(148.0),
     }
 }
 

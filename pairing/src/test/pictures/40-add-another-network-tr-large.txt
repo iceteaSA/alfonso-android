@@ -1,0 +1,11 @@
+sheet ““Test Mac” bilgisayarlarınıza eklensin mi?”  0,64 360x756
+heading ““Test Mac” bilgisayarlarınıza eklensin mi?”  34,110 292x127
+    34,110 292x127 in 3 lines “Test Mac” bilgisayarlarınıza eklensin mi?
+text “Bilgisayar bu telefonla aynı ağda değil.”, is said when it changes  34,244 292x74
+    34,244 292x74 in 2 lines Bilgisayar bu telefonla aynı ağda değil.
+text “CortexKit onu şu konumun yakınında görüyor: Frankfurt, Germany. Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.”, is said when it changes  34,325 292x222
+    34,325 292x322.7 in 8 lines CortexKit onu şu konumun yakınında görüyor: Frankfurt, Germany. Yalnızca onu kendiniz kuruyorsanız ekleyin. Bu kodu size biri gönderdiyse eklemeyin.
+button “Yine de ekle”, is said when it changes  16,595 328x104
+    104,628.7 152.3x37 Yine de ekle
+button “Ekleme”, is said when it changes  16,709 328x67
+    134,724 92.3x37 Ekleme

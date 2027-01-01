@@ -1,0 +1,9 @@
+sheet “Revoke access to deploy-key?”  0,296 320x344
+heading “Revoke access to deploy-key?”  22,322 256.7x25
+    22,322 256.7x25 Revoke access to deploy-key?
+text “This asks Laptop, and every other computer with this permission, to end the access of Cedar. deploy-key on studio isn’t affected.”  22,354 276x88
+    22,354 276x88 in 4 lines This asks Laptop, and every other computer with this permission, to end the access of Cedar. deploy-key on studio isn’t affected.
+button “Revoke”  16,458 288x52
+    133.7,473.7 53x21 Revoke
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

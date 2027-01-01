@@ -1,0 +1,28 @@
+button “Close”  14,38 44x44
+heading “New Fonso”  128.3,47.7 103.3x24.3
+    128.3,47.7 103.3x24.3 New Fonso
+button “Hiring Harbour-letters”  16,92 328x98
+    32,104 271x74 in 2 lines Hiring Harbour-letters
+button “Tide-tables”  16,190 328x61
+    32,202 143x37 Tide-tables
+button “Change the look”  31,310 46x46
+field “Name, Harbour-letters”  90,273 240x71.7
+    90,273 200x37 Harbour-letters
+button “Another look”  90,350 150x37.3
+    90,350 150x37.3 Another look
+button “Project, Harbour walk”  16,414.7 328x61
+    32,426.7 90.3x37 Project
+    149.7,427.3 153.3x35.3 Harbour walk
+button “Workspace, Harbour”  16,475.7 328x61
+    32,487.7 140.3x37 Workspace
+    209.3,488.3 93.7x35.3 Harbour
+text “Computer, studio”  16,536.7 328x61
+    32,548.7 124.7x37 Computer
+    256,549.3 72x35.3 studio
+text “It works in ~/harbour-walk on studio.”  24,609.7 312x69.3
+    24,609.7 312x69.3 in 2 lines It works in ~/harbour-walk on studio.
+field “What is it in charge of?, Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.”  16,693 328x18
+    16,693 300x185 in 5 lines Letters about the walk: reads each new one, answers the visitor, and brings changes for the handout to Juniper.
+    22,693 257.3x34.7 What is it in charge of?
+button “Hire Harbour-letters”  16,713 328x67
+    45.3,728 253.7x37 Hire Harbour-letters

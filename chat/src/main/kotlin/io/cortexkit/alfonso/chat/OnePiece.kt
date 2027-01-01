@@ -1,9 +1,9 @@
 package io.cortexkit.alfonso.chat
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row as InRow
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
@@ -21,7 +21,7 @@ import io.cortexkit.alfonso.bridge.chat.Above
 import io.cortexkit.alfonso.bridge.chat.AllOf
 import io.cortexkit.alfonso.bridge.chat.Row
 import io.cortexkit.alfonso.bridge.chat.Says
-import io.cortexkit.alfonso.bridge.outbox.State
+import io.cortexkit.alfonso.bridge.causes.MessageLook
 import io.cortexkit.alfonso.ui.AboutLine
 import io.cortexkit.alfonso.ui.ChatNote
 import io.cortexkit.alfonso.ui.DayLine
@@ -46,11 +46,12 @@ import io.cortexkit.alfonso.ui.clock
 import io.cortexkit.alfonso.ui.dotted
 import io.cortexkit.alfonso.ui.own
 import io.cortexkit.alfonso.ui.say
+import io.cortexkit.alfonso.ui.things.TroubleActions
 import io.cortexkit.alfonso.ui.timed
 import io.cortexkit.alfonso.words.ChatWords
-import io.cortexkit.alfonso.words.PostWords
+import io.cortexkit.alfonso.ui.things.OutboxActions
+import io.cortexkit.alfonso.ui.things.say
 import io.cortexkit.alfonso.words.R
-import io.cortexkit.alfonso.words.Timed
 import io.cortexkit.alfonso.words.fonsoName
 import io.cortexkit.alfonso.written.OnWords
 import io.cortexkit.alfonso.written.WordsInList
@@ -60,9 +61,11 @@ import kotlinx.coroutines.delay
 /** What all pieces have to know. The same object for as long as nothing in it is new, because each of them is drawn anew for another one. */
 @Immutable
 internal class InPieces(
-    val around: AroundChat, val offered: OfferedInChat, val pictures: ChatPicturesFrom, val faces: FacesOf, val texts: WordsInList, val slide: TalkSlide, val posts: PostWords, val keeps: (String) -> Unit,
+    val around: AroundChat, val offered: OfferedInChat, val pictures: ChatPicturesFrom, val faces: FacesOf, val texts: WordsInList, val slide: TalkSlide, val keeps: (String) -> Unit,
     val does: (OnChatPage) -> Unit, val goes: (ToChat) -> Unit, val programs: ChatPrograms? = null,
     val approvals: Map<String, io.cortexkit.alfonso.bridge.approvalwords.GlanceWords> = emptyMap(),
+    val troubleActions: TroubleActions? = null,
+    val outboxActions: OutboxActions? = null,
 )
 
 @Composable
@@ -179,9 +182,10 @@ private fun Standing(row: Row, known: InPieces) = when (val says = row.says) {
         val accountWait = message.accountWait
         when {
             back != null -> TalkStands(say(ChatWords.takingBack(back)), isUnderWay = true)
-            accountWait != null -> TalkStands(own(accountWait))
-            message.state.hasWaitStrip() -> ProblemOf(row, known, inStrip = true)
-            else -> StandsOf(message.state, known.posts)
+            accountWait != null && message.showsState -> TalkStands(own(accountWait))
+            message.showsWaitStrip -> ProblemOf(row, known, inStrip = true)
+            message.showsWaitSummary -> message.standing.says?.let { TalkStands(say(it.text ?: it.title)) } ?: Unit
+            else -> message.standing.says?.title?.let { TalkStands(say(it), isUnderWay = message.standing.stands == MessageLook.OnItsWay) } ?: Unit
         }
     }
     is Says.Person -> {
@@ -191,12 +195,6 @@ private fun Standing(row: Row, known: InPieces) = when (val says = row.says) {
         else TalkStands(person.says?.takeIf { it.isNotBlank() }?.let(::own) ?: say(ChatWords.stands(person.stands)))
     }
     else -> Unit
-}
-
-@Composable
-private fun StandsOf(state: State, posts: PostWords) {
-    val words = timed { now -> posts.state(state, toTheFonso, now)?.let { Timed(it.title, it.changesAt) } } ?: return
-    TalkStands(words, isUnderWay = state == State.OnItsWay)
 }
 
 @Composable

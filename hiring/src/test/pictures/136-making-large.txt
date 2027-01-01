@@ -1,15 +1,15 @@
-sheet “Hiring Harbour-letters”  0,142 360x678
-heading “Hiring Harbour-letters”  22,168 316x84.7
-    22,168 316x84.7 in 2 lines Hiring Harbour-letters
-text “Make Harbour-letters”, Running  32,282.7 296x74
-    62,282.7 266x74 in 2 lines Make Harbour-letters
-text “Give it its persona and purpose”, Not started yet  32,368.7 296x74
-    62,368.7 266x74 in 2 lines Give it its persona and purpose
-text “Start its first chat on Model Runner”, Not started yet  32,454.7 296x74
-    62,454.7 266x74 in 2 lines Start its first chat on Model Runner
-text “Tell it who hired it and who it reports to”, Not started yet  32,540.7 296x74
-    62,540.7 266x74 in 2 lines Tell it who hired it and who it reports to
-text “Closing this doesn’t stop the hire.”  24,640.7 312x69.3
-    24,640.7 312x69.3 in 2 lines Closing this doesn’t stop the hire.
-button “Close”  16,724 328x52
-    144.7,731.7 71x37 Close
+sheet “Hiring Harbour-letters”  0,127 360x693
+heading “Hiring Harbour-letters”  22,153 316x84.7
+    22,153 316x84.7 in 2 lines Hiring Harbour-letters
+text “Make Harbour-letters”, Running  32,267.7 296x74
+    62,267.7 266x74 in 2 lines Make Harbour-letters
+text “Give it its persona and purpose”, Not started yet  32,353.7 296x74
+    62,353.7 266x74 in 2 lines Give it its persona and purpose
+text “Start its first chat on Model Runner”, Not started yet  32,439.7 296x74
+    62,439.7 266x74 in 2 lines Start its first chat on Model Runner
+text “Tell it who hired it and who it reports to”, Not started yet  32,525.7 296x74
+    62,525.7 266x74 in 2 lines Tell it who hired it and who it reports to
+text “Closing this doesn’t stop the hire.”  24,625.7 312x69.3
+    24,625.7 312x69.3 in 2 lines Closing this doesn’t stop the hire.
+button “Close”  16,709 328x67
+    144.7,724 71x37 Close

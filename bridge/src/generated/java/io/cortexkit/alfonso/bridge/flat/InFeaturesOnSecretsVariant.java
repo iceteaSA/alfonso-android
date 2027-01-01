@@ -6,28 +6,32 @@ package io.cortexkit.alfonso.bridge.flat;
 public final class InFeaturesOnSecretsVariant {
   private InFeaturesOnSecretsVariant() { }
   public static final int Read = 0;
-  public static final int Search = 1;
-  public static final int PutAway = 2;
-  public static final int Revoke = 3;
-  public static final int Delete = 4;
-  public static final int DeleteElsewhere = 5;
-  public static final int Keep = 6;
-  public static final int KeepOn = 7;
-  public static final int Pick = 8;
-  public static final int KeepPicked = 9;
-  public static final int Share = 10;
-  public static final int Add = 11;
-  public static final int Confirm = 12;
-  public static final int Dismiss = 13;
-  public static final int Edits = 14;
-  public static final int Types = 15;
-  public static final int Save = 16;
-  public static final int TryAgain = 17;
-  public static final int StartOver = 18;
-  public static final int AskAgain = 19;
-  public static final int GetKey = 20;
+  public static final int RetryVault = 1;
+  public static final int Search = 2;
+  public static final int PutAway = 3;
+  public static final int Revoke = 4;
+  public static final int RevokeReported = 5;
+  public static final int Delete = 6;
+  public static final int DeleteElsewhere = 7;
+  public static final int Keep = 8;
+  public static final int KeepOn = 9;
+  public static final int Pick = 10;
+  public static final int KeepPicked = 11;
+  public static final int Share = 12;
+  public static final int Edit = 13;
+  public static final int OnEdit = 14;
+  public static final int Add = 15;
+  public static final int Confirm = 16;
+  public static final int Dismiss = 17;
+  public static final int Edits = 18;
+  public static final int Types = 19;
+  public static final int Save = 20;
+  public static final int TryAgain = 21;
+  public static final int StartOver = 22;
+  public static final int AskAgain = 23;
+  public static final int GetKey = 24;
 
-  public static final String[] names = { "Read", "Search", "PutAway", "Revoke", "Delete", "DeleteElsewhere", "Keep", "KeepOn", "Pick", "KeepPicked", "Share", "Add", "Confirm", "Dismiss", "Edits", "Types", "Save", "TryAgain", "StartOver", "AskAgain", "GetKey", };
+  public static final String[] names = { "Read", "RetryVault", "Search", "PutAway", "Revoke", "RevokeReported", "Delete", "DeleteElsewhere", "Keep", "KeepOn", "Pick", "KeepPicked", "Share", "Edit", "OnEdit", "Add", "Confirm", "Dismiss", "Edits", "Types", "Save", "TryAgain", "StartOver", "AskAgain", "GetKey", };
 
   public static String name(int e) { return names[e]; }
 }

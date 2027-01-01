@@ -26,8 +26,8 @@
 //! | a post, a message to a Fonso | `chat_outbox` | the draft of its field ends in the same transaction | [`posts`], [`messages`] |
 //! | a share from another app | `chat_outbox` | one message for each target, all in one transaction, which also says that the share was sent | [`shares`] |
 //! | the lists: where a Fonso's chat is | `chat_outbox` | for each Fonso that a message is for, whenever it changes | [`messages`] |
-//! | what the outbox wants of the files of a message | `phone_files` | and what becomes of them goes back | [`files`] |
-//! | a tap whose photos have to come first | `phone_files` | and their ids go back to the tap. Without them nothing goes | [`photos`] |
+//! | what the outbox wants of the files of a message | `chat_files` | and what becomes of them goes back | [`files`] |
+//! | a tap whose photos have to come first | `chat_files` | and their ids go back to the tap. Without them nothing goes | [`photos`] |
 //! | the outbox has changed | pages | a room shows the posts that are for it | [`take`](Doing::take) |
 //! | pages: what a room shows of the posts | `chat_outbox` | one that has arrived there ends here | [`posts`] |
 //! | pages: how far a room was read | `phone_changes` | as something owed. What the computer answers goes back to the pages | [`owing`] |
@@ -105,6 +105,7 @@ use crate::kotlin::{Ask, CardPrompt, CommandId, End, Prompt};
 use crate::replies::id_of;
 use crate::storing::{Found, Job};
 
+pub(crate) use approvals::check_by;
 pub(crate) use ends::outcome_for_the_outbox;
 pub(crate) use facts::{
     Fact, Number, Seen, SeenApprovals, SeenChat, SeenComputer, SeenNames, SeenNotes, SeenQuestion,

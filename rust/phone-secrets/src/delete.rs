@@ -284,7 +284,7 @@ impl Secrets {
 
     /// The person has said yes to the question on the sheet. Nothing happens if it isn't the one that is asked any more.
     ///
-    /// A "Revoke" goes out. For a "Delete" the person is asked who they are, and then
+    /// A "Revoke" goes out, for a reported permission only if the report is still the same. For a "Delete" the person is asked who they are, and then
     /// [`signed`](Self::signed) brings the signature.
     pub fn confirm(&mut self, sheet: SheetId) {
         if self.sheet.as_ref().is_some_and(|open| open.id == sheet) {
@@ -298,6 +298,7 @@ impl Secrets {
                 let revoke = revoke.clone();
                 self.confirms_revoke(open, revoke);
             }
+            Sheet::RevokeReported(ref report) => self.confirms_report(&open.vault, report),
             Sheet::Delete(DeleteSheet {
                 statement: Some(ref statement),
                 is_signing: false,

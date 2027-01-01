@@ -190,3 +190,68 @@ fn main() -> ExitCode {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::model::{Shape, Ty};
+
+    #[test]
+    fn phone_leaving_actions_and_facts_cross_with_their_numbers() -> Result<(), Trouble> {
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap();
+        let crates = Crates::find(root)?;
+        let model = Model::new(Sources::read(root, &crates)?, &crates)?;
+        let ty = |name| &model.types[model.with_path(name).expect("crossing type")];
+        let variant = |ty: &'static str, name| {
+            let Shape::Variants(variants) = &ty_of(&model, ty).shape else {
+                panic!("expected data variants in {ty}");
+            };
+            variants
+                .iter()
+                .find(|variant| variant.name == name)
+                .expect("crossing variant")
+        };
+        let review = Ty::Whole("u64");
+        for (of, name) in [
+            ("phone_core::Kind", "RemovePhone"),
+            ("phone_core::OnLeaving", "Anyway"),
+        ] {
+            let members = &variant(of, name).members;
+            assert_eq!(members.len(), 1);
+            assert_eq!((&*members[0].name, &members[0].ty), ("review", &review));
+        }
+        for name in ["Leave", "Unpair"] {
+            assert_eq!(
+                variant("phone_core::Kind", name).members[0].ty,
+                Ty::Named(model.with_path("phone_core::OnLeaving").unwrap())
+            );
+        }
+        for name in ["Ask", "Yes", "Keep"] {
+            assert!(variant("phone_core::OnLeaving", name).members.is_empty());
+        }
+        let checked = &variant("phone_core::LeavingStep", "Reviewed").members;
+        assert_eq!(
+            checked
+                .iter()
+                .map(|member| (&*member.name, &member.ty))
+                .collect::<Vec<_>>(),
+            [("review", &review), ("warned", &Ty::Bool)]
+        );
+        let Shape::Struct(facts) = &ty("phone_core::LeavingFacts").shape else {
+            panic!("expected leaving facts");
+        };
+        assert_eq!(
+            facts
+                .iter()
+                .find(|member| member.name == "anyway")
+                .unwrap()
+                .ty,
+            Ty::Maybe(Box::new(review))
+        );
+        Ok(())
+    }
+
+    fn ty_of<'a>(model: &'a Model, name: &str) -> &'a model::TypeDef {
+        &model.types[model.with_path(name).expect("crossing type")]
+    }
+}

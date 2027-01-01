@@ -5,11 +5,15 @@ use std::time::Duration;
 use cortexkit_fed_client::{ClientStore as _, SettlementTransition};
 use fed_core::frame::{CallFrameKind, EffectRef};
 use phone_core::phone_documents::Rank;
+use phone_core::phone_permissions::Why;
 use phone_core::{
     ChangeEnd, LookNumber, NotRun, Order, Refusal, Report, Said, Sequence, UnknownCause,
 };
 use phone_net::Line;
 use phone_net::fakes::{Asked, Offer, Reply, Seen};
+use phone_store::{ExactPairing, ForSent};
+use phone_wire::COMPUTER_PAGE_READ;
+use phone_wire::services::CALLOSUM;
 use serde_json::{Value, json};
 
 use crate::scene::*;
@@ -69,8 +73,33 @@ fn what_each_refusal_of_a_reading_means() {
         at.computer
             .answers("ask.list", move |_| Reply::Refused(code, detail.clone()));
         let reading = scene.read(at.session, &[call(READ, "{}")], LONG);
-        let refused = Report::Refused(reading, meaning, code.to_owned());
+        let refused = Report::Refused(reading, meaning, code.to_owned(), None);
         assert_eq!(scene.next(), refused);
+    }
+    scene.nothing();
+}
+
+/// The reason goes along unread. Whatever isn't one costs nothing else, and neither stands in any debug text.
+#[test]
+fn a_refusal_of_a_reading_brings_its_reason() {
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    let causes = json!([{"code": "database_damaged", "group": "disk"}]);
+    for (detail, expected) in [
+        (json!({"causes": causes}), Why::of_value(&causes)),
+        (json!({"other": 1}), None),
+        (json!({"causes": ["database_damaged"]}), None),
+        (json!({"causes": [{"code": "a".repeat(Why::MOST)}]}), None),
+    ] {
+        at.computer.answers("ask.list", move |_| {
+            Reply::Refused("store_error", detail.clone())
+        });
+        let reading = scene.read(at.session, &[call(READ, "{}")], LONG);
+        let report = scene.next();
+        assert!(!format!("{report:?}").contains("database_damaged"));
+        let code = "store_error".to_owned();
+        let refused = Report::Refused(reading, Refusal::NotNow, code, expected);
+        assert_eq!(report, refused);
     }
     scene.nothing();
 }
@@ -119,7 +148,7 @@ fn the_recorded_refusals_of_a_computer_whose_service_is_away() {
         at.computer.answers("ask.list", move |_| reply.clone());
         at.computer.answers("ask.answer", move |_| again.clone());
         let reading = scene.read(at.session, &[call(READ, "{}")], LONG);
-        let refused = Report::Refused(reading, refusal, code.to_owned());
+        let refused = Report::Refused(reading, refusal, code.to_owned(), None);
         assert_eq!(scene.next(), refused, "{name}");
         let change = scene.change(&at.key, call(CHANGE, "{}"), LONG);
         let end = Report::ChangeEnded(change, ChangeEnd::DidNotRun(not_run));
@@ -137,7 +166,12 @@ fn an_operation_that_isnt_in_the_list_is_never_sent() {
     // One that changes something is no reading, whatever the work loop thinks.
     for call in [unknown, elsewhere, call(CHANGE, "{}")] {
         let reading = scene.read(at.session, &[call], LONG);
-        let refused = Report::Refused(reading, Refusal::NotAllowed, "unknown_method".to_owned());
+        let refused = Report::Refused(
+            reading,
+            Refusal::NotAllowed,
+            "unknown_method".to_owned(),
+            None,
+        );
         assert_eq!(scene.next(), refused);
     }
     assert!(calls_in(&at.computer.log()).is_empty());
@@ -234,7 +268,7 @@ fn one_refusal_ends_the_reading_and_the_other_calls_are_given_up() {
     scene.asked(&at.computer, 2);
     at.computer
         .reply(1, Reply::Refused("fed_busy", Value::Null));
-    let refused = Report::Refused(reading, Refusal::NotNow, "fed_busy".to_owned());
+    let refused = Report::Refused(reading, Refusal::NotNow, "fed_busy".to_owned(), None);
     assert_eq!(scene.next(), refused);
     scene.sees(&at.computer, |log| log.contains(&Seen::CallGivenUp(0)));
     at.computer.reply(0, body("late"));
@@ -289,7 +323,10 @@ fn six_calls_are_open_at_most_and_a_look_goes_first() {
     // The next place is for the look.
     at.computer.reply(0, body("0"));
     let answer = Said::Body(br#"{"result":{}}"#.to_vec());
-    assert_eq!(scene.next(), Report::Looked(look, Some(answer)));
+    assert_eq!(
+        scene.next(),
+        Report::Looked(look, Some(answer), Some(at.session))
+    );
     let log = at.computer.log();
     let asked = log.iter().filter_map(|line| match line {
         Seen::Call(asked) => Some(asked.operation.as_str()),
@@ -299,7 +336,10 @@ fn six_calls_are_open_at_most_and_a_look_goes_first() {
     for (number, look) in (4..).zip(slow) {
         at.computer.reply(number, body("slow"));
         let answer = Said::Body(b"slow".to_vec());
-        assert_eq!(scene.next(), Report::Looked(look, Some(answer)));
+        assert_eq!(
+            scene.next(),
+            Report::Looked(look, Some(answer), Some(at.session))
+        );
     }
     // Numbers 4 to 6 were the looks.
     for number in (1..4).chain(7..19) {
@@ -315,6 +355,176 @@ fn six_calls_are_open_at_most_and_a_look_goes_first() {
 }
 
 #[test]
+fn the_same_computer_answers_on_a_different_session_after_reconnecting() {
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    at.computer.answers("ask.list", |_| body("same"));
+    let answer = Some(Said::Body(b"same".to_vec()));
+    let first = scene.look(&at.key, call(READ, "{}"), LONG);
+    assert_eq!(
+        scene.next(),
+        Report::Looked(first, answer.clone(), Some(at.session))
+    );
+    at.computer.breaks();
+    assert_eq!(scene.next(), Report::SessionDown(at.link));
+    scene.pass(2 * SECOND);
+    let next = scene.up(at.link);
+    assert_ne!(next, at.session);
+    let second = scene.look(&at.key, call(READ, "{}"), LONG);
+    assert_eq!(scene.next(), Report::Looked(second, answer, Some(next)));
+}
+
+#[test]
+fn a_scoped_look_cannot_reach_the_replacement_session() {
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    at.computer.answers("ask.list", |_| body("replacement"));
+    at.computer.breaks();
+    assert_eq!(scene.next(), Report::SessionDown(at.link));
+    scene.pass(2 * SECOND);
+    let next = scene.up(at.link);
+    assert_ne!(next, at.session);
+
+    let look = |number, session| Order::LookInSession {
+        look: LookNumber(number),
+        computer: at.key.clone(),
+        session,
+        call: call(READ, "{}"),
+        time: LONG,
+    };
+    scene.order(look(1, at.session));
+    assert_eq!(scene.next(), Report::LookNotSent(LookNumber(1)));
+    assert!(calls_in(&at.computer.log()).is_empty());
+
+    scene.order(look(2, next));
+    let answer = Said::Body(b"replacement".to_vec());
+    assert_eq!(
+        scene.next(),
+        Report::Looked(LookNumber(2), Some(answer), Some(next))
+    );
+    assert_eq!(calls_in(&at.computer.log()).len(), 1);
+}
+
+#[test]
+fn a_scoped_look_without_a_reply_is_not_reported_unsent() {
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    at.computer.answers("ask.list", |_| Reply::Later);
+    let look = LookNumber(1);
+    scene.order(Order::LookInSession {
+        look,
+        computer: at.key,
+        session: at.session,
+        call: call(READ, "{}"),
+        time: LONG,
+    });
+    scene.asked(&at.computer, 1);
+    at.computer.breaks();
+    let told = [scene.next(), scene.next()];
+    assert!(told.contains(&Report::Looked(look, None, None)), "{told:?}");
+    assert!(told.contains(&Report::SessionDown(at.link)), "{told:?}");
+}
+
+#[test]
+fn the_pairing_page_look_keeps_the_reply_bytes() {
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    let offer = Offer::Reads(CALLOSUM, COMPUTER_PAGE_READ);
+    at.computer.offers(&[offer]);
+    assert!(matches!(scene.next(), Report::PairingIdentity(session, _) if session == at.session));
+    assert_eq!(scene.next(), Report::OperationsChanged(at.link));
+
+    let raw = r#"{"phone":"first", "phone":"second"}"#;
+    at.computer.answers(COMPUTER_PAGE_READ, move |asked| {
+        assert_eq!(
+            asked.body,
+            br#"{"method":"callosum.computer_page_read","params":{}}"#
+        );
+        assert!(!asked.changes);
+        body(raw)
+    });
+    scene.order(Order::LookInSession {
+        look: LookNumber(1),
+        computer: at.key,
+        session: at.session,
+        call: call(offer, "{}"),
+        time: LONG,
+    });
+    let answer = Said::Body(raw.as_bytes().to_vec());
+    assert_eq!(
+        scene.next(),
+        Report::Looked(LookNumber(1), Some(answer), Some(at.session))
+    );
+}
+
+#[test]
+fn a_queued_pairing_page_never_goes_out_for_a_replaced_pairing() {
+    let offer = Offer::Reads(CALLOSUM, COMPUTER_PAGE_READ);
+    for replace_pairing in [false, true] {
+        let mut scene = Scene::still();
+        let at = scene.connected();
+        at.computer.offers(&[READ, offer]);
+        assert!(
+            matches!(scene.next(), Report::PairingIdentity(session, _) if session == at.session)
+        );
+        assert_eq!(scene.next(), Report::OperationsChanged(at.link));
+        at.computer.answers("ask.list", |_| Reply::Later);
+        at.computer.answers(COMPUTER_PAGE_READ, |_| body("page"));
+
+        let calls = vec![call(READ, "{}"); 4];
+        let _reading = scene.read(at.session, &calls, LONG);
+        let release = scene.asked(&at.computer, 4);
+        for count in [5, 6] {
+            scene.look(&at.key, call(READ, "{}"), LONG);
+            scene.asked(&at.computer, count);
+        }
+
+        let look = LookNumber(100);
+        scene.order(Order::LookInSession {
+            look,
+            computer: at.key.clone(),
+            session: at.session,
+            call: call(offer, "{}"),
+            time: LONG,
+        });
+        scene.pass(SECOND);
+        scene.nothing();
+        assert_eq!(calls_in(&at.computer.log()).len(), 6);
+
+        if replace_pairing {
+            // Change the store directly so the driver still has the old roster and live session.
+            let store = &scene.phone.store;
+            let old = ExactPairing {
+                file_name: scene.phone.sent.identity().name,
+                computer: at.computer.key(),
+                number: store.computers().unwrap()[0].pairing,
+            };
+            store.unpair_local(&old, &ForSent::default()).unwrap();
+            store.pin_peer(old.computer).unwrap();
+            assert_ne!(store.computers().unwrap()[0].pairing, old.number);
+        }
+        at.computer.reply(release, body("slot released"));
+        let looked = scene.next();
+        let page_calls = at
+            .computer
+            .log()
+            .into_iter()
+            .filter(
+                |line| matches!(line, Seen::Call(asked) if asked.operation == COMPUTER_PAGE_READ),
+            )
+            .count();
+        if replace_pairing {
+            assert_eq!(page_calls, 0, "the old session sent the queued page");
+            assert_eq!(looked, Report::LookNotSent(look));
+        } else {
+            assert_eq!(page_calls, 1);
+            let answer = Said::Body(b"page".to_vec());
+            assert_eq!(looked, Report::Looked(look, Some(answer), Some(at.session)));
+        }
+    }
+}
+
+#[test]
 fn a_look_has_one_end_or_none_when_its_forgotten() {
     let mut scene = Scene::still();
     let at = scene.connected();
@@ -326,7 +536,10 @@ fn a_look_has_one_end_or_none_when_its_forgotten() {
         message: Some("no".to_owned()),
         detail: Some(br#"{"at":1}"#.to_vec()),
     };
-    assert_eq!(scene.next(), Report::Looked(look, Some(said)));
+    assert_eq!(
+        scene.next(),
+        Report::Looked(look, Some(said), Some(at.session))
+    );
 
     at.computer.answers("ask.list", |_| Reply::Later);
     let slow = scene.look(&at.key, call(READ, "{}"), 3_000);
@@ -334,18 +547,18 @@ fn a_look_has_one_end_or_none_when_its_forgotten() {
     scene.asked(&at.computer, 3);
     scene.order(Order::ForgetLook(forgotten));
     scene.pass(4 * SECOND);
-    assert_eq!(scene.next(), Report::Looked(slow, None));
+    assert_eq!(scene.next(), Report::Looked(slow, None, None));
     scene.nothing();
 
     let dies = scene.look(&at.key, call(READ, "{}"), LONG);
     scene.asked(&at.computer, 4);
     at.computer.breaks();
     let told = [scene.next(), scene.next()];
-    assert!(told.contains(&Report::Looked(dies, None)), "{told:?}");
+    assert!(told.contains(&Report::Looked(dies, None, None)), "{told:?}");
     assert!(told.contains(&Report::SessionDown(at.link)), "{told:?}");
     // Without a session there is no answer, at once.
     let late = scene.look(&at.key, call(READ, "{}"), LONG);
-    assert_eq!(scene.next(), Report::Looked(late, None));
+    assert_eq!(scene.next(), Report::Looked(late, None, None));
 }
 
 /// The pieces of a document are its bytes and no JSON, so nothing on the way may look into them. And whether one that doesn't come can
@@ -372,7 +585,9 @@ fn a_fetch_brings_bytes_as_they_are_and_refusals_with_their_code() {
             rank: Rank::Opened,
         });
         match scene.next() {
-            Report::Looked(its, answer) if its == look => answer.expect("there's an answer"),
+            Report::Looked(its, answer, Some(session)) if its == look && session == at.session => {
+                answer.expect("there's an answer")
+            }
             other => panic!("{other:?}"),
         }
     };
@@ -386,6 +601,37 @@ fn a_fetch_brings_bytes_as_they_are_and_refusals_with_their_code() {
 }
 
 // Changes
+
+#[test]
+fn a_change_confirmed_in_an_old_session_does_not_leave_on_the_new_one() {
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    at.computer.answers("ask.answer", |_| body("done"));
+    at.computer.breaks();
+    assert_eq!(scene.next(), Report::SessionDown(at.link));
+    scene.pass(2 * SECOND);
+    let current = scene.up(at.link);
+    assert_ne!(current, at.session);
+    let not_sent = ChangeEnd::DidNotRun(NotRun::NoConnection);
+    for (n, session, end) in [(1, at.session, not_sent), (2, current, done())] {
+        let change = phone_core::ChangeNumber(n);
+        scene.order(Order::Change {
+            report_handoff: true,
+            change,
+            session: Some(session),
+            computer: at.key.clone(),
+            sequence: Sequence::Now,
+            call: call(CHANGE, "{}"),
+            piece: None,
+            time: LONG,
+        });
+        if session == current {
+            assert_eq!(scene.next(), Report::ChangeHandedOver(change, current));
+        }
+        assert_eq!(scene.next(), Report::ChangeEnded(change, end));
+    }
+    assert_eq!(calls_in(&at.computer.log()).len(), 1);
+}
 
 #[test]
 fn what_each_end_of_a_change_means() {
@@ -670,15 +916,16 @@ fn a_doubt_holds_back_only_its_own_sequence() {
 
     // With the connection, whatever still waits for its turn ends as never sent. It isn't kept waiting for the next one.
     at.computer.breaks();
-    scene.pass(2 * SECOND);
-    let told = scene.all();
+    // The test clock can advance before the socket reports the break. Wait for both consequences first.
+    let told = [scene.next(), scene.next()];
+    assert!(told.contains(&Report::SessionDown(at.link)), "{told:?}");
     let not_sent = ChangeEnd::DidNotRun(NotRun::NoConnection);
     assert!(
         told.contains(&Report::ChangeEnded(behind, not_sent)),
         "{told:?}"
     );
-    let up = |report: &Report| matches!(report, Report::SessionUp(..));
-    assert!(told.iter().any(up), "{told:?}");
+    scene.pass(2 * SECOND);
+    scene.up(at.link);
     let before = calls_in(&at.computer.log()).len();
     let again = scene.change_in(Sequence::UPLOADS, &at.key, call(CHANGE, "{}"), LONG);
     scene.pass(5 * SECOND);
@@ -686,7 +933,8 @@ fn a_doubt_holds_back_only_its_own_sequence() {
     assert_eq!(calls_in(&at.computer.log()).len(), before);
     at.computer.reply(0, body("done"));
     scene.pass(30 * SECOND);
-    assert_eq!(scene.all(), [Report::ChangeEnded(again, done())]);
+    assert_eq!(scene.next(), Report::ChangeEnded(again, done()));
+    scene.nothing();
     let is_slow = |line: &&Seen| matches!(line, Seen::Call(asked) if String::from_utf8_lossy(&asked.body).contains("slow"));
     let slow_ones = at.computer.log().iter().filter(is_slow).count();
     assert_eq!(slow_ones, 1, "it was sent twice");
@@ -716,6 +964,102 @@ fn a_service_that_starts_holds_up_only_its_own_sequence() {
         told,
         [first, third].map(|its| Report::ChangeEnded(its, ran.clone()))
     );
+}
+
+#[test]
+fn withdrawing_a_change_before_the_driver_reads_it_prevents_a_call() {
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    let removed = scene.change(&at.key, call(CHANGE, r#"{"n":1}"#), LONG);
+    scene.order(Order::WithdrawChange(removed));
+    let next = scene.change(&at.key, call(CHANGE, r#"{"n":2}"#), LONG);
+    assert_eq!(
+        scene.next(),
+        Report::ChangeEnded(removed, ChangeEnd::DidNotRun(NotRun::NotDispatched))
+    );
+    let ran = ChangeEnd::Ran(Said::Body(br#"{"result":{}}"#.to_vec()));
+    assert_eq!(scene.next(), Report::ChangeEnded(next, ran));
+    scene.nothing();
+    assert_eq!(calls_in(&at.computer.log()).len(), 1);
+}
+
+#[test]
+fn withdrawing_a_change_waiting_for_its_service_ends_it_once_without_a_call() {
+    let mut scene = Scene::still();
+    let computer = scene.computer();
+    computer.offers(&[READ]);
+    let key = scene.phone.pairs(&computer);
+    let link = scene.connect(&key);
+    scene.up(link);
+    let change = scene.change_in(Sequence::Now, &key, call(CHANGE, "{}"), LONG);
+    scene.nothing();
+    // The change can go as soon as the task sees the offer. Withdrawal must not wait behind that task.
+    computer.offers(&OFFERS);
+    scene.order(Order::WithdrawChange(change));
+    let withdrawn = Report::ChangeEnded(change, ChangeEnd::DidNotRun(NotRun::NotDispatched));
+    let changed = Report::OperationsChanged(link);
+    let reports = [scene.next(), scene.next()];
+    assert!(reports.contains(&withdrawn) && reports.contains(&changed));
+    scene.order(Order::WithdrawChange(change));
+    scene.nothing();
+    assert!(calls_in(&computer.log()).is_empty());
+}
+
+#[test]
+fn withdrawing_a_queued_change_does_not_let_its_successor_jump_the_sequence() {
+    use phone_net::fakes::Offer::Changes;
+    const OTHER: Offer = Changes("prefrontal", "rooms.adjourn");
+    let mut scene = Scene::still();
+    let computer = scene.computer();
+    computer.offers(&[READ, OTHER]);
+    let key = scene.phone.pairs(&computer);
+    let link = scene.connect(&key);
+    scene.up(link);
+    let first = scene.change(&key, call(CHANGE, r#"{"n":1}"#), LONG);
+    let withdrawn = scene.change(&key, call(OTHER, r#"{"n":2}"#), LONG);
+    let last = scene.change(&key, call(OTHER, r#"{"n":3}"#), LONG);
+    scene.nothing();
+    scene.order(Order::WithdrawChange(withdrawn));
+    assert_eq!(
+        scene.next(),
+        Report::ChangeEnded(withdrawn, ChangeEnd::DidNotRun(NotRun::NotDispatched))
+    );
+    scene.nothing();
+    assert!(calls_in(&computer.log()).is_empty());
+
+    computer.offers(&[READ, OTHER, CHANGE]);
+    assert_eq!(scene.next(), Report::OperationsChanged(link));
+    let ran = ChangeEnd::Ran(Said::Body(br#"{"result":{}}"#.to_vec()));
+    assert_eq!(scene.next(), Report::ChangeEnded(first, ran.clone()));
+    assert_eq!(scene.next(), Report::ChangeEnded(last, ran));
+    let log = computer.log();
+    let sent: Vec<_> = log
+        .iter()
+        .filter_map(|line| match line {
+            Seen::Call(asked) => Some(asked),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(sent.len(), 2);
+    assert!(String::from_utf8_lossy(&sent[0].body).contains(r#""n":1"#));
+    assert!(String::from_utf8_lossy(&sent[1].body).contains(r#""n":3"#));
+}
+
+#[test]
+fn withdrawing_after_wire_handover_keeps_the_normal_answer() {
+    let mut scene = Scene::still();
+    let at = scene.connected();
+    at.computer.answers("ask.answer", |_| Reply::Later);
+    let change = scene.change(&at.key, call(CHANGE, "{}"), LONG);
+    scene.asked(&at.computer, 1);
+    scene.order(Order::WithdrawChange(change));
+    scene.nothing();
+    at.computer.reply(0, body("done"));
+    assert_eq!(
+        scene.next(),
+        Report::ChangeEnded(change, ChangeEnd::Ran(Said::Body(b"done".to_vec())))
+    );
+    scene.nothing();
 }
 
 /// The connection is gone for two seconds, and the computer works on all the time. Nobody has to hear of a doubt then: the change ends

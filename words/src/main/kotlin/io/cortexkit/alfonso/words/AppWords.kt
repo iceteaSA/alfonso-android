@@ -121,7 +121,7 @@ object AppWords {
 
     /** How far it is, or why it didn't work. Null as long as nothing has happened. */
     fun leavingStep(leaving: LeavingFacts, computers: (ComputerKey) -> ComputerName?): Sentence? = when (leaving.step) {
-        LeavingStep.Asks -> null
+        LeavingStep.Asks, LeavingStep.Checking, is LeavingStep.Reviewed -> null
         LeavingStep.UnderWay -> when (val what = leaving.what) {
             Leaves.Phone -> say(R.string.leave_phone_going)
             is Leaves.Computer -> say(R.string.leave_computer_going, computers(what.computer).calledComputer())
@@ -132,7 +132,7 @@ object AppWords {
 
     /** What signing out anyway would mean. Null when it isn't offered. */
     fun leaveAnyway(step: LeavingStep): Sentence? = when (step) {
-        LeavingStep.Asks, LeavingStep.UnderWay -> null
+        LeavingStep.Asks, LeavingStep.Checking, is LeavingStep.Reviewed, LeavingStep.UnderWay -> null
         is LeavingStep.Refused, LeavingStep.NotConfirmed -> say(R.string.leave_anyway_text)
     }
 
@@ -189,7 +189,7 @@ object AppWords {
     private fun onTheWay(kind: Kind): Sentence = when (kind) {
         Kind.Answer -> say(R.string.way_answer)
         Kind.Clarify -> say(R.string.way_ask_back)
-        Kind.KeepForLater -> say(R.string.way_park)
+        Kind.KeepForLater, Kind.ParkClosed -> say(R.string.way_park)
         Kind.Dismiss -> say(R.string.way_dismiss)
         Kind.Approve -> count(R.plurals.way_approvals, 1)
         Kind.Stop -> say(R.string.way_stop)
@@ -208,7 +208,7 @@ object AppWords {
         Kind.ApplyPlan -> say(R.string.way_plan)
         Kind.StartMove -> say(R.string.way_move)
         Kind.StopMove -> say(R.string.way_stop_move)
-        Kind.OfAFeature -> say(R.string.way_other)
+        Kind.OpenAgain, Kind.OfAFeature, Kind.PublishPermission -> say(R.string.way_other)
     }
 
     /** "2 voice messages that aren’t text yet", for recordings on this phone that haven’t become text. Null when there are none. */

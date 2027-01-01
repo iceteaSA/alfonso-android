@@ -38,7 +38,7 @@ internal object MadeUpRun {
                 val time = if (state == State.Done) WorkTime.Took(5 * MINUTE, now - 5 * MINUTE, now) else if (state == State.Running) WorkTime.Since(now - 3 * MINUTE, 0) else WorkTime.Unknown
                 val left = if (seats == 1) 89f else seat * 178f
                 Card(
-                    "$row $seat", StepKind.Seat, OwnWords(if (seats == 1) "Round ${row / 2 + 1}" else "Seat ${seat + 1}"), ModelName(null, "Opus 5.6"), "high", state, time, null, null, null,
+                    "$row $seat", StepKind.Seat, OwnWords(if (seats == 1) "Round ${row / 2 + 1}" else "Seat ${seat + 1}"), ModelName(null, "Opus 5.6"), "high", state, time, null, null, null, null,
                     Transcript("", "", ""), emptyList(), null, Rect(left, row * 124f, 164f, 84f),
                 )
             }

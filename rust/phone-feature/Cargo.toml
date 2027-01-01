@@ -10,6 +10,9 @@ publish.workspace = true
 world = []
 
 [dependencies]
+approval-standing.workspace = true
+approval-words.workspace = true
+model-change.workspace = true
 # The random numbers of the system. phone-store uses the same.
 getrandom = "0.4"
 # For what a phone signs with, and how a signature ends.
@@ -20,7 +23,7 @@ phone-causes = { path = "../phone-causes" }
 # For what a hire is about and how it stands.
 phone-hiring = { path = "../phone-hiring" }
 phone-link = { path = "../phone-link" }
-phone-merge = { path = "../phone-merge" }
+phone-merge.workspace = true
 # For a creature that no computer knows yet.
 phone-pictures = { path = "../phone-pictures" }
 # For the question for a passkey.

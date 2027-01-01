@@ -12,6 +12,7 @@ use crate::{
     overview::Identity,
     policies::{Holder, Policies, Rule, Setting, Subject},
     rows::{ChangeKind, ChangeState, Effect, Refused, RuleEffect, TargetKind, ToolKey},
+    sharing::Way,
     tools::{Status, ToolList},
     words::{TheirWords, code},
 };
@@ -76,6 +77,11 @@ pub(crate) struct Change {
     /// To whom the connection on the screen belonged.
     pub identity: Arc<Identity>,
     pub phase: Phase,
+    /// How it gets to the computer.
+    pub way: Way,
+    /// It was ordered, and what the person has said yes to isn't so any more. It doesn't leave if it hasn't yet.
+    pub is_void: bool,
+    pub explanation: Option<(phone_causes::Reasons, Option<TheirWords>)>,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -83,6 +89,12 @@ pub(crate) enum Phase {
     /// The list of the computer is read first, with this call or a later one. It says whether the connection is still the one on
     /// the screen.
     Looks(u64),
+    /// The computer is asked how far a rule would reach, with this number.
+    Prepares(u64),
+    /// The person reads the sheet.
+    Reviews,
+    /// It was refused for a moment, and goes again soon.
+    Waits,
     /// It's out, under this number.
     Out(u64),
     /// The computer has answered, or nobody knows. The number is that of the last call before that moment, and only a list that was
@@ -138,18 +150,22 @@ impl Change {
         !matches!(self.phase, Phase::Over(_))
     }
 
-    pub(crate) fn state(&self) -> ChangeState {
-        match &self.phase {
-            Phase::Looks(_) | Phase::Out(_) => ChangeState::Saving {
-                asks_the_person: self.wish.asks_the_person(),
-            },
+    /// `None` while the person has the sheet in front of them.
+    pub(crate) fn state(&self) -> Option<ChangeState> {
+        Some(match &self.phase {
+            Phase::Reviews => return None,
+            Phase::Looks(_) | Phase::Prepares(_) | Phase::Waits | Phase::Out(_) => {
+                ChangeState::Saving {
+                    asks_the_person: self.way.may_ask() && self.wish.asks_the_person(),
+                }
+            }
             // The computer has said it. The list is only what the person sees of it.
             Phase::Reads(Said::Done { .. }, _) => ChangeState::Saving {
                 asks_the_person: false,
             },
             Phase::Reads(Said::NotKnown, _) => ChangeState::Checking,
             Phase::Over(state) => state.clone(),
-        }
+        })
     }
 }
 
@@ -168,6 +184,8 @@ struct AddRule<'a> {
     #[serde(skip_serializing_if = "Option::is_none")]
     target: Option<Reaches<'a>>,
     effect: &'static str,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    container_b64url: Option<&'a str>,
 }
 
 #[derive(Serialize)]
@@ -261,8 +279,9 @@ impl Wish {
         }
     }
 
-    /// The parameters of the call. Nothing is in them that didn't stand on the screen.
-    pub(crate) fn params(&self, connection_id: &str) -> String {
+    /// The parameters of the call. Nothing is in them that didn't stand on the screen. `container` is the signed permission of a rule for
+    /// all computers.
+    pub(crate) fn params(&self, connection_id: &str, container: Option<&str>) -> String {
         match self {
             Self::Set { action, effect, .. } => text(&SetPolicy {
                 connection_id,
@@ -302,6 +321,7 @@ impl Wish {
                     RuleEffect::Allow => "allow",
                     RuleEffect::Deny => "deny",
                 },
+                container_b64url: container,
             }),
             Self::Approve(tools) => text(&ApproveTools {
                 connection_id,

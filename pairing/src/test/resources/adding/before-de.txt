@@ -1,0 +1,4 @@
+Ist Alfonso auf dem neuen Computer noch nicht installiert? Richte es dort ein. Dabei zeigt der Computer einen Code zum Scannen und denselben Code als 12 Ziffern an. Läuft Alfonso auf dem Computer schon? Öffne dort in Alfonso die Seite „Computer“ und drücke auf „Telefon hinzufügen“.
+Computer
+Telefon hinzufügen
+Code scannen oder eingeben

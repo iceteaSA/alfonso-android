@@ -1,4 +1,4 @@
-// Made by rust/phone-mirror from rust/phone-merge/src/member.rs. To change it, change the type there and run scripts/mirror.sh.
+// Made by rust/phone-mirror from alfonso-rules/crates/phone-merge/src/member.rs. To change it, change the type there and run scripts/mirror.sh.
 package io.cortexkit.alfonso.bridge
 
 /** A fleet member, which need not be paired with this phone. */

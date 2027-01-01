@@ -49,6 +49,8 @@ public final class OnQuestion extends Table {
   public ByteBuffer steppedQuestionInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 20, 1); }
   public boolean up() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public long page() { int o = __offset(24); return o != 0 ? bb.getLong(o + bb_pos) : 0L; }
+  public int action() { int o = __offset(26); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public boolean confirm() { int o = __offset(28); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
 
   public static int createOnQuestion(FlatBufferBuilder builder,
       int variant,
@@ -61,8 +63,10 @@ public final class OnQuestion extends Table {
       boolean on,
       int steppedQuestionOffset,
       boolean up,
-      long page) {
-    builder.startTable(11);
+      long page,
+      int action,
+      boolean confirm) {
+    builder.startTable(13);
     OnQuestion.addPage(builder, page);
     OnQuestion.addSteppedQuestion(builder, steppedQuestionOffset);
     OnQuestion.addTickedQuestion(builder, tickedQuestionOffset);
@@ -71,13 +75,15 @@ public final class OnQuestion extends Table {
     OnQuestion.addText(builder, textOffset);
     OnQuestion.addNumber(builder, number);
     OnQuestion.addField(builder, fieldOffset);
+    OnQuestion.addConfirm(builder, confirm);
+    OnQuestion.addAction(builder, action);
     OnQuestion.addUp(builder, up);
     OnQuestion.addOn(builder, on);
     OnQuestion.addVariant(builder, variant);
     return OnQuestion.endOnQuestion(builder);
   }
 
-  public static void startOnQuestion(FlatBufferBuilder builder) { builder.startTable(11); }
+  public static void startOnQuestion(FlatBufferBuilder builder) { builder.startTable(13); }
   public static void addVariant(FlatBufferBuilder builder, int variant) { builder.addByte(0, (byte) variant, (byte) 0); }
   public static void addField(FlatBufferBuilder builder, int fieldOffset) { builder.addOffset(1, fieldOffset, 0); }
   public static void addNumber(FlatBufferBuilder builder, long number) { builder.addInt(2, (int) number, (int) 0L); }
@@ -89,6 +95,8 @@ public final class OnQuestion extends Table {
   public static void addSteppedQuestion(FlatBufferBuilder builder, int steppedQuestionOffset) { builder.addOffset(8, steppedQuestionOffset, 0); }
   public static void addUp(FlatBufferBuilder builder, boolean up) { builder.addBoolean(9, up, false); }
   public static void addPage(FlatBufferBuilder builder, long page) { builder.addLong(10, page, 0L); }
+  public static void addAction(FlatBufferBuilder builder, int action) { builder.addByte(11, (byte) action, (byte) 0); }
+  public static void addConfirm(FlatBufferBuilder builder, boolean confirm) { builder.addBoolean(12, confirm, false); }
   public static int endOnQuestion(FlatBufferBuilder builder) {
     int o = builder.endTable();
     return o;

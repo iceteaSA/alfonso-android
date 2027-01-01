@@ -8,7 +8,8 @@ use std::collections::BTreeSet;
 use phone_wire::Unexpected;
 use phone_wire::services::{COLLICULUS, STRIATUM};
 use serde::{Deserialize, Serialize};
-use serde_json::{Map, Number, Value, json};
+use serde_json::{Map, Value, json};
+use speech_hints::Term;
 
 /// Asks for a Fonso's word list and for its settings about speech.
 pub(crate) const WORDS: &str = "context.for_agent";
@@ -17,11 +18,13 @@ pub(crate) const SELECT: &str = "route.select";
 /// Says what comes. Each one makes a new upload.
 pub(crate) const BEGIN: &str = "media.upload_begin";
 /// Brings a piece.
-pub(crate) const APPEND: &str = phone_wire::MEDIA_APPEND;
+pub(crate) const APPEND: &str = upload_pieces::MEDIA_APPEND;
 /// Asks how much is there.
 pub(crate) const UPLOAD_STATUS: &str = "media.upload_status";
 /// All of it is there.
 pub(crate) const COMMIT: &str = "media.upload_commit";
+/// Warms up transcription without starting a job.
+pub(crate) const PREPARE: &str = "media.prepare";
 /// Has it turned into text. This is what costs money.
 pub(crate) const SUBMIT: &str = "media.submit";
 /// Asks how a job is.
@@ -78,14 +81,6 @@ pub(crate) enum Order {
     OnlineFirst,
 }
 
-/// A word that the engine should know how to write.
-#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
-pub(crate) struct Term {
-    pub text: String,
-    /// Exactly as the computer has said it.
-    pub weight: Number,
-}
-
 /// A Fonso's word list.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub(crate) struct WordList {
@@ -129,6 +124,10 @@ pub(crate) fn words(fonso: &str, version: Option<&str>) -> String {
         params["if_version"] = version.into();
     }
     params.to_string()
+}
+
+pub(crate) fn prepare() -> String {
+    json!({ "kind": KIND }).to_string()
 }
 
 /// The language isn't said: the phone's own language isn't the one that somebody has spoken, and nobody has chosen one.

@@ -37,20 +37,20 @@ public final class InAutomationsFacts extends Table {
   public io.cortexkit.alfonso.bridge.flat.InAutomationsNote.Vector notesVector() { return notesVector(new io.cortexkit.alfonso.bridge.flat.InAutomationsNote.Vector()); }
   public io.cortexkit.alfonso.bridge.flat.InAutomationsNote.Vector notesVector(io.cortexkit.alfonso.bridge.flat.InAutomationsNote.Vector obj) { int o = __offset(8); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
   public boolean notesSame() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean hasEmpty() { return 0 != __offset(12); }
-  public int empty() { int o = __offset(12); return o != 0 ? bb.get(o + bb_pos) & 0xFF : 0; }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsEmpty empty() { return empty(new io.cortexkit.alfonso.bridge.flat.InAutomationsEmpty()); }
+  public io.cortexkit.alfonso.bridge.flat.InAutomationsEmpty empty(io.cortexkit.alfonso.bridge.flat.InAutomationsEmpty obj) { int o = __offset(12); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInAutomationsFacts(FlatBufferBuilder builder,
       int headOffset,
       long checkedAt,
       int notesOffset,
       boolean notesSame,
-      int empty) {
+      int emptyOffset) {
     builder.startTable(5);
     InAutomationsFacts.addCheckedAt(builder, checkedAt);
+    InAutomationsFacts.addEmpty(builder, emptyOffset);
     InAutomationsFacts.addNotes(builder, notesOffset);
     InAutomationsFacts.addHead(builder, headOffset);
-    InAutomationsFacts.addEmpty(builder, empty);
     InAutomationsFacts.addNotesSame(builder, notesSame);
     return InAutomationsFacts.endInAutomationsFacts(builder);
   }
@@ -62,7 +62,7 @@ public final class InAutomationsFacts extends Table {
   public static int createNotesVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startNotesVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
   public static void addNotesSame(FlatBufferBuilder builder, boolean notesSame) { builder.addBoolean(3, notesSame, false); }
-  public static void addEmpty(FlatBufferBuilder builder, int empty) { builder.addByte(4, (byte) empty, (byte) 0); }
+  public static void addEmpty(FlatBufferBuilder builder, int emptyOffset) { builder.addOffset(4, emptyOffset, 0); }
   public static int endInAutomationsFacts(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // head

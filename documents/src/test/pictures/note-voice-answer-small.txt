@@ -1,0 +1,26 @@
+sheet “Comment”  0,73 320x567
+button “Close”  16,101 73.7x44
+    34,113 37.7x20 Close
+button “Mark done”  197,101 107x44
+    215,113 71x20 Mark done
+heading “Comment”  16,147 83x25
+    16,147 83x25 Comment
+text “The rail is on the harbour side”  30,207 196.7x22
+    30,207 196.7x22 The rail is on the harbour side
+text “Open · 1 answer”  20,252 94.3x18
+    20,252 94.3x18 Open · 1 answer
+text “You · 1:20 PM”  30,290 75.7x18
+    30,290 75.7x18 You · 1:20 PM
+text “Is the rail on the right side?”  30,310 191x23
+    30,310 191x23 Is the rail on the right side?
+text “Juniper · 1:26 PM”  30,367 97.3x18
+    30,367 97.3x18 Juniper · 1:26 PM
+text “Walking down towards the water it is on your left: the harbour side is the left side of the ramp.”  30,387 260x69
+    30,387 260x69 in 3 lines Walking down towards the water it is on your left: the harbour side is the left side of the ramp.
+field “Answer, ”  16,478 184x48
+    16,478 113.3x21 
+    30,490 53.3x23 Answer
+button “Dictate text in this field”  208,480 44x44
+button “Add answer”, can't be pressed  264,482 40x40
+text “Answers and marks go with the next “Send to Juniper”.”  24,532 272x36
+    24,532 272x36 in 2 lines Answers and marks go with the next “Send to Juniper”.

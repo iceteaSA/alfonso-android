@@ -85,6 +85,40 @@ class DirectionTest : ScreenTest() {
     }
 
     @Test
+    fun `a number behind a path from the right stays behind it`() {
+        val words = dotted(listOf(exact("אב/גד"), own("20 lines")))
+        screen({ Page(say(R.string.room_members), {}, say(R.string.page_back)) { item("path") { Paragraph(words) } } }) {
+            assertEquals("אב/גד · 20 lines", text(words))
+            val layout = laid(hasText(words.shown))
+            fun left(letter: Char) = layout.getBoundingBox(words.shown.indexOf(letter)).left
+            assertTrue(listOf('א', 'ג', '·', '2', '0', 'l').map(::left).zipWithNext().all { (one, next) -> one < next })
+        }
+    }
+
+    @Test
+    fun exactValuesKeepTheirPartsInOrderWithoutChangingWhatIsCopied() {
+        val values = listOf("אב/גד", "אב\\גד", "אב@גד.הו:22", "--אב=גד", "א\u05B8ב/גד", "اب/جد")
+        screen({
+            Page(say(R.string.room_members), {}, say(R.string.page_back)) {
+                for (value in values) item(value) { Paragraph(exact(value), Letters.Code) }
+            }
+        }, Display.Long) {
+            for (value in values) {
+                val words = exact(value)
+                assertEquals(value, text(words))
+                val layout = laid(hasText(words.shown))
+                assertEquals(1, layout.lineCount)
+                val first = words.shown.indexOf(value.first())
+                val second = words.shown.indexOf(if ('ג' in value) 'ג' else 'ج')
+                val letter = words.shown.indexOf(if ('א' in value) 'א' else 'ا')
+                assertEquals(ResolvedTextDirection.Ltr, layout.getParagraphDirection(first))
+                assertEquals(ResolvedTextDirection.Rtl, layout.getBidiRunDirection(letter))
+                assertTrue(value, layout.getBoundingBox(letter).left < layout.getBoundingBox(second).left)
+            }
+        }
+    }
+
+    @Test
     fun `small words behind a name from the right keep their order`() = assertEquals("\u20685 min ago\u2069", own("5 min ago").behind(own(NAME)))
 
     @Test

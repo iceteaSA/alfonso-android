@@ -1,0 +1,25 @@
+sheet “Review update”  0,64 320x576
+heading “Review update”  22,90 276x25
+    22,90 276x25 Review update
+tab “Changes”, chosen  16,127 144x44
+    60,141 56x16.3 Changes
+tab “Details”, not chosen  160,127 144x44
+    210.3,141 43.7x16.3 Details
+text “Verified first-party version, Software Head, CortexKit, @cortexkit/persona-swe-head”  22,185 276x58
+    54,185 106.7x21 Software Head
+    74,206 53.3x18 CortexKit
+    54,224 198x19 @cortexkit/persona-swe-head
+text “Board reminders, Automation, Already installed”  16,255 288x63
+    32,267 121x21 Board reminders
+    32,288 67.7x18 Automation
+    185.3,277 102.7x19 Already installed
+text “@cortexkit/flow-board-tidy, Version 9.0.4”  16,318 288x32
+    32,330 195.7x21 @cortexkit/flow-board-tidy
+button “Update”, can't be pressed  16,350 288x52
+    134.3,365.7 51.3x21 Update
+text “This update deletes what the automation has saved. Approve it in Alfonso on a computer.”  24,408 272x36
+    24,408 272x36 in 2 lines This update deletes what the automation has saved. Approve it in Alfonso on a computer.
+button “Check again”  16,458 288x52
+    115.7,473.7 88.7x21 Check again
+button “Cancel”  16,520 288x52
+    135.3,535.7 49.3x21 Cancel

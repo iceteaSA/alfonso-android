@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use zeroize::Zeroizing;
 
 use crate::{
+    again::{AgainAction, PendingAgain, Reopening},
     answer::{Answer, Given},
     events::{DecimalMark, HalfWritten},
     form::{Asked, Form, Kind, Stands},
@@ -29,6 +30,8 @@ pub(crate) struct Half {
     version: u32,
     /// The version of the question that it was written for.
     pub revision: Option<u64>,
+    /// Which reopening it was written in, if any.
+    pub reopening: Option<Reopening>,
     /// The chosen option of a plain question. An option has no id, and its label is the question's own word, so only a
     /// print of it is kept.
     pub chosen: Option<u64>,
@@ -42,6 +45,11 @@ pub(crate) struct Half {
     pub back: String,
     /// The note for later.
     pub note: String,
+    /// The person started editing a note for the closed question.
+    pub again_editing: Option<AgainAction>,
+    pub again_note: String,
+    /// A closed-question action may have gone out, so only a read can settle it after restart.
+    pub pending_again: Option<PendingAgain>,
     /// The photos beside the answer.
     pub answer_photos: Vec<Photo>,
     /// The photos beside the question back.
@@ -162,6 +170,7 @@ impl Half {
         let nothing = Self {
             version: self.version,
             revision: self.revision,
+            reopening: self.reopening,
             ..Self::default()
         };
         *self == nothing

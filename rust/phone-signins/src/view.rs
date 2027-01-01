@@ -30,14 +30,14 @@ const GROUPS: [GroupKind; 5] = [
 ];
 
 impl SignIns {
-    /// The page with all sign-ins and keys. `now` is the time of day, in Unix milliseconds.
+    /// The page with all sign-ins and keys. `now` is on the steady clock, in milliseconds.
     pub fn page(&self, now: Millis) -> Page {
         self.page_of(now, |_| true)
     }
 
     /// The same page with only the rows in which each word of the text stands somewhere: in a name, a label, the account, the
     /// provider, the plan or the name of a computer. Capitals and accents don't matter. A text without words leaves
-    /// everything there. It's made for each letter: nothing is read or joined again.
+    /// everything there. It's made for each letter: nothing is read or joined again. `now` is on the steady clock.
     pub fn search(&self, text: &str, now: Millis) -> Page {
         let text: String = text.chars().take(limits::SEARCH).collect();
         let text = folded(&text);
@@ -59,7 +59,9 @@ impl SignIns {
         groups.retain(|group| !group.rows.is_empty());
         let notes: Vec<Note> = self.lanes.iter().flat_map(notes).collect();
         let answering = self.lanes.iter().filter(|lane| lane.is_fresh());
-        let oldest = answering.filter_map(|lane| lane.checked_at).min();
+        let oldest = answering
+            .filter_map(|lane| lane.checked_at.map(|at| at.steady))
+            .min();
         let is_old = |at: &Millis| now.saturating_sub(*at) >= limits::FRESH;
         Page {
             nothing: self.entries.is_empty() && notes.is_empty() && !self.lanes.is_empty(),
@@ -344,7 +346,10 @@ pub(crate) fn place(lane: &Lane, row: &ListedRow) -> Place {
 fn notes(lane: &Lane) -> Vec<Note> {
     let computer = || lane.name.clone();
     // The moment is only worth something beside rows.
-    let since = lane.checked_at.filter(|_| !lane.rows().is_empty());
+    let since = lane
+        .checked_at
+        .filter(|_| !lane.rows().is_empty())
+        .map(|at| at.real);
     let mut notes = Vec::new();
     if !lane.has_a_list() {
         notes.push(Note::NotOffered(computer()));

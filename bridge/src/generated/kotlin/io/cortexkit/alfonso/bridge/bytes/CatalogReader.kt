@@ -160,11 +160,14 @@ internal class CatalogReader(private val all: DownReader) {
         notes = list(from.notesLength()) { inCatalogNote(from.notes(inCatalogListNotes, it)) },
         switch = from.switchIt(inCatalogListSwitchIt)?.let { inCatalogSwitch(it) },
         isSurelyEmpty = from.isSurelyEmpty(),
+        canCountPlugins = from.canCountPlugins(),
     )
 
     fun inCatalogRow(from: FlatInCatalogRow, last: RowOfCatalog? = null): RowOfCatalog = RowOfCatalog(
         id = inCatalogPackageId(from.id(inCatalogRowId)),
         kind = inCatalogKind(from.kind()),
+        category = from.category(),
+        toolsFromServer = from.toolsFromServer(),
         picture = from.picture(),
         title = inCatalogTitle(from.title(inCatalogRowTitle)),
         publisher = from.publisher(inCatalogRowPublisher)?.let { inCatalogPublisher(it) },

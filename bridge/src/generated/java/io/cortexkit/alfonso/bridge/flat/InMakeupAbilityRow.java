@@ -39,20 +39,24 @@ public final class InMakeupAbilityRow extends Table {
   public boolean acts() { int o = __offset(10); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public boolean hasChecked() { return 0 != __offset(12); }
   public boolean checked() { int o = __offset(12); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean canChange() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean isChanged() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public String unavailable() { int o = __offset(18); return o != 0 ? __string(o + bb_pos) : null; }
-  public ByteBuffer unavailableAsByteBuffer() { return __vector_as_bytebuffer(18, 1); }
-  public ByteBuffer unavailableInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 18, 1); }
-  public String reads(int j) { int o = __offset(20); return o != 0 ? __string(__vector(o) + j * 4) : null; }
-  public int readsLength() { int o = __offset(20); return o != 0 ? __vector_len(o) : 0; }
+  public boolean savedChanges() { int o = __offset(14); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean hasChanges() { return 0 != __offset(16); }
+  public boolean changes() { int o = __offset(16); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean canEditChanges() { int o = __offset(18); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean canChange() { int o = __offset(20); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean isChanged() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public String unavailable() { int o = __offset(24); return o != 0 ? __string(o + bb_pos) : null; }
+  public ByteBuffer unavailableAsByteBuffer() { return __vector_as_bytebuffer(24, 1); }
+  public ByteBuffer unavailableInByteBuffer(ByteBuffer _bb) { return __vector_in_bytebuffer(_bb, 24, 1); }
+  public String reads(int j) { int o = __offset(26); return o != 0 ? __string(__vector(o) + j * 4) : null; }
+  public int readsLength() { int o = __offset(26); return o != 0 ? __vector_len(o) : 0; }
   public StringVector readsVector() { return readsVector(new StringVector()); }
-  public StringVector readsVector(StringVector obj) { int o = __offset(20); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
-  public boolean isReading() { int o = __offset(22); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean isOpen() { int o = __offset(24); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
-  public boolean canOpen() { int o = __offset(26); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public StringVector readsVector(StringVector obj) { int o = __offset(26); return o != 0 ? obj.__assign(__vector(o), 4, bb) : null; }
+  public boolean isReading() { int o = __offset(28); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean isOpen() { int o = __offset(30); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
+  public boolean canOpen() { int o = __offset(32); return o != 0 ? 0!=bb.get(o + bb_pos) : false; }
   public io.cortexkit.alfonso.bridge.flat.InMakeupAbilityNote note() { return note(new io.cortexkit.alfonso.bridge.flat.InMakeupAbilityNote()); }
-  public io.cortexkit.alfonso.bridge.flat.InMakeupAbilityNote note(io.cortexkit.alfonso.bridge.flat.InMakeupAbilityNote obj) { int o = __offset(28); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
+  public io.cortexkit.alfonso.bridge.flat.InMakeupAbilityNote note(io.cortexkit.alfonso.bridge.flat.InMakeupAbilityNote obj) { int o = __offset(34); return o != 0 ? obj.__assign(__indirect(o + bb_pos), bb) : null; }
 
   public static int createInMakeupAbilityRow(FlatBufferBuilder builder,
       int idOffset,
@@ -60,6 +64,9 @@ public final class InMakeupAbilityRow extends Table {
       int versionOffset,
       boolean acts,
       boolean checked,
+      boolean savedChanges,
+      boolean changes,
+      boolean canEditChanges,
       boolean canChange,
       boolean isChanged,
       int unavailableOffset,
@@ -68,7 +75,7 @@ public final class InMakeupAbilityRow extends Table {
       boolean isOpen,
       boolean canOpen,
       int noteOffset) {
-    builder.startTable(13);
+    builder.startTable(16);
     InMakeupAbilityRow.addNote(builder, noteOffset);
     InMakeupAbilityRow.addReads(builder, readsOffset);
     InMakeupAbilityRow.addUnavailable(builder, unavailableOffset);
@@ -80,27 +87,33 @@ public final class InMakeupAbilityRow extends Table {
     InMakeupAbilityRow.addIsReading(builder, isReading);
     InMakeupAbilityRow.addIsChanged(builder, isChanged);
     InMakeupAbilityRow.addCanChange(builder, canChange);
+    InMakeupAbilityRow.addCanEditChanges(builder, canEditChanges);
+    InMakeupAbilityRow.addChanges(builder, changes);
+    InMakeupAbilityRow.addSavedChanges(builder, savedChanges);
     InMakeupAbilityRow.addChecked(builder, checked);
     InMakeupAbilityRow.addActs(builder, acts);
     return InMakeupAbilityRow.endInMakeupAbilityRow(builder);
   }
 
-  public static void startInMakeupAbilityRow(FlatBufferBuilder builder) { builder.startTable(13); }
+  public static void startInMakeupAbilityRow(FlatBufferBuilder builder) { builder.startTable(16); }
   public static void addId(FlatBufferBuilder builder, int idOffset) { builder.addOffset(0, idOffset, 0); }
   public static void addTitle(FlatBufferBuilder builder, int titleOffset) { builder.addOffset(1, titleOffset, 0); }
   public static void addVersion(FlatBufferBuilder builder, int versionOffset) { builder.addOffset(2, versionOffset, 0); }
   public static void addActs(FlatBufferBuilder builder, boolean acts) { builder.addBoolean(3, acts, false); }
   public static void addChecked(FlatBufferBuilder builder, boolean checked) { builder.addBoolean(4, checked, false); }
-  public static void addCanChange(FlatBufferBuilder builder, boolean canChange) { builder.addBoolean(5, canChange, false); }
-  public static void addIsChanged(FlatBufferBuilder builder, boolean isChanged) { builder.addBoolean(6, isChanged, false); }
-  public static void addUnavailable(FlatBufferBuilder builder, int unavailableOffset) { builder.addOffset(7, unavailableOffset, 0); }
-  public static void addReads(FlatBufferBuilder builder, int readsOffset) { builder.addOffset(8, readsOffset, 0); }
+  public static void addSavedChanges(FlatBufferBuilder builder, boolean savedChanges) { builder.addBoolean(5, savedChanges, false); }
+  public static void addChanges(FlatBufferBuilder builder, boolean changes) { builder.addBoolean(6, changes, false); }
+  public static void addCanEditChanges(FlatBufferBuilder builder, boolean canEditChanges) { builder.addBoolean(7, canEditChanges, false); }
+  public static void addCanChange(FlatBufferBuilder builder, boolean canChange) { builder.addBoolean(8, canChange, false); }
+  public static void addIsChanged(FlatBufferBuilder builder, boolean isChanged) { builder.addBoolean(9, isChanged, false); }
+  public static void addUnavailable(FlatBufferBuilder builder, int unavailableOffset) { builder.addOffset(10, unavailableOffset, 0); }
+  public static void addReads(FlatBufferBuilder builder, int readsOffset) { builder.addOffset(11, readsOffset, 0); }
   public static int createReadsVector(FlatBufferBuilder builder, int[] data) { builder.startVector(4, data.length, 4); for (int i = data.length - 1; i >= 0; i--) builder.addOffset(data[i]); return builder.endVector(); }
   public static void startReadsVector(FlatBufferBuilder builder, int numElems) { builder.startVector(4, numElems, 4); }
-  public static void addIsReading(FlatBufferBuilder builder, boolean isReading) { builder.addBoolean(9, isReading, false); }
-  public static void addIsOpen(FlatBufferBuilder builder, boolean isOpen) { builder.addBoolean(10, isOpen, false); }
-  public static void addCanOpen(FlatBufferBuilder builder, boolean canOpen) { builder.addBoolean(11, canOpen, false); }
-  public static void addNote(FlatBufferBuilder builder, int noteOffset) { builder.addOffset(12, noteOffset, 0); }
+  public static void addIsReading(FlatBufferBuilder builder, boolean isReading) { builder.addBoolean(12, isReading, false); }
+  public static void addIsOpen(FlatBufferBuilder builder, boolean isOpen) { builder.addBoolean(13, isOpen, false); }
+  public static void addCanOpen(FlatBufferBuilder builder, boolean canOpen) { builder.addBoolean(14, canOpen, false); }
+  public static void addNote(FlatBufferBuilder builder, int noteOffset) { builder.addOffset(15, noteOffset, 0); }
   public static int endInMakeupAbilityRow(FlatBufferBuilder builder) {
     int o = builder.endTable();
     builder.required(o, 4);  // id

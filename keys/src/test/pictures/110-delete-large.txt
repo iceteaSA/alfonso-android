@@ -1,9 +1,9 @@
-sheet “Delete printer-api on all your computers?”  0,256.3 360x563.7
-heading “Delete printer-api on all your computers?”  22,282.3 316x84.7
-    22,282.3 316x84.7 in 2 lines Delete printer-api on all your computers?
-text “Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.”  22,374 316x238
-    22,374 316x238 in 6 lines Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.
-button “Delete with your fingerprint”  16,628 328x86
-    64,634 235x74 in 2 lines Delete with your fingerprint
-button “Cancel”  16,724 328x52
-    137,731.7 86x37 Cancel
+sheet “Delete printer-api on all your computers?”  0,260.3 360x559.7
+heading “Delete printer-api on all your computers?”  22,286.3 316x84.7
+    22,286.3 316x84.7 in 2 lines Delete printer-api on all your computers?
+text “Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.”  22,378 316x238
+    22,378 316x238 in 6 lines Every computer removes it for good, with every permission on it. Computers that are off now remove it when they’re back.
+button “Delete, with your fingerprint, Delete”  16,632 328x67
+    154,647 80x37 Delete
+button “Cancel”  16,709 328x67
+    137,724 86x37 Cancel
