@@ -284,25 +284,40 @@ def choose(name):
     return look
 
 
+def in_chat(name, look=None):
+    """The chat's own field. The board has a way to the chat with the same words, and nobody can write there."""
+    look = look or phone.look()
+    return look.isOurs and any(one.edit for one in look.things) and phone.finds(f"Message {name}", look)
+
+
+def waits_for_chat(name, limit):
+    end = time.monotonic() + limit
+    while time.monotonic() < end:
+        if in_chat(name):
+            return True
+        time.sleep(0.4)
+    return False
+
+
 def to_the_chat(name=FONSO):
     """The chat lies beside the home page."""
     puts_off()
     # A question or a card has a page of its own.
     closes = phone.finds("Close", exact=True)
-    if closes and not phone.finds(f"Message {name}"):
+    if closes and not in_chat(name):
         phone.tap(closes.middle)
         time.sleep(1.5)
     look = phone.look()
     other = FONSO if name == FAN else FAN
-    if phone.finds(f"Message {other}", look) or (phone.finds("Filter", look, exact=True) and other in seen(look)):
+    if in_chat(other, look) or (phone.finds("Filter", look, exact=True) and other in seen(look)):
         choose(name)
     for _ in range(3):
-        if waits(f"Message {name}", 4):
+        if waits_for_chat(name, 4):
             return
         phone.swipe(phone.look(), "right")
         time.sleep(1.5)
     taps(name, 10)
-    if not waits(f"Message {name}", 20):
+    if not waits_for_chat(name, 20):
         raise RuntimeError(f"no chat with {name}, but {seen(phone.look())}")
 
 
@@ -362,7 +377,7 @@ def answers_a_question(name=FONSO, answer="Use green"):
 def back_to_the_chat():
     """Out of the page of a request and the list below it."""
     for _ in range(4):
-        if phone.finds(f"Message {FONSO}"):
+        if in_chat(FONSO):
             return
         phone.back()
         time.sleep(1.5)
@@ -518,6 +533,26 @@ def restart_while_writing():
     look = picture("after-the-restart", phone.rests())
     on_page = sum(words in text for text in seen(look))
     return f"the model got it {model_got(words)} time(s), {took:.0f} s after the restart began; the page shows it {on_page} time(s); {seen(look)}"
+
+
+def other_ways(name=FONSO):
+    """Does a tap on the creature, the name or the words above it lead to the chat, too?"""
+    told = {}
+    look = choose(name)
+    picture("board", look)
+    dock = next(one for one in look.things if one.role == "SeekBar")
+    title = min((one for one in look.texts if one.own == name), key=lambda one: one.top)
+    words = next((one for one in look.texts if one.own.startswith("Nothing posted")), None)
+    places = {"the creature in the dock": dock.middle, "the name at the top": title.middle}
+    if words:
+        places |= {"the words": words.middle, "the large creature": (words.middle[0], words.bottom + phone.height // 12)}
+    for what, place in places.items():
+        phone.tap(place)
+        time.sleep(2)
+        told[what] = "opens the chat" if in_chat(name) else "nothing" if phone.finds("Filter", exact=True) else f"something else: {seen(phone.look())[:6]}"
+        picture("tapped-" + what.replace(" ", "-"))
+        choose(name)
+    return told
 
 
 def fan_first():
@@ -762,6 +797,10 @@ def main():
         proof()
         step("2b what this build has after a plain pairing", after_plain_pairing)
         step("3 the list of real agents (with the permission group of the test)", with_the_group)
+        if os.environ.get("WAY") == "1":
+            step("W1 what a tap on the board does", other_ways)
+            step("W2 a swipe from the right to the left", opens_chat)
+            return
         step("4 open a chat", opens_chat)
         step("5 say hello", says_hello)
         step("6 answer a question", answers_a_question)
