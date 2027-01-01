@@ -3,6 +3,7 @@
 After each step there's a picture, the time, what the phone's page has, and what the computer says. A step that goes wrong is written
 down, and the next one is tried all the same. What the person at the computer does is in computer.py.
 """
+import hashlib
 import json
 import os
 import re
@@ -457,12 +458,16 @@ def updates_everything():
     to_the_chat()
     walk = Path(__file__).parent
     subprocess.run(["systemctl", "--user", "stop", "pair-parts"], check=True)
-    for one in (walk / "parts-1231").iterdir():
-        shutil.copy(one, walk / "parts" / one.name)
+    # The makers' list stands here with line breaks. Without them it is theirs again, byte for byte, and their signature fits.
+    newest = (walk / "parts-now/index.lines").read_bytes().replace(b"\n", b"")
+    if hashlib.sha256(newest).hexdigest() != "a1a9a73a50b7ee8871f0bce3dbe1262be41727ebb0ffe63c295bc5d0ac87022d":
+        raise RuntimeError("the list of parts is not the makers' one")
+    (walk / "parts/index.json").write_bytes(newest)
+    shutil.copy(walk / "parts-now/index.json.sig", walk / "parts/index.json.sig")
     subprocess.run(["systemd-run", "--user", "--quiet", "--unit=pair-parts-new", "python3", str(walk / "parts.py"), "8765"], check=True)
     time.sleep(1)
     began = time.monotonic()
-    good = computer.update("0.1.13")
+    good = computer.update("0.1.15")
     took = time.monotonic() - began
     told = [seen(picture("updated-just-now"))]
     end = time.monotonic() + 120
@@ -471,6 +476,12 @@ def updates_everything():
     told.append(seen(picture("updated-and-waited", phone.rests())))
     print(computer.ck("callosum", "devices", "list", shows=False)[1])
     return f"Connected Devices is the newest: {good}, {took:.0f} s; the check for a paired phone says {proof()} (0 is yes); the phone, not touched: {told}"
+
+
+def list_after_the_update():
+    told = [seen(picture(f"list-after-the-update-{name.lower()}", choose(name))) for name in ([FONSO, FAN] if os.environ.get("PAIR_FAN") == "1" else [FONSO])]
+    to_the_chat()
+    return f"both are in the list: {[name in one for name, one in zip([FONSO, FAN], told)]}; {told}"
 
 
 def comes_back():
@@ -551,6 +562,14 @@ def fan_returns():
     came = waits("Noted fan", 25)
     look = picture("fan-chat-again", phone.rests())
     return f"Fan's answer is still there: {bool(came)}; {seen(look)}"
+
+
+def fan_again():
+    to_the_chat(FAN)
+    sends("hello DAY-NOTE evening")
+    came = waits("Noted evening", 60)
+    look = picture("fan-answered-again", phone.rests())
+    return f"Fan answered after the app was opened again: {bool(came)}; {seen(look)}"
 
 
 def port():
@@ -749,10 +768,12 @@ def main():
         if os.environ.get("PAIR_FAN") == "1":
             step("6a say hello to Fan before the update", fan_first)
         step("U the computer updates everything, the phone stays paired", updates_everything)
+        step("U3 the list after the update", list_after_the_update)
         step("U5 say hello after the update", lambda: says_hello("neighbour"))
         step("U6 answer a question after the update", lambda: answers_a_question(answer="Use blue"))
         step("7 allow a permission", allows)
         step("8 close and open the app", comes_back)
+        step("8a say hello after it was opened again", lambda: says_hello("harvest"))
         step("9 write while the service restarts", restart_while_writing)
         if os.environ.get("PAIR_FAN") == "1":
             step("9a Fan in the list", fan_in_list)
@@ -761,6 +782,7 @@ def main():
             step("9d say hello to Fan", fan_hello)
             step("9e answer Fan's question", lambda: answers_a_question(FAN))
             step("9f close and open the app with Fan", fan_returns)
+            step("9h say hello to Fan after it was opened again", fan_again)
             step("9g back to Mina", opens_chat)
         else:
             step("9a Fan on OpenCode", lambda: "NOT PREPARED: see the computer's OpenCode and Fan steps")

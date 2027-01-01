@@ -231,6 +231,10 @@ jobs:
             tail -15 "$PAIR/fan.txt" || true
             echo '::warning::Fan was not ready. See computer/fan.txt. The walk continues with Mina.'
           fi
+      - name: A fox for Mina and an owl for Fan
+        continue-on-error: true
+        run: |
+          if [ "$PAIR_FAN" = 1 ]; then python3 scripts/walk/computer.py animals Mina Fan; else python3 scripts/walk/computer.py animals Mina; fi
       - uses: ReactiveCircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
           api-level: 36

@@ -8,6 +8,7 @@
     computer.py hire PROJECT NAME      an agent in it, by a paired app without a screen
     computer.py opencode               install OpenCode and set its model address before the service starts again
     computer.py fan PROJECT            hire Fan on OpenCode and start its chat
+    computer.py animals NAME…          a fox for the first agent and an owl for the second, folded from paper
     computer.py says NAME TEXT         a message to that agent, by the same kind of app
     computer.py update VERSION         all parts of the list as it is now; Connected Devices has to have this version then
     computer.py ck ARGUMENTS           any command of ck
@@ -316,6 +317,20 @@ def operations():
     return [(names[service], name) for service, name in re.findall(r'\(\s*([A-Z_]+),\s*"([^"]+)",', table) if service not in NOT_LENT]
 
 
+def animals(*names):
+    known = ck("agents", "list", shows=False)[1]
+    genomes = (Path(__file__).parent / "animals.txt").read_text().split()
+    rows = []
+    for name, genome in zip(names, genomes):
+        found = re.search(rf"(agent_[0-9a-f]+)\s+{re.escape(name)}\b", known)
+        if found:
+            rows.append({"agent_id": found[1], "avatar_genome": genome, "avatar_type": "creature.folded-paper", "avatar_version": 1})
+    file = PAIR / "animals.json"
+    file.write_text(json.dumps(rows))
+    said = ck("agents", "avatars", "--manifest", str(file), "--replace", "--yes")[1]
+    return f"{len(names)} avatar(s) applied" in said
+
+
 def update(wanted):
     ck("upgrade", "--no-backup", limit=580)
     for _ in range(60):
@@ -361,6 +376,8 @@ def main():
             ck("config", "protect", "off")
     elif what == "update":
         good = update(*given)
+    elif what == "animals":
+        good = animals(*given)
     elif what == "says":
         says(*given)
     else:
