@@ -74,7 +74,8 @@ jobs:
           strings -n 8 target/apk/lib/x86_64/*.so | grep -oE '(https?|wss?)://[a-z0-9.:-]*(cortexkit\.io|127\.0\.0\.1)[a-z0-9.:/_-]*' | sort | uniq -c
           # The bare name of the service is part of a text that a device signs when it renews its access. An address has a scheme.
           strings -n 8 target/apk/lib/x86_64/*.so | grep -oE '.{0,40}rdv\.cortexkit\.io.{0,30}' | sort | uniq -c
-          if strings -n 4 target/apk/lib/x86_64/*.so | grep -E '(https?|wss?)://rdv\.cortexkit\.io'; then exit 1; fi
+          # Since 1 January the app can also read the public keys of the service, for adding a computer. The next job closes the way to it.
+          if strings -n 4 target/apk/lib/x86_64/*.so | grep -oE '(https?|wss?)://rdv\.cortexkit\.io[a-z0-9./_-]*' | grep -v '/\.well-known/cortexkit-keys\.json'; then exit 1; fi
           # The app only compares with this one: it's where a browser comes back to.
           if strings -n 4 target/apk/lib/x86_64/*.so | grep -oE '(https?|wss?)://account\.cortexkit\.io[a-z0-9/_-]*' | grep -v '/v1/login/app-return$'; then exit 1; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
